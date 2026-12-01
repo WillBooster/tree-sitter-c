@@ -398,6 +398,7 @@ module.exports = Object.assign(
         [$._compound_literal_storage_class_specifier, $._type_name_specifier],
         [$._field_declaration_specifiers],
         [$._sized_type_identifier, $._enum_underlying_type],
+        [$._sized_type_name, $.sized_type_specifier, $._sized_bit_int_specifier],
         [$.type_specifier, $._sized_type_identifier, $.macro_specifier],
         [$.type_specifier, $._sized_type_identifier],
         [$._sized_type_identifier, $.macro_specifier],
@@ -3056,17 +3057,28 @@ function nonIdentifierTypeSpecifier($, sized, bitInt) {
  * @param {boolean} allowStorage
  */
 function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, allowStorage = true) {
-  const type = opaqueType === undefined ? knownType : choice(opaqueType, knownType);
   const modifier = choice('signed', 'unsigned', 'long', 'short', '_Complex', '_Imaginary', '__complex__');
-  const interleaved = repeat(
-    choice(sym('attribute_specifier'), sym('type_qualifier'), ...(allowStorage ? [sym('storage_class_specifier')] : []))
-  );
+  const qualifiers = allowStorage
+    ? choice(sym('type_qualifier'), sym('storage_class_specifier'))
+    : sym('type_qualifier');
+  const interleaved = repeat(choice(sym('attribute_specifier'), qualifiers));
   const modifiers = repeat(seq(interleaved, modifier));
-  const typedTail = seq(interleaved, field('type', type), modifiers);
+  const typedTail = seq(interleaved, field('type', knownType), modifiers);
   return choice(
     seq(field('type', knownType), repeat1(seq(interleaved, modifier))),
-    ...(opaqueType === undefined ? [] : [seq(field('type', opaqueType), modifier, modifiers)]),
-    seq(modifier, modifiers, allowImplicitType ? optional(typedTail) : typedTail)
+    seq(modifier, modifiers, allowImplicitType ? optional(typedTail) : typedTail),
+    ...(opaqueType === undefined
+      ? []
+      : [
+          seq(field('type', opaqueType), modifier, modifiers),
+          seq(
+            modifier,
+            repeat(seq(repeat(qualifiers), modifier)),
+            repeat(qualifiers),
+            field('type', opaqueType),
+            modifiers
+          ),
+        ])
   );
 }
 
