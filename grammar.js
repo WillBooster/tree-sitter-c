@@ -1200,10 +1200,13 @@ module.exports = Object.assign(
         _gnu_attribute_list: ($) =>
           seq('(', optional($._gnu_attribute), repeat(seq(',', optional($._gnu_attribute))), ')'),
 
-        _gnu_attribute: ($) => choice($._attribute_name, alias($._gnu_attribute_call, $.call_expression)),
+        _gnu_attribute: ($) => choice($._logical_identifier, alias($._gnu_attribute_call, $.call_expression)),
 
         _gnu_attribute_call: ($) =>
-          seq(field('function', $._attribute_name), field('arguments', alias($._attribute_arguments, $.argument_list))),
+          seq(
+            field('function', $._logical_identifier),
+            field('arguments', alias($._attribute_arguments, $.argument_list))
+          ),
 
         _macro_attribute_specifier: ($) => macroAttributeRule($, 'leading'),
 
@@ -1236,9 +1239,9 @@ module.exports = Object.assign(
 
         _attribute_extension_marker: () => splicedKeyword('__extension__'),
 
-        _attribute_name: ($) => alias($._attribute_identifier, $.identifier),
+        _logical_identifier: ($) => alias($._logical_identifier_token, $.identifier),
 
-        _attribute_identifier: () => {
+        _logical_identifier_token: () => {
           const splices = repeat(LINE_SPLICE);
           const hex = seq(splices, /[0-9a-fA-F]/);
           const fourDigits = seq(hex, hex, hex, hex);
@@ -1253,8 +1256,13 @@ module.exports = Object.assign(
 
         attribute: ($) =>
           seq(
-            optional(seq(field('prefix', $._attribute_name), '::')),
-            field('name', $._attribute_name),
+            optional(
+              seq(
+                field('prefix', $._logical_identifier),
+                choice('::', alias(token(seq(':', repeat1(LINE_SPLICE), ':')), '::'))
+              )
+            ),
+            field('name', $._logical_identifier),
             optional(alias($._attribute_arguments, $.argument_list))
           ),
 
@@ -1878,13 +1886,13 @@ module.exports = Object.assign(
 
         _enumerator_macro_call: ($) =>
           seq(
-            field('function', $.identifier),
+            field('function', $._logical_identifier),
             field('arguments', alias($._macro_attribute_argument_list, $.argument_list))
           ),
 
         enumerator: ($) =>
           seq(
-            field('name', $.identifier),
+            field('name', $._logical_identifier),
             repeat(choice($.attribute_declaration, $.attribute_specifier)),
             optional(seq('=', field('value', $.expression)))
           ),
