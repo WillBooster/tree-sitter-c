@@ -1626,6 +1626,9 @@ module.exports = Object.assign(
             '_Noreturn',
             'noreturn',
             '_Nonnull',
+            '_Nullable',
+            '_Null_unspecified',
+            '_Nullable_result',
             $.alignas_qualifier
           ),
 
