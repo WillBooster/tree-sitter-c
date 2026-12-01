@@ -45,6 +45,20 @@ static bool directive_label_skip_quote(DirectiveInput *input, int32_t quote) {
     return true;
 }
 
+static bool directive_label_find_close(DirectiveInput input) {
+    DirectiveBuffer *buffer = input.buffer;
+    if (buffer->label_comment_close > input.byte) return true;
+    if (buffer->label_comments_exhausted) return false;
+    while (directive_has(&input, input.index)) {
+        if (directive_next(&input) == '*' && directive_peek(&input) == '/') {
+            buffer->label_comment_close = input.byte;
+            return true;
+        }
+    }
+    buffer->label_comments_exhausted = true;
+    return false;
+}
+
 static bool directive_label_has_open_comment(DirectiveInput input) {
     static const char *const delimiters[] = {"/*", "*/"};
     bool open = false;
@@ -57,9 +71,8 @@ static bool directive_label_has_open_comment(DirectiveInput input) {
         directive_next(&input);
         open = !open;
     }
-    if (!open) return false;
-    while (directive_has(&input, input.index) && pragma_space(directive_peek(&input))) directive_next(&input);
-    return directive_next(&input) != '*' || directive_peek(&input) != '/';
+    return open && !directive_label_find_close(input);
+
 }
 
 static uint32_t directive_raw_node(RawDelimiterIndex *index, const char *word, unsigned length, bool insert);
