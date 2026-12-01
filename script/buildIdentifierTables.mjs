@@ -11,28 +11,74 @@ export function buildIdentifierTables(parserSource) {
   const identifierSymbol = Number(symbolMatch[1]);
   const words = Uint16Array.from(tableMatch[1].match(/\d+/g) ?? [], Number);
   const lex = createLexTableReader(words);
-  const continuationState = lex.nextState(0, lex.asciiClass(0x71));
-  assert.ok(continuationState >= 0 && lex.accepts(continuationState, identifierSymbol), 'Missing identifier state');
-
-  const startClasses = classifyIdentifierClasses(lex, 0, identifierSymbol);
-  const continueClasses = classifyIdentifierClasses(lex, continuationState, identifierSymbol);
+  const identifierStates = statesReachingIdentifier(lex, identifierSymbol);
+  const continuationState = identifierContinuationState(lex, identifierSymbol);
+  const startStates = new Set(
+    [...parserSource.matchAll(/\.lex_state(?:_after_extra)?\s*=\s*(\d+)/g)]
+      .map((match) => Number(match[1]))
+      .filter((state) => state < lex.stateCount)
+  );
+  assert.ok(startStates.size, 'Missing lexer modes in src/parser.c');
+  const startClasses = classifyIdentifierClasses(lex, [...startStates], identifierStates);
+  for (const char of [' ', '\t', '\v', '\f', '\r', '\n']) startClasses[lex.asciiClass(char.codePointAt(0) ?? 0)] = 0;
+  const continueClasses = classifyIdentifierClasses(lex, [continuationState], identifierStates);
   return `${formatCharacterRanges('start', lex, startClasses)}${formatCharacterRanges('continue', lex, continueClasses)}${formatAsciiMask('start', lex, startClasses)}${formatAsciiMask('continue', lex, continueClasses)}\n`;
 }
 
 /**
  * @param {ReturnType<typeof createLexTableReader>} lex
- * @param {number} fromState
  * @param {number} symbol
  */
-function classifyIdentifierClasses(lex, fromState, symbol) {
-  const matched = new Uint8Array(lex.classCount);
-  for (let cls = 0; cls < lex.classCount; cls++) {
-    const next = lex.nextState(fromState, cls);
-    if (next < 0) continue;
-    const escaped = lex.stepAscii(next, 'u0041');
-    if (lex.accepts(next, symbol) || (escaped >= 0 && lex.accepts(escaped, symbol))) matched[cls] = 1;
+function statesReachingIdentifier(lex, symbol) {
+  const predecessors = Array.from({ length: lex.stateCount }, () => new Set());
+  const pending = [];
+  for (let state = 0; state < lex.stateCount; state++) {
+    if (lex.accepts(state, symbol)) pending.push(state);
+    for (let cls = 0; cls < lex.classCount; cls++) {
+      const next = lex.nextState(state, cls);
+      if (next >= 0) predecessors[next]?.add(state);
+    }
   }
-  return matched;
+  const reachable = new Set(pending);
+  while (pending.length > 0) {
+    const state = pending.pop();
+    assert.ok(state !== undefined);
+    for (const before of predecessors[state] ?? []) {
+      if (reachable.has(before)) continue;
+      reachable.add(before);
+      pending.push(before);
+    }
+  }
+  return reachable;
+}
+
+/**
+ * @param {ReturnType<typeof createLexTableReader>} lex
+ * @param {number} symbol
+ */
+function identifierContinuationState(lex, symbol) {
+  for (const character of 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_') {
+    const cls = lex.asciiClass(character.codePointAt(0) ?? 0);
+    const seen = new Set();
+    let state = 0;
+    while (state >= 0 && !seen.has(state)) {
+      seen.add(state);
+      state = lex.nextState(state, cls);
+    }
+    if (state >= 0 && lex.accepts(state, symbol)) return state;
+  }
+  throw new Error('Missing identifier continuation state');
+}
+
+/**
+ * @param {ReturnType<typeof createLexTableReader>} lex
+ * @param {number[]} fromStates
+ * @param {Set<number>} reachable
+ */
+function classifyIdentifierClasses(lex, fromStates, reachable) {
+  return Uint8Array.from({ length: lex.classCount }, (_, cls) =>
+    Number(fromStates.some((state) => reachable.has(lex.nextState(state, cls))))
+  );
 }
 
 /**
@@ -112,6 +158,7 @@ function createLexTableReader(t) {
   const asciiClass = (/** @type {number} */ cp) => word(13 + cp);
   const nextState = (/** @type {number} */ state, /** @type {number} */ cls) => readNextState(layout, state, cls);
   return {
+    stateCount,
     classCount,
     unicodeRanges,
     asciiClass,
@@ -119,11 +166,6 @@ function createLexTableReader(t) {
     unicodeClass: (/** @type {number} */ i) => word(unicodeClassesOff + i),
     nextState,
     accepts: (/** @type {number} */ state, /** @type {number} */ symbol) => readAccepts(layout, state, symbol),
-    stepAscii: (/** @type {number} */ state, /** @type {string} */ text) => {
-      let cur = state;
-      for (let i = 0; i < text.length && cur >= 0; i++) cur = nextState(cur, asciiClass(text.codePointAt(i) ?? 0));
-      return cur;
-    },
   };
 }
 
