@@ -11,16 +11,17 @@ typedef struct {
     unsigned reserved_word_count;
     bool (*skip_empty)(TSLexer *, void *);
     void *empty_context;
+    TSSymbol qualifier_ifdef, qualifier_ifndef;
 } ConditionalMacroSymbols;
 
 static bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifdef, const ConditionalMacroSymbols *symbols, const bool *valid_symbols);
-static bool conditional_macro_body(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
+static bool conditional_macro_body(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped, bool *qualifier);
 static bool conditional_macro_word(TSLexer *lexer, MacroName *name, bool escaped);
 static bool conditional_macro_spacing(TSLexer *lexer, bool *separated, bool *escaped, bool directive);
 static bool conditional_macro_space(int32_t c, bool directive);
 static bool conditional_macro_next_line(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
 static bool conditional_macro_directive(TSLexer *lexer, MacroName *name);
-static bool conditional_macro_marker_line(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
+static bool conditional_macro_marker_line(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped, bool *qualifier);
 static bool conditional_macro_closing(TSLexer *lexer);
 static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped);
 static bool conditional_macro_skip_lines(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
@@ -33,10 +34,17 @@ static bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifdef, con
     TSSymbol generic_symbol = ifdef ? symbols->ifdef : symbols->ifndef;
     bool leading = valid_symbols[leading_symbol];
     bool generic = valid_symbols[generic_symbol];
-    if (!leading && !generic) return false;
+    TSSymbol qualifier_symbol = ifdef ? symbols->qualifier_ifdef : symbols->qualifier_ifndef;
+    bool field = qualifier_symbol && valid_symbols[qualifier_symbol];
+    if (!leading && !generic && !field) return false;
 
     bool escaped = false;
-    if (!conditional_macro_body(lexer, symbols, &escaped)) return false;
+    bool qualifier = false;
+    if (!conditional_macro_body(lexer, symbols, &escaped, &qualifier)) return false;
+    if (field && qualifier) {
+        lexer->result_symbol = qualifier_symbol;
+        return true;
+    }
     if (leading && conditional_macro_type_prefix(lexer, symbols, escaped)) {
         lexer->result_symbol = leading_symbol;
         return true;
@@ -45,12 +53,12 @@ static bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifdef, con
     return generic;
 }
 
-static bool conditional_macro_body(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped) {
+static bool conditional_macro_body(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped, bool *qualifier) {
     bool separated = false;
     MacroName condition = {.ascii = true};
     if (!conditional_macro_spacing(lexer, &separated, escaped, false) || !separated ||
         !conditional_macro_word(lexer, &condition, *escaped) || !conditional_macro_next_line(lexer, symbols, escaped)) return false;
-    if (!conditional_macro_marker_line(lexer, symbols, escaped) || !conditional_macro_closing(lexer)) return false;
+    if (!conditional_macro_marker_line(lexer, symbols, escaped, qualifier) || !conditional_macro_closing(lexer)) return false;
     return conditional_macro_skip_lines(lexer, symbols, escaped) && !pragma_eof(lexer) && lexer->lookahead != '#';
 }
 
@@ -155,13 +163,14 @@ static bool conditional_macro_skip_lines(TSLexer *lexer, const ConditionalMacroS
     }
 }
 
-static bool conditional_macro_marker_line(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped) {
+static bool conditional_macro_marker_line(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped, bool *qualifier) {
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName marker = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
     if (!conditional_macro_word(lexer, &marker, *escaped)) return false;
+    *qualifier = marker.ascii && function_macro_word_in(word, conditional_macro_type_qualifiers,
+        sizeof(conditional_macro_type_qualifiers) / sizeof(*conditional_macro_type_qualifiers));
     if (marker.ascii && (conditional_macro_reserved_word(symbols, word) ||
-        (function_macro_keyword(word) && !function_macro_word_in(word, conditional_macro_type_qualifiers,
-            sizeof(conditional_macro_type_qualifiers) / sizeof(*conditional_macro_type_qualifiers))))) return false;
+        (function_macro_keyword(word) && !*qualifier))) return false;
     return conditional_macro_next_line(lexer, symbols, escaped);
 }
 

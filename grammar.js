@@ -552,6 +552,8 @@ module.exports = Object.assign(
         sym('_preproc_endif'),
         sym('_preproc_pragma'),
         sym('preproc_directive'),
+        sym('_field_qualifier_ifdef'),
+        sym('_field_qualifier_ifndef'),
       ],
 
       mergeableExternals: () => [
@@ -1159,7 +1161,9 @@ module.exports = Object.assign(
           seq(
             repeat($._declaration_modifiers),
             field('type', alias($._type_name_specifier, $.type_specifier)),
-            repeat(choice($._non_macro_declaration_modifiers, $._conditional_macro_specifier))
+            repeat(
+              choice($._non_macro_declaration_modifiers, alias(sym('_field_qualifier_directive'), sym('preproc_ifdef')))
+            )
           ),
 
         _statement_declaration_specifiers: ($) =>
@@ -2558,6 +2562,9 @@ module.exports = Object.assign(
         _conditional_macro_specifier: () => alias(sym('_marker_preproc_ifdef'), sym('preproc_ifdef')),
         _leading_conditional_macro_specifier: () => alias(sym('_leading_marker_preproc_ifdef'), sym('preproc_ifdef')),
 
+        _field_qualifier_directive: ($) =>
+          conditionalMacroRule($, sym('_field_qualifier_ifdef'), sym('_field_qualifier_ifndef'), $.type_qualifier),
+
         _marker_preproc_ifdef: ($) =>
           conditionalMacroRule($, sym('_conditional_marker_ifdef'), sym('_conditional_marker_ifndef')),
         _leading_marker_preproc_ifdef: ($) =>
@@ -2747,12 +2754,13 @@ function preprocCall($, directive, argument) {
  * @param {import('./types/treeSitterDsl').GrammarSymbols<'identifier' | 'macro_specifier' | 'type_qualifier'>} $
  * @param {import('./types/treeSitterDsl').Rule} ifdef
  * @param {import('./types/treeSitterDsl').Rule} ifndef
+ * @param {import('./types/treeSitterDsl').Rule} [body]
  */
-function conditionalMacroRule($, ifdef, ifndef) {
+function conditionalMacroRule($, ifdef, ifndef, body = choice($.type_qualifier, $.macro_specifier)) {
   return seq(
     choice(alias(ifdef, '#ifdef'), alias(ifndef, '#ifndef')),
     field('name', $.identifier),
-    choice($.type_qualifier, $.macro_specifier),
+    body,
     preprocessor('endif')
   );
 }

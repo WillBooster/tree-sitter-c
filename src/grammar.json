@@ -9062,8 +9062,13 @@
                 "name": "_non_macro_declaration_modifiers"
               },
               {
-                "type": "SYMBOL",
-                "name": "_conditional_macro_specifier"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_field_qualifier_directive"
+                },
+                "named": true,
+                "value": "preproc_ifdef"
               }
             ]
           }
@@ -21688,6 +21693,55 @@
       "named": true,
       "value": "preproc_ifdef"
     },
+    "_field_qualifier_directive": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_field_qualifier_ifdef"
+              },
+              "named": false,
+              "value": "#ifdef"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_field_qualifier_ifndef"
+              },
+              "named": false,
+              "value": "#ifndef"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "type_qualifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_preproc_endif"
+          },
+          "named": false,
+          "value": "#endif"
+        }
+      ]
+    },
     "_marker_preproc_ifdef": {
       "type": "SEQ",
       "members": [
@@ -23770,6 +23824,14 @@
     {
       "type": "SYMBOL",
       "name": "preproc_directive"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_field_qualifier_ifdef"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_field_qualifier_ifndef"
     }
   ],
   "inline": [
