@@ -1435,3 +1435,20 @@ _Atomic int qualified;
     (type_qualifier)
     (primitive_type)
     (identifier)))
+
+================================================================================
+A user-defined character type name
+================================================================================
+
+typedef int char64_t;
+char64_t value;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (type_definition
+    (primitive_type)
+    (type_identifier))
+  (declaration
+    (type_identifier)
+    (identifier)))
