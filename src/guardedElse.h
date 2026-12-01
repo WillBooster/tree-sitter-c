@@ -18,7 +18,7 @@ static void guarded_else_compact(DirectiveInput *input);
 static void guarded_else_skip_line(DirectiveInput *input);
 static bool guarded_else_trivia(DirectiveInput *input, int32_t c, bool *line);
 static bool guarded_else_arm(DirectiveInput *input, GuardedElseFrame *frame, uint32_t end);
-static DirectiveWord guarded_else_command(DirectiveInput *input);
+static DirectiveWord guarded_else_command(DirectiveInput *input, bool *ended);
 static uint32_t guarded_else_index(const DirectiveOffsets *starts, uint32_t byte);
 
 static bool guarded_else_opener(const char *word) {
@@ -42,13 +42,14 @@ static bool guarded_else_lookup(EmptyDirectives *state, TSLexer *lexer, uint32_t
     GuardedElseStack stack = {0};
     uint32_t i = first;
     DirectiveWord command = {.directive = "if"};
+    bool ended = false;
     while (!buffer.failed && guarded_else_update(&stack, state->guarded_else, i, command.directive)) {
-        guarded_else_skip_line(&input);
+        if (!ended) guarded_else_skip_line(&input);
         i++;
         while (i < starts->count && starts->items[i] < input.byte) i++;
         if (i == starts->count || !guarded_else_arm(&input, &stack.frames[stack.depth - 1], starts->items[i])) break;
         guarded_else_compact(&input);
-        command = guarded_else_command(&input);
+        command = guarded_else_command(&input, &ended);
     }
     free(stack.frames);
     directive_release(&buffer);
@@ -142,7 +143,8 @@ static bool guarded_else_arm(DirectiveInput *input, GuardedElseFrame *frame, uin
     return input->byte == end && directive_peek(input) == '#';
 }
 
-static DirectiveWord guarded_else_command(DirectiveInput *input) {
+static DirectiveWord guarded_else_command(DirectiveInput *input, bool *ended) {
+    *ended = false;
     directive_next(input);
     while (directive_has(input, input->index)) {
         int32_t c = directive_peek(input);
@@ -150,7 +152,7 @@ static DirectiveWord guarded_else_command(DirectiveInput *input) {
         directive_next(input);
         bool line = false;
         if (!guarded_else_trivia(input, c, &line)) return directive_word(input, c, false, true, true);
-        if (line) break;
+        if (line) { *ended = true; break; }
     }
     return (DirectiveWord){0};
 }
