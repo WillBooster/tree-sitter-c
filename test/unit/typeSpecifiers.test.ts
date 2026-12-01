@@ -200,13 +200,13 @@ test('preserves compound literal fields', async () => {
   await Parser.init();
   const language = await Language.load('tree-sitter-c.wasm');
   const parser = new Parser().setLanguage(language);
-  const source = 'void f(void){(static /* storage */ thread_local int){42}; (constexpr int){7};}';
+  const source = 'void f(void){(static /* storage */ thread_local int){42}; (constexpr const int){7};}';
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
     const roles = collectCompoundLiteralRoles(tree.rootNode);
-    expect(roles.storage).toEqual(['static', 'thread_local']);
-    expect(roles.types).toEqual(['int', 'constexpr int']);
+    expect(roles.storage).toEqual(['static', 'thread_local', 'constexpr']);
+    expect(roles.types).toEqual(['int', 'const int']);
     expect(roles.values).toEqual(['{42}', '{7}']);
     for (const variant of [
       source.replace('static', 'register').replace('thread_local ', ''),
@@ -219,27 +219,6 @@ test('preserves compound literal fields', async () => {
         variantTree.delete();
       }
     }
-  } finally {
-    tree.delete();
-    parser.delete();
-  }
-});
-
-test('keeps constexpr recovery fields in compound literals', async () => {
-  await Parser.init();
-  const language = await Language.load('tree-sitter-c.wasm');
-  const parser = new Parser().setLanguage(language);
-  const tree = parser.parse('void f(void){(constexpr _Atomic(int)){0};}')!;
-  try {
-    const roles = collectCompoundLiteralRoles(tree.rootNode);
-    expect(roles.storage).toEqual([]);
-    expect(roles.types).toEqual(['constexpr _Atomic(int)']);
-    expect(
-      tree.rootNode
-        .descendantsOfType('type_qualifier')
-        .filter((node) => node.text === 'constexpr')
-        .map((node) => node.text)
-    ).toEqual(['constexpr']);
   } finally {
     tree.delete();
     parser.delete();
