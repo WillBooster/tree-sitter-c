@@ -1231,6 +1231,44 @@
         }
       ]
     },
+    "_preproc_operandless_expansion_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "directive",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_preproc_expansion"
+            },
+            "named": true,
+            "value": "preproc_directive"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "comment"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "pragma_operator"
+              }
+            ]
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_preproc_newline"
+        }
+      ]
+    },
     "preproc_if_in_header": {
       "type": "PREC",
       "value": 0,
@@ -4725,6 +4763,15 @@
         {
           "type": "SYMBOL",
           "name": "_enumerator_expansion"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_preproc_operandless_expansion_call"
+          },
+          "named": true,
+          "value": "preproc_call"
         },
         {
           "type": "PREC_RIGHT",
@@ -13079,6 +13126,10 @@
         },
         {
           "type": "STRING",
+          "value": "constexpr"
+        },
+        {
+          "type": "STRING",
           "value": "inline"
         },
         {
@@ -13113,10 +13164,6 @@
         {
           "type": "STRING",
           "value": "const"
-        },
-        {
-          "type": "STRING",
-          "value": "constexpr"
         },
         {
           "type": "STRING",
@@ -19145,8 +19192,15 @@
       ]
     },
     "version_number": {
-      "type": "PATTERN",
-      "value": "\\d+(\\.\\d+){0,2}"
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": -1,
+        "content": {
+          "type": "PATTERN",
+          "value": "\\d+(\\.\\d+){0,2}"
+        }
+      }
     },
     "gnu_asm_expression": {
       "type": "PREC",
@@ -19806,43 +19860,17 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "FIELD",
-                    "name": "storage_class",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_compound_literal_constexpr_specifier"
-                      },
-                      "named": true,
-                      "value": "storage_class_specifier"
-                    }
-                  },
-                  {
-                    "type": "BLANK"
-                  }
-                ]
+            "type": "FIELD",
+            "name": "storage_class",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_compound_literal_storage_class_specifier"
               },
-              {
-                "type": "FIELD",
-                "name": "storage_class",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_compound_literal_storage_class_specifier"
-                  },
-                  "named": true,
-                  "value": "storage_class_specifier"
-                }
-              }
-            ]
+              "named": true,
+              "value": "storage_class_specifier"
+            }
           }
         },
         {
@@ -19867,16 +19895,16 @@
         }
       ]
     },
-    "_compound_literal_constexpr_specifier": {
-      "type": "STRING",
-      "value": "constexpr"
-    },
     "_compound_literal_storage_class_specifier": {
       "type": "CHOICE",
       "members": [
         {
           "type": "STRING",
           "value": "static"
+        },
+        {
+          "type": "STRING",
+          "value": "constexpr"
         },
         {
           "type": "STRING",
@@ -21438,7 +21466,15 @@
               "members": [
                 {
                   "type": "PATTERN",
-                  "value": "[^>\\n]"
+                  "value": "[^>\\\\\\r\\n]"
+                },
+                {
+                  "type": "STRING",
+                  "value": "\\"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "\\\\(?:\\r\\n?|\\n\\r?)"
                 },
                 {
                   "type": "STRING",
@@ -23714,10 +23750,6 @@
     ],
     [
       "_declaration_specifiers"
-    ],
-    [
-      "_compound_literal_constexpr_specifier",
-      "type_qualifier"
     ],
     [
       "_marked_macro_type_specifiers"

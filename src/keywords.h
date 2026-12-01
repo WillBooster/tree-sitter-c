@@ -400,7 +400,6 @@ static const char *const function_macro_declaration_modifiers[] = {
   "alignas",
   "asm",
   "const",
-  "constexpr",
   "noreturn",
   "restrict",
   "volatile",

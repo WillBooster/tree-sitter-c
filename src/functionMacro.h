@@ -54,6 +54,7 @@ static bool function_macro_type_prefix_keyword(const MacroName *name, const char
 static bool function_macro_group(int32_t c, int32_t open, int32_t close, unsigned *depth, unsigned *nested, unsigned *braces);
 static void function_macro_note_literal(bool *literal, unsigned depth, unsigned nested, const MacroArgumentWord *word, int32_t c);
 static bool function_macro_tail_word(TSLexer *lexer, bool escaped, MacroPrototypeTail *tail);
+static bool function_macro_tail_modifier(const char *word, bool before_declarator);
 static MacroGroup function_macro_tail_group(TSLexer *lexer, int32_t c, MacroPrototypeTail *tail, const PragmaTrivia *trivia);
 static bool function_macro_tail_punctuator(TSLexer *lexer, int32_t c, MacroPrototypeTail *tail);
 static bool function_macro_declaration_continues(TSLexer *lexer, bool post_type, bool allow_braced, const PragmaTrivia *trivia);
@@ -661,8 +662,16 @@ static bool function_macro_tail_word(TSLexer *lexer, bool escaped, MacroPrototyp
     tail->modifier = pragma || (name.ascii && function_macro_word_in(word, function_macro_group_modifiers,
         sizeof(function_macro_group_modifiers) / sizeof(function_macro_group_modifiers[0])));
     return !tail->post_type || !keyword ||
-        function_macro_word_in(word, function_macro_declaration_modifiers,
-            sizeof(function_macro_declaration_modifiers) / sizeof(function_macro_declaration_modifiers[0]));
+        function_macro_tail_modifier(word, !tail->declarator_name && !tail->declarator_group);
+}
+
+static bool function_macro_tail_modifier(const char *word, bool before_declarator) {
+    if (before_declarator) {
+        return function_macro_word_in(word, function_macro_type_prefix_modifiers,
+            sizeof(function_macro_type_prefix_modifiers) / sizeof(function_macro_type_prefix_modifiers[0]));
+    }
+    return function_macro_word_in(word, function_macro_declaration_modifiers,
+        sizeof(function_macro_declaration_modifiers) / sizeof(function_macro_declaration_modifiers[0]));
 }
 
 static bool function_macro_argument_escape(TSLexer *lexer, MacroArgumentWord *word) {

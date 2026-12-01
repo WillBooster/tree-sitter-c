@@ -1556,3 +1556,39 @@ enum Colors {
 };
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Spliced enum includes and ignored expansion directives
+================================================================================
+
+enum Colors {
+  RED,
+#include <color\
+.inc>
+  ,
+#if 0
+#embed /* ignored */
+#include_next
+#endif
+  BLUE
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (enum_specifier
+    (type_identifier)
+    (enumerator_list
+      (enumerator
+        (identifier))
+      (preproc_include
+        (system_lib_string))
+      (preproc_if
+        (number_literal)
+        (preproc_call
+          (preproc_directive)
+          (comment))
+        (preproc_call
+          (preproc_directive)))
+      (enumerator
+        (identifier)))))
