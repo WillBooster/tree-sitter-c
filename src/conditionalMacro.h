@@ -41,12 +41,12 @@ static bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifdef, con
     bool escaped = false;
     bool qualifier = false;
     if (!conditional_macro_body(lexer, symbols, &escaped, &qualifier)) return false;
-    if (field && qualifier) {
-        lexer->result_symbol = qualifier_symbol;
-        return true;
-    }
     if (leading && conditional_macro_type_prefix(lexer, symbols, escaped)) {
         lexer->result_symbol = leading_symbol;
+        return true;
+    }
+    if (field && qualifier) {
+        lexer->result_symbol = qualifier_symbol;
         return true;
     }
     lexer->result_symbol = generic_symbol;
