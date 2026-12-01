@@ -37,26 +37,32 @@ static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *l
 
 static bool directive_label_skip_quote(DirectiveInput *input, int32_t quote) {
     if (quote != '"' && quote != '\'') return false;
-    while (directive_has(input, input->index) && directive_peek(input) != '\n') {
-        int32_t c = directive_next(input);
-        if (c == quote) break;
-        if (c == '\\' && directive_peek(input) != '\n') directive_next(input);
+    DirectiveInput scan = *input;
+    while (directive_has(&scan, scan.index) && directive_peek(&scan) != '\n') {
+        int32_t c = directive_next(&scan);
+        if (c == quote) {
+            *input = scan;
+            return true;
+        }
+        if (c == '\\' && directive_peek(&scan) != '\n') directive_next(&scan);
     }
-    return true;
+    return false;
 }
 
 static bool directive_label_find_close(DirectiveInput input) {
     DirectiveBuffer *buffer = input.buffer;
-    if (buffer->label_comment_close > input.byte) return true;
-    if (buffer->label_comments_exhausted) return false;
+    if (buffer->label_comment_limit > input.byte) return buffer->label_comment_closed;
     while (directive_has(&input, input.index)) {
-        if (directive_next(&input) == '*' && directive_peek(&input) == '/') {
-            buffer->label_comment_close = input.byte;
-            return true;
+        int32_t c = directive_next(&input);
+        if (c == '*' && directive_peek(&input) == '/') {
+            buffer->label_comment_limit = input.byte;
+            return buffer->label_comment_closed = true;
         }
+        if (c == '#' || c == ';' || c == '{' || c == '}' || c == '"' || c == '\'' ||
+            (c == '/' && (directive_peek(&input) == '*' || directive_peek(&input) == '/'))) break;
     }
-    buffer->label_comments_exhausted = true;
-    return false;
+    buffer->label_comment_limit = input.byte;
+    return buffer->label_comment_closed = false;
 }
 
 static bool directive_label_has_open_comment(DirectiveInput input) {
@@ -72,7 +78,6 @@ static bool directive_label_has_open_comment(DirectiveInput input) {
         open = !open;
     }
     return open && !directive_label_find_close(input);
-
 }
 
 static uint32_t directive_raw_node(RawDelimiterIndex *index, const char *word, unsigned length, bool insert);

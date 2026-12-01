@@ -41,8 +41,8 @@ typedef struct {
     uint32_t conditional_depth;
     RawDelimiterIndex raw_closings;
     DirectiveSpans *unclosed_raw, *raw_boundaries;
-    uint32_t label_comment_close;
-    bool label_comments_exhausted;
+    uint32_t label_comment_limit;
+    bool label_comment_closed;
     const uint32_t *raw_directive_start;
     // The characters stored last, as `DirectiveScan` keeps those it reads.
     uint64_t recent;
