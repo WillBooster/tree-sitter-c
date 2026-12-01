@@ -14678,6 +14678,10 @@
           },
           {
             "type": "STRING",
+            "value": "__int128"
+          },
+          {
+            "type": "STRING",
             "value": "bool"
           },
           {

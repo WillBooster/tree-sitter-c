@@ -38,6 +38,7 @@ static const char *const function_macro_keywords[] = {
   "__forceinline",
   "__inline",
   "__inline__",
+  "__int128",
   "__leave",
   "__ptr32",
   "__ptr64",
@@ -153,6 +154,7 @@ static const char *const function_macro_type_keywords[] = {
   "_Complex",
   "_Imaginary",
   "__complex__",
+  "__int128",
   "__typeof",
   "__typeof__",
   "__typeof_unqual",
@@ -195,6 +197,7 @@ static const char *const function_macro_type_keywords[] = {
 };
 static const char *const function_macro_scalar_type_keywords[] = {
   "_Bool",
+  "__int128",
   "bool",
   "char",
   "char16_t",
@@ -244,6 +247,7 @@ static const char *const function_macro_object_prefix_keywords[] = {
   "__forceinline",
   "__inline",
   "__inline__",
+  "__int128",
   "__restrict__",
   "__stdcall",
   "__thiscall",
