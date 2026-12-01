@@ -1027,12 +1027,13 @@ int status(void) __attribute__((ATTR(deprecated,)));
               (identifier))))))))
 
 ================================================================================
-Patch-level versions in enumerator attributes
+Version spellings in enumerator attributes
 ================================================================================
 
 enum Status {
-  READY __attribute__((availability(macos, introduced=10.15.2))) = 1,
-  NEXT [[clang::availability(macos, introduced=10.15.2)]],
+  READY __attribute__((availability(macos, introduced=10.15.\
+2))) = 1,
+  NEXT [[clang::availability(macos, introduced=10_15)]],
 };
 
 --------------------------------------------------------------------------------

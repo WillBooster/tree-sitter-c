@@ -1235,7 +1235,14 @@ module.exports = Object.assign(
             field('right', alias($._attribute_version_number, $.version_number))
           ),
 
-        _attribute_version_number: () => /\d+(\.\d+){2}/,
+        _attribute_version_number: () => {
+          const digits = seq(/\d+/, repeat(seq(repeat1(LINE_SPLICE), /\d+/)));
+          const component = /** @param {'.' | '_'} separator */ (separator) =>
+            seq(repeat(LINE_SPLICE), separator, repeat(LINE_SPLICE), digits);
+          const dot = component('.');
+          const underscore = component('_');
+          return token(seq(digits, choice(seq(dot, dot), seq(underscore, optional(underscore)))));
+        },
 
         attribute_declaration: ($) =>
           seq('[', '[', optional($.attribute), repeat(seq(',', optional($.attribute))), ']', ']'),
