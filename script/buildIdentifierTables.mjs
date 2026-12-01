@@ -11,17 +11,16 @@ export function buildIdentifierTables(parserSource) {
   const identifierSymbol = Number(symbolMatch[1]);
   const words = Uint16Array.from(tableMatch[1].match(/\d+/g) ?? [], Number);
   const lex = createLexTableReader(words);
-  const identifierStates = statesReachingIdentifier(lex, identifierSymbol);
-  const continuationState = identifierContinuationState(lex, identifierSymbol);
+  const { accepting, reachable } = statesReachingIdentifier(lex, identifierSymbol);
   const startStates = new Set(
     [...parserSource.matchAll(/\.lex_state(?:_after_extra)?\s*=\s*(\d+)/g)]
       .map((match) => Number(match[1]))
       .filter((state) => state < lex.stateCount)
   );
   assert.ok(startStates.size, 'Missing lexer modes in src/parser.c');
-  const startClasses = classifyIdentifierClasses(lex, [...startStates], identifierStates);
+  const startClasses = classifyIdentifierClasses(lex, [...startStates], reachable);
   for (const char of [' ', '\t', '\v', '\f', '\r', '\n']) startClasses[lex.asciiClass(char.codePointAt(0) ?? 0)] = 0;
-  const continueClasses = classifyIdentifierClasses(lex, [continuationState], identifierStates);
+  const continueClasses = classifyIdentifierClasses(lex, accepting, reachable);
   return `${formatCharacterRanges('start', lex, startClasses)}${formatCharacterRanges('continue', lex, continueClasses)}${formatAsciiMask('start', lex, startClasses)}${formatAsciiMask('continue', lex, continueClasses)}\n`;
 }
 
@@ -39,6 +38,8 @@ function statesReachingIdentifier(lex, symbol) {
       if (next >= 0) predecessors[next]?.add(state);
     }
   }
+  const accepting = [...pending];
+  assert.ok(accepting.length, 'Missing identifier accepting state');
   const reachable = new Set(pending);
   while (pending.length > 0) {
     const state = pending.pop();
@@ -49,25 +50,7 @@ function statesReachingIdentifier(lex, symbol) {
       pending.push(before);
     }
   }
-  return reachable;
-}
-
-/**
- * @param {ReturnType<typeof createLexTableReader>} lex
- * @param {number} symbol
- */
-function identifierContinuationState(lex, symbol) {
-  for (const character of 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_') {
-    const cls = lex.asciiClass(character.codePointAt(0) ?? 0);
-    const seen = new Set();
-    let state = 0;
-    while (state >= 0 && !seen.has(state)) {
-      seen.add(state);
-      state = lex.nextState(state, cls);
-    }
-    if (state >= 0 && lex.accepts(state, symbol)) return state;
-  }
-  throw new Error('Missing identifier continuation state');
+  return { accepting, reachable };
 }
 
 /**
