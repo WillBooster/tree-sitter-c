@@ -1185,10 +1185,7 @@ module.exports = Object.assign(
         _gnu_attribute: ($) => choice($.identifier, alias($._gnu_attribute_call, $.call_expression)),
 
         _gnu_attribute_call: ($) =>
-          seq(
-            field('function', $.identifier),
-            field('arguments', alias($._macro_attribute_argument_list, $.argument_list))
-          ),
+          seq(field('function', $.identifier), field('arguments', alias($._attribute_arguments, $.argument_list))),
 
         _macro_attribute_specifier: ($) => macroAttributeRule($, 'leading'),
 
@@ -1223,8 +1220,22 @@ module.exports = Object.assign(
           seq(
             optional(seq(field('prefix', $.identifier), '::')),
             field('name', $.identifier),
-            optional($.argument_list)
+            optional(alias($._attribute_arguments, $.argument_list))
           ),
+
+        _attribute_arguments: ($) =>
+          macroAttributeArgumentList(
+            choice(macroAttributeArgument($), alias($._attribute_version_assignment, $.assignment_expression))
+          ),
+
+        _attribute_version_assignment: ($) =>
+          seq(
+            field('left', $.identifier),
+            field('operator', '='),
+            field('right', alias($._attribute_version_number, $.version_number))
+          ),
+
+        _attribute_version_number: () => /\d+(\.\d+){2}/,
 
         attribute_declaration: ($) =>
           seq('[', '[', optional($.attribute), repeat(seq(',', optional($.attribute))), ']', ']'),

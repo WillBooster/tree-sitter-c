@@ -1025,3 +1025,42 @@ int status(void) __attribute__((ATTR(deprecated,)));
             (identifier)
             (argument_list
               (identifier))))))))
+
+================================================================================
+Patch-level versions in enumerator attributes
+================================================================================
+
+enum Status {
+  READY __attribute__((availability(macos, introduced=10.15.2))) = 1,
+  NEXT [[clang::availability(macos, introduced=10.15.2)]],
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (enum_specifier
+    (type_identifier)
+    (enumerator_list
+      (enumerator
+        (identifier)
+        (attribute_specifier
+          (argument_list
+            (call_expression
+              (identifier)
+              (argument_list
+                (identifier)
+                (assignment_expression
+                  (identifier)
+                  (version_number))))))
+        (number_literal))
+      (enumerator
+        (identifier)
+        (attribute_declaration
+          (attribute
+            (identifier)
+            (identifier)
+            (argument_list
+              (identifier)
+              (assignment_expression
+                (identifier)
+                (version_number)))))))))
