@@ -147,6 +147,19 @@ When both post-type guards are valid, prefer the continuation suffix so annotati
 First prototype guards check the prototype tail; post-type continuation guards inspect only their own argument group.
 Regenerate Unicode and keyword tables from the derived grammar's metadata.
 Import `buildIdentifierTables` from `@willbooster/tree-sitter-c/script/buildIdentifierTables.mjs` and pass the text of the generated `src/parser.c` to obtain the C declarations for the identifier ranges and ASCII masks. Define `TREE_SITTER_C_IDENTIFIER_HEADER` and `TREE_SITTER_C_KEYWORDS_HEADER` as quoted header names before including the scanner headers to select the grammar’s own tables. The default headers are `identifier.h` and `keywords.h`.
+The keyword header declares sorted arrays of ASCII strings. Use bytewise `strcmp` order within each array and size
+`FUNCTION_MACRO_KEYWORD_MAX_LENGTH` for the longest spelling. The arrays have the following roles.
+
+| Array                                   | Words to include                                                                                                                          |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `function_macro_keywords`               | All keyword spellings the scanner must distinguish from annotation names.                                                                 |
+| `function_macro_type_keywords`          | Keywords that introduce a type specifier.                                                                                                 |
+| `function_macro_scalar_type_keywords`   | Built-in scalar type spellings.                                                                                                           |
+| `function_macro_declaration_modifiers`  | Qualifiers, attributes and calling-convention words in declarations.                                                                      |
+| `function_macro_type_prefix_modifiers`  | Declaration modifiers and storage classes that can precede a type.                                                                        |
+| `function_macro_object_prefix_keywords` | Built-in type words, size modifiers, declaration modifiers, storage classes and typedef introducers that can start an object declaration. |
+| `function_macro_group_modifiers`        | Modifiers or type introducers whose following parenthesized group belongs to the same specifier.                                          |
+
 The primitive keyword data shared by grammar generation and object-prefix classification is in `src/grammarKeywords.cjs`.
 The `_preproc_function_name` token ends before splices used to determine adjacency, so the `_preproc_lparen`
 scanner must skip those splices again to reach `(`.
