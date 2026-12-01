@@ -1236,12 +1236,23 @@ module.exports = Object.assign(
           ),
 
         _attribute_version_number: () => {
-          const digits = seq(/\d+/, repeat(seq(repeat1(LINE_SPLICE), /\d+/)));
-          const component = /** @param {'.' | '_'} separator */ (separator) =>
-            seq(repeat(LINE_SPLICE), separator, repeat(LINE_SPLICE), digits);
-          const dot = component('.');
-          const underscore = component('_');
-          return token(seq(digits, choice(seq(dot, dot), seq(underscore, optional(underscore)))));
+          const splice = repeat1(LINE_SPLICE);
+          const splices = repeat(LINE_SPLICE);
+          const splicedDigits = seq(/\d+/, repeat1(seq(splice, /\d+/)));
+          const digits = choice(/\d+/, splicedDigits);
+          const dot = seq(splices, '.', splices);
+          const underscore = seq(splices, '_', splices);
+          const splicedDot = choice(seq(splice, '.', splices), seq('.', splice));
+          // Ordinary integers and decimals already use the attribute's expression grammar.
+          return token(
+            choice(
+              seq(digits, dot, digits, dot, digits),
+              seq(digits, underscore, digits, optional(seq(underscore, digits))),
+              seq(splicedDigits, optional(seq(dot, digits))),
+              seq(digits, splicedDot, digits),
+              seq(digits, dot, splicedDigits)
+            )
+          );
         },
 
         attribute_declaration: ($) =>

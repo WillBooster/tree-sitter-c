@@ -1033,7 +1033,8 @@ Version spellings in enumerator attributes
 enum Status {
   READY __attribute__((availability(macos, introduced=10.15.\
 2))) = 1,
-  NEXT [[clang::availability(macos, introduced=10_15)]],
+  NEXT [[clang::availability(macos, introduced=10_15, deprecated=10.1\
+6)]],
 };
 
 --------------------------------------------------------------------------------
@@ -1062,6 +1063,9 @@ enum Status {
             (identifier)
             (argument_list
               (identifier)
+              (assignment_expression
+                (identifier)
+                (version_number))
               (assignment_expression
                 (identifier)
                 (version_number)))))))))
