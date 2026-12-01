@@ -27,6 +27,7 @@ test('preserves declaration types and names when size and signedness specifiers 
       ['declaration', 'int static long', 'y'],
       ['declaration', 'signed static char', 'z'],
       ['declaration', 'unsigned const int', 'qualified'],
+      ['declaration', 'unsigned __attribute__((aligned(8))) int', 'aligned'],
       ['function_definition', 'int static long inline long', 'function(void)'],
       ['parameter_declaration', 'void', undefined],
       ['field_declaration', 'unsigned const long', 'field'],
@@ -36,7 +37,7 @@ test('preserves declaration types and names when size and signedness specifiers 
       ['parameter_declaration', 'unsigned const int', 'argument'],
       ['declaration', 'unsigned register long', 'local = argument'],
       ['type_descriptor', 'unsigned const long', undefined],
-      ['type_descriptor', 'unsigned const long', undefined],
+      ['type_descriptor', 'unsigned __attribute__((aligned(8))) long', undefined],
       ['declaration', 'int', 'ordinary'],
       ['declaration', 'long', 'untyped'],
     ]);

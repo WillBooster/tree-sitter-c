@@ -4202,6 +4202,10 @@
       "required": false,
       "types": [
         {
+          "type": "attribute_specifier",
+          "named": true
+        },
+        {
           "type": "storage_class_specifier",
           "named": true
         },

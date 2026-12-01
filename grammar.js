@@ -414,6 +414,8 @@ module.exports = Object.assign(
         [$.type_definition, $.type_specifier, $.sized_type_specifier],
         [$.type_definition, $.type_specifier, $._sized_bit_int_specifier],
         [$._type_declarator, $.sized_type_specifier],
+        [$._sized_type_name, $._enum_underlying_type],
+        [$._type_declarator, $.sized_type_specifier, $._sized_bit_int_specifier],
         [$.macro_specifier, $.expression],
         [$.macro_specifier, $.type_specifier],
         [$._macro_declaration_specifiers, $._declaration_modifiers],
@@ -3057,7 +3059,7 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
   const type = opaqueType === undefined ? knownType : choice(opaqueType, knownType);
   const modifier = choice('signed', 'unsigned', 'long', 'short', '_Complex', '_Imaginary', '__complex__');
   const interleaved = repeat(
-    allowStorage ? choice(sym('type_qualifier'), sym('storage_class_specifier')) : sym('type_qualifier')
+    choice(sym('attribute_specifier'), sym('type_qualifier'), ...(allowStorage ? [sym('storage_class_specifier')] : []))
   );
   const modifiers = repeat(seq(interleaved, modifier));
   const typedTail = seq(interleaved, field('type', type), modifiers);
