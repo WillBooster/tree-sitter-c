@@ -41,6 +41,7 @@ typedef struct {
     uint32_t conditional_depth;
     RawDelimiterIndex raw_closings;
     DirectiveSpans *unclosed_raw, *raw_boundaries;
+    uint32_t label_quote_failure_start[2], label_quote_failure_end[2];
     uint32_t label_comment_limit;
     bool label_comment_closed;
     const uint32_t *raw_directive_start;

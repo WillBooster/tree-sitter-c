@@ -37,6 +37,10 @@ static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *l
 
 static bool directive_label_skip_quote(DirectiveInput *input, int32_t quote) {
     if (quote != '"' && quote != '\'') return false;
+    unsigned kind = quote == '"';
+    DirectiveBuffer *buffer = input->buffer;
+    if (input->byte >= buffer->label_quote_failure_start[kind] && input->byte < buffer->label_quote_failure_end[kind])
+        return false;
     DirectiveInput scan = *input;
     while (directive_has(&scan, scan.index) && directive_peek(&scan) != '\n') {
         int32_t c = directive_next(&scan);
@@ -46,6 +50,8 @@ static bool directive_label_skip_quote(DirectiveInput *input, int32_t quote) {
         }
         if (c == '\\' && directive_peek(&scan) != '\n') directive_next(&scan);
     }
+    buffer->label_quote_failure_start[kind] = input->byte;
+    buffer->label_quote_failure_end[kind] = scan.byte;
     return false;
 }
 
