@@ -448,6 +448,8 @@ module.exports = Object.assign(
         [$.type_specifier, $.macro_type_specifier],
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
+        [sym('_declarator'), sym('_grouped_parameter_name'), sym('type_specifier')],
+        [sym('_declarator'), sym('_grouped_parameter_name')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -1273,8 +1275,25 @@ module.exports = Object.assign(
             alias($._parameter_function_declarator, $.function_declarator),
             $.array_declarator,
             $.parenthesized_declarator,
+            alias(sym('_grouped_parameter_name'), $.parenthesized_declarator),
             $.identifier,
             alias(VA_ARG_KEYWORDS, $.identifier)
+          ),
+
+        _grouped_parameter_name: ($) =>
+          prec.dynamic(
+            1,
+            seq(
+              '(',
+              field(
+                'declarator',
+                choice(
+                  reserved('marker', $.identifier),
+                  alias(sym('_grouped_parameter_name'), $.parenthesized_declarator)
+                )
+              ),
+              ')'
+            )
           ),
 
         // After a first leading marker, a macro-cased name lexes as `_macro_case_identifier`, since the marker may also
