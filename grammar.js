@@ -398,7 +398,6 @@ module.exports = Object.assign(
         [$._compound_literal_storage_class_specifier, $._type_name_specifier],
         [$._field_declaration_specifiers],
         [$._sized_type_identifier, $._enum_underlying_type],
-        [$._sized_type_name, $.sized_type_specifier, $._sized_bit_int_specifier],
         [$.type_specifier, $._sized_type_identifier, $.macro_specifier],
         [$.type_specifier, $._sized_type_identifier],
         [$._sized_type_identifier, $.macro_specifier],

@@ -25542,11 +25542,6 @@
       "_enum_underlying_type"
     ],
     [
-      "_sized_type_name",
-      "sized_type_specifier",
-      "_sized_bit_int_specifier"
-    ],
-    [
       "type_specifier",
       "_sized_type_identifier",
       "macro_specifier"
