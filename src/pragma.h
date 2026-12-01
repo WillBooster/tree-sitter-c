@@ -177,15 +177,18 @@ static bool scan_pragma_spacing(TSLexer *lexer, bool logical_line) {
         switch (c) {
             case '\\':
                 lexer->advance(lexer, false);
-                if (!scan_preproc_newline(lexer, false)) return false;
+                if (scan_preproc_newline(lexer, false)) continue;
                 break;
             case '/':
-                if (!scan_pragma_comment(lexer)) return false;
+                if (scan_pragma_comment(lexer)) continue;
                 break;
             default:
                 if (!pragma_spacing_character(c, logical_line)) return true;
                 lexer->advance(lexer, false);
+                continue;
         }
+        if (logical_line) lexer->mark_end(lexer);
+        return false;
     }
 }
 

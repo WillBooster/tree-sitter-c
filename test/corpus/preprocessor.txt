@@ -1580,7 +1580,7 @@ enum Colors {
 #include /* no path in this branch */
 #import /* no operand */
 #import /* no operand */ _Pragma("once")
-#import _Pragma("diagnostic push"
+#import _Pragma("diagnostic push" /
 #import _Pragma( /* disabled */
 #endif
   BLUE
