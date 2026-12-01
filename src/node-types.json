@@ -4074,11 +4074,6 @@
     }
   },
   {
-    "type": "primitive_type",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "raw_string_literal",
     "named": true,
     "fields": {}
@@ -5473,6 +5468,10 @@
     "type": "preproc_empty",
     "named": true,
     "extra": true
+  },
+  {
+    "type": "primitive_type",
+    "named": true
   },
   {
     "type": "register",

@@ -626,20 +626,7 @@ module.exports = Object.assign(
         $._abstract_declarator,
       ],
 
-      reserved: {
-        global: () => [],
-        marker: ($) => [$._primitive_type_keyword, $._standard_typedef_name],
-        declarator: ($) => [
-          $._primitive_type_keyword,
-          'signed',
-          'unsigned',
-          'long',
-          'short',
-          '_Complex',
-          '_Imaginary',
-          '__complex__',
-        ],
-      },
+      reserved: { global: () => [], marker: ($) => [$.primitive_type] },
 
       word: ($) => $.identifier,
 
@@ -1675,11 +1662,10 @@ module.exports = Object.assign(
 
         _sized_bit_int_specifier: ($) => sizedTypeSpecifier($.bit_int_specifier),
 
-        primitive_type: ($) => choice($._primitive_type_keyword, $._standard_typedef_name),
-        _primitive_type_keyword: () => token(choice(...primitiveTypeKeywords)),
-        _standard_typedef_name: () =>
+        primitive_type: () =>
           token(
             choice(
+              ...primitiveTypeKeywords,
               'size_t',
               'ssize_t',
               'ptrdiff_t',
@@ -2536,6 +2522,8 @@ module.exports = Object.assign(
         _empty_declaration: ($) =>
           choice(
             seq(
+              repeat($.ms_declspec_modifier),
+              choice($.macro_specifier, $._leading_conditional_macro_specifier),
               repeat(choice($.ms_declspec_modifier, $.macro_specifier, $._leading_conditional_macro_specifier)),
               $.type_specifier,
               repeat($.type_qualifier),
@@ -2973,7 +2961,7 @@ function declarationDeclaratorRule($, functionDeclarator) {
     functionDeclarator,
     $.array_declarator,
     $.parenthesized_declarator,
-    reserved('declarator', $.identifier),
+    $.identifier,
     alias(VA_ARG_KEYWORDS, $.identifier)
   );
 }
@@ -3075,7 +3063,7 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
   const qualifiers = allowStorage
     ? choice(sym('type_qualifier'), sym('storage_class_specifier'))
     : sym('type_qualifier');
-  const interleaved = repeat(choice(sym('attribute_specifier'), qualifiers));
+  const interleaved = repeat(choice(prec.dynamic(2, sym('attribute_specifier')), qualifiers));
   const modifiers = repeat(seq(interleaved, modifier));
   const typedTail = seq(interleaved, field('type', knownType), modifiers);
   return choice(
