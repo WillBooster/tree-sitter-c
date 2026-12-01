@@ -35,12 +35,23 @@ static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *l
     return true;
 }
 
+static bool directive_label_skip_quote(DirectiveInput *input, int32_t quote) {
+    if (quote != '"' && quote != '\'') return false;
+    while (directive_has(input, input->index) && directive_peek(input) != '\n') {
+        int32_t c = directive_next(input);
+        if (c == quote) break;
+        if (c == '\\' && directive_peek(input) != '\n') directive_next(input);
+    }
+    return true;
+}
+
 static bool directive_label_has_open_comment(DirectiveInput input) {
     static const char *const delimiters[] = {"/*", "*/"};
     bool open = false;
     while (directive_has(&input, input.index) && directive_peek(&input) != '\n') {
         int32_t c = directive_next(&input);
         int32_t next = directive_peek(&input);
+        if (!open && directive_label_skip_quote(&input, c)) continue;
         if (!open && c == '/' && next == '/') return false;
         if (c != delimiters[open][0] || next != delimiters[open][1]) continue;
         directive_next(&input);
