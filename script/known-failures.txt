@@ -40,7 +40,6 @@ examples/curl/lib/ftp.c
 examples/curl/lib/getinfo.c
 examples/curl/lib/hash.c
 examples/curl/lib/http.c
-examples/curl/lib/http_proxy.c
 examples/curl/lib/idn.c
 examples/curl/lib/if2ip.c
 examples/curl/lib/if2ip.h
@@ -57,7 +56,6 @@ examples/curl/lib/openldap.c
 examples/curl/lib/peer.c
 examples/curl/lib/pingpong.h
 examples/curl/lib/pop3.c
-examples/curl/lib/proxy.c
 examples/curl/lib/rand.c
 examples/curl/lib/rand.h
 examples/curl/lib/ratelimit.c
@@ -76,9 +74,7 @@ examples/curl/lib/url.c
 examples/curl/lib/vauth/digest.c
 examples/curl/lib/vauth/digest_sspi.c
 examples/curl/lib/vauth/gsasl.c
-examples/curl/lib/vdns/cf-dns.c
 examples/curl/lib/vdns/dnscache.c
-examples/curl/lib/vdns/doh.c
 examples/curl/lib/vdns/hostip.c
 examples/curl/lib/vdns/hostip4.c
 examples/curl/lib/vquic/cf-ngtcp2-proxy.c
@@ -403,7 +399,6 @@ examples/git/t/helper/test-string-list.c
 examples/git/t/helper/test-trace2.c
 examples/git/t/t4051/appended1.c
 examples/git/t/t4051/appended2.c
-examples/git/t/unit-tests/clar/clar.c
 examples/git/t/unit-tests/clar/example/main.c
 examples/git/t/unit-tests/clar/test/main.c
 examples/git/t/unit-tests/clar/test/suites/main.c

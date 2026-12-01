@@ -1,3 +1,4 @@
+// code-gauge-allow-file fileNcss -- Directive facts and their storage lifecycle share the same private representation.
 #ifndef TREE_SITTER_C_DIRECTIVE_FACTS_H_
 #define TREE_SITTER_C_DIRECTIVE_FACTS_H_
 
@@ -28,6 +29,7 @@ typedef struct {
 typedef struct {
     uint8_t **starts, **ends, **comments;
     uint32_t pages;
+    uint8_t *guarded_else;
     DirectiveOffsets directive_starts, directive_ends;
     DirectiveBarriers barriers;
     DirectiveSpans line_ends;
@@ -333,6 +335,8 @@ static void empty_directives_release(EmptyDirectives *state) {
     }
     state->starts = state->ends = state->comments = NULL;
     state->pages = 0;
+    free(state->guarded_else);
+    state->guarded_else = NULL;
     free(state->directive_starts.items);
     free(state->directive_ends.items);
     free(state->barriers.items);

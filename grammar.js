@@ -449,7 +449,6 @@ module.exports = Object.assign(
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
         [$.sized_type_specifier],
-        [$.if_statement],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
         [$.type_qualifier, $.atomic_type_specifier],
@@ -553,6 +552,9 @@ module.exports = Object.assign(
         sym('_preproc_endif'),
         sym('_preproc_pragma'),
         sym('preproc_directive'),
+        sym('_guarded_else_if'),
+        sym('_guarded_else_ifdef'),
+        sym('_guarded_else_ifndef'),
       ],
 
       mergeableExternals: () => [
@@ -785,7 +787,13 @@ module.exports = Object.assign(
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
         ...preprocIf('', () => sym('_block_item')),
         ...preprocIf('_in_statement', () => sym('_block_item')),
-        ...preprocIf('_in_if_alternative', () => sym('else_clause'), 0, false),
+        ...preprocIf(
+          '_in_if_alternative',
+          () => choice(sym('_block_item'), sym('else_clause'), guardedElseDirective()),
+          0,
+          true,
+          (command) => alias(sym('_guarded_else_' + command), '#' + command)
+        ),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
         ...preprocIf('_in_enumerator_list', () => sym('_enumerator_list_item')),
@@ -1886,30 +1894,16 @@ module.exports = Object.assign(
 
         expression_statement: ($) => seq(optional(choice($.expression, $.comma_expression)), ';'),
 
-        if_statement: ($) => {
-          const head = seq(
-            'if',
-            field('condition', $.parenthesized_expression),
-            field('consequence', $._single_statement)
-          );
-          return choice(
-            head,
-            prec.right(seq(head, field('alternative', $.else_clause))),
-            prec.dynamic(
-              -1,
-              seq(
-                head,
-                field(
-                  'alternative',
-                  choice(
-                    alias(sym('preproc_if_in_if_alternative'), sym('preproc_if')),
-                    alias(sym('preproc_ifdef_in_if_alternative'), sym('preproc_ifdef'))
-                  )
-                )
-              )
+        if_statement: ($) =>
+          prec.right(
+            seq(
+              'if',
+              field('condition', $.parenthesized_expression),
+              field('consequence', $._single_statement),
+              repeat(field('alternative', guardedElseDirective())),
+              optional(field('alternative', $.else_clause))
             )
-          );
-        },
+          ),
 
         defer_statement: ($) => seq('_Defer', field('body', $._single_statement)),
 
@@ -3095,8 +3089,9 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
  * @param {boolean} repeatContent
  *
  * @returns {import('./types/treeSitterDsl').RuleBuilders<string, string>}
+ * @param {(command: string) => import('./types/treeSitterDsl').AliasRule} [opener]
  */
-function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
+function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener = preprocessor) {
   function alternativeBlock() {
     return choice(
       ...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) =>
@@ -3110,7 +3105,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
       prec(
         precedence,
         seq(
-          preprocessor('if'),
+          opener('if'),
           field('condition', sym('_preproc_expression')),
           alias(token(/\r\n?|\n\r?/), '\n'),
           repeatContent ? repeat(content($)) : optional(content($)),
@@ -3123,7 +3118,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
       prec(
         precedence,
         seq(
-          choice(preprocessor('ifdef'), preprocessor('ifndef')),
+          choice(opener('ifdef'), opener('ifndef')),
           field('name', sym('identifier')),
           repeatContent ? repeat(content($)) : optional(content($)),
           field('alternative', optional(alternativeBlock())),
@@ -3157,6 +3152,13 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
         )
       ),
   };
+}
+
+function guardedElseDirective() {
+  return choice(
+    alias(sym('preproc_if_in_if_alternative'), sym('preproc_if')),
+    alias(sym('preproc_ifdef_in_if_alternative'), sym('preproc_ifdef'))
+  );
 }
 
 /**

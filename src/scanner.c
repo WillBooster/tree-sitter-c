@@ -1,6 +1,6 @@
 #include "conditionalMacro.h"
 #include "gnuRawString.h"
-#include "emptyDirectives.h"
+#include "guardedElse.h"
 
 typedef struct {
     EmptyDirectives directives;
@@ -41,6 +41,9 @@ enum TokenType {
     PREPROC_ENDIF,
     PREPROC_PRAGMA,
     PREPROC_DIRECTIVE,
+    GUARDED_ELSE_IF,
+    GUARDED_ELSE_IFDEF,
+    GUARDED_ELSE_IFNDEF,
     TOKEN_COUNT
 };
 
@@ -214,7 +217,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 33, "trailing tokens are all extras");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 36, "trailing tokens are all extras");
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -272,15 +275,38 @@ static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, 
     return scan_preproc_tokens(state, lexer, valid_symbols);
 }
 
+static bool scan_guarded_else(EmptyDirectives *state, TSLexer *lexer, uint32_t byte, TSSymbol symbol) {
+    TSLexerCheckpoint end;
+    lexer->get_mark_end_checkpoint(lexer, &end);
+    bool alternative = guarded_else_lookup(state, lexer, byte);
+    lexer->mark_end_at(lexer, &end);
+    if (alternative) lexer->result_symbol = symbol;
+    return alternative;
+}
+
+static TSSymbol guarded_else_symbol(const char *word) {
+    if (strcmp(word, "if") == 0) return GUARDED_ELSE_IF;
+    if (strcmp(word, "ifdef") == 0) return GUARDED_ELSE_IFDEF;
+    return strcmp(word, "ifndef") == 0 ? GUARDED_ELSE_IFNDEF : 0;
+}
+
+// code-gauge-allow functionCognitiveComplexity -- Recovery, alternative and marker tokens are chosen in priority order from the same directive prefix.
 static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery) {
     char word[10] = {0};
     uint32_t keyword_end = 0;
+    TSLexerPosition start;
+    lexer->get_position(lexer, &start);
     bool at_start = empty_directives_at_start(state, lexer);
     if ((!at_start && !error_recovery) || !empty_directives_scan_word(lexer, word, sizeof word, &keyword_end)) return false;
     if (!at_start || !empty_directives_has_keyword_end(state, keyword_end)) {
         if (!error_recovery) return false;
         lexer->result_symbol = GNU_RAW_STRING_BODY;
         return true;
+    }
+    TSSymbol guarded = error_recovery ? 0 : guarded_else_symbol(word);
+    if (guarded && valid_symbols[guarded]) {
+        if (scan_guarded_else(state, lexer, start.bytes, guarded)) return true;
+        return empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
     }
     bool ifdef = strcmp(word, "ifdef") == 0;
     bool conditional = !error_recovery && (valid_symbols[LEADING_CONDITIONAL_MARKER_IFDEF] ||

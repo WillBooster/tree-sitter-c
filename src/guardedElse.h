@@ -1,0 +1,148 @@
+#ifndef TREE_SITTER_C_GUARDED_ELSE_H_
+#define TREE_SITTER_C_GUARDED_ELSE_H_
+
+#include "emptyDirectives.h"
+
+typedef struct {
+    uint32_t opener;
+    bool empty, earlier_empty, fallback, alternative;
+} GuardedElseFrame;
+
+typedef struct {
+    GuardedElseFrame *frames;
+    uint32_t depth, capacity;
+} GuardedElseStack;
+
+static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command);
+static void guarded_else_compact(DirectiveInput *input);
+static void guarded_else_skip_line(DirectiveInput *input);
+static bool guarded_else_trivia(DirectiveInput *input, int32_t c, bool *line);
+static bool guarded_else_arm(DirectiveInput *input, GuardedElseFrame *frame, uint32_t end);
+static DirectiveWord guarded_else_command(DirectiveInput *input);
+static uint32_t guarded_else_index(const DirectiveOffsets *starts, uint32_t byte);
+
+static bool guarded_else_opener(const char *word) {
+    return strcmp(word, "if") == 0 || strcmp(word, "ifdef") == 0 || strcmp(word, "ifndef") == 0;
+}
+
+// code-gauge-allow functionNcss -- A single pass owns the stack and buffer until all nested directives have been classified.
+static bool guarded_else_lookup(EmptyDirectives *state, TSLexer *lexer, uint32_t byte) {
+    const DirectiveOffsets *starts = &state->directive_starts;
+    uint32_t first = guarded_else_index(starts, byte);
+    if (first == starts->count) return false;
+    if (!state->guarded_else) state->guarded_else = calloc(starts->count, 1);
+    if (!state->guarded_else) return false;
+    if (state->guarded_else[first]) return state->guarded_else[first] == 2;
+
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    DirectiveBuffer buffer = {.lexer = lexer, .fill_byte = position.bytes};
+    directive_unit_classes(buffer.classes);
+    DirectiveInput input = {.buffer = &buffer, .byte = position.bytes};
+    GuardedElseStack stack = {0};
+    uint32_t i = first;
+    DirectiveWord command = {.directive = "if"};
+    while (!buffer.failed && guarded_else_update(&stack, state->guarded_else, i, command.directive)) {
+        guarded_else_skip_line(&input);
+        i++;
+        while (i < starts->count && starts->items[i] < input.byte) i++;
+        if (i == starts->count || !guarded_else_arm(&input, &stack.frames[stack.depth - 1], starts->items[i])) break;
+        guarded_else_compact(&input);
+        command = guarded_else_command(&input);
+    }
+    free(stack.frames);
+    directive_release(&buffer);
+    return state->guarded_else[first] == 2;
+}
+
+static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command) {
+    if (guarded_else_opener(command)) {
+        if (!directive_grow_items((void **)&stack->frames, stack->depth, &stack->capacity, sizeof(*stack->frames))) return false;
+        stack->frames[stack->depth++] = (GuardedElseFrame){.opener = i, .empty = true};
+        cache[i] = 1;
+        return true;
+    }
+    GuardedElseFrame *frame = &stack->frames[stack->depth - 1];
+    if (strcmp(command, "endif") == 0) {
+        cache[frame->opener] = frame->alternative ? 2 : 1;
+        if (!--stack->depth) return false;
+        GuardedElseFrame *parent = frame - 1;
+        parent->alternative |= parent->empty && frame->alternative;
+        parent->empty &= frame->empty || frame->earlier_empty || !frame->fallback;
+    } else if (strcmp(command, "else") == 0 || strcmp(command, "elif") == 0 ||
+               strcmp(command, "elifdef") == 0 || strcmp(command, "elifndef") == 0) {
+        frame->earlier_empty |= frame->empty;
+        frame->empty = true;
+        frame->fallback |= strcmp(command, "else") == 0;
+    }
+    return true;
+}
+
+static void guarded_else_compact(DirectiveInput *input) {
+    directive_shift(input->buffer, input->index);
+    *input = (DirectiveInput){.buffer = input->buffer, .byte = input->byte};
+}
+
+static void guarded_else_skip_line(DirectiveInput *input) {
+    while (directive_has(input, input->index)) {
+        int32_t c = directive_next(input);
+        bool line = false;
+        if (c == '\n' || (guarded_else_trivia(input, c, &line) && line)) break;
+        if (c == '"' || c == '\'') {
+            if (directive_quoted(input, c)) break;
+        } else if (preproc_word(c, false)) {
+            directive_word(input, c, true, false, false);
+        }
+    }
+}
+
+static bool guarded_else_trivia(DirectiveInput *input, int32_t c, bool *line) {
+    if (pragma_space(c)) return true;
+    if (c != '/') return false;
+    int32_t next = directive_peek(input);
+    return (next == '/' || next == '*') && directive_comment(input, line);
+}
+
+static bool guarded_else_arm(DirectiveInput *input, GuardedElseFrame *frame, uint32_t end) {
+    while (input->byte < end && directive_has(input, input->index)) {
+        if (input->index >= DIRECTIVE_PAGE_SIZE) guarded_else_compact(input);
+        if (!frame->empty) {
+            directive_physical_next(input);
+        } else {
+            int32_t c = directive_next(input);
+            bool line = false;
+            if (guarded_else_trivia(input, c, &line)) continue;
+            if (c == 'e') {
+                DirectiveWord word = directive_word(input, c, false, true, true);
+                frame->alternative |= strcmp(word.directive, "else") == 0;
+            }
+            frame->empty = false;
+        }
+    }
+    return input->byte == end && directive_peek(input) == '#';
+}
+
+static DirectiveWord guarded_else_command(DirectiveInput *input) {
+    directive_next(input);
+    while (directive_has(input, input->index)) {
+        int32_t c = directive_peek(input);
+        if (c == '\n') break;
+        directive_next(input);
+        bool line = false;
+        if (!guarded_else_trivia(input, c, &line)) return directive_word(input, c, false, true, true);
+        if (line) break;
+    }
+    return (DirectiveWord){0};
+}
+
+static uint32_t guarded_else_index(const DirectiveOffsets *starts, uint32_t byte) {
+    uint32_t low = 0, high = starts->count;
+    while (low < high) {
+        uint32_t mid = low + (high - low) / 2;
+        if (starts->items[mid] < byte) low = mid + 1;
+        else high = mid;
+    }
+    return low < starts->count && starts->items[low] == byte ? low : starts->count;
+}
+
+#endif
