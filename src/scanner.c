@@ -164,7 +164,7 @@ static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, c
 
 static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     EmptyDirectives *state = scanner_directives(scanner);
-    if (empty_directives_at_line_end(state, lexer)) return false;
+    if (!valid_symbols[PREPROC_NEWLINE] && empty_directives_at_line_end(state, lexer)) return false;
     if (any_preproc_body_valid(valid_symbols)) return scan_non_declaration_tokens(state, lexer, valid_symbols);
     int32_t peeked = peek_after_ascii_spaces(lexer);
     if (peeked >= 0) {
