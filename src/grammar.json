@@ -11748,8 +11748,13 @@
           "value": "primitive_type"
         },
         {
-          "type": "SYMBOL",
-          "name": "primitive_type"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "primitive_type"
+          },
+          "named": true,
+          "value": "type_identifier"
         }
       ]
     },
@@ -15145,6 +15150,74 @@
           {
             "type": "STRING",
             "value": "void"
+          },
+          {
+            "type": "STRING",
+            "value": "_Float16"
+          },
+          {
+            "type": "STRING",
+            "value": "_Float32"
+          },
+          {
+            "type": "STRING",
+            "value": "_Float64"
+          },
+          {
+            "type": "STRING",
+            "value": "_Float128"
+          },
+          {
+            "type": "STRING",
+            "value": "_Float32x"
+          },
+          {
+            "type": "STRING",
+            "value": "_Float64x"
+          },
+          {
+            "type": "STRING",
+            "value": "_Float128x"
+          },
+          {
+            "type": "STRING",
+            "value": "_Decimal32"
+          },
+          {
+            "type": "STRING",
+            "value": "_Decimal64"
+          },
+          {
+            "type": "STRING",
+            "value": "_Decimal96"
+          },
+          {
+            "type": "STRING",
+            "value": "_Decimal128"
+          },
+          {
+            "type": "STRING",
+            "value": "_Decimal64x"
+          },
+          {
+            "type": "STRING",
+            "value": "_Decimal128x"
+          },
+          {
+            "type": "STRING",
+            "value": "__fp16"
+          },
+          {
+            "type": "STRING",
+            "value": "__float80"
+          },
+          {
+            "type": "STRING",
+            "value": "__float128"
+          },
+          {
+            "type": "STRING",
+            "value": "__ibm128"
           },
           {
             "type": "STRING",
