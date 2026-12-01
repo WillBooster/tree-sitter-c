@@ -925,9 +925,9 @@ Attributes on enumeration constants
 ================================================================================
 
 enum Color {
-  RED [[deprecated("use GREEN")]] [[maybe_unused]],
+  RED [[]] [[deprecated("use GREEN")]] [[maybe_unused]],
   GREEN = 2,
-  BLUE [[deprecated]] = 3,
+  BLUE [[,deprecated,,]] = 3,
   ORANGE __attribute__((deprecated("use GREEN"))),
   PURPLE __attribute__((deprecated)) = 5,
 };
@@ -940,6 +940,7 @@ enum Color {
     (enumerator_list
       (enumerator
         (identifier)
+        (attribute_declaration)
         (attribute_declaration
           (attribute
             (identifier)
