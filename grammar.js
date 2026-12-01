@@ -1176,7 +1176,15 @@ module.exports = Object.assign(
             field('body', choice($.function_definition, $.declaration, $.declaration_list))
           ),
 
-        attribute_specifier: ($) => seq(choice('__attribute__', '__attribute'), '(', $.argument_list, ')'),
+        attribute_specifier: ($) =>
+          seq(choice('__attribute__', '__attribute'), '(', alias($._gnu_attribute_list, $.argument_list), ')'),
+
+        _gnu_attribute_list: ($) =>
+          seq('(', optional($._gnu_attribute), repeat(seq(',', optional($._gnu_attribute))), ')'),
+
+        _gnu_attribute: ($) => choice($.identifier, alias($._gnu_attribute_call, $.call_expression)),
+
+        _gnu_attribute_call: ($) => seq(field('function', $.identifier), field('arguments', $.argument_list)),
 
         _macro_attribute_specifier: ($) => macroAttributeRule($, 'leading'),
 

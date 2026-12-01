@@ -928,7 +928,7 @@ enum Color {
   RED [[]] [[deprecated("use GREEN")]] [[maybe_unused]],
   GREEN = 2,
   BLUE [[,deprecated,,]] = 3,
-  ORANGE __attribute__((deprecated("use GREEN"))),
+  ORANGE __attribute__((,deprecated("use GREEN"),,)),
   PURPLE __attribute__((deprecated)) = 5,
 };
 
@@ -974,3 +974,12 @@ enum Color {
           (argument_list
             (identifier)))
         (number_literal)))))
+
+================================================================================
+An enumeration attribute name cannot be an integer
+:error
+================================================================================
+
+enum Color { ORANGE __attribute__((1)) = 4 };
+
+--------------------------------------------------------------------------------
