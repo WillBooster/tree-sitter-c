@@ -1267,7 +1267,9 @@ module.exports = Object.assign(
 
         _attribute_extension_marker: () =>
           token(
-            seq(...[...'__extension__'].map((letter, index) => (index ? seq(repeat(LINE_SPLICE), letter) : letter)))
+            seq(
+              ...'__extension__'.split('').map((letter, index) => (index ? seq(repeat(LINE_SPLICE), letter) : letter))
+            )
           ),
 
         ms_declspec_modifier: ($) => seq('__declspec', '(', repeat(seq($.identifier, optional($.argument_list))), ')'),
