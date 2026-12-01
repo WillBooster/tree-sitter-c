@@ -330,7 +330,8 @@ static MacroTypePrefix function_macro_type_prefix_item(TSLexer *lexer, const Mac
 
 static MacroTypePrefix function_macro_known_type_item(TSLexer *lexer, const MacroName *name, const PragmaTrivia *trivia) {
     if (lexer->lookahead == '(' && (!function_macro_modifier_balanced(lexer, '(', ')', trivia) || !scan_pragma_spacing_with(lexer, trivia))) return MACRO_TYPE_PREFIX_INVALID;
-    if (strcmp(name->word, "struct") == 0 || strcmp(name->word, "union") == 0 || strcmp(name->word, "enum") == 0) return MACRO_TYPE_PREFIX_TAGGED_TYPE;
+    if (function_macro_word_in(name->word, function_macro_tagged_type_keywords,
+        sizeof(function_macro_tagged_type_keywords) / sizeof(*function_macro_tagged_type_keywords))) return MACRO_TYPE_PREFIX_TAGGED_TYPE;
     return MACRO_TYPE_PREFIX_KNOWN_TYPE;
 }
 
@@ -432,9 +433,11 @@ static PeekExtrasKind peek_extras_first(uint16_t first, bool allow_directive, bo
     return object_possible || pragma_possible ? PEEK_EXTRAS_UNKNOWN : PEEK_EXTRAS_NONE;
 }
 
+enum { PEEK_EXTRAS_WORD_CAPACITY = FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1 > sizeof pragma_word ?
+    FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1 : sizeof pragma_word };
+
 static PeekExtrasKind peek_extras_word(PeekUnitsView view, uint32_t i, bool allow_object, bool allow_pragma) {
-    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1 > sizeof pragma_word ?
-        FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1 : sizeof pragma_word] = {0};
+    char word[PEEK_EXTRAS_WORD_CAPACITY] = {0};
     unsigned length = 0;
     while (i < view.count) {
         uint16_t c = peek_unit_at(view.units, view.size, i);

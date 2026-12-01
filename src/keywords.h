@@ -193,6 +193,11 @@ static const char *const function_macro_type_keywords[] = {
   "unsigned",
   "void",
 };
+static const char *const function_macro_tagged_type_keywords[] = {
+  "enum",
+  "struct",
+  "union",
+};
 static const char *const function_macro_scalar_type_keywords[] = {
   "_Bool",
   "bool",

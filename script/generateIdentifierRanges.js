@@ -50,6 +50,9 @@ const typePrefixModifiers = new Set(declarationModifiers);
 collectKeywords(grammar.rules.storage_class_specifier, typePrefixModifiers);
 collectTypeKeywords(grammar.rules._non_identifier_type_specifier, typeKeywords);
 const sortedKeywords = [...keywords].toSorted();
+const taggedTypeKeywords = new Set();
+for (const rule of ['struct_specifier', 'union_specifier', 'enum_specifier'])
+  collectKeywords(grammar.rules[rule], taggedTypeKeywords);
 const keywordTable = `#define FUNCTION_MACRO_KEYWORD_MAX_LENGTH ${Math.max(...sortedKeywords.map((word) => word.length))}
 static const char *const function_macro_keywords[] = {
 ${sortedKeywords.map((word) => `  ${JSON.stringify(word)},`).join('\n')}
@@ -62,6 +65,12 @@ ${[...groupModifiers]
 };
 static const char *const function_macro_type_keywords[] = {
 ${[...typeKeywords]
+  .toSorted()
+  .map((word) => `  ${JSON.stringify(word)},`)
+  .join('\n')}
+};
+static const char *const function_macro_tagged_type_keywords[] = {
+${[...taggedTypeKeywords]
   .toSorted()
   .map((word) => `  ${JSON.stringify(word)},`)
   .join('\n')}
