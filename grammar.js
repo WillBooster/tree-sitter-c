@@ -3089,7 +3089,9 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
   const modifiers = repeat(seq(interleaved, modifier));
   const plainModifiers = repeat(seq(repeat(qualifiers), modifier));
   const knownTail = seq(repeat(qualifiers), field('type', knownType), modifiers);
-  const attributedType = opaqueType ? alias(sym('_sized_primitive_type'), sym('primitive_type')) : knownType;
+  const attributedType = opaqueType
+    ? prec.dynamic(1 - PREC.PAREN_DECLARATOR, alias(sym('_sized_primitive_type'), sym('primitive_type')))
+    : knownType;
   const attributedTail = seq(interleaved, field('type', attributedType), modifiers);
   return choice(
     seq(field('type', knownType), repeat1(seq(interleaved, modifier))),

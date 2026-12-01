@@ -13657,13 +13657,17 @@
                       "type": "FIELD",
                       "name": "type",
                       "content": {
-                        "type": "ALIAS",
+                        "type": "PREC_DYNAMIC",
+                        "value": 11,
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "_sized_primitive_type"
-                        },
-                        "named": true,
-                        "value": "primitive_type"
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_sized_primitive_type"
+                          },
+                          "named": true,
+                          "value": "primitive_type"
+                        }
                       }
                     },
                     {
@@ -13856,13 +13860,17 @@
                               "type": "FIELD",
                               "name": "type",
                               "content": {
-                                "type": "ALIAS",
+                                "type": "PREC_DYNAMIC",
+                                "value": 11,
                                 "content": {
-                                  "type": "SYMBOL",
-                                  "name": "_sized_primitive_type"
-                                },
-                                "named": true,
-                                "value": "primitive_type"
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "_sized_primitive_type"
+                                  },
+                                  "named": true,
+                                  "value": "primitive_type"
+                                }
                               }
                             },
                             {
@@ -15398,13 +15406,17 @@
                       "type": "FIELD",
                       "name": "type",
                       "content": {
-                        "type": "ALIAS",
+                        "type": "PREC_DYNAMIC",
+                        "value": 11,
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "_sized_primitive_type"
-                        },
-                        "named": true,
-                        "value": "primitive_type"
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_sized_primitive_type"
+                          },
+                          "named": true,
+                          "value": "primitive_type"
+                        }
                       }
                     },
                     {
@@ -15624,13 +15636,17 @@
                               "type": "FIELD",
                               "name": "type",
                               "content": {
-                                "type": "ALIAS",
+                                "type": "PREC_DYNAMIC",
+                                "value": 11,
                                 "content": {
-                                  "type": "SYMBOL",
-                                  "name": "_sized_primitive_type"
-                                },
-                                "named": true,
-                                "value": "primitive_type"
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "_sized_primitive_type"
+                                  },
+                                  "named": true,
+                                  "value": "primitive_type"
+                                }
                               }
                             },
                             {
@@ -16774,6 +16790,22 @@
       "content": {
         "type": "CHOICE",
         "members": [
+          {
+            "type": "STRING",
+            "value": "__int8"
+          },
+          {
+            "type": "STRING",
+            "value": "__int16"
+          },
+          {
+            "type": "STRING",
+            "value": "__int32"
+          },
+          {
+            "type": "STRING",
+            "value": "__int64"
+          },
           {
             "type": "STRING",
             "value": "__int128"
