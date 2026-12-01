@@ -90,11 +90,17 @@ static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacro
     } while (kind == CONDITIONAL_MODIFIER);
     if (kind == CONDITIONAL_TYPE) return true;
     if (kind != CONDITIONAL_ALIAS) return false;
-    do {
+    for (;;) {
         if (lexer->lookahead == '*') return true;
-        kind = conditional_macro_prefix(lexer, symbols, &escaped);
-    } while (kind == CONDITIONAL_MODIFIER);
-    return kind == CONDITIONAL_ALIAS;
+        char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+        MacroName name = {.ascii = true, .capacity = sizeof(word) - 1, .word = word};
+        if (!conditional_macro_word(lexer, &name, escaped)) return false;
+        if (!name.ascii || !function_macro_word_in(word, function_macro_group_modifiers,
+            sizeof(function_macro_group_modifiers) / sizeof(*function_macro_group_modifiers))) return true;
+        if (!conditional_macro_skip_lines(lexer, symbols, &escaped)) return false;
+        if (lexer->lookahead != '(') return true;
+        if (!conditional_macro_modifier_group(lexer, symbols, word, &escaped)) return false;
+    }
 }
 
 static ConditionalMacroPrefix conditional_macro_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped) {
@@ -141,8 +147,7 @@ static bool conditional_macro_modifier_group(TSLexer *lexer, const ConditionalMa
     bool grouped = strcmp(word, pragma_word) == 0 || function_macro_word_in(word, function_macro_group_modifiers,
         sizeof(function_macro_group_modifiers) / sizeof(function_macro_group_modifiers[0]));
     if (!grouped || lexer->lookahead != '(') return true;
-    bool literal = false;
-    return function_macro_balanced(lexer, '(', ')', &literal, NULL, &(PragmaTrivia){symbols->skip_empty, symbols->empty_context}) && conditional_macro_skip_lines(lexer, symbols, escaped);
+    return function_macro_modifier_balanced(lexer, '(', ')', &(PragmaTrivia){symbols->skip_empty, symbols->empty_context}) && conditional_macro_skip_lines(lexer, symbols, escaped);
 }
 
 static bool conditional_macro_attribute_declaration(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped) {
