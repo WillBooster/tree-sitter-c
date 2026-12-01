@@ -451,6 +451,9 @@ module.exports = Object.assign(
         [$.type_specifier, $.macro_type_specifier],
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
+        [sym('_attributed_typedef_sized_type'), sym('sized_type_specifier'), sym('_sized_bit_int_specifier')],
+        [sym('_attributed_typedef_sized_type'), sym('sized_type_specifier')],
+        [sym('_attributed_typedef_sized_type')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -1070,9 +1073,28 @@ module.exports = Object.assign(
         _type_definition_type: ($) =>
           seq(
             repeat(choice($.type_qualifier, $.macro_specifier, $._leading_conditional_macro_specifier)),
-            field('type', $.type_specifier),
+            field(
+              'type',
+              choice($.type_specifier, alias(sym('_attributed_typedef_sized_type'), $.sized_type_specifier))
+            ),
             repeat($.type_qualifier)
           ),
+
+        _attributed_typedef_sized_type: ($) => {
+          const modifier = sizeModifier();
+          const qualifier = choice($.type_qualifier, $.storage_class_specifier);
+          const interleaved = repeat(choice(qualifier, $.attribute_specifier));
+          return seq(
+            modifier,
+            repeat(seq(repeat(qualifier), modifier)),
+            repeat(qualifier),
+            $.attribute_specifier,
+            interleaved,
+            repeat(seq(modifier, interleaved)),
+            field('type', $.primitive_type),
+            repeat(seq(interleaved, modifier))
+          );
+        },
         _type_definition_declarators: ($) => commaSep1(field('declarator', $._type_declarator)),
 
         _declaration_modifiers: ($) =>
@@ -3055,6 +3077,10 @@ function nonIdentifierTypeSpecifier($, sized, bitInt) {
   );
 }
 
+function sizeModifier() {
+  return choice('signed', 'unsigned', 'long', 'short', '_Complex', '_Imaginary', '__complex__');
+}
+
 /**
  * @param {import('./types/treeSitterDsl').RuleOrLiteral} knownType
  * @param {boolean} allowImplicitType
@@ -3062,7 +3088,7 @@ function nonIdentifierTypeSpecifier($, sized, bitInt) {
  * @param {boolean} allowStorage
  */
 function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, allowStorage = true) {
-  const modifier = choice('signed', 'unsigned', 'long', 'short', '_Complex', '_Imaginary', '__complex__');
+  const modifier = sizeModifier();
   const qualifiers = allowStorage
     ? choice(sym('type_qualifier'), sym('storage_class_specifier'))
     : sym('type_qualifier');
