@@ -431,6 +431,24 @@ test('retains malformed raw delimiters inside opaque replacement lines', () => {
   }
 });
 
+test('recovers the next directive after a macro raw string with no closing delimiter', () => {
+  const parser = createParser();
+  try {
+    const tree = parser.parse('#define MSG R"tag(unfinished\n#include <stddef.h>\nint next;\n')!;
+    try {
+      expect(tree.rootNode.hasError).toBe(true);
+      expect(tree.rootNode.namedChildren.slice(-2).map((node) => node.type)).toEqual([
+        'preproc_include',
+        'declaration',
+      ]);
+    } finally {
+      tree.delete();
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 function createParser(): Parser {
   const parser = new Parser();
   parser.setLanguage(language);

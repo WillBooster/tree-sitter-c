@@ -1108,12 +1108,11 @@ static bool directive_raw(DirectiveInput *input) {
         while (matched < length && directive_has(&closing, closing.index) &&
             directive_physical_next(&closing) == delimiter[matched]) matched++;
         if (matched == length && directive_has(&closing, closing.index) && directive_physical_next(&closing) == '"') {
-            candidate = closing;
-            break;
+            *input = closing;
+            return true;
         }
     }
-    *input = candidate;
-    return true;
+    return false;
 }
 
 // A null directive with comments has two ends: before its first comment, marked in `comments` too, and after its line.

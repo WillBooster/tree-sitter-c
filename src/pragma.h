@@ -65,8 +65,8 @@ static bool scan_preproc_splices(TSLexer *lexer);
 static bool scan_preproc_ucn(TSLexer *lexer, bool *in_number);
 static bool preproc_word(int32_t c, bool continuation);
 static bool preproc_identifier_character(int32_t c, bool continuation);
-static bool scan_preproc_quote(TSLexer *lexer, int32_t quote, bool escaped, bool directive_text);
 static bool scan_preproc_raw_quote(TSLexer *lexer);
+static bool scan_preproc_quote(TSLexer *lexer, int32_t quote, bool escaped, bool directive_text);
 
 static bool scan_pragma_with(TSLexer *lexer, const PragmaTrivia *trivia) {
     while (pragma_space(lexer->lookahead)) {
@@ -325,7 +325,11 @@ static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArg
 }
 
 static bool scan_preproc_raw_quote(TSLexer *lexer) {
-    if (scan_gnu_raw_string_end(lexer)) return true;
+    if (scan_gnu_raw_string_body(lexer)) {
+        if (pragma_eof(lexer)) return false;
+        lexer->advance(lexer, false);
+        return true;
+    }
     while (!pragma_eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r') lexer->advance(lexer, false);
     lexer->mark_end(lexer);
     return false;
