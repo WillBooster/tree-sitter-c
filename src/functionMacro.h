@@ -433,7 +433,8 @@ static PeekExtrasKind peek_extras_first(uint16_t first, bool allow_directive, bo
 }
 
 static PeekExtrasKind peek_extras_word(PeekUnitsView view, uint32_t i, bool allow_object, bool allow_pragma) {
-    char word[12] = {0};
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1 > sizeof pragma_word ?
+        FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1 : sizeof pragma_word] = {0};
     unsigned length = 0;
     while (i < view.count) {
         uint16_t c = peek_unit_at(view.units, view.size, i);
@@ -477,10 +478,16 @@ static uint32_t peek_skip_ident(PeekUnitsView view, uint32_t i, bool *non_plain)
 }
 
 static inline bool peek_object_starter(uint16_t c) {
-    static const uint64_t starter_hi = (1ULL << ('_' - 64)) | (1ULL << ('b' - 64)) | (1ULL << ('c' - 64)) |
-        (1ULL << ('d' - 64)) | (1ULL << ('f' - 64)) | (1ULL << ('i' - 64)) | (1ULL << ('m' - 64)) |
-        (1ULL << ('n' - 64)) | (1ULL << ('p' - 64)) | (1ULL << ('s' - 64)) | (1ULL << ('u' - 64)) | (1ULL << ('v' - 64));
-    return c >= 64 && ((starter_hi >> (c - 64)) & 1ULL) != 0;
+    unsigned low = 0, high = sizeof(function_macro_scalar_type_keywords) / sizeof(*function_macro_scalar_type_keywords);
+    if (c >= 128) return false;
+    while (low < high) {
+        unsigned mid = low + (high - low) / 2;
+        unsigned first = (unsigned char)function_macro_scalar_type_keywords[mid][0];
+        if (first == c) return true;
+        if (first < c) low = mid + 1;
+        else high = mid;
+    }
+    return false;
 }
 
 static inline uint16_t peek_unit_at(const char *units, uint32_t size, uint32_t index) {
