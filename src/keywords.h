@@ -149,6 +149,21 @@ static const char *const function_macro_group_modifiers[] = {
   "typeof",
   "typeof_unqual",
 };
+static const char *const conditional_macro_type_qualifiers[] = {
+  "_Atomic",
+  "_Nonnull",
+  "_Noreturn",
+  "_Null_unspecified",
+  "_Nullable",
+  "_Nullable_result",
+  "__extension__",
+  "__restrict__",
+  "const",
+  "constexpr",
+  "noreturn",
+  "restrict",
+  "volatile",
+};
 static const char *const function_macro_type_keywords[] = {
   "_Atomic",
   "_BitInt",

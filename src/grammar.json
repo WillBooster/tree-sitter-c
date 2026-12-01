@@ -21714,8 +21714,17 @@
           }
         },
         {
-          "type": "SYMBOL",
-          "name": "macro_specifier"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "type_qualifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "macro_specifier"
+            }
+          ]
         },
         {
           "type": "ALIAS",
@@ -21763,8 +21772,17 @@
           }
         },
         {
-          "type": "SYMBOL",
-          "name": "macro_specifier"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "type_qualifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "macro_specifier"
+            }
+          ]
         },
         {
           "type": "ALIAS",

@@ -158,8 +158,10 @@ static bool conditional_macro_skip_lines(TSLexer *lexer, const ConditionalMacroS
 static bool conditional_macro_marker_line(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped) {
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName marker = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
-    if (!conditional_macro_word(lexer, &marker, *escaped) ||
-        (marker.ascii && (function_macro_keyword(word) || conditional_macro_reserved_word(symbols, word)))) return false;
+    if (!conditional_macro_word(lexer, &marker, *escaped)) return false;
+    if (marker.ascii && (conditional_macro_reserved_word(symbols, word) ||
+        (function_macro_keyword(word) && !function_macro_word_in(word, conditional_macro_type_qualifiers,
+            sizeof(conditional_macro_type_qualifiers) / sizeof(*conditional_macro_type_qualifiers))))) return false;
     return conditional_macro_next_line(lexer, symbols, escaped);
 }
 
