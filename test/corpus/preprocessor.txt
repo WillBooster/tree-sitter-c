@@ -1429,3 +1429,41 @@ int d;
   (declaration
     (primitive_type)
     (identifier)))
+
+================================================================================
+Directives before enumerator commas
+================================================================================
+
+enum Colors {
+  RED
+#line 20 "colors.h"
+  ,
+#ifdef ENABLE_GREEN
+  GREEN = 3
+#line 30 "colors.h"
+  ,
+#endif
+  BLUE,
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (enum_specifier
+    (type_identifier)
+    (enumerator_list
+      (enumerator
+        (identifier))
+      (preproc_call
+        (preproc_directive)
+        (preproc_arg))
+      (preproc_ifdef
+        (identifier)
+        (enumerator
+          (identifier)
+          (number_literal))
+        (preproc_call
+          (preproc_directive)
+          (preproc_arg)))
+      (enumerator
+        (identifier)))))

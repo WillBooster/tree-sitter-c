@@ -4647,17 +4647,8 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "enumerator"
-            },
-            {
-              "type": "STRING",
-              "value": ","
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "_comma_terminated_enumerator"
         },
         {
           "type": "SYMBOL",
@@ -4691,6 +4682,31 @@
           },
           "named": true,
           "value": "preproc_ifdef"
+        }
+      ]
+    },
+    "_comma_terminated_enumerator": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "enumerator"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_enumerator_directives"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": ","
         }
       ]
     },
@@ -14917,17 +14933,8 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "enumerator"
-                  },
-                  {
-                    "type": "STRING",
-                    "value": ","
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_comma_terminated_enumerator"
               },
               {
                 "type": "SYMBOL",
