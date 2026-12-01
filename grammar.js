@@ -1159,7 +1159,7 @@ module.exports = Object.assign(
           seq(
             repeat($._declaration_modifiers),
             field('type', alias($._type_name_specifier, $.type_specifier)),
-            repeat($._non_macro_declaration_modifiers)
+            repeat(choice($._non_macro_declaration_modifiers, $._conditional_macro_specifier))
           ),
 
         _statement_declaration_specifiers: ($) =>
