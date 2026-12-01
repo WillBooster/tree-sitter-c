@@ -11185,8 +11185,13 @@
           "value": "primitive_type"
         },
         {
-          "type": "SYMBOL",
-          "name": "primitive_type"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "primitive_type"
+          },
+          "named": true,
+          "value": "type_identifier"
         }
       ]
     },

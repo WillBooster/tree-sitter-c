@@ -884,12 +884,16 @@ void inferred(void) {
 Extended floating type operands
 ================================================================================
 
+typedef float _Float32;
 unsigned sizes = sizeof(_Float32) + sizeof(_Decimal64);
 _Float64x convert(double value) { return (_Float64x)value; }
 
 ---
 
 (translation_unit
+  (type_definition
+    (primitive_type)
+    (type_identifier))
   (declaration
     (sized_type_specifier)
     (init_declarator

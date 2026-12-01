@@ -1386,7 +1386,7 @@ module.exports = Object.assign(
             $._type_identifier,
             alias('thread_local', sym('type_identifier')),
             alias(choice('signed', 'unsigned', 'long', 'short'), $.primitive_type),
-            $.primitive_type
+            alias($.primitive_type, sym('type_identifier'))
           ),
 
         _abstract_declarator: ($) =>
