@@ -1538,8 +1538,11 @@ Operandless imports cannot supply an enumerator
 
 enum Colors {
   RED,
+#if 0
 #import /* color header */
-  , GREEN
+  ,
+#endif
+  GREEN
 };
 
 --------------------------------------------------------------------------------
@@ -1551,8 +1554,11 @@ Imports containing only pragma trivia cannot supply an enumerator
 
 enum Colors {
   RED,
+#if 0
 #import /* color header */ _Pragma("clang diagnostic push")
-  , GREEN
+  ,
+#endif
+  GREEN
 };
 
 --------------------------------------------------------------------------------
@@ -1572,6 +1578,8 @@ enum Colors {
 #embed /* ignored */
 #include_next
 #include /* no path in this branch */
+#import /* no operand */
+#import /* no operand */ _Pragma("once")
 #endif
   BLUE
 };
@@ -1598,7 +1606,14 @@ enum Colors {
           (preproc_directive))
         (preproc_call
           (preproc_directive)
-          (comment)))
+          (comment))
+        (preproc_call
+          (preproc_directive)
+          (comment))
+        (preproc_call
+          (preproc_directive)
+          (comment)
+          (pragma_operator)))
       (enumerator
         (identifier)))))
 
