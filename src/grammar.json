@@ -505,6 +505,22 @@
           "value": "#include"
         },
         {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "comment"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "pragma_operator"
+              }
+            ]
+          }
+        },
+        {
           "type": "FIELD",
           "name": "path",
           "content": {

@@ -718,6 +718,7 @@ module.exports = Object.assign(
         preproc_include: ($) =>
           seq(
             preprocessor('include'),
+            repeat(choice($.comment, $.pragma_operator)),
             field('path', choice($._preproc_include_path, $.preproc_include_argument)),
             repeat(choice($.comment, $.pragma_operator)),
             sym('_preproc_newline')

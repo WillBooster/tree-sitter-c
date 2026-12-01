@@ -1563,9 +1563,11 @@ Spliced enum includes and ignored expansion directives
 
 enum Colors {
   RED,
-#include <color\
+#if 1
+#include /* resource */ <color\
 .inc>
   ,
+#endif
 #if 0
 #embed /* ignored */
 #include_next
@@ -1582,8 +1584,11 @@ enum Colors {
     (enumerator_list
       (enumerator
         (identifier))
-      (preproc_include
-        (system_lib_string))
+      (preproc_if
+        (number_literal)
+        (preproc_include
+          (comment)
+          (system_lib_string)))
       (preproc_if
         (number_literal)
         (preproc_call
