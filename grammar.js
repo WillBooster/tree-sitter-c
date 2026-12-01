@@ -554,6 +554,7 @@ module.exports = Object.assign(
         sym('_preproc_pragma'),
         sym('preproc_directive'),
         sym('_preproc_expansion'),
+        sym('_preproc_expansion_arg'),
       ],
 
       mergeableExternals: () => [
@@ -785,7 +786,12 @@ module.exports = Object.assign(
           ),
 
         _preproc_expansion_call: ($) =>
-          preprocCall($, alias(sym('_preproc_expansion'), sym('preproc_directive')), $._preproc_directive_arg),
+          preprocCall(
+            $,
+            alias(sym('_preproc_expansion'), sym('preproc_directive')),
+            sym('_preproc_expansion_arg'),
+            true
+          ),
 
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
         ...preprocIf('', () => sym('_block_item')),
@@ -2748,11 +2754,13 @@ function declarationSpecifiers($, braced = false) {
  * @param {import('./types/treeSitterDsl').Rule} directive
  * @param {import('./types/treeSitterDsl').Rule} argument
  */
-function preprocCall($, directive, argument) {
+function preprocCall($, directive, argument, requireArgument = false) {
+  const trivia = repeat(choice($.comment, $.pragma_operator));
+  const argumentAndTrivia = seq(field('argument', alias(argument, $.preproc_arg)), trivia);
   return seq(
     field('directive', directive),
-    repeat(choice($.comment, $.pragma_operator)),
-    optional(seq(field('argument', alias(argument, $.preproc_arg)), repeat(choice($.comment, $.pragma_operator)))),
+    trivia,
+    requireArgument ? argumentAndTrivia : optional(argumentAndTrivia),
     sym('_preproc_newline')
   );
 }
