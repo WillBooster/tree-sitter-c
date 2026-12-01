@@ -811,12 +811,15 @@ module.exports = Object.assign(
           choice(
             $._comma_terminated_enumerator,
             $._enumerator_macro,
+            $._enumerator_include,
             prec.right(repeat1($.preproc_call)),
             alias(sym('preproc_if_in_enumerator_list'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef'))
           ),
 
         _comma_terminated_enumerator: ($) => seq($.enumerator, optional($._enumerator_directives), ','),
+
+        _enumerator_include: ($) => seq($.preproc_include, optional(',')),
 
         _enumerator_directive: ($) =>
           choice(
@@ -1721,7 +1724,7 @@ module.exports = Object.assign(
                 $._enumerator_macro,
                 alias(sym('preproc_if_in_enumerator_list'), sym('preproc_if')),
                 alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef')),
-                seq($.preproc_call, ','),
+                $._enumerator_include,
                 prec(1, $.preproc_call)
               )
             ),

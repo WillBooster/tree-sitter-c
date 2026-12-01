@@ -1467,3 +1467,42 @@ enum Colors {
           (preproc_arg)))
       (enumerator
         (identifier)))))
+
+================================================================================
+An enum include can supply a member before a comma
+================================================================================
+
+enum Colors {
+  RED,
+#include "color.inc"
+  , BLUE
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (enum_specifier
+    (type_identifier)
+    (enumerator_list
+      (enumerator
+        (identifier))
+      (preproc_include
+        (string_literal
+          (string_content)))
+      (enumerator
+        (identifier)))))
+
+================================================================================
+Line markers cannot supply a member between enum commas
+:error
+================================================================================
+
+enum Colors {
+  RED
+#line 20 "colors.h"
+  ,
+#line 30 "colors.h"
+  , GREEN
+};
+
+--------------------------------------------------------------------------------
