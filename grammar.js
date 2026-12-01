@@ -448,13 +448,8 @@ module.exports = Object.assign(
         [$.type_specifier, $.macro_type_specifier],
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
-        [sym('preproc_else_in_if_alternative'), sym('preproc_else_in_else_if_chain')],
-        [sym('preproc_ifdef_in_if_alternative'), sym('preproc_ifdef_in_else_if_chain')],
-        [sym('preproc_if_in_if_alternative'), sym('preproc_if_in_else_if_chain')],
-        [sym('preproc_elifdef_in_if_alternative'), sym('preproc_elifdef_in_else_if_chain')],
-        [sym('preproc_elif_in_if_alternative'), sym('preproc_elif_in_else_if_chain')],
-        [$.if_statement, sym('_open_if_statement')],
         [$.sized_type_specifier],
+        [$.if_statement],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
         [$.type_qualifier, $.atomic_type_specifier],
@@ -798,13 +793,6 @@ module.exports = Object.assign(
           () => choice(sym('_block_item'), sym('else_clause'), guardedElseDirective()),
           0,
           true,
-          (command) => alias(sym('_guarded_else_' + command), '#' + command)
-        ),
-        ...preprocIf(
-          '_in_else_if_chain',
-          () => sym('_open_else_clause'),
-          0,
-          false,
           (command) => alias(sym('_guarded_else_' + command), '#' + command)
         ),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
@@ -1907,28 +1895,18 @@ module.exports = Object.assign(
 
         expression_statement: ($) => seq(optional(choice($.expression, $.comma_expression)), ';'),
 
-        if_statement: ($) =>
-          prec.right(
+        if_statement: ($) => {
+          const guarded = field('alternative', guardedElseDirective());
+          const last = field('alternative', choice($.else_clause, guardedElseDirective()));
+          return prec.right(
             seq(
               'if',
               field('condition', $.parenthesized_expression),
               field('consequence', $._single_statement),
-              repeat(field('alternative', guardedElseDirective('_in_else_if_chain'))),
-              optional(field('alternative', choice($.else_clause, guardedElseDirective())))
+              optional(choice(last, prec.dynamic(-1, seq(repeat1(guarded), last))))
             )
-          ),
-
-        _open_else_clause: ($) => alias(sym('_open_else_if_clause'), $.else_clause),
-        _open_else_if_clause: ($) => prec.dynamic(4, seq('else', alias(sym('_open_if_statement'), $.if_statement))),
-        _open_if_statement: ($) =>
-          prec.right(
-            seq(
-              'if',
-              field('condition', $.parenthesized_expression),
-              field('consequence', $._single_statement),
-              optional(field('alternative', sym('_open_else_clause')))
-            )
-          ),
+          );
+        },
 
         defer_statement: ($) => seq('_Defer', field('body', $._single_statement)),
 
@@ -3179,11 +3157,10 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
   };
 }
 
-/** @param {string} [suffix] */
-function guardedElseDirective(suffix = '_in_if_alternative') {
+function guardedElseDirective() {
   return choice(
-    alias(sym('preproc_if' + suffix), sym('preproc_if')),
-    alias(sym('preproc_ifdef' + suffix), sym('preproc_ifdef'))
+    alias(sym('preproc_if_in_if_alternative'), sym('preproc_if')),
+    alias(sym('preproc_ifdef_in_if_alternative'), sym('preproc_ifdef'))
   );
 }
 

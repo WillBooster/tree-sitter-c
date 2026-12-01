@@ -104,10 +104,18 @@ static bool guarded_else_trivia(DirectiveInput *input, int32_t c, bool *line) {
     return (next == '/' || next == '*') && directive_comment(input, line);
 }
 
+static int32_t guarded_else_pragma_token(DirectiveInput *input) {
+    for (;;) {
+        int32_t c = directive_next(input);
+        bool line = false;
+        if (!guarded_else_trivia(input, c, &line)) return c;
+    }
+}
+
 static bool guarded_else_pragma(DirectiveInput *input) {
     DirectiveInput probe = *input;
-    if (directive_pragma_token(&probe) != '(') return false;
-    int32_t c = directive_pragma_token(&probe);
+    if (guarded_else_pragma_token(&probe) != '(') return false;
+    int32_t c = guarded_else_pragma_token(&probe);
     if (c == 'u' || c == 'U' || c == 'L') {
         int32_t prefix = c;
         c = directive_next(&probe);
@@ -116,7 +124,7 @@ static bool guarded_else_pragma(DirectiveInput *input) {
     if (c == 'R') {
         if (directive_peek(&probe) != '"' || !directive_raw(&probe)) return false;
     } else if (c != '"' || directive_quoted(&probe, c)) return false;
-    if (directive_pragma_token(&probe) != ')') return false;
+    if (guarded_else_pragma_token(&probe) != ')') return false;
     *input = probe;
     return true;
 }
