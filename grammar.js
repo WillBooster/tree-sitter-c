@@ -450,10 +450,6 @@ module.exports = Object.assign(
         [$.type_specifier, $._sized_bit_int_specifier],
         [sym('_guarded_logical_operand'), sym('expression')],
         [sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_logical_value')],
-        [sym('preproc_ifdef_in_logical_prefix'), sym('preproc_ifdef_in_logical_value')],
-        [sym('preproc_else_in_logical_prefix'), sym('preproc_else_in_logical_value')],
-        [sym('preproc_elif_in_logical_prefix'), sym('preproc_elif_in_logical_value')],
-        [sym('preproc_elifdef_in_logical_prefix'), sym('preproc_elifdef_in_logical_value')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -812,7 +808,34 @@ module.exports = Object.assign(
             sym('preproc_call')
           )
         ),
-        ...preprocIf('_in_logical_value', () => choice(sym('expression'), logicalDirective('value')), 0, false),
+        ...preprocIf(
+          '_in_logical_value',
+          () =>
+            seq(
+              repeat(sym('preproc_call')),
+              choice(sym('expression'), logicalDirective('value')),
+              repeat(sym('preproc_call'))
+            ),
+          0,
+          false
+        ),
+        _guarded_logical_middle: ($) =>
+          choice(
+            ...['&&', '||'].map((op) =>
+              prec.left(
+                op === '&&' ? PREC.LOGICAL_AND : PREC.LOGICAL_OR,
+                seq(
+                  choice(
+                    field('left', logicalDirective('value')),
+                    seq(field('left', $.expression), repeat1(logicalDirective('suffix')))
+                  ),
+                  field('operator', op),
+                  repeat(logicalDirective('prefix')),
+                  field('right', choice($.expression, logicalDirective('value')))
+                )
+              )
+            )
+          ),
         _guarded_logical_operand: ($) =>
           choice($._expression_not_binary, alias(sym('_guarded_operand_binary'), $.binary_expression)),
         _guarded_operand_binary: () =>
@@ -2086,7 +2109,10 @@ module.exports = Object.assign(
             optional(
               seq(
                 repeat(logicalDirective('prefix')),
-                field('condition', choice($.expression, $.comma_expression)),
+                field(
+                  'condition',
+                  choice($.expression, $.comma_expression, alias(sym('_guarded_logical_middle'), $.binary_expression))
+                ),
                 repeat(logicalDirective('suffix'))
               )
             ),
@@ -2420,7 +2446,7 @@ module.exports = Object.assign(
               $.compound_statement,
               seq(
                 repeat(logicalDirective('prefix')),
-                choice($.expression, $.comma_expression),
+                choice($.expression, $.comma_expression, alias(sym('_guarded_logical_middle'), $.binary_expression)),
                 repeat(logicalDirective('suffix'))
               )
             ),
@@ -3148,7 +3174,13 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
  * @returns {import('./types/treeSitterDsl').RuleBuilders<string, string>}
  */
 function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
-  const logicalLineEnd = suffix.startsWith('_in_logical_') ? [sym('_preproc_newline')] : [];
+  const logicalLineEnd = suffix.startsWith('_in_logical_')
+    ? [repeat(choice(sym('comment'), sym('pragma_operator'))), sym('_preproc_newline')]
+    : [];
+  const conditionalLineEnd = [...logicalLineEnd.slice(0, -1), alias(token(/\r\n?|\n\r?/), '\n')];
+  /** @param {Parameters<typeof content>[0]} $ */
+  const arm = ($) =>
+    suffix === '_in_logical_value' ? content($) : repeatContent ? repeat(content($)) : optional(content($));
   function alternativeBlock() {
     return choice(
       ...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) =>
@@ -3164,10 +3196,11 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
         seq(
           preprocessor('if'),
           field('condition', sym('_preproc_expression')),
-          alias(token(/\r\n?|\n\r?/), '\n'),
-          repeatContent ? repeat(content($)) : optional(content($)),
+          ...conditionalLineEnd,
+          arm($),
           field('alternative', optional(alternativeBlock())),
-          preprocessor('endif')
+          preprocessor('endif'),
+          ...logicalLineEnd
         )
       ),
 
@@ -3178,17 +3211,14 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           choice(preprocessor('ifdef'), preprocessor('ifndef')),
           field('name', sym('identifier')),
           ...logicalLineEnd,
-          repeatContent ? repeat(content($)) : optional(content($)),
+          arm($),
           field('alternative', optional(alternativeBlock())),
-          preprocessor('endif')
+          preprocessor('endif'),
+          ...logicalLineEnd
         )
       ),
 
-    ['preproc_else' + suffix]: ($) =>
-      prec(
-        precedence,
-        seq(preprocessor('else'), ...logicalLineEnd, repeatContent ? repeat(content($)) : optional(content($)))
-      ),
+    ['preproc_else' + suffix]: ($) => prec(precedence, seq(preprocessor('else'), ...logicalLineEnd, arm($))),
 
     ['preproc_elif' + suffix]: ($) =>
       prec(
@@ -3196,8 +3226,8 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
         seq(
           preprocessor('elif'),
           field('condition', sym('_preproc_expression')),
-          alias(token(/\r\n?|\n\r?/), '\n'),
-          repeatContent ? repeat(content($)) : optional(content($)),
+          ...conditionalLineEnd,
+          arm($),
           field('alternative', optional(alternativeBlock()))
         )
       ),
@@ -3209,7 +3239,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           choice(preprocessor('elifdef'), preprocessor('elifndef')),
           field('name', sym('identifier')),
           ...logicalLineEnd,
-          repeatContent ? repeat(content($)) : optional(content($)),
+          arm($),
           field('alternative', optional(alternativeBlock()))
         )
       ),
