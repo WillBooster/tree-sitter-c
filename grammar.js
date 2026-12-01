@@ -3061,7 +3061,7 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
   const qualifiers = allowStorage
     ? choice(sym('type_qualifier'), sym('storage_class_specifier'))
     : sym('type_qualifier');
-  const interleaved = repeat(choice(sym('attribute_specifier'), qualifiers));
+  const interleaved = repeat(choice(prec.dynamic(2, sym('attribute_specifier')), qualifiers));
   const modifiers = repeat(seq(interleaved, modifier));
   const typedTail = seq(interleaved, field('type', knownType), modifiers);
   return choice(

@@ -41,6 +41,9 @@ test('preserves declaration types and names when size and signedness specifiers 
       ['declaration', 'int', 'ordinary'],
       ['declaration', 'long', 'untyped'],
     ]);
+    expect(tree.rootNode.descendantsOfType('enum_specifier')[0]?.childForFieldName('underlying_type')?.text).toBe(
+      'unsigned __attribute__((aligned(8))) int'
+    );
     for (const replacement of ['long int', 'int static long', 'long static int']) {
       const variant = parser.parse(replacement + original.slice(original.indexOf(' x;')))!;
       try {

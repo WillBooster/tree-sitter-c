@@ -13,3 +13,4 @@ int after(register unsigned const int argument) {
 }
 int static ordinary;
 long const untyped;
+enum E : unsigned __attribute__((aligned(8))) int;
