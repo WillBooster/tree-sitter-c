@@ -60,7 +60,6 @@ examples/curl/lib/rand.c
 examples/curl/lib/rand.h
 examples/curl/lib/ratelimit.c
 examples/curl/lib/select.h
-examples/curl/lib/sendf.c
 examples/curl/lib/sendf.h
 examples/curl/lib/setopt.c
 examples/curl/lib/setopt.h
@@ -352,7 +351,6 @@ examples/git/protocol-caps.c
 examples/git/protocol.c
 examples/git/pseudo-merge.c
 examples/git/range-diff.c
-examples/git/read-cache.c
 examples/git/rebase-interactive.c
 examples/git/ref-filter.c
 examples/git/refs.c

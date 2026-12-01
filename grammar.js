@@ -448,6 +448,12 @@ module.exports = Object.assign(
         [$.type_specifier, $.macro_type_specifier],
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
+        [sym('_guarded_logical_operand'), sym('expression')],
+        [sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_logical_value')],
+        [sym('preproc_ifdef_in_logical_prefix'), sym('preproc_ifdef_in_logical_value')],
+        [sym('preproc_else_in_logical_prefix'), sym('preproc_else_in_logical_value')],
+        [sym('preproc_elif_in_logical_prefix'), sym('preproc_elif_in_logical_value')],
+        [sym('preproc_elifdef_in_logical_prefix'), sym('preproc_elifdef_in_logical_value')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -785,11 +791,43 @@ module.exports = Object.assign(
         ...preprocIf('', () => sym('_block_item')),
         ...preprocIf('_in_statement', () => sym('_block_item')),
         ...preprocIf('_in_logical_prefix', () =>
-          choice(seq(sym('expression'), field('operator', choice('&&', '||'))), logicalDirective('prefix'))
+          choice(
+            seq(
+              sym('_guarded_logical_operand'),
+              repeat(logicalDirective('suffix')),
+              field('operator', choice('&&', '||'))
+            ),
+            logicalDirective('prefix'),
+            sym('preproc_call')
+          )
         ),
         ...preprocIf('_in_logical_suffix', () =>
-          choice(seq(field('operator', choice('&&', '||')), sym('expression')), logicalDirective('suffix'))
+          choice(
+            seq(
+              field('operator', choice('&&', '||')),
+              repeat(logicalDirective('prefix')),
+              sym('_guarded_logical_operand')
+            ),
+            logicalDirective('suffix'),
+            sym('preproc_call')
+          )
         ),
+        ...preprocIf('_in_logical_value', () => choice(sym('expression'), logicalDirective('value')), 0, false),
+        _guarded_logical_operand: ($) =>
+          choice($._expression_not_binary, alias(sym('_guarded_operand_binary'), $.binary_expression)),
+        _guarded_operand_binary: () =>
+          choice(
+            ...BINARY_OPERATORS.filter(([op]) => op !== '&&' && op !== '||').map(([op, precedence]) =>
+              prec.left(
+                precedence,
+                seq(
+                  field('left', sym('_guarded_logical_operand')),
+                  field('operator', op),
+                  field('right', sym('_guarded_logical_operand'))
+                )
+              )
+            )
+          ),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
         ...preprocIf('_in_enumerator_list', () => sym('_enumerator_list_item')),
@@ -2185,7 +2223,7 @@ module.exports = Object.assign(
                 field('left', $.expression),
                 field('operator', operator),
                 ...(logical ? [repeat(logicalDirective('prefix'))] : []),
-                field('right', $.expression)
+                field('right', logical ? choice($.expression, logicalDirective('value')) : $.expression)
               );
               return prec.left(precedence, operator === '&&' ? prec.dynamic(1, body) : body);
             })
@@ -3110,6 +3148,7 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
  * @returns {import('./types/treeSitterDsl').RuleBuilders<string, string>}
  */
 function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
+  const logicalLineEnd = suffix.startsWith('_in_logical_') ? [sym('_preproc_newline')] : [];
   function alternativeBlock() {
     return choice(
       ...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) =>
@@ -3138,6 +3177,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
         seq(
           choice(preprocessor('ifdef'), preprocessor('ifndef')),
           field('name', sym('identifier')),
+          ...logicalLineEnd,
           repeatContent ? repeat(content($)) : optional(content($)),
           field('alternative', optional(alternativeBlock())),
           preprocessor('endif')
@@ -3145,7 +3185,10 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
       ),
 
     ['preproc_else' + suffix]: ($) =>
-      prec(precedence, seq(preprocessor('else'), repeatContent ? repeat(content($)) : optional(content($)))),
+      prec(
+        precedence,
+        seq(preprocessor('else'), ...logicalLineEnd, repeatContent ? repeat(content($)) : optional(content($)))
+      ),
 
     ['preproc_elif' + suffix]: ($) =>
       prec(
@@ -3165,6 +3208,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
         seq(
           choice(preprocessor('elifdef'), preprocessor('elifndef')),
           field('name', sym('identifier')),
+          ...logicalLineEnd,
           repeatContent ? repeat(content($)) : optional(content($)),
           field('alternative', optional(alternativeBlock()))
         )
@@ -3172,7 +3216,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
   };
 }
 
-/** @param {'prefix' | 'suffix'} edge */
+/** @param {'prefix' | 'suffix' | 'value'} edge */
 function logicalDirective(edge) {
   return choice(
     alias(sym('preproc_if_in_logical_' + edge), sym('preproc_if')),
