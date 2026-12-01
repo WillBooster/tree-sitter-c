@@ -40,6 +40,8 @@ const typeKeywords = new Set();
 /** @type {Set<string>} */
 const scalarTypeKeywords = new Set();
 collectKeywords(grammar.rules.primitive_type, scalarTypeKeywords);
+collectTypeKeywords(grammar.rules.primitive_type, scalarTypeKeywords);
+for (const keyword of scalarTypeKeywords) typeKeywords.add(keyword);
 /** @type {Set<string>} */
 const objectPrefixKeywords = new Set(grammarKeywords.primitiveTypeKeywords);
 for (const rule of ['sized_type_specifier', 'storage_class_specifier', 'type_definition'])
