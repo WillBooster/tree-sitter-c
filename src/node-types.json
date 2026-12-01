@@ -2470,6 +2470,14 @@
           {
             "type": "else_clause",
             "named": true
+          },
+          {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
+            "named": true
           }
         ]
       },
@@ -3346,6 +3354,10 @@
           "named": true
         },
         {
+          "type": "else_clause",
+          "named": true
+        },
+        {
           "type": "enumerator",
           "named": true
         },
@@ -3470,6 +3482,10 @@
           "named": true
         },
         {
+          "type": "else_clause",
+          "named": true
+        },
+        {
           "type": "enumerator",
           "named": true
         },
@@ -3562,6 +3578,10 @@
       "types": [
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
           "named": true
         },
         {
@@ -3767,6 +3787,10 @@
           "named": true
         },
         {
+          "type": "else_clause",
+          "named": true
+        },
+        {
           "type": "enumerator",
           "named": true
         },
@@ -3888,6 +3912,10 @@
       "types": [
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
           "named": true
         },
         {

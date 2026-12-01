@@ -449,6 +449,7 @@ module.exports = Object.assign(
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
         [$.sized_type_specifier],
+        [$.if_statement],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
         [$.type_qualifier, $.atomic_type_specifier],
@@ -784,6 +785,7 @@ module.exports = Object.assign(
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
         ...preprocIf('', () => sym('_block_item')),
         ...preprocIf('_in_statement', () => sym('_block_item')),
+        ...preprocIf('_in_if_alternative', () => sym('else_clause'), 0, false),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
         ...preprocIf('_in_enumerator_list', () => sym('_enumerator_list_item')),
@@ -1884,19 +1886,34 @@ module.exports = Object.assign(
 
         expression_statement: ($) => seq(optional(choice($.expression, $.comma_expression)), ';'),
 
-        if_statement: ($) =>
-          prec.right(
-            seq(
-              'if',
-              field('condition', $.parenthesized_expression),
-              field('consequence', $._single_statement),
-              optional(field('alternative', $.else_clause))
+        if_statement: ($) => {
+          const head = seq(
+            'if',
+            field('condition', $.parenthesized_expression),
+            field('consequence', $._single_statement)
+          );
+          return choice(
+            head,
+            prec.right(seq(head, field('alternative', $.else_clause))),
+            prec.dynamic(
+              -1,
+              seq(
+                head,
+                field(
+                  'alternative',
+                  choice(
+                    alias(sym('preproc_if_in_if_alternative'), sym('preproc_if')),
+                    alias(sym('preproc_ifdef_in_if_alternative'), sym('preproc_ifdef'))
+                  )
+                )
+              )
             )
-          ),
+          );
+        },
 
         defer_statement: ($) => seq('_Defer', field('body', $._single_statement)),
 
-        else_clause: ($) => seq('else', $._single_statement),
+        else_clause: ($) => prec.dynamic(3, seq('else', $._single_statement)),
 
         switch_statement: ($) =>
           seq('switch', field('condition', $.parenthesized_expression), field('body', $._single_statement)),
