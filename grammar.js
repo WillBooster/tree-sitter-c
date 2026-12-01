@@ -19,6 +19,15 @@ const C17_IDENTIFIER_START =
 const C17_IDENTIFIER_CONTINUE =
   /[\u{A8}\u{AA}\u{AD}\u{AF}\u{B2}-\u{B5}\u{B7}-\u{BA}\u{BC}-\u{BE}\u{C0}-\u{D6}\u{D8}-\u{F6}\u{F8}-\u{FF}\u{100}-\u{167F}\u{1681}-\u{180D}\u{180F}-\u{1FFF}\u{200B}-\u{200D}\u{202A}-\u{202E}\u{203F}-\u{2040}\u{2054}\u{2060}-\u{206F}\u{2070}-\u{218F}\u{2460}-\u{24FF}\u{2776}-\u{2793}\u{2C00}-\u{2DFF}\u{2E80}-\u{2FFF}\u{3004}-\u{3007}\u{3021}-\u{302F}\u{3031}-\u{303F}\u{3040}-\u{D7FF}\u{F900}-\u{FD3D}\u{FD40}-\u{FDCF}\u{FDF0}-\u{FE44}\u{FE47}-\u{FFFD}\u{10000}-\u{1FFFD}\u{20000}-\u{2FFFD}\u{30000}-\u{3FFFD}\u{40000}-\u{4FFFD}\u{50000}-\u{5FFFD}\u{60000}-\u{6FFFD}\u{70000}-\u{7FFFD}\u{80000}-\u{8FFFD}\u{90000}-\u{9FFFD}\u{A0000}-\u{AFFFD}\u{B0000}-\u{BFFFD}\u{C0000}-\u{CFFFD}\u{D0000}-\u{DFFFD}\u{E0000}-\u{EFFFD}]/u;
 
+const IDENTIFIER_START = new RegExp(
+  `(?:\\p{XID_Start}|\\$|_|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8}|${C17_IDENTIFIER_START.source})`,
+  'u'
+);
+const IDENTIFIER_CONTINUE = new RegExp(
+  `(?:\\p{XID_Continue}|\\$|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8}|${C17_IDENTIFIER_CONTINUE.source})`,
+  'u'
+);
+
 const PREC = {
   PAREN_DECLARATOR: -10,
   ASSIGNMENT: -2,
@@ -1215,10 +1224,28 @@ module.exports = Object.assign(
             choice(macroAttributeArgument($), alias(sym('_macro_attribute_parameter'), $.parameter_declaration))
           ),
 
+        _attribute_extension_marker: () =>
+          token(
+            seq(
+              ...'__extension__'.split('').map((letter, index) => (index ? seq(repeat(LINE_SPLICE), letter) : letter))
+            )
+          ),
+
+        _attribute_identifier: ($) => choice($.identifier, alias($._spliced_attribute_identifier, $.identifier)),
+
+        _spliced_attribute_identifier: () =>
+          token(
+            seq(
+              IDENTIFIER_START,
+              repeat(IDENTIFIER_CONTINUE),
+              repeat1(seq(repeat1(LINE_SPLICE), repeat1(IDENTIFIER_CONTINUE)))
+            )
+          ),
+
         attribute: ($) =>
           seq(
-            optional(seq(field('prefix', $.identifier), '::')),
-            field('name', $.identifier),
+            optional(seq(field('prefix', $._attribute_identifier), '::')),
+            field('name', $._attribute_identifier),
             optional(alias($._attribute_arguments, $.argument_list))
           ),
 
@@ -1263,13 +1290,6 @@ module.exports = Object.assign(
             repeat(seq(',', optional($.attribute))),
             ']',
             ']'
-          ),
-
-        _attribute_extension_marker: () =>
-          token(
-            seq(
-              ...'__extension__'.split('').map((letter, index) => (index ? seq(repeat(LINE_SPLICE), letter) : letter))
-            )
           ),
 
         ms_declspec_modifier: ($) => seq('__declspec', '(', repeat(seq($.identifier, optional($.argument_list))), ')'),
@@ -2561,11 +2581,7 @@ module.exports = Object.assign(
         // other than keywords (see `assertMacroCaseIdentifierSpellsNoKeyword`). Declared before `identifier` so that rule
         // order, not precedence, settles names both match in full; keywords lex through `identifier`, the word token.
         _macro_case_identifier: () => MACRO_CASE_IDENTIFIER,
-        identifier: () =>
-          new RegExp(
-            `(?:\\p{XID_Start}|\\$|_|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8}|${C17_IDENTIFIER_START.source})(?:\\p{XID_Continue}|\\$|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8}|${C17_IDENTIFIER_CONTINUE.source})*`,
-            'u'
-          ),
+        identifier: () => new RegExp(`${IDENTIFIER_START.source}${IDENTIFIER_CONTINUE.source}*`, 'u'),
         _type_identifier: ($) => alias(choice($.identifier, VA_ARG_KEYWORDS), sym('type_identifier')),
         _field_identifier: ($) => alias(choice($.identifier, VA_ARG_KEYWORDS), sym('field_identifier')),
         _statement_identifier: ($) => alias(choice($.identifier, VA_ARG_KEYWORDS), sym('statement_identifier')),

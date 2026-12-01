@@ -166,3 +166,20 @@ test('preserves initializer field roles for an expression and a qualified empty 
     parser.delete();
   }
 });
+
+test('keeps a line-spliced attribute namespace intact at the start of a bracket list', async () => {
+  await Parser.init();
+  const language = await Language.load('tree-sitter-c.wasm');
+  const parser = new Parser().setLanguage(language);
+  const marker = '__exten' + '\\\n' + 'sion__';
+  const tree = parser.parse(`enum E { A [[${marker}gnu::deprecated]], B [[${marker} gnu::deprecated]] };`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(
+      tree.rootNode.descendantsOfType('attribute').map((attribute) => attribute.childForFieldName('prefix')?.text)
+    ).toEqual([`${marker}gnu`, 'gnu']);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
