@@ -1275,14 +1275,22 @@ module.exports = Object.assign(
             alias($._parameter_function_declarator, $.function_declarator),
             $.array_declarator,
             $.parenthesized_declarator,
-            alias(sym('_grouped_parameter_name'), $.parenthesized_declarator),
+            sym('_grouped_parameter_declarator'),
             $.identifier,
             alias(VA_ARG_KEYWORDS, $.identifier)
           ),
 
+        _grouped_parameter_declarator: ($) =>
+          choice(
+            alias(sym('_grouped_parameter_name'), $.parenthesized_declarator),
+            alias(sym('_grouped_parameter_array'), $.array_declarator),
+            alias(sym('_grouped_parameter_function'), $.function_declarator)
+          ),
+        _grouped_parameter_array: ($) => arrayDeclaratorRule($, sym('_grouped_parameter_declarator')),
+        _grouped_parameter_function: ($) => parameterFunctionDeclaratorRule($, sym('_grouped_parameter_declarator')),
         _grouped_parameter_name: ($) =>
           prec.dynamic(
-            1,
+            3,
             seq(
               '(',
               field(
@@ -1524,16 +1532,7 @@ module.exports = Object.assign(
 
         // Outranks the shift into a `function_declarator` (precedence 1) that an identifier after `(*callback)(int)` would
         // otherwise take, so a trailing marker belongs to the parameter whatever its spelling.
-        _parameter_function_declarator: ($) =>
-          prec.right(
-            2,
-            seq(
-              field('declarator', $._declarator),
-              field('parameters', $.parameter_list),
-              optional($.gnu_asm_expression),
-              repeat($.attribute_specifier)
-            )
-          ),
+        _parameter_function_declarator: ($) => parameterFunctionDeclaratorRule($, $._declarator),
 
         function_field_declarator: ($) =>
           prec(1, seq(field('declarator', $._field_declarator), field('parameters', $.parameter_list))),
@@ -1548,17 +1547,7 @@ module.exports = Object.assign(
             field('parameters', alias($._old_style_parameter_list, $.parameter_list))
           ),
 
-        array_declarator: ($) =>
-          prec(
-            1,
-            seq(
-              field('declarator', $._declarator),
-              '[',
-              repeat(choice($.type_qualifier, 'static')),
-              field('size', optional(choice($.expression, '*'))),
-              ']'
-            )
-          ),
+        array_declarator: ($) => arrayDeclaratorRule($, $._declarator),
         array_field_declarator: ($) =>
           prec(
             1,
@@ -2791,6 +2780,39 @@ function conditionalMacroRule($, ifdef, ifndef, body = choice($.type_qualifier, 
 function parenthesizedDeclaratorRule($, declarator) {
   const parenthesized = seq('(', optional($.ms_call_modifier), field('declarator', declarator), ')');
   return choice(parenthesized, prec(2, seq($.ms_call_modifier, parenthesized)));
+}
+
+/**
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'type_qualifier' | 'expression'>} $
+ * @param {import('./types/treeSitterDsl').Rule} declarator
+ */
+function arrayDeclaratorRule($, declarator) {
+  return prec(
+    1,
+    seq(
+      field('declarator', declarator),
+      '[',
+      repeat(choice($.type_qualifier, 'static')),
+      field('size', optional(choice($.expression, '*'))),
+      ']'
+    )
+  );
+}
+
+/**
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'parameter_list' | 'gnu_asm_expression' | 'attribute_specifier'>} $
+ * @param {import('./types/treeSitterDsl').Rule} declarator
+ */
+function parameterFunctionDeclaratorRule($, declarator) {
+  return prec.right(
+    2,
+    seq(
+      field('declarator', declarator),
+      field('parameters', $.parameter_list),
+      optional($.gnu_asm_expression),
+      repeat($.attribute_specifier)
+    )
+  );
 }
 
 /**
