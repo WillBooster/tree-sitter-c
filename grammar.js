@@ -794,7 +794,10 @@ module.exports = Object.assign(
 
         _preproc_operandless_expansion_call: ($) =>
           seq(
-            field('directive', alias(sym('_preproc_expansion'), sym('preproc_directive'))),
+            field(
+              'directive',
+              alias(choice(sym('_preproc_expansion'), sym('_preproc_include')), sym('preproc_directive'))
+            ),
             repeat(choice($.comment, $.pragma_operator)),
             sym('_preproc_newline')
           ),

@@ -1240,8 +1240,17 @@
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "SYMBOL",
-              "name": "_preproc_expansion"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_preproc_expansion"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_preproc_include"
+                }
+              ]
             },
             "named": true,
             "value": "preproc_directive"

@@ -1569,6 +1569,7 @@ enum Colors {
 #if 0
 #embed /* ignored */
 #include_next
+#include /* no path in this branch */
 #endif
   BLUE
 };
@@ -1589,6 +1590,9 @@ enum Colors {
           (preproc_directive)
           (comment))
         (preproc_call
-          (preproc_directive)))
+          (preproc_directive))
+        (preproc_call
+          (preproc_directive)
+          (comment)))
       (enumerator
         (identifier)))))
