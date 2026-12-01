@@ -46,6 +46,7 @@ enum TokenType {
     GUARDED_ELSE_IFNDEF,
     PAIRED_ELSE_IFDEF,
     PAIRED_ELSE_IFNDEF,
+    GUARDED_ELSE_PROBE,
     TOKEN_COUNT
 };
 
@@ -219,7 +220,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 38, "trailing tokens are all extras");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 39, "trailing tokens are all extras");
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -296,10 +297,27 @@ static TSSymbol guarded_else_symbol(const char *word) {
     return strcmp(word, "ifndef") == 0 ? GUARDED_ELSE_IFNDEF : 0;
 }
 
+static bool scan_marker_directive(EmptyDirectives *state, TSLexer *lexer, const char *word, const bool *valid_symbols) {
+    bool ifdef = strcmp(word, "ifdef") == 0;
+    if (!ifdef && strcmp(word, "ifndef") != 0) return false;
+    TSLexerCheckpoint end;
+    lexer->get_mark_end_checkpoint(lexer, &end);
+    const ConditionalMacroSymbols symbols = {
+        .ifdef = CONDITIONAL_MARKER_IFDEF, .ifndef = CONDITIONAL_MARKER_IFNDEF,
+        .leading_ifdef = LEADING_CONDITIONAL_MARKER_IFDEF, .leading_ifndef = LEADING_CONDITIONAL_MARKER_IFNDEF,
+        .skip_empty = empty_directives_skip, .empty_context = state,
+    };
+    if (scan_conditional_macro_after_keyword(lexer, ifdef, &symbols, valid_symbols)) return true;
+    lexer->mark_end_at(lexer, &end);
+    return false;
+}
+
 // code-gauge-allow functionCognitiveComplexity -- Recovery, alternative and marker tokens are chosen in priority order from the same directive prefix.
 static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery) {
     char word[10] = {0};
     uint32_t keyword_end = 0;
+    TSLexerCheckpoint origin;
+    lexer->get_checkpoint(lexer, &origin);
     TSLexerPosition start;
     lexer->get_position(lexer, &start);
     bool at_start = empty_directives_at_start(state, lexer);
@@ -309,27 +327,25 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
         lexer->result_symbol = GNU_RAW_STRING_BODY;
         return true;
     }
-    TSSymbol guarded = error_recovery ? 0 : guarded_else_symbol(word);
-    if (guarded && (valid_symbols[guarded] || valid_symbols[PAIRED_ELSE_IFDEF] || valid_symbols[PAIRED_ELSE_IFNDEF])) {
-        if (scan_guarded_else(state, lexer, start.bytes, word, guarded, valid_symbols)) return true;
-        return empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
-    }
-    bool ifdef = strcmp(word, "ifdef") == 0;
     bool conditional = !error_recovery && (valid_symbols[LEADING_CONDITIONAL_MARKER_IFDEF] ||
         valid_symbols[LEADING_CONDITIONAL_MARKER_IFNDEF] || valid_symbols[CONDITIONAL_MARKER_IFDEF] ||
         valid_symbols[CONDITIONAL_MARKER_IFNDEF]);
-    if (conditional && (ifdef || strcmp(word, "ifndef") == 0)) {
-        TSLexerCheckpoint end;
-        lexer->get_mark_end_checkpoint(lexer, &end);
-        const ConditionalMacroSymbols symbols = {
-            .ifdef = CONDITIONAL_MARKER_IFDEF, .ifndef = CONDITIONAL_MARKER_IFNDEF,
-            .leading_ifdef = LEADING_CONDITIONAL_MARKER_IFDEF, .leading_ifndef = LEADING_CONDITIONAL_MARKER_IFNDEF,
-            .skip_empty = empty_directives_skip, .empty_context = state,
-        };
-        if (scan_conditional_macro_after_keyword(lexer, ifdef, &symbols, valid_symbols)) return true;
-        lexer->mark_end_at(lexer, &end);
+    TSSymbol guarded = error_recovery ? 0 : guarded_else_symbol(word);
+    if (guarded && (valid_symbols[guarded] || valid_symbols[PAIRED_ELSE_IFDEF] || valid_symbols[PAIRED_ELSE_IFNDEF])) {
+        uint32_t i = guarded_else_index(&state->directive_starts, start.bytes);
+        bool cached = state->guarded_else && i < state->directive_starts.count && state->guarded_else[i];
+        if (scan_guarded_else(state, lexer, start.bytes, word, guarded, valid_symbols)) return true;
+        if (!cached) {
+            if (conditional && valid_symbols[GUARDED_ELSE_PROBE] && state->guarded_else && i < state->directive_starts.count && state->guarded_else[i]) {
+                lexer->mark_end_at(lexer, &origin);
+                lexer->result_symbol = GUARDED_ELSE_PROBE;
+                return true;
+            }
+            return empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
+        }
     }
-    return empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
+    return (conditional && scan_marker_directive(state, lexer, word, valid_symbols)) ||
+        empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
 }
 
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash) {

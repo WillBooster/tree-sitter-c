@@ -17828,99 +17828,6 @@
                     }
                   },
                   {
-                    "type": "PREC_DYNAMIC",
-                    "value": -1,
-                    "content": {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "REPEAT1",
-                          "content": {
-                            "type": "FIELD",
-                            "name": "alternative",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "ALIAS",
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "preproc_if_in_if_alternative"
-                                  },
-                                  "named": true,
-                                  "value": "preproc_if"
-                                },
-                                {
-                                  "type": "ALIAS",
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "preproc_ifdef_in_if_alternative"
-                                  },
-                                  "named": true,
-                                  "value": "preproc_ifdef"
-                                },
-                                {
-                                  "type": "ALIAS",
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "preproc_ifdef_in_paired_else"
-                                  },
-                                  "named": true,
-                                  "value": "preproc_ifdef"
-                                }
-                              ]
-                            }
-                          }
-                        },
-                        {
-                          "type": "FIELD",
-                          "name": "alternative",
-                          "content": {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "SYMBOL",
-                                "name": "else_clause"
-                              },
-                              {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "ALIAS",
-                                    "content": {
-                                      "type": "SYMBOL",
-                                      "name": "preproc_if_in_if_alternative"
-                                    },
-                                    "named": true,
-                                    "value": "preproc_if"
-                                  },
-                                  {
-                                    "type": "ALIAS",
-                                    "content": {
-                                      "type": "SYMBOL",
-                                      "name": "preproc_ifdef_in_if_alternative"
-                                    },
-                                    "named": true,
-                                    "value": "preproc_ifdef"
-                                  },
-                                  {
-                                    "type": "ALIAS",
-                                    "content": {
-                                      "type": "SYMBOL",
-                                      "name": "preproc_ifdef_in_paired_else"
-                                    },
-                                    "named": true,
-                                    "value": "preproc_ifdef"
-                                  }
-                                ]
-                              }
-                            ]
-                          }
-                        }
-                      ]
-                    }
-                  },
-                  {
                     "type": "SEQ",
                     "members": [
                       {
@@ -24799,6 +24706,10 @@
   "extras": [
     {
       "type": "SYMBOL",
+      "name": "_guarded_else_probe"
+    },
+    {
+      "type": "SYMBOL",
       "name": "_directive_context"
     },
     {
@@ -25599,9 +25510,6 @@
       "_open_if_statement"
     ],
     [
-      "if_statement"
-    ],
-    [
       "_sized_bit_int_specifier"
     ],
     [
@@ -26002,6 +25910,10 @@
     {
       "type": "SYMBOL",
       "name": "_paired_else_ifndef"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_guarded_else_probe"
     }
   ],
   "inline": [

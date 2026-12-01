@@ -455,7 +455,6 @@ module.exports = Object.assign(
         [sym('preproc_elifdef_in_if_alternative'), sym('preproc_elifdef_in_else_if_chain')],
         [sym('preproc_elif_in_if_alternative'), sym('preproc_elif_in_else_if_chain')],
         [$.if_statement, sym('_open_if_statement')],
-        [$.if_statement],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
         [$.type_qualifier, $.atomic_type_specifier],
@@ -564,6 +563,7 @@ module.exports = Object.assign(
         sym('_guarded_else_ifndef'),
         sym('_paired_else_ifdef'),
         sym('_paired_else_ifndef'),
+        sym('_guarded_else_probe'),
       ],
 
       mergeableExternals: () => [
@@ -580,6 +580,7 @@ module.exports = Object.assign(
       ],
 
       extras: ($) => [
+        sym('_guarded_else_probe'),
         sym('_directive_context'),
         sym('preproc_empty'),
         $.pragma_operator,
@@ -1918,7 +1919,6 @@ module.exports = Object.assign(
         expression_statement: ($) => seq(optional(choice($.expression, $.comma_expression)), ';'),
 
         if_statement: ($) => {
-          const guarded = field('alternative', guardedElseDirective());
           const last = field('alternative', choice($.else_clause, guardedElseDirective()));
           return prec.right(
             seq(
@@ -1932,7 +1932,6 @@ module.exports = Object.assign(
                     3,
                     seq(field('alternative', alias(sym('preproc_ifdef_in_paired_else'), sym('preproc_ifdef'))), last)
                   ),
-                  prec.dynamic(-1, seq(repeat1(guarded), last)),
                   seq(repeat1(field('alternative', guardedElseDirective('_in_else_if_chain'))), last)
                 )
               )
