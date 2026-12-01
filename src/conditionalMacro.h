@@ -90,9 +90,11 @@ static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacro
     } while (kind == CONDITIONAL_MODIFIER);
     if (kind == CONDITIONAL_TYPE) return true;
     if (kind != CONDITIONAL_ALIAS) return false;
-    if (lexer->lookahead == '*') return true;
-    MacroName declarator = {.ascii = true};
-    return conditional_macro_word(lexer, &declarator, escaped);
+    do {
+        if (lexer->lookahead == '*') return true;
+        kind = conditional_macro_prefix(lexer, symbols, &escaped);
+    } while (kind == CONDITIONAL_MODIFIER);
+    return kind == CONDITIONAL_ALIAS;
 }
 
 static ConditionalMacroPrefix conditional_macro_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped) {
