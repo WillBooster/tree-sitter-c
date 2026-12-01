@@ -27,6 +27,7 @@
     "src/macroProof.h",
     "src/conditionalMacro.h",
     "src/directiveFacts.h",
+    "src/directiveRaw.h",
     "src/emptyDirectives.h",
     "src/directiveScan.h",
     "src/directiveUnits.h",

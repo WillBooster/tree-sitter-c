@@ -552,6 +552,7 @@ module.exports = Object.assign(
         sym('_preproc_endif'),
         sym('_preproc_pragma'),
         sym('preproc_directive'),
+        sym('_unterminated_raw_arg'),
       ],
 
       mergeableExternals: () => [
@@ -755,7 +756,7 @@ module.exports = Object.assign(
             preprocessor('define'),
             field('name', $.identifier),
             repeat(choice($.comment, $.pragma_operator)),
-            optional(seq(field('value', $.preproc_arg), repeat(choice($.comment, $.pragma_operator)))),
+            optional(seq(field('value', $._macro_replacement), repeat(choice($.comment, $.pragma_operator)))),
             sym('_preproc_newline')
           ),
 
@@ -765,9 +766,12 @@ module.exports = Object.assign(
             field('name', alias(sym('_preproc_function_name'), $.identifier)),
             field('parameters', $.preproc_params),
             repeat(choice($.comment, $.pragma_operator)),
-            optional(seq(field('value', $.preproc_arg), repeat(choice($.comment, $.pragma_operator)))),
+            optional(seq(field('value', $._macro_replacement), repeat(choice($.comment, $.pragma_operator)))),
             sym('_preproc_newline')
           ),
+
+        _macro_replacement: ($) =>
+          choice($.preproc_arg, seq(alias(sym('_unterminated_raw_arg'), $.preproc_arg), token.immediate('"'))),
 
         preproc_params: ($) => seq(alias($._preproc_lparen, '('), commaSep(choice($.identifier, '...')), ')'),
 

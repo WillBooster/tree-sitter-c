@@ -1,4 +1,5 @@
 // The characters of a directive segment, read from the lexer as the line-state pass of `emptyDirectives.h` needs them.
+// code-gauge-allow-file fileNcss -- Directive decoding and offset tracking share a single paged input buffer.
 #ifndef TREE_SITTER_C_DIRECTIVE_BUFFER_H_
 #define TREE_SITTER_C_DIRECTIVE_BUFFER_H_
 
@@ -14,6 +15,21 @@ typedef struct {
     uint32_t index, byte, width;
 } DirectivePosition;
 
+typedef struct {
+    uint32_t *items;
+    uint32_t count, capacity;
+} DirectiveOffsets;
+
+typedef struct {
+    uint32_t first, next, last_quote;
+    char ch;
+} RawDelimiterNode;
+
+typedef struct {
+    RawDelimiterNode *nodes;
+    uint32_t count, capacity;
+} RawDelimiterIndex;
+
 // The characters of one directive segment, read from the lexer as the line-state pass needs them.
 typedef struct {
     uint16_t **characters;
@@ -23,6 +39,9 @@ typedef struct {
     // The lexer's byte position, which follows the last stored character.
     uint32_t fill_byte;
     uint32_t conditional_depth;
+    RawDelimiterIndex raw_closings;
+    DirectiveSpans *unclosed_raw;
+    const DirectiveOffsets *starts;
     // The characters stored last, as `DirectiveScan` keeps those it reads.
     uint64_t recent;
     // Whether the current segment recorded a null directive or a line-end barrier, which the reverse pass carries, and
@@ -430,6 +449,7 @@ static void directive_store(DirectiveBuffer *buffer, uint16_t c) {
 
 static void directive_release(DirectiveBuffer *buffer) {
     for (uint32_t i = 0; i < buffer->page_count; i++) free(buffer->characters[i]);
+    free(buffer->raw_closings.nodes);
     free(buffer->characters);
     free(buffer->positions);
 }

@@ -67,7 +67,7 @@ The package also ships `grammar.js`, scanner sources under `src/`,
 and the node types in `src/node-types.json` for grammars extending C (such as C++).
 The scanner sources include `scanner.c`, `pragma.h`, `identifier.h`, `keywords.h`, `functionMacro.h`,
 `conditionalMacro.h`, `emptyDirectives.h`, `directiveFacts.h`, `directiveBuffer.h`, `directiveScan.h`,
-`directiveUnits.h`, `macroProof.h`, and `gnuRawString.h`.
+`directiveUnits.h`, `macroProof.h`, `directiveRaw.h`, and `gnuRawString.h`.
 
 Derived grammars must port the inherited external-token dispatch from `src/scanner.c`.
 The headers call `peek_units` and `advance_units` of `TSLexer`, so generate the derived parser with the CLI of
@@ -87,7 +87,7 @@ those filters will reject the derived tokens before their scanner runs. When the
 `_trailing_object_declaration_start`, or external directive tokens are valid, dispatch to `scan_extras` first. Otherwise check null-directive consumption before directive-body tokens,
 then reject external scans at `empty_directives_at_line_end` unless `PREPROC_NEWLINE` is valid. Pass `empty_directives_skip` and its state through `ConditionalMacroSymbols.skip_empty` and
 `empty_context` so declaration lookahead ignores null directives without moving the opening token's range.
-Keep preprocessor argument/newline handling ahead of annotation lookahead.
+Keep preprocessor argument/newline handling ahead of annotation lookahead. Append `_unterminated_raw_arg` in its inherited external slot. When it is valid, call `scan_unclosed_raw_argument` before `scan_preproc_arg` to recover the invalid replacement list up to its logical line end.
 Port `preproc_argument_mode` selection together with `scan_preproc_arg` so tokenized pragmas retain raw bodies.
 Append `_gnu_raw_string_body` and `_raw_macro_type_tail` in their inherited enum slots and port their dispatch from `src/scanner.c`.
 A derived grammar overriding `raw_string_literal` can keep its own body scanner, but must retain the inherited enum slots.

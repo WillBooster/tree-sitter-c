@@ -1,0 +1,125 @@
+#ifndef TREE_SITTER_C_DIRECTIVE_RAW_H_
+#define TREE_SITTER_C_DIRECTIVE_RAW_H_
+
+#include "directiveFacts.h"
+
+static bool scan_unclosed_raw_argument(const EmptyDirectives *state, TSLexer *lexer, TSSymbol symbol) {
+    if (!symbol || !state || !state->unclosed_raw.count) return false;
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    const DirectiveSpans *spans = &state->unclosed_raw;
+    uint32_t low = 0, high = spans->count;
+    while (low < high) {
+        uint32_t mid = low + (high - low) / 2;
+        if (spans->items[mid].end <= position.bytes) low = mid + 1;
+        else high = mid;
+    }
+    if (low == spans->count || position.bytes <= spans->items[low].start) return false;
+    while (position.bytes < spans->items[low].end && !pragma_eof(lexer)) {
+        lexer->advance(lexer, false);
+        lexer->get_position(lexer, &position);
+    }
+    lexer->mark_end(lexer);
+    lexer->result_symbol = symbol;
+    return true;
+}
+
+static uint32_t directive_raw_node(RawDelimiterIndex *index, const char *word, unsigned length, bool insert);
+static void directive_index_closings(DirectiveInput scan);
+
+static bool directive_raw_close(DirectiveInput *candidate, const char *delimiter, unsigned length);
+
+// code-gauge-allow functionCognitiveComplexity -- Raw-token recognition and line recovery commit alternative end positions from a shared input snapshot.
+static bool directive_raw(DirectiveInput *input) {
+    DirectiveInput candidate = *input;
+    directive_next(&candidate);
+    char delimiter[16];
+    unsigned length = 0;
+    int32_t c;
+    while ((c = directive_next(&candidate)) != '(') {
+        if (length == 16 || c < 0x21 || c > 0x7e || c == ')' || c == '\\') return false;
+        delimiter[length++] = (char)c;
+    }
+    DirectiveInput body = candidate;
+    RawDelimiterIndex *index = &input->buffer->raw_closings;
+    uint32_t node = index->count ? directive_raw_node(index, delimiter, length, false) : 0;
+    if (!index->count || (node && index->nodes[node].last_quote >= body.byte)) {
+        if (directive_raw_close(&candidate, delimiter, length)) {
+            *input = candidate;
+            return true;
+        }
+        if (!index->count) directive_index_closings(body);
+    }
+    *input = body;
+    while (directive_has(input, input->index) && directive_peek(input) != '\n') directive_next(input);
+    const DirectiveOffsets *starts = input->buffer->starts;
+    if (starts && starts->count) {
+        directive_spans_push(input->buffer->unclosed_raw, starts->items[starts->count - 1], input->byte);
+        input->buffer->failed |= input->buffer->unclosed_raw->failed;
+    }
+    return true;
+}
+
+static bool directive_raw_close(DirectiveInput *candidate, const char *delimiter, unsigned length) {
+    while (directive_has(candidate, candidate->index)) {
+        if (directive_physical_next(candidate) != ')') continue;
+        DirectiveInput closing = *candidate;
+        unsigned matched = 0;
+        while (matched < length && directive_has(&closing, closing.index) &&
+            directive_physical_next(&closing) == delimiter[matched]) matched++;
+        if (matched == length && directive_has(&closing, closing.index) && directive_physical_next(&closing) == '"') {
+            *candidate = closing;
+            return true;
+        }
+    }
+    return false;
+}
+
+// code-gauge-allow functionCognitiveComplexity -- Index every possible terminator spelling, including quotes allowed inside the delimiter.
+static void directive_index_closings(DirectiveInput scan) {
+    RawDelimiterIndex *index = &scan.buffer->raw_closings;
+    if (!directive_raw_node(index, NULL, 0, true)) {
+        scan.buffer->failed = true;
+        return;
+    }
+    while (directive_has(&scan, scan.index)) {
+        if (directive_physical_next(&scan) != ')') continue;
+        uint32_t closing_start = scan.previous_byte;
+        DirectiveInput candidate = scan;
+        char word[16];
+        unsigned length = 0;
+        while (directive_has(&candidate, candidate.index)) {
+            int32_t c = directive_physical_next(&candidate);
+            if (c == '"') {
+                uint32_t node = directive_raw_node(index, word, length, true);
+                if (!node) { scan.buffer->failed = true; return; }
+                index->nodes[node].last_quote = closing_start;
+            }
+            if (length == sizeof word || c < 0x21 || c > 0x7e || c == '(' || c == ')' || c == '\\') break;
+            word[length++] = (char)c;
+        }
+    }
+}
+
+static uint32_t directive_raw_node(RawDelimiterIndex *index, const char *word, unsigned length, bool insert) {
+    if (!index->count) {
+        if (!insert || !directive_grow_items((void **)&index->nodes, 0, &index->capacity, sizeof(*index->nodes))) return 0;
+        index->count = 2;
+        index->nodes[1] = (RawDelimiterNode){0};
+    }
+    uint32_t parent = 1;
+    for (unsigned i = 0; i < length; i++) {
+        uint32_t child = index->nodes[parent].first;
+        while (child && index->nodes[child].ch != word[i]) child = index->nodes[child].next;
+        if (!child) {
+            if (!insert || !directive_grow_items((void **)&index->nodes, index->count, &index->capacity, sizeof(*index->nodes))) return 0;
+            child = index->count++;
+            index->nodes[child] = (RawDelimiterNode){.ch = word[i], .next = index->nodes[parent].first};
+            index->nodes[parent].first = child;
+        }
+        parent = child;
+    }
+    return parent;
+}
+
+#endif

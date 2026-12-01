@@ -2,7 +2,7 @@
 #ifndef TREE_SITTER_C_EMPTY_DIRECTIVES_H_
 #define TREE_SITTER_C_EMPTY_DIRECTIVES_H_
 
-#include "directiveFacts.h"
+#include "directiveRaw.h"
 
 typedef struct {
     uint32_t start, end;
@@ -98,7 +98,6 @@ static bool directive_pragma_operator(const DirectiveInput *input);
 static int32_t directive_pragma_token(DirectiveInput *input);
 static bool directive_comment(DirectiveInput *input, bool *line);
 static bool directive_quoted(DirectiveInput *input, int32_t quote);
-static bool directive_raw(DirectiveInput *input);
 
 static uint32_t directive_keyword_end(const DirectiveInput *input);
 static DirectiveKind directive_keyword(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, const DirectiveWord *word, uint32_t end);
@@ -139,7 +138,7 @@ static bool empty_directives_initialize(EmptyDirectives *state, TSLexer *lexer, 
 static bool empty_directives_build(EmptyDirectives *state, TSLexer *lexer) {
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
-    DirectiveBuffer buffer = {.lexer = lexer, .fill_byte = position.bytes, .spaced_splices = state->spaced_splices};
+    DirectiveBuffer buffer = {.lexer = lexer, .fill_byte = position.bytes, .spaced_splices = state->spaced_splices, .unclosed_raw = &state->unclosed_raw, .starts = &state->directive_starts};
     DirectiveInput input = {.buffer = &buffer, .byte = position.bytes};
     // `run` holds the run before a segment's `#`, and `tail` the segment's trailing run.
     DirectiveSpans run = {0}, tail = {0};
@@ -1089,30 +1088,6 @@ static void directive_word_character(DirectiveWord *word, int32_t c) {
     } else {
         word->length = sizeof word->directive;
     }
-}
-
-static bool directive_raw(DirectiveInput *input) {
-    DirectiveInput candidate = *input;
-    directive_next(&candidate);
-    int32_t delimiter[16];
-    unsigned length = 0;
-    int32_t c;
-    while ((c = directive_next(&candidate)) != '(') {
-        if (length == 16 || c < 0x21 || c > 0x7e || c == ')' || c == '\\') return false;
-        delimiter[length++] = c;
-    }
-    while (directive_has(&candidate, candidate.index)) {
-        if (directive_physical_next(&candidate) != ')') continue;
-        DirectiveInput closing = candidate;
-        unsigned matched = 0;
-        while (matched < length && directive_has(&closing, closing.index) &&
-            directive_physical_next(&closing) == delimiter[matched]) matched++;
-        if (matched == length && directive_has(&closing, closing.index) && directive_physical_next(&closing) == '"') {
-            *input = closing;
-            return true;
-        }
-    }
-    return false;
 }
 
 // A null directive with comments has two ends: before its first comment, marked in `comments` too, and after its line.

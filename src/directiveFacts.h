@@ -7,10 +7,6 @@
 #define DIRECTIVE_FACT_PAGE_SHIFT 15
 #define DIRECTIVE_FACT_PAGE_SIZE (1 << DIRECTIVE_FACT_PAGE_SHIFT)
 
-typedef struct {
-    uint32_t *items;
-    uint32_t count, capacity;
-} DirectiveOffsets;
 
 typedef struct {
     uint32_t index, byte, end_byte;
@@ -29,6 +25,7 @@ typedef struct {
     uint8_t **starts, **ends, **comments;
     uint32_t pages;
     DirectiveOffsets directive_starts, directive_ends;
+    DirectiveSpans unclosed_raw;
     DirectiveBarriers barriers;
     DirectiveSpans line_ends;
     // `anchored` and `ready` belong to the scanner state: whether the token at the start of the input is out, and
@@ -335,9 +332,11 @@ static void empty_directives_release(EmptyDirectives *state) {
     state->pages = 0;
     free(state->directive_starts.items);
     free(state->directive_ends.items);
+    free(state->unclosed_raw.items);
     free(state->barriers.items);
     free(state->line_ends.items);
     state->directive_starts = state->directive_ends = (DirectiveOffsets){0};
+    state->unclosed_raw = (DirectiveSpans){0};
     state->barriers = (DirectiveBarriers){0};
     state->line_ends = (DirectiveSpans){0};
 }
