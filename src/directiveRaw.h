@@ -3,15 +3,15 @@
 
 #include "directiveFacts.h"
 
-static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *lexer, TSSymbol symbol);
+static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *lexer, TSSymbol symbol, bool trim_start);
 
 static bool scan_recorded_directive_argument(const EmptyDirectives *state, TSLexer *lexer, TSSymbol invalid, TSSymbol boundary, TSSymbol text) {
-    return state && (scan_directive_argument_span(&state->unclosed_raw, lexer, invalid) ||
-                     scan_directive_argument_span(&state->raw_boundaries, lexer, boundary) ||
-                     scan_directive_argument_span(&state->pragma_labels, lexer, text));
+    return state && (scan_directive_argument_span(&state->unclosed_raw, lexer, invalid, false) ||
+                     scan_directive_argument_span(&state->raw_boundaries, lexer, boundary, false) ||
+                     scan_directive_argument_span(&state->pragma_labels, lexer, text, true));
 }
 
-static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *lexer, TSSymbol symbol) {
+static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *lexer, TSSymbol symbol, bool trim_start) {
     if (!symbol || !spans->count) return false;
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
@@ -22,6 +22,10 @@ static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *l
         else high = mid;
     }
     if (low == spans->count || position.bytes < spans->items[low].start) return false;
+    if (trim_start) {
+        while (pragma_space(lexer->lookahead)) lexer->advance(lexer, true);
+        lexer->get_position(lexer, &position);
+    }
     while (position.bytes < spans->items[low].end && !pragma_eof(lexer)) {
         lexer->advance(lexer, false);
         lexer->get_position(lexer, &position);
@@ -29,6 +33,22 @@ static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *l
     lexer->mark_end(lexer);
     lexer->result_symbol = symbol;
     return true;
+}
+
+static bool directive_label_has_open_comment(DirectiveInput input) {
+    static const char *const delimiters[] = {"/*", "*/"};
+    bool open = false;
+    while (directive_has(&input, input.index) && directive_peek(&input) != '\n') {
+        int32_t c = directive_next(&input);
+        int32_t next = directive_peek(&input);
+        if (!open && c == '/' && next == '/') return false;
+        if (c != delimiters[open][0] || next != delimiters[open][1]) continue;
+        directive_next(&input);
+        open = !open;
+    }
+    if (!open) return false;
+    while (directive_has(&input, input.index) && pragma_space(directive_peek(&input))) directive_next(&input);
+    return directive_next(&input) != '*' || directive_peek(&input) != '/';
 }
 
 static uint32_t directive_raw_node(RawDelimiterIndex *index, const char *word, unsigned length, bool insert);

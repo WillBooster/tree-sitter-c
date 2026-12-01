@@ -764,15 +764,15 @@ static void directive_code(EmptyDirectives *state, DirectiveInput *input, Direct
 }
 
 static bool directive_pragma_label(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, const DirectiveWord *word, bool operand) {
-    if (!operand && line->kind == DIRECTIVE_PRAGMA_DIRECTIVE && strcmp(word->directive, "mark") == 0)
-        line->kind = DIRECTIVE_PRAGMA_LABEL;
-    if (line->kind == DIRECTIVE_PRAGMA_LABEL && gnu_raw_string_prefix(&word->raw) && directive_peek(input) == '"') {
-        while (directive_has(input, input->index) && directive_peek(input) != '\n') directive_next(input);
-        directive_spans_push(&state->pragma_labels, line->start + 1, input->byte);
-        input->buffer->failed |= state->pragma_labels.failed;
-        return true;
-    }
-    return false;
+    bool starts_label = !operand && line->kind == DIRECTIVE_PRAGMA_DIRECTIVE && strcmp(word->directive, "mark") == 0;
+    if (starts_label) line->kind = DIRECTIVE_PRAGMA_LABEL;
+    if (line->kind != DIRECTIVE_PRAGMA_LABEL) return false;
+    bool raw = gnu_raw_string_prefix(&word->raw) && directive_peek(input) == '"';
+    if (!raw && !(starts_label && directive_label_has_open_comment(*input))) return false;
+    while (directive_has(input, input->index) && directive_peek(input) != '\n') directive_next(input);
+    directive_spans_push(&state->pragma_labels, line->start + 1, input->byte);
+    input->buffer->failed |= state->pragma_labels.failed;
+    return true;
 }
 
 // Outside a directive name, a line with no `_Pragma` or header operand in progress keeps its state through every token
