@@ -1429,3 +1429,51 @@ int d;
   (declaration
     (primitive_type)
     (identifier)))
+
+================================================================================
+Preprocessor-guarded logical operands
+================================================================================
+
+int choose(void) {
+  return (
+#ifdef FIRST
+    first() &&
+#elif ALTERNATE
+    alternate() ||
+#endif
+    enabled
+#ifndef LAST
+    && last()
+#endif
+  );
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement
+      (return_statement
+        (parenthesized_expression
+          (preproc_ifdef
+            (identifier)
+            (call_expression
+              (identifier)
+              (argument_list))
+            (preproc_elif
+              (identifier)
+              (call_expression
+                (identifier)
+                (argument_list))))
+          (identifier)
+          (preproc_ifdef
+            (identifier)
+            (call_expression
+              (identifier)
+              (argument_list))))))))

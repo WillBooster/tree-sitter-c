@@ -71,7 +71,6 @@ examples/curl/lib/socketpair.c
 examples/curl/lib/socks.c
 examples/curl/lib/strerror.c
 examples/curl/lib/thrdpool.c
-examples/curl/lib/transfer.c
 examples/curl/lib/url.c
 examples/curl/lib/vauth/digest.c
 examples/curl/lib/vauth/digest_sspi.c
@@ -309,7 +308,6 @@ examples/git/diffcore-rename.c
 examples/git/dir.c
 examples/git/entry.c
 examples/git/environment.c
-examples/git/exec-cmd.c
 examples/git/fetch-pack.c
 examples/git/fmt-merge-msg.c
 examples/git/fsck.c
@@ -443,7 +441,6 @@ examples/libuv/src/unix/os390-syscalls.c
 examples/libuv/src/unix/process.c
 examples/libuv/src/unix/signal.c
 examples/libuv/src/unix/stream.c
-examples/libuv/src/unix/tcp.c
 examples/libuv/src/unix/udp.c
 examples/libuv/src/uv-common.c
 examples/libuv/src/uv-data-getter-setters.c

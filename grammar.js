@@ -784,6 +784,12 @@ module.exports = Object.assign(
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
         ...preprocIf('', () => sym('_block_item')),
         ...preprocIf('_in_statement', () => sym('_block_item')),
+        ...preprocIf('_in_logical_prefix', () =>
+          choice(seq(sym('expression'), field('operator', choice('&&', '||'))), logicalDirective('prefix'))
+        ),
+        ...preprocIf('_in_logical_suffix', () =>
+          choice(seq(field('operator', choice('&&', '||')), sym('expression')), logicalDirective('suffix'))
+        ),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
         ...preprocIf('_in_enumerator_list', () => sym('_enumerator_list_item')),
@@ -2357,7 +2363,19 @@ module.exports = Object.assign(
         _compound_literal_storage_class_specifier: () =>
           choice('static', 'register', 'thread_local', '_Thread_local', '__thread'),
 
-        parenthesized_expression: ($) => seq('(', choice($.expression, $.comma_expression, $.compound_statement), ')'),
+        parenthesized_expression: ($) =>
+          seq(
+            '(',
+            choice(
+              $.compound_statement,
+              seq(
+                repeat(logicalDirective('prefix')),
+                choice($.expression, $.comma_expression),
+                repeat(logicalDirective('suffix'))
+              )
+            ),
+            ')'
+          ),
 
         initializer_list: ($) => seq('{', optional($._initializer_sequence), '}'),
 
@@ -3140,6 +3158,14 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
         )
       ),
   };
+}
+
+/** @param {'prefix' | 'suffix'} edge */
+function logicalDirective(edge) {
+  return choice(
+    alias(sym('preproc_if_in_logical_' + edge), sym('preproc_if')),
+    alias(sym('preproc_ifdef_in_logical_' + edge), sym('preproc_ifdef'))
+  );
 }
 
 /**
