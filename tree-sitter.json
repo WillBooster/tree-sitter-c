@@ -17,6 +17,7 @@
         "src/conditionalMacro.h",
         "src/directiveFacts.h",
         "src/emptyDirectives.h",
+        "src/guardedElse.h",
         "src/directiveScan.h",
         "src/directiveUnits.h",
         "src/directiveBuffer.h",

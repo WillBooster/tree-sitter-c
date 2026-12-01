@@ -449,6 +449,12 @@ module.exports = Object.assign(
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
         [$.sized_type_specifier],
+        [sym('preproc_else_in_if_alternative'), sym('preproc_else_in_else_if_chain')],
+        [sym('preproc_ifdef_in_if_alternative'), sym('preproc_ifdef_in_else_if_chain')],
+        [sym('preproc_if_in_if_alternative'), sym('preproc_if_in_else_if_chain')],
+        [sym('preproc_elifdef_in_if_alternative'), sym('preproc_elifdef_in_else_if_chain')],
+        [sym('preproc_elif_in_if_alternative'), sym('preproc_elif_in_else_if_chain')],
+        [$.if_statement, sym('_open_if_statement')],
         [$.if_statement],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -556,6 +562,8 @@ module.exports = Object.assign(
         sym('_guarded_else_if'),
         sym('_guarded_else_ifdef'),
         sym('_guarded_else_ifndef'),
+        sym('_paired_else_ifdef'),
+        sym('_paired_else_ifndef'),
       ],
 
       mergeableExternals: () => [
@@ -794,6 +802,20 @@ module.exports = Object.assign(
           0,
           true,
           (command) => alias(sym('_guarded_else_' + command), '#' + command)
+        ),
+        ...preprocIf(
+          '_in_else_if_chain',
+          () => sym('_open_else_clause'),
+          0,
+          false,
+          (command) => alias(sym('_guarded_else_' + command), '#' + command)
+        ),
+        ...preprocIf(
+          '_in_paired_else',
+          () => choice(sym('_block_item'), sym('else_clause'), guardedElseDirective()),
+          0,
+          true,
+          (command) => alias(sym(command === 'if' ? '_guarded_else_if' : '_paired_else_' + command), '#' + command)
         ),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
@@ -1903,10 +1925,48 @@ module.exports = Object.assign(
               'if',
               field('condition', $.parenthesized_expression),
               field('consequence', $._single_statement),
-              optional(choice(last, prec.dynamic(-1, seq(repeat1(guarded), last))))
+              optional(
+                choice(
+                  last,
+                  prec.dynamic(
+                    3,
+                    seq(field('alternative', alias(sym('preproc_ifdef_in_paired_else'), sym('preproc_ifdef'))), last)
+                  ),
+                  prec.dynamic(-1, seq(repeat1(guarded), last)),
+                  seq(repeat1(field('alternative', guardedElseDirective('_in_else_if_chain'))), last)
+                )
+              )
             )
           );
         },
+
+        _open_else_clause: ($) => alias(sym('_open_else_if_clause'), $.else_clause),
+        _open_else_if_clause: () => prec.dynamic(4, seq('else', sym('_open_guarded_statement'))),
+        _open_if_statement: ($) =>
+          prec.right(
+            seq(
+              'if',
+              field('condition', $.parenthesized_expression),
+              field('consequence', $._single_statement),
+              optional(field('alternative', sym('_open_else_clause')))
+            )
+          ),
+
+        _open_guarded_statement: ($) =>
+          choice(
+            alias(sym('_open_if_statement'), $.if_statement),
+            alias(sym('_open_guarded_while'), $.while_statement),
+            alias(sym('_open_guarded_for'), $.for_statement),
+            alias(sym('_open_guarded_switch'), $.switch_statement),
+            alias(sym('_open_guarded_label'), $.labeled_statement)
+          ),
+        _open_guarded_while: ($) =>
+          seq('while', field('condition', $.parenthesized_expression), field('body', sym('_open_guarded_statement'))),
+        _open_guarded_for: ($) =>
+          seq('for', '(', $._for_statement_body, ')', field('body', sym('_open_guarded_statement'))),
+        _open_guarded_switch: ($) =>
+          seq('switch', field('condition', $.parenthesized_expression), field('body', sym('_open_guarded_statement'))),
+        _open_guarded_label: ($) => seq(field('label', $._statement_identifier), ':', sym('_open_guarded_statement')),
 
         defer_statement: ($) => seq('_Defer', field('body', $._single_statement)),
 
@@ -3157,10 +3217,11 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
   };
 }
 
-function guardedElseDirective() {
+function guardedElseDirective(suffix = '_in_if_alternative') {
   return choice(
-    alias(sym('preproc_if_in_if_alternative'), sym('preproc_if')),
-    alias(sym('preproc_ifdef_in_if_alternative'), sym('preproc_ifdef'))
+    alias(sym('preproc_if' + suffix), sym('preproc_if')),
+    alias(sym('preproc_ifdef' + suffix), sym('preproc_ifdef')),
+    ...(suffix === '_in_if_alternative' ? [alias(sym('preproc_ifdef_in_paired_else'), sym('preproc_ifdef'))] : [])
   );
 }
 

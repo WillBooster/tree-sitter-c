@@ -88,7 +88,7 @@ those filters will reject the derived tokens before their scanner runs. When the
 then reject external scans at `empty_directives_at_line_end` unless `PREPROC_NEWLINE` is valid. Pass `empty_directives_skip` and its state through `ConditionalMacroSymbols.skip_empty` and
 `empty_context` so declaration lookahead ignores null directives without moving the opening token's range.
 Keep preprocessor argument/newline handling ahead of annotation lookahead. For the inherited if-statement grammar, append
-`_guarded_else_if`, `_guarded_else_ifdef` and `_guarded_else_ifndef` in their inherited order. Port the
+`_guarded_else_if`, `_guarded_else_ifdef`, `_guarded_else_ifndef`, `_paired_else_ifdef` and `_paired_else_ifndef` in their inherited order. Port the
 `guarded_else_lookup` dispatch from `scan_hash_directive` so each conditional opener that introduces an `else`
 attaches to the nearest open if.
 Port `preproc_argument_mode` selection together with `scan_preproc_arg` so tokenized pragmas retain raw bodies.

@@ -44,6 +44,8 @@ enum TokenType {
     GUARDED_ELSE_IF,
     GUARDED_ELSE_IFDEF,
     GUARDED_ELSE_IFNDEF,
+    PAIRED_ELSE_IFDEF,
+    PAIRED_ELSE_IFNDEF,
     TOKEN_COUNT
 };
 
@@ -217,7 +219,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 36, "trailing tokens are all extras");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 38, "trailing tokens are all extras");
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -275,13 +277,17 @@ static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, 
     return scan_preproc_tokens(state, lexer, valid_symbols);
 }
 
-static bool scan_guarded_else(EmptyDirectives *state, TSLexer *lexer, uint32_t byte, TSSymbol symbol) {
+static bool scan_guarded_else(EmptyDirectives *state, TSLexer *lexer, uint32_t byte, const char *word, TSSymbol symbol, const bool *valid) {
     TSLexerCheckpoint end;
     lexer->get_mark_end_checkpoint(lexer, &end);
-    bool alternative = guarded_else_lookup(state, lexer, byte);
+    uint8_t alternative = guarded_else_lookup(state, lexer, byte, word);
     lexer->mark_end_at(lexer, &end);
-    if (alternative) lexer->result_symbol = symbol;
-    return alternative;
+    if (alternative < 2) return false;
+    TSSymbol paired = symbol == GUARDED_ELSE_IFDEF ? PAIRED_ELSE_IFDEF : PAIRED_ELSE_IFNDEF;
+    if (alternative == 3 && valid[paired]) symbol = paired;
+    if (!valid[symbol]) return false;
+    lexer->result_symbol = symbol;
+    return true;
 }
 
 static TSSymbol guarded_else_symbol(const char *word) {
@@ -304,8 +310,8 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
         return true;
     }
     TSSymbol guarded = error_recovery ? 0 : guarded_else_symbol(word);
-    if (guarded && valid_symbols[guarded]) {
-        if (scan_guarded_else(state, lexer, start.bytes, guarded)) return true;
+    if (guarded && (valid_symbols[guarded] || valid_symbols[PAIRED_ELSE_IFDEF] || valid_symbols[PAIRED_ELSE_IFNDEF])) {
+        if (scan_guarded_else(state, lexer, start.bytes, word, guarded, valid_symbols)) return true;
         return empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
     }
     bool ifdef = strcmp(word, "ifdef") == 0;
