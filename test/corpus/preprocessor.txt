@@ -1580,6 +1580,8 @@ enum Colors {
 #include /* no path in this branch */
 #import /* no operand */
 #import /* no operand */ _Pragma("once")
+#import _Pragma("diagnostic push"
+#import _Pragma( /* disabled */
 #endif
   BLUE
 };
@@ -1613,7 +1615,14 @@ enum Colors {
         (preproc_call
           (preproc_directive)
           (comment)
-          (pragma_operator)))
+          (pragma_operator))
+        (preproc_call
+          (preproc_directive)
+          (preproc_arg))
+        (preproc_call
+          (preproc_directive)
+          (preproc_arg)
+          (comment)))
       (enumerator
         (identifier)))))
 

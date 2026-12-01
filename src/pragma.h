@@ -55,6 +55,7 @@ static uint32_t skip_ascii_space_units(TSLexer *lexer, bool *newline);
 static int32_t peek_after_ascii_spaces(const TSLexer *lexer);
 
 static bool scan_pragma_argument(TSLexer *lexer);
+static bool scan_directive_pragma_argument(TSLexer *lexer);
 static bool scan_pragma_spacing(TSLexer *lexer, bool logical_line);
 static bool pragma_spacing_character(int32_t c, bool logical_line);
 static bool scan_pragma_comment(TSLexer *lexer);
@@ -104,12 +105,22 @@ static bool scan_pragma_suffix_end_with(TSLexer *lexer, bool mark_end, const Pra
 static bool scan_pragma_suffix_mode(TSLexer *lexer, bool mark_end, const PragmaTrivia *trivia, bool logical_line) {
     if (!scan_pragma_spacing_mode(lexer, trivia, logical_line) || lexer->lookahead != '(') return false;
     lexer->advance(lexer, false);
+    if (logical_line) lexer->mark_end(lexer);
     if (!scan_pragma_spacing_mode(lexer, trivia, logical_line)) return false;
-    if (!scan_pragma_argument(lexer)) return false;
+    if (!(logical_line ? scan_directive_pragma_argument(lexer) : scan_pragma_argument(lexer))) return false;
     if (!scan_pragma_spacing_mode(lexer, trivia, logical_line) || lexer->lookahead != ')') return false;
     lexer->advance(lexer, false);
     if (mark_end) lexer->mark_end(lexer);
     return true;
+}
+
+static bool scan_directive_pragma_argument(TSLexer *lexer) {
+    TSLexerPosition start, end;
+    lexer->get_position(lexer, &start);
+    bool complete = scan_pragma_argument(lexer);
+    lexer->get_position(lexer, &end);
+    if (end.bytes != start.bytes) lexer->mark_end(lexer);
+    return complete;
 }
 
 static bool scan_pragma_string_prefix(TSLexer *lexer, bool *raw);
