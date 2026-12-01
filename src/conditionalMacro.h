@@ -99,9 +99,15 @@ static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacro
     return conditional_macro_qualifier_declarator(lexer, symbols, escaped);
 }
 
+// code-gauge-allow functionCognitiveComplexity -- The alias continuation consumes grouped declarator starters and complete attributes before deciding which field owns the guard.
 static bool conditional_macro_qualifier_declarator(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped) {
     for (;;) {
         if (lexer->lookahead == '*') return true;
+        if (lexer->lookahead == '(') {
+            lexer->advance(lexer, false);
+            if (!conditional_macro_skip_lines(lexer, symbols, &escaped)) return false;
+            continue;
+        }
         if (lexer->lookahead == '[') {
             if (!conditional_macro_attribute_declaration(lexer, symbols, &escaped)) return false;
             continue;
