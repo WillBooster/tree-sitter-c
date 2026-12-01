@@ -816,20 +816,25 @@ module.exports = Object.assign(
         _enumerator_list_item: ($) =>
           choice(
             $._comma_terminated_enumerator,
-            $._enumerator_macro,
             $._enumerator_expansion,
             prec.right(repeat1($.preproc_call)),
             alias(sym('preproc_if_in_enumerator_list'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef'))
           ),
 
-        _comma_terminated_enumerator: ($) => seq($.enumerator, optional($._enumerator_directives), ','),
+        _comma_terminated_enumerator: ($) => seq($.enumerator, $._enumerator_separator),
 
         _enumerator_expansion: ($) =>
           seq(
-            choice($.preproc_include, alias($._preproc_expansion_call, $.preproc_call)),
-            optional(seq(optional($._enumerator_directives), ','))
+            choice(
+              $.preproc_include,
+              alias($._preproc_expansion_call, $.preproc_call),
+              alias($._enumerator_macro_call, $.call_expression)
+            ),
+            optional($._enumerator_separator)
           ),
+
+        _enumerator_separator: ($) => seq(optional($._enumerator_directives), ','),
 
         _enumerator_directive: ($) =>
           choice(
@@ -1731,7 +1736,6 @@ module.exports = Object.assign(
             repeat(
               choice(
                 $._comma_terminated_enumerator,
-                $._enumerator_macro,
                 alias(sym('preproc_if_in_enumerator_list'), sym('preproc_if')),
                 alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef')),
                 $._enumerator_expansion,
@@ -1803,8 +1807,6 @@ module.exports = Object.assign(
           ),
 
         bitfield_clause: ($) => seq(':', $.expression),
-
-        _enumerator_macro: ($) => seq(alias($._enumerator_macro_call, $.call_expression), optional(',')),
 
         _enumerator_macro_call: ($) =>
           seq(

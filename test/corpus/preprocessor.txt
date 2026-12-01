@@ -1469,21 +1469,29 @@ enum Colors {
         (identifier)))))
 
 ================================================================================
-Token-producing directives can supply an enum member before a comma
+Expanded enum members can be followed by directives before commas
 ================================================================================
 
+#define ITEM(Name) Name
 enum Colors {
   RED,
 #include "color.inc"
 #line 30 "colors.h"
   ,
 #embed "empty.bin" if_empty(GREEN)
+  , ITEM(ORANGE)
+#line 40 "colors.h"
   , BLUE
 };
 
 --------------------------------------------------------------------------------
 
 (translation_unit
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier))
+    (preproc_arg))
   (enum_specifier
     (type_identifier)
     (enumerator_list
@@ -1495,6 +1503,13 @@ enum Colors {
       (preproc_call
         (preproc_directive)
         (preproc_arg))
+      (preproc_call
+        (preproc_directive)
+        (preproc_arg))
+      (call_expression
+        (identifier)
+        (argument_list
+          (identifier)))
       (preproc_call
         (preproc_directive)
         (preproc_arg))
