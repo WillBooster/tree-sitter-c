@@ -278,7 +278,7 @@ auto int legacy = 5;
       (identifier)
       (number_literal)))
   (declaration
-    (type_qualifier)
+    (storage_class_specifier)
     (storage_class_specifier)
     (init_declarator
       (identifier)
@@ -928,7 +928,8 @@ enum Color {
   RED [[]] [[deprecated("use GREEN")]] [[maybe_unused]],
   GREEN = 2,
   BLUE [[,deprecated,,]] = 3,
-  YELLOW [[__extension__ gnu::unused]] = 4,
+  YELLOW [[__exten\
+sion__ gnu::unused]] = 4,
   ORANGE __attribute__((,deprecated("use GREEN"),,)),
   PURPLE __attribute__((deprecated)) = 5,
 };
