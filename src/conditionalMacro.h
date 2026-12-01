@@ -23,7 +23,8 @@ static bool conditional_macro_next_line(TSLexer *lexer, const ConditionalMacroSy
 static bool conditional_macro_directive(TSLexer *lexer, MacroName *name);
 static bool conditional_macro_marker_line(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped, bool *qualifier);
 static bool conditional_macro_closing(TSLexer *lexer);
-static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped);
+static bool conditional_macro_qualifier_declarator(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped);
+static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped, bool qualifier);
 static bool conditional_macro_skip_lines(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
 static bool conditional_macro_reserved_word(const ConditionalMacroSymbols *symbols, const char *word);
 static bool conditional_macro_modifier_group(TSLexer *lexer, const ConditionalMacroSymbols *symbols, const char *word, bool *escaped);
@@ -41,7 +42,7 @@ static bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifdef, con
     bool escaped = false;
     bool qualifier = false;
     if (!conditional_macro_body(lexer, symbols, &escaped, &qualifier)) return false;
-    if (leading && conditional_macro_type_prefix(lexer, symbols, escaped)) {
+    if (leading && conditional_macro_type_prefix(lexer, symbols, escaped, qualifier)) {
         lexer->result_symbol = leading_symbol;
         return true;
     }
@@ -83,13 +84,22 @@ static ConditionalMacroPrefix conditional_macro_prefix_kind(const ConditionalMac
 
 static ConditionalMacroPrefix conditional_macro_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
 
-static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped) {
+static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped, bool qualifier) {
     ConditionalMacroPrefix kind;
     do {
         kind = conditional_macro_prefix(lexer, symbols, &escaped);
     } while (kind == CONDITIONAL_MODIFIER);
     if (kind == CONDITIONAL_TYPE) return true;
     if (kind != CONDITIONAL_ALIAS) return false;
+    if (!qualifier) {
+        if (lexer->lookahead == '*') return true;
+        MacroName declarator = {.ascii = true};
+        return conditional_macro_word(lexer, &declarator, escaped);
+    }
+    return conditional_macro_qualifier_declarator(lexer, symbols, escaped);
+}
+
+static bool conditional_macro_qualifier_declarator(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped) {
     for (;;) {
         if (lexer->lookahead == '*') return true;
         if (lexer->lookahead == '[') {
