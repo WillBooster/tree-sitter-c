@@ -288,3 +288,31 @@ enum E {
               (parameter_list
                 (parameter_declaration
                   (primitive_type))))))))))
+
+================================================================================
+Continued enum macro name contains a GNU attribute spelling
+================================================================================
+
+#define ITEM__attribute__(arg) FIRST
+enum E { ITEM\
+__attri\
+bute__((deprecated)), SECOND };
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier))
+    (preproc_arg))
+  (enum_specifier
+    (type_identifier)
+    (enumerator_list
+      (call_expression
+        (identifier)
+        (argument_list
+          (parenthesized_expression
+            (identifier))))
+      (enumerator
+        (identifier)))))

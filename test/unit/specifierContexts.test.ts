@@ -166,3 +166,41 @@ test('preserves initializer field roles for an expression and a qualified empty 
     parser.delete();
   }
 });
+
+test('keeps a line-spliced attribute namespace intact at the start of a bracket list', async () => {
+  await Parser.init();
+  const language = await Language.load('tree-sitter-c.wasm');
+  const parser = new Parser().setLanguage(language);
+  const marker = '__exten' + '\\\n' + 'sion__';
+  const escaped = '__extension__\\u03\\\nB1';
+  const tree = parser.parse(
+    `enum E { A [[${marker}gnu::deprecated]], B [[${marker} gnu::deprecated]], C [[${escaped}::deprecated]] };`
+  )!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(
+      tree.rootNode.descendantsOfType('attribute').map((attribute) => attribute.childForFieldName('prefix')?.text)
+    ).toEqual([`${marker}gnu`, 'gnu', escaped]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test('preserves declarators after GNU attribute introducers split by a line splice', async () => {
+  await Parser.init();
+  const language = await Language.load('tree-sitter-c.wasm');
+  const parser = new Parser().setLanguage(language);
+  const marker = '__attri' + '\\\n' + 'bute__';
+  const tree = parser.parse(`int ${marker}((,deprecated,,)) f(void); int *${marker}((,unused,,)) p;`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('function_declarator').map((node) => node.text)).toEqual(['f(void)']);
+    expect(
+      tree.rootNode.descendantsOfType('pointer_declarator').map((node) => node.childForFieldName('declarator')?.text)
+    ).toEqual(['p']);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
