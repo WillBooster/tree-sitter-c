@@ -448,8 +448,7 @@ module.exports = Object.assign(
         [$.type_specifier, $.macro_type_specifier],
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
-        [sym('_declarator'), sym('_grouped_parameter_name'), sym('type_specifier')],
-        [sym('_declarator'), sym('_grouped_parameter_name')],
+        [sym('_parameter_pointer_declarator'), sym('type_qualifier')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -1275,7 +1274,6 @@ module.exports = Object.assign(
             alias($._parameter_function_declarator, $.function_declarator),
             $.array_declarator,
             $.parenthesized_declarator,
-            sym('_grouped_parameter_declarator'),
             $.identifier,
             alias(VA_ARG_KEYWORDS, $.identifier)
           ),
@@ -1316,6 +1314,11 @@ module.exports = Object.assign(
               repeat(modifier),
               choice(
                 field('declarator', $._parameter_declarator),
+                seq(
+                  alias(sym('_nullability_qualifier'), $.type_qualifier),
+                  repeat(modifier),
+                  field('declarator', sym('_grouped_parameter_declarator'))
+                ),
                 seq(
                   choice($.macro_specifier, alias($._leading_macro_call_expression, $.call_expression)),
                   repeat(
@@ -1637,12 +1640,11 @@ module.exports = Object.assign(
             '_Atomic',
             '_Noreturn',
             'noreturn',
-            '_Nonnull',
-            '_Nullable',
-            '_Null_unspecified',
-            '_Nullable_result',
+            sym('_nullability_qualifier'),
             $.alignas_qualifier
           ),
+
+        _nullability_qualifier: () => choice('_Nonnull', '_Nullable', '_Null_unspecified', '_Nullable_result'),
 
         alignas_qualifier: ($) => seq(choice('alignas', '_Alignas'), '(', choice($.expression, $.type_descriptor), ')'),
 
