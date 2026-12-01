@@ -2255,7 +2255,7 @@ module.exports = Object.assign(
 
         platform_version: ($) => seq(field('platform', $.identifier), field('version', $.version_number)),
 
-        version_number: () => /\d+(\.\d+){0,2}/,
+        version_number: () => token(prec(-1, /\d+(\.\d+){0,2}/)),
 
         gnu_asm_expression: ($) =>
           prec(
