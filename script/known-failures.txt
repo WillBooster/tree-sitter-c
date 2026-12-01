@@ -76,7 +76,6 @@ examples/curl/lib/url.c
 examples/curl/lib/vauth/digest.c
 examples/curl/lib/vauth/digest_sspi.c
 examples/curl/lib/vauth/gsasl.c
-examples/curl/lib/vdns/asyn-ares.c
 examples/curl/lib/vdns/cf-dns.c
 examples/curl/lib/vdns/dnscache.c
 examples/curl/lib/vdns/doh.c
@@ -110,7 +109,6 @@ examples/curl/src/tool_main.c
 examples/curl/src/tool_msgs.c
 examples/curl/src/tool_msgs.h
 examples/curl/src/tool_operate.c
-examples/curl/src/tool_parsecfg.c
 examples/curl/src/tool_setopt.h
 examples/curl/tests/http/testenv/mod_curltest/mod_curltest.c
 examples/curl/tests/libtest/lib1156.c
@@ -120,7 +118,6 @@ examples/curl/tests/libtest/lib1451.c
 examples/curl/tests/libtest/lib1605.c
 examples/curl/tests/libtest/lib1989.c
 examples/curl/tests/libtest/lib2380.c
-examples/curl/tests/libtest/lib2405.c
 examples/curl/tests/libtest/lib3207.c
 examples/curl/tests/libtest/lib3595.c
 examples/curl/tests/libtest/lib3596.c
@@ -345,7 +342,6 @@ examples/git/pack-bitmap.c
 examples/git/pack-objects.c
 examples/git/pack-refs.c
 examples/git/packfile.c
-examples/git/pager.c
 examples/git/parse-options.c
 examples/git/parse-options.h
 examples/git/parse.c
@@ -419,7 +415,6 @@ examples/git/trace2.c
 examples/git/trace2/tr2_cfg.c
 examples/git/trailer.c
 examples/git/transport-helper.c
-examples/git/unpack-trees.c
 examples/git/upload-pack.c
 examples/git/usage.c
 examples/git/utf8.c
