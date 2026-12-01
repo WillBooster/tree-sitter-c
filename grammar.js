@@ -449,6 +449,8 @@ module.exports = Object.assign(
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
         [sym('_parameter_pointer_declarator'), sym('type_qualifier')],
+        [sym('_declarator'), sym('_parameter_declarator')],
+        [sym('_parameter_pointer_declarator')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -1274,9 +1276,25 @@ module.exports = Object.assign(
             alias($._parameter_function_declarator, $.function_declarator),
             $.array_declarator,
             $.parenthesized_declarator,
+            alias(sym('_outer_nullable_parameter'), $.parenthesized_declarator),
+            alias(sym('_outer_nullable_array'), $.array_declarator),
+            alias(sym('_outer_nullable_function'), $.function_declarator),
             $.identifier,
             alias(VA_ARG_KEYWORDS, $.identifier)
           ),
+
+        _outer_nullable_parameter: ($) =>
+          parenthesizedDeclaratorRule(
+            $,
+            choice(
+              alias(sym('_parameter_pointer_declarator'), $.pointer_declarator),
+              alias(sym('_outer_nullable_parameter'), $.parenthesized_declarator)
+            )
+          ),
+        _outer_nullable_array: ($) =>
+          arrayDeclaratorRule($, alias(sym('_outer_nullable_parameter'), $.parenthesized_declarator)),
+        _outer_nullable_function: ($) =>
+          parameterFunctionDeclaratorRule($, alias(sym('_outer_nullable_parameter'), $.parenthesized_declarator)),
 
         _grouped_parameter_declarator: ($) =>
           choice(
@@ -1291,13 +1309,7 @@ module.exports = Object.assign(
             3,
             seq(
               '(',
-              field(
-                'declarator',
-                choice(
-                  reserved('marker', $.identifier),
-                  alias(sym('_grouped_parameter_name'), $.parenthesized_declarator)
-                )
-              ),
+              field('declarator', choice(reserved('marker', $.identifier), sym('_grouped_parameter_declarator'))),
               ')'
             )
           ),
