@@ -2045,7 +2045,13 @@ module.exports = Object.assign(
               field('initializer', alias($._for_empty_declaration, $.declaration)),
               seq(field('initializer', optional(choice($.expression, $.comma_expression))), ';')
             ),
-            field('condition', optional(choice($.expression, $.comma_expression))),
+            optional(
+              seq(
+                repeat(logicalDirective('prefix')),
+                field('condition', choice($.expression, $.comma_expression)),
+                repeat(logicalDirective('suffix'))
+              )
+            ),
             ';',
             field('update', optional(choice($.expression, $.comma_expression)))
           ),
@@ -2174,7 +2180,13 @@ module.exports = Object.assign(
         binary_expression: ($) => {
           return choice(
             ...BINARY_OPERATORS.map(([operator, precedence]) => {
-              const body = seq(field('left', $.expression), field('operator', operator), field('right', $.expression));
+              const logical = operator === '&&' || operator === '||';
+              const body = seq(
+                field('left', $.expression),
+                field('operator', operator),
+                ...(logical ? [repeat(logicalDirective('prefix'))] : []),
+                field('right', $.expression)
+              );
               return prec.left(precedence, operator === '&&' ? prec.dynamic(1, body) : body);
             })
           );

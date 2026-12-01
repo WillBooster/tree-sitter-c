@@ -24,7 +24,6 @@ examples/curl/lib/content_encoding.c
 examples/curl/lib/cookie.h
 examples/curl/lib/curl_addrinfo.c
 examples/curl/lib/curl_ntlm_core.c
-examples/curl/lib/curl_sasl.c
 examples/curl/lib/curl_setup.h
 examples/curl/lib/curl_trc.c
 examples/curl/lib/curl_trc.h
@@ -53,7 +52,6 @@ examples/curl/lib/mime.h
 examples/curl/lib/multi.c
 examples/curl/lib/multiif.h
 examples/curl/lib/netrc.c
-examples/curl/lib/openldap.c
 examples/curl/lib/peer.c
 examples/curl/lib/pingpong.h
 examples/curl/lib/pop3.c
@@ -97,13 +95,11 @@ examples/curl/lib/vtls/wolfssl.c
 examples/curl/projects/OS400/os400sys.c
 examples/curl/projects/vms/curl_crtl_init.c
 examples/curl/src/config2setopts.c
-examples/curl/src/tool_cb_hdr.c
 examples/curl/src/tool_cb_rea.c
 examples/curl/src/tool_cb_soc.c
 examples/curl/src/tool_cb_wrt.c
 examples/curl/src/tool_doswin.c
 examples/curl/src/tool_easysrc.h
-examples/curl/src/tool_formparse.c
 examples/curl/src/tool_help.c
 examples/curl/src/tool_main.c
 examples/curl/src/tool_msgs.c
@@ -123,7 +119,6 @@ examples/curl/tests/libtest/lib2405.c
 examples/curl/tests/libtest/lib3207.c
 examples/curl/tests/libtest/lib3595.c
 examples/curl/tests/libtest/lib3596.c
-examples/curl/tests/libtest/lib518.c
 examples/curl/tests/libtest/lib537.c
 examples/curl/tests/libtest/lib670.c
 examples/curl/tests/server/dnsd.c
