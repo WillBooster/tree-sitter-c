@@ -41,7 +41,7 @@ typedef struct {
     uint32_t conditional_depth;
     RawDelimiterIndex raw_closings;
     DirectiveSpans *unclosed_raw;
-    const DirectiveOffsets *starts;
+    const uint32_t *raw_directive_start;
     // The characters stored last, as `DirectiveScan` keeps those it reads.
     uint64_t recent;
     // Whether the current segment recorded a null directive or a line-end barrier, which the reverse pass carries, and

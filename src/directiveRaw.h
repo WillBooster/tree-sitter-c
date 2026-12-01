@@ -53,9 +53,8 @@ static bool directive_raw(DirectiveInput *input) {
     *input = body;
     while (directive_has(input, input->index) && !directive_newline(directive_character(input, input->index)))
         directive_physical_next(input);
-    const DirectiveOffsets *starts = input->buffer->starts;
-    if (starts && starts->count) {
-        directive_spans_push(input->buffer->unclosed_raw, starts->items[starts->count - 1], input->byte);
+    if (input->buffer->raw_directive_start) {
+        directive_spans_push(input->buffer->unclosed_raw, *input->buffer->raw_directive_start, input->byte);
         input->buffer->failed |= input->buffer->unclosed_raw->failed;
     }
     return true;

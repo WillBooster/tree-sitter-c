@@ -138,7 +138,7 @@ static bool empty_directives_initialize(EmptyDirectives *state, TSLexer *lexer, 
 static bool empty_directives_build(EmptyDirectives *state, TSLexer *lexer) {
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
-    DirectiveBuffer buffer = {.lexer = lexer, .fill_byte = position.bytes, .spaced_splices = state->spaced_splices, .unclosed_raw = &state->unclosed_raw, .starts = &state->directive_starts};
+    DirectiveBuffer buffer = {.lexer = lexer, .fill_byte = position.bytes, .spaced_splices = state->spaced_splices, .unclosed_raw = &state->unclosed_raw};
     DirectiveInput input = {.buffer = &buffer, .byte = position.bytes};
     // `run` holds the run before a segment's `#`, and `tail` the segment's trailing run.
     DirectiveSpans run = {0}, tail = {0};
@@ -638,6 +638,7 @@ static void directive_start_hash(EmptyDirectives *state, DirectiveInput *input, 
     line->comment_start = 0;
     directive_offset_push(&state->directive_starts, input->buffer, line->start);
     if (directive_try_plain_directive(state, input, line)) return;
+    input->buffer->raw_directive_start = &line->start;
     line->beginning = false;
     line->pending = true;
 }
@@ -911,6 +912,7 @@ static void directive_line_comment(EmptyDirectives *state, DirectiveInput *input
 }
 
 static void directive_line_end(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line) {
+    input->buffer->raw_directive_start = NULL;
     directive_complete_required(state, input, line);
     if (line->pending) directive_record(state, input, line, directive_byte(input));
     line->beginning = true;
