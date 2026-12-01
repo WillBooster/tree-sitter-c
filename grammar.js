@@ -457,6 +457,7 @@ module.exports = Object.assign(
         [$.type_definition, $._sized_bit_int_specifier],
         [$.case_statement],
         [$.enum_specifier],
+        [$._enumerator_expansion],
         [sym('preproc_if_in_enumerator_list'), sym('preproc_if_in_enumerator_list_no_comma')],
         [sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef_in_enumerator_list_no_comma')],
         [sym('preproc_else_in_enumerator_list'), sym('preproc_else_in_enumerator_list_no_comma')],
@@ -552,6 +553,7 @@ module.exports = Object.assign(
         sym('_preproc_endif'),
         sym('_preproc_pragma'),
         sym('preproc_directive'),
+        sym('_preproc_expansion'),
       ],
 
       mergeableExternals: () => [
@@ -565,6 +567,7 @@ module.exports = Object.assign(
         sym('_preproc_endif'),
         sym('_preproc_pragma'),
         sym('preproc_directive'),
+        sym('_preproc_expansion'),
       ],
 
       extras: ($) => [
@@ -781,6 +784,9 @@ module.exports = Object.assign(
             preprocCall($, sym('preproc_directive'), $._preproc_directive_arg)
           ),
 
+        _preproc_expansion_call: ($) =>
+          preprocCall($, alias(sym('_preproc_expansion'), sym('preproc_directive')), $._preproc_directive_arg),
+
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
         ...preprocIf('', () => sym('_block_item')),
         ...preprocIf('_in_statement', () => sym('_block_item')),
@@ -811,7 +817,7 @@ module.exports = Object.assign(
           choice(
             $._comma_terminated_enumerator,
             $._enumerator_macro,
-            $._enumerator_include,
+            $._enumerator_expansion,
             prec.right(repeat1($.preproc_call)),
             alias(sym('preproc_if_in_enumerator_list'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef'))
@@ -819,7 +825,11 @@ module.exports = Object.assign(
 
         _comma_terminated_enumerator: ($) => seq($.enumerator, optional($._enumerator_directives), ','),
 
-        _enumerator_include: ($) => seq($.preproc_include, optional(',')),
+        _enumerator_expansion: ($) =>
+          seq(
+            choice($.preproc_include, alias($._preproc_expansion_call, $.preproc_call)),
+            optional(seq(optional($._enumerator_directives), ','))
+          ),
 
         _enumerator_directive: ($) =>
           choice(
@@ -1724,7 +1734,7 @@ module.exports = Object.assign(
                 $._enumerator_macro,
                 alias(sym('preproc_if_in_enumerator_list'), sym('preproc_if')),
                 alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef')),
-                $._enumerator_include,
+                $._enumerator_expansion,
                 prec(1, $.preproc_call)
               )
             ),

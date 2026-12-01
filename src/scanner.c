@@ -41,6 +41,7 @@ enum TokenType {
     PREPROC_ENDIF,
     PREPROC_PRAGMA,
     PREPROC_DIRECTIVE,
+    PREPROC_EXPANSION,
     TOKEN_COUNT
 };
 
@@ -79,6 +80,7 @@ static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
+static bool scan_expansion_directive(const char *word, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool is_c_space(int32_t c);
@@ -214,7 +216,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 33, "trailing tokens are all extras");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 34, "trailing tokens are all extras");
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -273,7 +275,7 @@ static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, 
 }
 
 static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery) {
-    char word[10] = {0};
+    char word[sizeof "include_next"] = {0};
     uint32_t keyword_end = 0;
     bool at_start = empty_directives_at_start(state, lexer);
     if ((!at_start && !error_recovery) || !empty_directives_scan_word(lexer, word, sizeof word, &keyword_end)) return false;
@@ -297,7 +299,15 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
         if (scan_conditional_macro_after_keyword(lexer, ifdef, &symbols, valid_symbols)) return true;
         lexer->mark_end_at(lexer, &end);
     }
-    return empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
+    return scan_expansion_directive(word, lexer, valid_symbols) ||
+        empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
+}
+
+static bool scan_expansion_directive(const char *word, TSLexer *lexer, const bool *valid_symbols) {
+    static const char *const expansions[] = {"embed", "import", "include_next"};
+    if (!valid_symbols[PREPROC_EXPANSION] || !function_macro_word_in(word, expansions, sizeof expansions / sizeof expansions[0])) return false;
+    lexer->result_symbol = PREPROC_EXPANSION;
+    return true;
 }
 
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash) {

@@ -1469,12 +1469,15 @@ enum Colors {
         (identifier)))))
 
 ================================================================================
-An enum include can supply a member before a comma
+Token-producing directives can supply an enum member before a comma
 ================================================================================
 
 enum Colors {
   RED,
 #include "color.inc"
+#line 30 "colors.h"
+  ,
+#embed "empty.bin" if_empty(GREEN)
   , BLUE
 };
 
@@ -1489,6 +1492,12 @@ enum Colors {
       (preproc_include
         (string_literal
           (string_content)))
+      (preproc_call
+        (preproc_directive)
+        (preproc_arg))
+      (preproc_call
+        (preproc_directive)
+        (preproc_arg))
       (enumerator
         (identifier)))))
 
