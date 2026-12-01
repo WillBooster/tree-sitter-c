@@ -3,7 +3,10 @@
 #define TREE_SITTER_C_FUNCTION_MACRO_H_
 
 #include "pragma.h"
-#include "keywords.h"
+#ifndef TREE_SITTER_C_KEYWORDS_HEADER
+#define TREE_SITTER_C_KEYWORDS_HEADER "keywords.h"
+#endif
+#include TREE_SITTER_C_KEYWORDS_HEADER
 #include "macroProof.h"
 
 typedef struct {

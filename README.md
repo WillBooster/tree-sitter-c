@@ -146,7 +146,7 @@ Keep the shared first-word dispatch so a failed lookahead never falls back from 
 When both post-type guards are valid, prefer the continuation suffix so annotation chains remain on their existing path.
 First prototype guards check the prototype tail; post-type continuation guards inspect only their own argument group.
 Regenerate Unicode and keyword tables from the derived grammar's metadata.
-The generation source is `script/generateIdentifierRanges.js` in this repository.
+Import `buildIdentifierTables` from `@willbooster/tree-sitter-c/script/buildIdentifierTables.mjs` and pass the text of the generated `src/parser.c` to obtain the C declarations for the identifier ranges and ASCII masks. Define `TREE_SITTER_C_IDENTIFIER_HEADER` and `TREE_SITTER_C_KEYWORDS_HEADER` as quoted header names before including the scanner headers to select the grammar’s own tables. The default headers are `identifier.h` and `keywords.h`.
 The primitive keyword data shared by grammar generation and object-prefix classification is in `src/grammarKeywords.cjs`.
 The `_preproc_function_name` token ends before splices used to determine adjacency, so the `_preproc_lparen`
 scanner must skip those splices again to reach `(`.
