@@ -15191,6 +15191,14 @@
           },
           {
             "type": "STRING",
+            "value": "__int128"
+          },
+          {
+            "type": "STRING",
+            "value": "__bf16"
+          },
+          {
+            "type": "STRING",
             "value": "__fp16"
           },
           {
@@ -16217,118 +16225,84 @@
         }
       ]
     },
-    "_nullable_builtin_parameter_type": {
-      "type": "TOKEN",
-      "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "__int128"
-          },
-          {
-            "type": "STRING",
-            "value": "__bf16"
-          }
-        ]
-      }
-    },
     "parameter_declaration": {
-      "type": "CHOICE",
+      "type": "SEQ",
       "members": [
         {
-          "type": "FIELD",
-          "name": "type",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_nullable_builtin_parameter_type"
-            },
-            "named": true,
-            "value": "primitive_type"
-          }
+          "type": "SYMBOL",
+          "name": "_declaration_specifiers"
         },
         {
-          "type": "SEQ",
+          "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "_declaration_specifiers"
-            },
-            {
-              "type": "CHOICE",
+              "type": "SEQ",
               "members": [
                 {
-                  "type": "SEQ",
+                  "type": "FIELD",
+                  "name": "declarator",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_parameter_declarator"
+                  }
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_trailing_macro_specifier"
+                        },
+                        "named": true,
+                        "value": "macro_specifier"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_trailing_macro_call_expression"
+                        },
+                        "named": true,
+                        "value": "call_expression"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
                   "members": [
                     {
                       "type": "FIELD",
                       "name": "declarator",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_parameter_declarator"
+                        "name": "_abstract_declarator"
                       }
                     },
                     {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          },
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_trailing_macro_specifier"
-                            },
-                            "named": true,
-                            "value": "macro_specifier"
-                          },
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_trailing_macro_call_expression"
-                            },
-                            "named": true,
-                            "value": "call_expression"
-                          }
-                        ]
-                      }
+                      "type": "BLANK"
                     }
                   ]
                 },
                 {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "FIELD",
-                          "name": "declarator",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_abstract_declarator"
-                          }
-                        },
-                        {
-                          "type": "BLANK"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "attribute_specifier"
-                      }
-                    }
-                  ]
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "attribute_specifier"
+                  }
                 }
               ]
             }
@@ -24545,10 +24519,6 @@
       {
         "type": "SYMBOL",
         "name": "primitive_type"
-      },
-      {
-        "type": "SYMBOL",
-        "name": "_nullable_builtin_parameter_type"
       },
       {
         "type": "STRING",

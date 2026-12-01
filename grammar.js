@@ -635,7 +635,6 @@ module.exports = Object.assign(
         marker: ($) => [$.primitive_type],
         groupedParameter: ($) => [
           $.primitive_type,
-          sym('_nullable_builtin_parameter_type'),
           'signed',
           'unsigned',
           'short',
@@ -1861,25 +1860,21 @@ module.exports = Object.assign(
         _old_style_parameter_list: ($) =>
           seq('(', commaSep1(choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier), $.variadic_parameter)), ')'),
 
-        _nullable_builtin_parameter_type: () => token(choice('__int128', '__bf16')),
         parameter_declaration: ($) =>
-          choice(
-            field('type', alias(sym('_nullable_builtin_parameter_type'), $.primitive_type)),
-            seq(
-              $._declaration_specifiers,
-              choice(
-                seq(
-                  field('declarator', $._parameter_declarator),
-                  repeat(
-                    choice(
-                      $.attribute_specifier,
-                      alias($._trailing_macro_specifier, $.macro_specifier),
-                      alias($._trailing_macro_call_expression, $.call_expression)
-                    )
+          seq(
+            $._declaration_specifiers,
+            choice(
+              seq(
+                field('declarator', $._parameter_declarator),
+                repeat(
+                  choice(
+                    $.attribute_specifier,
+                    alias($._trailing_macro_specifier, $.macro_specifier),
+                    alias($._trailing_macro_call_expression, $.call_expression)
                   )
-                ),
-                seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
-              )
+                )
+              ),
+              seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
             )
           ),
 
