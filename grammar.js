@@ -1662,6 +1662,9 @@ module.exports = Object.assign(
 
         _sized_bit_int_specifier: ($) => sizedTypeSpecifier($.bit_int_specifier),
 
+        _sized_primitive_type: () =>
+          token(choice(...primitiveTypeKeywords.filter((word) => !['void', 'bool', '_Bool'].includes(word)))),
+
         primitive_type: () =>
           token(
             choice(
@@ -3065,7 +3068,16 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
     : sym('type_qualifier');
   const interleaved = repeat(choice(prec.dynamic(2, sym('attribute_specifier')), qualifiers));
   const modifiers = repeat(seq(interleaved, modifier));
-  const typedTail = seq(interleaved, field('type', knownType), modifiers);
+  const typedTail = choice(
+    seq(repeat(qualifiers), field('type', knownType), modifiers),
+    seq(
+      repeat(qualifiers),
+      prec.dynamic(2, sym('attribute_specifier')),
+      interleaved,
+      field('type', opaqueType ? alias(sym('_sized_primitive_type'), sym('primitive_type')) : knownType),
+      modifiers
+    )
+  );
   return choice(
     seq(field('type', knownType), repeat1(seq(interleaved, modifier))),
     seq(modifier, modifiers, allowImplicitType ? optional(typedTail) : typedTail),
