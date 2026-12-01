@@ -87,7 +87,7 @@ those filters will reject the derived tokens before their scanner runs. When the
 `_trailing_object_declaration_start`, or external directive tokens are valid, dispatch to `scan_extras` first. Otherwise check null-directive consumption before directive-body tokens,
 then reject external scans at `empty_directives_at_line_end` unless `PREPROC_NEWLINE` is valid. Pass `empty_directives_skip` and its state through `ConditionalMacroSymbols.skip_empty` and
 `empty_context` so declaration lookahead ignores null directives without moving the opening token's range.
-Keep preprocessor argument/newline handling ahead of annotation lookahead. Append `_unterminated_raw_arg` in its inherited external slot. When it is valid, call `scan_unclosed_raw_argument` before `scan_preproc_arg` to recover the invalid replacement list up to the first physical line break inside the unclosed raw body.
+Keep preprocessor argument/newline handling ahead of annotation lookahead. Append `_unterminated_raw_arg` in its inherited external slot. Call `scan_unclosed_raw_argument` before scanning directive arguments or their leading splices, and at the start of error recovery. This consumes a malformed argument up to the first physical line break inside the unclosed raw body.
 Port `preproc_argument_mode` selection together with `scan_preproc_arg` so tokenized pragmas retain raw bodies.
 Append `_gnu_raw_string_body` and `_raw_macro_type_tail` in their inherited enum slots and port their dispatch from `src/scanner.c`.
 A derived grammar overriding `raw_string_literal` can keep its own body scanner, but must retain the inherited enum slots.

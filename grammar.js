@@ -770,8 +770,9 @@ module.exports = Object.assign(
             sym('_preproc_newline')
           ),
 
-        _macro_replacement: ($) =>
-          choice($.preproc_arg, seq(alias(sym('_unterminated_raw_arg'), $.preproc_arg), token.immediate('"'))),
+        _invalid_raw_argument: ($) => seq(alias(sym('_unterminated_raw_arg'), $.preproc_arg), token.immediate('"')),
+
+        _macro_replacement: ($) => choice($.preproc_arg, sym('_invalid_raw_argument')),
 
         preproc_params: ($) => seq(alias($._preproc_lparen, '('), commaSep(choice($.identifier, '...')), ')'),
 
@@ -780,9 +781,13 @@ module.exports = Object.assign(
             preprocCall(
               $,
               alias(sym('_preproc_pragma'), sym('preproc_directive')),
-              choice($._preproc_directive_arg, $.preproc_arg)
+              choice(alias($._preproc_directive_arg, $.preproc_arg), $._macro_replacement)
             ),
-            preprocCall($, sym('preproc_directive'), $._preproc_directive_arg)
+            preprocCall(
+              $,
+              sym('preproc_directive'),
+              choice(alias($._preproc_directive_arg, $.preproc_arg), sym('_invalid_raw_argument'))
+            )
           ),
 
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
@@ -2739,7 +2744,7 @@ function preprocCall($, directive, argument) {
   return seq(
     field('directive', directive),
     repeat(choice($.comment, $.pragma_operator)),
-    optional(seq(field('argument', alias(argument, $.preproc_arg)), repeat(choice($.comment, $.pragma_operator)))),
+    optional(seq(field('argument', argument), repeat(choice($.comment, $.pragma_operator)))),
     sym('_preproc_newline')
   );
 }
