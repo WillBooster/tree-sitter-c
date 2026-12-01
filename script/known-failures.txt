@@ -224,7 +224,6 @@ examples/curl/tests/unit/unit3306.c
 examples/curl/tests/unit/unit3400.c
 examples/git/add-interactive.c
 examples/git/advice.c
-examples/git/advice.h
 examples/git/apply.c
 examples/git/attr.c
 examples/git/bisect.c
@@ -347,7 +346,6 @@ examples/git/pack-refs.c
 examples/git/packfile.c
 examples/git/pager.c
 examples/git/parse-options.c
-examples/git/parse-options.h
 examples/git/parse.c
 examples/git/patch-ids.c
 examples/git/path-walk.c
@@ -450,8 +448,6 @@ examples/libuv/src/uv-data-getter-setters.c
 examples/libuv/src/win/async.c
 examples/libuv/src/win/fs-fd-hash-inl.h
 examples/libuv/src/win/fs.c
-examples/libuv/src/win/getaddrinfo.c
-examples/libuv/src/win/getnameinfo.c
 examples/libuv/src/win/internal.h
 examples/libuv/src/win/loop-watcher.c
 examples/libuv/src/win/pipe.c

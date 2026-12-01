@@ -451,6 +451,7 @@ module.exports = Object.assign(
         [$.type_specifier, $.macro_type_specifier],
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
+        [$.declaration, $.type_specifier],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -944,6 +945,13 @@ module.exports = Object.assign(
 
         declaration: ($) =>
           choice(
+            seq(
+              repeat($._declaration_modifiers),
+              field('type', $.primitive_type),
+              repeat1($.macro_specifier),
+              $._declaration_declarators,
+              ';'
+            ),
             declarationRule(
               $,
               choice(declarationSpecifiers($, true), $._guarded_type_specifiers, $._marked_macro_type_specifiers),

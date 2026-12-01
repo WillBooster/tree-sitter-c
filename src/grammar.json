@@ -6863,6 +6863,41 @@
       "type": "CHOICE",
       "members": [
         {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_declaration_modifiers"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "SYMBOL",
+                "name": "primitive_type"
+              }
+            },
+            {
+              "type": "REPEAT1",
+              "content": {
+                "type": "SYMBOL",
+                "name": "macro_specifier"
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_declaration_declarators"
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
+        },
+        {
           "type": "CHOICE",
           "members": [
             {
@@ -25734,6 +25769,10 @@
     [
       "type_specifier",
       "_sized_bit_int_specifier"
+    ],
+    [
+      "declaration",
+      "type_specifier"
     ],
     [
       "sized_type_specifier"
