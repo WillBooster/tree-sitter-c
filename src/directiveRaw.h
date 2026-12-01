@@ -59,6 +59,7 @@ static bool directive_raw_close(DirectiveInput *candidate, const char *delimiter
 static bool directive_raw(DirectiveInput *input) {
     DirectiveInput candidate = *input;
     directive_next(&candidate);
+    uint32_t quote_byte = candidate.previous_byte;
     char delimiter[16];
     unsigned length = 0;
     int32_t c;
@@ -76,7 +77,6 @@ static bool directive_raw(DirectiveInput *input) {
         }
         if (!index->count) directive_index_closings(body);
     }
-    uint32_t quote_byte = input->byte;
     *input = body;
     while (directive_has(input, input->index) && !directive_newline(directive_character(input, input->index)))
         directive_physical_next(input);
