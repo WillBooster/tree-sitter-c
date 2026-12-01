@@ -1256,7 +1256,15 @@ module.exports = Object.assign(
         },
 
         attribute_declaration: ($) =>
-          seq('[', '[', optional($.attribute), repeat(seq(',', optional($.attribute))), ']', ']'),
+          seq(
+            '[',
+            '[',
+            optional('__extension__'),
+            optional($.attribute),
+            repeat(seq(',', optional($.attribute))),
+            ']',
+            ']'
+          ),
 
         ms_declspec_modifier: ($) => seq('__declspec', '(', repeat(seq($.identifier, optional($.argument_list))), ')'),
 

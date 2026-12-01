@@ -11080,6 +11080,18 @@
           "type": "CHOICE",
           "members": [
             {
+              "type": "STRING",
+              "value": "__extension__"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
               "type": "SYMBOL",
               "name": "attribute"
             },

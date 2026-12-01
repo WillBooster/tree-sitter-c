@@ -928,6 +928,7 @@ enum Color {
   RED [[]] [[deprecated("use GREEN")]] [[maybe_unused]],
   GREEN = 2,
   BLUE [[,deprecated,,]] = 3,
+  YELLOW [[__extension__ gnu::unused]] = 4,
   ORANGE __attribute__((,deprecated("use GREEN"),,)),
   PURPLE __attribute__((deprecated)) = 5,
 };
@@ -957,6 +958,13 @@ enum Color {
         (identifier)
         (attribute_declaration
           (attribute
+            (identifier)))
+        (number_literal))
+      (enumerator
+        (identifier)
+        (attribute_declaration
+          (attribute
+            (identifier)
             (identifier)))
         (number_literal))
       (enumerator
