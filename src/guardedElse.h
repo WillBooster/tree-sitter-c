@@ -103,21 +103,41 @@ static bool guarded_else_trivia(DirectiveInput *input, int32_t c, bool *line) {
     return (next == '/' || next == '*') && directive_comment(input, line);
 }
 
+static bool guarded_else_pragma(DirectiveInput *input) {
+    DirectiveInput probe = *input;
+    if (directive_pragma_token(&probe) != '(') return false;
+    int32_t c = directive_pragma_token(&probe);
+    if (c == 'u' || c == 'U' || c == 'L') {
+        int32_t prefix = c;
+        c = directive_next(&probe);
+        if (prefix == 'u' && c == '8') c = directive_next(&probe);
+    }
+    if (c == 'R') {
+        if (directive_peek(&probe) != '"' || !directive_raw(&probe)) return false;
+    } else if (c != '"' || directive_quoted(&probe, c)) return false;
+    if (directive_pragma_token(&probe) != ')') return false;
+    *input = probe;
+    return true;
+}
+
+static bool guarded_else_word_start(int32_t c) { return c == 'e' || c == '_'; }
+
 static bool guarded_else_arm(DirectiveInput *input, GuardedElseFrame *frame, uint32_t end) {
     while (input->byte < end && directive_has(input, input->index)) {
         if (input->index >= DIRECTIVE_PAGE_SIZE) guarded_else_compact(input);
         if (!frame->empty) {
             directive_physical_next(input);
-        } else {
-            int32_t c = directive_next(input);
-            bool line = false;
-            if (guarded_else_trivia(input, c, &line)) continue;
-            if (c == 'e') {
-                DirectiveWord word = directive_word(input, c, false, true, true);
-                frame->alternative |= strcmp(word.directive, "else") == 0;
-            }
-            frame->empty = false;
+            continue;
         }
+        int32_t c = directive_next(input);
+        bool line = false;
+        if (guarded_else_trivia(input, c, &line)) continue;
+        if (guarded_else_word_start(c)) {
+            DirectiveWord word = directive_word(input, c, false, true, true);
+            if (strcmp(word.directive, pragma_word) == 0 && guarded_else_pragma(input)) continue;
+            frame->alternative |= strcmp(word.directive, "else") == 0;
+        }
+        frame->empty = false;
     }
     return input->byte == end && directive_peek(input) == '#';
 }
