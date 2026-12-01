@@ -278,7 +278,7 @@ auto int legacy = 5;
       (identifier)
       (number_literal)))
   (declaration
-    (type_qualifier)
+    (storage_class_specifier)
     (storage_class_specifier)
     (init_declarator
       (identifier)

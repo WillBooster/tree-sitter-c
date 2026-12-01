@@ -500,7 +500,6 @@ module.exports = Object.assign(
         [$.attributed_type_declarator, $._type_declarator],
         [$._declaration_modifiers, $._field_declaration_list_item],
         [$._declaration_specifiers],
-        [$._compound_literal_constexpr_specifier, $.type_qualifier],
         [$._marked_macro_type_specifiers],
         [$._braced_leading_macro_attribute_specifier, $._post_type_macro_attribute_specifier],
         [
@@ -1605,6 +1604,7 @@ module.exports = Object.assign(
             'static',
             'auto',
             'register',
+            'constexpr',
             'inline',
             '__inline',
             '__inline__',
@@ -1617,7 +1617,6 @@ module.exports = Object.assign(
         type_qualifier: ($) =>
           choice(
             'const',
-            'constexpr',
             'volatile',
             'restrict',
             '__restrict__',
@@ -2340,22 +2339,15 @@ module.exports = Object.assign(
           seq(
             '(',
             repeat(
-              seq(
-                optional(
-                  field('storage_class', alias($._compound_literal_constexpr_specifier, $.storage_class_specifier))
-                ),
-                field('storage_class', alias($._compound_literal_storage_class_specifier, $.storage_class_specifier))
-              )
+              field('storage_class', alias($._compound_literal_storage_class_specifier, $.storage_class_specifier))
             ),
             field('type', $.type_descriptor),
             ')',
             field('value', $.initializer_list)
           ),
 
-        _compound_literal_constexpr_specifier: () => 'constexpr',
-
         _compound_literal_storage_class_specifier: () =>
-          choice('static', 'register', 'thread_local', '_Thread_local', '__thread'),
+          choice('static', 'constexpr', 'register', 'thread_local', '_Thread_local', '__thread'),
 
         parenthesized_expression: ($) => seq('(', choice($.expression, $.comma_expression, $.compound_statement), ')'),
 
