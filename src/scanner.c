@@ -41,6 +41,8 @@ enum TokenType {
     PREPROC_ENDIF,
     PREPROC_PRAGMA,
     PREPROC_DIRECTIVE,
+    PREPROC_EXPANSION,
+    PREPROC_EXPANSION_ARG,
     TOKEN_COUNT
 };
 
@@ -79,8 +81,11 @@ static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
+static bool scan_expansion_directive(const char *word, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
+static bool scan_preproc_argument_lead(TSLexer *lexer, bool allow_newline, PreprocArgumentPrefix *prefix);
+static bool scan_expansion_pragma_or_arg(TSLexer *lexer);
 static bool is_c_space(int32_t c);
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
 
@@ -190,7 +195,7 @@ static inline bool any_preproc_body_valid(const bool *valid_symbols) {
     uint16_t raw = 0;
     memcpy(&head, valid_symbols + PREPROC_ARG, 5);
     memcpy(&raw, valid_symbols + GNU_RAW_STRING_BODY, 2);
-    return (head | raw) != 0;
+    return (head | raw) != 0 || valid_symbols[PREPROC_EXPANSION_ARG];
 }
 
 static inline bool any_attribute_valid(const bool *valid_symbols) {
@@ -214,8 +219,10 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 33, "trailing tokens are all extras");
-    return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && PREPROC_EXPANSION_ARG == 34 && TOKEN_COUNT == 35,
+        "trailing tokens before PREPROC_EXPANSION_ARG are all extras");
+    return state && state->ready && !valid_symbols[PREPROC_EXPANSION_ARG] &&
+        empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
 // Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since
@@ -245,7 +252,8 @@ static bool scan_extras(CScanner *scanner, TSLexer *lexer, const bool *valid_sym
 
 static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery) {
     bool directive_body = !error_recovery && (valid_symbols[PREPROC_NEWLINE] || valid_symbols[PREPROC_LPAREN] ||
-        valid_symbols[PREPROC_ARG] || valid_symbols[PREPROC_DIRECTIVE_ARG] || valid_symbols[GNU_RAW_STRING_BODY]);
+        valid_symbols[PREPROC_ARG] || valid_symbols[PREPROC_DIRECTIVE_ARG] || valid_symbols[PREPROC_EXPANSION_ARG] ||
+        valid_symbols[GNU_RAW_STRING_BODY]);
     bool macro_name = !error_recovery && valid_symbols[PREPROC_FUNCTION_NAME];
     if (valid_symbols[PREPROC_EMPTY] && !macro_name && (!directive_body || lexer->lookahead == '#') &&
         empty_directives_consume(lexer, state, true)) {
@@ -273,7 +281,7 @@ static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, 
 }
 
 static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery) {
-    char word[10] = {0};
+    char word[sizeof "include_next"] = {0};
     uint32_t keyword_end = 0;
     bool at_start = empty_directives_at_start(state, lexer);
     if ((!at_start && !error_recovery) || !empty_directives_scan_word(lexer, word, sizeof word, &keyword_end)) return false;
@@ -297,7 +305,15 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
         if (scan_conditional_macro_after_keyword(lexer, ifdef, &symbols, valid_symbols)) return true;
         lexer->mark_end_at(lexer, &end);
     }
-    return empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
+    return scan_expansion_directive(word, lexer, valid_symbols) ||
+        empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
+}
+
+static bool scan_expansion_directive(const char *word, TSLexer *lexer, const bool *valid_symbols) {
+    static const char *const expansions[] = {"embed", "import", "include_next"};
+    if (!valid_symbols[PREPROC_EXPANSION] || !function_macro_word_in(word, expansions, sizeof expansions / sizeof expansions[0])) return false;
+    lexer->result_symbol = PREPROC_EXPANSION;
+    return true;
 }
 
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash) {
@@ -339,11 +355,12 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
 // code-gauge-allow functionCognitiveComplexity -- External-token validity selects one preprocessor lexing mode and preserves its token range.
 // code-gauge-allow functionNcss -- External-token validity selects one preprocessor lexing mode and preserves its token range.
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols) {
-    bool directive_text = !valid_symbols[PREPROC_ARG] && valid_symbols[PREPROC_DIRECTIVE_ARG];
-    PreprocArgumentMode argument_mode = preproc_argument_mode(
-        valid_symbols[PREPROC_ARG], valid_symbols[PREPROC_DIRECTIVE_ARG], valid_symbols[PREPROC_LPAREN]);
-    TSSymbol argument_symbol = directive_text ? PREPROC_DIRECTIVE_ARG : PREPROC_ARG;
-    bool argument_valid = valid_symbols[PREPROC_ARG] || directive_text;
+    bool expansion = valid_symbols[PREPROC_EXPANSION_ARG];
+    bool directive = valid_symbols[PREPROC_DIRECTIVE_ARG] || expansion;
+    bool tokens = valid_symbols[PREPROC_ARG];
+    PreprocArgumentMode argument_mode = preproc_argument_mode(tokens, directive, valid_symbols[PREPROC_LPAREN]);
+    TSSymbol argument_symbol = expansion ? PREPROC_EXPANSION_ARG : tokens ? PREPROC_ARG : PREPROC_DIRECTIVE_ARG;
+    bool argument_valid = tokens || directive;
     while (valid_symbols[PREPROC_LPAREN] && lexer->lookahead == '\\') {
         lexer->advance(lexer, true);
         if (!scan_preproc_newline(lexer, true)) return false;
@@ -354,32 +371,50 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
         lexer->result_symbol = PREPROC_LPAREN;
         return true;
     }
-    if (valid_symbols[PREPROC_NEWLINE]) {
-        for (;;) {
-            while (pragma_space(lexer->lookahead) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
-                lexer->advance(lexer, true);
-            }
-            if (lexer->lookahead != '\\') break;
-            lexer->advance(lexer, false);
-            lexer->mark_end(lexer);
-            if (!scan_preproc_newline(lexer, true)) {
-                lexer->result_symbol = argument_symbol;
-                return argument_valid && scan_preproc_arg(lexer, true, argument_mode);
-            }
-        }
-        if (pragma_eof(lexer) || scan_preproc_newline(lexer, false)) {
-            lexer->mark_end(lexer);
-            lexer->result_symbol = PREPROC_NEWLINE;
-            return true;
-        }
+    bool newline = valid_symbols[PREPROC_NEWLINE];
+    PreprocArgumentPrefix prefix = PREPROC_ARGUMENT_NO_PREFIX;
+    if ((newline || expansion) && scan_preproc_argument_lead(lexer, newline, &prefix)) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = PREPROC_NEWLINE;
+        return true;
     }
     if (argument_valid) {
         lexer->result_symbol = argument_symbol;
-        return scan_preproc_arg(lexer, false, argument_mode);
+        if (expansion && prefix == PREPROC_ARGUMENT_NO_PREFIX && valid_symbols[PRAGMA_OPERATOR] && lexer->lookahead == '_') {
+            return scan_expansion_pragma_or_arg(lexer);
+        }
+        return scan_preproc_arg(lexer, prefix, argument_mode);
     }
+    if (prefix != PREPROC_ARGUMENT_NO_PREFIX) return false;
     lexer->result_symbol = PRAGMA_OPERATOR;
     return valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state) &&
         scan_pragma_with(lexer, &(PragmaTrivia){empty_directives_skip, state});
+}
+
+static bool scan_preproc_argument_lead(TSLexer *lexer, bool allow_newline, PreprocArgumentPrefix *prefix) {
+    for (;;) {
+        while (pragma_space(lexer->lookahead) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
+            lexer->advance(lexer, true);
+        }
+        if (lexer->lookahead != '\\') break;
+        lexer->advance(lexer, false);
+        lexer->mark_end(lexer);
+        if (!scan_preproc_newline(lexer, true)) {
+            *prefix = PREPROC_ARGUMENT_BACKSLASH_PREFIX;
+            return false;
+        }
+    }
+    return allow_newline && (pragma_eof(lexer) || scan_preproc_newline(lexer, false));
+}
+
+static bool scan_expansion_pragma_or_arg(TSLexer *lexer) {
+    bool pragma = scan_pragma_word(lexer);
+    lexer->mark_end(lexer);
+    if (pragma && scan_pragma_suffix_mode(lexer, true, NULL, true)) {
+        lexer->result_symbol = PRAGMA_OPERATOR;
+        return true;
+    }
+    return scan_preproc_arg(lexer, PREPROC_ARGUMENT_IDENTIFIER_PREFIX, PREPROC_ARGUMENT_TEXT);
 }
 
 static bool is_c_space(int32_t c) {

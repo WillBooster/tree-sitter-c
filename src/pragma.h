@@ -30,6 +30,12 @@ typedef enum {
 } PreprocArgumentMode;
 
 typedef enum {
+    PREPROC_ARGUMENT_NO_PREFIX,
+    PREPROC_ARGUMENT_BACKSLASH_PREFIX,
+    PREPROC_ARGUMENT_IDENTIFIER_PREFIX,
+} PreprocArgumentPrefix;
+
+typedef enum {
     MACRO_NAME_END,
     MACRO_NAME_CHARACTER,
     MACRO_NAME_SPLICE,
@@ -49,17 +55,21 @@ static uint32_t skip_ascii_space_units(TSLexer *lexer, bool *newline);
 static int32_t peek_after_ascii_spaces(const TSLexer *lexer);
 
 static bool scan_pragma_argument(TSLexer *lexer);
-static bool scan_pragma_spacing(TSLexer *lexer);
+static bool scan_directive_pragma_argument(TSLexer *lexer);
+static bool scan_pragma_spacing(TSLexer *lexer, bool logical_line);
+static bool pragma_spacing_character(int32_t c, bool logical_line);
 static bool scan_pragma_comment(TSLexer *lexer);
 static bool scan_preproc_line_comment(TSLexer *lexer);
 static bool scan_preproc_block_comment(TSLexer *lexer);
 static bool scan_pragma_spacing_with(TSLexer *lexer, const PragmaTrivia *trivia);
+static bool scan_pragma_spacing_mode(TSLexer *lexer, const PragmaTrivia *trivia, bool logical_line);
 static bool scan_pragma_empty(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool scan_pragma_suffix_end_with(TSLexer *lexer, bool mark_end, const PragmaTrivia *trivia);
 static bool scan_pragma_suffix(TSLexer *lexer);
 static bool scan_pragma_suffix_end(TSLexer *lexer, bool mark_end);
 static inline bool pragma_space(int32_t c);
 static bool scan_pragma_word(TSLexer *lexer);
+static bool scan_pragma_suffix_mode(TSLexer *lexer, bool mark_end, const PragmaTrivia *trivia, bool logical_line);
 static bool scan_preproc_newline(TSLexer *lexer, bool skip);
 static bool scan_preproc_splices(TSLexer *lexer);
 static bool scan_preproc_ucn(TSLexer *lexer, bool *in_number);
@@ -89,14 +99,28 @@ static bool scan_pragma_suffix_end(TSLexer *lexer, bool mark_end) {
 }
 
 static bool scan_pragma_suffix_end_with(TSLexer *lexer, bool mark_end, const PragmaTrivia *trivia) {
-    if (!scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return false;
+    return scan_pragma_suffix_mode(lexer, mark_end, trivia, false);
+}
+
+static bool scan_pragma_suffix_mode(TSLexer *lexer, bool mark_end, const PragmaTrivia *trivia, bool logical_line) {
+    if (!scan_pragma_spacing_mode(lexer, trivia, logical_line) || lexer->lookahead != '(') return false;
     lexer->advance(lexer, false);
-    if (!scan_pragma_spacing_with(lexer, trivia)) return false;
-    if (!scan_pragma_argument(lexer)) return false;
-    if (!scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != ')') return false;
+    if (logical_line) lexer->mark_end(lexer);
+    if (!scan_pragma_spacing_mode(lexer, trivia, logical_line)) return false;
+    if (!(logical_line ? scan_directive_pragma_argument(lexer) : scan_pragma_argument(lexer))) return false;
+    if (!scan_pragma_spacing_mode(lexer, trivia, logical_line) || lexer->lookahead != ')') return false;
     lexer->advance(lexer, false);
     if (mark_end) lexer->mark_end(lexer);
     return true;
+}
+
+static bool scan_directive_pragma_argument(TSLexer *lexer) {
+    TSLexerPosition start, end;
+    lexer->get_position(lexer, &start);
+    bool complete = scan_pragma_argument(lexer);
+    lexer->get_position(lexer, &end);
+    if (end.bytes != start.bytes) lexer->mark_end(lexer);
+    return complete;
 }
 
 static bool scan_pragma_string_prefix(TSLexer *lexer, bool *raw);
@@ -133,8 +157,12 @@ static bool scan_pragma_string_prefix(TSLexer *lexer, bool *raw) {
 }
 
 static bool scan_pragma_spacing_with(TSLexer *lexer, const PragmaTrivia *trivia) {
+    return scan_pragma_spacing_mode(lexer, trivia, false);
+}
+
+static bool scan_pragma_spacing_mode(TSLexer *lexer, const PragmaTrivia *trivia, bool logical_line) {
     for (;;) {
-        if (!scan_pragma_spacing(lexer)) return false;
+        if (!scan_pragma_spacing(lexer, logical_line)) return false;
         if (!scan_pragma_empty(lexer, trivia)) return true;
     }
 }
@@ -143,19 +171,29 @@ static bool scan_pragma_empty(TSLexer *lexer, const PragmaTrivia *trivia) {
     return trivia && trivia->skip_empty && trivia->skip_empty(lexer, trivia->empty_context);
 }
 
-static bool scan_pragma_spacing(TSLexer *lexer) {
+static bool scan_pragma_spacing(TSLexer *lexer, bool logical_line) {
     for (;;) {
-        if (pragma_space(lexer->lookahead)) {
-            lexer->advance(lexer, false);
-        } else if (lexer->lookahead == '\\') {
-            lexer->advance(lexer, false);
-            if (!scan_preproc_newline(lexer, false)) return false;
-        } else if (lexer->lookahead == '/') {
-            if (!scan_pragma_comment(lexer)) return false;
-        } else {
-            return true;
+        int32_t c = lexer->lookahead;
+        switch (c) {
+            case '\\':
+                lexer->advance(lexer, false);
+                if (scan_preproc_newline(lexer, false)) continue;
+                break;
+            case '/':
+                if (scan_pragma_comment(lexer)) continue;
+                break;
+            default:
+                if (!pragma_spacing_character(c, logical_line)) return true;
+                lexer->advance(lexer, false);
+                continue;
         }
+        if (logical_line) lexer->mark_end(lexer);
+        return false;
     }
+}
+
+static bool pragma_spacing_character(int32_t c, bool logical_line) {
+    return pragma_space(c) && (!logical_line || (c != '\n' && c != '\r'));
 }
 
 static bool scan_pragma_comment(TSLexer *lexer) {
@@ -194,16 +232,17 @@ static PreprocArgumentMode preproc_argument_mode(bool tokens, bool directive, bo
     return !tokens && directive ? PREPROC_ARGUMENT_TEXT : PREPROC_ARGUMENT_TOKENS;
 }
 
-static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode) {
+static bool scan_preproc_arg(TSLexer *lexer, PreprocArgumentPrefix prefix, PreprocArgumentMode mode) {
     bool directive_text = mode != PREPROC_ARGUMENT_TOKENS;
     bool raw_allowed = mode != PREPROC_ARGUMENT_TEXT;
-    bool has_content = consumed_backslash;
+    bool consumed_backslash = prefix == PREPROC_ARGUMENT_BACKSLASH_PREFIX;
+    bool has_content = prefix != PREPROC_ARGUMENT_NO_PREFIX;
     while (!has_content && pragma_space(lexer->lookahead) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
         lexer->advance(lexer, true);
     }
     bool after_comment = false;
     bool in_number = false;
-    bool in_identifier = consumed_backslash && scan_preproc_ucn(lexer, &in_number);
+    bool in_identifier = consumed_backslash ? scan_preproc_ucn(lexer, &in_number) : has_content;
     GnuRawStringPrefix raw_prefix = {0};
     if (consumed_backslash) gnu_raw_string_prefix_invalidate(&raw_prefix);
     if (consumed_backslash) lexer->mark_end(lexer);
@@ -441,6 +480,7 @@ static bool preproc_identifier_character(int32_t c, bool continuation) {
 static bool scan_pragma_word(TSLexer *lexer) {
     const char *word = pragma_word;
     for (; *word; word++) {
+        if (word != pragma_word && !scan_preproc_splices(lexer)) return false;
         if (lexer->lookahead != *word) return false;
         lexer->advance(lexer, false);
     }

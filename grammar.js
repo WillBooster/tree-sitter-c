@@ -457,6 +457,7 @@ module.exports = Object.assign(
         [$.type_definition, $._sized_bit_int_specifier],
         [$.case_statement],
         [$.enum_specifier],
+        [$._enumerator_expansion],
         [sym('preproc_if_in_enumerator_list'), sym('preproc_if_in_enumerator_list_no_comma')],
         [sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef_in_enumerator_list_no_comma')],
         [sym('preproc_else_in_enumerator_list'), sym('preproc_else_in_enumerator_list_no_comma')],
@@ -551,6 +552,8 @@ module.exports = Object.assign(
         sym('_preproc_endif'),
         sym('_preproc_pragma'),
         sym('preproc_directive'),
+        sym('_preproc_expansion'),
+        sym('_preproc_expansion_arg'),
       ],
 
       mergeableExternals: () => [
@@ -564,6 +567,7 @@ module.exports = Object.assign(
         sym('_preproc_endif'),
         sym('_preproc_pragma'),
         sym('preproc_directive'),
+        sym('_preproc_expansion'),
       ],
 
       extras: ($) => [
@@ -714,6 +718,7 @@ module.exports = Object.assign(
         preproc_include: ($) =>
           seq(
             preprocessor('include'),
+            repeat(choice($.comment, $.pragma_operator)),
             field('path', choice($._preproc_include_path, $.preproc_include_argument)),
             repeat(choice($.comment, $.pragma_operator)),
             sym('_preproc_newline')
@@ -780,6 +785,24 @@ module.exports = Object.assign(
             preprocCall($, sym('preproc_directive'), $._preproc_directive_arg)
           ),
 
+        _preproc_expansion_call: ($) =>
+          preprocCall(
+            $,
+            alias(sym('_preproc_expansion'), sym('preproc_directive')),
+            sym('_preproc_expansion_arg'),
+            true
+          ),
+
+        _preproc_operandless_expansion_call: ($) =>
+          seq(
+            field(
+              'directive',
+              alias(choice(sym('_preproc_expansion'), sym('_preproc_include')), sym('preproc_directive'))
+            ),
+            repeat(choice($.comment, $.pragma_operator)),
+            sym('_preproc_newline')
+          ),
+
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
         ...preprocIf('', () => sym('_block_item')),
         ...preprocIf('_in_statement', () => sym('_block_item')),
@@ -808,12 +831,27 @@ module.exports = Object.assign(
 
         _enumerator_list_item: ($) =>
           choice(
-            seq($.enumerator, ','),
-            $._enumerator_macro,
+            $._comma_terminated_enumerator,
+            $._enumerator_expansion,
+            alias($._preproc_operandless_expansion_call, $.preproc_call),
             prec.right(repeat1($.preproc_call)),
             alias(sym('preproc_if_in_enumerator_list'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef'))
           ),
+
+        _comma_terminated_enumerator: ($) => seq($.enumerator, $._enumerator_separator),
+
+        _enumerator_expansion: ($) =>
+          seq(
+            choice(
+              $.preproc_include,
+              alias($._preproc_expansion_call, $.preproc_call),
+              alias($._enumerator_macro_call, $.call_expression)
+            ),
+            optional($._enumerator_separator)
+          ),
+
+        _enumerator_separator: ($) => seq(optional($._enumerator_directives), ','),
 
         _enumerator_directive: ($) =>
           choice(
@@ -1714,11 +1752,10 @@ module.exports = Object.assign(
             '{',
             repeat(
               choice(
-                seq($.enumerator, ','),
-                $._enumerator_macro,
+                $._comma_terminated_enumerator,
                 alias(sym('preproc_if_in_enumerator_list'), sym('preproc_if')),
                 alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef')),
-                seq($.preproc_call, ','),
+                $._enumerator_expansion,
                 prec(1, $.preproc_call)
               )
             ),
@@ -1787,8 +1824,6 @@ module.exports = Object.assign(
           ),
 
         bitfield_clause: ($) => seq(':', $.expression),
-
-        _enumerator_macro: ($) => seq(alias($._enumerator_macro_call, $.call_expression), optional(',')),
 
         _enumerator_macro_call: ($) =>
           seq(
@@ -2489,7 +2524,7 @@ module.exports = Object.assign(
 
         invalid_escape_sequence: () => token(seq('\\', choice(/[^\r\n]/, /u[0-9a-fA-F]{1,3}/, /U[0-9a-fA-F]{1,7}/))),
 
-        system_lib_string: () => token(seq('<', repeat(choice(/[^>\n]/, String.raw`\>`)), '>')),
+        system_lib_string: () => token(seq('<', repeat(choice(/[^>\\\r\n]/, '\\', LINE_SPLICE, String.raw`\>`)), '>')),
 
         true: () => 'true',
         false: () => 'false',
@@ -2723,11 +2758,13 @@ function declarationSpecifiers($, braced = false) {
  * @param {import('./types/treeSitterDsl').Rule} directive
  * @param {import('./types/treeSitterDsl').Rule} argument
  */
-function preprocCall($, directive, argument) {
+function preprocCall($, directive, argument, requireArgument = false) {
+  const trivia = repeat(choice($.comment, $.pragma_operator));
+  const argumentAndTrivia = seq(field('argument', alias(argument, $.preproc_arg)), trivia);
   return seq(
     field('directive', directive),
-    repeat(choice($.comment, $.pragma_operator)),
-    optional(seq(field('argument', alias(argument, $.preproc_arg)), repeat(choice($.comment, $.pragma_operator)))),
+    trivia,
+    requireArgument ? argumentAndTrivia : optional(argumentAndTrivia),
     sym('_preproc_newline')
   );
 }

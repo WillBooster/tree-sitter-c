@@ -1429,3 +1429,216 @@ int d;
   (declaration
     (primitive_type)
     (identifier)))
+
+================================================================================
+Directives before enumerator commas
+================================================================================
+
+enum Colors {
+  RED
+#line 20 "colors.h"
+  ,
+#ifdef ENABLE_GREEN
+  GREEN = 3
+#line 30 "colors.h"
+  ,
+#endif
+  BLUE,
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (enum_specifier
+    (type_identifier)
+    (enumerator_list
+      (enumerator
+        (identifier))
+      (preproc_call
+        (preproc_directive)
+        (preproc_arg))
+      (preproc_ifdef
+        (identifier)
+        (enumerator
+          (identifier)
+          (number_literal))
+        (preproc_call
+          (preproc_directive)
+          (preproc_arg)))
+      (enumerator
+        (identifier)))))
+
+================================================================================
+Expanded enum members can be followed by directives before commas
+================================================================================
+
+#define ITEM(Name) Name
+enum Colors {
+  RED,
+#include "color.inc"
+#line 30 "colors.h"
+  ,
+#embed "empty.bin" if_empty(GREEN)
+  , ITEM(ORANGE)
+#line 40 "colors.h"
+  , BLUE
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier))
+    (preproc_arg))
+  (enum_specifier
+    (type_identifier)
+    (enumerator_list
+      (enumerator
+        (identifier))
+      (preproc_include
+        (string_literal
+          (string_content)))
+      (preproc_call
+        (preproc_directive)
+        (preproc_arg))
+      (preproc_call
+        (preproc_directive)
+        (preproc_arg))
+      (call_expression
+        (identifier)
+        (argument_list
+          (identifier)))
+      (preproc_call
+        (preproc_directive)
+        (preproc_arg))
+      (enumerator
+        (identifier)))))
+
+================================================================================
+Line markers cannot supply a member between enum commas
+:error
+================================================================================
+
+enum Colors {
+  RED
+#line 20 "colors.h"
+  ,
+#line 30 "colors.h"
+  , GREEN
+};
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Operandless imports cannot supply an enumerator
+:error
+================================================================================
+
+enum Colors {
+  RED,
+#if 0
+#import /* color header */
+  ,
+#endif
+  GREEN
+};
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Imports containing only pragma trivia cannot supply an enumerator
+:error
+================================================================================
+
+enum Colors {
+  RED,
+#if 0
+#import /* color header */ _Pragma("clang diagnostic push")
+  ,
+#endif
+  GREEN
+};
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Spliced enum includes and ignored expansion directives
+================================================================================
+
+enum Colors {
+  RED,
+#if 1
+#include /* resource */ <color\
+.inc>
+  ,
+#endif
+#if 0
+#embed /* ignored */
+#include_next
+#include /* no path in this branch */
+#import /* no operand */
+#import /* no operand */ _Pragma("once")
+#import _Pragma("diagnostic push" /
+#import _Pragma( /* disabled */
+#endif
+  BLUE
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (enum_specifier
+    (type_identifier)
+    (enumerator_list
+      (enumerator
+        (identifier))
+      (preproc_if
+        (number_literal)
+        (preproc_include
+          (comment)
+          (system_lib_string)))
+      (preproc_if
+        (number_literal)
+        (preproc_call
+          (preproc_directive)
+          (comment))
+        (preproc_call
+          (preproc_directive))
+        (preproc_call
+          (preproc_directive)
+          (comment))
+        (preproc_call
+          (preproc_directive)
+          (comment))
+        (preproc_call
+          (preproc_directive)
+          (comment)
+          (pragma_operator))
+        (preproc_call
+          (preproc_directive)
+          (preproc_arg))
+        (preproc_call
+          (preproc_directive)
+          (preproc_arg)
+          (comment)))
+      (enumerator
+        (identifier)))))
+
+================================================================================
+A spliced pragma cannot supply an include path
+:error
+================================================================================
+
+enum Colors {
+  RED,
+#if 1
+#include _Pra\
+gma("once")
+  ,
+#endif
+  BLUE
+};
+
+--------------------------------------------------------------------------------
