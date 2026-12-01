@@ -1184,7 +1184,10 @@ module.exports = Object.assign(
 
         _gnu_attribute: ($) => choice($.identifier, alias($._gnu_attribute_call, $.call_expression)),
 
-        _gnu_attribute_call: ($) => seq(field('function', $.identifier), field('arguments', $.argument_list)),
+        _gnu_attribute_call: ($) =>
+          seq(field('function', $.identifier), field('arguments', alias($._gnu_attribute_parameters, $.argument_list))),
+
+        _gnu_attribute_parameters: ($) => seq('(', commaSep($.expression), ')'),
 
         _macro_attribute_specifier: ($) => macroAttributeRule($, 'leading'),
 

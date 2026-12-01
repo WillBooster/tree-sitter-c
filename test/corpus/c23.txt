@@ -983,3 +983,12 @@ An enumeration attribute name cannot be an integer
 enum Color { ORANGE __attribute__((1)) = 4 };
 
 --------------------------------------------------------------------------------
+
+================================================================================
+A GNU enumerator attribute requires an argument after a parameter comma
+:error
+================================================================================
+
+enum Color { ORANGE __attribute__((deprecated("use GREEN",))) = 4 };
+
+--------------------------------------------------------------------------------
