@@ -84,6 +84,8 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
 static bool scan_expansion_directive(const char *word, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
+static bool scan_preproc_argument_lead(TSLexer *lexer, bool allow_newline, PreprocArgumentPrefix *prefix);
+static bool scan_expansion_pragma_or_arg(TSLexer *lexer);
 static bool is_c_space(int32_t c);
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
 
@@ -369,32 +371,50 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
         lexer->result_symbol = PREPROC_LPAREN;
         return true;
     }
-    if (valid_symbols[PREPROC_NEWLINE]) {
-        for (;;) {
-            while (pragma_space(lexer->lookahead) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
-                lexer->advance(lexer, true);
-            }
-            if (lexer->lookahead != '\\') break;
-            lexer->advance(lexer, false);
-            lexer->mark_end(lexer);
-            if (!scan_preproc_newline(lexer, true)) {
-                lexer->result_symbol = argument_symbol;
-                return argument_valid && scan_preproc_arg(lexer, true, argument_mode);
-            }
-        }
-        if (pragma_eof(lexer) || scan_preproc_newline(lexer, false)) {
-            lexer->mark_end(lexer);
-            lexer->result_symbol = PREPROC_NEWLINE;
-            return true;
-        }
+    bool newline = valid_symbols[PREPROC_NEWLINE];
+    PreprocArgumentPrefix prefix = PREPROC_ARGUMENT_NO_PREFIX;
+    if ((newline || expansion) && scan_preproc_argument_lead(lexer, newline, &prefix)) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = PREPROC_NEWLINE;
+        return true;
     }
     if (argument_valid) {
         lexer->result_symbol = argument_symbol;
-        return scan_preproc_arg(lexer, false, argument_mode);
+        if (expansion && prefix == PREPROC_ARGUMENT_NO_PREFIX && valid_symbols[PRAGMA_OPERATOR] && lexer->lookahead == '_') {
+            return scan_expansion_pragma_or_arg(lexer);
+        }
+        return scan_preproc_arg(lexer, prefix, argument_mode);
     }
+    if (prefix != PREPROC_ARGUMENT_NO_PREFIX) return false;
     lexer->result_symbol = PRAGMA_OPERATOR;
     return valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state) &&
         scan_pragma_with(lexer, &(PragmaTrivia){empty_directives_skip, state});
+}
+
+static bool scan_preproc_argument_lead(TSLexer *lexer, bool allow_newline, PreprocArgumentPrefix *prefix) {
+    for (;;) {
+        while (pragma_space(lexer->lookahead) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
+            lexer->advance(lexer, true);
+        }
+        if (lexer->lookahead != '\\') break;
+        lexer->advance(lexer, false);
+        lexer->mark_end(lexer);
+        if (!scan_preproc_newline(lexer, true)) {
+            *prefix = PREPROC_ARGUMENT_BACKSLASH_PREFIX;
+            return false;
+        }
+    }
+    return allow_newline && (pragma_eof(lexer) || scan_preproc_newline(lexer, false));
+}
+
+static bool scan_expansion_pragma_or_arg(TSLexer *lexer) {
+    bool pragma = scan_pragma_word_mode(lexer, true);
+    lexer->mark_end(lexer);
+    if (pragma && scan_pragma_suffix_mode(lexer, true, NULL, true)) {
+        lexer->result_symbol = PRAGMA_OPERATOR;
+        return true;
+    }
+    return scan_preproc_arg(lexer, PREPROC_ARGUMENT_IDENTIFIER_PREFIX, PREPROC_ARGUMENT_TEXT);
 }
 
 static bool is_c_space(int32_t c) {
