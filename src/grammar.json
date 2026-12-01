@@ -10979,7 +10979,7 @@
                     "type": "SYMBOL",
                     "name": "identifier"
                   },
-                  "context_name": "marker"
+                  "context_name": "groupedParameter"
                 },
                 {
                   "type": "SYMBOL",
@@ -24490,6 +24490,40 @@
       {
         "type": "SYMBOL",
         "name": "primitive_type"
+      }
+    ],
+    "groupedParameter": [
+      {
+        "type": "SYMBOL",
+        "name": "primitive_type"
+      },
+      {
+        "type": "STRING",
+        "value": "signed"
+      },
+      {
+        "type": "STRING",
+        "value": "unsigned"
+      },
+      {
+        "type": "STRING",
+        "value": "short"
+      },
+      {
+        "type": "STRING",
+        "value": "long"
+      },
+      {
+        "type": "STRING",
+        "value": "_Complex"
+      },
+      {
+        "type": "STRING",
+        "value": "_Imaginary"
+      },
+      {
+        "type": "STRING",
+        "value": "__complex__"
       }
     ]
   }

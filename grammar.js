@@ -628,7 +628,20 @@ module.exports = Object.assign(
         $._abstract_declarator,
       ],
 
-      reserved: { global: () => [], marker: ($) => [$.primitive_type] },
+      reserved: {
+        global: () => [],
+        marker: ($) => [$.primitive_type],
+        groupedParameter: ($) => [
+          $.primitive_type,
+          'signed',
+          'unsigned',
+          'short',
+          'long',
+          '_Complex',
+          '_Imaginary',
+          '__complex__',
+        ],
+      },
 
       word: ($) => $.identifier,
 
@@ -1309,7 +1322,10 @@ module.exports = Object.assign(
             3,
             seq(
               '(',
-              field('declarator', choice(reserved('marker', $.identifier), sym('_grouped_parameter_declarator'))),
+              field(
+                'declarator',
+                choice(reserved('groupedParameter', $.identifier), sym('_grouped_parameter_declarator'))
+              ),
               ')'
             )
           ),

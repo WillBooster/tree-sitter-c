@@ -17,7 +17,7 @@
 #define EXTERNAL_TOKEN_COUNT 35
 #define FIELD_COUNT 43
 #define MAX_ALIAS_SEQUENCE_LENGTH 10
-#define MAX_RESERVED_WORD_SET_SIZE 1
+#define MAX_RESERVED_WORD_SET_SIZE 8
 #define PRODUCTION_ID_COUNT 316
 #define SUPERTYPE_COUNT 7
 
@@ -7866,6 +7866,7 @@ static const TSLexerMode ts_lex_modes[] = {
   [126] = {.lex_state = 3, .lex_state_after_extra = 3, .external_lex_state = 15, .external_lex_state_after_extra = 15, .reserved_word_set_id = 0},
   [127] = {.lex_state = 4, .lex_state_after_extra = 4, .external_lex_state = 18, .external_lex_state_after_extra = 18, .reserved_word_set_id = 0},
   [128] = {.lex_state = 49, .lex_state_after_extra = 49, .external_lex_state = 16, .external_lex_state_after_extra = 16, .reserved_word_set_id = 0},
+  [129] = {.lex_state = 1, .lex_state_after_extra = 1, .external_lex_state = 16, .external_lex_state_after_extra = 16, .reserved_word_set_id = 2},
 };
 
 static const uint8_t ts_lex_mode_ids[STATE_COUNT] = {
@@ -8412,7 +8413,7 @@ static const uint8_t ts_lex_mode_ids[STATE_COUNT] = {
   12, 19, 10, 10, 19, 10, 4, 19, 10, 10, 19, 10, 10, 4, 10, 12, 
   19, 10, 10, 10, 19, 10, 10, 4, 10, 19, 15, 10, 10, 10, 10, 19, 
   19, 10, 4, 15, 10, 10, 10, 10, 10, 10, 10, 19, 10, 10, 19, 10, 
-  15, 10, 10, 10, 10, 12, 19, 10, 4, 19, 10, 12, 10, 19, 10, 15, 
+  129, 10, 10, 10, 10, 12, 19, 10, 4, 19, 10, 12, 10, 19, 10, 15, 
   10, 19, 10, 10, 15, 19, 19, 4, 19, 4, 10, 10, 10, 4, 10, 10, 
   10, 10, 4, 10, 12, 19, 19, 10, 19, 10, 10, 10, 10, 4, 10, 15, 
   12, 19, 12, 12, 10, 10, 19, 19, 10, 19, 19, 19, 19, 19, 19, 19, 
@@ -8570,12 +8571,22 @@ static const uint8_t ts_lex_mode_ids[STATE_COUNT] = {
   92, 10, 10, 10, 92, 40, 40, 40, 40, 
 };
 
-static const TSSymbol ts_reserved_words[2][MAX_RESERVED_WORD_SET_SIZE] = {
-  [1] = {
-    sym_primitive_type,
-  },
+static const TSSymbol ts_reserved_words[] = {
+  sym_primitive_type,
+  anon_sym_signed,
+  anon_sym_unsigned,
+  anon_sym_long,
+  anon_sym_short,
+  anon_sym__Complex,
+  anon_sym__Imaginary,
+  anon_sym___complex__,
+  sym_primitive_type,
 };
-
+static const TSMapSlice ts_reserved_word_slices[] = {
+  {.index = 0, .length = 0},
+  {.index = 0, .length = 1},
+  {.index = 1, .length = 8},
+};
 static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
   [STATE(0)] = {
     [ts_builtin_sym_end] = ACTIONS(1),
@@ -75102,7 +75113,7 @@ TS_PUBLIC const TSLanguage *tree_sitter_c(void) {
     .alias_sequence_count = 241,
     .lex_modes = (const void *)ts_lex_modes,
     .lex_mode_ids = ts_lex_mode_ids,
-    .lex_mode_count = 129,
+    .lex_mode_count = 130,
     .lex_table = ts_lex_table,
     .keyword_lex_table = ts_keyword_lex_table,
     .keyword_capture_token = sym_identifier,
@@ -75117,7 +75128,8 @@ TS_PUBLIC const TSLanguage *tree_sitter_c(void) {
     },
     .external_state_stride = 5,
     .name = "c",
-    .reserved_words = &ts_reserved_words[0][0],
+    .reserved_words = ts_reserved_words,
+    .reserved_word_slices = ts_reserved_word_slices,
     .max_reserved_word_set_size = MAX_RESERVED_WORD_SET_SIZE,
     .metadata = {
       .major_version = 0,
