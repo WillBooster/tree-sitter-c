@@ -1797,7 +1797,12 @@ module.exports = Object.assign(
             field('arguments', alias($._macro_attribute_argument_list, $.argument_list))
           ),
 
-        enumerator: ($) => seq(field('name', $.identifier), optional(seq('=', field('value', $.expression)))),
+        enumerator: ($) =>
+          seq(
+            field('name', $.identifier),
+            repeat(choice($.attribute_declaration, $.attribute_specifier)),
+            optional(seq('=', field('value', $.expression)))
+          ),
 
         variadic_parameter: () => '...',
 

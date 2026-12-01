@@ -919,3 +919,57 @@ _Float64x convert(double value) { return (_Float64x)value; }
           (type_descriptor
             (primitive_type))
           (identifier))))))
+
+================================================================================
+Attributes on enumeration constants
+================================================================================
+
+enum Color {
+  RED [[deprecated("use GREEN")]] [[maybe_unused]],
+  GREEN = 2,
+  BLUE [[deprecated]] = 3,
+  ORANGE __attribute__((deprecated("use GREEN"))),
+  PURPLE __attribute__((deprecated)) = 5,
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (enum_specifier
+    (type_identifier)
+    (enumerator_list
+      (enumerator
+        (identifier)
+        (attribute_declaration
+          (attribute
+            (identifier)
+            (argument_list
+              (string_literal
+                (string_content)))))
+        (attribute_declaration
+          (attribute
+            (identifier))))
+      (enumerator
+        (identifier)
+        (number_literal))
+      (enumerator
+        (identifier)
+        (attribute_declaration
+          (attribute
+            (identifier)))
+        (number_literal))
+      (enumerator
+        (identifier)
+        (attribute_specifier
+          (argument_list
+            (call_expression
+              (identifier)
+              (argument_list
+                (string_literal
+                  (string_content)))))))
+      (enumerator
+        (identifier)
+        (attribute_specifier
+          (argument_list
+            (identifier)))
+        (number_literal)))))
