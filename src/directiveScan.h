@@ -35,8 +35,8 @@ typedef struct {
     GnuRawStringPrefix raw;
     DirectiveSpans *run;
     const uint8_t *classes;
-    // Set when the characters read hold `pragma_word`, also in a comment or a literal: a scan starts inside a literal
-    // after an escape sequence, and the lexer ends some comments earlier than this pass does.
+    // A splice may join parts of `pragma_word`. Keep this possibility conservative for comments and literals too,
+    // where the lexer can start a token inside the text or end a comment earlier than this pass.
     bool *pragma;
     // The characters read last, the latest in the low byte and zero for one that is not ASCII. Code outside words is
     // left out, so a word's first character restarts them.
@@ -333,6 +333,7 @@ static bool directive_scan_splice(DirectiveScan *scan, int32_t c) {
     }
     scan->splice = false;
     if (directive_newline(c)) {
+        *scan->pragma = true;
         scan->spaces = 0;
         scan->pair = c;
         return true;

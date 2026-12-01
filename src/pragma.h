@@ -68,7 +68,6 @@ static bool scan_pragma_suffix(TSLexer *lexer);
 static bool scan_pragma_suffix_end(TSLexer *lexer, bool mark_end);
 static inline bool pragma_space(int32_t c);
 static bool scan_pragma_word(TSLexer *lexer);
-static bool scan_pragma_word_mode(TSLexer *lexer, bool splices);
 static bool scan_pragma_suffix_mode(TSLexer *lexer, bool mark_end, const PragmaTrivia *trivia, bool logical_line);
 static bool scan_preproc_newline(TSLexer *lexer, bool skip);
 static bool scan_preproc_splices(TSLexer *lexer);
@@ -465,13 +464,9 @@ static bool preproc_identifier_character(int32_t c, bool continuation) {
 }
 
 static bool scan_pragma_word(TSLexer *lexer) {
-    return scan_pragma_word_mode(lexer, false);
-}
-
-static bool scan_pragma_word_mode(TSLexer *lexer, bool splices) {
     const char *word = pragma_word;
     for (; *word; word++) {
-        if (splices && word != pragma_word && !scan_preproc_splices(lexer)) return false;
+        if (word != pragma_word && !scan_preproc_splices(lexer)) return false;
         if (lexer->lookahead != *word) return false;
         lexer->advance(lexer, false);
     }

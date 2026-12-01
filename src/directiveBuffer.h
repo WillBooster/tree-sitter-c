@@ -26,7 +26,7 @@ typedef struct {
     // The characters stored last, as `DirectiveScan` keeps those it reads.
     uint64_t recent;
     // Whether the current segment recorded a null directive or a line-end barrier, which the reverse pass carries, and
-    // whether the characters stored or scanned hold `pragma_word`.
+    // whether stored or scanned characters can hold a pragma operator.
     bool utf16, encoding_known, failed, carries, pragma, spaced_splices;
     uint8_t classes[UNIT_CLASS_COUNT];
 } DirectiveBuffer;
@@ -172,6 +172,7 @@ static uint32_t directive_expected_width(const DirectiveInput *input, uint32_t i
 static bool directive_skip_splice(DirectiveInput *input) {
     uint32_t after = directive_splice_end(input);
     if (after == input->index) return false;
+    input->buffer->pragma = true;
     if (directive_horizontal(directive_character(input, input->index))) input->spaced_splice = true;
     while (input->index < after) directive_physical_next(input);
     return true;

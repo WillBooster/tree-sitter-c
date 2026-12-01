@@ -408,7 +408,7 @@ static bool scan_preproc_argument_lead(TSLexer *lexer, bool allow_newline, Prepr
 }
 
 static bool scan_expansion_pragma_or_arg(TSLexer *lexer) {
-    bool pragma = scan_pragma_word_mode(lexer, true);
+    bool pragma = scan_pragma_word(lexer);
     lexer->mark_end(lexer);
     if (pragma && scan_pragma_suffix_mode(lexer, true, NULL, true)) {
         lexer->result_symbol = PRAGMA_OPERATOR;
