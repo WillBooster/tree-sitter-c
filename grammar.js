@@ -1231,21 +1231,23 @@ module.exports = Object.assign(
             )
           ),
 
-        _attribute_identifier: ($) => choice($.identifier, alias($._spliced_attribute_identifier, $.identifier)),
-
-        _spliced_attribute_identifier: () =>
-          token(
+        _attribute_identifier: () => {
+          const splices = repeat(LINE_SPLICE);
+          const hex = seq(splices, /[0-9a-fA-F]/);
+          const fourDigits = seq(hex, hex, hex, hex);
+          const universalCharacter = seq('\\', splices, choice(seq('u', fourDigits), seq('U', fourDigits, fourDigits)));
+          return token(
             seq(
-              IDENTIFIER_START,
-              repeat(IDENTIFIER_CONTINUE),
-              repeat1(seq(repeat1(LINE_SPLICE), repeat1(IDENTIFIER_CONTINUE)))
+              choice(IDENTIFIER_START, universalCharacter),
+              repeat(seq(splices, choice(IDENTIFIER_CONTINUE, universalCharacter)))
             )
-          ),
+          );
+        },
 
         attribute: ($) =>
           seq(
-            optional(seq(field('prefix', $._attribute_identifier), '::')),
-            field('name', $._attribute_identifier),
+            optional(seq(field('prefix', alias($._attribute_identifier, $.identifier)), '::')),
+            field('name', alias($._attribute_identifier, $.identifier)),
             optional(alias($._attribute_arguments, $.argument_list))
           ),
 
