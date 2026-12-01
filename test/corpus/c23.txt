@@ -930,8 +930,12 @@ enum Color {
   BLUE [[,deprecated,,]] = 3,
   YELLOW [[__exten\
 sion__ gnu::unused]] = 4,
-  ORANGE __attribute__((,deprecated("use GREEN"),,)),
-  PURPLE __attribute__((deprecated)) = 5,
+  ORANGE __attri\
+bute__((,deprec\
+ated("use GREEN"),,)),
+  PURPLE __attri\
+bute((deprec\
+ated)) = 5,
 };
 
 --------------------------------------------------------------------------------

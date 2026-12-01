@@ -9148,6 +9148,392 @@
             {
               "type": "STRING",
               "value": "__attribute"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "TOKEN",
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "_"
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "_"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "a"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "t"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "t"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "r"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "i"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "b"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "u"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "t"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "e"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "_"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "_"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "named": false,
+              "value": "__attribute__"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "TOKEN",
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "_"
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "_"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "a"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "t"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "t"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "r"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "i"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "b"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "u"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "t"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "e"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "named": false,
+              "value": "__attribute"
             }
           ]
         },
@@ -9224,7 +9610,7 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "identifier"
+          "name": "_attribute_name"
         },
         {
           "type": "ALIAS",
@@ -9245,7 +9631,7 @@
           "name": "function",
           "content": {
             "type": "SYMBOL",
-            "name": "identifier"
+            "name": "_attribute_name"
           }
         },
         {
@@ -10360,6 +10746,15 @@
         ]
       }
     },
+    "_attribute_name": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_attribute_identifier"
+      },
+      "named": true,
+      "value": "identifier"
+    },
     "_attribute_identifier": {
       "type": "TOKEN",
       "content": {
@@ -10908,13 +11303,8 @@
                   "type": "FIELD",
                   "name": "prefix",
                   "content": {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_attribute_identifier"
-                    },
-                    "named": true,
-                    "value": "identifier"
+                    "type": "SYMBOL",
+                    "name": "_attribute_name"
                   }
                 },
                 {
@@ -10932,13 +11322,8 @@
           "type": "FIELD",
           "name": "name",
           "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_attribute_identifier"
-            },
-            "named": true,
-            "value": "identifier"
+            "type": "SYMBOL",
+            "name": "_attribute_name"
           }
         },
         {

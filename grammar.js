@@ -1185,15 +1185,25 @@ module.exports = Object.assign(
           ),
 
         attribute_specifier: ($) =>
-          seq(choice('__attribute__', '__attribute'), '(', alias($._gnu_attribute_list, $.argument_list), ')'),
+          seq(
+            choice(
+              '__attribute__',
+              '__attribute',
+              alias(splicedKeyword('__attribute__'), '__attribute__'),
+              alias(splicedKeyword('__attribute'), '__attribute')
+            ),
+            '(',
+            alias($._gnu_attribute_list, $.argument_list),
+            ')'
+          ),
 
         _gnu_attribute_list: ($) =>
           seq('(', optional($._gnu_attribute), repeat(seq(',', optional($._gnu_attribute))), ')'),
 
-        _gnu_attribute: ($) => choice($.identifier, alias($._gnu_attribute_call, $.call_expression)),
+        _gnu_attribute: ($) => choice($._attribute_name, alias($._gnu_attribute_call, $.call_expression)),
 
         _gnu_attribute_call: ($) =>
-          seq(field('function', $.identifier), field('arguments', alias($._attribute_arguments, $.argument_list))),
+          seq(field('function', $._attribute_name), field('arguments', alias($._attribute_arguments, $.argument_list))),
 
         _macro_attribute_specifier: ($) => macroAttributeRule($, 'leading'),
 
@@ -1224,12 +1234,9 @@ module.exports = Object.assign(
             choice(macroAttributeArgument($), alias(sym('_macro_attribute_parameter'), $.parameter_declaration))
           ),
 
-        _attribute_extension_marker: () =>
-          token(
-            seq(
-              ...'__extension__'.split('').map((letter, index) => (index ? seq(repeat(LINE_SPLICE), letter) : letter))
-            )
-          ),
+        _attribute_extension_marker: () => splicedKeyword('__extension__'),
+
+        _attribute_name: ($) => alias($._attribute_identifier, $.identifier),
 
         _attribute_identifier: () => {
           const splices = repeat(LINE_SPLICE);
@@ -1246,8 +1253,8 @@ module.exports = Object.assign(
 
         attribute: ($) =>
           seq(
-            optional(seq(field('prefix', alias($._attribute_identifier, $.identifier)), '::')),
-            field('name', alias($._attribute_identifier, $.identifier)),
+            optional(seq(field('prefix', $._attribute_name), '::')),
+            field('name', $._attribute_name),
             optional(alias($._attribute_arguments, $.argument_list))
           ),
 
@@ -2796,6 +2803,11 @@ function declarationSpecifiers($, braced = false) {
     repeat($._non_macro_declaration_modifiers)
   );
   return braced ? choice($._declaration_specifiers, specifiers) : specifiers;
+}
+
+/** @param {string} word */
+function splicedKeyword(word) {
+  return token(seq(...word.split('').map((letter, index) => (index ? seq(repeat(LINE_SPLICE), letter) : letter))));
 }
 
 /**
