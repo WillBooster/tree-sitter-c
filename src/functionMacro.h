@@ -391,7 +391,9 @@ static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool esc
     for (;;) {
         MacroNameCharacter c = scan_macro_name_character(lexer, continuation, name);
         if (c == MACRO_NAME_END) return continuation;
-        if (c == MACRO_NAME_SPLICE && continuation) return scan_preproc_splices(lexer);
+        if (c == MACRO_NAME_SPLICE && continuation) {
+            return scan_preproc_splices(lexer) && !preproc_identifier_character(lexer->lookahead, true);
+        }
         if (c != MACRO_NAME_CHARACTER) return false;
         continuation = true;
     }

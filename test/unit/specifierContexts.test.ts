@@ -186,3 +186,21 @@ test('keeps a line-spliced attribute namespace intact at the start of a bracket 
     parser.delete();
   }
 });
+
+test('preserves declarators after GNU attribute introducers split by a line splice', async () => {
+  await Parser.init();
+  const language = await Language.load('tree-sitter-c.wasm');
+  const parser = new Parser().setLanguage(language);
+  const marker = '__attri' + '\\\n' + 'bute__';
+  const tree = parser.parse(`int ${marker}((,deprecated,,)) f(void); int *${marker}((,unused,,)) p;`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('function_declarator').map((node) => node.text)).toEqual(['f(void)']);
+    expect(
+      tree.rootNode.descendantsOfType('pointer_declarator').map((node) => node.childForFieldName('declarator')?.text)
+    ).toEqual(['p']);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
