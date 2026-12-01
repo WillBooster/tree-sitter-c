@@ -29,26 +29,17 @@ export function buildIdentifierTables(parserSource) {
  * @param {number} symbol
  */
 function statesReachingIdentifier(lex, symbol) {
-  const predecessors = Array.from({ length: lex.stateCount }, () => new Map());
+  const predecessors = identifierPredecessors(lex);
   const reachable = Array.from({ length: lex.stateCount }, () => new Set());
   /** @type {[number,number][]} */
   const pending = [];
   const accepting = [];
   for (let state = 0; state < lex.stateCount; state++) {
     const tag = lex.acceptTag(state, symbol);
-    if (tag !== undefined) {
-      pending.push([state, tag]);
-      reachable[state]?.add(tag);
-      accepting.push(state);
-    }
-    for (let cls = 0; cls < lex.classCount; cls++) {
-      const action = lex.transition(state, cls);
-      if (!action) continue;
-      const from = predecessors[action.target];
-      assert.ok(from);
-      if (!from.has(action)) from.set(action, new Set());
-      from.get(action).add(state);
-    }
+    if (tag === undefined) continue;
+    pending.push([state, tag]);
+    reachable[state]?.add(tag);
+    accepting.push(state);
   }
   assert.ok(accepting.length, 'Missing identifier accepting state');
   while (pending.length > 0) {
@@ -58,14 +49,40 @@ function statesReachingIdentifier(lex, symbol) {
     for (const [action, origins] of predecessors[state] ?? []) {
       const before = previousTag(action, tag);
       if (before === undefined) continue;
-      for (const origin of origins) {
-        if (reachable[origin]?.has(before)) continue;
+      for (const origin of unseenOrigins(origins, reachable, before)) {
         reachable[origin]?.add(before);
         pending.push([origin, before]);
       }
     }
   }
   return { accepting, reachable };
+}
+
+/**
+ * @param {Set<number>} origins
+ * @param {Set<number>[]} reachable
+ * @param {number} tag
+ */
+function* unseenOrigins(origins, reachable, tag) {
+  for (const origin of origins) {
+    if (!reachable[origin]?.has(tag)) yield origin;
+  }
+}
+
+/** @param {ReturnType<typeof createLexTableReader>} lex */
+function identifierPredecessors(lex) {
+  const predecessors = Array.from({ length: lex.stateCount }, () => new Map());
+  for (let state = 0; state < lex.stateCount; state++) {
+    for (let cls = 0; cls < lex.classCount; cls++) {
+      const action = lex.transition(state, cls);
+      if (!action) continue;
+      const from = predecessors[action.target];
+      assert.ok(from);
+      if (!from.has(action)) from.set(action, new Set());
+      from.get(action).add(state);
+    }
+  }
+  return predecessors;
 }
 
 /**
@@ -192,7 +209,7 @@ function createLexTableReader(t) {
     unicodeEnd: (/** @type {number} */ i) => readU32(unicodeEndsOff + i * 2),
     unicodeClass: (/** @type {number} */ i) => word(unicodeClassesOff + i),
     transition,
-    acceptTag: (/** @type {number} */ state, /** @type {number} */ symbol) => readAccepts(layout, state, symbol),
+    acceptTag: (/** @type {number} */ state, /** @type {number} */ symbol) => readAcceptTag(layout, state, symbol),
   };
 }
 
@@ -258,14 +275,22 @@ function decodeTransition(layout, act) {
  * @param {number} state
  * @param {number} symbol
  */
-function readAccepts(layout, state, symbol) {
+function readAcceptTag(layout, state, symbol) {
   const acc = readStateMeta(layout, state).acc;
   if (!acc) return;
   if ((acc & 0x80_00) === 0) {
     if ((acc & 0x3f_ff) - 1 !== symbol) return;
     return acc & 0x40_00 ? 0 : -1;
   }
-  let p = layout.extAcceptsOff + (acc & 0x7f_ff);
+  return readExtendedAcceptTag(layout, layout.extAcceptsOff + (acc & 0x7f_ff), symbol);
+}
+
+/**
+ * @param {LexTableLayout} layout
+ * @param {number} p
+ * @param {number} symbol
+ */
+function readExtendedAcceptTag(layout, p, symbol) {
   const flags = layout.word(p++);
   if (flags & 2) {
     if (!(flags & 1) || layout.word(p) !== symbol) return;
