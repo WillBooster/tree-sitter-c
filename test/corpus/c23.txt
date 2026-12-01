@@ -985,10 +985,43 @@ enum Color { ORANGE __attribute__((1)) = 4 };
 --------------------------------------------------------------------------------
 
 ================================================================================
-A GNU enumerator attribute requires an argument after a parameter comma
-:error
+GNU attribute macros can take empty arguments
 ================================================================================
 
-enum Color { ORANGE __attribute__((deprecated("use GREEN",))) = 4 };
+#define ATTR(name, ...) __##name##__(__VA_ARGS__)
+enum Color { ORANGE __attribute__((ATTR(deprecated,))) = 4 };
+int status(void) __attribute__((ATTR(deprecated,)));
 
 --------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier))
+    (preproc_arg))
+  (enum_specifier
+    (type_identifier)
+    (enumerator_list
+      (enumerator
+        (identifier)
+        (attribute_specifier
+          (argument_list
+            (call_expression
+              (identifier)
+              (argument_list
+                (identifier)))))
+        (number_literal))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)))
+      (attribute_specifier
+        (argument_list
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier))))))))
