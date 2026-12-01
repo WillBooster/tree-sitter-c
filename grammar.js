@@ -450,7 +450,13 @@ module.exports = Object.assign(
         [$.type_specifier, $.macro_type_specifier],
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
-        [$.declaration, $.type_specifier],
+        [sym('_bare_post_type_markers'), $.type_specifier],
+        [sym('_bare_post_type_markers')],
+        [sym('_sized_type_name'), sym('_sized_bit_int_type_name'), sym('sized_type_specifier')],
+        [sym('_type_name_specifier'), sym('sized_type_specifier')],
+        [sym('_type_name_specifier'), sym('_sized_type_name'), sym('sized_type_specifier')],
+        [sym('_bare_post_type_markers'), sym('_type_name_specifier')],
+        [sym('type_specifier'), sym('parameter_declaration')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -942,15 +948,12 @@ module.exports = Object.assign(
 
         _declaration_declarators: ($) => declarationDeclarators($),
 
+        _bare_post_type_markers: ($) =>
+          seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
+
         declaration: ($) =>
           choice(
-            seq(
-              repeat($._declaration_modifiers),
-              field('type', $.primitive_type),
-              repeat1($.macro_specifier),
-              $._declaration_declarators,
-              ';'
-            ),
+            seq(repeat($._declaration_modifiers), sym('_bare_post_type_markers'), $._declaration_declarators, ';'),
             declarationRule(
               $,
               choice(declarationSpecifiers($, true), $._guarded_type_specifiers, $._marked_macro_type_specifiers),
@@ -1804,8 +1807,10 @@ module.exports = Object.assign(
 
         field_declaration: ($) =>
           seq(
-            $._field_declaration_specifiers,
-            optional($._field_declaration_declarator),
+            choice(
+              seq($._field_declaration_specifiers, optional($._field_declaration_declarator)),
+              seq(sym('_bare_post_type_markers'), $._field_declaration_declarator)
+            ),
             optional($.attribute_specifier),
             ';'
           ),
@@ -1834,20 +1839,30 @@ module.exports = Object.assign(
           seq('(', commaSep1(choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier), $.variadic_parameter)), ')'),
 
         parameter_declaration: ($) =>
-          seq(
-            $._declaration_specifiers,
-            choice(
+          choice(
+            prec.dynamic(
+              1,
               seq(
-                field('declarator', $._parameter_declarator),
-                repeat(
-                  choice(
-                    $.attribute_specifier,
-                    alias($._trailing_macro_specifier, $.macro_specifier),
-                    alias($._trailing_macro_call_expression, $.call_expression)
+                field('type', choice($.primitive_type, $.sized_type_specifier)),
+                alias($._macro_case_macro_specifier, $.macro_specifier),
+                field('declarator', choice($.identifier, alias($._macro_case_identifier, $.identifier)))
+              )
+            ),
+            seq(
+              $._declaration_specifiers,
+              choice(
+                seq(
+                  field('declarator', choice($._parameter_declarator, $._macro_case_parameter_declarator)),
+                  repeat(
+                    choice(
+                      $.attribute_specifier,
+                      alias($._trailing_macro_specifier, $.macro_specifier),
+                      alias($._trailing_macro_call_expression, $.call_expression)
+                    )
                   )
-                )
-              ),
-              seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
+                ),
+                seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
+              )
             )
           ),
 
@@ -2841,7 +2856,13 @@ function pointerDeclaratorModifier($, ...markers) {
  * @param {import('./types/treeSitterDsl').Rule} ordinary
  */
 function functionDefinitionSpecifiers($, ordinary) {
-  return choice(ordinary, $._guarded_type_specifiers, $._marked_macro_type_specifiers, $._macro_declaration_specifiers);
+  return choice(
+    ordinary,
+    sym('_bare_post_type_markers'),
+    $._guarded_type_specifiers,
+    $._marked_macro_type_specifiers,
+    $._macro_declaration_specifiers
+  );
 }
 
 /**

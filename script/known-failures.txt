@@ -296,7 +296,6 @@ examples/git/compat/regex/regex_internal.h
 examples/git/compat/regex/regexec.c
 examples/git/compat/terminal.c
 examples/git/compat/win32/flush.c
-examples/git/compat/win32/headless.c
 examples/git/compat/win32/pthread.h
 examples/git/config.c
 examples/git/contrib/credential/wincred/git-credential-wincred.c
@@ -345,7 +344,6 @@ examples/git/pack-objects.c
 examples/git/pack-refs.c
 examples/git/packfile.c
 examples/git/pager.c
-examples/git/parse-options.c
 examples/git/parse.c
 examples/git/patch-ids.c
 examples/git/path-walk.c
@@ -419,7 +417,6 @@ examples/git/trailer.c
 examples/git/transport-helper.c
 examples/git/unpack-trees.c
 examples/git/upload-pack.c
-examples/git/usage.c
 examples/git/utf8.c
 examples/git/wt-status.c
 examples/git/xdiff/xdiff.h
@@ -458,7 +455,6 @@ examples/libuv/src/win/thread.c
 examples/libuv/src/win/tty.c
 examples/libuv/src/win/udp.c
 examples/libuv/src/win/winapi.h
-examples/libuv/src/win/winsock.c
 examples/libuv/test/appcontainer.c
 examples/libuv/test/benchmark-async-pummel.c
 examples/libuv/test/benchmark-async.c
