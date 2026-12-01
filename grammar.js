@@ -3111,7 +3111,11 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
       interleaved,
       choice(
         seq(field('type', attributedType), modifiers),
-        seq(modifier, modifiers, allowImplicitType ? optional(attributedTail) : attributedTail)
+        seq(
+          prec.dynamic(1 - PREC.PAREN_DECLARATOR, modifier),
+          modifiers,
+          allowImplicitType ? optional(attributedTail) : attributedTail
+        )
       )
     ),
     ...(opaqueType === undefined
