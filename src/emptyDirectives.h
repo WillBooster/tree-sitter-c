@@ -9,7 +9,7 @@ typedef struct {
     bool open;
 } DirectiveOpenSpan;
 
-typedef enum { DIRECTIVE_ORDINARY, DIRECTIVE_CONDITION, DIRECTIVE_DIAGNOSTIC, DIRECTIVE_REQUIRED, DIRECTIVE_UNDEF, DIRECTIVE_LINE, DIRECTIVE_PRAGMA, DIRECTIVE_HEADER } DirectiveKind;
+typedef enum { DIRECTIVE_ORDINARY, DIRECTIVE_CONDITION, DIRECTIVE_DIAGNOSTIC, DIRECTIVE_REQUIRED, DIRECTIVE_PRAGMA_DIRECTIVE, DIRECTIVE_UNDEF, DIRECTIVE_LINE, DIRECTIVE_PRAGMA, DIRECTIVE_HEADER } DirectiveKind;
 
 // The reverse pass's state over a segment's condition line ends and trailing trivia run.
 typedef struct {
@@ -755,6 +755,12 @@ static void directive_code(EmptyDirectives *state, DirectiveInput *input, Direct
     if (!ucn_start && !preproc_word(c, false) && !(c >= '0' && c <= '9')) return;
     uint32_t end = name ? directive_keyword_end(input) : 0;
     DirectiveWord word = directive_word(input, ucn_start ? 0x80 : c, line->kind != DIRECTIVE_DIAGNOSTIC, true, name);
+    if (!name && !operand && line->kind == DIRECTIVE_PRAGMA_DIRECTIVE && strcmp(word.directive, "mark") == 0) {
+        while (directive_has(input, input->index) && directive_peek(input) != '\n') directive_next(input);
+        directive_spans_push(&state->pragma_labels, line->start, input->byte);
+        input->buffer->failed |= state->pragma_labels.failed;
+        return;
+    }
     DirectiveKind kind = name ? directive_keyword(state, input, line, &word, end) : directive_word_kind(&word);
     if (!name && !pragma && kind == DIRECTIVE_PRAGMA) directive_pragma_name(line, input);
     directive_word_role(line, kind, name, pragma, operand, ucn_start || preproc_word(c, false));
@@ -1020,7 +1026,7 @@ static uint32_t directive_keyword_end(const DirectiveInput *input) {
 }
 
 static DirectiveKind directive_keyword(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, const DirectiveWord *word, uint32_t end) {
-    DirectiveKind kind = directive_word_kind(word);
+    DirectiveKind kind = strcmp(word->directive, "pragma") == 0 ? DIRECTIVE_PRAGMA_DIRECTIVE : directive_word_kind(word);
     DirectiveBuffer *buffer = input->buffer;
     // Directives in a group that may be skipped need no operand, and the parser cannot tell which groups are skipped.
     if (directive_requires_operand(kind) && !buffer->conditional_depth) line->required_end = end;

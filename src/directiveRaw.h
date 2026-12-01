@@ -3,11 +3,17 @@
 
 #include "directiveFacts.h"
 
-static bool scan_unclosed_raw_argument(const EmptyDirectives *state, TSLexer *lexer, TSSymbol symbol) {
-    if (!symbol || !state || !state->unclosed_raw.count) return false;
+static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *lexer, TSSymbol symbol);
+
+static bool scan_recorded_directive_argument(const EmptyDirectives *state, TSLexer *lexer, TSSymbol invalid, TSSymbol text) {
+    return state && (scan_directive_argument_span(&state->unclosed_raw, lexer, invalid) ||
+                     scan_directive_argument_span(&state->pragma_labels, lexer, text));
+}
+
+static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *lexer, TSSymbol symbol) {
+    if (!symbol || !spans->count) return false;
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
-    const DirectiveSpans *spans = &state->unclosed_raw;
     uint32_t low = 0, high = spans->count;
     while (low < high) {
         uint32_t mid = low + (high - low) / 2;
@@ -29,7 +35,6 @@ static void directive_index_closings(DirectiveInput scan);
 
 static bool directive_raw_close(DirectiveInput *candidate, const char *delimiter, unsigned length);
 
-// code-gauge-allow functionCognitiveComplexity -- Raw-token recognition and line recovery commit alternative end positions from a shared input snapshot.
 static bool directive_raw(DirectiveInput *input) {
     DirectiveInput candidate = *input;
     directive_next(&candidate);
