@@ -451,9 +451,6 @@ module.exports = Object.assign(
         [$.type_specifier, $.macro_type_specifier],
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
-        [sym('_attributed_typedef_sized_type'), sym('sized_type_specifier'), sym('_sized_bit_int_specifier')],
-        [sym('_attributed_typedef_sized_type'), sym('sized_type_specifier')],
-        [sym('_attributed_typedef_sized_type')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -582,6 +579,7 @@ module.exports = Object.assign(
       ],
 
       inline: ($) => [
+        $.primitive_type,
         $._bare_marker_initializer_declaration,
         $._unattributed_non_case_statement,
         $._single_unattributed_non_case_statement,
@@ -629,7 +627,7 @@ module.exports = Object.assign(
         $._abstract_declarator,
       ],
 
-      reserved: { global: () => [], marker: ($) => [$.primitive_type] },
+      reserved: { global: () => [], marker: () => [sym('_sized_primitive_type'), sym('_other_primitive_type')] },
 
       word: ($) => $.identifier,
 
@@ -1073,28 +1071,10 @@ module.exports = Object.assign(
         _type_definition_type: ($) =>
           seq(
             repeat(choice($.type_qualifier, $.macro_specifier, $._leading_conditional_macro_specifier)),
-            field(
-              'type',
-              choice($.type_specifier, alias(sym('_attributed_typedef_sized_type'), $.sized_type_specifier))
-            ),
+            field('type', $.type_specifier),
             repeat($.type_qualifier)
           ),
 
-        _attributed_typedef_sized_type: ($) => {
-          const modifier = sizeModifier();
-          const qualifier = choice($.type_qualifier, $.storage_class_specifier);
-          const interleaved = repeat(choice(qualifier, $.attribute_specifier));
-          return seq(
-            modifier,
-            repeat(seq(repeat(qualifier), modifier)),
-            repeat(qualifier),
-            $.attribute_specifier,
-            interleaved,
-            repeat(seq(modifier, interleaved)),
-            field('type', $.primitive_type),
-            repeat(seq(interleaved, modifier))
-          );
-        },
         _type_definition_declarators: ($) => commaSep1(field('declarator', $._type_declarator)),
 
         _declaration_modifiers: ($) =>
@@ -1410,8 +1390,12 @@ module.exports = Object.assign(
             alias($.parenthesized_type_declarator, $.parenthesized_declarator),
             $._type_identifier,
             alias('thread_local', sym('type_identifier')),
-            alias(choice('signed', 'unsigned', 'long', 'short'), $.primitive_type),
-            alias($.primitive_type, sym('type_identifier'))
+            prec.dynamic(
+              2 * PREC.PAREN_DECLARATOR,
+              alias(choice('signed', 'unsigned', 'long', 'short'), $.primitive_type)
+            ),
+            prec.dynamic(2 * PREC.PAREN_DECLARATOR, alias(sym('_sized_primitive_type'), sym('type_identifier'))),
+            alias(sym('_other_primitive_type'), sym('type_identifier'))
           ),
 
         _abstract_declarator: ($) =>
@@ -1687,10 +1671,18 @@ module.exports = Object.assign(
         _sized_primitive_type: () =>
           token(choice(...primitiveTypeKeywords.filter((word) => !['void', 'bool', '_Bool'].includes(word)))),
 
-        primitive_type: () =>
+        primitive_type: ($) =>
+          choice(
+            alias(sym('_sized_primitive_type'), $.primitive_type),
+            alias(sym('_other_primitive_type'), $.primitive_type)
+          ),
+
+        _other_primitive_type: () =>
           token(
             choice(
-              ...primitiveTypeKeywords,
+              'void',
+              'bool',
+              '_Bool',
               'size_t',
               'ssize_t',
               'ptrdiff_t',
@@ -2951,7 +2943,7 @@ function initDeclaratorRule($, declarator) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | 'type_qualifier' | '_type_definition_type' | '_non_identifier_type_specifier' | '_type_definition_declarators' | 'attribute_specifier'>} $
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | 'type_qualifier' | '_type_definition_type' | '_non_identifier_type_specifier' | '_type_definition_declarators' | '_type_declarator' | 'attribute_specifier'>} $
  * @param {import('./types/treeSitterDsl').Rule} modifiers
  * @param {boolean} allowPrefixMarkers
  */
