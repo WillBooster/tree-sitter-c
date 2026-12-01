@@ -5,8 +5,9 @@
 
 static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *lexer, TSSymbol symbol);
 
-static bool scan_recorded_directive_argument(const EmptyDirectives *state, TSLexer *lexer, TSSymbol invalid, TSSymbol text) {
+static bool scan_recorded_directive_argument(const EmptyDirectives *state, TSLexer *lexer, TSSymbol invalid, TSSymbol boundary, TSSymbol text) {
     return state && (scan_directive_argument_span(&state->unclosed_raw, lexer, invalid) ||
+                     scan_directive_argument_span(&state->raw_boundaries, lexer, boundary) ||
                      scan_directive_argument_span(&state->pragma_labels, lexer, text));
 }
 
@@ -20,7 +21,7 @@ static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *l
         if (spans->items[mid].end <= position.bytes) low = mid + 1;
         else high = mid;
     }
-    if (low == spans->count || position.bytes <= spans->items[low].start) return false;
+    if (low == spans->count || position.bytes < spans->items[low].start) return false;
     while (position.bytes < spans->items[low].end && !pragma_eof(lexer)) {
         lexer->advance(lexer, false);
         lexer->get_position(lexer, &position);
@@ -55,11 +56,14 @@ static bool directive_raw(DirectiveInput *input) {
         }
         if (!index->count) directive_index_closings(body);
     }
+    uint32_t quote_byte = input->byte;
     *input = body;
     while (directive_has(input, input->index) && !directive_newline(directive_character(input, input->index)))
         directive_physical_next(input);
     if (input->buffer->raw_directive_start) {
-        directive_spans_push(input->buffer->unclosed_raw, *input->buffer->raw_directive_start, input->byte);
+        directive_spans_push(input->buffer->unclosed_raw, *input->buffer->raw_directive_start + 1, quote_byte);
+        directive_spans_push(input->buffer->raw_boundaries, quote_byte, input->byte);
+        input->buffer->failed |= input->buffer->raw_boundaries->failed;
         input->buffer->failed |= input->buffer->unclosed_raw->failed;
     }
     return true;

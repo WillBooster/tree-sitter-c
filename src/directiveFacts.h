@@ -25,7 +25,7 @@ typedef struct {
     uint8_t **starts, **ends, **comments;
     uint32_t pages;
     DirectiveOffsets directive_starts, directive_ends;
-    DirectiveSpans unclosed_raw, pragma_labels;
+    DirectiveSpans unclosed_raw, raw_boundaries, pragma_labels;
     DirectiveBarriers barriers;
     DirectiveSpans line_ends;
     // `anchored` and `ready` belong to the scanner state: whether the token at the start of the input is out, and
@@ -332,15 +332,14 @@ static void empty_directives_release(EmptyDirectives *state) {
     state->pages = 0;
     free(state->directive_starts.items);
     free(state->directive_ends.items);
-    free(state->unclosed_raw.items);
-    free(state->pragma_labels.items);
     free(state->barriers.items);
-    free(state->line_ends.items);
     state->directive_starts = state->directive_ends = (DirectiveOffsets){0};
-    state->unclosed_raw = (DirectiveSpans){0};
-    state->pragma_labels = (DirectiveSpans){0};
+    DirectiveSpans *spans[] = {&state->unclosed_raw, &state->raw_boundaries, &state->pragma_labels, &state->line_ends};
+    for (unsigned i = 0; i < sizeof spans / sizeof *spans; i++) {
+        free(spans[i]->items);
+        *spans[i] = (DirectiveSpans){0};
+    }
     state->barriers = (DirectiveBarriers){0};
-    state->line_ends = (DirectiveSpans){0};
 }
 
 static void directive_mark_spans(EmptyDirectives *state, DirectiveBuffer *buffer, const DirectiveSpans *spans, uint8_t ***facts) {

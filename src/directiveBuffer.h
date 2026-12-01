@@ -40,7 +40,7 @@ typedef struct {
     uint32_t fill_byte;
     uint32_t conditional_depth;
     RawDelimiterIndex raw_closings;
-    DirectiveSpans *unclosed_raw;
+    DirectiveSpans *unclosed_raw, *raw_boundaries;
     const uint32_t *raw_directive_start;
     // The characters stored last, as `DirectiveScan` keeps those it reads.
     uint64_t recent;

@@ -42,6 +42,7 @@ enum TokenType {
     PREPROC_PRAGMA,
     PREPROC_DIRECTIVE,
     UNTERMINATED_RAW_ARG,
+    RAW_ARGUMENT_BOUNDARY,
     TOKEN_COUNT
 };
 
@@ -155,7 +156,7 @@ static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer
 }
 
 static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols) {
-    if (scan_recorded_directive_argument(state, lexer, UNTERMINATED_RAW_ARG, PREPROC_DIRECTIVE_ARG)) return true;
+    if (scan_recorded_directive_argument(state, lexer, UNTERMINATED_RAW_ARG, RAW_ARGUMENT_BOUNDARY, PREPROC_DIRECTIVE_ARG)) return true;
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
     if (!consumed_backslash && lexer->lookahead == '#') return scan_hash_directive(state, lexer, valid_symbols, true);
@@ -216,7 +217,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 34, "trailing tokens are all extras");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 35, "trailing tokens are all extras");
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -338,6 +339,12 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
     return scan_preproc_tokens(state, lexer, valid_symbols);
 }
 
+static bool scan_argument_bounds(const EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, TSSymbol argument, bool valid) {
+    TSSymbol invalid = valid_symbols[UNTERMINATED_RAW_ARG] ? UNTERMINATED_RAW_ARG : 0;
+    TSSymbol boundary = valid_symbols[RAW_ARGUMENT_BOUNDARY] ? RAW_ARGUMENT_BOUNDARY : 0;
+    return scan_recorded_directive_argument(state, lexer, invalid, boundary, valid ? argument : 0);
+}
+
 // code-gauge-allow functionCognitiveComplexity -- External-token validity selects one preprocessor lexing mode and preserves its token range.
 // code-gauge-allow functionNcss -- External-token validity selects one preprocessor lexing mode and preserves its token range.
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols) {
@@ -346,8 +353,7 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
         valid_symbols[PREPROC_ARG], valid_symbols[PREPROC_DIRECTIVE_ARG], valid_symbols[PREPROC_LPAREN]);
     TSSymbol argument_symbol = directive_text ? PREPROC_DIRECTIVE_ARG : PREPROC_ARG;
     bool argument_valid = valid_symbols[PREPROC_ARG] || directive_text;
-    TSSymbol invalid = valid_symbols[UNTERMINATED_RAW_ARG] ? UNTERMINATED_RAW_ARG : 0;
-    if (scan_recorded_directive_argument(state, lexer, invalid, argument_valid ? argument_symbol : 0)) return true;
+    if (scan_argument_bounds(state, lexer, valid_symbols, argument_symbol, argument_valid)) return true;
     while (valid_symbols[PREPROC_LPAREN] && lexer->lookahead == '\\') {
         lexer->advance(lexer, true);
         if (!scan_preproc_newline(lexer, true)) return false;

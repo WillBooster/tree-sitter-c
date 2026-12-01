@@ -138,7 +138,7 @@ static bool empty_directives_initialize(EmptyDirectives *state, TSLexer *lexer, 
 static bool empty_directives_build(EmptyDirectives *state, TSLexer *lexer) {
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
-    DirectiveBuffer buffer = {.lexer = lexer, .fill_byte = position.bytes, .spaced_splices = state->spaced_splices, .unclosed_raw = &state->unclosed_raw};
+    DirectiveBuffer buffer = {.lexer = lexer, .fill_byte = position.bytes, .spaced_splices = state->spaced_splices, .unclosed_raw = &state->unclosed_raw, .raw_boundaries = &state->raw_boundaries};
     DirectiveInput input = {.buffer = &buffer, .byte = position.bytes};
     // `run` holds the run before a segment's `#`, and `tail` the segment's trailing run.
     DirectiveSpans run = {0}, tail = {0};
@@ -757,7 +757,7 @@ static void directive_code(EmptyDirectives *state, DirectiveInput *input, Direct
     DirectiveWord word = directive_word(input, ucn_start ? 0x80 : c, line->kind != DIRECTIVE_DIAGNOSTIC, true, name);
     if (!name && !operand && line->kind == DIRECTIVE_PRAGMA_DIRECTIVE && strcmp(word.directive, "mark") == 0) {
         while (directive_has(input, input->index) && directive_peek(input) != '\n') directive_next(input);
-        directive_spans_push(&state->pragma_labels, line->start, input->byte);
+        directive_spans_push(&state->pragma_labels, line->start + 1, input->byte);
         input->buffer->failed |= state->pragma_labels.failed;
         return;
     }
