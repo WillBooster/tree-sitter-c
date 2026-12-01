@@ -9,7 +9,7 @@ typedef struct {
     bool open;
 } DirectiveOpenSpan;
 
-typedef enum { DIRECTIVE_ORDINARY, DIRECTIVE_CONDITION, DIRECTIVE_DIAGNOSTIC, DIRECTIVE_REQUIRED, DIRECTIVE_PRAGMA_DIRECTIVE, DIRECTIVE_UNDEF, DIRECTIVE_LINE, DIRECTIVE_PRAGMA, DIRECTIVE_HEADER } DirectiveKind;
+typedef enum { DIRECTIVE_ORDINARY, DIRECTIVE_CONDITION, DIRECTIVE_DIAGNOSTIC, DIRECTIVE_REQUIRED, DIRECTIVE_PRAGMA_DIRECTIVE, DIRECTIVE_PRAGMA_LABEL, DIRECTIVE_UNDEF, DIRECTIVE_LINE, DIRECTIVE_PRAGMA, DIRECTIVE_HEADER } DirectiveKind;
 
 // The reverse pass's state over a segment's condition line ends and trailing trivia run.
 typedef struct {
@@ -93,6 +93,7 @@ static bool directive_header(DirectiveInput *input, int32_t close);
 static void directive_line_comment(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line);
 
 static bool empty_directives_build(EmptyDirectives *state, TSLexer *lexer);
+static bool directive_pragma_label(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, const DirectiveWord *word, bool operand);
 static void directive_pragma_name(DirectiveLine *line, const DirectiveInput *input);
 static bool directive_pragma_operator(const DirectiveInput *input);
 static int32_t directive_pragma_token(DirectiveInput *input);
@@ -754,16 +755,24 @@ static void directive_code(EmptyDirectives *state, DirectiveInput *input, Direct
     bool ucn_start = name && c == '\\' && directive_ucn(input, false);
     if (!ucn_start && !preproc_word(c, false) && !(c >= '0' && c <= '9')) return;
     uint32_t end = name ? directive_keyword_end(input) : 0;
-    DirectiveWord word = directive_word(input, ucn_start ? 0x80 : c, line->kind != DIRECTIVE_DIAGNOSTIC, true, name);
-    if (!name && !operand && line->kind == DIRECTIVE_PRAGMA_DIRECTIVE && strcmp(word.directive, "mark") == 0) {
-        while (directive_has(input, input->index) && directive_peek(input) != '\n') directive_next(input);
-        directive_spans_push(&state->pragma_labels, line->start + 1, input->byte);
-        input->buffer->failed |= state->pragma_labels.failed;
-        return;
-    }
+    bool label = line->kind == DIRECTIVE_PRAGMA_LABEL;
+    DirectiveWord word = directive_word(input, ucn_start ? 0x80 : c, !label && line->kind != DIRECTIVE_DIAGNOSTIC, true, name);
+    if (!name && directive_pragma_label(state, input, line, &word, operand)) return;
     DirectiveKind kind = name ? directive_keyword(state, input, line, &word, end) : directive_word_kind(&word);
     if (!name && !pragma && kind == DIRECTIVE_PRAGMA) directive_pragma_name(line, input);
     directive_word_role(line, kind, name, pragma, operand, ucn_start || preproc_word(c, false));
+}
+
+static bool directive_pragma_label(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, const DirectiveWord *word, bool operand) {
+    if (!operand && line->kind == DIRECTIVE_PRAGMA_DIRECTIVE && strcmp(word->directive, "mark") == 0)
+        line->kind = DIRECTIVE_PRAGMA_LABEL;
+    if (line->kind == DIRECTIVE_PRAGMA_LABEL && gnu_raw_string_prefix(&word->raw) && directive_peek(input) == '"') {
+        while (directive_has(input, input->index) && directive_peek(input) != '\n') directive_next(input);
+        directive_spans_push(&state->pragma_labels, line->start + 1, input->byte);
+        input->buffer->failed |= state->pragma_labels.failed;
+        return true;
+    }
+    return false;
 }
 
 // Outside a directive name, a line with no `_Pragma` or header operand in progress keeps its state through every token
