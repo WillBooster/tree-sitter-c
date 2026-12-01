@@ -49,17 +49,31 @@ static bool directive_label_skip_quote(DirectiveInput *input, int32_t quote) {
     return false;
 }
 
+static bool directive_label_source_start(bool line_start, bool statement, int32_t c, int32_t next) {
+    return (line_start && c == '#' && preproc_word(next, false)) ||
+        ((line_start || statement) && c == '/' && (next == '*' || next == '/'));
+}
+
 static bool directive_label_find_close(DirectiveInput input) {
     DirectiveBuffer *buffer = input.buffer;
     if (buffer->label_comment_limit > input.byte) return buffer->label_comment_closed;
+    bool line_start = true, statement = false;
     while (directive_has(&input, input.index)) {
-        int32_t c = directive_next(&input);
-        if (c == '*' && directive_peek(&input) == '/') {
+        int32_t c = directive_next(&input), next = directive_peek(&input);
+        if (c == '\n') {
+            line_start = true;
+            statement = false;
+            continue;
+        }
+        if (pragma_space(c)) continue;
+        if (directive_label_source_start(line_start, statement, c, next)) break;
+        if (c == '*' && next == '/') {
             buffer->label_comment_limit = input.byte;
             return buffer->label_comment_closed = true;
         }
-        if (c == '#' || c == ';' || c == '{' || c == '}' || c == '"' || c == '\'' ||
-            (c == '/' && (directive_peek(&input) == '*' || directive_peek(&input) == '/'))) break;
+        if (statement && directive_label_skip_quote(&input, c)) continue;
+        line_start = false;
+        statement |= c == ';' || c == '=';
     }
     buffer->label_comment_limit = input.byte;
     return buffer->label_comment_closed = false;
