@@ -3066,32 +3066,32 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
   const qualifiers = allowStorage
     ? choice(sym('type_qualifier'), sym('storage_class_specifier'))
     : sym('type_qualifier');
-  const interleaved = repeat(choice(prec.dynamic(2, sym('attribute_specifier')), qualifiers));
+  const attribute = prec.dynamic(2, sym('attribute_specifier'));
+  const interleaved = repeat(choice(attribute, qualifiers));
   const modifiers = repeat(seq(interleaved, modifier));
-  const typedTail = choice(
-    seq(repeat(qualifiers), field('type', knownType), modifiers),
-    seq(
-      repeat(qualifiers),
-      prec.dynamic(2, sym('attribute_specifier')),
-      interleaved,
-      field('type', opaqueType ? alias(sym('_sized_primitive_type'), sym('primitive_type')) : knownType),
-      modifiers
-    )
-  );
+  const plainModifiers = repeat(seq(repeat(qualifiers), modifier));
+  const knownTail = seq(repeat(qualifiers), field('type', knownType), modifiers);
+  const attributedType = opaqueType ? alias(sym('_sized_primitive_type'), sym('primitive_type')) : knownType;
+  const attributedTail = seq(interleaved, field('type', attributedType), modifiers);
   return choice(
     seq(field('type', knownType), repeat1(seq(interleaved, modifier))),
-    seq(modifier, modifiers, allowImplicitType ? optional(typedTail) : typedTail),
+    seq(modifier, plainModifiers, allowImplicitType ? optional(knownTail) : knownTail),
+    seq(
+      modifier,
+      plainModifiers,
+      repeat(qualifiers),
+      attribute,
+      interleaved,
+      choice(
+        seq(field('type', attributedType), modifiers),
+        seq(modifier, modifiers, allowImplicitType ? optional(attributedTail) : attributedTail)
+      )
+    ),
     ...(opaqueType === undefined
       ? []
       : [
           seq(field('type', opaqueType), modifier, modifiers),
-          seq(
-            modifier,
-            repeat(seq(repeat(qualifiers), modifier)),
-            repeat(qualifiers),
-            field('type', opaqueType),
-            modifiers
-          ),
+          seq(modifier, plainModifiers, repeat(qualifiers), field('type', opaqueType), modifiers),
         ])
   );
 }
