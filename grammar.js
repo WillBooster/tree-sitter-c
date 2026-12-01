@@ -101,6 +101,8 @@ const VA_ARG_KEYWORDS = choice('va_arg', '__builtin_va_arg');
 
 // Every keyword of the grammar that `MACRO_CASE_IDENTIFIER` would otherwise spell.
 const MACRO_CASE_KEYWORDS = [
+  '__int128',
+  '__bf16',
   'NULL',
   '__alignof',
   '__alignof__',
@@ -633,6 +635,7 @@ module.exports = Object.assign(
         marker: ($) => [$.primitive_type],
         groupedParameter: ($) => [
           $.primitive_type,
+          sym('_nullable_builtin_parameter_type'),
           'signed',
           'unsigned',
           'short',
@@ -1289,25 +1292,24 @@ module.exports = Object.assign(
             alias($._parameter_function_declarator, $.function_declarator),
             $.array_declarator,
             $.parenthesized_declarator,
-            alias(sym('_outer_nullable_parameter'), $.parenthesized_declarator),
-            alias(sym('_outer_nullable_array'), $.array_declarator),
-            alias(sym('_outer_nullable_function'), $.function_declarator),
+            sym('_outer_nullable_declarator'),
             $.identifier,
             alias(VA_ARG_KEYWORDS, $.identifier)
           ),
 
+        _outer_nullable_declarator: ($) =>
+          choice(
+            alias(sym('_outer_nullable_parameter'), $.parenthesized_declarator),
+            alias(sym('_outer_nullable_array'), $.array_declarator),
+            alias(sym('_outer_nullable_function'), $.function_declarator)
+          ),
         _outer_nullable_parameter: ($) =>
           parenthesizedDeclaratorRule(
             $,
-            choice(
-              alias(sym('_parameter_pointer_declarator'), $.pointer_declarator),
-              alias(sym('_outer_nullable_parameter'), $.parenthesized_declarator)
-            )
+            choice(alias(sym('_parameter_pointer_declarator'), $.pointer_declarator), sym('_outer_nullable_declarator'))
           ),
-        _outer_nullable_array: ($) =>
-          arrayDeclaratorRule($, alias(sym('_outer_nullable_parameter'), $.parenthesized_declarator)),
-        _outer_nullable_function: ($) =>
-          parameterFunctionDeclaratorRule($, alias(sym('_outer_nullable_parameter'), $.parenthesized_declarator)),
+        _outer_nullable_array: ($) => arrayDeclaratorRule($, sym('_outer_nullable_declarator')),
+        _outer_nullable_function: ($) => parameterFunctionDeclaratorRule($, sym('_outer_nullable_declarator')),
 
         _grouped_parameter_declarator: ($) =>
           choice(
@@ -1315,8 +1317,16 @@ module.exports = Object.assign(
             alias(sym('_grouped_parameter_array'), $.array_declarator),
             alias(sym('_grouped_parameter_function'), $.function_declarator)
           ),
-        _grouped_parameter_array: ($) => arrayDeclaratorRule($, sym('_grouped_parameter_declarator')),
-        _grouped_parameter_function: ($) => parameterFunctionDeclaratorRule($, sym('_grouped_parameter_declarator')),
+        _grouped_parameter_array: ($) =>
+          arrayDeclaratorRule(
+            $,
+            choice(reserved('groupedParameter', $.identifier), sym('_grouped_parameter_declarator'))
+          ),
+        _grouped_parameter_function: ($) =>
+          parameterFunctionDeclaratorRule(
+            $,
+            choice(reserved('groupedParameter', $.identifier), sym('_grouped_parameter_declarator'))
+          ),
         _grouped_parameter_name: ($) =>
           prec.dynamic(
             3,
@@ -1851,21 +1861,25 @@ module.exports = Object.assign(
         _old_style_parameter_list: ($) =>
           seq('(', commaSep1(choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier), $.variadic_parameter)), ')'),
 
+        _nullable_builtin_parameter_type: () => token(choice('__int128', '__bf16')),
         parameter_declaration: ($) =>
-          seq(
-            $._declaration_specifiers,
-            choice(
-              seq(
-                field('declarator', $._parameter_declarator),
-                repeat(
-                  choice(
-                    $.attribute_specifier,
-                    alias($._trailing_macro_specifier, $.macro_specifier),
-                    alias($._trailing_macro_call_expression, $.call_expression)
+          choice(
+            field('type', alias(sym('_nullable_builtin_parameter_type'), $.primitive_type)),
+            seq(
+              $._declaration_specifiers,
+              choice(
+                seq(
+                  field('declarator', $._parameter_declarator),
+                  repeat(
+                    choice(
+                      $.attribute_specifier,
+                      alias($._trailing_macro_specifier, $.macro_specifier),
+                      alias($._trailing_macro_call_expression, $.call_expression)
+                    )
                   )
-                )
-              ),
-              seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
+                ),
+                seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
+              )
             )
           ),
 
