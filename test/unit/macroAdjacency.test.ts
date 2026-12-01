@@ -177,12 +177,13 @@ test('preserves pragma extras before macro names without reserving identifier pr
       }
     }
     for (const name of ['_Pragma', '_PragmaX', '_Pragm', String.raw`\u005fPragma`]) {
-      const tree = parser.parse(`#define ${name}(x) x\n`)!;
+      const tree = parser.parse(`#define ${name}(x) \nint after;\n`)!;
       try {
         expect(tree.rootNode.hasError, name).toBe(false);
         expect(tree.rootNode.descendantsOfType('pragma_operator')).toHaveLength(0);
         expect(tree.rootNode.firstNamedChild?.childForFieldName('name')?.text).toBe(name);
         expect(tree.rootNode.firstNamedChild?.childForFieldName('parameters')?.text).toBe('(x)');
+        expect(tree.rootNode.namedChild(1)?.text).toBe('int after;');
       } finally {
         tree.delete();
       }
