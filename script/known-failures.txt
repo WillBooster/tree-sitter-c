@@ -230,7 +230,6 @@ examples/git/bisect.c
 examples/git/blame.c
 examples/git/bloom.c
 examples/git/branch.c
-examples/git/builtin/am.c
 examples/git/builtin/bisect.c
 examples/git/builtin/blame.c
 examples/git/builtin/branch.c
@@ -260,7 +259,6 @@ examples/git/builtin/mv.c
 examples/git/builtin/name-rev.c
 examples/git/builtin/pack-objects.c
 examples/git/builtin/pack-redundant.c
-examples/git/builtin/pull.c
 examples/git/builtin/push.c
 examples/git/builtin/rebase.c
 examples/git/builtin/receive-pack.c
@@ -296,7 +294,6 @@ examples/git/compat/regex/regex_internal.h
 examples/git/compat/regex/regexec.c
 examples/git/compat/terminal.c
 examples/git/compat/win32/flush.c
-examples/git/compat/win32/pthread.h
 examples/git/config.c
 examples/git/contrib/credential/wincred/git-credential-wincred.c
 examples/git/daemon.c
@@ -447,10 +444,7 @@ examples/libuv/src/win/fs-fd-hash-inl.h
 examples/libuv/src/win/fs.c
 examples/libuv/src/win/internal.h
 examples/libuv/src/win/loop-watcher.c
-examples/libuv/src/win/pipe.c
-examples/libuv/src/win/process.c
 examples/libuv/src/win/signal.c
-examples/libuv/src/win/tcp.c
 examples/libuv/src/win/thread.c
 examples/libuv/src/win/tty.c
 examples/libuv/src/win/udp.c
@@ -469,7 +463,6 @@ examples/libuv/test/test-fs.c
 examples/libuv/test/test-ip6-addr.c
 examples/libuv/test/test-ipc-heavy-traffic-deadlock-bug.c
 examples/libuv/test/test-list.h
-examples/libuv/test/test-poll-close-doesnt-corrupt-stack.c
 examples/libuv/test/test-poll-oob.c
 examples/libuv/test/test-poll.c
 examples/libuv/test/test-queue-foreach-delete.c

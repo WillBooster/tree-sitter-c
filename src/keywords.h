@@ -237,6 +237,11 @@ static const char *const function_macro_type_keywords[] = {
   "unsigned",
   "void",
 };
+static const char *const function_macro_tagged_type_keywords[] = {
+  "enum",
+  "struct",
+  "union",
+};
 static const char *const function_macro_scalar_type_keywords[] = {
   "_Bool",
   "_Decimal128",
@@ -420,7 +425,6 @@ static const char *const function_macro_declaration_modifiers[] = {
   "alignas",
   "asm",
   "const",
-  "constexpr",
   "noreturn",
   "restrict",
   "volatile",

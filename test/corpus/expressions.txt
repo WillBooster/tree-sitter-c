@@ -1623,8 +1623,8 @@ int f(void) {
           declarator: (identifier)
           value: (compound_literal_expression
             storage_class: (storage_class_specifier)
+            storage_class: (storage_class_specifier)
             type: (type_descriptor
-              (type_qualifier)
               type: (primitive_type))
             value: (initializer_list
               (number_literal)))))
