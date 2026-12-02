@@ -78,9 +78,10 @@ static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool
     TSSymbol token = short_text ? short_text : long_text;
     if (!token) return false;
     uint32_t close = state->mark_comments.items[low].end;
-    bool line = (short_text != 0) != directive_raw_crosses_comment(&state->mark_crossings, position.bytes, close);
+    bool crossing = directive_raw_crosses_comment(&state->mark_crossings, position.bytes, close);
+    bool line = (short_text != 0) != crossing;
     uint32_t end = line ? state->mark_lines.items[low].end : close;
-    if (!line && directive_has_raw_between(&state->unclosed_raw, position.bytes, end)) return false;
+    if (!line && !crossing && directive_has_raw_between(&state->unclosed_raw, position.bytes, end)) return false;
     while (position.bytes < end && !pragma_eof(lexer)) {
         lexer->advance(lexer, false);
         lexer->get_position(lexer, &position);
@@ -232,14 +233,25 @@ static bool directive_recovery_unclosed_comment(DirectiveInput *input, int32_t c
     return false;
 }
 
+static bool directive_recovery_hash(DirectiveInput *input) {
+    for (;;) {
+        while (directive_horizontal(directive_peek(input))) directive_next(input);
+        DirectiveInput comment = *input;
+        if (directive_next(&comment) != '/' || directive_peek(&comment) != '*') break;
+        bool single = false;
+        if (comment.byte > comment.buffer->last_comment_close || !directive_comment(&comment, &single)) break;
+        *input = comment;
+    }
+    return directive_peek(input) == '#';
+}
+
 static void directive_raw_body_comment(DirectiveInput *input) {
     DirectiveInput cursor = *input;
     bool unfinished = false;
     while (directive_peek(&cursor) == '\n') {
         DirectiveInput boundary = cursor;
         directive_next(&cursor);
-        while (directive_horizontal(directive_peek(&cursor))) directive_next(&cursor);
-        if (directive_peek(&cursor) == '#') {
+        if (directive_recovery_hash(&cursor)) {
             if (unfinished) *input = boundary;
             return;
         }
