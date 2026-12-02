@@ -15,13 +15,14 @@ int after(void) { return 0; }
     (preproc_params))
   (declaration
     (primitive_type)
-    (pointer_declarator
-      (identifier))
-    (attribute_specifier
-      (identifier)
-      (argument_list
-        (parenthesized_expression
-          (number_literal)))))
+    (attributed_declarator
+      (pointer_declarator
+        (identifier))
+      (attribute_specifier
+        (identifier)
+        (argument_list
+          (parenthesized_expression
+            (number_literal))))))
   (type_definition
     (primitive_type)
     (function_declarator

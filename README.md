@@ -222,15 +222,14 @@ with its physical directive range. Tag-only declarations retain their top-level 
 declarator. The marker identifier has the ordinary `macro_specifier.name` field. A containing function or field starts at its first annotation.
 Other conditional forms, multiple-marker bodies, adjacent marker blocks and implicit-int prefixes need separate annotation support.
 
-An assembler name can appear among the attributes and annotation macros following a GNU object declarator.
-The parser keeps recognized annotation macros on either side of the GNU attribute with that object, including in initialized and comma-separated declarations.
+An assembler name can appear among the attributes and annotation macros following an object declarator.
+Each object in a comma-separated declaration owns its suffix and any initializer.
+A literal GNU attribute allows neighboring annotation macros to take structural arguments such as
+`ALIGN(CACHE_LINE)` or `ALIGN(sizeof(int))`.
 
-Trailing annotations made up entirely of macros support one complete `primitive_type` token, plain pointer stars and an identifier,
-for example `int *value ATTR((1));`. The first argument token after initial parentheses must be numeric,
-a string/character quote, a GNU raw-string encoding prefix or a comma. Comments and whitespace may separate the prefix tokens; the remaining
-arguments use the structural annotation-argument grammar. Sized-only starts such as `unsigned` or `long`,
-qualified/multiword/unknown-type prefixes,
-arrays, parenthesized/function declarators, initializers and multiple declarators need separate support.
+For a trailing annotation made up entirely of macros, the scanner checks the first argument token after any initial parentheses.
+It recognizes numbers, string and character literals, GNU raw-string encoding prefixes, and commas.
+Comments and whitespace may separate the tokens. The remaining arguments use the structural annotation-argument grammar.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and

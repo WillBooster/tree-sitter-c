@@ -416,6 +416,7 @@ module.exports = Object.assign(
         [$.macro_specifier, $._declarator],
         [$.macro_specifier, $._declarator, $.attributed_declarator, $.type_specifier],
         [$.macro_specifier, $._declarator, $.attributed_declarator],
+        [$._gnu_object_attributes],
         [$._trailing_macro_pointer_declarator],
         [$.macro_specifier, $._trailing_macro_object_declarator],
         [$._trailing_macro_object_declarator, $._declarator],
@@ -1037,13 +1038,7 @@ module.exports = Object.assign(
           seq(
             sym('_trailing_object_declaration_start'),
             declarationSpecifiers($, true),
-            choice(
-              seq(
-                field('declarator', $._trailing_macro_object_declarator),
-                repeat1(alias($._trailing_macro_attribute_specifier, $.attribute_specifier))
-              ),
-              $._declaration_declarators
-            ),
+            $._declaration_declarators,
             ';'
           ),
 
@@ -1518,14 +1513,18 @@ module.exports = Object.assign(
             field('parameters', $.parameter_list)
           ),
         _gnu_object_attributes: ($) => {
-          const macro = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
-          const modifiers = repeat(choice($.attribute_specifier, macro));
+          const recognized = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
+          const annotation = choice(recognized, alias($._macro_attribute_suffix, $.attribute_specifier));
+          const remaining = repeat(choice($.attribute_specifier, annotation));
           return prec.right(
-            seq(
-              repeat(macro),
-              choice(
-                seq($.gnu_asm_expression, repeat(macro), $.attribute_specifier, modifiers),
-                seq($.attribute_specifier, modifiers, optional(seq($.gnu_asm_expression, modifiers)))
+            choice(
+              repeat1(recognized),
+              seq(
+                repeat(annotation),
+                choice(
+                  seq($.gnu_asm_expression, repeat(annotation), $.attribute_specifier, remaining),
+                  seq($.attribute_specifier, remaining, optional(seq($.gnu_asm_expression, remaining)))
+                )
               )
             )
           );
