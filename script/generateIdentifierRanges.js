@@ -1,5 +1,5 @@
 // @ts-check
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,9 +10,8 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const parser = await readFile(path.join(root, 'src/parser.c'), 'utf8');
 const grammar = JSON.parse(await readFile(path.join(root, 'src/grammar.json'), 'utf8'));
 const ruleNames = Object.keys(grammar.rules).toSorted();
-await mkdir(path.join(root, 'types'), { recursive: true });
 await writeFile(
-  path.join(root, 'types/grammarRuleNames.d.ts'),
+  path.join(root, 'src/grammarRuleNames.d.ts'),
   `// Generated from src/grammar.json by script/generateIdentifierRanges.js.
 export type GrammarRuleName =
 ${ruleNames.map((name) => `  | '${name}'`).join('\n')};

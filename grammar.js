@@ -3201,7 +3201,7 @@ function splicedWord(word) {
 /**
  * @template {import('./types/treeSitterDsl').GrammarSchema<string>} Schema
  * @param {Schema} schema
- * @returns {Schema & import('./types/treeSitterDsl').GrammarSchema<import('./types/grammarRuleNames').GrammarRuleName>}
+ * @returns {Schema & import('./types/treeSitterDsl').GrammarSchema<import('./src/grammarRuleNames').GrammarRuleName>}
  */
 function prepareCGrammar(schema) {
   assertMacroCaseIdentifierSpellsNoKeyword(schema);
