@@ -412,7 +412,7 @@ static bool directive_grow_directories(EmptyDirectives *state, uint32_t pages) {
 }
 
 static bool directive_word_continues(DirectiveInput *input, bool number, bool strict_identifier, bool *in_identifier, int32_t *previous) {
-    if (strict_identifier && *in_identifier && directive_consume_ucn(input)) {
+    if (strict_identifier && (*in_identifier || number) && directive_consume_ucn(input)) {
         *previous = 0x80;
         return true;
     }
