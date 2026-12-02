@@ -505,4 +505,10 @@ static bool directive_valid_ucn_scalar(uint32_t value, bool continuation) {
     return value >= 0xa0 && value <= 0x10ffff && preproc_identifier_character((int32_t)value, continuation);
 }
 
+static bool directive_number_separator(DirectiveInput input, int32_t c) {
+    if (c != '\'') return false;
+    directive_next(&input);
+    return preproc_digit_separator_follower(directive_peek(&input));
+}
+
 #endif

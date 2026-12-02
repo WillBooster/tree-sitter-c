@@ -198,6 +198,10 @@ static PreprocArgumentMode preproc_argument_mode(bool tokens, bool directive, bo
     return !tokens && directive ? PREPROC_ARGUMENT_TEXT : PREPROC_ARGUMENT_TOKENS;
 }
 
+static bool preproc_digit_separator_follower(int32_t c) {
+    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
+}
+
 static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode) {
     bool directive_text = mode != PREPROC_ARGUMENT_TOKENS;
     bool raw_allowed = mode == PREPROC_ARGUMENT_TOKENS || mode == PREPROC_ARGUMENT_PRAGMA;
@@ -297,9 +301,7 @@ static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArg
             bool escaped = false;
             if (quote == '\'' && in_number) {
                 bool spliced = scan_preproc_splices(lexer);
-                int32_t next = lexer->lookahead;
-                bool continuation = spliced && ((next >= '0' && next <= '9') || (next >= 'a' && next <= 'z') ||
-                                                (next >= 'A' && next <= 'Z') || next == '_');
+                bool continuation = spliced && preproc_digit_separator_follower(lexer->lookahead);
                 escaped = !spliced;
                 if (continuation) {
                     has_content = true;

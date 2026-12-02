@@ -419,7 +419,7 @@ static bool directive_word_continues(DirectiveInput *input, bool number, bool st
     int32_t c = directive_peek(input);
     bool exponent_sign = number && (c == '+' || c == '-') &&
         (*previous == 'e' || *previous == 'E' || *previous == 'p' || *previous == 'P');
-    if (!preproc_word(c, true) && !(number && (c == '.' || c == '\'' || exponent_sign))) return false;
+    if (!preproc_word(c, true) && !(number && (c == '.' || exponent_sign || directive_number_separator(*input, c)))) return false;
     if (strict_identifier && !(c != '\\' && preproc_identifier_character(c, true))) *in_identifier = false;
     *previous = directive_next(input);
     return true;
