@@ -538,6 +538,10 @@ module.exports = Object.assign(
         [sym('_bare_annotation_type'), sym('_statement_type_definition')],
         [sym('_declarator'), sym('_grouped_parameter_name')],
         [sym('_declarator'), sym('_grouped_parameter_pointer')],
+        [sym('_typedef_annotation'), sym('sized_type_specifier')],
+        [sym('_type_declarator'), sym('attributed_type_declarator'), sym('sized_type_specifier')],
+        [sym('type_definition'), sym('_type_declarator'), sym('sized_type_specifier')],
+        [sym('type_definition'), sym('_type_declarator'), sym('attributed_type_declarator')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -1207,11 +1211,18 @@ module.exports = Object.assign(
         _annotation_type_specifier: ($) => choice($._non_identifier_type_specifier, $._type_identifier),
         _known_annotation_type_specifier: ($) => $._non_identifier_type_specifier,
 
+        _typedef_annotation: ($) =>
+          choice(
+            $.type_qualifier,
+            $.attribute_specifier,
+            $.attribute_declaration,
+            alias(sym('_defined_parameter_annotation'), $.macro_specifier)
+          ),
         _type_definition_type: ($) =>
           seq(
             repeat(choice($.type_qualifier, $.macro_specifier, $._leading_conditional_macro_specifier)),
             field('type', $.type_specifier),
-            repeat($.type_qualifier)
+            repeat(sym('_typedef_annotation'))
           ),
 
         _type_definition_declarators: ($) => commaSep1(field('declarator', $._type_declarator)),
@@ -3282,15 +3293,9 @@ function typeDefinitionRule($, modifiers, allowPrefixMarkers) {
       seq(
         repeat(modifiers),
         field('type', $._non_identifier_type_specifier),
-        repeat(choice($.type_qualifier, alias(sym('_defined_parameter_annotation'), $.macro_specifier))),
+        repeat(sym('_typedef_annotation')),
         'typedef',
-        repeat(
-          choice(
-            $.type_qualifier,
-            $._non_identifier_type_specifier,
-            alias(sym('_defined_parameter_annotation'), sym('macro_specifier'))
-          )
-        )
+        repeat(choice(sym('_typedef_annotation'), $._non_identifier_type_specifier))
       )
     ),
     $._type_definition_declarators,

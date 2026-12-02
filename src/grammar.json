@@ -8998,22 +8998,8 @@
                 {
                   "type": "REPEAT",
                   "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "type_qualifier"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_defined_parameter_annotation"
-                        },
-                        "named": true,
-                        "value": "macro_specifier"
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "_typedef_annotation"
                   }
                 },
                 {
@@ -9041,20 +9027,11 @@
                     "members": [
                       {
                         "type": "SYMBOL",
-                        "name": "type_qualifier"
+                        "name": "_typedef_annotation"
                       },
                       {
                         "type": "SYMBOL",
                         "name": "_non_identifier_type_specifier"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_defined_parameter_annotation"
-                        },
-                        "named": true,
-                        "value": "macro_specifier"
                       }
                     ]
                   }
@@ -9199,22 +9176,8 @@
                 {
                   "type": "REPEAT",
                   "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "type_qualifier"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_defined_parameter_annotation"
-                        },
-                        "named": true,
-                        "value": "macro_specifier"
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "_typedef_annotation"
                   }
                 },
                 {
@@ -9242,20 +9205,11 @@
                     "members": [
                       {
                         "type": "SYMBOL",
-                        "name": "type_qualifier"
+                        "name": "_typedef_annotation"
                       },
                       {
                         "type": "SYMBOL",
                         "name": "_non_identifier_type_specifier"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_defined_parameter_annotation"
-                        },
-                        "named": true,
-                        "value": "macro_specifier"
                       }
                     ]
                   }
@@ -10177,6 +10131,32 @@
       "type": "SYMBOL",
       "name": "_non_identifier_type_specifier"
     },
+    "_typedef_annotation": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "type_qualifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "attribute_specifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "attribute_declaration"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_defined_parameter_annotation"
+          },
+          "named": true,
+          "value": "macro_specifier"
+        }
+      ]
+    },
     "_type_definition_type": {
       "type": "SEQ",
       "members": [
@@ -10212,7 +10192,7 @@
           "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
-            "name": "type_qualifier"
+            "name": "_typedef_annotation"
           }
         }
       ]
@@ -47130,6 +47110,25 @@
     [
       "_declarator",
       "_grouped_parameter_pointer"
+    ],
+    [
+      "_typedef_annotation",
+      "sized_type_specifier"
+    ],
+    [
+      "_type_declarator",
+      "attributed_type_declarator",
+      "sized_type_specifier"
+    ],
+    [
+      "type_definition",
+      "_type_declarator",
+      "sized_type_specifier"
+    ],
+    [
+      "type_definition",
+      "_type_declarator",
+      "attributed_type_declarator"
     ],
     [
       "sized_type_specifier"
