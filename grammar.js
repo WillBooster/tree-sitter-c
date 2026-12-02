@@ -488,6 +488,8 @@ module.exports = Object.assign(
         [sym('preproc_elifdef_in_header'), sym('preproc_elifdef_in_implicit_name')],
         [sym('preproc_elif_in_header'), sym('preproc_elif_in_implicit_name')],
         [sym('_named_arm_function'), sym('macro_specifier')],
+        [sym('_arm_function_name'), sym('macro_specifier')],
+        [sym('_arm_function_name'), sym('_guarded_declarator_name')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -922,14 +924,30 @@ module.exports = Object.assign(
         ...preprocIf('_in_implicit_name', () => reserved('declaratorName', sym('identifier')), 0, false),
         ...preprocIf('_in_function_choice', () => sym('_function_choice_arm'), 0, false),
         ...preprocIf('_in_function_tail', () => sym('_function_choice_arm'), 0, false),
-        _function_choice_arm: ($) =>
+        _function_choice_arm: () =>
           seq(
             repeat(sym('_declarator_name_directive')),
-            alias(sym('_named_arm_function'), $.function_declarator),
+            sym('_arm_function_declarator'),
             repeat(sym('_declarator_name_directive'))
           ),
+        _arm_function_declarator: ($) =>
+          choice(
+            alias(sym('_named_arm_function'), $.function_declarator),
+            alias(sym('_arm_function_pointer'), $.pointer_declarator)
+          ),
+        _arm_function_pointer: ($) => pointerDeclaratorRule($, sym('_arm_function_declarator')),
+        _arm_function_name: ($) =>
+          choice(
+            reserved('declaratorName', $.identifier),
+            alias(sym('_arm_function_name_group'), $.parenthesized_declarator)
+          ),
+        _arm_function_name_group: ($) => parenthesizedDeclaratorRule($, sym('_arm_function_name')),
         _named_arm_function: ($) =>
-          seq(field('declarator', reserved('declaratorName', $.identifier)), field('parameters', $.parameter_list)),
+          seq(
+            field('declarator', sym('_arm_function_name')),
+            field('parameters', $.parameter_list),
+            repeat(choice($.attribute_specifier, $.attribute_declaration))
+          ),
         _branch_function_declarator: () =>
           choice(
             alias(sym('preproc_if_in_function_choice'), sym('preproc_if')),

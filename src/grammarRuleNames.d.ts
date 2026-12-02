@@ -2,6 +2,10 @@
 export type GrammarRuleName =
   | '_abstract_declarator'
   | '_annotation_type_specifier'
+  | '_arm_function_declarator'
+  | '_arm_function_name'
+  | '_arm_function_name_group'
+  | '_arm_function_pointer'
   | '_assignment_left_expression'
   | '_attributed_body_statement'
   | '_attributed_selected_name'
