@@ -11,7 +11,8 @@ typedef struct {
 
 typedef struct {
     AnnotationName *names;
-    uint32_t count, capacity;
+    uint32_t count, capacity, skipped_depth;
+    uint32_t *taken, taken_count, taken_capacity;
 } ParameterAnnotations;
 
 static uint32_t annotation_edge(ParameterAnnotations *index, uint32_t parent, int32_t c, bool create) {
@@ -35,6 +36,7 @@ static uint32_t annotation_child(ParameterAnnotations *index, uint32_t parent, i
 static void annotation_release(ParameterAnnotations *index) {
     for (uint32_t i = 0; i < index->count; i++) free(index->names[i].active.items);
     free(index->names);
+    free(index->taken);
     *index = (ParameterAnnotations){0};
 }
 
@@ -53,6 +55,50 @@ static void annotation_spaces(DirectiveInput *input) {
         if (!directive_comment(&comment, &single)) return;
         *input = comment;
     }
+}
+
+static bool annotation_needs_operand(const ParameterAnnotations *index, const char *word) {
+    return annotation_directive(word) || (index->count && (
+        strcmp(word, "if") == 0 || strcmp(word, "elif") == 0 ||
+        strcmp(word, "else") == 0 || strcmp(word, "endif") == 0 ||
+        strcmp(word, "elifdef") == 0 || strcmp(word, "elifndef") == 0));
+}
+
+static int annotation_constant(DirectiveInput input) {
+    annotation_spaces(&input);
+    int32_t value = directive_next(&input);
+    if (value != '0' && value != '1') return -1;
+    annotation_spaces(&input);
+    int32_t c = directive_next(&input);
+    return c < 0 || c == '\n' || (c == '/' && directive_peek(&input) == '/') ? value - '0' : -1;
+}
+
+static bool annotation_unselected_alternative(ParameterAnnotations *index, const char *word, uint32_t depth) {
+    if (!depth || (strncmp(word, "elif", 4) != 0 && strcmp(word, "else") != 0 && strcmp(word, "endif") != 0)) return false;
+    index->skipped_depth = 0;
+    bool taken = index->taken_count && index->taken[index->taken_count - 1] == depth;
+    if (strcmp(word, "endif") == 0) {
+        if (taken) index->taken_count--;
+        return false;
+    }
+    if (taken) {
+        index->skipped_depth = depth;
+        return false;
+    }
+    return strcmp(word, "elif") == 0;
+}
+
+static void annotation_condition(ParameterAnnotations *index, DirectiveInput input, const char *word) {
+    uint32_t depth = input.buffer->conditional_depth;
+    if (!index->count || (index->skipped_depth && depth > index->skipped_depth)) return;
+    if (strcmp(word, "if") == 0) {
+        if (index->skipped_depth) return;
+        depth++;
+    } else if (!annotation_unselected_alternative(index, word, depth)) return;
+    int value = annotation_constant(input);
+    if (value == 0) index->skipped_depth = depth;
+    else if (value == 1 && directive_grow_items((void **)&index->taken, index->taken_count, &index->taken_capacity, sizeof(*index->taken)))
+        index->taken[index->taken_count++] = depth;
 }
 
 static bool annotation_replacement(DirectiveInput input) {
@@ -74,7 +120,7 @@ static bool annotation_replacement(DirectiveInput input) {
 
 static void annotation_record(ParameterAnnotations *index, DirectiveInput input, bool define) {
     annotation_spaces(&input);
-    if (!preproc_word(directive_peek(&input), false)) return;
+    if (index->skipped_depth || !preproc_word(directive_peek(&input), false)) return;
     DirectiveInput name = input;
     while (preproc_word(directive_peek(&input), true)) directive_next(&input);
     bool active = define && !input.buffer->conditional_depth && annotation_replacement(input);
