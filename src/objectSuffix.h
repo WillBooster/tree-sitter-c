@@ -104,7 +104,7 @@ static uint32_t object_suffix_successor(TSLexer *lexer, ObjectSuffixScan *scan, 
         if (!function_macro_tail_spacing(lexer, &escaped, trivia)) return SUFFIX_NO;
         if (!escaped && lexer->lookahead == '(') return object_suffix_link(lexer, scan, symbols->suffix_memo, &name);
         bare = attribute_prefix_name_kind(&name) == PREFIX_NAME;
-    } while (scan->initializer && bare);
+    } while (bare);
     return SUFFIX_NO;
 }
 

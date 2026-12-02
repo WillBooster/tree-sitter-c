@@ -188,7 +188,7 @@ test('preserves annotation name ranges and following captures', async () => {
 test.each(['Δ', String.raw`\u03B1`])('keeps the physical annotation name as an identifier leaf: %s', async (name) => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
-  const attributed = `next ${name}(${name}Size) [[gnu::unused]] ${name}(extra) __attribute__((used)) KEEP`;
+  const attributed = `next ${name}(${name}Size) KEEP [[gnu::unused]] ${name}(extra) __attribute__((used)) KEEP`;
   const source = `#define KEEP __attribute__((unused))\n#define ${name}(...)\nint *value ${name}((1));\nint ${attributed} = 1;\nint after(void) { return 0; }\n`;
   const tree = parser.parse(source)!;
   try {

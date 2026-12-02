@@ -43,7 +43,7 @@ const PREC = {
   FIELD: 16,
   SUBSCRIPT: 17,
 };
-const INFERRED_AUTO_PRECEDENCE = PREC.PAREN_DECLARATOR - 1;
+const DECLARATOR_FALLBACK_PRECEDENCE = PREC.PAREN_DECLARATOR - 1;
 
 /** @type {[string, number][]} */
 const BINARY_OPERATORS = [
@@ -1527,19 +1527,20 @@ module.exports = Object.assign(
             field('parameters', $.parameter_list)
           ),
         _gnu_object_attributes: ($) => {
-          const recognized = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
-          const prefix = choice(recognized, $.gnu_asm_expression);
+          const macro = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
+          const bare = alias(sym('_function_macro_specifier'), $.macro_specifier);
+          const grouped = choice(macro, $.gnu_asm_expression);
           const anchored = seq(
             choice($.attribute_specifier, $.attribute_declaration),
             repeat($._object_suffix_element)
           );
-          return prec.right(
-            choice(
-              anchored,
-              seq(recognized, repeat(prefix), optional(anchored)),
-              seq($.gnu_asm_expression, choice(seq(recognized, repeat(prefix), optional(anchored)), anchored))
-            )
+          const afterBare = seq(bare, repeat(choice(bare, grouped)));
+          const tail = choice(
+            seq(optional(afterBare), anchored),
+            prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, afterBare)
           );
+          const afterCall = seq(macro, repeat(grouped), optional(tail));
+          return prec.right(choice(anchored, afterCall, seq($.gnu_asm_expression, choice(tail, afterCall))));
         },
         attributed_field_declarator: ($) => seq($._unattributed_field_declarator, repeat1($.attribute_declaration)),
         attributed_type_declarator: ($) => seq($._unattributed_type_declarator, repeat1($.attribute_declaration)),
@@ -3062,7 +3063,7 @@ function declarationRule(
     seq(
       prec.dynamic(
         1,
-        allowInferredType ? choice(specifiers, prec.dynamic(INFERRED_AUTO_PRECEDENCE, inferred)) : specifiers
+        allowInferredType ? choice(specifiers, prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, inferred)) : specifiers
       ),
       items,
       ';'
