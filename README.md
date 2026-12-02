@@ -223,9 +223,9 @@ declarator. The marker identifier has the ordinary `macro_specifier.name` field.
 Other conditional forms, multiple-marker bodies, adjacent marker blocks and implicit-int prefixes need separate annotation support.
 
 An assembler name can appear among the attributes and annotation macros following an object declarator.
-Each object in a comma-separated declaration owns its suffix and any initializer.
-A literal GNU attribute or a following initializer establishes the object suffix for annotation macros with symbolic arguments such as
-`alignas(CACHE_LINE)` or `ALIGN(sizeof(int))`.
+Once the parser recognizes an object declarator, it attaches the suffix and any initializer to that object, including in a comma-separated declaration.
+A literal GNU attribute or a following initializer establishes the suffix for macros with symbolic arguments such as `alignas(CACHE_LINE)`.
+A typedef name followed by a parenthesized object name can also match a macro type. In `T (x) __attribute__((used)) ALIGN(N) = 1;`, the parser reads `T (x)` as the type and `ALIGN(N)` as the declarator being initialized.
 
 For a macro-only suffix on an uninitialized object, the scanner checks the first argument token after any initial parentheses.
 It recognizes numbers, string and character literals, GNU raw-string encoding prefixes, and commas.
