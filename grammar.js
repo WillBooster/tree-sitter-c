@@ -1043,7 +1043,10 @@ module.exports = Object.assign(
           ),
 
         _trailing_macro_object_declarator: ($) =>
-          objectDeclaratorRule($, alias($._trailing_macro_pointer_declarator, $.pointer_declarator)),
+          choice(
+            objectDeclaratorRule($, alias($._trailing_macro_pointer_declarator, $.pointer_declarator)),
+            alias(sym('_gnu_function_pointer'), $.function_declarator)
+          ),
 
         _trailing_macro_pointer_declarator: ($) => pointerDeclaratorRule($, $._trailing_macro_object_declarator),
 
@@ -1502,11 +1505,7 @@ module.exports = Object.assign(
 
         attributed_declarator: ($) => seq($._unattributed_declarator, repeat1($.attribute_declaration)),
 
-        _gnu_attributed_declarator: ($) =>
-          seq(
-            choice($._trailing_macro_object_declarator, alias(sym('_gnu_function_pointer'), $.function_declarator)),
-            $._gnu_object_attributes
-          ),
+        _gnu_attributed_declarator: ($) => seq($._trailing_macro_object_declarator, $._gnu_object_attributes),
         _gnu_function_pointer: ($) =>
           seq(
             field('declarator', alias($._initialized_parenthesized_declarator, $.parenthesized_declarator)),

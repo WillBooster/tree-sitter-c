@@ -9446,65 +9446,79 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "attributed_declarator"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "attributed_declarator"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_trailing_macro_pointer_declarator"
+              },
+              "named": true,
+              "value": "pointer_declarator"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "array_declarator"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "parenthesized_declarator"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "identifier"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "va_arg"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_spliced_va_arg"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "__builtin_va_arg"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_spliced___builtin_va_arg"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "named": true,
+              "value": "identifier"
+            }
+          ]
         },
         {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_trailing_macro_pointer_declarator"
+            "name": "_gnu_function_pointer"
           },
           "named": true,
-          "value": "pointer_declarator"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "array_declarator"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "parenthesized_declarator"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "va_arg"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "_spliced_va_arg"
-                  }
-                ]
-              },
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "__builtin_va_arg"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "_spliced___builtin_va_arg"
-                  }
-                ]
-              }
-            ]
-          },
-          "named": true,
-          "value": "identifier"
+          "value": "function_declarator"
         }
       ]
     },
@@ -14049,22 +14063,8 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_trailing_macro_object_declarator"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_gnu_function_pointer"
-              },
-              "named": true,
-              "value": "function_declarator"
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "_trailing_macro_object_declarator"
         },
         {
           "type": "SYMBOL",
