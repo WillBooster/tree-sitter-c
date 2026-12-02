@@ -234,8 +234,8 @@ static bool conditional_macro_spacing(TSLexer *lexer, bool *separated, bool *esc
         if (c != '\\') return true;
         lexer->advance(lexer, false);
         if (scan_preproc_newline(lexer, false)) continue;
-        *escaped = lexer->lookahead == 'u' || lexer->lookahead == 'U';
-        return *escaped;
+        *escaped = true;
+        return true;
     }
     return true;
 }
