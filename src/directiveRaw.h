@@ -154,9 +154,32 @@ static bool directive_raw_close(DirectiveInput *candidate, const char *delimiter
 
 static void directive_raw_recover(DirectiveInput *input, uint32_t quote_byte);
 
-static void directive_mark_raw_close(DirectiveInput *candidate, DirectiveInput body, uint32_t quote, uint32_t match_end) {
+static void directive_resume_raw(RawDelimiterIndex *index, uint32_t node, uint32_t body) {
+    if (!node) return;
+    uint32_t *match = &index->nodes[node].next_match;
+    while (*match && index->matches[*match - 1].start < body) *match = index->matches[*match - 1].next;
+    if (*match && !index->matches[*match - 1].resume) {
+        index->matches[*match - 1].resume = true;
+        index->pending++;
+    }
+}
+
+static bool directive_reached_raw_end(RawDelimiterIndex *index, uint32_t start, uint32_t byte) {
+    while (index->resume_cursor < index->match_count) {
+        struct RawClosing *match = &index->matches[index->resume_cursor];
+        if (match->end > byte) break;
+        index->resume_cursor++;
+        if (!match->resume) continue;
+        index->pending--;
+        if (match->end > start) return true;
+    }
+    return false;
+}
+
+static void directive_mark_raw_close(DirectiveInput *candidate, DirectiveInput body, uint32_t quote, uint32_t match_end, uint32_t node) {
     DirectiveBuffer *buffer = body.buffer;
     if (quote >= buffer->mark_comment_end || buffer->mark_comment_end >= match_end) return;
+    directive_resume_raw(&buffer->raw_closings, node, body.byte);
     directive_spans_push(buffer->mark_crossings, quote, buffer->mark_comment_end + 1);
     buffer->failed |= buffer->mark_crossings->failed;
     while (body.byte < buffer->mark_comment_end) directive_next(&body);
@@ -171,12 +194,12 @@ static bool directive_raw_end(DirectiveInput *input, DirectiveInput body, uint32
     uint32_t node = index->count ? directive_raw_node(index, delimiter, length, false) : 0;
     if (!index->count || (node && index->nodes[node].last_quote >= body.byte)) {
         if (directive_raw_close(&candidate, delimiter, length, limit)) {
-            directive_mark_raw_close(&candidate, body, quote_byte, candidate.byte);
+            directive_mark_raw_close(&candidate, body, quote_byte, candidate.byte, node);
             *input = candidate;
             return true;
         }
         if (node && limit != UINT32_MAX && index->nodes[node].last_quote >= limit) {
-            directive_mark_raw_close(input, body, quote_byte, limit + 1);
+            directive_mark_raw_close(input, body, quote_byte, limit + 1, node);
             return true;
         }
         if (!index->count) directive_index_closings(body);
@@ -211,7 +234,29 @@ static bool directive_raw(DirectiveInput *input) {
     return true;
 }
 
-static bool directive_comment(DirectiveInput *input, bool *line);
+// code-gauge-allow functionCognitiveComplexity -- The same pass stops at a line ending, a block terminator, or an indexed raw-token boundary.
+static bool directive_comment_with_raw_ends(DirectiveInput *input, bool *line, RawDelimiterIndex *index) {
+    uint32_t start = input->byte;
+    *line = directive_next(input) == '/';
+    int32_t previous = 0;
+    DirectiveRun run = *line ? DIRECTIVE_RUN_LINE_COMMENT : DIRECTIVE_RUN_BLOCK_COMMENT;
+    while (directive_has(input, input->index)) {
+        bool pending = index && index->pending && !*line;
+        if (!pending && previous != '*') {
+            uint32_t length = directive_plain_run(input, run);
+            if (length) previous = directive_character(input, input->index - 1);
+        }
+        int32_t c = directive_next(input);
+        if (pending && directive_reached_raw_end(index, start, input->byte)) return true;
+        if (*line ? c == '\n' : (previous == '*' && c == '/')) return true;
+        previous = c;
+    }
+    return *line;
+}
+
+static bool directive_comment(DirectiveInput *input, bool *line) {
+    return directive_comment_with_raw_ends(input, line, NULL);
+}
 
 static void directive_recovery_word(DirectiveInput *input, int32_t first);
 
@@ -290,6 +335,18 @@ static bool directive_raw_close(DirectiveInput *candidate, const char *delimiter
     return false;
 }
 
+static bool directive_add_raw_match(RawDelimiterIndex *index, uint32_t node, uint32_t start, uint32_t end) {
+    if (!node || !directive_grow_items((void **)&index->matches, index->match_count, &index->match_capacity, sizeof(*index->matches))) return false;
+    uint32_t id = ++index->match_count;
+    index->matches[id - 1] = (struct RawClosing){.start = start, .end = end};
+    RawDelimiterNode *delimiter = &index->nodes[node];
+    if (delimiter->last_match) index->matches[delimiter->last_match - 1].next = id;
+    else delimiter->next_match = id;
+    delimiter->last_match = id;
+    delimiter->last_quote = start;
+    return true;
+}
+
 // code-gauge-allow functionCognitiveComplexity -- Index every possible terminator spelling, including quotes allowed inside the delimiter.
 static void directive_index_closings(DirectiveInput scan) {
     RawDelimiterIndex *index = &scan.buffer->raw_closings;
@@ -309,8 +366,7 @@ static void directive_index_closings(DirectiveInput scan) {
             int32_t c = directive_physical_next(&candidate);
             if (c == '"') {
                 uint32_t node = directive_raw_node(index, word, length, true);
-                if (!node) { scan.buffer->failed = true; return; }
-                index->nodes[node].last_quote = closing_start;
+                if (!directive_add_raw_match(index, node, closing_start, candidate.byte)) { scan.buffer->failed = true; return; }
             }
             if (length == sizeof word || c < 0x21 || c > 0x7e || c == '(' || c == ')' || c == '\\') break;
             word[length++] = (char)c;

@@ -90,7 +90,6 @@ static void directive_neutral_code(EmptyDirectives *state, DirectiveInput *input
 static void directive_neutral_units(DirectiveInput *input);
 static bool directive_header_ready(DirectiveLine *line, int32_t c);
 static bool directive_header(DirectiveInput *input, int32_t close);
-static bool directive_comment(DirectiveInput *input, bool *line);
 static void directive_line_comment(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line);
 
 static bool empty_directives_build(EmptyDirectives *state, TSLexer *lexer);
@@ -923,9 +922,10 @@ static bool directive_pragma_part(DirectiveLine *line, int32_t c) {
     return false;
 }
 
+
 static void directive_line_comment(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line) {
     bool single = false;
-    if (!directive_comment(input, &single)) line->pending = false;
+    if (!directive_comment_with_raw_ends(input, &single, &input->buffer->raw_closings)) line->pending = false;
     if (single) directive_line_end(state, input, line);
 }
 
@@ -999,23 +999,6 @@ static int32_t directive_pragma_token(DirectiveInput *input) {
             directive_comment(input, &line);
         } else if (!directive_horizontal(c)) return c;
     }
-}
-
-static bool directive_comment(DirectiveInput *input, bool *line) {
-    *line = directive_next(input) == '/';
-    int32_t previous = 0;
-    DirectiveRun run = *line ? DIRECTIVE_RUN_LINE_COMMENT : DIRECTIVE_RUN_BLOCK_COMMENT;
-    while (directive_has(input, input->index)) {
-        if (previous != '*') {
-            uint32_t length = directive_plain_run(input, run);
-            if (length) previous = directive_character(input, input->index - 1);
-        }
-        int32_t c = directive_next(input);
-        if (*line && c == '\n') return true;
-        if (!*line && previous == '*' && c == '/') return true;
-        previous = c;
-    }
-    return *line;
 }
 
 static bool directive_quoted(DirectiveInput *input, int32_t quote) {

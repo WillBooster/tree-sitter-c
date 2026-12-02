@@ -21,11 +21,13 @@ typedef struct {
 } DirectiveOffsets;
 
 typedef struct {
-    uint32_t first, next, last_quote;
+    uint32_t first, next, last_quote, next_match, last_match;
     char ch;
 } RawDelimiterNode;
 
 typedef struct {
+    struct RawClosing { uint32_t start, end, next; bool resume; } *matches;
+    uint32_t match_count, match_capacity, resume_cursor, pending;
     RawDelimiterNode *nodes;
     uint32_t count, capacity;
 } RawDelimiterIndex;
@@ -452,6 +454,7 @@ static void directive_store(DirectiveBuffer *buffer, uint16_t c) {
 static void directive_release(DirectiveBuffer *buffer) {
     for (uint32_t i = 0; i < buffer->page_count; i++) free(buffer->characters[i]);
     free(buffer->raw_closings.nodes);
+    free(buffer->raw_closings.matches);
     free(buffer->characters);
     free(buffer->positions);
 }
