@@ -841,6 +841,10 @@
           "named": true
         },
         {
+          "type": "attributed_declarator",
+          "named": true
+        },
+        {
           "type": "field_identifier",
           "named": true
         },
@@ -858,6 +862,14 @@
         },
         {
           "type": "pointer_declarator",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
           "named": true
         },
         {

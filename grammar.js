@@ -463,6 +463,7 @@ module.exports = Object.assign(
         [sym('_parameter_pointer_declarator'), sym('pointer_declarator'), sym('_selected_function_pointer')],
         [sym('pointer_declarator'), sym('abstract_pointer_declarator'), sym('_selected_function_pointer')],
         [sym('_guarded_declarator_name'), sym('macro_specifier')],
+        [sym('_pointer_guarded_name')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -874,7 +875,7 @@ module.exports = Object.assign(
             alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef'))
           ),
         _pointer_guarded_name: ($) => pointerDeclaratorRule($, sym('_guarded_declarator_name')),
-        _grouped_guarded_name: () => seq('(', field('declarator', sym('_guarded_declarator_name')), ')'),
+        _grouped_guarded_name: ($) => parenthesizedDeclaratorRule($, sym('_guarded_declarator_name')),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
         ...preprocIf('_in_enumerator_list', () => sym('_enumerator_list_item')),
@@ -1567,8 +1568,11 @@ module.exports = Object.assign(
             alias(sym('preproc_if_in_declarator_name'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef')),
             alias(sym('_selected_function_group'), $.parenthesized_declarator),
-            alias(sym('_selected_function_pointer'), $.pointer_declarator)
+            alias(sym('_selected_function_pointer'), $.pointer_declarator),
+            alias(sym('_attributed_selected_name'), $.attributed_declarator)
           ),
+        _attributed_selected_name: ($) =>
+          prec.left(seq(sym('_selected_function_name'), repeat1($.attribute_declaration))),
         _selected_function_group: ($) => parenthesizedDeclaratorRule($, sym('_selected_function_name')),
         _selected_function_pointer: ($) => pointerDeclaratorRule($, sym('_selected_function_name')),
 

@@ -22,7 +22,7 @@ static bool conditional_macro_next_line(TSLexer *lexer, const ConditionalMacroSy
 static bool conditional_macro_directive(TSLexer *lexer, MacroName *name);
 static bool conditional_macro_marker_line(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
 static bool conditional_macro_closing(TSLexer *lexer);
-static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped);
+static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped, bool *group);
 static bool conditional_macro_skip_lines(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
 static bool conditional_macro_reserved_word(const ConditionalMacroSymbols *symbols, const char *word);
 static bool conditional_macro_modifier_group(TSLexer *lexer, const ConditionalMacroSymbols *symbols, const char *word, bool *escaped);
@@ -37,12 +37,14 @@ static bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifdef, con
 
     bool escaped = false;
     if (!conditional_macro_body(lexer, symbols, &escaped)) return false;
-    if (generic && !escaped && lexer->lookahead == '(') {
-        return false;
-    }
-    if (leading && conditional_macro_type_prefix(lexer, symbols, escaped)) {
-        lexer->result_symbol = leading_symbol;
-        return true;
+    bool group = false;
+    if (leading || (generic && !escaped && lexer->lookahead < 128 && strchr("()_[", lexer->lookahead))) {
+        bool type = conditional_macro_type_prefix(lexer, symbols, escaped, &group);
+        if (generic && group) return false;
+        if (leading && type) {
+            lexer->result_symbol = leading_symbol;
+            return true;
+        }
     }
     lexer->result_symbol = generic_symbol;
     return generic;
@@ -78,9 +80,13 @@ static ConditionalMacroPrefix conditional_macro_prefix_kind(const ConditionalMac
 
 static ConditionalMacroPrefix conditional_macro_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
 
-static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped) {
+static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped, bool *group) {
     ConditionalMacroPrefix kind;
     do {
+        if (!escaped && (lexer->lookahead == '(' || lexer->lookahead == ')')) {
+            *group = true;
+            return false;
+        }
         kind = conditional_macro_prefix(lexer, symbols, &escaped);
     } while (kind == CONDITIONAL_MODIFIER);
     if (kind == CONDITIONAL_TYPE) return true;
@@ -90,6 +96,11 @@ static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacro
     return conditional_macro_word(lexer, &declarator, escaped);
 }
 
+static bool conditional_macro_pragma_trivia(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped) {
+    PragmaTrivia trivia = {.skip_empty = symbols->skip_empty, .empty_context = symbols->empty_context};
+    return scan_pragma_suffix_end_with(lexer, false, &trivia) && conditional_macro_skip_lines(lexer, symbols, escaped);
+}
+
 static ConditionalMacroPrefix conditional_macro_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped) {
     if (lexer->lookahead == '[') {
         return conditional_macro_attribute_declaration(lexer, symbols, escaped) ? CONDITIONAL_MODIFIER : CONDITIONAL_INVALID;
@@ -97,6 +108,9 @@ static ConditionalMacroPrefix conditional_macro_prefix(TSLexer *lexer, const Con
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName type = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
     if (!conditional_macro_word(lexer, &type, *escaped)) return CONDITIONAL_INVALID;
+    if (type.ascii && strcmp(word, pragma_word) == 0) {
+        return conditional_macro_pragma_trivia(lexer, symbols, escaped) ? CONDITIONAL_MODIFIER : CONDITIONAL_INVALID;
+    }
     ConditionalMacroPrefix kind = conditional_macro_prefix_kind(symbols, &type, word);
     if (kind == CONDITIONAL_TYPE) return kind;
     if (!conditional_macro_skip_lines(lexer, symbols, escaped)) return CONDITIONAL_INVALID;
