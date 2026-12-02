@@ -10896,6 +10896,24 @@
           "name": "parenthesized_declarator"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "preproc_if_in_declarator_name"
+          },
+          "named": true,
+          "value": "preproc_if"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "preproc_ifdef_in_declarator_name"
+          },
+          "named": true,
+          "value": "preproc_ifdef"
+        },
+        {
           "type": "SYMBOL",
           "name": "identifier"
         },
@@ -12549,31 +12567,8 @@
             "type": "FIELD",
             "name": "declarator",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_declarator"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "preproc_if_in_declarator_name"
-                  },
-                  "named": true,
-                  "value": "preproc_if"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "preproc_ifdef_in_declarator_name"
-                  },
-                  "named": true,
-                  "value": "preproc_ifdef"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_declarator"
             }
           },
           {
@@ -12639,31 +12634,8 @@
             "type": "FIELD",
             "name": "declarator",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_declarator"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "preproc_if_in_declarator_name"
-                  },
-                  "named": true,
-                  "value": "preproc_if"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "preproc_ifdef_in_declarator_name"
-                  },
-                  "named": true,
-                  "value": "preproc_ifdef"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_declarator"
             }
           },
           {

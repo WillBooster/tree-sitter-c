@@ -1261,6 +1261,8 @@ module.exports = Object.assign(
             $.function_declarator,
             $.array_declarator,
             $.parenthesized_declarator,
+            alias(sym('preproc_if_in_declarator_name'), sym('preproc_if')),
+            alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef')),
             $.identifier,
             alias(VA_ARG_KEYWORDS, $.identifier)
           ),
@@ -1485,14 +1487,7 @@ module.exports = Object.assign(
           prec.right(
             1,
             seq(
-              field(
-                'declarator',
-                choice(
-                  $._declarator,
-                  alias(sym('preproc_if_in_declarator_name'), sym('preproc_if')),
-                  alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef'))
-                )
-              ),
+              field('declarator', $._declarator),
               field('parameters', $.parameter_list),
               optional($.gnu_asm_expression),
               repeat(
@@ -1509,14 +1504,7 @@ module.exports = Object.assign(
           prec.right(
             1,
             seq(
-              field(
-                'declarator',
-                choice(
-                  $._declarator,
-                  alias(sym('preproc_if_in_declarator_name'), sym('preproc_if')),
-                  alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef'))
-                )
-              ),
+              field('declarator', $._declarator),
               field('parameters', $.parameter_list),
               optional($.gnu_asm_expression),
               repeat($.attribute_specifier)
