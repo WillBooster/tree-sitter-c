@@ -245,6 +245,7 @@ test('keeps named objects before braced annotations in typedef and inferred decl
   const tree = parser.parse(`#define NOTE(...) __attribute__((aligned(32)))
 typedef int T;
 T global NOTE({0}) __attribute__((used)) = 1;
+auto repeated ${'NOTE(ALIGNMENT) '.repeat(8)}= 4;
 #if 1
 const auto inferred NOTE(ALIGNMENT) __attribute__((unused)) NOTE({0}) NOTE(0) = 3;
 #endif
@@ -260,6 +261,7 @@ void f(void) { auto local NOTE({0}) __attribute__((unused)) = 2; }`)!;
         ])
     ).toEqual([
       ['global', '1'],
+      ['repeated', '4'],
       ['inferred', '3'],
       ['local', '2'],
     ]);

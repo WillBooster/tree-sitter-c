@@ -68,6 +68,8 @@ export type GrammarRuleName =
   | '_header_preproc_item'
   | '_inferred_attributed_init_declarator'
   | '_inferred_attributed_object_declarator'
+  | '_inferred_macro_attribute'
+  | '_inferred_macro_attribute_arguments'
   | '_inferred_object_suffix_element'
   | '_inferred_object_suffix_start'
   | '_initialized_declarator'

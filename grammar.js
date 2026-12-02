@@ -171,7 +171,7 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
-        [$._macro_attribute_suffix, $._post_type_macro_attribute_suffix],
+        [$._macro_attribute_argument_list, $._inferred_macro_attribute_arguments],
         [$._gnu_object_attributes, $._inferred_object_suffix_element],
         [$._declaration_modifiers, $._empty_declaration],
         [$.type_definition, $._declaration_modifiers, $._empty_declaration],
@@ -1698,9 +1698,20 @@ module.exports = Object.assign(
           choice(
             $.attribute_specifier,
             $.gnu_asm_expression,
-            alias($._post_type_macro_attribute_suffix, $.attribute_specifier),
-            alias($._macro_attribute_suffix, $.attribute_specifier),
-            alias($._trailing_macro_attribute_specifier, $.attribute_specifier)
+            alias(sym('_inferred_macro_attribute'), $.attribute_specifier)
+          ),
+        _inferred_macro_attribute: ($) =>
+          seq(
+            optional(choice(sym('_post_type_function_attribute_suffix'), sym('_braced_function_attribute_start'))),
+            field('name', choice($.identifier, alias(sym('_trailing_macro_attribute_name'), $.identifier))),
+            field('arguments', alias(sym('_inferred_macro_attribute_arguments'), $.argument_list))
+          ),
+        _inferred_macro_attribute_arguments: ($) =>
+          macroAttributeArgumentList(
+            choice(
+              macroAttributeArgument($, $.type_descriptor, $.initializer_list),
+              alias(sym('_macro_attribute_parameter'), $.parameter_declaration)
+            )
           ),
         _guarded_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_guarded_initialized_declarator'), $._declarator)),
@@ -3201,15 +3212,20 @@ function macroAttributeArgumentList(argument) {
 /**
  * @param {import('./types/treeSitterDsl').GrammarSymbols<'expression' | 'parameter_declaration' | 'type_descriptor' | '_preproc_number' | 'number_literal' | 'compound_statement' | 'initializer_pair' | 'initializer_list'>} $
  * @param {import('./types/treeSitterDsl').Rule | false} [type] The type argument form, or `false` for none.
+ * @param {import('./types/treeSitterDsl').Rule} [initializer]
  */
-function macroAttributeArgument($, type = prec.dynamic(-1, $.type_descriptor)) {
+function macroAttributeArgument(
+  $,
+  type = prec.dynamic(-1, $.type_descriptor),
+  initializer = prec.dynamic(-1, $.initializer_list)
+) {
   return choice(
     $.expression,
     ...(type ? [type] : []),
     alias($._preproc_number, $.number_literal),
     $.compound_statement,
     $.initializer_pair,
-    prec.dynamic(-1, $.initializer_list)
+    initializer
   );
 }
 
