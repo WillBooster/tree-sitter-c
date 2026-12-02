@@ -833,7 +833,7 @@
       "required": true,
       "types": [
         {
-          "type": "array_declarator",
+          "type": "_declarator",
           "named": true
         },
         {
@@ -841,23 +841,11 @@
           "named": true
         },
         {
+          "type": "attribute_specifier",
+          "named": true
+        },
+        {
           "type": "field_identifier",
-          "named": true
-        },
-        {
-          "type": "function_declarator",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "parenthesized_declarator",
-          "named": true
-        },
-        {
-          "type": "pointer_declarator",
           "named": true
         },
         {

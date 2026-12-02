@@ -114,3 +114,28 @@ int main(void) { return sizeof(int * __attribute__((address_space(1)))) == 0; }
                       (argument_list
                         (number_literal))))))))
           (number_literal))))))
+
+================================================================================
+GNU attributes after object declarators
+================================================================================
+
+static int a __attribute__((used)), b __attribute__((used)) = 1;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (storage_class_specifier)
+    (primitive_type)
+    (attributed_declarator
+      (identifier)
+      (attribute_specifier
+        (argument_list
+          (identifier))))
+    (init_declarator
+      (attributed_declarator
+        (identifier)
+        (attribute_specifier
+          (argument_list
+            (identifier))))
+      (number_literal))))

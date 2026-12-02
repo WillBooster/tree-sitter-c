@@ -11984,6 +11984,15 @@
       "type": "CHOICE",
       "members": [
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_gnu_attributed_declarator"
+          },
+          "named": true,
+          "value": "attributed_declarator"
+        },
+        {
           "type": "SYMBOL",
           "name": "attributed_declarator"
         },
@@ -12053,6 +12062,15 @@
     "_macro_declaration_declarator": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_gnu_attributed_declarator"
+          },
+          "named": true,
+          "value": "attributed_declarator"
+        },
         {
           "type": "SYMBOL",
           "name": "attributed_declarator"
@@ -13960,6 +13978,26 @@
         }
       ]
     },
+    "_gnu_attributed_declarator": {
+      "type": "PREC_DYNAMIC",
+      "value": -1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_declarator"
+          },
+          {
+            "type": "REPEAT1",
+            "content": {
+              "type": "SYMBOL",
+              "name": "attribute_specifier"
+            }
+          }
+        ]
+      }
+    },
     "attributed_field_declarator": {
       "type": "SEQ",
       "members": [
@@ -15091,6 +15129,15 @@
         {
           "type": "SYMBOL",
           "name": "_declarator"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_gnu_attributed_declarator"
+          },
+          "named": true,
+          "value": "attributed_declarator"
         },
         {
           "type": "ALIAS",

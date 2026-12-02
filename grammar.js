@@ -1493,6 +1493,8 @@ module.exports = Object.assign(
         abstract_parenthesized_declarator: ($) => prec(1, parenthesizedDeclaratorRule($, $._abstract_declarator)),
 
         attributed_declarator: ($) => seq($._unattributed_declarator, repeat1($.attribute_declaration)),
+
+        _gnu_attributed_declarator: ($) => prec.dynamic(-1, seq($._declarator, repeat1($.attribute_specifier))),
         attributed_field_declarator: ($) => seq($._unattributed_field_declarator, repeat1($.attribute_declaration)),
         attributed_type_declarator: ($) => seq($._unattributed_type_declarator, repeat1($.attribute_declaration)),
 
@@ -1649,6 +1651,7 @@ module.exports = Object.assign(
         _initialized_declarator: ($) =>
           choice(
             $._declarator,
+            alias(sym('_gnu_attributed_declarator'), $.attributed_declarator),
             alias($._initialized_parenthesized_declarator, $.parenthesized_declarator),
             alias($._initialized_pointer_declarator, $.pointer_declarator)
           ),
@@ -3067,6 +3070,7 @@ function typeDefinitionRule($, modifiers, allowPrefixMarkers) {
  */
 function declarationDeclaratorRule($, functionDeclarator) {
   return choice(
+    alias(sym('_gnu_attributed_declarator'), $.attributed_declarator),
     $.attributed_declarator,
     $.pointer_declarator,
     functionDeclarator,

@@ -51,6 +51,7 @@ export type GrammarRuleName =
   | '_for_statement_body'
   | '_function_declaration_declarator'
   | '_function_macro_specifier'
+  | '_gnu_attributed_declarator'
   | '_grouped_parameter_array'
   | '_grouped_parameter_declarator'
   | '_grouped_parameter_function'
