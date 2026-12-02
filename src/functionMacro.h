@@ -50,6 +50,7 @@ typedef enum {
     GROUP_ARGUMENT, GROUP_TYPE_ARGUMENT, GROUP_MODIFIER, GROUP_DECLARATOR,
 } MacroGroupMode;
 
+static bool function_macro_guarded_name_tail(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool function_macro_conditional_keyword(TSLexer *lexer);
 static MacroArgumentToken function_macro_argument_token(TSLexer *lexer, MacroArgumentWord *word, bool *unterminated_raw);
 
@@ -178,7 +179,8 @@ static bool scan_function_attribute_guard_from(TSLexer *lexer, bool prototype, b
     if (braced_only) return false;
     if (unterminated_raw) return true;
     if (group != MACRO_GROUP_BALANCED) return false;
-    return (!require_literal || literal) && (!prototype || function_macro_declaration_continues(lexer, require_literal, symbols->allow_braced_start, trivia));
+    if (require_literal && !literal) return function_macro_guarded_name_tail(lexer, trivia);
+    return !prototype || function_macro_declaration_continues(lexer, require_literal, symbols->allow_braced_start, trivia);
 }
 
 static bool function_macro_bracket_attribute(TSLexer *lexer, const PragmaTrivia *trivia) {
@@ -603,6 +605,22 @@ static void function_macro_note_literal(bool *literal, unsigned depth, unsigned 
     if (c == '"' || (c == '\'' && !word->number) || (c >= '0' && c <= '9' && !word->identifier)) *literal = true;
 }
 
+static bool function_macro_guarded_name_tail(TSLexer *lexer, const PragmaTrivia *trivia) {
+    if (!scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '#' || !function_macro_conditional_keyword(lexer)) return false;
+    for (;;) {
+        skip_preproc_line_tail(lexer);
+        MacroName name = {.ascii = true, .lookahead_only = true, .preserve_end = true};
+        if (!scan_pragma_spacing_with(lexer, trivia) || !scan_macro_name(lexer, &name) ||
+            !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '#') return false;
+        lexer->advance(lexer, false);
+        char word[9] = {0};
+        MacroName command = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+        if (!scan_pragma_spacing(lexer) || !scan_macro_name(lexer, &command) || !command.ascii) return false;
+        if (strcmp(word, "endif") == 0) return scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(';
+        if (strcmp(word, "else") && strcmp(word, "elif") && strcmp(word, "elifdef") && strcmp(word, "elifndef")) return false;
+    }
+}
+
 static bool function_macro_conditional_keyword(TSLexer *lexer) {
     lexer->advance(lexer, false);
     if (!scan_pragma_spacing(lexer) || lexer->lookahead != 'i') return false;
@@ -624,7 +642,7 @@ static bool function_macro_declaration_continues(TSLexer *lexer, bool post_type,
         } else if (c == ';') {
             return tail.declarator_group && tail.explicit_type;
         } else if (c == '#') {
-            return tail.explicit_type && !tail.declarator_name && !tail.declarator_group && function_macro_conditional_keyword(lexer);
+            return tail.explicit_type && tail.declarator_name == tail.declarator_group && function_macro_conditional_keyword(lexer);
         } else if (c == '(' || c == '[') {
             MacroGroup group = function_macro_tail_group(lexer, c, &tail, trivia);
             if (group != MACRO_GROUP_BALANCED) return group == MACRO_GROUP_GUARDED_NAME || tail.unterminated_raw || (allow_braced && group == MACRO_GROUP_BRACED);
