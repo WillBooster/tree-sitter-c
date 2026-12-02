@@ -418,10 +418,14 @@ static bool directive_segment(EmptyDirectives *state, DirectiveInput *input) {
 // line comment that ends within `DIRECTIVE_FILL_UNITS` characters, because handing each short line over costs more than
 // the line-state pass on it, until the segment holds `DIRECTIVE_SEGMENT_UNITS` characters. Code or another comment,
 // which may run on for any length, goes back to `DirectiveScan`.
+static bool directive_before_mark_close(const DirectiveInput *input) {
+    return input->buffer->mark_comment_end && input->byte < input->buffer->mark_comment_end;
+}
+
 static bool directive_segment_ends(const DirectiveInput *input) {
     // An unclosed raw string has already buffered the suffix through EOF. Finish it in this segment so
     // following directives do not copy the same buffered suffix again when opening a new segment.
-    if (input->buffer->raw_closings.count || (input->buffer->mark_comment_close > input->byte && input->index < input->buffer->length - input->index)) return false;
+    if (input->buffer->raw_closings.count || directive_before_mark_close(input)) return false;
     if (input->index >= DIRECTIVE_SEGMENT_UNITS) return true;
     if (input->index == input->buffer->length) return directive_lexer_segment_ends(input->buffer->lexer);
     uint32_t index = input->index, limit = input->index + DIRECTIVE_FILL_UNITS;
@@ -602,7 +606,11 @@ static uint32_t directive_inert_width(uint32_t c, bool utf16) {
     return utf16 && (c < 0xd800 || c > 0xdfff) ? 2 : 0;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Mark terminators must be classified before comment, quote, and directive dispatch consume the current character.
 static void directive_line_character(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, int32_t c) {
+    DirectiveBuffer *buffer = input->buffer;
+    if (c == '*' && buffer->mark_group && line->kind != DIRECTIVE_PRAGMA_LABEL && input->previous_byte == buffer->mark_comment_close)
+        state->mark_comments.items[buffer->mark_group - 1].start = input->previous_byte;
     if (c == '\n') {
         directive_line_end(state, input, line);
         return;
@@ -653,7 +661,7 @@ static void directive_start_hash(EmptyDirectives *state, DirectiveInput *input, 
 // code-gauge-allow functionNcss -- Keeps the single-page fast path self-contained.
 static bool directive_try_plain_directive(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line) {
     DirectiveBuffer *buffer = input->buffer;
-    if (!buffer->encoding_known) return false;
+    if (!buffer->encoding_known || directive_before_mark_close(input)) return false;
     uint32_t index = input->index, end = directive_plain_line_end(input);
     if (index >= end) return false;
     const uint16_t *page = buffer->characters[index >> DIRECTIVE_PAGE_SHIFT];
@@ -794,6 +802,7 @@ static bool directive_neutral(const DirectiveLine *line) {
 // code-gauge-allow functionCognitiveComplexity -- Checks all plain-line exclusions in one pass to the buffered newline.
 static bool directive_skip_plain_line(DirectiveInput *input, int32_t first, bool condition) {
     if ((uint32_t)first >= 0x80u || first == '"' || first == '\'' || first == '\\' || (condition && first == '<')) return false;
+    if (directive_before_mark_close(input)) return false;
     uint32_t index = input->index, end = directive_plain_line_end(input);
     if (index >= end) return false;
     const DirectiveBuffer *buffer = input->buffer;
@@ -848,7 +857,7 @@ static void directive_neutral_code(EmptyDirectives *state, DirectiveInput *input
     } else if (preproc_word(c, false) || (c >= '0' && c <= '9')) {
         directive_word(input, c, true, false, false);
     }
-    directive_neutral_units(input);
+    if (!directive_before_mark_close(input)) directive_neutral_units(input);
 }
 
 // Consumes the tokens stored after `input` up to the line feed or to the first one that needs more than its units, as
@@ -930,10 +939,7 @@ static bool directive_pragma_part(DirectiveLine *line, int32_t c) {
 
 static void directive_line_comment(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line) {
     bool single = false;
-    uint32_t open = input->previous_byte;
     if (!directive_comment_with_raw_ends(input, &single, &input->buffer->raw_closings)) line->pending = false;
-    else if (!single && input->buffer->mark_group && input->byte == input->buffer->mark_comment_end)
-        state->mark_comments.items[input->buffer->mark_group - 1].start = open;
     if (single) directive_line_end(state, input, line);
 }
 

@@ -85,7 +85,7 @@ static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool
     uint32_t group = directive_mark_at(&state->mark_comments, close);
     DirectiveSpan shadow = state->mark_shadowed.items[group];
     if (shadow.end && directive_has_raw_between(&state->unclosed_raw, shadow.start, shadow.end)) line = true;
-    if (!line && !crossing && state->mark_comments.items[group].start &&
+    if (!line && !crossing && !state->mark_comments.items[group].start &&
         directive_has_raw_between(&state->unclosed_raw, position.bytes, close)) return false;
     uint32_t end = line ? state->mark_lines.items[low].end : close;
     while (position.bytes < end && !pragma_eof(lexer)) {
