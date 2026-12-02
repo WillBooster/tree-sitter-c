@@ -463,6 +463,7 @@ module.exports = Object.assign(
         [sym('_guarded_logical_condition'), sym('_guarded_logical_operand'), sym('expression')],
         [sym('_guarded_logical_condition'), sym('expression'), sym('va_arg_expression')],
         [sym('preproc_else_in_logical_prefix'), sym('_guarded_logical_condition')],
+        [sym('_guarded_logical_middle'), sym('_guarded_value_binary')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -904,17 +905,31 @@ module.exports = Object.assign(
                   ),
                   field('operator', op),
                   repeat(logicalDirective('prefix')),
-                  field('right', choice($.expression, logicalDirective('value')))
+                  field(
+                    'right',
+                    choice(
+                      $.expression,
+                      logicalDirective('value'),
+                      alias(sym('_guarded_value_binary'), $.binary_expression)
+                    )
+                  )
                 )
               )
             )
           ),
         _guarded_value_binary: ($) =>
           choice(
-            ...BINARY_OPERATORS.filter(([op]) => op !== '&&' && op !== '||').map(([op, precedence]) =>
+            ...BINARY_OPERATORS.map(([op, precedence]) =>
               prec.left(
                 precedence,
-                seq(field('left', logicalDirective('value')), field('operator', op), field('right', $.expression))
+                seq(
+                  field(
+                    'left',
+                    choice(logicalDirective('value'), alias(sym('_guarded_value_binary'), $.binary_expression))
+                  ),
+                  field('operator', op),
+                  field('right', $.expression)
+                )
               )
             )
           ),
@@ -2357,7 +2372,8 @@ module.exports = Object.assign(
                         alias(sym('_guarded_value_binary'), $.binary_expression)
                       )
                     : $.expression
-                )
+                ),
+                ...(logical ? [repeat(logicalDirective('suffix'))] : [])
               );
               return prec.left(precedence, operator === '&&' ? prec.dynamic(1, body) : body);
             })

@@ -468,7 +468,6 @@ examples/libuv/test/test-ip6-addr.c
 examples/libuv/test/test-ipc-heavy-traffic-deadlock-bug.c
 examples/libuv/test/test-list.h
 examples/libuv/test/test-poll-close-doesnt-corrupt-stack.c
-examples/libuv/test/test-poll-oob.c
 examples/libuv/test/test-poll.c
 examples/libuv/test/test-queue-foreach-delete.c
 examples/libuv/test/test-signal.c
