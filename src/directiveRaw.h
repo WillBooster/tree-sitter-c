@@ -235,7 +235,8 @@ static bool directive_recovery_unclosed_comment(DirectiveInput *input, int32_t c
 
 static bool directive_recovery_hash(DirectiveInput *input) {
     for (;;) {
-        while (directive_horizontal(directive_peek(input))) directive_next(input);
+        int32_t c;
+        while ((c = directive_peek(input)) != '\n' && pragma_space(c)) directive_next(input);
         DirectiveInput comment = *input;
         if (directive_next(&comment) != '/' || directive_peek(&comment) != '*') break;
         bool single = false;
