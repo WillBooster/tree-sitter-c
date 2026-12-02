@@ -295,7 +295,7 @@ static void directive_scan_finish_plain_lines(DirectiveScan *scan, TSLexer *lexe
 static bool directive_units_plain_line(EmptyDirectives *state, DirectiveBuffer *buffer, DirectiveUnitsSlice slice, uint32_t *index_io, DirectivePlainOutcome *out) {
     uint32_t hash = *index_io, i = hash + 1;
     DirectiveWord word = {0};
-    if (!directive_units_plain_keyword(slice, &i, &word) || annotation_needs_operand(&state->annotations, word.directive)) return false;
+    if (!directive_units_plain_keyword(slice, &i, &word) || annotation_needs_operand(word.directive)) return false;
     uint32_t kw_end = i, nl = 0;
     DirectiveKind kind = directive_word_kind(&word);
     bool has_operand = false;
@@ -655,7 +655,7 @@ static bool directive_try_plain_directive(EmptyDirectives *state, DirectiveInput
     if (i >= end || !empty_directives_name_character(page[i & mask], false)) return false;
     DirectiveWord word = {0};
     while (i < end && empty_directives_name_character(page[i & mask], true)) directive_word_character(&word, page[i++ & mask]);
-    if (i >= end || word.length >= sizeof word.directive || annotation_needs_operand(&state->annotations, word.directive)) return false;
+    if (i >= end || word.length >= sizeof word.directive || annotation_needs_operand(word.directive)) return false;
     uint16_t sep = page[i & mask];
     if (sep >= 0x80 || sep == '\\' || preproc_word(sep, true)) return false;
     DirectiveKind kind = directive_word_kind(&word);
@@ -1018,8 +1018,10 @@ static uint32_t directive_keyword_end(const DirectiveInput *input) {
 static DirectiveKind directive_keyword(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, const DirectiveWord *word, uint32_t end) {
     DirectiveKind kind = directive_word_kind(word);
     DirectiveBuffer *buffer = input->buffer;
-    if (annotation_directive(word->directive)) annotation_record(&state->annotations, *input, strcmp(word->directive, "define") == 0);
-    else annotation_condition(&state->annotations, *input, word->directive);
+    if (word->length < sizeof word->directive) {
+        if (annotation_directive(word->directive)) annotation_record(&state->annotations, *input, strcmp(word->directive, "define") == 0);
+        else annotation_condition(&state->annotations, *input, word->directive);
+    }
     // Directives in a group that may be skipped need no operand, and the parser cannot tell which groups are skipped.
     if (directive_requires_operand(kind) && !buffer->conditional_depth) line->required_end = end;
     else directive_offset_push(&state->directive_ends, buffer, end);

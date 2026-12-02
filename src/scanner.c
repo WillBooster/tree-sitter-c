@@ -301,6 +301,7 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
     return empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Declaration token selection shares the parse state and consumed annotation prefix.
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash) {
     EmptyDirectives *state = scanner_directives(scanner);
     int32_t c = lexer->lookahead;

@@ -13,13 +13,20 @@ typedef struct {
     DirectiveSpans active;
 } AnnotationName;
 
+typedef enum { ANNOTATION_NEVER, ANNOTATION_MAYBE, ANNOTATION_ALWAYS } AnnotationActivity;
+
+typedef struct {
+    AnnotationActivity current, remaining;
+} AnnotationBranch;
+
 typedef struct {
     AnnotationName *names;
     AnnotationRange *ranges;
     uint32_t range_count, range_capacity;
-    uint32_t count, capacity, skipped_depth;
+    uint32_t count, capacity;
     bool nonascii;
-    uint32_t *taken, taken_count, taken_capacity;
+    AnnotationBranch *branches;
+    uint32_t depth, branch_capacity;
 } ParameterAnnotations;
 
 static uint32_t annotation_edge(ParameterAnnotations *index, uint32_t parent, int32_t c, bool create) {
@@ -43,7 +50,7 @@ static uint32_t annotation_child(ParameterAnnotations *index, uint32_t parent, i
 static void annotation_release(ParameterAnnotations *index) {
     for (uint32_t i = 0; i < index->count; i++) free(index->names[i].active.items);
     free(index->names);
-    free(index->taken);
+    free(index->branches);
     free(index->ranges);
     *index = (ParameterAnnotations){0};
 }
@@ -65,48 +72,111 @@ static void annotation_spaces(DirectiveInput *input) {
     }
 }
 
-static bool annotation_needs_operand(const ParameterAnnotations *index, const char *word) {
-    return annotation_directive(word) || (index->count && (
-        strcmp(word, "if") == 0 || strcmp(word, "elif") == 0 ||
-        strcmp(word, "else") == 0 || strcmp(word, "endif") == 0 ||
-        strcmp(word, "elifdef") == 0 || strcmp(word, "elifndef") == 0));
+static bool annotation_opening(const char *word) {
+    return strcmp(word, "if") == 0 || strcmp(word, "ifdef") == 0 || strcmp(word, "ifndef") == 0;
 }
 
-static int annotation_constant(DirectiveInput input) {
+static bool annotation_alternative(const char *word) {
+    return strcmp(word, "elif") == 0 || strcmp(word, "elifdef") == 0 ||
+           strcmp(word, "elifndef") == 0 || strcmp(word, "else") == 0;
+}
+
+static bool annotation_needs_operand(const char *word) {
+    return annotation_directive(word) || annotation_opening(word) || annotation_alternative(word) || strcmp(word, "endif") == 0;
+}
+
+static int annotation_digit(int32_t c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return 16;
+}
+
+static bool annotation_integer_suffix(DirectiveInput *input) {
+    char suffix[4] = {0};
+    unsigned length = 0;
+    while (preproc_word(directive_peek(input), true)) {
+        if (length == sizeof suffix - 1) return false;
+        int32_t c = directive_next(input);
+        if (c > 127) return false;
+        suffix[length++] = (char)c;
+    }
+    char *part = suffix;
+    if (*part == 'u' || *part == 'U') part++;
+    else if (length && (suffix[length - 1] == 'u' || suffix[length - 1] == 'U')) suffix[length - 1] = 0;
+    return !*part || strcmp(part, "L") == 0 || strcmp(part, "l") == 0 ||
+           strcmp(part, "LL") == 0 || strcmp(part, "ll") == 0 || strcmp(part, "wb") == 0 || strcmp(part, "WB") == 0;
+}
+
+static int annotation_base(DirectiveInput *input) {
+    if (directive_peek(input) != '0') return 10;
+    directive_next(input);
+    int32_t prefix = directive_peek(input);
+    if (prefix != 'b' && prefix != 'B' && prefix != 'x' && prefix != 'X') return 8;
+    directive_next(input);
+    return prefix == 'b' || prefix == 'B' ? 2 : 16;
+}
+
+static AnnotationActivity annotation_integer(DirectiveInput *input) {
+    int32_t first = directive_peek(input);
+    if (first < '0' || first > '9') return ANNOTATION_MAYBE;
+    int base = annotation_base(input);
+    bool digits = base == 8, nonzero = false;
+    while (annotation_digit(directive_peek(input)) < base || (digits && directive_peek(input) == '\'')) {
+        int32_t c = directive_next(input);
+        if (c == '\'') {
+            if (annotation_digit(directive_peek(input)) >= base) return ANNOTATION_MAYBE;
+        } else {
+            digits = true;
+            nonzero |= c != '0';
+        }
+    }
+    if (!digits || !annotation_integer_suffix(input)) return ANNOTATION_MAYBE;
+    return nonzero ? ANNOTATION_ALWAYS : ANNOTATION_NEVER;
+}
+
+static AnnotationActivity annotation_constant(DirectiveInput input) {
+    uint32_t parentheses = 0;
     annotation_spaces(&input);
-    int32_t value = directive_next(&input);
-    if (value != '0' && value != '1') return -1;
+    while (directive_peek(&input) == '(') {
+        directive_next(&input);
+        annotation_spaces(&input);
+        parentheses++;
+    }
+    AnnotationActivity value = annotation_integer(&input);
     annotation_spaces(&input);
+    while (parentheses && directive_peek(&input) == ')') {
+        directive_next(&input);
+        annotation_spaces(&input);
+        parentheses--;
+    }
     int32_t c = directive_next(&input);
-    return c < 0 || c == '\n' || (c == '/' && directive_peek(&input) == '/') ? value - '0' : -1;
+    if (parentheses || (c >= 0 && c != '\n' && !(c == '/' && directive_peek(&input) == '/'))) return ANNOTATION_MAYBE;
+    return value;
 }
 
-static bool annotation_unselected_alternative(ParameterAnnotations *index, const char *word, uint32_t depth) {
-    if (!depth || (strncmp(word, "elif", 4) != 0 && strcmp(word, "else") != 0 && strcmp(word, "endif") != 0)) return false;
-    index->skipped_depth = 0;
-    bool taken = index->taken_count && index->taken[index->taken_count - 1] == depth;
-    if (strcmp(word, "endif") == 0) {
-        if (taken) index->taken_count--;
-        return false;
-    }
-    if (taken) {
-        index->skipped_depth = depth;
-        return false;
-    }
-    return strcmp(word, "elif") == 0;
+static AnnotationActivity annotation_activity(const ParameterAnnotations *index) {
+    return index->depth ? index->branches[index->depth - 1].current : ANNOTATION_ALWAYS;
 }
 
 static void annotation_condition(ParameterAnnotations *index, DirectiveInput input, const char *word) {
-    uint32_t depth = input.buffer->conditional_depth;
-    if (!index->count || (index->skipped_depth && depth > index->skipped_depth)) return;
-    if (strcmp(word, "if") == 0) {
-        if (index->skipped_depth) return;
-        depth++;
-    } else if (!annotation_unselected_alternative(index, word, depth)) return;
-    int value = annotation_constant(input);
-    if (value == 0) index->skipped_depth = depth;
-    else if (value == 1 && directive_grow_items((void **)&index->taken, index->taken_count, &index->taken_capacity, sizeof(*index->taken)))
-        index->taken[index->taken_count++] = depth;
+    if (annotation_opening(word)) {
+        AnnotationActivity enclosing = annotation_activity(index);
+        if (!directive_grow_items((void **)&index->branches, index->depth, &index->branch_capacity, sizeof(*index->branches))) {
+            input.buffer->failed = true;
+            return;
+        }
+        index->branches[index->depth++].remaining = enclosing;
+    } else if (!index->depth) return;
+    else if (strcmp(word, "endif") == 0) { index->depth--; return; }
+    else if (!annotation_alternative(word)) return;
+    AnnotationBranch *branch = &index->branches[index->depth - 1];
+    AnnotationActivity value = ANNOTATION_MAYBE;
+    if (strcmp(word, "else") == 0) value = ANNOTATION_ALWAYS;
+    else if (strcmp(word, "if") == 0 || strcmp(word, "elif") == 0) value = annotation_constant(input);
+    branch->current = value < branch->remaining ? value : branch->remaining;
+    AnnotationActivity complement = (AnnotationActivity)(ANNOTATION_ALWAYS - value);
+    if (complement < branch->remaining) branch->remaining = complement;
 }
 
 static bool annotation_replacement(DirectiveInput input) {
@@ -145,12 +215,13 @@ static bool annotation_character(DirectiveInput *input, bool continuation, int32
 // code-gauge-allow functionCognitiveComplexity -- Reading the replacement and recording its name share the directive cursor and activation interval.
 static void annotation_record(ParameterAnnotations *index, DirectiveInput input, bool define) {
     annotation_spaces(&input);
-    if (index->skipped_depth) return;
+    AnnotationActivity activity = annotation_activity(index);
+    if (activity == ANNOTATION_NEVER) return;
     DirectiveInput name = input;
     int32_t value;
     if (!annotation_character(&input, false, &value)) return;
     while (annotation_character(&input, true, &value)) {}
-    bool active = define && !input.buffer->conditional_depth && annotation_replacement(input);
+    bool active = define && activity == ANNOTATION_ALWAYS && annotation_replacement(input);
     if (!index->count) {
         if (!active || !directive_grow_items((void **)&index->names, 0, &index->capacity, sizeof(*index->names))) return;
         index->names[index->count++] = (AnnotationName){0};
@@ -201,6 +272,7 @@ static uint32_t annotation_range_lookup(const ParameterAnnotations *index, const
     }
 }
 
+// code-gauge-allow functionCognitiveComplexity -- A cached interval serves repeated offsets and falls back to a bounded radix lookup when the interval changes.
 static bool annotation_active(ParameterAnnotations *index, AnnotationName *name, uint32_t byte) {
     const DirectiveSpans *spans = &name->active;
     if (!spans->count || byte < spans->items[0].start) return false;

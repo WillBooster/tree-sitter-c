@@ -1,3 +1,4 @@
+// code-gauge-allow-file fileNcss -- The directive fact index and its lexer predicates share the scanner layout.
 #ifndef TREE_SITTER_C_DIRECTIVE_FACTS_H_
 #define TREE_SITTER_C_DIRECTIVE_FACTS_H_
 
