@@ -210,7 +210,7 @@ static void attribute_prefix_index(TSLexer *lexer, AttributePrefixIndex *index, 
     while (!pragma_eof(lexer)) {
         uint32_t byte;
         int32_t kind = attribute_prefix_token(lexer, &index->word, &symbols->trivia, &byte);
-        bool tail = index->length && index->open == SUFFIX_NO;
+        bool tail = index->open == SUFFIX_NO;
         if (tail && kind < PREFIX_NAME && kind != '(' && kind != '[' && kind != ')' && kind != '=') break;
         if (!attribute_prefix_record(index, kind, byte)) break;
         if (tail && kind == '=') break;
