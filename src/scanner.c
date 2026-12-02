@@ -6,6 +6,7 @@ typedef struct {
     EmptyDirectives directives;
     MacroProofMemo proof_memo;
     MacroProofMemo suffix_memo;
+    MacroProofMemo attribute_prefix_memo;
     uint32_t unproved_auto_end;
 } CScanner;
 
@@ -101,6 +102,7 @@ void tree_sitter_c_external_scanner_destroy(void *payload) {
     empty_directives_release(state);
     macro_proof_destroy(&scanner->proof_memo);
     macro_proof_destroy(&scanner->suffix_memo);
+    macro_proof_destroy(&scanner->attribute_prefix_memo);
     free(scanner);
 }
 
@@ -327,6 +329,7 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
         .trivia = {empty_directives_skip, state},
         .proof_memo = scanner ? &scanner->proof_memo : NULL,
         .suffix_memo = scanner ? &scanner->suffix_memo : NULL,
+        .attribute_prefix_memo = scanner ? &scanner->attribute_prefix_memo : NULL,
         .pragma = PRAGMA_OPERATOR,
         .object_start = TRAILING_OBJECT_DECLARATION_START,
         .inferred_auto = PROVED_INFERRED_AUTO,
