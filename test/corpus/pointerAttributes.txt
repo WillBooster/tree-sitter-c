@@ -119,11 +119,16 @@ int main(void) { return sizeof(int * __attribute__((address_space(1)))) == 0; }
 GNU attributes after object declarators
 ================================================================================
 
+#define ATTR(...)
 static int *a __attribute__((used)), b __asm__("object_b") __attribute__((used)) = 1;
+int ATTR(struct { int n; }) value __attribute__((unused)) = 3;
 
 --------------------------------------------------------------------------------
 
 (translation_unit
+  (preproc_function_def
+    (identifier)
+    (preproc_params))
   (declaration
     (storage_class_specifier)
     (primitive_type)
@@ -139,6 +144,24 @@ static int *a __attribute__((used)), b __asm__("object_b") __attribute__((used))
         (gnu_asm_expression
           (string_literal
             (string_content)))
+        (attribute_specifier
+          (argument_list
+            (identifier))))
+      (number_literal)))
+  (declaration
+    (primitive_type)
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (type_descriptor
+          (struct_specifier
+            (field_declaration_list
+              (field_declaration
+                (primitive_type)
+                (field_identifier)))))))
+    (init_declarator
+      (attributed_declarator
+        (identifier)
         (attribute_specifier
           (argument_list
             (identifier))))
