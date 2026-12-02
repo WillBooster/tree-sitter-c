@@ -7,6 +7,8 @@ typedef struct {
     uint32_t opener;
     int32_t *condition;
     uint32_t length;
+    char comparison[32];
+    bool value_condition;
     bool negated, multiple_arms, later_arm, changes_macros, direct_if;
     bool empty, earlier_empty, fallback, alternative;
 } GuardedElseFrame;
@@ -83,28 +85,62 @@ static bool guarded_else_skip_horizontal(DirectiveInput *input) {
     return false;
 }
 
-static bool guarded_else_defined(DirectiveInput *input, bool *negated, bool *parenthesized) {
-    if (directive_peek(input) == '!') {
+static bool guarded_else_condition_prefix(DirectiveInput *input, GuardedElseFrame *frame, uint32_t *groups) {
+    for (;;) {
+        int32_t c = directive_peek(input);
+        if (c != '(' && c != '!') break;
         directive_next(input);
-        *negated = true;
+        if (c == '(') (*groups)++;
+        else frame->negated = !frame->negated;
         if (!guarded_else_skip_horizontal(input)) return false;
     }
-    const char *defined = "defined";
-    for (const char *letter = defined; *letter; letter++)
-        if (directive_next(input) != *letter) return false;
-    if (preproc_word(directive_peek(input), true) || !guarded_else_skip_horizontal(input)) return false;
-    *parenthesized = directive_peek(input) == '(';
-    if (!*parenthesized) return true;
-    directive_next(input);
-    return guarded_else_skip_horizontal(input);
+    DirectiveInput probe = *input;
+    for (const char *letter = "defined"; *letter; letter++) {
+        if (directive_next(&probe) == *letter) continue;
+        frame->value_condition = true;
+        return true;
+    }
+    if (preproc_word(directive_peek(&probe), true)) { frame->value_condition = true; return true; }
+    if (!guarded_else_skip_horizontal(&probe)) return false;
+    if (directive_peek(&probe) == '(') {
+        directive_next(&probe);
+        (*groups)++;
+        if (!guarded_else_skip_horizontal(&probe)) return false;
+    }
+    *input = probe;
+    return true;
+}
+
+static bool guarded_else_condition_tail(DirectiveInput *input, GuardedElseFrame *frame, uint32_t groups) {
+    bool more = guarded_else_skip_horizontal(input);
+    int32_t op = directive_peek(input);
+    if (more && frame->value_condition && (op == '!' || op == '=')) {
+        if (frame->negated) return false;
+        directive_next(input);
+        if (directive_next(input) != '=' || !guarded_else_skip_horizontal(input)) return false;
+        frame->negated ^= op == '!';
+        unsigned length = 0;
+        while (preproc_word(directive_peek(input), true)) {
+            int32_t c = directive_next(input);
+            if (c > 127 || length + 1 >= sizeof(frame->comparison)) return false;
+            frame->comparison[length++] = (char)c;
+        }
+        if (!length || frame->comparison[0] < '0' || frame->comparison[0] > '9') return false;
+        more = guarded_else_skip_horizontal(input);
+    }
+    while (groups--) {
+        if (!more || directive_next(input) != ')') return false;
+        more = guarded_else_skip_horizontal(input);
+    }
+    return !more;
 }
 
 static void guarded_else_record_condition(GuardedElseFrame *frame, DirectiveInput input, const char *command) {
     if (!guarded_else_skip_horizontal(&input)) return;
-    bool parenthesized = false;
+    uint32_t groups = 0;
     frame->negated = strcmp(command, "ifndef") == 0;
     if (strcmp(command, "if") == 0) {
-        if (!guarded_else_defined(&input, &frame->negated, &parenthesized)) return;
+        if (!guarded_else_condition_prefix(&input, frame, &groups)) return;
     } else if (!frame->negated && strcmp(command, "ifdef") != 0) return;
     if (!preproc_word(directive_peek(&input), false)) return;
     uint32_t capacity = 0;
@@ -115,8 +151,7 @@ static void guarded_else_record_condition(GuardedElseFrame *frame, DirectiveInpu
         }
         frame->condition[frame->length++] = directive_next(&input);
     }
-    if (parenthesized && (!guarded_else_skip_horizontal(&input) || directive_next(&input) != ')')) frame->length = 0;
-    if (guarded_else_skip_horizontal(&input)) frame->length = 0;
+    if (!guarded_else_condition_tail(&input, frame, groups)) frame->length = 0;
 }
 
 static bool guarded_else_next_hash(DirectiveInput *input, const EmptyDirectives *state) {
@@ -146,7 +181,8 @@ static bool guarded_else_has_complement(const GuardedElseFrame *frame, Directive
     if (ended || !guarded_else_opener(next.directive)) return false;
     GuardedElseFrame other = {0};
     guarded_else_record_condition(&other, input, next.directive);
-    bool complementary = other.length == frame->length && other.negated != frame->negated &&
+    bool complementary = other.length == frame->length && other.negated != frame->negated && other.value_condition == frame->value_condition &&
+        strcmp(other.comparison, frame->comparison) == 0 &&
         memcmp(other.condition, frame->condition, frame->length * sizeof(*other.condition)) == 0;
     free(other.condition);
     return complementary;
