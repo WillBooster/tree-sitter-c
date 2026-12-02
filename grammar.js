@@ -416,9 +416,11 @@ module.exports = Object.assign(
         [$.macro_specifier, $._declarator],
         [$.macro_specifier, $._declarator, $.attributed_declarator, $.type_specifier],
         [$.macro_specifier, $._declarator, $.attributed_declarator],
-        [$.macro_specifier, $._gnu_attributed_declarator],
-        [$._gnu_attributed_declarator, $._declaration_declarator],
-        [$._gnu_attributed_declarator, $._macro_declaration_declarator],
+        [$._trailing_macro_pointer_declarator],
+        [$.macro_specifier, $._trailing_macro_object_declarator],
+        [$._trailing_macro_object_declarator, $._declarator],
+        [$._trailing_macro_object_declarator, $._declaration_declarator],
+        [$._trailing_macro_object_declarator, $._macro_declaration_declarator],
         [$._statement_type_definition, $.type_specifier, $.sized_type_specifier],
         [$._statement_type_definition, $.type_specifier, $._sized_bit_int_specifier],
         [$.type_definition, $.type_specifier, $.sized_type_specifier],
@@ -1040,30 +1042,13 @@ module.exports = Object.assign(
                 field('declarator', $._trailing_macro_object_declarator),
                 repeat1(alias($._trailing_macro_attribute_specifier, $.attribute_specifier))
               ),
-              seq(
-                field(
-                  'declarator',
-                  choice(
-                    alias(sym('_mixed_macro_object'), $.attributed_declarator),
-                    alias(sym('_mixed_macro_initializer'), $.init_declarator)
-                  )
-                ),
-                optional(seq(',', $._declaration_declarators))
-              )
+              $._declaration_declarators
             ),
             ';'
           ),
-        _mixed_macro_object: ($) =>
-          seq(
-            $._trailing_macro_object_declarator,
-            repeat1(alias($._trailing_macro_attribute_specifier, $.attribute_specifier)),
-            $._gnu_object_attributes
-          ),
-        _mixed_macro_initializer: ($) =>
-          initDeclaratorRule($, alias(sym('_mixed_macro_object'), $.attributed_declarator)),
 
         _trailing_macro_object_declarator: ($) =>
-          choice($.identifier, alias($._trailing_macro_pointer_declarator, $.pointer_declarator)),
+          objectDeclaratorRule($, alias($._trailing_macro_pointer_declarator, $.pointer_declarator)),
 
         _trailing_macro_pointer_declarator: ($) => pointerDeclaratorRule($, $._trailing_macro_object_declarator),
 
@@ -1524,10 +1509,12 @@ module.exports = Object.assign(
         attributed_declarator: ($) => seq($._unattributed_declarator, repeat1($.attribute_declaration)),
 
         _gnu_attributed_declarator: ($) =>
-          seq(objectDeclaratorRule($), optional($.gnu_asm_expression), $._gnu_object_attributes),
+          seq($._trailing_macro_object_declarator, optional($.gnu_asm_expression), $._gnu_object_attributes),
         _gnu_object_attributes: ($) => {
           const annotation = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
-          return prec.right(seq($.attribute_specifier, repeat(choice($.attribute_specifier, annotation))));
+          return prec.right(
+            seq(repeat(annotation), $.attribute_specifier, repeat(choice($.attribute_specifier, annotation)))
+          );
         },
         attributed_field_declarator: ($) => seq($._unattributed_field_declarator, repeat1($.attribute_declaration)),
         attributed_type_declarator: ($) => seq($._unattributed_type_declarator, repeat1($.attribute_declaration)),
@@ -3116,11 +3103,14 @@ function declarationDeclaratorRule($, functionDeclarator) {
   );
 }
 
-/** @param {import('./types/treeSitterDsl').GrammarSymbols<'attributed_declarator' | 'pointer_declarator' | 'array_declarator' | 'parenthesized_declarator' | 'identifier'>} $ */
-function objectDeclaratorRule($) {
+/**
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'attributed_declarator' | 'pointer_declarator' | 'array_declarator' | 'parenthesized_declarator' | 'identifier'>} $
+ * @param {import('./types/treeSitterDsl').Rule} [pointer]
+ */
+function objectDeclaratorRule($, pointer = $.pointer_declarator) {
   return choice(
     $.attributed_declarator,
-    $.pointer_declarator,
+    pointer,
     $.array_declarator,
     $.parenthesized_declarator,
     $.identifier,

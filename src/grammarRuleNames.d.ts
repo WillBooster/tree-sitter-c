@@ -95,8 +95,6 @@ export type GrammarRuleName =
   | '_macro_only_declaration'
   | '_marked_macro_type_specifiers'
   | '_marker_preproc_ifdef'
-  | '_mixed_macro_initializer'
-  | '_mixed_macro_object'
   | '_non_case_statement'
   | '_non_identifier_type_specifier'
   | '_non_macro_declaration_modifiers'
