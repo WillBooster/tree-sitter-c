@@ -1058,7 +1058,7 @@ static DirectiveWord directive_word(DirectiveInput *input, int32_t first, bool r
         if (in_identifier) directive_word_character(&word, previous);
         else gnu_raw_string_prefix_character(&word.raw, previous);
     }
-    if (raw && gnu_raw_string_prefix(&word.raw) && directive_peek(input) == '"') directive_raw(input);
+    if (raw && gnu_raw_string_prefix(&word.raw) && directive_peek(input) == '"') directive_raw(input, true);
     return word;
 }
 
