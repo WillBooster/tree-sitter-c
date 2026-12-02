@@ -3,14 +3,17 @@
 
 #include "directiveBuffer.h"
 
-typedef struct {
-    uint32_t child[4], first, last, shift;
-} AnnotationRange;
+typedef enum { MACRO_OTHER, MACRO_ANNOTATION, MACRO_TYPE_WORD } MacroRole;
 
 typedef struct {
-    uint32_t child, next, root, current;
+    uint32_t start;
+    MacroRole role;
+} MacroDefinition;
+
+typedef struct {
+    uint32_t child, next, current, count, capacity;
     int32_t character;
-    DirectiveSpans active;
+    MacroDefinition *definitions;
 } AnnotationName;
 
 typedef enum { ANNOTATION_NEVER, ANNOTATION_MAYBE, ANNOTATION_ALWAYS } AnnotationActivity;
@@ -21,8 +24,6 @@ typedef struct {
 
 typedef struct {
     AnnotationName *names;
-    AnnotationRange *ranges;
-    uint32_t range_count, range_capacity;
     uint32_t count, capacity;
     bool nonascii;
     AnnotationBranch *branches;
@@ -48,10 +49,9 @@ static uint32_t annotation_child(ParameterAnnotations *index, uint32_t parent, i
 }
 
 static void annotation_release(ParameterAnnotations *index) {
-    for (uint32_t i = 0; i < index->count; i++) free(index->names[i].active.items);
+    for (uint32_t i = 0; i < index->count; i++) free(index->names[i].definitions);
     free(index->names);
     free(index->branches);
-    free(index->ranges);
     *index = (ParameterAnnotations){0};
 }
 
@@ -239,6 +239,25 @@ static bool annotation_character(DirectiveInput *input, bool continuation, int32
     return true;
 }
 
+static MacroRole annotation_definition(DirectiveInput input) {
+    if (annotation_replacement(input)) return MACRO_ANNOTATION;
+    annotation_spaces(&input);
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    uint32_t length = 0;
+    while (preproc_word(directive_peek(&input), true)) {
+        int32_t c = directive_next(&input);
+        if (length + 1 == sizeof word || c > 127) return MACRO_OTHER;
+        word[length++] = (char)c;
+    }
+    annotation_spaces(&input);
+    int32_t end = directive_next(&input);
+    if (end >= 0 && end != '\n' && !(end == '/' && directive_peek(&input) == '/')) return MACRO_OTHER;
+    return function_macro_word_in(word, function_macro_type_keywords,
+        sizeof(function_macro_type_keywords) / sizeof(function_macro_type_keywords[0])) ? MACRO_TYPE_WORD : MACRO_OTHER;
+}
+
+static void annotation_record_role(AnnotationName *entry, DirectiveInput *input, MacroRole role);
+
 // code-gauge-allow functionCognitiveComplexity -- Reading the replacement and recording its name share the directive cursor and activation interval.
 static void annotation_record(ParameterAnnotations *index, DirectiveInput input, bool define) {
     annotation_spaces(&input);
@@ -248,7 +267,8 @@ static void annotation_record(ParameterAnnotations *index, DirectiveInput input,
     int32_t value;
     if (!annotation_character(&input, false, &value)) return;
     while (annotation_character(&input, true, &value)) {}
-    bool active = define && activity == ANNOTATION_ALWAYS && annotation_replacement(input);
+    MacroRole role = define && activity == ANNOTATION_ALWAYS ? annotation_definition(input) : MACRO_OTHER;
+    bool active = role != MACRO_OTHER;
     if (!index->count) {
         if (!active || !directive_grow_items((void **)&index->names, 0, &index->capacity, sizeof(*index->names))) return;
         index->names[index->count++] = (AnnotationName){0};
@@ -260,72 +280,31 @@ static void annotation_record(ParameterAnnotations *index, DirectiveInput input,
         id = annotation_child(index, id, value, active);
         if (!id) return;
     }
-    DirectiveSpans *spans = &index->names[id].active;
-    bool open = spans->count && spans->items[spans->count - 1].end == UINT32_MAX;
-    if (active && !open) directive_spans_push(spans, input.byte, UINT32_MAX);
-    else if (!active && open) spans->items[spans->count - 1].end = input.byte;
+    annotation_record_role(&index->names[id], &input, role);
 }
 
-static uint32_t annotation_range(ParameterAnnotations *index, const DirectiveSpan *spans, uint32_t first, uint32_t last) {
-    if (!directive_grow_items((void **)&index->ranges, index->range_count, &index->range_capacity, sizeof(*index->ranges))) return 0;
-    uint32_t id = index->range_count++;
-    AnnotationRange node = {.first = first, .last = last};
-    if (first < last) {
-        node.shift = 30;
-        while ((spans[first].start >> node.shift) == (spans[last].start >> node.shift)) node.shift -= 2;
-        uint32_t start = first;
-        do {
-            unsigned group = (spans[start].start >> node.shift) & 3;
-            uint32_t end = start;
-            while (end < last && ((spans[end + 1].start >> node.shift) & 3) == group) end++;
-            node.child[group] = annotation_range(index, spans, start, end);
-            if (!node.child[group]) return 0;
-            start = end + 1;
-        } while (start <= last);
+static void annotation_record_role(AnnotationName *entry, DirectiveInput *input, MacroRole role) {
+    MacroRole previous = entry->count ? entry->definitions[entry->count - 1].role : MACRO_OTHER;
+    if (role == previous) return;
+    if (!directive_grow_items((void **)&entry->definitions, entry->count, &entry->capacity, sizeof(*entry->definitions))) {
+        input->buffer->failed = true;
+        return;
     }
-    index->ranges[id] = node;
-    return id + 1;
+    entry->definitions[entry->count++] = (MacroDefinition){input->byte, role};
 }
 
-static uint32_t annotation_range_lookup(const ParameterAnnotations *index, const AnnotationName *name, uint32_t byte) {
-    const DirectiveSpan *spans = name->active.items;
-    uint32_t id = name->root;
-    for (;;) {
-        const AnnotationRange *node = &index->ranges[id - 1];
-        if (spans[node->last].start <= byte) return node->last;
-        unsigned group = (byte >> node->shift) & 3;
-        while (!node->child[group] || byte < spans[index->ranges[node->child[group] - 1].first].start) group--;
-        id = node->child[group];
+static MacroRole annotation_role(AnnotationName *name, uint32_t byte) {
+    if (!name->count || byte < name->definitions[0].start) return MACRO_OTHER;
+    uint32_t lo = name->current, hi = name->count;
+    if (byte < name->definitions[lo].start) { hi = lo; lo = 0; }
+    else if (lo + 1 == hi || byte < name->definitions[lo + 1].start) return name->definitions[lo].role;
+    while (hi - lo > 1) {
+        uint32_t mid = lo + (hi - lo) / 2;
+        if (name->definitions[mid].start <= byte) lo = mid;
+        else hi = mid;
     }
-}
-
-// code-gauge-allow functionCognitiveComplexity -- A cached interval serves repeated offsets and falls back to a bounded radix lookup when the interval changes.
-static bool annotation_active(ParameterAnnotations *index, AnnotationName *name, uint32_t byte) {
-    const DirectiveSpans *spans = &name->active;
-    if (!spans->count || byte < spans->items[0].start) return false;
-    uint32_t i = name->current;
-    if (byte < spans->items[i].start || (i + 1 < spans->count && byte >= spans->items[i + 1].start)) {
-        if (spans->count > 4 && !name->root) {
-            uint32_t start = index->range_count;
-            name->root = annotation_range(index, spans->items, 0, spans->count - 1);
-            if (!name->root) {
-                index->range_count = start;
-                name->root = UINT32_MAX;
-            }
-        }
-        if (name->root && name->root != UINT32_MAX) i = annotation_range_lookup(index, name, byte);
-        else {
-            uint32_t lo = 0, hi = spans->count;
-            while (hi - lo > 1) {
-                uint32_t mid = lo + (hi - lo) / 2;
-                if (spans->items[mid].start <= byte) lo = mid;
-                else hi = mid;
-            }
-            i = lo;
-        }
-        name->current = i;
-    }
-    return byte < spans->items[i].end;
+    name->current = lo;
+    return name->definitions[lo].role;
 }
 
 static int32_t annotation_escape(TSLexer *lexer, bool continuation) {
@@ -345,7 +324,7 @@ static int32_t annotation_escape(TSLexer *lexer, bool continuation) {
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Splices and escaped code points advance both the lexer and the annotation-name trie.
-static bool annotation_scan(ParameterAnnotations *index, TSLexer *lexer, bool escaped) {
+static MacroRole annotation_scan(ParameterAnnotations *index, TSLexer *lexer, bool escaped) {
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
     uint32_t id = 0;
@@ -362,7 +341,7 @@ static bool annotation_scan(ParameterAnnotations *index, TSLexer *lexer, bool es
         if (!id) return false;
         lexer->mark_end(lexer);
     }
-    return id && annotation_active(index, &index->names[id], position.bytes);
+    return id ? annotation_role(&index->names[id], position.bytes) : MACRO_OTHER;
 }
 
 #endif

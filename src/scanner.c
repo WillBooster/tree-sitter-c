@@ -42,6 +42,7 @@ enum TokenType {
     PREPROC_PRAGMA,
     PREPROC_DIRECTIVE,
     KNOWN_PARAMETER_ANNOTATION,
+    KNOWN_TYPE_WORD,
     TOKEN_COUNT
 };
 
@@ -132,7 +133,7 @@ static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *s
     if (c == '#') return state->directive_starts.count > 0;
     if (c == '[') return valid_symbols[BRACED_MACRO_TYPE_START];
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
-    return valid_symbols[KNOWN_PARAMETER_ANNOTATION] || any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
+    return (valid_symbols[KNOWN_PARAMETER_ANNOTATION] || valid_symbols[KNOWN_TYPE_WORD]) || any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)c)) ||
         (c == '_' && valid_symbols[PRAGMA_OPERATOR] && state->pragmas);
 }
@@ -170,7 +171,7 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
     int32_t peeked = peek_after_ascii_spaces(lexer);
     if (peeked >= 0) {
         bool ident = starts_macro_scan(peeked, false) &&
-            (valid_symbols[KNOWN_PARAMETER_ANNOTATION] || any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
+            ((valid_symbols[KNOWN_PARAMETER_ANNOTATION] || valid_symbols[KNOWN_TYPE_WORD]) || any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
              (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
              (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state)));
         if (!ident && !(peeked == '#' && empty_directives_has_directives(state)) &&
@@ -215,8 +216,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 34, "trailing tokens are all extras");
-    return !valid_symbols[KNOWN_PARAMETER_ANNOTATION] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 35, "trailing tokens are all extras");
+    return !(valid_symbols[KNOWN_PARAMETER_ANNOTATION] || valid_symbols[KNOWN_TYPE_WORD]) && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
 // Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since
@@ -308,10 +309,12 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
     bool can_start_braced = valid_symbols[BRACED_MACRO_TYPE_START] &&
         ((!consumed_backslash && c == '[') || starts_macro_scan(c, consumed_backslash));
     if (!can_start_braced && !starts_macro_scan(c, consumed_backslash)) return false;
-    if (valid_symbols[KNOWN_PARAMETER_ANNOTATION] && state->annotations.count &&
+    if ((valid_symbols[KNOWN_PARAMETER_ANNOTATION] || valid_symbols[KNOWN_TYPE_WORD]) && state->annotations.count &&
         (consumed_backslash || c == '\\' ? state->annotations.nonascii : annotation_child(&state->annotations, 0, c, false))) {
-        lexer->result_symbol = KNOWN_PARAMETER_ANNOTATION;
-        return annotation_scan(&state->annotations, lexer, consumed_backslash);
+        MacroRole role = annotation_scan(&state->annotations, lexer, consumed_backslash);
+        if (role == MACRO_OTHER) return false;
+        lexer->result_symbol = role == MACRO_TYPE_WORD ? KNOWN_TYPE_WORD : KNOWN_PARAMETER_ANNOTATION;
+        return valid_symbols[lexer->result_symbol];
     }
     static const TSSymbol attribute_tokens[] = {
         FUNCTION_ATTRIBUTE_START, POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX, POST_TYPE_FUNCTION_ATTRIBUTE_START,

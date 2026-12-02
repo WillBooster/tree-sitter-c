@@ -845,6 +845,7 @@ module.exports = Object.assign(
         sym('_preproc_pragma'),
         sym('preproc_directive'),
         sym('_known_parameter_annotation'),
+        sym('_known_type_word'),
       ],
 
       mergeableExternals: () => [
@@ -1239,7 +1240,11 @@ module.exports = Object.assign(
             $.sized_type_specifier,
             alias($._sized_bit_int_specifier, $.sized_type_specifier)
           ),
-        _bare_post_type_markers: ($) => seq(field('type', sym('_bare_annotation_type')), repeat1($.macro_specifier)),
+        _bare_post_type_markers: ($) =>
+          seq(
+            field('type', sym('_bare_annotation_type')),
+            repeat1(choice(alias(sym('_defined_parameter_annotation'), $.macro_specifier), $.macro_specifier))
+          ),
 
         declaration: ($) =>
           choice(
@@ -3470,8 +3475,9 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
   );
   const modifiers = repeat(nextModifier);
   const plainModifiers = repeat(seq(repeat(qualifiers), modifier));
-  const knownTail = seq(repeat(qualifiers), field('type', knownType), modifiers);
-  const attributedType = opaqueType ? sym('_attributed_sized_base') : knownType;
+  const provenType = alias(sym('_known_type_word'), sym('type_identifier'));
+  const knownTail = seq(repeat(qualifiers), field('type', choice(knownType, provenType)), modifiers);
+  const attributedType = opaqueType ? choice(sym('_attributed_sized_base'), provenType) : knownType;
   const attributedTail = seq(interleaved, field('type', attributedType), modifiers);
   return choice(
     seq(field('type', knownType), repeat1(nextModifier)),
