@@ -459,6 +459,13 @@ module.exports = Object.assign(
         [sym('_guarded_condition_assignment'), sym('_guarded_low_precedence_prefix')],
         [sym('_guarded_low_precedence_prefix'), $.assignment_expression],
         [sym('_guarded_ternary'), sym('_guarded_logical_middle'), sym('_guarded_ternary_tail')],
+        [sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_logical_value'), sym('_guarded_condition')],
+        [sym('preproc_if_in_logical_value'), sym('_guarded_condition')],
+        [sym('preproc_ifdef_in_logical_prefix'), sym('preproc_ifdef_in_logical_value'), sym('_guarded_condition')],
+        [sym('preproc_ifdef_in_logical_value'), sym('_guarded_condition')],
+        [sym('preproc_else_in_logical_value'), sym('_guarded_condition')],
+        [sym('preproc_elif_in_logical_value'), sym('_guarded_condition')],
+        [sym('preproc_elifdef_in_logical_value'), sym('_guarded_condition')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -837,6 +844,7 @@ module.exports = Object.assign(
         ),
         _guarded_condition: ($) =>
           choice(
+            logicalDirective('value'),
             alias(sym('_guarded_logical_middle'), $.binary_expression),
             alias(sym('_guarded_ternary'), $.conditional_expression),
             alias(sym('_guarded_condition_assignment'), $.assignment_expression)

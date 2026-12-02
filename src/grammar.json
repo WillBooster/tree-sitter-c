@@ -6943,6 +6943,29 @@
       "type": "CHOICE",
       "members": [
         {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_if_in_logical_value"
+              },
+              "named": true,
+              "value": "preproc_if"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_ifdef_in_logical_value"
+              },
+              "named": true,
+              "value": "preproc_ifdef"
+            }
+          ]
+        },
+        {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
@@ -40794,6 +40817,36 @@
       "_guarded_ternary",
       "_guarded_logical_middle",
       "_guarded_ternary_tail"
+    ],
+    [
+      "preproc_if_in_logical_prefix",
+      "preproc_if_in_logical_value",
+      "_guarded_condition"
+    ],
+    [
+      "preproc_if_in_logical_value",
+      "_guarded_condition"
+    ],
+    [
+      "preproc_ifdef_in_logical_prefix",
+      "preproc_ifdef_in_logical_value",
+      "_guarded_condition"
+    ],
+    [
+      "preproc_ifdef_in_logical_value",
+      "_guarded_condition"
+    ],
+    [
+      "preproc_else_in_logical_value",
+      "_guarded_condition"
+    ],
+    [
+      "preproc_elif_in_logical_value",
+      "_guarded_condition"
+    ],
+    [
+      "preproc_elifdef_in_logical_value",
+      "_guarded_condition"
     ],
     [
       "sized_type_specifier"
