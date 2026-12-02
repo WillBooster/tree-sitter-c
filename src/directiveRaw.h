@@ -190,19 +190,20 @@ static bool directive_raw_end(DirectiveInput *input, DirectiveInput body, uint32
     DirectiveInput candidate = body;
     RawDelimiterIndex *index = &input->buffer->raw_closings;
     uint32_t limit = quote_byte < input->buffer->mark_comment_end ? input->buffer->mark_comment_end : UINT32_MAX;
-    if (!index->count && limit != UINT32_MAX) directive_index_closings(body);
-    uint32_t node = index->count ? directive_raw_node(index, delimiter, length, false) : 0;
-    if (!index->count || (node && index->nodes[node].last_quote >= body.byte)) {
-        if (directive_raw_close(&candidate, delimiter, length, limit)) {
-            directive_mark_raw_close(&candidate, body, quote_byte, candidate.byte, node);
-            *input = candidate;
-            return true;
-        }
-        if (node && limit != UINT32_MAX && index->nodes[node].last_quote >= limit) {
-            directive_mark_raw_close(input, body, quote_byte, limit + 1, node);
-            return true;
-        }
-        if (!index->count) directive_index_closings(body);
+    uint32_t node = directive_raw_node(index, delimiter, length, false);
+    if (index->count && (!node || index->nodes[node].last_quote < body.byte)) return false;
+    bool complete = directive_raw_close(&candidate, delimiter, length, limit);
+    if (complete && candidate.byte <= limit) {
+        *input = candidate;
+        return true;
+    }
+    if (!index->count) {
+        directive_index_closings(body);
+        node = directive_raw_node(index, delimiter, length, false);
+    }
+    if (complete || (node && limit != UINT32_MAX && index->nodes[node].last_quote >= limit)) {
+        directive_mark_raw_close(input, body, quote_byte, complete ? candidate.byte : limit + 1, node);
+        return true;
     }
     return false;
 }

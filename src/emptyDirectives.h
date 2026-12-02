@@ -755,7 +755,8 @@ static void directive_code(EmptyDirectives *state, DirectiveInput *input, Direct
     if (!ucn_start && !preproc_word(c, false) && !(c >= '0' && c <= '9')) return;
     uint32_t end = name ? directive_keyword_end(input) : 0;
     bool label = line->kind == DIRECTIVE_PRAGMA_LABEL;
-    DirectiveWord word = directive_word(input, ucn_start ? 0x80 : c, !label && line->kind != DIRECTIVE_DIAGNOSTIC, true, name);
+    bool strict_identifier = name || (!operand && line->kind == DIRECTIVE_PRAGMA_DIRECTIVE);
+    DirectiveWord word = directive_word(input, ucn_start ? 0x80 : c, !label && line->kind != DIRECTIVE_DIAGNOSTIC, true, strict_identifier);
     if (!name && directive_pragma_label(state, input, line, &word, operand)) return;
     DirectiveKind kind = name ? directive_keyword(state, input, line, &word, end) : directive_word_kind(&word);
     if (!name && !pragma && kind == DIRECTIVE_PRAGMA) directive_pragma_name(line, input);
@@ -763,7 +764,7 @@ static void directive_code(EmptyDirectives *state, DirectiveInput *input, Direct
 }
 
 static bool directive_pragma_label(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, const DirectiveWord *word, bool operand) {
-    bool starts_label = !operand && line->kind == DIRECTIVE_PRAGMA_DIRECTIVE && strcmp(word->directive, "mark") == 0;
+    bool starts_label = !operand && line->kind == DIRECTIVE_PRAGMA_DIRECTIVE && word->length == 4 && memcmp(word->directive, "mark", 4) == 0;
     if (starts_label) line->kind = DIRECTIVE_PRAGMA_LABEL;
     if (line->kind != DIRECTIVE_PRAGMA_LABEL) return false;
     bool raw = gnu_raw_string_prefix(&word->raw) && directive_peek(input) == '"';
