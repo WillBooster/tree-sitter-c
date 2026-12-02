@@ -246,7 +246,7 @@ test('keeps named objects before braced annotations in typedef and inferred decl
 typedef int T;
 T global NOTE({0}) __attribute__((used)) = 1;
 auto repeated ${'NOTE(ALIGNMENT) '.repeat(8)}= 4;
-auto callback_arg NOTE(int (*(*callback)(void))(void)) __attribute__((used)) = 5;
+auto _Atomic callback_arg NOTE(int (*(*callback)(void))(void)) __attribute__((used)) = 5;
 auto (wrapped [[maybe_unused]]) NOTE(int (*(*callback)(void))(void)) __attribute__((used)) = 6;
 #if 1
 const auto inferred NOTE(ALIGNMENT) __attribute__((unused)) NOTE({0}) NOTE(0) = 3;
