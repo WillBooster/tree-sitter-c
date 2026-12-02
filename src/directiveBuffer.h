@@ -44,7 +44,8 @@ typedef struct {
     RawDelimiterIndex raw_closings;
     DirectiveSpans *unclosed_raw, *raw_boundaries, *mark_crossings, *mark_shadowed;
     uint32_t label_quote_failure_start[2], label_quote_failure_end[2];
-    uint32_t mark_comment_close, mark_comment_end, mark_group, mark_braces, last_comment_close;
+    uint32_t mark_comment_close, mark_comment_end, mark_group, mark_braces, mark_initial_depth, last_comment_close;
+    bool mark_ends_scope;
     const uint32_t *raw_directive_start;
     // The characters stored last, as `DirectiveScan` keeps those it reads.
     uint64_t recent;

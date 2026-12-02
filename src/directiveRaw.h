@@ -104,12 +104,16 @@ static void directive_mark_source(EmptyDirectives *state, const DirectiveInput *
     DirectiveBuffer *buffer = input->buffer;
     if (!buffer->mark_group || input->previous_byte > buffer->mark_comment_close) return;
     DirectiveSpan *candidate = &state->mark_comments.items[buffer->mark_group - 1];
+    buffer->mark_ends_scope |= buffer->conditional_depth < buffer->mark_initial_depth;
     if (c == '*' && !label && input->previous_byte == buffer->mark_comment_close)
-        candidate->start = UINT32_MAX;
+        candidate->start = buffer->mark_ends_scope ? input->previous_byte : UINT32_MAX;
     if (buffer->raw_directive_start) return;
     if (c == '{') {
         if (!buffer->mark_braces++) candidate->start = input->previous_byte;
-    } else if (c == '}' && buffer->mark_braces && !--buffer->mark_braces) candidate->start = 0;
+    } else if (c == '}') {
+        if (!buffer->mark_braces) buffer->mark_ends_scope = true;
+        else if (!--buffer->mark_braces) candidate->start = 0;
+    }
 }
 
 static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput line, uint32_t start, uint32_t head) {
@@ -137,6 +141,8 @@ static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput lin
     if (count == 1 || state->mark_comments.items[count - 2].end != buffer->mark_comment_end) {
         buffer->mark_group = count;
         buffer->mark_braces = 0;
+        buffer->mark_initial_depth = buffer->conditional_depth;
+        buffer->mark_ends_scope = false;
     }
 }
 
