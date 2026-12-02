@@ -66,6 +66,8 @@ const BINARY_OPERATORS = [
 ];
 
 const LINE_SPLICE = /\\(?:\r\n?|\n\r?)/;
+const SPLICES = `(?:${LINE_SPLICE.source})*`;
+const UCN = String.raw`\\${SPLICES}(?:u(?:${SPLICES}[0-9a-fA-F]){4}|U(?:${SPLICES}[0-9a-fA-F]){8})`;
 const LINE_COMMENT = seq('/', repeat(LINE_SPLICE), '/', repeat(choice(/[^\\\r\n]/, '\\', LINE_SPLICE)));
 const COMMENT_SPLICES = repeat(seq('\\', /[\r\n]/));
 const COMMENT_ESCAPE = seq('\\', /[^\r\n*]/);
@@ -148,16 +150,17 @@ const MACRO_CASE_IDENTIFIER = new RegExp(
     ['', ...MACRO_CASE_KEYWORDS.filter((keyword) => !keyword.startsWith('__'))],
     `${UPPER_CASE}_`,
     `${UPPER_CASE}0123456789_`
-  )}|__${identifierExcept(
+  )}|_${SPLICES}_${identifierExcept(
     MACRO_CASE_KEYWORDS.filter((keyword) => keyword.startsWith('__')).map((keyword) => keyword.slice(2)),
     IDENTIFIER_CHARACTERS,
-    IDENTIFIER_CHARACTERS
+    IDENTIFIER_CHARACTERS,
+    true
   )}`
 );
 
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
 module.exports = Object.assign(
-  assertMacroCaseIdentifierSpellsNoKeyword(
+  prepareCGrammar(
     grammar({
       name: 'c',
 
@@ -1760,18 +1763,20 @@ module.exports = Object.assign(
         primitive_type: () =>
           token(
             choice(
-              ...primitiveTypeKeywords,
-              'size_t',
-              'ssize_t',
-              'ptrdiff_t',
-              'intptr_t',
-              'uintptr_t',
-              'charptr_t',
-              'nullptr_t',
-              'max_align_t',
-              ...[8, 16, 32, 64].map((n) => `int${n}_t`),
-              ...[8, 16, 32, 64].map((n) => `uint${n}_t`),
-              ...[8, 16, 32, 64].map((n) => `char${n}_t`)
+              ...[
+                ...primitiveTypeKeywords,
+                'size_t',
+                'ssize_t',
+                'ptrdiff_t',
+                'intptr_t',
+                'uintptr_t',
+                'charptr_t',
+                'nullptr_t',
+                'max_align_t',
+                ...[8, 16, 32, 64].map((n) => `int${n}_t`),
+                ...[8, 16, 32, 64].map((n) => `uint${n}_t`),
+                ...[8, 16, 32, 64].map((n) => `char${n}_t`),
+              ].map(splicedWord)
             )
           ),
 
@@ -2354,7 +2359,10 @@ module.exports = Object.assign(
 
         platform_version: ($) => seq(field('platform', $.identifier), field('version', $.version_number)),
 
-        version_number: () => token(prec(-1, /\d+(\.\d+){0,2}/)),
+        version_number: () => {
+          const digits = String.raw`\d(?:${SPLICES}\d)*`;
+          return token(prec(-1, new RegExp(String.raw`${digits}(?:${SPLICES}\.${SPLICES}${digits}){0,2}`)));
+        },
 
         gnu_asm_expression: ($) =>
           prec(
@@ -2504,24 +2512,27 @@ module.exports = Object.assign(
         field_designator: ($) => seq('.', $._field_identifier),
 
         number_literal: () => {
-          const separator = "'";
+          const join = repeat(LINE_SPLICE);
           const hex = /[0-9a-fA-F]/;
           const decimal = /[0-9]/;
-          const hexDigits = seq(repeat1(hex), repeat(seq(separator, repeat1(hex))));
-          const decimalDigits = seq(repeat1(decimal), repeat(seq(separator, repeat1(decimal))));
+          const digits = (/** @type {RegExp} */ digit) =>
+            seq(digit, repeat(seq(join, optional(seq("'", join)), digit)));
+          const hexDigits = digits(hex),
+            decimalDigits = digits(decimal);
+          const hexPrefix = seq('0', join, /[xX]/, join);
           return token(
             seq(
-              optional(/[-+]/),
+              optional(seq(/[-+]/, join)),
               choice(
                 seq(
-                  choice(decimalDigits, seq(/0[bB]/, decimalDigits), seq(/0[xX]/, hexDigits)),
-                  optional(seq('.', optional(hexDigits)))
+                  choice(decimalDigits, seq('0', join, /[bB]/, join, decimalDigits), seq(hexPrefix, hexDigits)),
+                  optional(seq(join, '.', optional(seq(join, hexDigits))))
                 ),
-                seq('.', decimalDigits),
-                seq(/0[xX]/, '.', hexDigits)
+                seq('.', join, decimalDigits),
+                seq(hexPrefix, '.', join, hexDigits)
               ),
-              optional(seq(/[eEpP]/, optional(seq(optional(/[-+]/), hexDigits)))),
-              /[uUlLwWfFbBdD]*/
+              optional(seq(join, /[eEpP]/, optional(seq(join, optional(seq(/[-+]/, join)), hexDigits)))),
+              repeat(seq(join, /[uUlLwWfFbBdD]/))
             )
           );
         },
@@ -2561,34 +2572,42 @@ module.exports = Object.assign(
             '"'
           ),
 
-        escape_sequence: () =>
-          token(
+        escape_sequence: () => {
+          const join = repeat(LINE_SPLICE);
+          const hex = /[0-9a-fA-F]/;
+          const octal = /[0-7]/;
+          const hexDigit = seq(join, hex);
+          const octalDigit = seq(join, octal);
+          return token(
             prec(
               1,
               seq(
                 '\\',
                 choice(
-                  /['"?\\abefnrtvE]/,
-                  '(',
-                  '[',
-                  '{',
-                  '%',
                   /\r\n?|\n\r?/,
-                  /[xu]\{[0-9a-fA-F]+\}/,
-                  /o\{[0-7]+\}/,
-                  /N\{[^}\n]+\}/,
-                  /[0-7]{1,3}/,
-                  /x[0-9a-fA-F]+/,
-                  /u[0-9a-fA-F]{4}/,
-                  /U[0-9a-fA-F]{8}/
+                  seq(
+                    join,
+                    choice(
+                      /['"?\\abefnrtvE({%]/,
+                      '[',
+                      seq(/[xu]/, join, '{', repeat1(hexDigit), join, '}'),
+                      seq('o', join, '{', repeat1(octalDigit), join, '}'),
+                      seq('N', join, '{', repeat1(seq(join, /[^}\r\n]/)), join, '}'),
+                      seq(octal, optional(octalDigit), optional(octalDigit)),
+                      seq('x', repeat1(hexDigit)),
+                      seq('u', ...Array.from({ length: 4 }, () => hexDigit)),
+                      seq('U', ...Array.from({ length: 8 }, () => hexDigit))
+                    )
+                  )
                 )
               )
             )
-          ),
+          );
+        },
 
         invalid_escape_sequence: () => token(seq('\\', choice(/[^\r\n]/, /u[0-9a-fA-F]{1,3}/, /U[0-9a-fA-F]{1,7}/))),
 
-        system_lib_string: () => token(seq('<', repeat(choice(/[^>\n]/, String.raw`\>`)), '>')),
+        system_lib_string: () => token(seq('<', repeat(choice(/[^>\r\n]/, LINE_SPLICE, String.raw`\>`)), '>')),
 
         true: () => 'true',
         false: () => 'false',
@@ -2600,7 +2619,7 @@ module.exports = Object.assign(
         _macro_case_identifier: () => MACRO_CASE_IDENTIFIER,
         identifier: () =>
           new RegExp(
-            `(?:\\p{XID_Start}|\\$|_|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8}|${C17_IDENTIFIER_START.source})(?:\\p{XID_Continue}|\\$|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8}|${C17_IDENTIFIER_CONTINUE.source})*`,
+            String.raw`(?:\p{XID_Start}|\$|_|${UCN}|${C17_IDENTIFIER_START.source})(?:${SPLICES}(?:\p{XID_Continue}|\$|${UCN}|${C17_IDENTIFIER_CONTINUE.source}))*`,
             'u'
           ),
         _type_identifier: ($) => alias(choice($.identifier, VA_ARG_KEYWORDS), sym('type_identifier')),
@@ -2699,7 +2718,10 @@ module.exports = Object.assign(
           ),
 
         _preproc_number: () =>
-          /(\d|\.\d)([\p{XID_Continue}.]|[eEpP][+-]|'[_a-zA-Z0-9]|\\u[0-9a-fA-F]{4}|\\U[0-9a-fA-F]{8})*/u,
+          new RegExp(
+            String.raw`(?:\d|\.${SPLICES}\d)(?:${SPLICES}(?:[\p{XID_Continue}.]|[eEpP]${SPLICES}[+-]|'${SPLICES}[_a-zA-Z0-9]|${UCN}))*`,
+            'u'
+          ),
 
         comment: () => token(choice(LINE_COMMENT, BLOCK_COMMENT)),
       },
@@ -2774,14 +2796,14 @@ function leadingMacroCallRule($, precedence, name) {
 }
 
 /**
- * Returns a regular expression source that matches every string of a character in `first` followed by characters in
- * `rest`, the empty string included, except the given words.
+ * Excludes the same words after phase-2 line splicing, including when recursion continues an identifier prefix.
  * @param {string[]} words
  * @param {string} first
  * @param {string} rest
+ * @param {boolean} continuation Whether a preceding identifier character permits splices before this suffix.
  * @returns {string}
  */
-function identifierExcept(words, first, rest) {
+function identifierExcept(words, first, rest, continuation = false) {
   /** @type {Map<string, string[]>} */
   const byFirst = new Map();
   let excludesEmpty = false;
@@ -2797,8 +2819,10 @@ function identifierExcept(words, first, rest) {
     .split('')
     .filter((character) => !byFirst.has(character))
     .join('');
-  const alternatives = [`[${others}][${rest}]*`];
-  for (const [character, rests] of byFirst) alternatives.push(`${character}${identifierExcept(rests, rest, rest)}`);
+  const prefix = continuation ? SPLICES : '';
+  const alternatives = [`${prefix}[${others}](?:${SPLICES}[${rest}])*`];
+  for (const [character, rests] of byFirst)
+    alternatives.push(`${prefix}${character}${identifierExcept(rests, rest, rest, true)}`);
   return `(?:${alternatives.join('|')})${excludesEmpty ? '' : '?'}`;
 }
 
@@ -3278,4 +3302,61 @@ function commaSep(rule) {
  */
 function commaSep1(rule) {
   return seq(rule, repeat(seq(',', rule)));
+}
+
+/** The literal also supplies keyword spellings for the generated scanner table.
+ * @param {string} word
+ */
+function splicedWord(word) {
+  return choice(word, seq(word[0] ?? '', ...Array.from(word.slice(1), (ch) => seq(repeat(LINE_SPLICE), ch))));
+}
+
+/**
+ * @param {import('./types/treeSitterDsl').GrammarSchema<string>} schema
+ */
+function prepareCGrammar(schema) {
+  assertMacroCaseIdentifierSpellsNoKeyword(schema);
+  const rules = schema.grammar.rules;
+  /** @type {Record<string, import('./types/treeSitterDsl').Rule>} */
+  const spellings = {};
+  for (const [name, rule] of Object.entries(rules)) rules[name] = spliceSyntaxLiterals(rule, spellings);
+  const start = rules.translation_unit;
+  if (!start) throw new Error('Expected the C translation unit start rule');
+  schema.grammar.rules = { translation_unit: start, ...spellings, ...rules };
+  return schema;
+}
+
+/**
+ * @param {import('./types/treeSitterDsl').Rule} rule
+ * @param {Record<string, import('./types/treeSitterDsl').Rule>} rules
+ * @param {boolean} aliased
+ * @returns {import('./types/treeSitterDsl').Rule}
+ */
+function spliceSyntaxLiterals(rule, rules, aliased = false) {
+  if (rule.type === 'STRING' && /^(?:[A-Za-z_][A-Za-z_0-9]+|(?:[LuU]|u8)["']|[.><=+&|!*/%:^-]{2,})$/.test(rule.value)) {
+    const word = rule.value;
+    const suffix = /^\w+$/.test(word)
+      ? word
+      : Array.from(word, (ch) => (ch.codePointAt(0) ?? 0).toString(16)).join('_');
+    const name = '_spliced_' + suffix;
+    if (!rules[name]) rules[name] = token(splicedLiteralPattern(word));
+    return choice(rule, aliased ? sym(name) : alias(sym(name), word));
+  }
+  if (rule.type === 'TOKEN' || rule.type === 'IMMEDIATE_TOKEN') return rule;
+  if ('members' in rule)
+    return { ...rule, members: rule.members.map((child) => spliceSyntaxLiterals(child, rules, aliased)) };
+  if ('content' in rule)
+    return { ...rule, content: spliceSyntaxLiterals(rule.content, rules, aliased || rule.type === 'ALIAS') };
+  return rule;
+}
+
+/** @param {string} word */
+function splicedLiteralPattern(word) {
+  const chars = Array.from(word, (ch) => String.raw`\x` + (ch.codePointAt(0) ?? 0).toString(16).padStart(2, '0'));
+  const splice = '(?:' + LINE_SPLICE.source + ')';
+  const spellings = chars.slice(1).map((_, offset) => {
+    const i = offset + 1;
+    return chars.slice(0, i).join('') + splice + '+' + chars.slice(i).join(splice + '*');
+  });
+  return new RegExp(spellings.join('|'));
 }
