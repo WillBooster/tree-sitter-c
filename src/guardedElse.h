@@ -7,7 +7,7 @@ typedef struct {
     uint32_t opener;
     int32_t *condition;
     uint32_t length;
-    bool negated, multiple_arms;
+    bool negated, multiple_arms, later_arm, changes_macros;
     bool empty, earlier_empty, fallback, alternative;
 } GuardedElseFrame;
 
@@ -83,26 +83,28 @@ static bool guarded_else_skip_horizontal(DirectiveInput *input) {
     return false;
 }
 
+static bool guarded_else_defined(DirectiveInput *input, bool *negated, bool *parenthesized) {
+    if (directive_peek(input) == '!') {
+        directive_next(input);
+        *negated = true;
+        if (!guarded_else_skip_horizontal(input)) return false;
+    }
+    const char *defined = "defined";
+    for (const char *letter = defined; *letter; letter++)
+        if (directive_next(input) != *letter) return false;
+    if (preproc_word(directive_peek(input), true) || !guarded_else_skip_horizontal(input)) return false;
+    *parenthesized = directive_peek(input) == '(';
+    if (!*parenthesized) return true;
+    directive_next(input);
+    return guarded_else_skip_horizontal(input);
+}
+
 static void guarded_else_record_condition(GuardedElseFrame *frame, DirectiveInput input, const char *command) {
     if (!guarded_else_skip_horizontal(&input)) return;
-    bool expression = strcmp(command, "if") == 0;
     bool parenthesized = false;
     frame->negated = strcmp(command, "ifndef") == 0;
-    if (expression) {
-        if (directive_peek(&input) == '!') {
-            directive_next(&input);
-            frame->negated = true;
-            if (!guarded_else_skip_horizontal(&input)) return;
-        }
-        const char *defined = "defined";
-        for (const char *letter = defined; *letter; letter++)
-            if (directive_next(&input) != *letter) return;
-        if (preproc_word(directive_peek(&input), true) || !guarded_else_skip_horizontal(&input)) return;
-        parenthesized = directive_peek(&input) == '(';
-        if (parenthesized) {
-            directive_next(&input);
-            if (!guarded_else_skip_horizontal(&input)) return;
-        }
+    if (strcmp(command, "if") == 0) {
+        if (!guarded_else_defined(&input, &frame->negated, &parenthesized)) return;
     } else if (!frame->negated && strcmp(command, "ifdef") != 0) return;
     if (!preproc_word(directive_peek(&input), false)) return;
     uint32_t capacity = 0;
@@ -151,12 +153,27 @@ static bool guarded_else_has_complement(const GuardedElseFrame *frame, Directive
 }
 
 static bool guarded_else_push(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command, DirectiveInput input) {
-    if (stack->depth) stack->frames[stack->depth - 1].multiple_arms = true;
     if (!directive_grow_items((void **)&stack->frames, stack->depth, &stack->capacity, sizeof(*stack->frames))) return false;
     stack->frames[stack->depth++] = (GuardedElseFrame){.opener = i, .empty = true};
     guarded_else_record_condition(&stack->frames[stack->depth - 1], input, command);
     cache[i] = 1;
     return true;
+}
+
+static bool guarded_else_changes_name(const GuardedElseFrame *frame, DirectiveInput input) {
+    if (!guarded_else_skip_horizontal(&input)) return true;
+    for (uint32_t i = 0; i < frame->length; i++)
+        if (directive_next(&input) != frame->condition[i]) return false;
+    return !preproc_word(directive_peek(&input), true) && directive_peek(&input) != '\\';
+}
+
+static bool guarded_else_diagnostic(DirectiveInput input) {
+    if (!guarded_else_skip_horizontal(&input)) return false;
+    DirectiveWord compiler = directive_word(&input, directive_next(&input), false, true, true);
+    if (strcmp(compiler.directive, "GCC") != 0 && strcmp(compiler.directive, "clang") != 0) return false;
+    if (!guarded_else_skip_horizontal(&input)) return false;
+    DirectiveWord command = directive_word(&input, directive_next(&input), false, true, true);
+    return strcmp(command.directive, "diagnostic") == 0;
 }
 
 static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command, DirectiveInput input, const EmptyDirectives *state) {
@@ -167,18 +184,23 @@ static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_
         free(frame->condition);
         if (!--stack->depth) return false;
         GuardedElseFrame *parent = frame - 1;
+        parent->multiple_arms |= frame->changes_macros || (parent->later_arm && frame->alternative);
+        parent->changes_macros |= frame->changes_macros;
         parent->alternative |= parent->empty && frame->alternative;
         parent->empty &= frame->empty || frame->earlier_empty || !frame->fallback;
     } else if (strcmp(command, "else") == 0 || strcmp(command, "elif") == 0 ||
                strcmp(command, "elifdef") == 0 || strcmp(command, "elifndef") == 0) {
-        frame->multiple_arms = true;
+        frame->multiple_arms |= !frame->alternative;
+        frame->later_arm = true;
         frame->earlier_empty |= frame->empty;
         frame->empty = true;
         frame->fallback |= strcmp(command, "else") == 0;
-    } else if (strcmp(command, "define") == 0 || strcmp(command, "undef") == 0 ||
-               strcmp(command, "include") == 0 || strcmp(command, "include_next") == 0 ||
-               strcmp(command, "pragma") == 0) {
-        frame->multiple_arms = true;
+    } else if (strcmp(command, "define") == 0 || strcmp(command, "undef") == 0) {
+        frame->multiple_arms |= guarded_else_changes_name(frame, input);
+        frame->changes_macros = true;
+    } else if (strcmp(command, "include") == 0 || strcmp(command, "include_next") == 0 ||
+               (strcmp(command, "pragma") == 0 && !guarded_else_diagnostic(input))) {
+        frame->multiple_arms = frame->changes_macros = true;
     }
     return true;
 }
@@ -250,10 +272,13 @@ static bool guarded_else_skip_splice(DirectiveInput *input) {
 static bool guarded_else_skip_operator(DirectiveInput *input, GuardedElseFrame *frame, const EmptyDirectives *state, int32_t c) {
     DirectiveWord word = directive_word(input, c, false, true, true);
     if (strcmp(word.directive, pragma_word) == 0 && guarded_else_pragma(input, state)) {
-        frame->multiple_arms = true;
+        frame->multiple_arms = frame->changes_macros = true;
         return true;
     }
-    frame->alternative |= frame->empty && strcmp(word.directive, "else") == 0;
+    if (frame->empty && strcmp(word.directive, "else") == 0) {
+        frame->multiple_arms |= frame->later_arm;
+        frame->alternative = true;
+    }
     return false;
 }
 
