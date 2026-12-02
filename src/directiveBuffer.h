@@ -26,7 +26,7 @@ typedef struct {
 } RawDelimiterNode;
 
 typedef struct {
-    struct RawClosing { uint32_t start, end, next; bool resume; } *matches;
+    struct RawClosing { uint32_t start, end, next, resume; } *matches;
     uint32_t match_count, match_capacity, resume_cursor, pending;
     RawDelimiterNode *nodes;
     uint32_t count, capacity;
@@ -42,7 +42,7 @@ typedef struct {
     uint32_t fill_byte;
     uint32_t conditional_depth;
     RawDelimiterIndex raw_closings;
-    DirectiveSpans *unclosed_raw, *raw_boundaries, *mark_crossings;
+    DirectiveSpans *unclosed_raw, *raw_boundaries, *mark_crossings, *mark_shadowed;
     uint32_t label_quote_failure_start[2], label_quote_failure_end[2];
     uint32_t mark_comment_close, mark_comment_end, last_comment_close;
     const uint32_t *raw_directive_start;
