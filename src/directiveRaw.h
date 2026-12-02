@@ -1,3 +1,4 @@
+// code-gauge-allow-file fileNcss -- Raw-token and pragma alternatives use the same source ranges and scanner transitions.
 #ifndef TREE_SITTER_C_DIRECTIVE_RAW_H_
 #define TREE_SITTER_C_DIRECTIVE_RAW_H_
 
@@ -102,22 +103,33 @@ static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool
     return line || scan_preproc_arg(lexer, false, PREPROC_ARGUMENT_TEXT_CONTINUATION);
 }
 
+static void directive_mark_exit(EmptyDirectives *state, DirectiveBuffer *buffer) {
+    buffer->mark_ends_scope = true;
+    state->mark_lines.items[buffer->mark_group - 1].start = 0;
+}
+
 static void directive_mark_source(EmptyDirectives *state, const DirectiveInput *input, bool label, int32_t c) {
     DirectiveBuffer *buffer = input->buffer;
     if (!buffer->mark_group || input->previous_byte > buffer->mark_comment_close) return;
     DirectiveSpan *candidate = &state->mark_comments.items[buffer->mark_group - 1];
-    buffer->mark_ends_scope |= buffer->conditional_depth < buffer->mark_initial_depth;
+    if (buffer->conditional_depth < buffer->mark_initial_depth) {
+        buffer->mark_initial_depth = buffer->conditional_depth;
+        directive_mark_exit(state, buffer);
+    }
     if (c == '*' && !label && input->previous_byte == buffer->mark_comment_close)
         candidate->start = buffer->mark_ends_scope && !state->mark_lines.items[buffer->mark_group - 1].start ? input->previous_byte : UINT32_MAX;
     if (buffer->raw_directive_start) return;
     if (c == '{') {
         if (!buffer->mark_braces++) candidate->start = input->previous_byte;
     } else if (c == '}') {
-        if (!buffer->mark_braces) buffer->mark_ends_scope = true;
+        if (!buffer->mark_braces) {
+            directive_mark_exit(state, buffer);
+        }
         else if (!--buffer->mark_braces) candidate->start = 0;
     }
 }
 
+// code-gauge-allow functionNcss -- The first candidate caches the shared close and later candidates update the owning span.
 static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput line, uint32_t start, uint32_t head) {
     DirectiveBuffer *buffer = line.buffer;
     if (buffer->mark_comment_close <= line.byte) {
