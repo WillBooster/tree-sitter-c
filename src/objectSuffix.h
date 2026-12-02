@@ -167,7 +167,7 @@ typedef struct {
     // An open group links to its parent until its matching closing token replaces that link.
     uint32_t byte, match, prefix, before_name;
     int32_t kind;
-    bool initializer, literal;
+    bool initializer, suffix_anchor;
 } AttributePrefixToken;
 
 typedef struct {
@@ -333,7 +333,7 @@ static void attribute_prefix_parenthesis_result(AttributePrefixToken *tokens, ui
 }
 
 static void attribute_prefix_bracket_result(AttributePrefixToken *item, AttributePrefixToken *tokens, uint32_t i, uint32_t length, MacroProofMemo *memo, bool object) {
-    if (item->match > i && item->match < length - 1 && attribute_prefix_double_bracket(tokens, i)) {
+    if (item->match < length - 1 && attribute_prefix_double_bracket(tokens, i)) {
         const AttributePrefixToken *after = &tokens[item->match + 1];
         item->initializer = after->initializer;
         item->prefix = after->kind == PREFIX_NAME && after->initializer ? PREFIX_DIRECT : after->prefix;
@@ -349,12 +349,12 @@ static uint32_t attribute_prefix_modifier_result(const AttributePrefixToken *tok
 }
 
 static bool attribute_prefix_double_bracket(const AttributePrefixToken *tokens, uint32_t i) {
-    return tokens[i + 1].kind == '[' && tokens[i + 1].match == tokens[i].match - 1;
+    return tokens[i].kind == '[' && tokens[i].match > i && tokens[i + 1].kind == '[' && tokens[i + 1].match == tokens[i].match - 1;
 }
 
 enum { BARE_ATTRIBUTE_EVIDENCE = 2 };
 
-static bool bare_suffix_has_attribute(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool escaped) {
+static bool bare_suffix_has_anchor(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool escaped) {
     AttributePrefixIndex index = {.open = SUFFIX_NO};
     if (escaped) {
         uint32_t byte = macro_proof_byte(lexer);
@@ -366,16 +366,16 @@ static bool bare_suffix_has_attribute(TSLexer *lexer, const MacroAttributeSymbol
     if (attribute_prefix_add(&index, PREFIX_OTHER, 0)) {
         for (uint32_t i = index.length - 1; i-- > 0;) {
             AttributePrefixToken *item = &index.tokens[i], *next = &index.tokens[i + 1];
-            if (item->kind == '[' && item->match > i && attribute_prefix_double_bracket(index.tokens, i)) {
-                item->literal = true;
+            if (item->kind == '=' || attribute_prefix_double_bracket(index.tokens, i)) {
+                item->suffix_anchor = true;
             } else if (item->kind >= PREFIX_NAME && next->kind == '(' && next->match > i + 1 && next->match < index.length - 1) {
-                item->literal = item->kind == PREFIX_GNU_ATTRIBUTE || index.tokens[next->match + 1].literal;
+                item->suffix_anchor = item->kind == PREFIX_GNU_ATTRIBUTE || index.tokens[next->match + 1].suffix_anchor;
             } else if (item->kind == PREFIX_NAME && next->kind != '(') {
-                item->literal = next->literal;
-                macro_proof_store(symbols->suffix_memo, (MacroProofKey){item->byte, BARE_ATTRIBUTE_EVIDENCE}, item->literal);
+                item->suffix_anchor = next->suffix_anchor;
+                macro_proof_store(symbols->suffix_memo, (MacroProofKey){item->byte, BARE_ATTRIBUTE_EVIDENCE}, item->suffix_anchor);
             }
         }
-        found = index.tokens[0].literal;
+        found = index.tokens[0].suffix_anchor;
     }
     free(index.tokens);
     return found;
@@ -384,10 +384,10 @@ static bool bare_suffix_has_attribute(TSLexer *lexer, const MacroAttributeSymbol
 static bool function_macro_bare_start(TSLexer *lexer, const MacroAttributeSymbols *symbols, const MacroName *name, uint32_t byte, const TSLexerCheckpoint *start, bool escaped) {
     if (attribute_prefix_name_kind(name) != PREFIX_NAME) return false;
     int32_t next = lexer->lookahead;
-    if (!escaped && next != '[' && !preproc_word(next, false)) return false;
+    if (!escaped && next != '=' && next != '[' && !preproc_word(next, false)) return false;
     MacroProofKey key = {byte, BARE_ATTRIBUTE_EVIDENCE};
     unsigned cached = macro_proof_lookup(symbols->suffix_memo, key);
-    bool accepted = cached ? cached == 2 : bare_suffix_has_attribute(lexer, symbols, escaped);
+    bool accepted = cached ? cached == 2 : bare_suffix_has_anchor(lexer, symbols, escaped);
     if (!cached) macro_proof_store(symbols->suffix_memo, key, accepted);
     if (!accepted) return false;
     lexer->mark_end_at(lexer, start);

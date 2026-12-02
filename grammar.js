@@ -1528,8 +1528,8 @@ module.exports = Object.assign(
             field('declarator', alias($._initialized_parenthesized_declarator, $.parenthesized_declarator)),
             field('parameters', $.parameter_list)
           ),
-        _gnu_object_attributes: ($) => gnuObjectAttributes($, false),
-        _bare_first_object_attributes: ($) => gnuObjectAttributes($, true),
+        _gnu_object_attributes: ($) => gnuObjectAttributes($, 'ordinary'),
+        _bare_first_object_attributes: ($) => gnuObjectAttributes($, 'bare'),
         attributed_field_declarator: ($) => seq($._unattributed_field_declarator, repeat1($.attribute_declaration)),
         attributed_type_declarator: ($) => seq($._unattributed_type_declarator, repeat1($.attribute_declaration)),
 
@@ -1681,12 +1681,23 @@ module.exports = Object.assign(
             prec.dynamic(PREC.ATTRIBUTED_INITIALIZER, sym('_gnu_attributed_init_declarator'))
           ),
         _gnu_attributed_init_declarator: ($) =>
-          initDeclaratorRule($, alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)),
+          initDeclaratorRule(
+            $,
+            choice(
+              alias(sym('_gnu_attributed_declarator'), $.attributed_declarator),
+              alias(sym('_bare_object_before_initializer'), $.attributed_declarator)
+            )
+          ),
+        _bare_object_before_initializer: ($) =>
+          seq($._trailing_macro_object_declarator, gnuObjectAttributes($, 'before-initializer')),
         _inferred_attributed_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_inferred_attributed_object_declarator'), $.attributed_declarator)),
         _inferred_attributed_object_declarator: ($) =>
           choice(
-            seq(choice($.parenthesized_declarator, $.attributed_declarator), $._bare_first_object_attributes),
+            seq(
+              choice($.parenthesized_declarator, $.attributed_declarator),
+              choice($._bare_first_object_attributes, gnuObjectAttributes($, 'before-initializer'))
+            ),
             seq(
               $._trailing_macro_object_declarator,
               choice(
@@ -3169,15 +3180,17 @@ function objectDeclaratorRule($, pointer = $.pointer_declarator) {
 
 /**
  * @param {import('./types/treeSitterDsl').GrammarSymbols<'_trailing_macro_attribute_specifier' | '_object_suffix_element' | 'attribute_specifier' | 'attribute_declaration' | 'macro_specifier' | 'gnu_asm_expression'>} $
- * @param {boolean} bareFirst
+ * @param {'ordinary' | 'bare' | 'before-initializer'} form
  */
-function gnuObjectAttributes($, bareFirst) {
+function gnuObjectAttributes($, form) {
   const macro = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
   const bare = alias(sym('_function_macro_specifier'), $.macro_specifier);
   const grouped = choice(macro, $.gnu_asm_expression);
   const anchored = seq(choice($.attribute_specifier, $.attribute_declaration), repeat($._object_suffix_element));
   const afterBare = seq(bare, repeat(choice(bare, grouped)));
-  if (bareFirst) return prec.right(seq(sym('_bare_object_suffix_start'), afterBare, anchored));
+  if (form === 'before-initializer')
+    return prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, seq(sym('_bare_object_suffix_start'), afterBare));
+  if (form === 'bare') return prec.right(seq(sym('_bare_object_suffix_start'), afterBare, anchored));
   const tail = choice(seq(optional(afterBare), anchored), prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, afterBare));
   const afterCall = seq(macro, repeat(grouped), optional(tail));
   return prec.right(choice(anchored, afterCall, seq($.gnu_asm_expression, choice(tail, afterCall))));

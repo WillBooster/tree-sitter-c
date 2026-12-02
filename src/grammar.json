@@ -16022,13 +16022,27 @@
           "type": "FIELD",
           "name": "declarator",
           "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_gnu_attributed_declarator"
-            },
-            "named": true,
-            "value": "attributed_declarator"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_gnu_attributed_declarator"
+                },
+                "named": true,
+                "value": "attributed_declarator"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_bare_object_before_initializer"
+                },
+                "named": true,
+                "value": "attributed_declarator"
+              }
+            ]
           }
         },
         {
@@ -16048,6 +16062,77 @@
               {
                 "type": "SYMBOL",
                 "name": "expression"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_bare_object_before_initializer": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_trailing_macro_object_declarator"
+        },
+        {
+          "type": "PREC_DYNAMIC",
+          "value": -11,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_bare_object_suffix_start"
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_function_macro_specifier"
+                    },
+                    "named": true,
+                    "value": "macro_specifier"
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_function_macro_specifier"
+                          },
+                          "named": true,
+                          "value": "macro_specifier"
+                        },
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_trailing_macro_attribute_specifier"
+                              },
+                              "named": true,
+                              "value": "attribute_specifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "gnu_asm_expression"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -16113,8 +16198,75 @@
               ]
             },
             {
-              "type": "SYMBOL",
-              "name": "_bare_first_object_attributes"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_bare_first_object_attributes"
+                },
+                {
+                  "type": "PREC_DYNAMIC",
+                  "value": -11,
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_bare_object_suffix_start"
+                      },
+                      {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_function_macro_specifier"
+                            },
+                            "named": true,
+                            "value": "macro_specifier"
+                          },
+                          {
+                            "type": "REPEAT",
+                            "content": {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "_function_macro_specifier"
+                                  },
+                                  "named": true,
+                                  "value": "macro_specifier"
+                                },
+                                {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "_trailing_macro_attribute_specifier"
+                                      },
+                                      "named": true,
+                                      "value": "attribute_specifier"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "gnu_asm_expression"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },
