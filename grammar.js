@@ -1892,6 +1892,9 @@ module.exports = Object.assign(
 
         _sized_bit_int_specifier: ($) => sizedTypeSpecifier($.bit_int_specifier),
 
+        _attributed_sized_base: () =>
+          prec.dynamic(2 - 2 * PREC.PAREN_DECLARATOR, alias(sym('_sized_primitive_type'), sym('primitive_type'))),
+
         _sized_primitive_type: () =>
           token(choice(...primitiveTypeKeywords.filter((word) => !['void', 'bool', '_Bool'].includes(word)))),
 
@@ -3329,23 +3332,17 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
     : sym('type_qualifier');
   const attribute = prec.dynamic(2, sym('attribute_specifier'));
   const interleaved = repeat(choice(attribute, qualifiers));
-  const modifiers = repeat(seq(interleaved, modifier));
+  const nextModifier = choice(
+    seq(repeat(qualifiers), modifier),
+    seq(repeat(qualifiers), attribute, interleaved, prec.dynamic(1 - PREC.PAREN_DECLARATOR, modifier))
+  );
+  const modifiers = repeat(nextModifier);
   const plainModifiers = repeat(seq(repeat(qualifiers), modifier));
   const knownTail = seq(repeat(qualifiers), field('type', knownType), modifiers);
-  const attributedType = opaqueType
-    ? prec.dynamic(1 - PREC.PAREN_DECLARATOR, alias(sym('_sized_primitive_type'), sym('primitive_type')))
-    : knownType;
+  const attributedType = opaqueType ? sym('_attributed_sized_base') : knownType;
   const attributedTail = seq(interleaved, field('type', attributedType), modifiers);
   return choice(
-    seq(
-      field('type', knownType),
-      repeat1(
-        choice(
-          seq(repeat(qualifiers), modifier),
-          seq(repeat(qualifiers), attribute, interleaved, prec.dynamic(1 - PREC.PAREN_DECLARATOR, modifier))
-        )
-      )
-    ),
+    seq(field('type', knownType), repeat1(nextModifier)),
     seq(modifier, plainModifiers, allowImplicitType ? optional(knownTail) : knownTail),
     seq(
       modifier,

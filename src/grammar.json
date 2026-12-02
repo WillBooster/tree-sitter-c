@@ -13647,58 +13647,127 @@
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "PREC_DYNAMIC",
-                                  "value": 2,
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "attribute_specifier"
-                                  }
-                                },
-                                {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "REPEAT",
+                                "content": {
                                   "type": "SYMBOL",
                                   "name": "type_qualifier"
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "signed"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "unsigned"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "long"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "short"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Complex"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Imaginary"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "__complex__"
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
-                            "type": "CHOICE",
+                            "type": "SEQ",
                             "members": [
                               {
-                                "type": "STRING",
-                                "value": "signed"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "unsigned"
+                                "type": "PREC_DYNAMIC",
+                                "value": 2,
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "long"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "PREC_DYNAMIC",
+                                      "value": 2,
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "attribute_specifier"
+                                      }
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "type_qualifier"
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "short"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Complex"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Imaginary"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "__complex__"
+                                "type": "PREC_DYNAMIC",
+                                "value": 11,
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "signed"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "unsigned"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "long"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "short"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Complex"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Imaginary"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "__complex__"
+                                    }
+                                  ]
+                                }
                               }
                             ]
                           }
@@ -13843,74 +13912,134 @@
                       "type": "FIELD",
                       "name": "type",
                       "content": {
-                        "type": "PREC_DYNAMIC",
-                        "value": 11,
-                        "content": {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_sized_primitive_type"
-                          },
-                          "named": true,
-                          "value": "primitive_type"
-                        }
+                        "type": "SYMBOL",
+                        "name": "_attributed_sized_base"
                       }
                     },
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "PREC_DYNAMIC",
-                                  "value": 2,
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "attribute_specifier"
-                                  }
-                                },
-                                {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "REPEAT",
+                                "content": {
                                   "type": "SYMBOL",
                                   "name": "type_qualifier"
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "signed"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "unsigned"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "long"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "short"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Complex"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Imaginary"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "__complex__"
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
-                            "type": "CHOICE",
+                            "type": "SEQ",
                             "members": [
                               {
-                                "type": "STRING",
-                                "value": "signed"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "unsigned"
+                                "type": "PREC_DYNAMIC",
+                                "value": 2,
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "long"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "PREC_DYNAMIC",
+                                      "value": 2,
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "attribute_specifier"
+                                      }
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "type_qualifier"
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "short"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Complex"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Imaginary"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "__complex__"
+                                "type": "PREC_DYNAMIC",
+                                "value": 11,
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "signed"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "unsigned"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "long"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "short"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Complex"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Imaginary"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "__complex__"
+                                    }
+                                  ]
+                                }
                               }
                             ]
                           }
@@ -13962,58 +14091,127 @@
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "PREC_DYNAMIC",
-                                  "value": 2,
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "attribute_specifier"
-                                  }
-                                },
-                                {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "REPEAT",
+                                "content": {
                                   "type": "SYMBOL",
                                   "name": "type_qualifier"
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "signed"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "unsigned"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "long"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "short"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Complex"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Imaginary"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "__complex__"
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
-                            "type": "CHOICE",
+                            "type": "SEQ",
                             "members": [
                               {
-                                "type": "STRING",
-                                "value": "signed"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "unsigned"
+                                "type": "PREC_DYNAMIC",
+                                "value": 2,
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "long"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "PREC_DYNAMIC",
+                                      "value": 2,
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "attribute_specifier"
+                                      }
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "type_qualifier"
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "short"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Complex"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Imaginary"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "__complex__"
+                                "type": "PREC_DYNAMIC",
+                                "value": 11,
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "signed"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "unsigned"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "long"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "short"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Complex"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Imaginary"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "__complex__"
+                                    }
+                                  ]
+                                }
                               }
                             ]
                           }
@@ -14050,74 +14248,134 @@
                               "type": "FIELD",
                               "name": "type",
                               "content": {
-                                "type": "PREC_DYNAMIC",
-                                "value": 11,
-                                "content": {
-                                  "type": "ALIAS",
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "_sized_primitive_type"
-                                  },
-                                  "named": true,
-                                  "value": "primitive_type"
-                                }
+                                "type": "SYMBOL",
+                                "name": "_attributed_sized_base"
                               }
                             },
                             {
                               "type": "REPEAT",
                               "content": {
-                                "type": "SEQ",
+                                "type": "CHOICE",
                                 "members": [
                                   {
-                                    "type": "REPEAT",
-                                    "content": {
-                                      "type": "CHOICE",
-                                      "members": [
-                                        {
-                                          "type": "PREC_DYNAMIC",
-                                          "value": 2,
-                                          "content": {
-                                            "type": "SYMBOL",
-                                            "name": "attribute_specifier"
-                                          }
-                                        },
-                                        {
+                                    "type": "SEQ",
+                                    "members": [
+                                      {
+                                        "type": "REPEAT",
+                                        "content": {
                                           "type": "SYMBOL",
                                           "name": "type_qualifier"
                                         }
-                                      ]
-                                    }
+                                      },
+                                      {
+                                        "type": "CHOICE",
+                                        "members": [
+                                          {
+                                            "type": "STRING",
+                                            "value": "signed"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "unsigned"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "long"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "short"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "_Complex"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "_Imaginary"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "__complex__"
+                                          }
+                                        ]
+                                      }
+                                    ]
                                   },
                                   {
-                                    "type": "CHOICE",
+                                    "type": "SEQ",
                                     "members": [
                                       {
-                                        "type": "STRING",
-                                        "value": "signed"
+                                        "type": "REPEAT",
+                                        "content": {
+                                          "type": "SYMBOL",
+                                          "name": "type_qualifier"
+                                        }
                                       },
                                       {
-                                        "type": "STRING",
-                                        "value": "unsigned"
+                                        "type": "PREC_DYNAMIC",
+                                        "value": 2,
+                                        "content": {
+                                          "type": "SYMBOL",
+                                          "name": "attribute_specifier"
+                                        }
                                       },
                                       {
-                                        "type": "STRING",
-                                        "value": "long"
+                                        "type": "REPEAT",
+                                        "content": {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "PREC_DYNAMIC",
+                                              "value": 2,
+                                              "content": {
+                                                "type": "SYMBOL",
+                                                "name": "attribute_specifier"
+                                              }
+                                            },
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "type_qualifier"
+                                            }
+                                          ]
+                                        }
                                       },
                                       {
-                                        "type": "STRING",
-                                        "value": "short"
-                                      },
-                                      {
-                                        "type": "STRING",
-                                        "value": "_Complex"
-                                      },
-                                      {
-                                        "type": "STRING",
-                                        "value": "_Imaginary"
-                                      },
-                                      {
-                                        "type": "STRING",
-                                        "value": "__complex__"
+                                        "type": "PREC_DYNAMIC",
+                                        "value": 11,
+                                        "content": {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "STRING",
+                                              "value": "signed"
+                                            },
+                                            {
+                                              "type": "STRING",
+                                              "value": "unsigned"
+                                            },
+                                            {
+                                              "type": "STRING",
+                                              "value": "long"
+                                            },
+                                            {
+                                              "type": "STRING",
+                                              "value": "short"
+                                            },
+                                            {
+                                              "type": "STRING",
+                                              "value": "_Complex"
+                                            },
+                                            {
+                                              "type": "STRING",
+                                              "value": "_Imaginary"
+                                            },
+                                            {
+                                              "type": "STRING",
+                                              "value": "__complex__"
+                                            }
+                                          ]
+                                        }
                                       }
                                     ]
                                   }
@@ -14184,58 +14442,127 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SEQ",
+                "type": "CHOICE",
                 "members": [
                   {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "PREC_DYNAMIC",
-                          "value": 2,
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          }
-                        },
-                        {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
                           "type": "SYMBOL",
                           "name": "type_qualifier"
                         }
-                      ]
-                    }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "type": "CHOICE",
+                    "type": "SEQ",
                     "members": [
                       {
-                        "type": "STRING",
-                        "value": "signed"
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "type_qualifier"
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "unsigned"
+                        "type": "PREC_DYNAMIC",
+                        "value": 2,
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "attribute_specifier"
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "long"
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "PREC_DYNAMIC",
+                              "value": 2,
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "attribute_specifier"
+                              }
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            }
+                          ]
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
+                        "type": "PREC_DYNAMIC",
+                        "value": 11,
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "signed"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "unsigned"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "long"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "short"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "_Complex"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "_Imaginary"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "__complex__"
+                            }
+                          ]
+                        }
                       }
                     ]
                   }
@@ -14346,58 +14673,127 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SEQ",
+                "type": "CHOICE",
                 "members": [
                   {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "PREC_DYNAMIC",
-                          "value": 2,
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          }
-                        },
-                        {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
                           "type": "SYMBOL",
                           "name": "type_qualifier"
                         }
-                      ]
-                    }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "type": "CHOICE",
+                    "type": "SEQ",
                     "members": [
                       {
-                        "type": "STRING",
-                        "value": "signed"
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "type_qualifier"
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "unsigned"
+                        "type": "PREC_DYNAMIC",
+                        "value": 2,
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "attribute_specifier"
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "long"
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "PREC_DYNAMIC",
+                              "value": 2,
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "attribute_specifier"
+                              }
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            }
+                          ]
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
+                        "type": "PREC_DYNAMIC",
+                        "value": 11,
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "signed"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "unsigned"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "long"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "short"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "_Complex"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "_Imaginary"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "__complex__"
+                            }
+                          ]
+                        }
                       }
                     ]
                   }
@@ -14659,58 +15055,127 @@
                 {
                   "type": "REPEAT",
                   "content": {
-                    "type": "SEQ",
+                    "type": "CHOICE",
                     "members": [
                       {
-                        "type": "REPEAT",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "PREC_DYNAMIC",
-                              "value": 2,
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "attribute_specifier"
-                              }
-                            },
-                            {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "REPEAT",
+                            "content": {
                               "type": "SYMBOL",
                               "name": "type_qualifier"
                             }
-                          ]
-                        }
+                          },
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": "signed"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "unsigned"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "long"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "short"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "_Complex"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "_Imaginary"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "__complex__"
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
-                        "type": "CHOICE",
+                        "type": "SEQ",
                         "members": [
                           {
-                            "type": "STRING",
-                            "value": "signed"
+                            "type": "REPEAT",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            }
                           },
                           {
-                            "type": "STRING",
-                            "value": "unsigned"
+                            "type": "PREC_DYNAMIC",
+                            "value": 2,
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "attribute_specifier"
+                            }
                           },
                           {
-                            "type": "STRING",
-                            "value": "long"
+                            "type": "REPEAT",
+                            "content": {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "PREC_DYNAMIC",
+                                  "value": 2,
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "attribute_specifier"
+                                  }
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                }
+                              ]
+                            }
                           },
                           {
-                            "type": "STRING",
-                            "value": "short"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "_Complex"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "_Imaginary"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "__complex__"
+                            "type": "PREC_DYNAMIC",
+                            "value": 11,
+                            "content": {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "STRING",
+                                  "value": "signed"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "unsigned"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "long"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "short"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "_Complex"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "_Imaginary"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "__complex__"
+                                }
+                              ]
+                            }
                           }
                         ]
                       }
@@ -14857,58 +15322,127 @@
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "PREC_DYNAMIC",
-                                  "value": 2,
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "attribute_specifier"
-                                  }
-                                },
-                                {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "REPEAT",
+                                "content": {
                                   "type": "SYMBOL",
                                   "name": "type_qualifier"
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "signed"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "unsigned"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "long"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "short"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Complex"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Imaginary"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "__complex__"
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
-                            "type": "CHOICE",
+                            "type": "SEQ",
                             "members": [
                               {
-                                "type": "STRING",
-                                "value": "signed"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "unsigned"
+                                "type": "PREC_DYNAMIC",
+                                "value": 2,
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "long"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "PREC_DYNAMIC",
+                                      "value": 2,
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "attribute_specifier"
+                                      }
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "type_qualifier"
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "short"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Complex"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Imaginary"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "__complex__"
+                                "type": "PREC_DYNAMIC",
+                                "value": 11,
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "signed"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "unsigned"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "long"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "short"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Complex"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Imaginary"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "__complex__"
+                                    }
+                                  ]
+                                }
                               }
                             ]
                           }
@@ -14960,58 +15494,127 @@
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "PREC_DYNAMIC",
-                                  "value": 2,
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "attribute_specifier"
-                                  }
-                                },
-                                {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "REPEAT",
+                                "content": {
                                   "type": "SYMBOL",
                                   "name": "type_qualifier"
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "signed"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "unsigned"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "long"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "short"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Complex"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Imaginary"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "__complex__"
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
-                            "type": "CHOICE",
+                            "type": "SEQ",
                             "members": [
                               {
-                                "type": "STRING",
-                                "value": "signed"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "unsigned"
+                                "type": "PREC_DYNAMIC",
+                                "value": 2,
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "long"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "PREC_DYNAMIC",
+                                      "value": 2,
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "attribute_specifier"
+                                      }
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "type_qualifier"
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "short"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Complex"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Imaginary"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "__complex__"
+                                "type": "PREC_DYNAMIC",
+                                "value": 11,
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "signed"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "unsigned"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "long"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "short"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Complex"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Imaginary"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "__complex__"
+                                    }
+                                  ]
+                                }
                               }
                             ]
                           }
@@ -15052,58 +15655,127 @@
                         {
                           "type": "REPEAT",
                           "content": {
-                            "type": "SEQ",
+                            "type": "CHOICE",
                             "members": [
                               {
-                                "type": "REPEAT",
-                                "content": {
-                                  "type": "CHOICE",
-                                  "members": [
-                                    {
-                                      "type": "PREC_DYNAMIC",
-                                      "value": 2,
-                                      "content": {
-                                        "type": "SYMBOL",
-                                        "name": "attribute_specifier"
-                                      }
-                                    },
-                                    {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "REPEAT",
+                                    "content": {
                                       "type": "SYMBOL",
                                       "name": "type_qualifier"
                                     }
-                                  ]
-                                }
+                                  },
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "STRING",
+                                        "value": "signed"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "unsigned"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "long"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "short"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "_Complex"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "_Imaginary"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "__complex__"
+                                      }
+                                    ]
+                                  }
+                                ]
                               },
                               {
-                                "type": "CHOICE",
+                                "type": "SEQ",
                                 "members": [
                                   {
-                                    "type": "STRING",
-                                    "value": "signed"
+                                    "type": "REPEAT",
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "type_qualifier"
+                                    }
                                   },
                                   {
-                                    "type": "STRING",
-                                    "value": "unsigned"
+                                    "type": "PREC_DYNAMIC",
+                                    "value": 2,
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "attribute_specifier"
+                                    }
                                   },
                                   {
-                                    "type": "STRING",
-                                    "value": "long"
+                                    "type": "REPEAT",
+                                    "content": {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "PREC_DYNAMIC",
+                                          "value": 2,
+                                          "content": {
+                                            "type": "SYMBOL",
+                                            "name": "attribute_specifier"
+                                          }
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "type_qualifier"
+                                        }
+                                      ]
+                                    }
                                   },
                                   {
-                                    "type": "STRING",
-                                    "value": "short"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "_Complex"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "_Imaginary"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "__complex__"
+                                    "type": "PREC_DYNAMIC",
+                                    "value": 11,
+                                    "content": {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "STRING",
+                                          "value": "signed"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": "unsigned"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": "long"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": "short"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": "_Complex"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": "_Imaginary"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": "__complex__"
+                                        }
+                                      ]
+                                    }
                                   }
                                 ]
                               }
@@ -15524,22 +16196,14 @@
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "PREC_DYNAMIC",
-                                  "value": 2,
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "attribute_specifier"
-                                  }
-                                },
-                                {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "REPEAT",
+                                "content": {
                                   "type": "CHOICE",
                                   "members": [
                                     {
@@ -15552,39 +16216,134 @@
                                     }
                                   ]
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "signed"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "unsigned"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "long"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "short"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Complex"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Imaginary"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "__complex__"
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
-                            "type": "CHOICE",
+                            "type": "SEQ",
                             "members": [
                               {
-                                "type": "STRING",
-                                "value": "signed"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "type_qualifier"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "storage_class_specifier"
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "unsigned"
+                                "type": "PREC_DYNAMIC",
+                                "value": 2,
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "long"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "PREC_DYNAMIC",
+                                      "value": 2,
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "attribute_specifier"
+                                      }
+                                    },
+                                    {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "type_qualifier"
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "storage_class_specifier"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "short"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Complex"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Imaginary"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "__complex__"
+                                "type": "PREC_DYNAMIC",
+                                "value": 11,
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "signed"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "unsigned"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "long"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "short"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Complex"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Imaginary"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "__complex__"
+                                    }
+                                  ]
+                                }
                               }
                             ]
                           }
@@ -15756,38 +16515,21 @@
                       "type": "FIELD",
                       "name": "type",
                       "content": {
-                        "type": "PREC_DYNAMIC",
-                        "value": 11,
-                        "content": {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_sized_primitive_type"
-                          },
-                          "named": true,
-                          "value": "primitive_type"
-                        }
+                        "type": "SYMBOL",
+                        "name": "_attributed_sized_base"
                       }
                     },
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "PREC_DYNAMIC",
-                                  "value": 2,
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "attribute_specifier"
-                                  }
-                                },
-                                {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "REPEAT",
+                                "content": {
                                   "type": "CHOICE",
                                   "members": [
                                     {
@@ -15800,39 +16542,134 @@
                                     }
                                   ]
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "signed"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "unsigned"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "long"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "short"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Complex"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Imaginary"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "__complex__"
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
-                            "type": "CHOICE",
+                            "type": "SEQ",
                             "members": [
                               {
-                                "type": "STRING",
-                                "value": "signed"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "type_qualifier"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "storage_class_specifier"
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "unsigned"
+                                "type": "PREC_DYNAMIC",
+                                "value": 2,
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "long"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "PREC_DYNAMIC",
+                                      "value": 2,
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "attribute_specifier"
+                                      }
+                                    },
+                                    {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "type_qualifier"
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "storage_class_specifier"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "short"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Complex"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Imaginary"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "__complex__"
+                                "type": "PREC_DYNAMIC",
+                                "value": 11,
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "signed"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "unsigned"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "long"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "short"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Complex"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Imaginary"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "__complex__"
+                                    }
+                                  ]
+                                }
                               }
                             ]
                           }
@@ -15884,22 +16721,14 @@
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "PREC_DYNAMIC",
-                                  "value": 2,
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "attribute_specifier"
-                                  }
-                                },
-                                {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "REPEAT",
+                                "content": {
                                   "type": "CHOICE",
                                   "members": [
                                     {
@@ -15912,39 +16741,134 @@
                                     }
                                   ]
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "signed"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "unsigned"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "long"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "short"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Complex"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Imaginary"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "__complex__"
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
-                            "type": "CHOICE",
+                            "type": "SEQ",
                             "members": [
                               {
-                                "type": "STRING",
-                                "value": "signed"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "type_qualifier"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "storage_class_specifier"
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "unsigned"
+                                "type": "PREC_DYNAMIC",
+                                "value": 2,
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "long"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "PREC_DYNAMIC",
+                                      "value": 2,
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "attribute_specifier"
+                                      }
+                                    },
+                                    {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "type_qualifier"
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "storage_class_specifier"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "short"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Complex"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Imaginary"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "__complex__"
+                                "type": "PREC_DYNAMIC",
+                                "value": 11,
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "signed"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "unsigned"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "long"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "short"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Complex"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Imaginary"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "__complex__"
+                                    }
+                                  ]
+                                }
                               }
                             ]
                           }
@@ -15990,38 +16914,21 @@
                               "type": "FIELD",
                               "name": "type",
                               "content": {
-                                "type": "PREC_DYNAMIC",
-                                "value": 11,
-                                "content": {
-                                  "type": "ALIAS",
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "_sized_primitive_type"
-                                  },
-                                  "named": true,
-                                  "value": "primitive_type"
-                                }
+                                "type": "SYMBOL",
+                                "name": "_attributed_sized_base"
                               }
                             },
                             {
                               "type": "REPEAT",
                               "content": {
-                                "type": "SEQ",
+                                "type": "CHOICE",
                                 "members": [
                                   {
-                                    "type": "REPEAT",
-                                    "content": {
-                                      "type": "CHOICE",
-                                      "members": [
-                                        {
-                                          "type": "PREC_DYNAMIC",
-                                          "value": 2,
-                                          "content": {
-                                            "type": "SYMBOL",
-                                            "name": "attribute_specifier"
-                                          }
-                                        },
-                                        {
+                                    "type": "SEQ",
+                                    "members": [
+                                      {
+                                        "type": "REPEAT",
+                                        "content": {
                                           "type": "CHOICE",
                                           "members": [
                                             {
@@ -16034,39 +16941,134 @@
                                             }
                                           ]
                                         }
-                                      ]
-                                    }
+                                      },
+                                      {
+                                        "type": "CHOICE",
+                                        "members": [
+                                          {
+                                            "type": "STRING",
+                                            "value": "signed"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "unsigned"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "long"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "short"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "_Complex"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "_Imaginary"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "__complex__"
+                                          }
+                                        ]
+                                      }
+                                    ]
                                   },
                                   {
-                                    "type": "CHOICE",
+                                    "type": "SEQ",
                                     "members": [
                                       {
-                                        "type": "STRING",
-                                        "value": "signed"
+                                        "type": "REPEAT",
+                                        "content": {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "type_qualifier"
+                                            },
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "storage_class_specifier"
+                                            }
+                                          ]
+                                        }
                                       },
                                       {
-                                        "type": "STRING",
-                                        "value": "unsigned"
+                                        "type": "PREC_DYNAMIC",
+                                        "value": 2,
+                                        "content": {
+                                          "type": "SYMBOL",
+                                          "name": "attribute_specifier"
+                                        }
                                       },
                                       {
-                                        "type": "STRING",
-                                        "value": "long"
+                                        "type": "REPEAT",
+                                        "content": {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "PREC_DYNAMIC",
+                                              "value": 2,
+                                              "content": {
+                                                "type": "SYMBOL",
+                                                "name": "attribute_specifier"
+                                              }
+                                            },
+                                            {
+                                              "type": "CHOICE",
+                                              "members": [
+                                                {
+                                                  "type": "SYMBOL",
+                                                  "name": "type_qualifier"
+                                                },
+                                                {
+                                                  "type": "SYMBOL",
+                                                  "name": "storage_class_specifier"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
                                       },
                                       {
-                                        "type": "STRING",
-                                        "value": "short"
-                                      },
-                                      {
-                                        "type": "STRING",
-                                        "value": "_Complex"
-                                      },
-                                      {
-                                        "type": "STRING",
-                                        "value": "_Imaginary"
-                                      },
-                                      {
-                                        "type": "STRING",
-                                        "value": "__complex__"
+                                        "type": "PREC_DYNAMIC",
+                                        "value": 11,
+                                        "content": {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "STRING",
+                                              "value": "signed"
+                                            },
+                                            {
+                                              "type": "STRING",
+                                              "value": "unsigned"
+                                            },
+                                            {
+                                              "type": "STRING",
+                                              "value": "long"
+                                            },
+                                            {
+                                              "type": "STRING",
+                                              "value": "short"
+                                            },
+                                            {
+                                              "type": "STRING",
+                                              "value": "_Complex"
+                                            },
+                                            {
+                                              "type": "STRING",
+                                              "value": "_Imaginary"
+                                            },
+                                            {
+                                              "type": "STRING",
+                                              "value": "__complex__"
+                                            }
+                                          ]
+                                        }
                                       }
                                     ]
                                   }
@@ -16133,22 +17135,14 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SEQ",
+                "type": "CHOICE",
                 "members": [
                   {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "PREC_DYNAMIC",
-                          "value": 2,
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          }
-                        },
-                        {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
                           "type": "CHOICE",
                           "members": [
                             {
@@ -16161,39 +17155,134 @@
                             }
                           ]
                         }
-                      ]
-                    }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "type": "CHOICE",
+                    "type": "SEQ",
                     "members": [
                       {
-                        "type": "STRING",
-                        "value": "signed"
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "storage_class_specifier"
+                            }
+                          ]
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "unsigned"
+                        "type": "PREC_DYNAMIC",
+                        "value": 2,
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "attribute_specifier"
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "long"
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "PREC_DYNAMIC",
+                              "value": 2,
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "attribute_specifier"
+                              }
+                            },
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "storage_class_specifier"
+                                }
+                              ]
+                            }
+                          ]
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
+                        "type": "PREC_DYNAMIC",
+                        "value": 11,
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "signed"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "unsigned"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "long"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "short"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "_Complex"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "_Imaginary"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "__complex__"
+                            }
+                          ]
+                        }
                       }
                     ]
                   }
@@ -16322,22 +17411,14 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SEQ",
+                "type": "CHOICE",
                 "members": [
                   {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "PREC_DYNAMIC",
-                          "value": 2,
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          }
-                        },
-                        {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
                           "type": "CHOICE",
                           "members": [
                             {
@@ -16350,39 +17431,134 @@
                             }
                           ]
                         }
-                      ]
-                    }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "type": "CHOICE",
+                    "type": "SEQ",
                     "members": [
                       {
-                        "type": "STRING",
-                        "value": "signed"
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "storage_class_specifier"
+                            }
+                          ]
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "unsigned"
+                        "type": "PREC_DYNAMIC",
+                        "value": 2,
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "attribute_specifier"
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "long"
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "PREC_DYNAMIC",
+                              "value": 2,
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "attribute_specifier"
+                              }
+                            },
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "storage_class_specifier"
+                                }
+                              ]
+                            }
+                          ]
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
+                        "type": "PREC_DYNAMIC",
+                        "value": 11,
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "signed"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "unsigned"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "long"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "short"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "_Complex"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "_Imaginary"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "__complex__"
+                            }
+                          ]
+                        }
                       }
                     ]
                   }
@@ -16697,22 +17873,14 @@
                 {
                   "type": "REPEAT",
                   "content": {
-                    "type": "SEQ",
+                    "type": "CHOICE",
                     "members": [
                       {
-                        "type": "REPEAT",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "PREC_DYNAMIC",
-                              "value": 2,
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "attribute_specifier"
-                              }
-                            },
-                            {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "REPEAT",
+                            "content": {
                               "type": "CHOICE",
                               "members": [
                                 {
@@ -16725,39 +17893,134 @@
                                 }
                               ]
                             }
-                          ]
-                        }
+                          },
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": "signed"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "unsigned"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "long"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "short"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "_Complex"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "_Imaginary"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "__complex__"
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
-                        "type": "CHOICE",
+                        "type": "SEQ",
                         "members": [
                           {
-                            "type": "STRING",
-                            "value": "signed"
+                            "type": "REPEAT",
+                            "content": {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "storage_class_specifier"
+                                }
+                              ]
+                            }
                           },
                           {
-                            "type": "STRING",
-                            "value": "unsigned"
+                            "type": "PREC_DYNAMIC",
+                            "value": 2,
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "attribute_specifier"
+                            }
                           },
                           {
-                            "type": "STRING",
-                            "value": "long"
+                            "type": "REPEAT",
+                            "content": {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "PREC_DYNAMIC",
+                                  "value": 2,
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "attribute_specifier"
+                                  }
+                                },
+                                {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "type_qualifier"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "storage_class_specifier"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
                           },
                           {
-                            "type": "STRING",
-                            "value": "short"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "_Complex"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "_Imaginary"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "__complex__"
+                            "type": "PREC_DYNAMIC",
+                            "value": 11,
+                            "content": {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "STRING",
+                                  "value": "signed"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "unsigned"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "long"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "short"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "_Complex"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "_Imaginary"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "__complex__"
+                                }
+                              ]
+                            }
                           }
                         ]
                       }
@@ -16931,22 +18194,14 @@
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "PREC_DYNAMIC",
-                                  "value": 2,
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "attribute_specifier"
-                                  }
-                                },
-                                {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "REPEAT",
+                                "content": {
                                   "type": "CHOICE",
                                   "members": [
                                     {
@@ -16959,39 +18214,134 @@
                                     }
                                   ]
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "signed"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "unsigned"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "long"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "short"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Complex"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Imaginary"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "__complex__"
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
-                            "type": "CHOICE",
+                            "type": "SEQ",
                             "members": [
                               {
-                                "type": "STRING",
-                                "value": "signed"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "type_qualifier"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "storage_class_specifier"
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "unsigned"
+                                "type": "PREC_DYNAMIC",
+                                "value": 2,
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "long"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "PREC_DYNAMIC",
+                                      "value": 2,
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "attribute_specifier"
+                                      }
+                                    },
+                                    {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "type_qualifier"
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "storage_class_specifier"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "short"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Complex"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Imaginary"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "__complex__"
+                                "type": "PREC_DYNAMIC",
+                                "value": 11,
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "signed"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "unsigned"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "long"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "short"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Complex"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Imaginary"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "__complex__"
+                                    }
+                                  ]
+                                }
                               }
                             ]
                           }
@@ -17043,22 +18393,14 @@
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "PREC_DYNAMIC",
-                                  "value": 2,
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "attribute_specifier"
-                                  }
-                                },
-                                {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "REPEAT",
+                                "content": {
                                   "type": "CHOICE",
                                   "members": [
                                     {
@@ -17071,39 +18413,134 @@
                                     }
                                   ]
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "signed"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "unsigned"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "long"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "short"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Complex"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "_Imaginary"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "__complex__"
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
-                            "type": "CHOICE",
+                            "type": "SEQ",
                             "members": [
                               {
-                                "type": "STRING",
-                                "value": "signed"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "type_qualifier"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "storage_class_specifier"
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "unsigned"
+                                "type": "PREC_DYNAMIC",
+                                "value": 2,
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "long"
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "PREC_DYNAMIC",
+                                      "value": 2,
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "attribute_specifier"
+                                      }
+                                    },
+                                    {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "type_qualifier"
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "storage_class_specifier"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "STRING",
-                                "value": "short"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Complex"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Imaginary"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "__complex__"
+                                "type": "PREC_DYNAMIC",
+                                "value": 11,
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "signed"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "unsigned"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "long"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "short"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Complex"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Imaginary"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "__complex__"
+                                    }
+                                  ]
+                                }
                               }
                             ]
                           }
@@ -17153,22 +18590,14 @@
                         {
                           "type": "REPEAT",
                           "content": {
-                            "type": "SEQ",
+                            "type": "CHOICE",
                             "members": [
                               {
-                                "type": "REPEAT",
-                                "content": {
-                                  "type": "CHOICE",
-                                  "members": [
-                                    {
-                                      "type": "PREC_DYNAMIC",
-                                      "value": 2,
-                                      "content": {
-                                        "type": "SYMBOL",
-                                        "name": "attribute_specifier"
-                                      }
-                                    },
-                                    {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "REPEAT",
+                                    "content": {
                                       "type": "CHOICE",
                                       "members": [
                                         {
@@ -17181,39 +18610,134 @@
                                         }
                                       ]
                                     }
-                                  ]
-                                }
+                                  },
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "STRING",
+                                        "value": "signed"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "unsigned"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "long"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "short"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "_Complex"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "_Imaginary"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "__complex__"
+                                      }
+                                    ]
+                                  }
+                                ]
                               },
                               {
-                                "type": "CHOICE",
+                                "type": "SEQ",
                                 "members": [
                                   {
-                                    "type": "STRING",
-                                    "value": "signed"
+                                    "type": "REPEAT",
+                                    "content": {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "type_qualifier"
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "storage_class_specifier"
+                                        }
+                                      ]
+                                    }
                                   },
                                   {
-                                    "type": "STRING",
-                                    "value": "unsigned"
+                                    "type": "PREC_DYNAMIC",
+                                    "value": 2,
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "attribute_specifier"
+                                    }
                                   },
                                   {
-                                    "type": "STRING",
-                                    "value": "long"
+                                    "type": "REPEAT",
+                                    "content": {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "PREC_DYNAMIC",
+                                          "value": 2,
+                                          "content": {
+                                            "type": "SYMBOL",
+                                            "name": "attribute_specifier"
+                                          }
+                                        },
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "type_qualifier"
+                                            },
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "storage_class_specifier"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
                                   },
                                   {
-                                    "type": "STRING",
-                                    "value": "short"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "_Complex"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "_Imaginary"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": "__complex__"
+                                    "type": "PREC_DYNAMIC",
+                                    "value": 11,
+                                    "content": {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "STRING",
+                                          "value": "signed"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": "unsigned"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": "long"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": "short"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": "_Complex"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": "_Imaginary"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": "__complex__"
+                                        }
+                                      ]
+                                    }
                                   }
                                 ]
                               }
@@ -17229,6 +18753,19 @@
           ]
         }
       ]
+    },
+    "_attributed_sized_base": {
+      "type": "PREC_DYNAMIC",
+      "value": 22,
+      "content": {
+        "type": "ALIAS",
+        "content": {
+          "type": "SYMBOL",
+          "name": "_sized_primitive_type"
+        },
+        "named": true,
+        "value": "primitive_type"
+      }
     },
     "_sized_primitive_type": {
       "type": "TOKEN",
