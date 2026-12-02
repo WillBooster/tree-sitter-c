@@ -36,6 +36,63 @@ static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *l
     return true;
 }
 
+static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool marker, TSSymbol boundary, TSSymbol short_text, TSSymbol long_text) {
+    if (!state || !state->mark_heads.count) return false;
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    uint32_t low = 0, high = state->mark_heads.count;
+    while (low < high) {
+        uint32_t mid = low + (high - low) / 2;
+        if (state->mark_heads.items[mid].end < position.bytes) low = mid + 1;
+        else high = mid;
+    }
+    if (low == state->mark_heads.count || position.bytes < state->mark_heads.items[low].start) return false;
+    if (marker && position.bytes < state->mark_heads.items[low].end)
+        return scan_directive_argument_span(&state->mark_heads, lexer, boundary, true);
+    if (position.bytes != state->mark_heads.items[low].end) return false;
+    TSSymbol token = short_text ? short_text : long_text;
+    if (!token) return false;
+    uint32_t end = short_text ? state->mark_lines.items[low].end : state->mark_comments.items[low].end;
+    if (!short_text) {
+        uint32_t first = 0, last = state->unclosed_raw.count;
+        while (first < last) {
+            uint32_t mid = first + (last - first) / 2;
+            if (state->unclosed_raw.items[mid].start < position.bytes) first = mid + 1;
+            else last = mid;
+        }
+        if (first < state->unclosed_raw.count && state->unclosed_raw.items[first].start < end) return false;
+    }
+    while (position.bytes < end && !pragma_eof(lexer)) {
+        lexer->advance(lexer, false);
+        lexer->get_position(lexer, &position);
+    }
+    lexer->result_symbol = token;
+    lexer->mark_end(lexer);
+    return true;
+}
+
+static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput line, uint32_t start, uint32_t head) {
+    DirectiveBuffer *buffer = line.buffer;
+    if (buffer->mark_comment_close <= line.byte) {
+        DirectiveInput close = line;
+        buffer->mark_comment_close = UINT32_MAX;
+        buffer->mark_comment_end = 0;
+        while (directive_has(&close, close.index)) {
+            if (directive_next(&close) != '*' || directive_peek(&close) != '/') continue;
+            buffer->mark_comment_close = close.previous_byte;
+            directive_next(&close);
+            while (directive_has(&close, close.index) && directive_peek(&close) != '\n') directive_next(&close);
+            buffer->mark_comment_end = close.byte;
+            break;
+        }
+    }
+    if (!buffer->mark_comment_end) return;
+    directive_spans_push(&state->mark_heads, start + 1, head);
+    directive_spans_push(&state->mark_lines, head, line.byte);
+    directive_spans_push(&state->mark_comments, head, buffer->mark_comment_end);
+    buffer->failed |= state->mark_heads.failed || state->mark_lines.failed || state->mark_comments.failed;
+}
+
 static bool directive_label_skip_quote(DirectiveInput *input, int32_t quote) {
     if (quote != '"' && quote != '\'') return false;
     unsigned kind = quote == '"';
@@ -172,7 +229,7 @@ static bool directive_label_has_open_comment(DirectiveInput input) {
         directive_next(&input);
         open = !open;
     }
-    return open && !directive_label_find_close(input);
+    return open;
 }
 
 static uint32_t directive_raw_node(RawDelimiterIndex *index, const char *word, unsigned length, bool insert);

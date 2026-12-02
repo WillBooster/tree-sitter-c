@@ -448,6 +448,7 @@ module.exports = Object.assign(
         [$.type_specifier, $.macro_type_specifier],
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
+        [sym('_mark_line_head'), sym('_mark_comment_head')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -777,8 +778,22 @@ module.exports = Object.assign(
 
         preproc_params: ($) => seq(alias($._preproc_lparen, '('), commaSep(choice($.identifier, '...')), ')'),
 
+        _mark_line_head: () => sym('_preproc_pragma'),
+        _mark_comment_head: () => sym('_preproc_pragma'),
+        _mark_line_argument: ($) => seq(sym('_raw_argument_boundary'), $.preproc_arg),
+        _mark_comment_argument: () => seq(sym('_raw_argument_boundary'), sym('_preproc_directive_arg')),
         preproc_call: ($) =>
           choice(
+            ...['line', 'comment'].map((kind) =>
+              prec.dynamic(
+                kind === 'line' ? 1 : 0,
+                seq(
+                  field('directive', alias(sym('_mark_' + kind + '_head'), sym('preproc_directive'))),
+                  field('argument', alias(sym('_mark_' + kind + '_argument'), $.preproc_arg)),
+                  sym('_preproc_newline')
+                )
+              )
+            ),
             preprocCall(
               $,
               alias(sym('_preproc_pragma'), sym('preproc_directive')),

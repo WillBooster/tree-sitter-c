@@ -418,7 +418,7 @@ static bool directive_segment(EmptyDirectives *state, DirectiveInput *input) {
 static bool directive_segment_ends(const DirectiveInput *input) {
     // An unclosed raw string has already buffered the suffix through EOF. Finish it in this segment so
     // following directives do not copy the same buffered suffix again when opening a new segment.
-    if (input->buffer->raw_closings.count || (input->buffer->label_comment_limit > input->byte && input->index < input->buffer->length - input->index)) return false;
+    if (input->buffer->raw_closings.count || (input->buffer->mark_comment_close > input->byte && input->index < input->buffer->length - input->index)) return false;
     if (input->index >= DIRECTIVE_SEGMENT_UNITS) return true;
     if (input->index == input->buffer->length) return directive_lexer_segment_ends(input->buffer->lexer);
     uint32_t index = input->index, limit = input->index + DIRECTIVE_FILL_UNITS;
@@ -768,8 +768,11 @@ static bool directive_pragma_label(EmptyDirectives *state, DirectiveInput *input
     if (starts_label) line->kind = DIRECTIVE_PRAGMA_LABEL;
     if (line->kind != DIRECTIVE_PRAGMA_LABEL) return false;
     bool raw = gnu_raw_string_prefix(&word->raw) && directive_peek(input) == '"';
-    if (!raw && !(starts_label && directive_label_has_open_comment(*input))) return false;
+    bool comment = starts_label && directive_label_has_open_comment(*input);
+    if (!raw && !comment) return false;
+    uint32_t head = input->byte;
     while (directive_has(input, input->index) && directive_peek(input) != '\n') directive_next(input);
+    if (comment) directive_mark_candidates(state, *input, line->start, head);
     directive_spans_push(&state->pragma_labels, line->start + 1, input->byte);
     input->buffer->failed |= state->pragma_labels.failed;
     return true;

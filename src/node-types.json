@@ -3198,6 +3198,21 @@
     }
   },
   {
+    "type": "preproc_arg",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "preproc_arg",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "preproc_call",
     "named": true,
     "fields": {
@@ -3299,6 +3314,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "preproc_directive",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "preproc_elif",
@@ -5479,14 +5499,6 @@
     "type": "pragma_operator",
     "named": true,
     "extra": true
-  },
-  {
-    "type": "preproc_arg",
-    "named": true
-  },
-  {
-    "type": "preproc_directive",
-    "named": true
   },
   {
     "type": "preproc_empty",
