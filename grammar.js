@@ -452,6 +452,9 @@ module.exports = Object.assign(
         [sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_logical_value')],
         [sym('_guarded_condition'), sym('_guarded_ternary'), sym('_guarded_logical_middle')],
         [sym('_guarded_logical_middle'), sym('_guarded_ternary_tail'), $.conditional_expression],
+        [sym('_guarded_condition_assignment'), sym('_guarded_low_precedence_prefix'), $.assignment_expression],
+        [sym('_guarded_condition_assignment'), sym('_guarded_low_precedence_prefix')],
+        [sym('_guarded_low_precedence_prefix'), $.assignment_expression],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -878,7 +881,7 @@ module.exports = Object.assign(
           ),
         _guarded_low_precedence_prefix: ($) =>
           choice(
-            seq($._assignment_left_expression, field('operator', assignmentOperator())),
+            prec(PREC.ASSIGNMENT, seq($._assignment_left_expression, field('operator', assignmentOperator()))),
             seq(sym('_guarded_logical_operand'), '?', optional(choice($.expression, $.comma_expression)), ':')
           ),
         _guarded_ternary_tail: ($) =>
