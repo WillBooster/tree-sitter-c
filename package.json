@@ -29,6 +29,7 @@
     "src/macroProof.h",
     "src/conditionalMacro.h",
     "src/guardedElse.h",
+    "src/guardedElseNames.h",
     "src/directiveFacts.h",
     "src/emptyDirectives.h",
     "src/directiveScan.h",

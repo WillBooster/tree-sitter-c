@@ -2,10 +2,10 @@
 #ifndef TREE_SITTER_C_GUARDED_ELSE_H_
 #define TREE_SITTER_C_GUARDED_ELSE_H_
 
-#include "emptyDirectives.h"
+#include "guardedElseNames.h"
 
 typedef struct {
-    uint32_t opener;
+    uint32_t opener, name;
     int32_t *condition;
     uint32_t length;
     char comparison[32];
@@ -15,6 +15,7 @@ typedef struct {
 } GuardedElseFrame;
 
 typedef struct {
+    GuardedNames names;
     GuardedElseFrame *frames;
     uint32_t depth, capacity;
 } GuardedElseStack;
@@ -77,6 +78,7 @@ static uint8_t guarded_else_lookup(EmptyDirectives *state, TSLexer *lexer, uint3
         command = guarded_else_command(&input, &ended);
     }
     for (uint32_t j = 0; j < stack.depth; j++) free(stack.frames[j].condition);
+    free(stack.names.nodes);
     free(stack.frames);
     directive_release(&buffer);
     return state->guarded_else[first];
@@ -238,7 +240,10 @@ static bool guarded_else_has_complement(const GuardedElseFrame *frame, Directive
 static bool guarded_else_push(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command, DirectiveInput input) {
     if (!directive_grow_items((void **)&stack->frames, stack->depth, &stack->capacity, sizeof(*stack->frames))) return false;
     stack->frames[stack->depth++] = (GuardedElseFrame){.opener = i, .empty = true};
-    guarded_else_record_condition(&stack->frames[stack->depth - 1], input, command);
+    GuardedElseFrame *frame = &stack->frames[stack->depth - 1];
+    guarded_else_record_condition(frame, input, command);
+    frame->name = guarded_name_register(&stack->names, frame->condition, frame->length);
+    if (frame->length && !frame->name) input.buffer->failed = true;
     cache[i] = 1;
     return true;
 }
@@ -256,6 +261,20 @@ static bool guarded_else_changes_name(const GuardedElseFrame *frame, DirectiveIn
     return !preproc_word(directive_peek(&input), true) && directive_peek(&input) != '\\';
 }
 
+static bool guarded_else_note_mutation(GuardedNames *names, DirectiveInput input, uint32_t directive) {
+    if (!names->count) return true;
+    if (!guarded_else_skip_horizontal(&input)) return false;
+    uint32_t id = 0;
+    int32_t c;
+    while (guarded_else_name_character(&input, id != 0, &c)) {
+        id = guarded_name_step(names, id, c, false);
+        if (!id) return true;
+    }
+    if (directive_peek(&input) == '\\') return false;
+    if (id) names->nodes[id].changed = directive;
+    return true;
+}
+
 static bool guarded_else_diagnostic(DirectiveInput input) {
     if (!guarded_else_skip_horizontal(&input)) return false;
     DirectiveWord compiler = guarded_else_word(&input, directive_next(&input), false);
@@ -265,11 +284,13 @@ static bool guarded_else_diagnostic(DirectiveInput input) {
     return strcmp(command.directive, "diagnostic") == 0;
 }
 
+// code-gauge-allow functionNcss -- Opening, changing, and closing an arm update the same stack frame.
 // code-gauge-allow functionCognitiveComplexity -- Nested arms propagate ownership and macro-mutation facts together when a directive closes.
 static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command, DirectiveInput input, const EmptyDirectives *state) {
     if (guarded_else_opener(command)) return guarded_else_push(stack, cache, i, command, input);
     GuardedElseFrame *frame = &stack->frames[stack->depth - 1];
     if (strcmp(command, "endif") == 0) {
+        if (frame->name) frame->multiple_arms |= stack->names.nodes[frame->name].changed > frame->opener;
         cache[frame->opener] = !frame->alternative ? 1 : guarded_else_has_complement(frame, input, state) ? 3 : frame->direct_if && !frame->later_arm ? 4 : 2;
         free(frame->condition);
         if (!--stack->depth) return false;
@@ -287,8 +308,10 @@ static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_
         frame->empty = true;
         frame->fallback |= strcmp(command, "else") == 0;
     } else if (strcmp(command, "define") == 0 || strcmp(command, "undef") == 0) {
-        frame->multiple_arms |= guarded_else_changes_name(frame, input);
-        frame->changes_macros = true;
+        if (!guarded_else_note_mutation(&stack->names, input, i)) {
+            frame->multiple_arms |= guarded_else_changes_name(frame, input);
+            frame->changes_macros = true;
+        }
     } else if (strcmp(command, "include") == 0 || strcmp(command, "include_next") == 0 || strcmp(command, "import") == 0 ||
                (strcmp(command, "pragma") == 0 && !guarded_else_diagnostic(input))) {
         frame->multiple_arms = frame->changes_macros = true;
