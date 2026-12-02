@@ -11125,30 +11125,6 @@
         ]
       }
     },
-    "_macro_attribute_parameter": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_declaration_specifiers"
-        },
-        {
-          "type": "FIELD",
-          "name": "declarator",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_parameter_declarator"
-          }
-        },
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "attribute_specifier"
-          }
-        }
-      ]
-    },
     "_macro_attribute_argument_list": {
       "type": "SEQ",
       "members": [
@@ -11568,7 +11544,7 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_macro_attribute_parameter"
+                    "name": "_named_parameter_declaration"
                   },
                   "named": true,
                   "value": "parameter_declaration"
@@ -11641,7 +11617,7 @@
                         "type": "ALIAS",
                         "content": {
                           "type": "SYMBOL",
-                          "name": "_macro_attribute_parameter"
+                          "name": "_named_parameter_declaration"
                         },
                         "named": true,
                         "value": "parameter_declaration"
@@ -27760,6 +27736,47 @@
       ]
     },
     "parameter_declaration": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_named_parameter_declaration"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_declaration_specifiers"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "declarator",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_abstract_declarator"
+                  }
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "attribute_specifier"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "_named_parameter_declaration": {
       "type": "SEQ",
       "members": [
         {
@@ -27767,80 +27784,42 @@
           "name": "_declaration_specifiers"
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "FIELD",
-                  "name": "declarator",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_parameter_declarator"
-                  }
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_parameter_declarator"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "attribute_specifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_trailing_macro_specifier"
                 },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "attribute_specifier"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_trailing_macro_specifier"
-                        },
-                        "named": true,
-                        "value": "macro_specifier"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_trailing_macro_call_expression"
-                        },
-                        "named": true,
-                        "value": "call_expression"
-                      }
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "declarator",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_abstract_declarator"
-                      }
-                    },
-                    {
-                      "type": "BLANK"
-                    }
-                  ]
+                "named": true,
+                "value": "macro_specifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_trailing_macro_call_expression"
                 },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "attribute_specifier"
-                  }
-                }
-              ]
-            }
-          ]
+                "named": true,
+                "value": "call_expression"
+              }
+            ]
+          }
         }
       ]
     },
@@ -36413,7 +36392,7 @@
                         "type": "ALIAS",
                         "content": {
                           "type": "SYMBOL",
-                          "name": "_macro_attribute_parameter"
+                          "name": "_named_parameter_declaration"
                         },
                         "named": true,
                         "value": "parameter_declaration"

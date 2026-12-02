@@ -1246,9 +1246,6 @@ module.exports = Object.assign(
 
         _post_type_macro_attribute_suffix: ($) => macroAttributeRule($, 'post-type-continuation'),
 
-        _macro_attribute_parameter: ($) =>
-          seq($._declaration_specifiers, field('declarator', $._parameter_declarator), repeat($.attribute_specifier)),
-
         _macro_attribute_argument_list: ($) => macroAttributeArgumentList(macroAttributeArgument($)),
         // A list with a type ranks two below one without, once however many types it has, so a function declarator
         // reading of the same parentheses outranks a trailing annotation only with a type: `int *CC FOO(int)` declares a
@@ -1260,7 +1257,7 @@ module.exports = Object.assign(
           ),
         _declaration_macro_attribute_arguments: ($) =>
           macroAttributeArgumentList(
-            choice(macroAttributeArgument($), alias(sym('_macro_attribute_parameter'), $.parameter_declaration))
+            choice(macroAttributeArgument($), alias(sym('_named_parameter_declaration'), $.parameter_declaration))
           ),
 
         attribute: ($) =>
@@ -1957,20 +1954,25 @@ module.exports = Object.assign(
           seq('(', commaSep1(choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier), $.variadic_parameter)), ')'),
 
         parameter_declaration: ($) =>
+          choice(
+            $._named_parameter_declaration,
+            seq(
+              $._declaration_specifiers,
+              optional(field('declarator', $._abstract_declarator)),
+              repeat($.attribute_specifier)
+            )
+          ),
+
+        _named_parameter_declaration: ($) =>
           seq(
             $._declaration_specifiers,
-            choice(
-              seq(
-                field('declarator', $._parameter_declarator),
-                repeat(
-                  choice(
-                    $.attribute_specifier,
-                    alias($._trailing_macro_specifier, $.macro_specifier),
-                    alias($._trailing_macro_call_expression, $.call_expression)
-                  )
-                )
-              ),
-              seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
+            field('declarator', $._parameter_declarator),
+            repeat(
+              choice(
+                $.attribute_specifier,
+                alias($._trailing_macro_specifier, $.macro_specifier),
+                alias($._trailing_macro_call_expression, $.call_expression)
+              )
             )
           ),
 
@@ -2770,7 +2772,7 @@ module.exports = Object.assign(
               seq(
                 ',',
                 optional(
-                  choice(macroAttributeArgument($), alias(sym('_macro_attribute_parameter'), $.parameter_declaration))
+                  choice(macroAttributeArgument($), alias(sym('_named_parameter_declaration'), $.parameter_declaration))
                 )
               )
             )

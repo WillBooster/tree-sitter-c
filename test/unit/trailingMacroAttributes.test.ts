@@ -251,9 +251,12 @@ test('keeps named objects before braced annotations in typedef and inferred decl
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
   const tree = parser.parse(`#define NOTE(...) __attribute__((aligned(32)))
+#define TAIL(...) __attribute__((unused))
+#define FLAG __attribute__((unused))
 typedef int T;
+int NOTE(int (*callback)(int) TAIL(3), {0}) prefixed = 8;
 T global NOTE({0}) __attribute__((used)) = 1;
-unsigned long typed NOTE(int (*callback)(void)) __attribute__((used)) NOTE(int result(int arg)) = 7;
+unsigned long typed NOTE(int (*callback)(void) FLAG) __attribute__((used)) NOTE(int result(int arg)) = 7;
 auto repeated ${'NOTE(ALIGNMENT) '.repeat(8)}= 4;
 auto _Atomic callback_arg NOTE(int (*(*callback)(void))(void)) __attribute__((used)) = 5;
 auto (wrapped [[maybe_unused]]) NOTE(int (*(*callback)(void))(void)) __attribute__((used)) = 6;
@@ -268,14 +271,16 @@ void f(void) {
   try {
     expect(tree.rootNode.hasError).toBe(false);
     expect(
-      tree.rootNode
-        .descendantsOfType('init_declarator')
-        .map((init) => [
+      tree.rootNode.descendantsOfType('init_declarator').map((init) => {
+        const declarator = init.childForFieldName('declarator');
+        return [
           init.parent?.childForFieldName('type')?.text,
-          init.childForFieldName('declarator')?.firstNamedChild?.text,
+          (declarator?.firstNamedChild ?? declarator)?.text,
           init.childForFieldName('value')?.text,
-        ])
+        ];
+      })
     ).toEqual([
+      ['int', 'prefixed', '8'],
       ['T', 'global', '1'],
       ['unsigned long', 'typed', '7'],
       [undefined, 'repeated', '4'],
