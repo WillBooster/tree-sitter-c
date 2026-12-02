@@ -4,6 +4,7 @@ export type GrammarRuleName =
   | '_annotation_type_specifier'
   | '_assignment_left_expression'
   | '_attributed_body_statement'
+  | '_bare_first_object_attributes'
   | '_bare_initializer_type'
   | '_bare_marker_initializer_declaration'
   | '_block_item'

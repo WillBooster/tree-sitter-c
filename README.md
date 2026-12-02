@@ -228,6 +228,7 @@ Other conditional forms, multiple-marker bodies, adjacent marker blocks and impl
 An assembler name can appear among the attributes and annotation macros following an object declarator.
 Once the parser recognizes an object declarator, it attaches the suffix and any initializer to that object, including in a comma-separated declaration.
 A literal GNU attribute or a following initializer establishes the suffix for macros with symbolic arguments such as `alignas(CACHE_LINE)`.
+A sequence of bare identifiers before a literal attribute can contain a typedef, a declarator name and object-like macros in different positions. Identifying the expanded name requires the macro definitions.
 A typedef name followed by a parenthesized object name can also match a macro type. In `T (x) __attribute__((used)) ALIGN(N) = 1;`, the parser reads `T (x)` as the type and `ALIGN(N)` as the declarator being initialized.
 
 For a macro-only suffix on an uninitialized object, the scanner checks the first argument token after any initial parentheses.

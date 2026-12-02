@@ -48,6 +48,7 @@ enum TokenType {
     FIELD_QUALIFIER_IFDEF,
     FIELD_QUALIFIER_IFNDEF,
     INFERRED_AUTO_CONTEXT,
+    BARE_OBJECT_SUFFIX_START,
     TOKEN_COUNT
 };
 
@@ -212,7 +213,7 @@ static inline bool any_attribute_valid(uint32_t c, const bool *valid_symbols) {
         "attribute tokens are contiguous");
     uint32_t bits = 0;
     memcpy(&bits, valid_symbols + FUNCTION_ATTRIBUTE_START, 4);
-    return bits != 0 || valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START] || (c == 'a' && valid_symbols[PROVED_INFERRED_AUTO]);
+    return bits != 0 || valid_symbols[BARE_OBJECT_SUFFIX_START] || valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START] || (c == 'a' && valid_symbols[PROVED_INFERRED_AUTO]);
 }
 
 static bool in_error_recovery(const bool *valid_symbols) {
@@ -228,7 +229,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 20 && TOKEN_COUNT == 37, "trailing tokens are all extras");
+    _Static_assert(DIRECTIVE_CONTEXT == 20 && BARE_OBJECT_SUFFIX_START == 37 && TOKEN_COUNT == 38, "the bare annotation token follows the extras");
+    if (valid_symbols[BARE_OBJECT_SUFFIX_START]) return false;
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -323,7 +325,7 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
     if (!can_start_braced && !starts_macro_scan(c, consumed_backslash)) return false;
     static const TSSymbol attribute_tokens[] = {
         FUNCTION_ATTRIBUTE_START, POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX, POST_TYPE_FUNCTION_ATTRIBUTE_START,
-        TRAILING_MACRO_ATTRIBUTE_NAME, TRAILING_OBJECT_DECLARATION_START, BRACED_FUNCTION_ATTRIBUTE_START, PROVED_INFERRED_AUTO,
+        TRAILING_MACRO_ATTRIBUTE_NAME, TRAILING_OBJECT_DECLARATION_START, BRACED_FUNCTION_ATTRIBUTE_START, PROVED_INFERRED_AUTO, BARE_OBJECT_SUFFIX_START,
     };
     const MacroAttributeSymbols symbols = {
         .trivia = {empty_directives_skip, state},
@@ -342,6 +344,8 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
         .allow_braced_start = valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START],
         .trailing_name = TRAILING_MACRO_ATTRIBUTE_NAME,
         .allow_trailing_name = valid_symbols[TRAILING_MACRO_ATTRIBUTE_NAME],
+        .bare_start = BARE_OBJECT_SUFFIX_START,
+        .allow_bare_start = valid_symbols[BARE_OBJECT_SUFFIX_START],
     };
     if (can_start_braced) {
         lexer->result_symbol = BRACED_MACRO_TYPE_START;

@@ -583,6 +583,7 @@ module.exports = Object.assign(
         sym('_field_qualifier_ifdef'),
         sym('_field_qualifier_ifndef'),
         sym('_inferred_auto_context'),
+        sym('_bare_object_suffix_start'),
       ],
 
       mergeableExternals: () => [
@@ -1520,28 +1521,15 @@ module.exports = Object.assign(
 
         attributed_declarator: ($) => seq($._unattributed_declarator, repeat1($.attribute_declaration)),
 
-        _gnu_attributed_declarator: ($) => seq($._trailing_macro_object_declarator, $._gnu_object_attributes),
+        _gnu_attributed_declarator: ($) =>
+          seq($._trailing_macro_object_declarator, choice($._gnu_object_attributes, $._bare_first_object_attributes)),
         _gnu_function_pointer: ($) =>
           seq(
             field('declarator', alias($._initialized_parenthesized_declarator, $.parenthesized_declarator)),
             field('parameters', $.parameter_list)
           ),
-        _gnu_object_attributes: ($) => {
-          const macro = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
-          const bare = alias(sym('_function_macro_specifier'), $.macro_specifier);
-          const grouped = choice(macro, $.gnu_asm_expression);
-          const anchored = seq(
-            choice($.attribute_specifier, $.attribute_declaration),
-            repeat($._object_suffix_element)
-          );
-          const afterBare = seq(bare, repeat(choice(bare, grouped)));
-          const tail = choice(
-            seq(optional(afterBare), anchored),
-            prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, afterBare)
-          );
-          const afterCall = seq(macro, repeat(grouped), optional(tail));
-          return prec.right(choice(anchored, afterCall, seq($.gnu_asm_expression, choice(tail, afterCall))));
-        },
+        _gnu_object_attributes: ($) => gnuObjectAttributes($, false),
+        _bare_first_object_attributes: ($) => gnuObjectAttributes($, true),
         attributed_field_declarator: ($) => seq($._unattributed_field_declarator, repeat1($.attribute_declaration)),
         attributed_type_declarator: ($) => seq($._unattributed_type_declarator, repeat1($.attribute_declaration)),
 
@@ -1697,15 +1685,18 @@ module.exports = Object.assign(
         _inferred_attributed_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_inferred_attributed_object_declarator'), $.attributed_declarator)),
         _inferred_attributed_object_declarator: ($) =>
-          seq(
-            $._trailing_macro_object_declarator,
-            choice(
-              $.attribute_specifier,
-              $.attribute_declaration,
-              $.gnu_asm_expression,
-              alias(sym('_object_macro_attribute'), $.attribute_specifier)
-            ),
-            repeat($._object_suffix_element)
+          choice(
+            seq(choice($.parenthesized_declarator, $.attributed_declarator), $._bare_first_object_attributes),
+            seq(
+              $._trailing_macro_object_declarator,
+              choice(
+                $.attribute_specifier,
+                $.attribute_declaration,
+                $.gnu_asm_expression,
+                alias(sym('_object_macro_attribute'), $.attribute_specifier)
+              ),
+              repeat($._object_suffix_element)
+            )
           ),
         _object_suffix_element: ($) =>
           choice(
@@ -3174,6 +3165,22 @@ function objectDeclaratorRule($, pointer = $.pointer_declarator) {
     $.identifier,
     alias(VA_ARG_KEYWORDS, $.identifier)
   );
+}
+
+/**
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'_trailing_macro_attribute_specifier' | '_object_suffix_element' | 'attribute_specifier' | 'attribute_declaration' | 'macro_specifier' | 'gnu_asm_expression'>} $
+ * @param {boolean} bareFirst
+ */
+function gnuObjectAttributes($, bareFirst) {
+  const macro = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
+  const bare = alias(sym('_function_macro_specifier'), $.macro_specifier);
+  const grouped = choice(macro, $.gnu_asm_expression);
+  const anchored = seq(choice($.attribute_specifier, $.attribute_declaration), repeat($._object_suffix_element));
+  const afterBare = seq(bare, repeat(choice(bare, grouped)));
+  if (bareFirst) return prec.right(seq(sym('_bare_object_suffix_start'), afterBare, anchored));
+  const tail = choice(seq(optional(afterBare), anchored), prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, afterBare));
+  const afterCall = seq(macro, repeat(grouped), optional(tail));
+  return prec.right(choice(anchored, afterCall, seq($.gnu_asm_expression, choice(tail, afterCall))));
 }
 
 /**

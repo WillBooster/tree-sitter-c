@@ -14263,8 +14263,17 @@
           "name": "_trailing_macro_object_declarator"
         },
         {
-          "type": "SYMBOL",
-          "name": "_gnu_object_attributes"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_gnu_object_attributes"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_bare_first_object_attributes"
+            }
+          ]
         }
       ]
     },
@@ -14857,6 +14866,93 @@
                     ]
                   }
                 ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "_bare_first_object_attributes": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_bare_object_suffix_start"
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_function_macro_specifier"
+                },
+                "named": true,
+                "value": "macro_specifier"
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_function_macro_specifier"
+                      },
+                      "named": true,
+                      "value": "macro_specifier"
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_trailing_macro_attribute_specifier"
+                          },
+                          "named": true,
+                          "value": "attribute_specifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "gnu_asm_expression"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_declaration"
+                  }
+                ]
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_object_suffix_element"
+                }
               }
             ]
           }
@@ -15998,44 +16094,71 @@
       ]
     },
     "_inferred_attributed_object_declarator": {
-      "type": "SEQ",
+      "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_trailing_macro_object_declarator"
-        },
-        {
-          "type": "CHOICE",
+          "type": "SEQ",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "attribute_specifier"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "parenthesized_declarator"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "attributed_declarator"
+                }
+              ]
             },
             {
               "type": "SYMBOL",
-              "name": "attribute_declaration"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "gnu_asm_expression"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_object_macro_attribute"
-              },
-              "named": true,
-              "value": "attribute_specifier"
+              "name": "_bare_first_object_attributes"
             }
           ]
         },
         {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_object_suffix_element"
-          }
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_trailing_macro_object_declarator"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "attribute_specifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "attribute_declaration"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "gnu_asm_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_object_macro_attribute"
+                  },
+                  "named": true,
+                  "value": "attribute_specifier"
+                }
+              ]
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_object_suffix_element"
+              }
+            }
+          ]
         }
       ]
     },
@@ -37777,6 +37900,10 @@
     {
       "type": "SYMBOL",
       "name": "_inferred_auto_context"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_bare_object_suffix_start"
     }
   ],
   "inline": [
