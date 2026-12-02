@@ -426,8 +426,9 @@ module.exports = Object.assign(
         [$.macro_specifier, $._field_declarator],
         [$.macro_specifier, $._declarator],
         [$.macro_specifier, $._declarator, $.attributed_declarator, $.type_specifier],
-        [$.macro_specifier, $._declarator, $.attributed_declarator],
         [$._trailing_macro_pointer_declarator],
+        [$._trailing_macro_object_declarator, $._declarator, $.attributed_declarator, $.macro_specifier],
+        [$._trailing_macro_object_declarator, $._declarator, $.attributed_declarator],
         [$.macro_specifier, $._trailing_macro_object_declarator],
         [$._trailing_macro_object_declarator, $._declarator],
         [$._trailing_macro_object_declarator, $._declaration_declarator],
@@ -1527,19 +1528,16 @@ module.exports = Object.assign(
           ),
         _gnu_object_attributes: ($) => {
           const recognized = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
-          const annotation = alias(sym('_object_macro_attribute'), $.attribute_specifier);
-          const remaining = repeat(choice($.attribute_specifier, annotation));
+          const prefix = choice(recognized, $.gnu_asm_expression);
+          const anchored = seq(
+            choice($.attribute_specifier, $.attribute_declaration),
+            repeat($._object_suffix_element)
+          );
           return prec.right(
             choice(
-              seq($.gnu_asm_expression, repeat1(recognized)),
-              seq(repeat1(recognized), optional(seq($.gnu_asm_expression, repeat(recognized)))),
-              seq(
-                repeat(recognized),
-                choice(
-                  seq($.gnu_asm_expression, repeat(recognized), $.attribute_specifier, remaining),
-                  seq($.attribute_specifier, remaining, optional(seq($.gnu_asm_expression, remaining)))
-                )
-              )
+              anchored,
+              seq(recognized, repeat(prefix), optional(anchored)),
+              seq($.gnu_asm_expression, choice(seq(recognized, repeat(prefix), optional(anchored)), anchored))
             )
           );
         },
@@ -1698,10 +1696,21 @@ module.exports = Object.assign(
         _inferred_attributed_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_inferred_attributed_object_declarator'), $.attributed_declarator)),
         _inferred_attributed_object_declarator: ($) =>
-          seq($._trailing_macro_object_declarator, repeat1($._inferred_object_suffix_element)),
-        _inferred_object_suffix_element: ($) =>
+          seq(
+            $._trailing_macro_object_declarator,
+            choice(
+              $.attribute_specifier,
+              $.attribute_declaration,
+              $.gnu_asm_expression,
+              alias(sym('_object_macro_attribute'), $.attribute_specifier)
+            ),
+            repeat($._object_suffix_element)
+          ),
+        _object_suffix_element: ($) =>
           choice(
             $.attribute_specifier,
+            $.attribute_declaration,
+            alias(sym('_function_macro_specifier'), $.macro_specifier),
             $.gnu_asm_expression,
             alias(sym('_object_macro_attribute'), $.attribute_specifier)
           ),
