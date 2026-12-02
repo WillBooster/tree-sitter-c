@@ -36,6 +36,26 @@ static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *l
     return true;
 }
 
+static bool directive_has_raw_between(const DirectiveSpans *spans, uint32_t start, uint32_t end) {
+    uint32_t low = 0, high = spans->count;
+    while (low < high) {
+        uint32_t mid = low + (high - low) / 2;
+        if (spans->items[mid].start < start) low = mid + 1;
+        else high = mid;
+    }
+    return low < spans->count && spans->items[low].start < end;
+}
+
+static bool directive_raw_crosses_comment(const DirectiveSpans *crossings, uint32_t head, uint32_t close) {
+    uint32_t low = 0, high = crossings->count;
+    while (low < high) {
+        uint32_t mid = low + (high - low) / 2;
+        if (crossings->items[mid].end <= close) low = mid + 1;
+        else high = mid;
+    }
+    return low < crossings->count && head < crossings->items[low].start && crossings->items[low].start < close;
+}
+
 static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool marker, TSSymbol boundary, TSSymbol short_text, TSSymbol long_text) {
     if (!state || !state->mark_heads.count) return false;
     TSLexerPosition position;
@@ -52,23 +72,17 @@ static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool
     if (position.bytes != state->mark_heads.items[low].end) return false;
     TSSymbol token = short_text ? short_text : long_text;
     if (!token) return false;
-    uint32_t end = short_text ? state->mark_lines.items[low].end : state->mark_comments.items[low].end;
-    if (!short_text) {
-        uint32_t first = 0, last = state->unclosed_raw.count;
-        while (first < last) {
-            uint32_t mid = first + (last - first) / 2;
-            if (state->unclosed_raw.items[mid].start < position.bytes) first = mid + 1;
-            else last = mid;
-        }
-        if (first < state->unclosed_raw.count && state->unclosed_raw.items[first].start < end) return false;
-    }
+    uint32_t close = state->mark_comments.items[low].end;
+    bool line = (short_text != 0) != directive_raw_crosses_comment(&state->mark_crossings, position.bytes, close);
+    uint32_t end = line ? state->mark_lines.items[low].end : close;
+    if (!line && directive_has_raw_between(&state->unclosed_raw, position.bytes, end)) return false;
     while (position.bytes < end && !pragma_eof(lexer)) {
         lexer->advance(lexer, false);
         lexer->get_position(lexer, &position);
     }
     lexer->result_symbol = token;
     lexer->mark_end(lexer);
-    return short_text || scan_preproc_arg_remainder(lexer, false, PREPROC_ARGUMENT_TEXT, true);
+    return line || scan_preproc_arg(lexer, false, PREPROC_ARGUMENT_TEXT_CONTINUATION);
 }
 
 static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput line, uint32_t start, uint32_t head) {
@@ -150,6 +164,13 @@ static bool directive_raw(DirectiveInput *input, bool record) {
     uint32_t node = index->count ? directive_raw_node(index, delimiter, length, false) : 0;
     if (!index->count || (node && index->nodes[node].last_quote >= body.byte)) {
         if (directive_raw_close(&candidate, delimiter, length)) {
+            DirectiveBuffer *buffer = input->buffer;
+            if (record && quote_byte < buffer->mark_comment_end && buffer->mark_comment_end < candidate.byte) {
+                directive_spans_push(buffer->mark_crossings, quote_byte, candidate.byte);
+                buffer->failed |= buffer->mark_crossings->failed;
+                candidate = body;
+                while (candidate.byte < buffer->mark_comment_end) directive_next(&candidate);
+            }
             *input = candidate;
             return true;
         }
