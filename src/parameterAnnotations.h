@@ -4,13 +4,19 @@
 #include "directiveBuffer.h"
 
 typedef struct {
-    uint32_t child, next;
+    uint32_t child[4], first, last, shift;
+} AnnotationRange;
+
+typedef struct {
+    uint32_t child, next, root, current;
     int32_t character;
     DirectiveSpans active;
 } AnnotationName;
 
 typedef struct {
     AnnotationName *names;
+    AnnotationRange *ranges;
+    uint32_t range_count, range_capacity;
     uint32_t count, capacity, skipped_depth;
     bool nonascii;
     uint32_t *taken, taken_count, taken_capacity;
@@ -38,6 +44,7 @@ static void annotation_release(ParameterAnnotations *index) {
     for (uint32_t i = 0; i < index->count; i++) free(index->names[i].active.items);
     free(index->names);
     free(index->taken);
+    free(index->ranges);
     *index = (ParameterAnnotations){0};
 }
 
@@ -161,14 +168,60 @@ static void annotation_record(ParameterAnnotations *index, DirectiveInput input,
     else if (!active && open) spans->items[spans->count - 1].end = input.byte;
 }
 
-static bool annotation_active(const DirectiveSpans *spans, uint32_t byte) {
-    uint32_t low = 0, high = spans->count;
-    while (low < high) {
-        uint32_t middle = low + (high - low) / 2;
-        if (spans->items[middle].end <= byte) low = middle + 1;
-        else high = middle;
+static uint32_t annotation_range(ParameterAnnotations *index, const DirectiveSpan *spans, uint32_t first, uint32_t last) {
+    if (!directive_grow_items((void **)&index->ranges, index->range_count, &index->range_capacity, sizeof(*index->ranges))) return 0;
+    uint32_t id = index->range_count++;
+    AnnotationRange node = {.first = first, .last = last};
+    if (first < last) {
+        node.shift = 30;
+        while ((spans[first].start >> node.shift) == (spans[last].start >> node.shift)) node.shift -= 2;
+        uint32_t start = first;
+        do {
+            unsigned group = (spans[start].start >> node.shift) & 3;
+            uint32_t end = start;
+            while (end < last && ((spans[end + 1].start >> node.shift) & 3) == group) end++;
+            node.child[group] = annotation_range(index, spans, start, end);
+            if (!node.child[group]) return 0;
+            start = end + 1;
+        } while (start <= last);
     }
-    return low < spans->count && spans->items[low].start <= byte;
+    index->ranges[id] = node;
+    return id + 1;
+}
+
+static uint32_t annotation_range_lookup(const ParameterAnnotations *index, const AnnotationName *name, uint32_t byte) {
+    const DirectiveSpan *spans = name->active.items;
+    uint32_t id = name->root;
+    for (;;) {
+        const AnnotationRange *node = &index->ranges[id - 1];
+        if (spans[node->last].start <= byte) return node->last;
+        unsigned group = (byte >> node->shift) & 3;
+        while (!node->child[group] || byte < spans[index->ranges[node->child[group] - 1].first].start) group--;
+        id = node->child[group];
+    }
+}
+
+static bool annotation_active(ParameterAnnotations *index, AnnotationName *name, uint32_t byte) {
+    const DirectiveSpans *spans = &name->active;
+    if (!spans->count || byte < spans->items[0].start) return false;
+    uint32_t i = name->current;
+    if (byte < spans->items[i].start || (i + 1 < spans->count && byte >= spans->items[i + 1].start)) {
+        if (spans->count > 4 && !name->root) {
+            uint32_t start = index->range_count;
+            name->root = annotation_range(index, spans->items, 0, spans->count - 1);
+            if (!name->root) {
+                index->range_count = start;
+                name->root = UINT32_MAX;
+            }
+        }
+        if (name->root && name->root != UINT32_MAX) i = annotation_range_lookup(index, name, byte);
+        else {
+            i = 0;
+            while (i + 1 < spans->count && byte >= spans->items[i + 1].start) i++;
+        }
+        name->current = i;
+    }
+    return byte < spans->items[i].end;
 }
 
 static int32_t annotation_escape(TSLexer *lexer, bool continuation) {
@@ -204,7 +257,7 @@ static bool annotation_scan(ParameterAnnotations *index, TSLexer *lexer, bool es
         id = annotation_child(index, id, c, false);
         if (!id) return false;
     }
-    if (!id || !annotation_active(&index->names[id].active, position.bytes)) return false;
+    if (!id || !annotation_active(index, &index->names[id], position.bytes)) return false;
     lexer->mark_end(lexer);
     return true;
 }
