@@ -83,6 +83,9 @@ static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool
     bool crossing = directive_raw_crosses_comment(&state->mark_crossings, position.bytes, close);
     bool line = (short_text != 0) != crossing;
     uint32_t group = directive_mark_at(&state->mark_comments, close);
+    if (group == low && group + 1 < state->mark_comments.count &&
+        state->mark_comments.items[group + 1].end == close && state->mark_comments.items[group].start == UINT32_MAX &&
+        !crossing) line = false;
     DirectiveSpan shadow = state->mark_shadowed.items[group];
     if (shadow.end && directive_has_raw_between(&state->unclosed_raw, shadow.start, shadow.end)) line = true;
     if (!line && !crossing && !state->mark_comments.items[group].start &&
@@ -102,7 +105,7 @@ static void directive_mark_source(EmptyDirectives *state, const DirectiveInput *
     if (!buffer->mark_group || input->previous_byte > buffer->mark_comment_close) return;
     DirectiveSpan *candidate = &state->mark_comments.items[buffer->mark_group - 1];
     if (c == '*' && !label && input->previous_byte == buffer->mark_comment_close)
-        candidate->start = input->previous_byte;
+        candidate->start = UINT32_MAX;
     if (buffer->raw_directive_start) return;
     if (c == '{') {
         if (!buffer->mark_braces++) candidate->start = input->previous_byte;
