@@ -10813,6 +10813,15 @@
                         "type": "ALIAS",
                         "content": {
                           "type": "SYMBOL",
+                          "name": "_defined_parameter_annotation"
+                        },
+                        "named": true,
+                        "value": "macro_specifier"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
                           "name": "_leading_macro_call_expression"
                         },
                         "named": true,
@@ -10853,6 +10862,15 @@
                         {
                           "type": "SYMBOL",
                           "name": "macro_specifier"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_defined_parameter_annotation"
+                          },
+                          "named": true,
+                          "value": "macro_specifier"
                         },
                         {
                           "type": "ALIAS",
@@ -20158,8 +20176,44 @@
                     {
                       "type": "REPEAT",
                       "content": {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_specifier"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_defined_parameter_annotation"
+                            },
+                            "named": true,
+                            "value": "macro_specifier"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
                         "type": "SYMBOL",
-                        "name": "attribute_specifier"
+                        "name": "_defined_parameter_annotation"
+                      },
+                      "named": true,
+                      "value": "macro_specifier"
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "declarator",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_abstract_declarator"
                       }
                     }
                   ]
@@ -28213,6 +28267,10 @@
       "_type_name_specifier",
       "_sized_bit_int_type_name",
       "_sized_bit_int_specifier"
+    ],
+    [
+      "_parameter_pointer_declarator",
+      "abstract_pointer_declarator"
     ],
     [
       "sized_type_specifier"

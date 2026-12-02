@@ -737,6 +737,7 @@ module.exports = Object.assign(
         [sym('_bare_annotation_type'), sym('_type_name_specifier')],
         [sym('_type_name_specifier'), sym('_sized_bit_int_specifier')],
         [sym('_type_name_specifier'), sym('_sized_bit_int_type_name'), sym('_sized_bit_int_specifier')],
+        [sym('_parameter_pointer_declarator'), $.abstract_pointer_declarator],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -1593,11 +1594,16 @@ module.exports = Object.assign(
               choice(
                 field('declarator', $._parameter_declarator),
                 seq(
-                  choice($.macro_specifier, alias($._leading_macro_call_expression, $.call_expression)),
+                  choice(
+                    $.macro_specifier,
+                    alias(sym('_defined_parameter_annotation'), $.macro_specifier),
+                    alias($._leading_macro_call_expression, $.call_expression)
+                  ),
                   repeat(
                     choice(
                       modifier,
                       $.macro_specifier,
+                      alias(sym('_defined_parameter_annotation'), $.macro_specifier),
                       alias($._macro_case_macro_specifier, $.macro_specifier),
                       alias($._later_macro_call_expression, $.call_expression)
                     )
@@ -2163,7 +2169,14 @@ module.exports = Object.assign(
               $._declaration_specifiers,
               choice(
                 sym('_annotated_parameter_declarator'),
-                seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
+                seq(
+                  optional(field('declarator', $._abstract_declarator)),
+                  repeat(choice($.attribute_specifier, alias(sym('_defined_parameter_annotation'), $.macro_specifier)))
+                ),
+                seq(
+                  alias(sym('_defined_parameter_annotation'), $.macro_specifier),
+                  field('declarator', $._abstract_declarator)
+                )
               )
             )
           ),
