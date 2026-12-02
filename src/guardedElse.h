@@ -11,7 +11,7 @@ typedef struct {
     char comparison[32];
     bool value_condition;
     bool negated, multiple_arms, later_arm, changes_macros, direct_if;
-    bool empty, earlier_empty, fallback, alternative;
+    bool empty, earlier_empty, fallback, alternative, guaranteed;
 } GuardedElseFrame;
 
 typedef struct {
@@ -258,6 +258,15 @@ static bool guarded_else_has_complement(const GuardedElseFrame *frame, Directive
     return complementary && guarded_else_starts_continuation(input, state);
 }
 
+static bool guarded_else_guaranteed(const GuardedElseStack *stack, const GuardedElseFrame *frame, DirectiveInput input, const char *command) {
+    if (strcmp(command, "if") == 0 && guarded_else_skip_horizontal(&input) && directive_next(&input) == '1' && !guarded_else_skip_horizontal(&input)) return true;
+    if (stack->depth < 2 || !frame->name) return false;
+    const GuardedElseFrame *parent = frame - 1;
+    return !parent->later_arm && !parent->changes_macros && frame->name == parent->name &&
+        frame->negated == parent->negated && frame->value_condition == parent->value_condition &&
+        strcmp(frame->comparison, parent->comparison) == 0 && stack->names.nodes[frame->name].changed <= parent->opener;
+}
+
 static bool guarded_else_push(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command, DirectiveInput input) {
     if (!directive_grow_items((void **)&stack->frames, stack->depth, &stack->capacity, sizeof(*stack->frames))) return false;
     stack->frames[stack->depth++] = (GuardedElseFrame){.opener = i, .empty = true};
@@ -265,6 +274,7 @@ static bool guarded_else_push(GuardedElseStack *stack, uint8_t *cache, uint32_t 
     guarded_else_record_condition(frame, input, command);
     frame->name = guarded_name_register(&stack->names, frame->condition, frame->length);
     if (frame->length && !frame->name) input.buffer->failed = true;
+    frame->guaranteed = guarded_else_guaranteed(stack, frame, input, command);
     cache[i] = 1;
     return true;
 }
@@ -320,7 +330,7 @@ static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_
         parent->multiple_arms |= frame->changes_macros || (parent->later_arm && frame->alternative);
         parent->changes_macros |= frame->changes_macros;
         parent->alternative |= parent->empty && frame->alternative;
-        parent->empty &= frame->empty || frame->earlier_empty || !frame->fallback;
+        parent->empty &= frame->empty || frame->earlier_empty || (!frame->fallback && !frame->guaranteed);
     } else if (strcmp(command, "else") == 0 || strcmp(command, "elif") == 0 ||
                strcmp(command, "elifdef") == 0 || strcmp(command, "elifndef") == 0) {
         frame->multiple_arms |= !frame->alternative;

@@ -694,6 +694,7 @@ module.exports = Object.assign(
             $.linkage_specification,
             alias($._statement_declaration, $.declaration),
             $.statement,
+            sym('conditional_if_statement'),
             alias($._statement_type_definition, $.type_definition),
             $._statement_empty_declaration,
             alias(sym('preproc_if_in_statement'), sym('preproc_if')),
@@ -816,6 +817,29 @@ module.exports = Object.assign(
 
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
         ...preprocIf('', () => sym('_block_item')),
+        conditional_if_statement: ($) =>
+          seq(
+            choice(
+              alias(sym('_selected_open_if'), sym('preproc_if')),
+              alias(sym('_selected_open_ifdef'), sym('preproc_ifdef'))
+            ),
+            field('alternative', $.else_clause)
+          ),
+        _selected_open_if: () =>
+          seq(
+            preprocessor('if'),
+            field('condition', sym('_preproc_expression')),
+            alias(token(/\r\n?|\n\r?/), '\n'),
+            alias(sym('_open_if_statement'), sym('if_statement')),
+            preprocessor('endif')
+          ),
+        _selected_open_ifdef: () =>
+          seq(
+            choice(preprocessor('ifdef'), preprocessor('ifndef')),
+            field('name', sym('identifier')),
+            alias(sym('_open_if_statement'), sym('if_statement')),
+            preprocessor('endif')
+          ),
         ...preprocIf('_in_statement', () => sym('_block_item')),
         ...preprocIf(
           '_in_if_alternative',

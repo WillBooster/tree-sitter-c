@@ -1258,6 +1258,10 @@
       "required": false,
       "types": [
         {
+          "type": "conditional_if_statement",
+          "named": true
+        },
+        {
           "type": "declaration",
           "named": true
         },
@@ -1381,6 +1385,36 @@
           }
         ]
       }
+    }
+  },
+  {
+    "type": "conditional_if_statement",
+    "named": true,
+    "fields": {
+      "alternative": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "else_clause",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -3380,6 +3414,10 @@
       "required": false,
       "types": [
         {
+          "type": "conditional_if_statement",
+          "named": true
+        },
+        {
           "type": "declaration",
           "named": true
         },
@@ -3508,6 +3546,10 @@
       "required": false,
       "types": [
         {
+          "type": "conditional_if_statement",
+          "named": true
+        },
+        {
           "type": "declaration",
           "named": true
         },
@@ -3606,6 +3648,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "conditional_if_statement",
+          "named": true
+        },
         {
           "type": "declaration",
           "named": true
@@ -3813,6 +3859,10 @@
       "required": false,
       "types": [
         {
+          "type": "conditional_if_statement",
+          "named": true
+        },
+        {
           "type": "declaration",
           "named": true
         },
@@ -3940,6 +3990,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "conditional_if_statement",
+          "named": true
+        },
         {
           "type": "declaration",
           "named": true
