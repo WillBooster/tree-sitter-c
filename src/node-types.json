@@ -1832,6 +1832,11 @@
     }
   },
   {
+    "type": "false",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "field_declaration",
     "named": true,
     "fields": {
@@ -2844,7 +2849,22 @@
     "fields": {}
   },
   {
+    "type": "ms_restrict_modifier",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "ms_signed_ptr_modifier",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "ms_unaligned_ptr_modifier",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "ms_unsigned_ptr_modifier",
     "named": true,
     "fields": {}
   },
@@ -4564,6 +4584,11 @@
     }
   },
   {
+    "type": "true",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "type_definition",
     "named": true,
     "fields": {
@@ -5283,7 +5308,15 @@
     "named": false
   },
   {
+    "type": "__restrict",
+    "named": false
+  },
+  {
     "type": "__restrict__",
+    "named": false
+  },
+  {
+    "type": "__sptr",
     "named": false
   },
   {
@@ -5320,6 +5353,10 @@
   },
   {
     "type": "__unaligned",
+    "named": false
+  },
+  {
+    "type": "__uptr",
     "named": false
   },
   {
@@ -5413,7 +5450,7 @@
   },
   {
     "type": "false",
-    "named": true
+    "named": false
   },
   {
     "type": "field_identifier",
@@ -5446,18 +5483,6 @@
   {
     "type": "long",
     "named": false
-  },
-  {
-    "type": "ms_restrict_modifier",
-    "named": true
-  },
-  {
-    "type": "ms_signed_ptr_modifier",
-    "named": true
-  },
-  {
-    "type": "ms_unsigned_ptr_modifier",
-    "named": true
   },
   {
     "type": "noreturn",
@@ -5551,7 +5576,7 @@
   },
   {
     "type": "true",
-    "named": true
+    "named": false
   },
   {
     "type": "type_identifier",
