@@ -822,21 +822,21 @@ module.exports = Object.assign(
         ),
         ...preprocIf(
           '_in_else_if_chain',
-          () => sym('_open_else_clause'),
+          () => seq(choice(sym('_open_else_clause'), openGuardedElse()), repeat(sym('_block_item'))),
           0,
           false,
           (command) => alias(sym('_guarded_else_' + command), '#' + command)
         ),
         ...preprocIf(
           '_in_direct_else_chain',
-          () => sym('_open_else_clause'),
+          () => seq(choice(sym('_open_else_clause'), openGuardedElse()), repeat(sym('_block_item'))),
           0,
           false,
           (command) => alias(sym('_direct_else_' + command), '#' + command)
         ),
         ...preprocIf(
           '_in_paired_chain',
-          () => sym('_open_else_clause'),
+          () => seq(choice(sym('_open_else_clause'), openGuardedElse()), repeat(sym('_block_item'))),
           0,
           false,
           (command) => alias(sym('_paired_else_' + command), '#' + command)
