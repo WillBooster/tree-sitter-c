@@ -37,6 +37,9 @@ static bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifdef, con
 
     bool escaped = false;
     if (!conditional_macro_body(lexer, symbols, &escaped)) return false;
+    if (generic && !escaped && lexer->lookahead == '(') {
+        return false;
+    }
     if (leading && conditional_macro_type_prefix(lexer, symbols, escaped)) {
         lexer->result_symbol = leading_symbol;
         return true;

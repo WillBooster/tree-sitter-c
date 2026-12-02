@@ -162,6 +162,8 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [$._block_item, $.type_specifier],
+        [$._block_item, $.type_specifier, $.expression],
         [$._declaration_modifiers, $._empty_declaration],
         [$.type_definition, $._declaration_modifiers, $._empty_declaration],
         [
@@ -622,7 +624,44 @@ module.exports = Object.assign(
         $._abstract_declarator,
       ],
 
-      reserved: { global: () => [], marker: ($) => [$.primitive_type] },
+      reserved: {
+        global: () => [],
+        marker: ($) => [$.primitive_type],
+        declaratorName: ($) => [
+          $.primitive_type,
+          'return',
+          'if',
+          'else',
+          'for',
+          'while',
+          'do',
+          'switch',
+          'case',
+          'default',
+          'continue',
+          'break',
+          'goto',
+          'sizeof',
+          'typedef',
+          'struct',
+          'enum',
+          'union',
+          'static',
+          'extern',
+          'register',
+          'auto',
+          'const',
+          'volatile',
+          'restrict',
+          'unsigned',
+          'signed',
+          'long',
+          'short',
+          'inline',
+          '_Generic',
+          '_Atomic',
+        ],
+      },
 
       word: ($) => $.identifier,
 
@@ -664,6 +703,16 @@ module.exports = Object.assign(
             $._statement_empty_declaration,
             alias(sym('preproc_if_in_statement'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_statement'), sym('preproc_ifdef')),
+            prec.dynamic(
+              -5,
+              seq(
+                alias($.identifier, $.macro_specifier),
+                choice(
+                  alias(sym('preproc_if_in_statement'), sym('preproc_if')),
+                  alias(sym('preproc_ifdef_in_statement'), sym('preproc_ifdef'))
+                )
+              )
+            ),
             $.preproc_include,
             $.preproc_def,
             $.preproc_function_def,
@@ -785,15 +834,26 @@ module.exports = Object.assign(
         ...preprocIf('_in_statement', () => sym('_block_item')),
         ...preprocIf(
           '_in_declarator_name',
-          () =>
-            choice(
-              sym('identifier'),
-              alias(sym('preproc_if_in_declarator_name'), sym('preproc_if')),
-              alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef'))
-            ),
+          () => {
+            const directive = choice(
+              sym('preproc_def'),
+              sym('preproc_function_def'),
+              sym('preproc_include'),
+              sym('preproc_call')
+            );
+            return seq(repeat(directive), sym('_guarded_declarator_name'), repeat(directive));
+          },
           0,
           false
         ),
+        _guarded_declarator_name: ($) =>
+          choice(
+            reserved('declaratorName', $.identifier),
+            alias(sym('_grouped_guarded_name'), $.parenthesized_declarator),
+            alias(sym('preproc_if_in_declarator_name'), sym('preproc_if')),
+            alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef'))
+          ),
+        _grouped_guarded_name: () => seq('(', field('declarator', sym('_guarded_declarator_name')), ')'),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
         ...preprocIf('_in_enumerator_list', () => sym('_enumerator_list_item')),
@@ -1261,8 +1321,13 @@ module.exports = Object.assign(
             $.function_declarator,
             $.array_declarator,
             $.parenthesized_declarator,
-            alias(sym('preproc_if_in_declarator_name'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef')),
+            prec.dynamic(
+              4,
+              choice(
+                alias(sym('preproc_if_in_declarator_name'), sym('preproc_if')),
+                alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef'))
+              )
+            ),
             $.identifier,
             alias(VA_ARG_KEYWORDS, $.identifier)
           ),
@@ -3085,6 +3150,11 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
  * @returns {import('./types/treeSitterDsl').RuleBuilders<string, string>}
  */
 function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
+  const requireName = suffix === '_in_declarator_name';
+  const lineEnd = requireName ? [repeat(choice(sym('comment'), sym('pragma_operator'))), sym('_preproc_newline')] : [];
+  const conditionalEnd = [...lineEnd.slice(0, -1), alias(token(/\r\n?|\n\r?/), '\n')];
+  /** @param {Parameters<typeof content>[0]} $ */
+  const arm = ($) => (requireName ? content($) : repeatContent ? repeat(content($)) : optional(content($)));
   function alternativeBlock() {
     return choice(
       ...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) =>
@@ -3100,10 +3170,11 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
         seq(
           preprocessor('if'),
           field('condition', sym('_preproc_expression')),
-          alias(token(/\r\n?|\n\r?/), '\n'),
-          repeatContent ? repeat(content($)) : optional(content($)),
+          ...conditionalEnd,
+          arm($),
           field('alternative', optional(alternativeBlock())),
-          preprocessor('endif')
+          preprocessor('endif'),
+          ...lineEnd
         )
       ),
 
@@ -3113,14 +3184,15 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
         seq(
           choice(preprocessor('ifdef'), preprocessor('ifndef')),
           field('name', sym('identifier')),
-          repeatContent ? repeat(content($)) : optional(content($)),
+          ...lineEnd,
+          arm($),
           field('alternative', optional(alternativeBlock())),
-          preprocessor('endif')
+          preprocessor('endif'),
+          ...lineEnd
         )
       ),
 
-    ['preproc_else' + suffix]: ($) =>
-      prec(precedence, seq(preprocessor('else'), repeatContent ? repeat(content($)) : optional(content($)))),
+    ['preproc_else' + suffix]: ($) => prec(precedence, seq(preprocessor('else'), ...lineEnd, arm($))),
 
     ['preproc_elif' + suffix]: ($) =>
       prec(
@@ -3128,8 +3200,8 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
         seq(
           preprocessor('elif'),
           field('condition', sym('_preproc_expression')),
-          alias(token(/\r\n?|\n\r?/), '\n'),
-          repeatContent ? repeat(content($)) : optional(content($)),
+          ...conditionalEnd,
+          arm($),
           field('alternative', optional(alternativeBlock()))
         )
       ),
@@ -3140,7 +3212,8 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
         seq(
           choice(preprocessor('elifdef'), preprocessor('elifndef')),
           field('name', sym('identifier')),
-          repeatContent ? repeat(content($)) : optional(content($)),
+          ...lineEnd,
+          arm($),
           field('alternative', optional(alternativeBlock()))
         )
       ),
