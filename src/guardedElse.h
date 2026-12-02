@@ -16,7 +16,7 @@ typedef struct {
     uint32_t depth, capacity;
 } GuardedElseStack;
 
-static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command, DirectiveInput input);
+static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command, DirectiveInput input, const EmptyDirectives *state);
 static void guarded_else_compact(DirectiveInput *input);
 static void guarded_else_skip_line(DirectiveInput *input);
 static bool guarded_else_trivia(DirectiveInput *input, int32_t c, bool *line);
@@ -56,7 +56,7 @@ static uint8_t guarded_else_lookup(EmptyDirectives *state, TSLexer *lexer, uint3
     DirectiveWord command = {0};
     memcpy(command.directive, keyword, strlen(keyword) + 1);
     bool ended = false;
-    while (!buffer.failed && guarded_else_update(&stack, state->guarded_else, i, command.directive, input)) {
+    while (!buffer.failed && guarded_else_update(&stack, state->guarded_else, i, command.directive, input, state)) {
         if (!ended) guarded_else_skip_line(&input);
         guarded_else_advance_arm(&input, &stack.frames[stack.depth - 1], state, &i);
         if (i == starts->count || input.byte != starts->items[i]) break;
@@ -88,7 +88,7 @@ static void guarded_else_record_condition(GuardedElseFrame *frame, DirectiveInpu
     if ((!frame->negated && strcmp(command, "ifdef") != 0) || !guarded_else_skip_horizontal(&input) ||
         !preproc_word(directive_peek(&input), false)) return;
     uint32_t capacity = 0;
-    while (preproc_word(directive_peek(&input), true)) {
+    while (preproc_word(directive_peek(&input), true) || directive_peek(&input) == '\\') {
         if (!directive_grow_items((void **)&frame->condition, frame->length, &capacity, sizeof(*frame->condition))) {
             frame->length = 0;
             return;
@@ -97,28 +97,35 @@ static void guarded_else_record_condition(GuardedElseFrame *frame, DirectiveInpu
     }
 }
 
-static bool guarded_else_next_hash(DirectiveInput *input) {
+static bool guarded_else_next_hash(DirectiveInput *input, const EmptyDirectives *state) {
     for (;;) {
         if (!directive_has(input, input->index)) return false;
         int32_t c = directive_peek(input);
-        if (c == '#') return true;
+        if (c == '#') {
+            DirectiveInput hash = *input;
+            directive_next(&hash);
+            if (!directive_bit(state, state->starts, hash.previous_byte)) return true;
+            *input = hash;
+            guarded_else_skip_line(input);
+            continue;
+        }
         directive_next(input);
         bool line = false;
         if (!guarded_else_trivia(input, c, &line)) return false;
     }
 }
 
-static bool guarded_else_has_complement(const GuardedElseFrame *frame, DirectiveInput input) {
+static bool guarded_else_has_complement(const GuardedElseFrame *frame, DirectiveInput input, const EmptyDirectives *state) {
     if (!frame->length || frame->multiple_arms) return false;
     guarded_else_skip_line(&input);
-    if (!guarded_else_next_hash(&input)) return false;
+    if (!guarded_else_next_hash(&input, state)) return false;
     bool ended = false;
     DirectiveWord next = guarded_else_command(&input, &ended);
     if (ended || strcmp(next.directive, frame->negated ? "ifdef" : "ifndef") != 0 ||
         !guarded_else_skip_horizontal(&input)) return false;
     for (uint32_t j = 0; j < frame->length; j++)
         if (directive_next(&input) != frame->condition[j]) return false;
-    return !preproc_word(directive_peek(&input), true);
+    return !preproc_word(directive_peek(&input), true) && directive_peek(&input) != '\\';
 }
 
 static bool guarded_else_push(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command, DirectiveInput input) {
@@ -130,11 +137,11 @@ static bool guarded_else_push(GuardedElseStack *stack, uint8_t *cache, uint32_t 
     return true;
 }
 
-static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command, DirectiveInput input) {
+static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command, DirectiveInput input, const EmptyDirectives *state) {
     if (guarded_else_opener(command)) return guarded_else_push(stack, cache, i, command, input);
     GuardedElseFrame *frame = &stack->frames[stack->depth - 1];
     if (strcmp(command, "endif") == 0) {
-        cache[frame->opener] = !frame->alternative ? 1 : guarded_else_has_complement(frame, input) ? 3 : 2;
+        cache[frame->opener] = !frame->alternative ? 1 : guarded_else_has_complement(frame, input, state) ? 3 : 2;
         free(frame->condition);
         if (!--stack->depth) return false;
         GuardedElseFrame *parent = frame - 1;
@@ -208,31 +215,39 @@ static bool guarded_else_pragma(DirectiveInput *input, const EmptyDirectives *st
     return true;
 }
 
+static bool guarded_else_skip_splice(DirectiveInput *input) {
+    if (directive_character(input, input->index) != '\\') return false;
+    DirectiveInput copy = *input;
+    directive_physical_next(&copy);
+    if (!directive_skip_splice(&copy)) return false;
+    *input = copy;
+    return true;
+}
+
+static bool guarded_else_skip_operator(DirectiveInput *input, GuardedElseFrame *frame, const EmptyDirectives *state, int32_t c) {
+    DirectiveWord word = directive_word(input, c, false, true, true);
+    if (strcmp(word.directive, pragma_word) == 0 && guarded_else_pragma(input, state)) {
+        frame->multiple_arms = true;
+        return true;
+    }
+    frame->alternative |= frame->empty && strcmp(word.directive, "else") == 0;
+    return false;
+}
+
 static bool guarded_else_word_start(int32_t c) { return c == 'e' || c == '_'; }
 
 static bool guarded_else_arm(DirectiveInput *input, GuardedElseFrame *frame, uint32_t end, const EmptyDirectives *state) {
     while (input->byte < end && directive_has(input, input->index)) {
         if (input->index >= DIRECTIVE_PAGE_SIZE) guarded_else_compact(input);
-        if (!frame->empty) {
+        if (!frame->empty && (!state->pragmas || frame->multiple_arms)) {
             directive_physical_next(input);
             continue;
         }
-        if (directive_character(input, input->index) == '\\') {
-            DirectiveInput probe = *input;
-            directive_physical_next(&probe);
-            if (directive_skip_splice(&probe)) {
-                *input = probe;
-                continue;
-            }
-        }
+        if (guarded_else_skip_splice(input)) continue;
         int32_t c = directive_next(input);
         bool line = false;
         if (guarded_else_trivia(input, c, &line)) continue;
-        if (guarded_else_word_start(c)) {
-            DirectiveWord word = directive_word(input, c, false, true, true);
-            if (strcmp(word.directive, pragma_word) == 0 && guarded_else_pragma(input, state)) continue;
-            frame->alternative |= strcmp(word.directive, "else") == 0;
-        }
+        if (guarded_else_word_start(c) && guarded_else_skip_operator(input, frame, state, c)) continue;
         frame->empty = false;
     }
     return input->byte == end && directive_peek(input) == '#';

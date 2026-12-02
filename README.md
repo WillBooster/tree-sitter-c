@@ -88,7 +88,7 @@ those filters will reject the derived tokens before their scanner runs. When the
 then reject external scans at `empty_directives_at_line_end` unless `PREPROC_NEWLINE` is valid. Pass `empty_directives_skip` and its state through `ConditionalMacroSymbols.skip_empty` and
 `empty_context` so declaration lookahead ignores null directives without moving the opening token's range.
 Keep preprocessor argument/newline handling ahead of annotation lookahead. For the inherited if-statement grammar, append
-`_guarded_else_if`, `_guarded_else_ifdef`, `_guarded_else_ifndef`, `_paired_else_ifdef`, `_paired_else_ifndef`, and `_guarded_else_probe` in their inherited order. Keep the probe in extras so a negative guarded-else lookup can retry declaration-marker recognition at the original directive. Port the
+`_guarded_else_if`, `_guarded_else_ifdef`, `_guarded_else_ifndef`, `_paired_else_ifdef`, `_paired_else_ifndef`, and `_guarded_else_probe` in their inherited order. Keep the probe in extras so a negative guarded-else lookup can retry declaration-marker recognition at the original directive. Serialize the guard-probe bit with the scanner state so a zero-width retry after an extra makes progress. Port the
 `guarded_else_lookup` dispatch from `scan_hash_directive` so each conditional opener that introduces an `else`
 attaches to the nearest open if.
 Port `preproc_argument_mode` selection together with `scan_preproc_arg` so tokenized pragmas retain raw bodies.
@@ -149,7 +149,21 @@ Keep the shared first-word dispatch so a failed lookahead never falls back from 
 When both post-type guards are valid, prefer the continuation suffix so annotation chains remain on their existing path.
 First prototype guards check the prototype tail; post-type continuation guards inspect only their own argument group.
 Regenerate Unicode and keyword tables from the derived grammar's metadata.
-The generation source is `script/generateIdentifierRanges.js` in this repository.
+Import `buildIdentifierTables` from `@willbooster/tree-sitter-c/script/buildIdentifierTables.mjs` and pass the text of the generated `src/parser.c` to obtain the C declarations for the identifier ranges and ASCII masks. Define `TREE_SITTER_C_IDENTIFIER_HEADER` and `TREE_SITTER_C_KEYWORDS_HEADER` as quoted header names before including the scanner headers to select the grammar’s own tables. The default headers are `identifier.h` and `keywords.h`. Add the selected header paths to the grammar’s `external-files` in `tree-sitter.json` so the CLI rebuilds its cached parser when either table changes.
+The keyword header declares sorted arrays of ASCII strings. Use bytewise `strcmp` order within each array and size
+`FUNCTION_MACRO_KEYWORD_MAX_LENGTH` for the longest spelling. The arrays have the following roles.
+
+| Array                                   | Words to include                                                                                                                                            |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `function_macro_keywords`               | All keyword spellings the scanner must distinguish from annotation names.                                                                                   |
+| `function_macro_type_keywords`          | Keywords that introduce a type specifier.                                                                                                                   |
+| `function_macro_tagged_type_keywords`   | Type introducers that admit a tag or a braced definition, such as C’s `struct`, `union`, and `enum`.                                                        |
+| `function_macro_scalar_type_keywords`   | Scalar primitive tokens recognized by this grammar, including typedef spellings such as `size_t` and `uint32_t` when the grammar treats them as primitives. |
+| `function_macro_declaration_modifiers`  | Qualifiers, attributes and calling-convention words in declarations.                                                                                        |
+| `function_macro_type_prefix_modifiers`  | Declaration modifiers and storage classes that can precede a type.                                                                                          |
+| `function_macro_object_prefix_keywords` | Built-in type words, size modifiers, declaration modifiers, storage classes and typedef introducers that can start an object declaration.                   |
+| `function_macro_group_modifiers`        | Modifiers or type introducers whose following parenthesized group belongs to the same specifier.                                                            |
+
 The primitive keyword data shared by grammar generation and object-prefix classification is in `src/grammarKeywords.cjs`.
 The `_preproc_function_name` token ends before splices used to determine adjacency, so the `_preproc_lparen`
 scanner must skip those splices again to reach `(`.

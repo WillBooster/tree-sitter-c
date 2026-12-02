@@ -3,7 +3,10 @@
 #define TREE_SITTER_C_PRAGMA_H_
 
 #include "tree_sitter/parser.h"
-#include "identifier.h"
+#ifndef TREE_SITTER_C_IDENTIFIER_HEADER
+#define TREE_SITTER_C_IDENTIFIER_HEADER "identifier.h"
+#endif
+#include TREE_SITTER_C_IDENTIFIER_HEADER
 #include "gnuRawString.h"
 #include <string.h>
 

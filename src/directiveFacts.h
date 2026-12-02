@@ -30,6 +30,7 @@ typedef struct {
     uint8_t **starts, **ends, **comments;
     uint32_t pages;
     uint8_t *guarded_else;
+    bool guarded_else_probe;
     DirectiveOffsets directive_starts, directive_ends;
     DirectiveBarriers barriers;
     DirectiveSpans line_ends;

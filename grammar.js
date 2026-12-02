@@ -448,6 +448,14 @@ module.exports = Object.assign(
         [$.type_specifier, $.macro_type_specifier],
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
+        [
+          sym('_open_guarded_attributes'),
+          sym('_open_guarded_case'),
+          sym('_single_case_statement'),
+          sym('_single_attributed_statement'),
+        ],
+        [sym('_open_guarded_case')],
+        [sym('_open_guarded_attributes'), sym('_open_guarded_case')],
         [$.sized_type_specifier],
         [sym('preproc_else_in_if_alternative'), sym('preproc_else_in_else_if_chain')],
         [sym('preproc_ifdef_in_if_alternative'), sym('preproc_ifdef_in_else_if_chain')],
@@ -506,7 +514,6 @@ module.exports = Object.assign(
         [$.attributed_type_declarator, $._type_declarator],
         [$._declaration_modifiers, $._field_declaration_list_item],
         [$._declaration_specifiers],
-        [$._compound_literal_constexpr_specifier, $.type_qualifier],
         [$._marked_macro_type_specifiers],
         [$._braced_leading_macro_attribute_specifier, $._post_type_macro_attribute_specifier],
         [
@@ -1639,6 +1646,7 @@ module.exports = Object.assign(
             'static',
             'auto',
             'register',
+            'constexpr',
             'inline',
             '__inline',
             '__inline__',
@@ -1651,7 +1659,6 @@ module.exports = Object.assign(
         type_qualifier: ($) =>
           choice(
             'const',
-            'constexpr',
             'volatile',
             'restrict',
             '__restrict__',
@@ -1957,7 +1964,20 @@ module.exports = Object.assign(
             alias(sym('_open_guarded_while'), $.while_statement),
             alias(sym('_open_guarded_for'), $.for_statement),
             alias(sym('_open_guarded_switch'), $.switch_statement),
-            alias(sym('_open_guarded_label'), $.labeled_statement)
+            alias(sym('_open_guarded_label'), $.labeled_statement),
+            alias(sym('_open_guarded_attributes'), $.attributed_statement),
+            alias(sym('_open_guarded_case'), $.case_statement)
+          ),
+        _open_guarded_attributes: ($) => seq(repeat1($.attribute_declaration), sym('_open_guarded_statement')),
+        _open_guarded_case: ($) =>
+          seq(
+            repeat($.attribute_declaration),
+            choice(
+              seq('case', field('value', $.expression), optional(seq('...', field('end_value', $.expression)))),
+              'default'
+            ),
+            ':',
+            sym('_open_guarded_statement')
           ),
         _open_guarded_while: ($) =>
           seq('while', field('condition', $.parenthesized_expression), field('body', sym('_open_guarded_statement'))),
@@ -2329,7 +2349,7 @@ module.exports = Object.assign(
 
         platform_version: ($) => seq(field('platform', $.identifier), field('version', $.version_number)),
 
-        version_number: () => /\d+(\.\d+){0,2}/,
+        version_number: () => token(prec(-1, /\d+(\.\d+){0,2}/)),
 
         gnu_asm_expression: ($) =>
           prec(
@@ -2413,22 +2433,15 @@ module.exports = Object.assign(
           seq(
             '(',
             repeat(
-              seq(
-                optional(
-                  field('storage_class', alias($._compound_literal_constexpr_specifier, $.storage_class_specifier))
-                ),
-                field('storage_class', alias($._compound_literal_storage_class_specifier, $.storage_class_specifier))
-              )
+              field('storage_class', alias($._compound_literal_storage_class_specifier, $.storage_class_specifier))
             ),
             field('type', $.type_descriptor),
             ')',
             field('value', $.initializer_list)
           ),
 
-        _compound_literal_constexpr_specifier: () => 'constexpr',
-
         _compound_literal_storage_class_specifier: () =>
-          choice('static', 'register', 'thread_local', '_Thread_local', '__thread'),
+          choice('static', 'constexpr', 'register', 'thread_local', '_Thread_local', '__thread'),
 
         parenthesized_expression: ($) => seq('(', choice($.expression, $.comma_expression, $.compound_statement), ')'),
 

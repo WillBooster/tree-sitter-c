@@ -103,11 +103,12 @@ void tree_sitter_c_external_scanner_destroy(void *payload) {
     free(scanner);
 }
 
-enum { SERIALIZED_READY = 1, SERIALIZED_ANCHORED = 2 };
+enum { SERIALIZED_READY = 1, SERIALIZED_ANCHORED = 2, SERIALIZED_GUARD_PROBE = 4 };
 
 unsigned tree_sitter_c_external_scanner_serialize(void *payload, char *buffer) {
     const EmptyDirectives *state = scanner_directives(payload);
-    buffer[0] = state ? (state->ready ? SERIALIZED_READY : 0) | (state->anchored ? SERIALIZED_ANCHORED : 0) : 0;
+    buffer[0] = state ? (state->ready ? SERIALIZED_READY : 0) | (state->anchored ? SERIALIZED_ANCHORED : 0) |
+        (state->guarded_else_probe ? SERIALIZED_GUARD_PROBE : 0) : 0;
     return 1;
 }
 
@@ -117,6 +118,7 @@ void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffe
     if (!state) return;
     state->ready = length && (buffer[0] & SERIALIZED_READY);
     state->anchored = length && (buffer[0] & SERIALIZED_ANCHORED);
+    state->guarded_else_probe = length && (buffer[0] & SERIALIZED_GUARD_PROBE);
 }
 
 bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
@@ -338,6 +340,7 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
         if (!cached) {
             if (conditional && valid_symbols[GUARDED_ELSE_PROBE] && state->guarded_else && i < state->directive_starts.count && state->guarded_else[i]) {
                 lexer->mark_end_at(lexer, &origin);
+                state->guarded_else_probe = !state->guarded_else_probe;
                 lexer->result_symbol = GUARDED_ELSE_PROBE;
                 return true;
             }
