@@ -170,8 +170,8 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
-        [$.declaration, $.init_declarator],
-        [$._statement_declaration, $.init_declarator],
+        [$._macro_attribute_suffix, $._post_type_macro_attribute_suffix],
+        [$._gnu_object_attributes, $._inferred_attributed_object_declarator],
         [$._declaration_modifiers, $._empty_declaration],
         [$.type_definition, $._declaration_modifiers, $._empty_declaration],
         [
@@ -300,10 +300,11 @@ module.exports = Object.assign(
         [$._bare_initializer_type, $.type_specifier],
         [$._guarded_macro_type_specifier, $.type_specifier],
         [$._macro_declaration_specifiers, $._guarded_type_specifiers],
-        [$._macro_declaration_specifiers, $._guarded_type_specifiers, $._marked_macro_type_specifiers],
+        [$.declaration, $._macro_declaration_specifiers, $._guarded_type_specifiers, $._marked_macro_type_specifiers],
         [$._macro_only_declaration, $._macro_declaration_specifiers, $._guarded_type_specifiers],
-        [$._macro_declaration_specifiers, $._declaration_modifiers, $._marked_macro_type_specifiers],
+        [$.declaration, $._macro_declaration_specifiers, $._declaration_modifiers, $._marked_macro_type_specifiers],
         [
+          $.declaration,
           $._macro_declaration_specifiers,
           $._declaration_modifiers,
           $._guarded_type_specifiers,
@@ -1682,18 +1683,21 @@ module.exports = Object.assign(
             prec.dynamic(PREC.ATTRIBUTED_INITIALIZER, sym('_gnu_attributed_init_declarator'))
           ),
         _gnu_attributed_init_declarator: ($) =>
-          initDeclaratorRule(
-            $,
-            alias(
-              choice(sym('_gnu_attributed_declarator'), sym('_braced_attributed_object_declarator')),
-              $.attributed_declarator
-            )
-          ),
-        _braced_attributed_object_declarator: ($) =>
+          initDeclaratorRule($, alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)),
+        _inferred_attributed_init_declarator: ($) =>
+          initDeclaratorRule($, alias(sym('_inferred_attributed_object_declarator'), $.attributed_declarator)),
+        _inferred_attributed_object_declarator: ($) =>
           seq(
             $._trailing_macro_object_declarator,
-            alias($._braced_leading_macro_attribute_specifier, $.attribute_specifier),
-            optional(choice($.gnu_asm_expression, $._gnu_object_attributes))
+            repeat1(
+              choice(
+                $.attribute_specifier,
+                $.gnu_asm_expression,
+                alias($._post_type_macro_attribute_suffix, $.attribute_specifier),
+                alias($._macro_attribute_suffix, $.attribute_specifier),
+                alias($._trailing_macro_attribute_specifier, $.attribute_specifier)
+              )
+            )
           ),
         _guarded_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_guarded_initialized_declarator'), $._declarator)),
@@ -3046,8 +3050,16 @@ function declarationRule(
           prec.dynamic(
             PREC.ATTRIBUTED_INITIALIZER - inferredPrecedence,
             seq(
-              inferred,
-              field('declarator', alias(sym('_gnu_attributed_init_declarator'), $.init_declarator)),
+              choice(
+                inferred,
+                seq(
+                  sym('_braced_macro_type_start'),
+                  repeat(sym('_non_macro_declaration_modifiers')),
+                  alias('auto', $.storage_class_specifier),
+                  repeat(sym('_non_macro_declaration_modifiers'))
+                )
+              ),
+              field('declarator', alias(sym('_inferred_attributed_init_declarator'), $.init_declarator)),
               optional(seq(',', $._declaration_declarators)),
               ';'
             )
