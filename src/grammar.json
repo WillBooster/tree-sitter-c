@@ -934,15 +934,15 @@
           "value": "preproc_arg"
         },
         {
+          "type": "SYMBOL",
+          "name": "_raw_argument_boundary"
+        },
+        {
           "type": "IMMEDIATE_TOKEN",
           "content": {
             "type": "STRING",
             "value": "\""
           }
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_raw_argument_boundary"
         }
       ]
     },

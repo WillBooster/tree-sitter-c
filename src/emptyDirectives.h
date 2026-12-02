@@ -90,6 +90,7 @@ static void directive_neutral_code(EmptyDirectives *state, DirectiveInput *input
 static void directive_neutral_units(DirectiveInput *input);
 static bool directive_header_ready(DirectiveLine *line, int32_t c);
 static bool directive_header(DirectiveInput *input, int32_t close);
+static bool directive_comment(DirectiveInput *input, bool *line);
 static void directive_line_comment(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line);
 
 static bool empty_directives_build(EmptyDirectives *state, TSLexer *lexer);
@@ -417,7 +418,7 @@ static bool directive_segment(EmptyDirectives *state, DirectiveInput *input) {
 static bool directive_segment_ends(const DirectiveInput *input) {
     // An unclosed raw string has already buffered the suffix through EOF. Finish it in this segment so
     // following directives do not copy the same buffered suffix again when opening a new segment.
-    if (input->buffer->raw_closings.count) return false;
+    if (input->buffer->raw_closings.count || input->index < input->buffer->length - input->index) return false;
     if (input->index >= DIRECTIVE_SEGMENT_UNITS) return true;
     if (input->index == input->buffer->length) return directive_lexer_segment_ends(input->buffer->lexer);
     uint32_t index = input->index, limit = input->index + DIRECTIVE_FILL_UNITS;
@@ -898,6 +899,35 @@ static bool directive_header(DirectiveInput *input, int32_t close) {
         if (c == '\n') return true;
     }
     return false;
+}
+
+static bool directive_label_skip_operand(DirectiveInput *input, DirectiveLine *line, int32_t c) {
+    if (directive_header_ready(line, c)) return directive_header(input, c == '<' ? '>' : '"');
+    if (!preproc_word(c, false)) {
+        directive_label_skip_quote(input, c);
+        return false;
+    }
+    DirectiveWord word = directive_word(input, c, false, true, false);
+    if (gnu_raw_string_prefix(&word.raw) && directive_peek(input) == '"') directive_raw(input, false);
+    directive_word_role(line, directive_word_kind(&word), line->pending, false, line->operand, true);
+    return false;
+}
+
+static void directive_label_skip_directive(DirectiveInput *input) {
+    DirectiveLine line = {.pending = true};
+    while (directive_has(input, input->index) && directive_peek(input) != '\n') {
+        int32_t c = directive_next(input);
+        if (pragma_space(c)) continue;
+        if (c == '/' && (directive_peek(input) == '*' || directive_peek(input) == '/')) {
+            bool single;
+            directive_comment(input, &single);
+            if (single) break;
+            continue;
+        }
+        if (directive_label_skip_operand(input, &line, c)) break;
+        line.operand |= !line.pending;
+        line.pending = false;
+    }
 }
 
 static bool directive_pragma_part(DirectiveLine *line, int32_t c) {

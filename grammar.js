@@ -771,7 +771,7 @@ module.exports = Object.assign(
           ),
 
         _invalid_raw_argument: ($) =>
-          seq(alias(sym('_unterminated_raw_arg'), $.preproc_arg), token.immediate('"'), sym('_raw_argument_boundary')),
+          seq(alias(sym('_unterminated_raw_arg'), $.preproc_arg), sym('_raw_argument_boundary'), token.immediate('"')),
 
         _macro_replacement: ($) => choice($.preproc_arg, sym('_invalid_raw_argument')),
 

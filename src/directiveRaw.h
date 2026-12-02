@@ -8,7 +8,7 @@ static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *l
 
 static bool scan_recorded_directive_argument(const EmptyDirectives *state, TSLexer *lexer, TSSymbol invalid, TSSymbol boundary, TSSymbol text) {
     return state && (scan_directive_argument_span(&state->unclosed_raw, lexer, invalid, false) ||
-                     scan_directive_argument_span(&state->raw_boundaries, lexer, boundary, false) ||
+                     scan_directive_argument_span(&state->raw_boundaries, lexer, boundary ? boundary : text, false) ||
                      scan_directive_argument_span(&state->pragma_labels, lexer, text, true));
 }
 
@@ -107,19 +107,7 @@ static bool directive_label_statement_close(DirectiveInput *input, bool single) 
     return false;
 }
 
-static bool directive_comment(DirectiveInput *input, bool *line);
-
-static void directive_label_skip_directive(DirectiveInput *input) {
-    while (directive_has(input, input->index) && directive_peek(input) != '\n') {
-        int32_t c = directive_next(input);
-        if (directive_label_word(input, c) || directive_label_skip_quote(input, c)) continue;
-        if (c == '/' && (directive_peek(input) == '*' || directive_peek(input) == '/')) {
-            bool line;
-            directive_comment(input, &line);
-            if (line) break;
-        }
-    }
-}
+static void directive_label_skip_directive(DirectiveInput *input);
 
 static bool directive_label_skip_source(DirectiveInput *input, bool *line_start, int32_t c) {
     if (c == '\n') { *line_start = true; return true; }
@@ -177,6 +165,8 @@ static void directive_index_closings(DirectiveInput scan);
 
 static bool directive_raw_close(DirectiveInput *candidate, const char *delimiter, unsigned length);
 
+static void directive_raw_recover(DirectiveInput *input, uint32_t quote_byte, bool record);
+
 static bool directive_raw(DirectiveInput *input, bool record) {
     DirectiveInput candidate = *input;
     directive_next(&candidate);
@@ -199,16 +189,43 @@ static bool directive_raw(DirectiveInput *input, bool record) {
         if (!index->count) directive_index_closings(body);
     }
     *input = body;
+    directive_raw_recover(input, quote_byte, record);
+    return true;
+}
+
+static bool directive_raw_comment_line(DirectiveInput *line) {
+    bool comment = false;
+    while (directive_has(line, line->index) && directive_peek(line) != '\n') {
+        int32_t c = directive_next(line);
+        if (!comment && strchr("#;{}", c > 0 && c < 128 ? c : ' ')) return false;
+        if (!comment && directive_label_skip_quote(line, c)) continue;
+        if (c != (comment ? '*' : '/') || directive_peek(line) != (comment ? '/' : '*')) continue;
+        directive_next(line);
+        comment = !comment;
+    }
+    return comment;
+}
+
+static void directive_raw_body_comment(DirectiveInput *input) {
+    DirectiveInput line = *input;
+    if (directive_next(&line) != '\n' || !directive_raw_comment_line(&line)) return;
+    DirectiveInput following = line;
+    if (directive_next(&following) != '\n') return;
+    while (directive_horizontal(directive_peek(&following))) directive_next(&following);
+    if (directive_peek(&following) == '#') *input = line;
+}
+
+static void directive_raw_recover(DirectiveInput *input, uint32_t quote_byte, bool record) {
     while (directive_has(input, input->index) && !directive_newline(directive_character(input, input->index)))
         directive_physical_next(input);
-    if (!record) return true;
+    if (!record) return;
+    directive_raw_body_comment(input);
     if (input->buffer->raw_directive_start) {
         directive_spans_push(input->buffer->unclosed_raw, *input->buffer->raw_directive_start + 1, quote_byte);
         directive_spans_push(input->buffer->raw_boundaries, quote_byte, input->byte);
         input->buffer->failed |= input->buffer->raw_boundaries->failed;
         input->buffer->failed |= input->buffer->unclosed_raw->failed;
     }
-    return true;
 }
 
 static bool directive_raw_close(DirectiveInput *candidate, const char *delimiter, unsigned length) {
