@@ -97,7 +97,6 @@ static bool directive_pragma_label(EmptyDirectives *state, DirectiveInput *input
 static void directive_pragma_name(DirectiveLine *line, const DirectiveInput *input);
 static bool directive_pragma_operator(const DirectiveInput *input);
 static int32_t directive_pragma_token(DirectiveInput *input);
-static bool directive_comment(DirectiveInput *input, bool *line);
 static bool directive_quoted(DirectiveInput *input, int32_t quote);
 
 static uint32_t directive_keyword_end(const DirectiveInput *input);

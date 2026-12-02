@@ -79,10 +79,28 @@ static bool directive_label_statement_close(DirectiveInput *input) {
     return false;
 }
 
+static bool directive_comment(DirectiveInput *input, bool *line);
+
+static void directive_label_skip_directive(DirectiveInput *input) {
+    while (directive_has(input, input->index) && directive_peek(input) != '\n') {
+        int32_t c = directive_next(input);
+        if (directive_label_skip_quote(input, c)) continue;
+        if (c == '/' && (directive_peek(input) == '*' || directive_peek(input) == '/')) {
+            bool line;
+            directive_comment(input, &line);
+            if (line) break;
+        }
+    }
+}
+
 static bool directive_label_skip_source(DirectiveInput *input, bool *line_start, int32_t c, int32_t next) {
     if (c == '\n') { *line_start = true; return true; }
     if (pragma_space(c)) return true;
-    if ((*line_start && c == '#') || (c == '/' && next == '/')) {
+    if (*line_start && c == '#') {
+        directive_label_skip_directive(input);
+        return true;
+    }
+    if (c == '/' && next == '/') {
         while (directive_has(input, input->index) && directive_peek(input) != '\n') directive_next(input);
         return true;
     }
