@@ -164,7 +164,7 @@ static bool empty_directives_build(EmptyDirectives *state, TSLexer *lexer) {
         uint32_t start = input.byte;
         input = (DirectiveInput){.buffer = &buffer, .byte = start, .previous_byte = start, .before_previous_byte = start};
         bool more = directive_segment(state, &input);
-        directive_prefixes(state, &input, &run, &tail);
+        if (!buffer.failed) directive_prefixes(state, &input, &run, &tail);
         if (!more || buffer.failed) break;
         directive_scan_resume(&scan, &run, &tail);
     }
@@ -407,6 +407,7 @@ static bool directive_segment(EmptyDirectives *state, DirectiveInput *input) {
         int32_t c = directive_next(input);
         if (c < 0) break;
         directive_line_character(state, input, &line, c);
+        if (input->buffer->failed) return false;
         if (directive_line_clean(&line) && directive_segment_ends(input)) return true;
     }
     directive_complete_required(state, input, &line);
@@ -426,7 +427,8 @@ static bool directive_segment_ends(const DirectiveInput *input) {
     // An unclosed raw string has already buffered the suffix through EOF. Finish it in this segment so
     // following directives do not copy the same buffered suffix again when opening a new segment.
     if (input->buffer->raw_closings.count || directive_before_mark_close(input)) return false;
-    if (input->buffer->length - input->index > input->index) return false;
+    uint32_t tail = input->buffer->length - input->index;
+    if (tail > DIRECTIVE_FILL_UNITS && tail > input->index) return false;
     if (input->index >= DIRECTIVE_SEGMENT_UNITS) return true;
     if (input->index == input->buffer->length) return directive_lexer_segment_ends(input->buffer->lexer);
     uint32_t index = input->index, limit = input->index + DIRECTIVE_FILL_UNITS;
@@ -607,20 +609,8 @@ static uint32_t directive_inert_width(uint32_t c, bool utf16) {
     return utf16 && (c < 0xd800 || c > 0xdfff) ? 2 : 0;
 }
 
-static void directive_mark_source(EmptyDirectives *state, const DirectiveInput *input, DirectiveKind kind, int32_t c) {
-    DirectiveBuffer *buffer = input->buffer;
-    if (!buffer->mark_group || input->previous_byte > buffer->mark_comment_close) return;
-    DirectiveSpan *candidate = &state->mark_comments.items[buffer->mark_group - 1];
-    if (c == '*' && kind != DIRECTIVE_PRAGMA_LABEL && input->previous_byte == buffer->mark_comment_close)
-        candidate->start = input->previous_byte;
-    if (buffer->raw_directive_start) return;
-    if (c == '{') {
-        if (!buffer->mark_braces++) candidate->start = input->previous_byte;
-    } else if (c == '}' && buffer->mark_braces && !--buffer->mark_braces) candidate->start = 0;
-}
-
 static void directive_line_character(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, int32_t c) {
-    directive_mark_source(state, input, line->kind, c);
+    directive_mark_source(state, input, line->kind == DIRECTIVE_PRAGMA_LABEL, c);
     if (c == '\n') {
         directive_line_end(state, input, line);
         return;
@@ -811,7 +801,7 @@ static bool directive_neutral(const DirectiveLine *line) {
 // code-gauge-allow functionCognitiveComplexity -- Checks all plain-line exclusions in one pass to the buffered newline.
 static bool directive_skip_plain_line(DirectiveInput *input, int32_t first, bool condition) {
     if ((uint32_t)first >= 0x80u || first == '"' || first == '\'' || first == '\\' || (condition && first == '<')) return false;
-    if (directive_before_mark_close(input)) return false;
+    if (directive_before_mark_close(input) || input->index < input->plain_retry) return false;
     uint32_t index = input->index, end = directive_plain_line_end(input);
     if (index >= end) return false;
     const DirectiveBuffer *buffer = input->buffer;
@@ -820,6 +810,7 @@ static bool directive_skip_plain_line(DirectiveInput *input, int32_t first, bool
     bool after_lparen = first == '(';
     uint16_t prev = (uint16_t)first;
     for (uint32_t i = index; i < end; i++) {
+        input->plain_retry = i + 1;
         uint16_t c = page[i & (DIRECTIVE_PAGE_SIZE - 1)];
         if (directive_newline(c)) {
             if (i > index) directive_advance_plain(input, i - index);

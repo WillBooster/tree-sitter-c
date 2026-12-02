@@ -57,7 +57,7 @@ typedef struct {
 // A position in a `DirectiveBuffer`; copies share the buffer, so a lookahead copy reads what the original will.
 typedef struct {
     DirectiveBuffer *buffer;
-    uint32_t index, byte, position_index, previous_byte, before_previous_byte;
+    uint32_t index, byte, position_index, previous_byte, before_previous_byte, plain_retry;
     // Whether a line splice with spaces before its newline was read, which the lexer's tokens do not take as a splice.
     bool spaced_splice;
 } DirectiveInput;

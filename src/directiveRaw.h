@@ -97,6 +97,18 @@ static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool
     return line || scan_preproc_arg(lexer, false, PREPROC_ARGUMENT_TEXT_CONTINUATION);
 }
 
+static void directive_mark_source(EmptyDirectives *state, const DirectiveInput *input, bool label, int32_t c) {
+    DirectiveBuffer *buffer = input->buffer;
+    if (!buffer->mark_group || input->previous_byte > buffer->mark_comment_close) return;
+    DirectiveSpan *candidate = &state->mark_comments.items[buffer->mark_group - 1];
+    if (c == '*' && !label && input->previous_byte == buffer->mark_comment_close)
+        candidate->start = input->previous_byte;
+    if (buffer->raw_directive_start) return;
+    if (c == '{') {
+        if (!buffer->mark_braces++) candidate->start = input->previous_byte;
+    } else if (c == '}' && buffer->mark_braces && !--buffer->mark_braces) candidate->start = 0;
+}
+
 static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput line, uint32_t start, uint32_t head) {
     DirectiveBuffer *buffer = line.buffer;
     if (buffer->mark_comment_close <= line.byte) {
@@ -112,15 +124,17 @@ static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput lin
         }
     }
     if (!buffer->mark_comment_end) return;
-    if (!state->mark_comments.count || state->mark_comments.items[state->mark_comments.count - 1].end != buffer->mark_comment_end) {
-        buffer->mark_group = state->mark_comments.count + 1;
-        buffer->mark_braces = 0;
-    }
     directive_spans_push(&state->mark_heads, start + 1, head);
     directive_spans_push(&state->mark_lines, head, line.byte);
     directive_spans_push(&state->mark_comments, 0, buffer->mark_comment_end);
     directive_spans_push(&state->mark_shadowed, 0, 0);
     buffer->failed |= state->mark_shadowed.failed || state->mark_heads.failed || state->mark_lines.failed || state->mark_comments.failed;
+    if (buffer->failed) return;
+    uint32_t count = state->mark_comments.count;
+    if (count == 1 || state->mark_comments.items[count - 2].end != buffer->mark_comment_end) {
+        buffer->mark_group = count;
+        buffer->mark_braces = 0;
+    }
 }
 
 static bool directive_label_skip_quote(DirectiveInput *input, int32_t quote) {
