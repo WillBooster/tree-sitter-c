@@ -352,6 +352,7 @@ static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const Pragma
     int32_t first = lexer->lookahead;
     if (first == '.') {
         lexer->advance(lexer, false);
+        if (!scan_preproc_splices(lexer)) return false;
         first = lexer->lookahead;
         return first >= '0' && first <= '9';
     }
@@ -395,7 +396,7 @@ static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool esc
     for (;;) {
         MacroNameCharacter c = scan_macro_name_character(lexer, continuation, name);
         if (c == MACRO_NAME_END) return continuation;
-        if (c == MACRO_NAME_SPLICE && continuation) return scan_preproc_splices(lexer);
+        if (c == MACRO_NAME_SPLICE) continue;
         if (c != MACRO_NAME_CHARACTER) return false;
         continuation = true;
     }
@@ -648,8 +649,8 @@ static bool function_macro_tail_spacing(TSLexer *lexer, bool *escaped, const Pra
         } else if (c == '\\') {
             lexer->advance(lexer, false);
             if (scan_preproc_newline(lexer, false)) continue;
-            *escaped = lexer->lookahead == 'u' || lexer->lookahead == 'U';
-            return *escaped;
+            *escaped = true;
+            return true;
         } else if (c == '/') {
             if (!function_macro_argument_slash(lexer, false)) return false;
         } else {
@@ -661,9 +662,7 @@ static bool function_macro_tail_spacing(TSLexer *lexer, bool *escaped, const Pra
 static bool function_macro_tail_word(TSLexer *lexer, bool escaped, MacroPrototypeTail *tail) {
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = !escaped};
-    if (escaped && !scan_macro_name_ucn(lexer)) return false;
-    bool continuation = escaped;
-    while (scan_macro_name_character(lexer, continuation, &name) == MACRO_NAME_CHARACTER) continuation = true;
+    if (!function_macro_object_word(lexer, &name, escaped)) return false;
     bool pragma = name.ascii && strcmp(word, pragma_word) == 0;
     bool keyword = name.ascii && function_macro_keyword(word);
     if (tail->post_type && !tail->declarator_group && !keyword && !pragma) {

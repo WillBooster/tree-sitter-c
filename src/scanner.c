@@ -387,7 +387,7 @@ static bool is_c_space(int32_t c) {
 }
 
 static bool starts_macro_scan(int32_t c, bool consumed_backslash) {
-    if (consumed_backslash) return c == 'u' || c == 'U';
+    if (consumed_backslash) return true;
     if (c < 0) return false;
     if (c < 0x80) return c == '\\' || ((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1);
     return preproc_identifier_character(c, false);
