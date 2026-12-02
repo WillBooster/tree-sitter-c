@@ -374,6 +374,34 @@ static bool directive_recovery_hash(DirectiveInput *input) {
     return directive_peek(input) == '#';
 }
 
+// code-gauge-allow functionCognitiveComplexity -- A recovery span ends before the physical newline only when the next directive would otherwise be spliced into the raw body.
+static bool directive_raw_body_splice(DirectiveInput *input) {
+    DirectiveInput cursor = *input;
+    directive_next(&cursor);
+    bool slash = false, start = true;
+    while (directive_has(&cursor, cursor.index)) {
+        if (start) {
+            DirectiveInput next = cursor;
+            if (directive_recovery_hash(&next)) return false;
+            start = false;
+        }
+        DirectiveInput boundary = cursor;
+        int32_t c = directive_physical_next(&cursor);
+        if (directive_newline(c)) {
+            if (directive_has(&cursor, cursor.index) && directive_newline(directive_character(&cursor, cursor.index)) &&
+                directive_character(&cursor, cursor.index) != c) directive_physical_next(&cursor);
+            DirectiveInput next = cursor;
+            if (slash && directive_recovery_hash(&next)) { *input = boundary; return true; }
+            start = true;
+            slash = false;
+        } else {
+            if (c == ';' || c == '{' || c == '}') return false;
+            if (!directive_horizontal(c)) slash = c == '\\';
+        }
+    }
+    return false;
+}
+
 static void directive_raw_body_comment(DirectiveInput *input) {
     DirectiveInput cursor = *input;
     bool unfinished = false;
@@ -395,7 +423,7 @@ static void directive_raw_recover(DirectiveInput *input, uint32_t quote_byte) {
     while (directive_has(input, input->index) && !directive_newline(directive_character(input, input->index)))
         directive_physical_next(input);
     if (input->buffer->raw_directive_start) {
-        directive_raw_body_comment(input);
+        if (!directive_raw_body_splice(input)) directive_raw_body_comment(input);
         directive_spans_push(input->buffer->unclosed_raw, *input->buffer->raw_directive_start + 1, quote_byte);
         directive_spans_push(input->buffer->raw_boundaries, quote_byte, input->byte);
         input->buffer->failed |= input->buffer->raw_boundaries->failed;
