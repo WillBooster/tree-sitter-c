@@ -42,8 +42,17 @@ static bool annotation_directive(const char *word) {
     return strcmp(word, "define") == 0 || strcmp(word, "undef") == 0;
 }
 
+static bool directive_comment(DirectiveInput *input, bool *line);
+
 static void annotation_spaces(DirectiveInput *input) {
-    while (directive_horizontal(directive_peek(input))) directive_next(input);
+    for (;;) {
+        while (directive_horizontal(directive_peek(input))) directive_next(input);
+        DirectiveInput comment = *input;
+        if (directive_next(&comment) != '/' || directive_peek(&comment) != '*') return;
+        bool single;
+        if (!directive_comment(&comment, &single)) return;
+        *input = comment;
+    }
 }
 
 static bool annotation_replacement(DirectiveInput input) {
@@ -58,7 +67,9 @@ static bool annotation_replacement(DirectiveInput input) {
         if (ch > 127) return false;
         word[length++] = (char)ch;
     }
-    return strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0 || strcmp(word, "__declspec") == 0;
+    annotation_spaces(&input);
+    return directive_peek(&input) == '(' &&
+        (strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0 || strcmp(word, "__declspec") == 0);
 }
 
 static void annotation_record(ParameterAnnotations *index, DirectiveInput input, bool define) {

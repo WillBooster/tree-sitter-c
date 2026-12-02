@@ -2075,7 +2075,10 @@ module.exports = Object.assign(
             seq(
               repeat($._non_macro_declaration_modifiers),
               field('type', choice($.primitive_type, $.sized_type_specifier)),
-              alias($._macro_case_macro_specifier, $.macro_specifier),
+              choice(
+                alias($._macro_case_macro_specifier, $.macro_specifier),
+                alias(sym('_defined_parameter_annotation'), $.macro_specifier)
+              ),
               sym('_annotated_parameter_declarator')
             ),
             seq(
@@ -2803,9 +2806,11 @@ module.exports = Object.assign(
 
         _function_macro_specifier: ($) => field('name', reserved('marker', $.identifier)),
 
+        _defined_parameter_annotation: ($) =>
+          prec.dynamic(8, field('name', alias(sym('_known_parameter_annotation'), $.identifier))),
         _trailing_macro_specifier: ($) =>
           choice(
-            prec.dynamic(8, field('name', alias(sym('_known_parameter_annotation'), $.identifier))),
+            sym('_defined_parameter_annotation'),
             trailingAnnotationRule($, (name) => field('name', name))
           ),
 

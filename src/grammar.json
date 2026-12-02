@@ -20044,13 +20044,27 @@
               }
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_macro_case_macro_specifier"
-              },
-              "named": true,
-              "value": "macro_specifier"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_macro_case_macro_specifier"
+                  },
+                  "named": true,
+                  "value": "macro_specifier"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_defined_parameter_annotation"
+                  },
+                  "named": true,
+                  "value": "macro_specifier"
+                }
+              ]
             },
             {
               "type": "SYMBOL",
@@ -25964,25 +25978,29 @@
         "context_name": "marker"
       }
     },
+    "_defined_parameter_annotation": {
+      "type": "PREC_DYNAMIC",
+      "value": 8,
+      "content": {
+        "type": "FIELD",
+        "name": "name",
+        "content": {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_known_parameter_annotation"
+          },
+          "named": true,
+          "value": "identifier"
+        }
+      }
+    },
     "_trailing_macro_specifier": {
       "type": "CHOICE",
       "members": [
         {
-          "type": "PREC_DYNAMIC",
-          "value": 8,
-          "content": {
-            "type": "FIELD",
-            "name": "name",
-            "content": {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_known_parameter_annotation"
-              },
-              "named": true,
-              "value": "identifier"
-            }
-          }
+          "type": "SYMBOL",
+          "name": "_defined_parameter_annotation"
         },
         {
           "type": "CHOICE",
