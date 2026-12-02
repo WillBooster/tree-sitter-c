@@ -245,6 +245,7 @@ test('keeps named objects before braced annotations in typedef and inferred decl
   const tree = parser.parse(`#define NOTE(...) __attribute__((aligned(32)))
 typedef int T;
 T global NOTE({0}) __attribute__((used)) = 1;
+unsigned long typed NOTE(int (*callback)(void)) __attribute__((used)) NOTE(int result(int arg)) = 7;
 auto repeated ${'NOTE(ALIGNMENT) '.repeat(8)}= 4;
 auto _Atomic callback_arg NOTE(int (*(*callback)(void))(void)) __attribute__((used)) = 5;
 auto (wrapped [[maybe_unused]]) NOTE(int (*(*callback)(void))(void)) __attribute__((used)) = 6;
@@ -268,6 +269,7 @@ void f(void) {
         ])
     ).toEqual([
       ['T', 'global', '1'],
+      ['unsigned long', 'typed', '7'],
       [undefined, 'repeated', '4'],
       [undefined, 'callback_arg', '5'],
       [undefined, '(wrapped [[maybe_unused]])', '6'],
@@ -276,6 +278,18 @@ void f(void) {
       ['T', '*ptr', '0'],
       ['T', 'array[1]', '{0}'],
     ]);
+    const typed = tree.rootNode
+      .descendantsOfType('attributed_declarator')
+      .find((node) => node.firstNamedChild?.text === 'typed');
+    expect(
+      typed
+        ?.descendantsOfType('argument_list')
+        .flatMap((args) =>
+          args.namedChildren
+            .filter((arg) => arg.type === 'parameter_declaration')
+            .map((arg) => arg.childForFieldName('declarator')?.text)
+        )
+    ).toEqual(['(*callback)(void)', 'result(int arg)']);
   } finally {
     tree.delete();
     parser.delete();

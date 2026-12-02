@@ -257,8 +257,8 @@ module.exports = Object.assign(
         [$.type_specifier, $._type_name_specifier, $.expression],
         [$._known_annotation_type_specifier, $.sized_type_specifier],
         [$._known_annotation_type_specifier, $._sized_bit_int_specifier],
-        [$._braced_macro_attribute_argument_list, $._variadic_macro_type_specifier],
-        [$._braced_macro_attribute_argument_list, $.macro_type_specifier],
+        [$._declaration_macro_attribute_arguments, $._variadic_macro_type_specifier],
+        [$._declaration_macro_attribute_arguments, $.macro_type_specifier],
         [$._annotation_type_specifier, $.macro_specifier],
         [$._macro_attribute_specifier, $._braced_leading_macro_attribute_specifier],
         [$._annotation_type_specifier, $.sized_type_specifier],
@@ -1239,12 +1239,13 @@ module.exports = Object.assign(
 
         _macro_attribute_suffix: ($) => macroAttributeRule($, 'continuation'),
 
-        _trailing_macro_attribute_specifier: ($) => macroAttributeRule($, 'trailing'),
+        _trailing_macro_attribute_specifier: ($) =>
+          objectMacroAttribute($, alias(sym('_trailing_macro_attribute_name'), $.identifier)),
 
         _post_type_macro_attribute_suffix: ($) => macroAttributeRule($, 'post-type-continuation'),
 
         _macro_attribute_parameter: ($) =>
-          seq($._declaration_specifiers, field('declarator', $._declarator), repeat($.attribute_specifier)),
+          seq($._declaration_specifiers, field('declarator', $._parameter_declarator), repeat($.attribute_specifier)),
 
         _macro_attribute_argument_list: ($) => macroAttributeArgumentList(macroAttributeArgument($)),
         // A list with a type ranks two below one without, once however many types it has, so a function declarator
@@ -1255,7 +1256,7 @@ module.exports = Object.assign(
             macroAttributeArgumentList(macroAttributeArgument($, false)),
             prec.dynamic(-2, macroAttributeArgumentList(macroAttributeArgument($, $.type_descriptor)))
           ),
-        _braced_macro_attribute_argument_list: ($) =>
+        _declaration_macro_attribute_arguments: ($) =>
           macroAttributeArgumentList(
             choice(macroAttributeArgument($), alias(sym('_macro_attribute_parameter'), $.parameter_declaration))
           ),
@@ -1468,7 +1469,7 @@ module.exports = Object.assign(
           prec.right(
             seq(
               field('declarator', $.identifier),
-              field('parameters', alias(sym('_braced_macro_attribute_argument_list'), $.parameter_list)),
+              field('parameters', alias(sym('_declaration_macro_attribute_arguments'), $.parameter_list)),
               optional(choice($.gnu_asm_expression, $._gnu_object_attributes))
             )
           ),
@@ -1526,7 +1527,7 @@ module.exports = Object.assign(
           ),
         _gnu_object_attributes: ($) => {
           const recognized = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
-          const annotation = choice(recognized, alias($._macro_attribute_suffix, $.attribute_specifier));
+          const annotation = alias(sym('_object_macro_attribute'), $.attribute_specifier);
           const remaining = repeat(choice($.attribute_specifier, annotation));
           return prec.right(
             choice(
@@ -1702,17 +1703,12 @@ module.exports = Object.assign(
           choice(
             $.attribute_specifier,
             $.gnu_asm_expression,
-            alias(sym('_inferred_macro_attribute'), $.attribute_specifier)
+            alias(sym('_object_macro_attribute'), $.attribute_specifier)
           ),
-        _inferred_macro_attribute: ($) =>
+        _object_macro_attribute: ($) =>
           seq(
             optional(choice(sym('_post_type_function_attribute_suffix'), sym('_braced_function_attribute_start'))),
-            field('name', choice($.identifier, alias(sym('_trailing_macro_attribute_name'), $.identifier))),
-            field('arguments', alias(sym('_inferred_macro_attribute_arguments'), $.argument_list))
-          ),
-        _inferred_macro_attribute_arguments: ($) =>
-          macroAttributeArgumentList(
-            choice(macroAttributeArgument($), alias(sym('_macro_attribute_parameter'), $.parameter_declaration))
+            objectMacroAttribute($, choice($.identifier, alias(sym('_trailing_macro_attribute_name'), $.identifier)))
           ),
         _guarded_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_guarded_initialized_declarator'), $._declarator)),
@@ -3171,20 +3167,27 @@ function objectDeclaratorRule($, pointer = $.pointer_declarator) {
 }
 
 /**
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'argument_list'>} $
+ * @param {import('./types/treeSitterDsl').Rule} name
+ */
+function objectMacroAttribute($, name) {
+  return seq(
+    field('name', name),
+    field('arguments', alias(sym('_declaration_macro_attribute_arguments'), $.argument_list))
+  );
+}
+
+/**
  * @param {import('./types/treeSitterDsl').GrammarSymbols<'identifier' | 'argument_list' | '_macro_attribute_argument_list'>} $
- * @param {'leading' | 'braced-leading' | 'post-type' | 'continuation' | 'post-type-continuation' | 'trailing'} context
+ * @param {'leading' | 'braced-leading' | 'post-type' | 'continuation' | 'post-type-continuation'} context
  */
 function macroAttributeRule($, context) {
-  const name = field(
-    'name',
-    context === 'trailing' ? alias(sym('_trailing_macro_attribute_name'), $.identifier) : $.identifier
-  );
+  const name = field('name', $.identifier);
   const ordinary = seq(name, field('arguments', alias($._macro_attribute_argument_list, $.argument_list)));
-  if (context === 'trailing') return prec.dynamic(-2, ordinary);
   const braced = seq(
     sym('_braced_function_attribute_start'),
     name,
-    field('arguments', alias(sym('_braced_macro_attribute_argument_list'), $.argument_list))
+    field('arguments', alias(sym('_declaration_macro_attribute_arguments'), $.argument_list))
   );
   if (context === 'braced-leading') return prec.dynamic(-2, braced);
   const guarded =
