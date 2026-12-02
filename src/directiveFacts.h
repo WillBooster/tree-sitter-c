@@ -1,7 +1,7 @@
 #ifndef TREE_SITTER_C_DIRECTIVE_FACTS_H_
 #define TREE_SITTER_C_DIRECTIVE_FACTS_H_
 
-#include "directiveBuffer.h"
+#include "parameterAnnotations.h"
 #include <stdlib.h>
 
 #define DIRECTIVE_FACT_PAGE_SHIFT 15
@@ -31,6 +31,7 @@ typedef struct {
     DirectiveOffsets directive_starts, directive_ends;
     DirectiveBarriers barriers;
     DirectiveSpans line_ends;
+    ParameterAnnotations annotations;
     // `anchored` and `ready` belong to the scanner state: whether the token at the start of the input is out, and
     // whether the facts, which `built` says exist, are in use. `pragmas` is the fact that the input read for them holds
     // `pragma_word`, without which no scan has to look for a `_Pragma` operator. `spaced_splices` enables C++23
@@ -337,6 +338,7 @@ static void empty_directives_release(EmptyDirectives *state) {
     free(state->directive_ends.items);
     free(state->barriers.items);
     free(state->line_ends.items);
+    annotation_release(&state->annotations);
     state->directive_starts = state->directive_ends = (DirectiveOffsets){0};
     state->barriers = (DirectiveBarriers){0};
     state->line_ends = (DirectiveSpans){0};

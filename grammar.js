@@ -774,6 +774,7 @@ module.exports = Object.assign(
         sym('_preproc_endif'),
         sym('_preproc_pragma'),
         sym('preproc_directive'),
+        sym('_known_parameter_annotation'),
       ],
 
       mergeableExternals: () => [
@@ -2799,7 +2800,11 @@ module.exports = Object.assign(
 
         _function_macro_specifier: ($) => field('name', reserved('marker', $.identifier)),
 
-        _trailing_macro_specifier: ($) => trailingAnnotationRule($, (name) => field('name', name)),
+        _trailing_macro_specifier: ($) =>
+          choice(
+            prec.dynamic(8, field('name', alias(sym('_known_parameter_annotation'), $.identifier))),
+            trailingAnnotationRule($, (name) => field('name', name))
+          ),
 
         _trailing_macro_call_expression: ($) =>
           trailingAnnotationRule($, (name) =>

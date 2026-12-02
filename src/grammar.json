@@ -24432,7 +24432,7 @@
       "members": [
         {
           "type": "PREC_DYNAMIC",
-          "value": -1,
+          "value": 8,
           "content": {
             "type": "FIELD",
             "name": "name",
@@ -24440,7 +24440,7 @@
               "type": "ALIAS",
               "content": {
                 "type": "SYMBOL",
-                "name": "_macro_case_identifier"
+                "name": "_known_parameter_annotation"
               },
               "named": true,
               "value": "identifier"
@@ -24448,20 +24448,42 @@
           }
         },
         {
-          "type": "PREC_DYNAMIC",
-          "value": -3,
-          "content": {
-            "type": "FIELD",
-            "name": "name",
-            "content": {
-              "type": "RESERVED",
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "PREC_DYNAMIC",
+              "value": -1,
               "content": {
-                "type": "SYMBOL",
-                "name": "identifier"
-              },
-              "context_name": "marker"
+                "type": "FIELD",
+                "name": "name",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_macro_case_identifier"
+                  },
+                  "named": true,
+                  "value": "identifier"
+                }
+              }
+            },
+            {
+              "type": "PREC_DYNAMIC",
+              "value": -3,
+              "content": {
+                "type": "FIELD",
+                "name": "name",
+                "content": {
+                  "type": "RESERVED",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "identifier"
+                  },
+                  "context_name": "marker"
+                }
+              }
             }
-          }
+          ]
         }
       ]
     },
@@ -26880,6 +26902,10 @@
     {
       "type": "SYMBOL",
       "name": "preproc_directive"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_known_parameter_annotation"
     }
   ],
   "inline": [

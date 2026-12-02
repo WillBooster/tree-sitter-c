@@ -32,6 +32,7 @@
     "src/directiveScan.h",
     "src/directiveUnits.h",
     "src/directiveBuffer.h",
+    "src/parameterAnnotations.h",
     "src/gnuRawString.h",
     "src/scanner.c"
   ],

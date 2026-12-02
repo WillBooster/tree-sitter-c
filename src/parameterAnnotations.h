@@ -1,0 +1,109 @@
+#ifndef TREE_SITTER_C_PARAMETER_ANNOTATIONS_H_
+#define TREE_SITTER_C_PARAMETER_ANNOTATIONS_H_
+
+#include "directiveBuffer.h"
+
+typedef struct {
+    uint32_t child, next;
+    int32_t character;
+    DirectiveSpans active;
+} AnnotationName;
+
+typedef struct {
+    AnnotationName *names;
+    uint32_t count, capacity;
+} ParameterAnnotations;
+
+static uint32_t annotation_edge(ParameterAnnotations *index, uint32_t parent, int32_t c, bool create) {
+    uint32_t child = index->names[parent].child;
+    while (child && index->names[child].character != c) child = index->names[child].next;
+    if (child || !create) return child;
+    if (!directive_grow_items((void **)&index->names, index->count, &index->capacity, sizeof(*index->names))) return 0;
+    child = index->count++;
+    index->names[child] = (AnnotationName){.character = c, .next = index->names[parent].child};
+    index->names[parent].child = child;
+    return child;
+}
+
+static uint32_t annotation_child(ParameterAnnotations *index, uint32_t parent, int32_t c, bool create) {
+    if (c < 128) return annotation_edge(index, parent, c, create);
+    parent = annotation_edge(index, parent, 128 | ((uint32_t)c >> 14), create);
+    if (parent) parent = annotation_edge(index, parent, 128 | ((c >> 7) & 127), create);
+    return parent ? annotation_edge(index, parent, c & 127, create) : 0;
+}
+
+static void annotation_release(ParameterAnnotations *index) {
+    for (uint32_t i = 0; i < index->count; i++) free(index->names[i].active.items);
+    free(index->names);
+    *index = (ParameterAnnotations){0};
+}
+
+static bool annotation_directive(const char *word) {
+    return strcmp(word, "define") == 0 || strcmp(word, "undef") == 0;
+}
+
+static void annotation_spaces(DirectiveInput *input) {
+    while (directive_horizontal(directive_peek(input))) directive_next(input);
+}
+
+static bool annotation_replacement(DirectiveInput input) {
+    annotation_spaces(&input);
+    int32_t c = directive_next(&input);
+    if (c == '[') return directive_peek(&input) == '[';
+    if (c != '_') return false;
+    char word[16] = "_";
+    unsigned length = 1;
+    while (length < sizeof(word) - 1 && preproc_word(directive_peek(&input), true)) {
+        int32_t ch = directive_next(&input);
+        if (ch > 127) return false;
+        word[length++] = (char)ch;
+    }
+    return strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0 || strcmp(word, "__declspec") == 0;
+}
+
+static void annotation_record(ParameterAnnotations *index, DirectiveInput input, bool define) {
+    annotation_spaces(&input);
+    if (!preproc_word(directive_peek(&input), false)) return;
+    DirectiveInput name = input;
+    while (preproc_word(directive_peek(&input), true)) directive_next(&input);
+    bool active = define && !input.buffer->conditional_depth && annotation_replacement(input);
+    if (!index->count) {
+        if (!active || !directive_grow_items((void **)&index->names, 0, &index->capacity, sizeof(*index->names))) return;
+        index->names[index->count++] = (AnnotationName){0};
+    }
+    uint32_t id = 0;
+    while (name.byte < input.byte) {
+        id = annotation_child(index, id, directive_next(&name), active);
+        if (!id) return;
+    }
+    DirectiveSpans *spans = &index->names[id].active;
+    bool open = spans->count && spans->items[spans->count - 1].end == UINT32_MAX;
+    if (active && !open) directive_spans_push(spans, input.byte, UINT32_MAX);
+    else if (!active && open) spans->items[spans->count - 1].end = input.byte;
+}
+
+static bool annotation_active(const DirectiveSpans *spans, uint32_t byte) {
+    uint32_t low = 0, high = spans->count;
+    while (low < high) {
+        uint32_t middle = low + (high - low) / 2;
+        if (spans->items[middle].end <= byte) low = middle + 1;
+        else high = middle;
+    }
+    return low < spans->count && spans->items[low].start <= byte;
+}
+
+static bool annotation_scan(ParameterAnnotations *index, TSLexer *lexer) {
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    uint32_t id = 0;
+    while (preproc_word(lexer->lookahead, true)) {
+        id = annotation_child(index, id, lexer->lookahead, false);
+        if (!id) return false;
+        lexer->advance(lexer, false);
+    }
+    if (!id || !annotation_active(&index->names[id].active, position.bytes)) return false;
+    lexer->mark_end(lexer);
+    return true;
+}
+
+#endif

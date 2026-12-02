@@ -77,6 +77,8 @@ Append `_preproc_include`, `_preproc_define`, `_preproc_if`, `_preproc_ifdef`, `
 `_preproc_elif`, `_preproc_elifdef`, `_preproc_elifndef`, `_preproc_endif`, `_preproc_pragma`, and `preproc_directive`
 in their inherited slots, and scan `#` directives with `empty_directives_scan_word`, `empty_directives_has_keyword_end`,
 and `empty_directives_select_symbol`, which check the logical-line start and keyword-end facts recorded in `EmptyDirectives`.
+The source-fact pass tracks direct, unconditional object-like attribute macro definitions in `parameterAnnotations.h`. Port the appended `_known_parameter_annotation` token and its scanner dispatch when inheriting the parameter grammar. A matching trailing macro has an independent spelling and definition range, so `int VALUE unused` retains `VALUE` as the parameter when `unused` expands to a GNU attribute.
+
 Port the scanner lifecycle functions together with `EmptyDirectives` from `directiveFacts.h` and `emptyDirectives.h`; the source-boundary
 facts belong to one full parse and are freed by `empty_directives_release` in scanner destruction. The entry fast path in
 `tree_sitter_c_external_scanner_scan` (together with `scan_c_token_spaced_fast`), `only_extras_valid`, `any_preproc_body_valid`,
