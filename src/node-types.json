@@ -48,14 +48,6 @@
       {
         "type": "pointer_declarator",
         "named": true
-      },
-      {
-        "type": "preproc_if",
-        "named": true
-      },
-      {
-        "type": "preproc_ifdef",
-        "named": true
       }
     ]
   },
@@ -866,14 +858,6 @@
         },
         {
           "type": "pointer_declarator",
-          "named": true
-        },
-        {
-          "type": "preproc_if",
-          "named": true
-        },
-        {
-          "type": "preproc_ifdef",
           "named": true
         },
         {
@@ -2090,6 +2074,14 @@
           {
             "type": "_type_declarator",
             "named": true
+          },
+          {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
+            "named": true
           }
         ]
       },
@@ -3017,6 +3009,14 @@
           {
             "type": "_type_declarator",
             "named": true
+          },
+          {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
+            "named": true
           }
         ]
       }
@@ -3123,6 +3123,14 @@
           },
           {
             "type": "_type_declarator",
+            "named": true
+          },
+          {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
             "named": true
           }
         ]

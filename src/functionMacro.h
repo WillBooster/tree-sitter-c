@@ -597,6 +597,17 @@ static void function_macro_note_literal(bool *literal, unsigned depth, unsigned 
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Words, groups, and punctuators advance the same declaration-tail state.
+static bool function_macro_guarded_name(TSLexer *lexer, const MacroPrototypeTail *tail) {
+    if (!tail->explicit_type || tail->declarator_name || tail->declarator_group) return false;
+    lexer->advance(lexer, false);
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
+    if (lexer->lookahead != 'i') return false;
+    char word[8] = {0};
+    MacroName command = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+    if (!scan_macro_name(lexer, &command) || !command.ascii) return false;
+    return strcmp(word, "if") == 0 || strcmp(word, "ifdef") == 0 || strcmp(word, "ifndef") == 0;
+}
+
 static bool function_macro_declaration_continues(TSLexer *lexer, bool post_type, bool allow_braced, const PragmaTrivia *trivia) {
     MacroPrototypeTail tail = {.post_type = post_type, .explicit_type = post_type};
     for (;;) {
@@ -607,7 +618,9 @@ static bool function_macro_declaration_continues(TSLexer *lexer, bool post_type,
             if (!function_macro_tail_word(lexer, escaped, &tail)) return false;
         } else if (c == ';') {
             return tail.declarator_group && tail.explicit_type;
-        } else if (c <= 127 && strchr("{}#)]", c)) {
+        } else if (c == '#') {
+            return function_macro_guarded_name(lexer, &tail);
+        } else if (c <= 127 && strchr("{})]", c)) {
             return false;
         } else if (c == '(' || c == '[') {
             MacroGroup group = function_macro_tail_group(lexer, c, &tail, trivia);

@@ -162,6 +162,13 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [sym('_selected_function_pointer')],
+        [
+          sym('_parameter_pointer_declarator'),
+          $.pointer_declarator,
+          $.abstract_pointer_declarator,
+          sym('_selected_function_pointer'),
+        ],
         [$._block_item, $.type_specifier],
         [$._block_item, $.type_specifier, $.expression],
         [$._declaration_modifiers, $._empty_declaration],
@@ -450,6 +457,8 @@ module.exports = Object.assign(
         [$.type_specifier, $.macro_type_specifier],
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
+        [sym('_parameter_pointer_declarator'), sym('pointer_declarator'), sym('_selected_function_pointer')],
+        [sym('pointer_declarator'), sym('abstract_pointer_declarator'), sym('_selected_function_pointer')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -1321,13 +1330,6 @@ module.exports = Object.assign(
             $.function_declarator,
             $.array_declarator,
             $.parenthesized_declarator,
-            prec.dynamic(
-              4,
-              choice(
-                alias(sym('preproc_if_in_declarator_name'), sym('preproc_if')),
-                alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef'))
-              )
-            ),
             $.identifier,
             alias(VA_ARG_KEYWORDS, $.identifier)
           ),
@@ -1548,11 +1550,21 @@ module.exports = Object.assign(
             )
           ),
 
+        _selected_function_name: ($) =>
+          choice(
+            alias(sym('preproc_if_in_declarator_name'), sym('preproc_if')),
+            alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef')),
+            alias(sym('_selected_function_group'), $.parenthesized_declarator),
+            alias(sym('_selected_function_pointer'), $.pointer_declarator)
+          ),
+        _selected_function_group: ($) => parenthesizedDeclaratorRule($, sym('_selected_function_name')),
+        _selected_function_pointer: ($) => pointerDeclaratorRule($, sym('_selected_function_name')),
+
         function_declarator: ($) =>
           prec.right(
             1,
             seq(
-              field('declarator', $._declarator),
+              field('declarator', choice($._declarator, sym('_selected_function_name'))),
               field('parameters', $.parameter_list),
               optional($.gnu_asm_expression),
               repeat(
@@ -1569,7 +1581,7 @@ module.exports = Object.assign(
           prec.right(
             1,
             seq(
-              field('declarator', $._declarator),
+              field('declarator', choice($._declarator, sym('_selected_function_name'))),
               field('parameters', $.parameter_list),
               optional($.gnu_asm_expression),
               repeat($.attribute_specifier)
@@ -1582,7 +1594,7 @@ module.exports = Object.assign(
           prec.right(
             2,
             seq(
-              field('declarator', $._declarator),
+              field('declarator', choice($._declarator, sym('_selected_function_name'))),
               field('parameters', $.parameter_list),
               optional($.gnu_asm_expression),
               repeat($.attribute_specifier)
@@ -1598,7 +1610,7 @@ module.exports = Object.assign(
 
         _old_style_function_declarator: ($) =>
           seq(
-            field('declarator', $._declarator),
+            field('declarator', choice($._declarator, sym('_selected_function_name'))),
             field('parameters', alias($._old_style_parameter_list, $.parameter_list))
           ),
 
