@@ -2473,30 +2473,38 @@ module.exports = Object.assign(
             '"'
           ),
 
-        escape_sequence: () =>
-          token(
+        escape_sequence: () => {
+          const join = repeat(LINE_SPLICE);
+          const hex = /[0-9a-fA-F]/;
+          const octal = /[0-7]/;
+          const hexDigit = seq(join, hex);
+          const octalDigit = seq(join, octal);
+          return token(
             prec(
               1,
               seq(
                 '\\',
                 choice(
-                  /['"?\\abefnrtvE]/,
-                  '(',
-                  '[',
-                  '{',
-                  '%',
                   /\r\n?|\n\r?/,
-                  /[xu]\{[0-9a-fA-F]+\}/,
-                  /o\{[0-7]+\}/,
-                  /N\{[^}\n]+\}/,
-                  /[0-7]{1,3}/,
-                  /x[0-9a-fA-F]+/,
-                  /u[0-9a-fA-F]{4}/,
-                  /U[0-9a-fA-F]{8}/
+                  seq(
+                    join,
+                    choice(
+                      /['"?\\abefnrtvE({%]/,
+                      '[',
+                      seq(/[xu]/, join, '{', repeat1(hexDigit), join, '}'),
+                      seq('o', join, '{', repeat1(octalDigit), join, '}'),
+                      seq('N', join, '{', repeat1(seq(join, /[^}\r\n]/)), join, '}'),
+                      seq(octal, optional(octalDigit), optional(octalDigit)),
+                      seq('x', repeat1(hexDigit)),
+                      seq('u', ...Array.from({ length: 4 }, () => hexDigit)),
+                      seq('U', ...Array.from({ length: 8 }, () => hexDigit))
+                    )
+                  )
                 )
               )
             )
-          ),
+          );
+        },
 
         invalid_escape_sequence: () => token(seq('\\', choice(/[^\r\n]/, /u[0-9a-fA-F]{1,3}/, /U[0-9a-fA-F]{1,7}/))),
 
