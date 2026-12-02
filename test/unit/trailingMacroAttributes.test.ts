@@ -246,7 +246,7 @@ test('keeps named objects before braced annotations in typedef and inferred decl
 typedef int T;
 T global NOTE({0}) __attribute__((used)) = 1;
 #if 1
-const auto inferred NOTE(ALIGNMENT) NOTE({0}) NOTE(0) = 3;
+const auto inferred NOTE(ALIGNMENT) __attribute__((unused)) NOTE({0}) NOTE(0) = 3;
 #endif
 void f(void) { auto local NOTE({0}) __attribute__((unused)) = 2; }`)!;
   try {

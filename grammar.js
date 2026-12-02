@@ -43,6 +43,7 @@ const PREC = {
   FIELD: 16,
   SUBSCRIPT: 17,
 };
+const INFERRED_AUTO_PRECEDENCE = PREC.PAREN_DECLARATOR - 1;
 
 /** @type {[string, number][]} */
 const BINARY_OPERATORS = [
@@ -171,7 +172,7 @@ module.exports = Object.assign(
 
       conflicts: ($) => [
         [$._macro_attribute_suffix, $._post_type_macro_attribute_suffix],
-        [$._gnu_object_attributes, $._inferred_attributed_object_declarator],
+        [$._gnu_object_attributes, $._inferred_object_suffix_element],
         [$._declaration_modifiers, $._empty_declaration],
         [$.type_definition, $._declaration_modifiers, $._empty_declaration],
         [
@@ -1687,17 +1688,19 @@ module.exports = Object.assign(
         _inferred_attributed_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_inferred_attributed_object_declarator'), $.attributed_declarator)),
         _inferred_attributed_object_declarator: ($) =>
-          seq(
-            $._trailing_macro_object_declarator,
-            repeat1(
-              choice(
-                $.attribute_specifier,
-                $.gnu_asm_expression,
-                alias($._post_type_macro_attribute_suffix, $.attribute_specifier),
-                alias($._macro_attribute_suffix, $.attribute_specifier),
-                alias($._trailing_macro_attribute_specifier, $.attribute_specifier)
-              )
-            )
+          seq($._inferred_object_suffix_start, repeat($._inferred_object_suffix_element)),
+        _inferred_object_suffix_start: ($) =>
+          prec.dynamic(
+            PREC.ATTRIBUTED_INITIALIZER - INFERRED_AUTO_PRECEDENCE,
+            seq($._trailing_macro_object_declarator, $._inferred_object_suffix_element)
+          ),
+        _inferred_object_suffix_element: ($) =>
+          choice(
+            $.attribute_specifier,
+            $.gnu_asm_expression,
+            alias($._post_type_macro_attribute_suffix, $.attribute_specifier),
+            alias($._macro_attribute_suffix, $.attribute_specifier),
+            alias($._trailing_macro_attribute_specifier, $.attribute_specifier)
           ),
         _guarded_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_guarded_initialized_declarator'), $._declarator)),
@@ -3037,32 +3040,31 @@ function declarationRule(
     declarator === undefined && guard === undefined && !bareMarkerInitializer
       ? $._declaration_declarators
       : declarationDeclarators($, declarator, guard, bareMarkerInitializer);
-  const inferredPrecedence = PREC.PAREN_DECLARATOR - 1;
   const inferred = seq(repeat(modifiers), alias('auto', $.storage_class_specifier), repeat(modifiers));
   return choice(
     seq(
-      prec.dynamic(1, allowInferredType ? choice(specifiers, prec.dynamic(inferredPrecedence, inferred)) : specifiers),
+      prec.dynamic(
+        1,
+        allowInferredType ? choice(specifiers, prec.dynamic(INFERRED_AUTO_PRECEDENCE, inferred)) : specifiers
+      ),
       items,
       ';'
     ),
     ...(allowInferredType
       ? [
-          prec.dynamic(
-            PREC.ATTRIBUTED_INITIALIZER - inferredPrecedence,
-            seq(
-              choice(
-                inferred,
-                seq(
-                  sym('_braced_macro_type_start'),
-                  repeat(sym('_non_macro_declaration_modifiers')),
-                  alias('auto', $.storage_class_specifier),
-                  repeat(sym('_non_macro_declaration_modifiers'))
-                )
-              ),
-              field('declarator', alias(sym('_inferred_attributed_init_declarator'), $.init_declarator)),
-              optional(seq(',', $._declaration_declarators)),
-              ';'
-            )
+          seq(
+            choice(
+              inferred,
+              seq(
+                sym('_braced_macro_type_start'),
+                repeat(sym('_non_macro_declaration_modifiers')),
+                alias('auto', $.storage_class_specifier),
+                repeat(sym('_non_macro_declaration_modifiers'))
+              )
+            ),
+            field('declarator', alias(sym('_inferred_attributed_init_declarator'), $.init_declarator)),
+            optional(seq(',', $._declaration_declarators)),
+            ';'
           ),
           seq(repeat1($.type_qualifier), commaSep1(field('declarator', choice($.identifier, $.init_declarator))), ';'),
         ]
