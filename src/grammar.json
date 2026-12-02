@@ -15009,13 +15009,27 @@
           "type": "FIELD",
           "name": "declarator",
           "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_initialized_declarator"
-            },
-            "named": true,
-            "value": "_declarator"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_initialized_declarator"
+                },
+                "named": true,
+                "value": "_declarator"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_gnu_attributed_declarator"
+                },
+                "named": true,
+                "value": "attributed_declarator"
+              }
+            ]
           }
         },
         {
@@ -15129,15 +15143,6 @@
         {
           "type": "SYMBOL",
           "name": "_declarator"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_gnu_attributed_declarator"
-          },
-          "named": true,
-          "value": "attributed_declarator"
         },
         {
           "type": "ALIAS",

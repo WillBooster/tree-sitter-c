@@ -1640,7 +1640,14 @@ module.exports = Object.assign(
             )
           ),
 
-        init_declarator: ($) => initDeclaratorRule($, alias($._initialized_declarator, $._declarator)),
+        init_declarator: ($) =>
+          initDeclaratorRule(
+            $,
+            choice(
+              alias($._initialized_declarator, $._declarator),
+              alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)
+            )
+          ),
         _guarded_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_guarded_initialized_declarator'), $._declarator)),
         _guarded_initialized_declarator: ($) => $._declaration_declarator,
@@ -1651,7 +1658,6 @@ module.exports = Object.assign(
         _initialized_declarator: ($) =>
           choice(
             $._declarator,
-            alias(sym('_gnu_attributed_declarator'), $.attributed_declarator),
             alias($._initialized_parenthesized_declarator, $.parenthesized_declarator),
             alias($._initialized_pointer_declarator, $.pointer_declarator)
           ),
