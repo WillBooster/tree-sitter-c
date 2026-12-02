@@ -330,6 +330,9 @@ static MacroTypePrefix function_macro_type_prefix_item(TSLexer *lexer, const Mac
             ? MACRO_TYPE_PREFIX_MODIFIER : MACRO_TYPE_PREFIX_INVALID;
     }
     if (!scan_pragma_spacing_with(lexer, trivia)) return MACRO_TYPE_PREFIX_INVALID;
+    if (!state->marker && lexer->lookahead == '(' && !(name->ascii && function_macro_attribute_keyword(name->word, true))) {
+        return MACRO_TYPE_PREFIX_UNMARKED_CALL;
+    }
     if (function_macro_type_modifier_word(name)) {
         return lexer->lookahead == '(' && function_macro_modifier_balanced(lexer, '(', ')', trivia) && scan_pragma_spacing_with(lexer, trivia)
             ? MACRO_TYPE_PREFIX_MODIFIER : MACRO_TYPE_PREFIX_INVALID;
@@ -343,7 +346,7 @@ static MacroTypePrefix function_macro_type_prefix_item(TSLexer *lexer, const Mac
         sizeof(function_macro_type_prefix_modifiers) / sizeof(function_macro_type_prefix_modifiers[0]))) return MACRO_TYPE_PREFIX_MODIFIER;
     if (function_macro_type_prefix_keyword(name, reserved_words, reserved_count)) return MACRO_TYPE_PREFIX_INVALID;
     if (lexer->lookahead == '(') {
-        return state->marker ? function_macro_macro_type_item(lexer, state, trivia) : MACRO_TYPE_PREFIX_UNMARKED_CALL;
+        return state->marker ? function_macro_macro_type_item(lexer, state, trivia) : MACRO_TYPE_PREFIX_INVALID;
     }
     return MACRO_TYPE_PREFIX_MARKER;
 }
