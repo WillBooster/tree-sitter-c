@@ -671,6 +671,72 @@ module.exports = Object.assign(
         [sym('function_definition'), sym('_macro_declaration_specifiers'), sym('_declaration_modifiers')],
         [sym('function_definition'), sym('_macro_declaration_specifiers'), sym('_guarded_type_specifiers')],
         [sym('_declaration_modifiers'), sym('field_declaration')],
+        [sym('_bare_annotation_type'), sym('type_specifier')],
+        [
+          sym('_macro_declaration_specifiers'),
+          sym('_declaration_modifiers'),
+          sym('_statement_declaration_modifiers'),
+          sym('_guarded_type_specifiers'),
+        ],
+        [sym('_macro_declaration_specifiers'), sym('_declaration_modifiers'), sym('_statement_declaration_modifiers')],
+        [
+          sym('_macro_declaration_specifiers'),
+          sym('_declaration_modifiers'),
+          sym('_statement_declaration_modifiers'),
+          sym('_guarded_type_specifiers'),
+          sym('attributed_statement'),
+          sym('case_statement'),
+        ],
+        [
+          sym('_macro_declaration_specifiers'),
+          sym('_declaration_modifiers'),
+          sym('_statement_declaration_modifiers'),
+          sym('attributed_statement'),
+          sym('case_statement'),
+        ],
+        [
+          sym('_macro_only_declaration'),
+          sym('_macro_declaration_specifiers'),
+          sym('_declaration_modifiers'),
+          sym('_statement_declaration_modifiers'),
+          sym('_guarded_type_specifiers'),
+          sym('_statement_empty_declaration'),
+        ],
+        [
+          sym('_macro_only_declaration'),
+          sym('_macro_declaration_specifiers'),
+          sym('_declaration_modifiers'),
+          sym('_statement_declaration_modifiers'),
+          sym('_guarded_type_specifiers'),
+        ],
+        [
+          sym('_macro_declaration_specifiers'),
+          sym('_declaration_modifiers'),
+          sym('_statement_declaration_modifiers'),
+          sym('_statement_empty_declaration'),
+        ],
+        [
+          sym('_statement_declaration'),
+          sym('_statement_type_definition'),
+          sym('_macro_only_declaration'),
+          sym('_macro_declaration_specifiers'),
+          sym('_declaration_modifiers'),
+          sym('_statement_declaration_modifiers'),
+          sym('_guarded_type_specifiers'),
+          sym('_statement_empty_declaration'),
+        ],
+        [
+          sym('_statement_declaration'),
+          sym('_statement_type_definition'),
+          sym('_macro_declaration_specifiers'),
+          sym('_declaration_modifiers'),
+          sym('_statement_declaration_modifiers'),
+          sym('_statement_empty_declaration'),
+        ],
+        [sym('_sized_type_name'), sym('sized_type_specifier'), sym('_sized_bit_int_specifier')],
+        [sym('_bare_annotation_type'), sym('_type_name_specifier')],
+        [sym('_type_name_specifier'), sym('_sized_bit_int_specifier')],
+        [sym('_type_name_specifier'), sym('_sized_bit_int_type_name'), sym('_sized_bit_int_specifier')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -1162,8 +1228,14 @@ module.exports = Object.assign(
 
         _declaration_declarators: ($) => declarationDeclarators($),
 
-        _bare_post_type_markers: ($) =>
-          seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
+        _bare_annotation_type: ($) =>
+          choice(
+            $.primitive_type,
+            $.bit_int_specifier,
+            $.sized_type_specifier,
+            alias($._sized_bit_int_specifier, $.sized_type_specifier)
+          ),
+        _bare_post_type_markers: ($) => seq(field('type', sym('_bare_annotation_type')), repeat1($.macro_specifier)),
 
         declaration: ($) =>
           choice(
@@ -1177,6 +1249,12 @@ module.exports = Object.assign(
           ),
         _statement_declaration: ($) =>
           choice(
+            seq(
+              repeat($._statement_declaration_modifiers),
+              sym('_bare_post_type_markers'),
+              $._declaration_declarators,
+              ';'
+            ),
             declarationRule(
               $,
               choice($._statement_declaration_specifiers, $._guarded_type_specifiers, $._marked_macro_type_specifiers),
@@ -2074,7 +2152,7 @@ module.exports = Object.assign(
           choice(
             seq(
               repeat($._non_macro_declaration_modifiers),
-              field('type', choice($.primitive_type, $.sized_type_specifier)),
+              field('type', sym('_bare_annotation_type')),
               choice(
                 alias($._macro_case_macro_specifier, $.macro_specifier),
                 alias(sym('_defined_parameter_annotation'), $.macro_specifier)
@@ -3081,7 +3159,7 @@ function pointerDeclaratorModifier($, ...markers) {
 function functionDefinitionSpecifiers($, ordinary) {
   return choice(
     ordinary,
-    seq(repeat(sym('_non_macro_declaration_modifiers')), sym('_bare_post_type_markers')),
+    seq(repeat(sym('_declaration_modifiers')), sym('_bare_post_type_markers')),
     $._guarded_type_specifiers,
     $._marked_macro_type_specifiers,
     $._macro_declaration_specifiers
@@ -3203,7 +3281,7 @@ function typeDefinitionRule($, modifiers, allowPrefixMarkers) {
     optional(prec.dynamic(1, '__extension__')),
     ...(allowPrefixMarkers ? [repeat(choice($.macro_specifier, $._leading_conditional_macro_specifier))] : []),
     choice(
-      seq(repeat($.type_qualifier), 'typedef', $._type_definition_type),
+      seq(repeat($.type_qualifier), 'typedef', choice($._type_definition_type, sym('_bare_post_type_markers'))),
       seq(
         repeat(modifiers),
         field('type', $._non_identifier_type_specifier),
