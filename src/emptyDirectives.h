@@ -9,7 +9,11 @@ typedef struct {
     bool open;
 } DirectiveOpenSpan;
 
-typedef enum { DIRECTIVE_ORDINARY, DIRECTIVE_CONDITION, DIRECTIVE_DIAGNOSTIC, DIRECTIVE_REQUIRED, DIRECTIVE_PRAGMA_DIRECTIVE, DIRECTIVE_PRAGMA_LABEL, DIRECTIVE_UNDEF, DIRECTIVE_LINE, DIRECTIVE_PRAGMA, DIRECTIVE_HEADER } DirectiveKind;
+typedef enum { DIRECTIVE_ORDINARY, DIRECTIVE_CONDITION, DIRECTIVE_DIAGNOSTIC, DIRECTIVE_REQUIRED, DIRECTIVE_PRAGMA_DIRECTIVE, DIRECTIVE_PRAGMA_LABEL, DIRECTIVE_UNDEF, DIRECTIVE_LINE, DIRECTIVE_PRAGMA, DIRECTIVE_HEADER, DIRECTIVE_IMPORT } DirectiveKind;
+
+static bool directive_header_kind(DirectiveKind kind) {
+    return kind == DIRECTIVE_HEADER || kind == DIRECTIVE_IMPORT;
+}
 
 // The reverse pass's state over a segment's condition line ends and trailing trivia run.
 typedef struct {
@@ -298,7 +302,7 @@ static bool directive_units_plain_line(EmptyDirectives *state, DirectiveBuffer *
     uint32_t kw_end = i, nl = 0;
     DirectiveKind kind = directive_word_kind(&word);
     bool has_operand = false;
-    if (kind == DIRECTIVE_HEADER && !directive_units_plain_header(slice.units, slice.size, &i, slice.count, &has_operand)) return false;
+    if (directive_header_kind(kind) && !directive_units_plain_header(slice.units, slice.size, &i, slice.count, &has_operand)) return false;
     if (!directive_units_plain_tail(slice.units, slice.size, i, slice.count, kind, &nl, &has_operand)) return false;
     bool barrier = directive_units_record_plain(state, buffer, slice, &word, kind, hash, kw_end, nl, has_operand);
     *index_io = nl + 1;
@@ -664,7 +668,7 @@ static bool directive_try_plain_directive(EmptyDirectives *state, DirectiveInput
     DirectiveKind kind = directive_word_kind(&word);
     uint32_t kw_end_byte = input->byte + (i - index) * (buffer->utf16 ? 2u : 1u);
     bool has_operand = false;
-    if (kind == DIRECTIVE_HEADER && !directive_scan_plain_header(page, &i, end, &has_operand)) return false;
+    if (directive_header_kind(kind) && !directive_scan_plain_header(page, &i, end, &has_operand)) return false;
     uint32_t nl = 0;
     if (!directive_scan_plain_tail(page, i, end, kind, &nl, &has_operand)) return false;
     directive_record_plain_directive(state, input, line, &word, kind, kw_end_byte, nl, has_operand);
@@ -892,7 +896,7 @@ static bool directive_header_ready(DirectiveLine *line, int32_t c) {
     }
     bool argument = line->header == 2;
     line->header = 0;
-    return (argument || (line->kind == DIRECTIVE_HEADER && !line->operand)) && (c == '<' || c == '"');
+    return (argument || (directive_header_kind(line->kind) && !line->operand)) && (c == '<' || c == '"');
 }
 
 static bool directive_header(DirectiveInput *input, int32_t close) {
@@ -926,7 +930,10 @@ static bool directive_pragma_part(DirectiveLine *line, int32_t c) {
 
 static void directive_line_comment(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line) {
     bool single = false;
+    uint32_t open = input->previous_byte;
     if (!directive_comment_with_raw_ends(input, &single, &input->buffer->raw_closings)) line->pending = false;
+    else if (!single && input->buffer->mark_group && input->byte == input->buffer->mark_comment_end)
+        state->mark_comments.items[input->buffer->mark_group - 1].start = open;
     if (single) directive_line_end(state, input, line);
 }
 
@@ -1069,35 +1076,23 @@ static void directive_word_run(DirectiveInput *input, DirectiveWord *word, bool 
     for (uint32_t i = 0; i < length && i < significant; i++) directive_word_character(word, directive_character(input, start + i));
 }
 
-// code-gauge-allow functionCognitiveComplexity -- Dispatches fixed directive keywords by length instead of scanning every table entry.
-// code-gauge-allow functionNcss -- Length-bucketed dispatch keeps all fixed directive spellings in one switch.
 static DirectiveKind directive_word_kind(const DirectiveWord *word) {
-    switch (word->length) {
-        case 2:
-            return memcmp(word->directive, "if", 2) == 0 ? DIRECTIVE_CONDITION : DIRECTIVE_ORDINARY;
-        case 4:
-            if (memcmp(word->directive, "elif", 4) == 0) return DIRECTIVE_CONDITION;
-            return memcmp(word->directive, "line", 4) == 0 ? DIRECTIVE_LINE : DIRECTIVE_ORDINARY;
-        case 5:
-            if (memcmp(word->directive, "ifdef", 5) == 0) return DIRECTIVE_REQUIRED;
-            if (memcmp(word->directive, "undef", 5) == 0) return DIRECTIVE_UNDEF;
-            if (memcmp(word->directive, "embed", 5) == 0) return DIRECTIVE_HEADER;
-            return memcmp(word->directive, "error", 5) == 0 ? DIRECTIVE_DIAGNOSTIC : DIRECTIVE_ORDINARY;
-        case 6:
-            return memcmp(word->directive, "define", 6) == 0 || memcmp(word->directive, "ifndef", 6) == 0
-                ? DIRECTIVE_REQUIRED : DIRECTIVE_ORDINARY;
-        case 7:
-            if (memcmp(word->directive, pragma_word, 7) == 0) return DIRECTIVE_PRAGMA;
-            if (memcmp(word->directive, "include", 7) == 0) return DIRECTIVE_HEADER;
-            if (memcmp(word->directive, "elifdef", 7) == 0) return DIRECTIVE_REQUIRED;
-            return memcmp(word->directive, "warning", 7) == 0 ? DIRECTIVE_DIAGNOSTIC : DIRECTIVE_ORDINARY;
-        case 8:
-            return memcmp(word->directive, "elifndef", 8) == 0 ? DIRECTIVE_REQUIRED : DIRECTIVE_ORDINARY;
-        case 12:
-            return memcmp(word->directive, "include_next", 12) == 0 ? DIRECTIVE_HEADER : DIRECTIVE_ORDINARY;
-        default:
-            return DIRECTIVE_ORDINARY;
+    static const struct { const char *name; DirectiveKind kind; } words[sizeof word->directive][4] = {
+        [2] = {{"if", DIRECTIVE_CONDITION}},
+        [4] = {{"elif", DIRECTIVE_CONDITION}, {"line", DIRECTIVE_LINE}},
+        [5] = {{"ifdef", DIRECTIVE_REQUIRED}, {"undef", DIRECTIVE_UNDEF}, {"embed", DIRECTIVE_HEADER}, {"error", DIRECTIVE_DIAGNOSTIC}},
+        [6] = {{"define", DIRECTIVE_REQUIRED}, {"ifndef", DIRECTIVE_REQUIRED}, {"import", DIRECTIVE_IMPORT}},
+        [7] = {{pragma_word, DIRECTIVE_PRAGMA}, {"include", DIRECTIVE_HEADER}, {"elifdef", DIRECTIVE_REQUIRED}, {"warning", DIRECTIVE_DIAGNOSTIC}},
+        [8] = {{"elifndef", DIRECTIVE_REQUIRED}},
+        [12] = {{"include_next", DIRECTIVE_HEADER}},
+    };
+    if (word->length >= sizeof word->directive) return DIRECTIVE_ORDINARY;
+    for (unsigned i = 0; i < sizeof words[0] / sizeof words[0][0]; i++) {
+        const char *name = words[word->length][i].name;
+        if (!name) break;
+        if (memcmp(word->directive, name, word->length) == 0) return words[word->length][i].kind;
     }
+    return DIRECTIVE_ORDINARY;
 }
 
 static void directive_word_character(DirectiveWord *word, int32_t c) {

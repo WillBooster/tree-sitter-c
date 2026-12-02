@@ -66,6 +66,7 @@ static uint32_t directive_mark_at(const DirectiveSpans *heads, uint32_t position
     return low;
 }
 
+// code-gauge-allow functionNcss -- Both candidate spans are chosen before the scanner advances the shared lexer.
 // code-gauge-allow functionCognitiveComplexity -- The two grammar branches choose directive spans using both the matched outer raw token and any following malformed macro.
 static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool marker, TSSymbol boundary, TSSymbol short_text, TSSymbol long_text) {
     if (!state || !state->mark_heads.count) return false;
@@ -81,10 +82,12 @@ static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool
     uint32_t close = state->mark_comments.items[low].end;
     bool crossing = directive_raw_crosses_comment(&state->mark_crossings, position.bytes, close);
     bool line = (short_text != 0) != crossing;
-    DirectiveSpan shadow = state->mark_shadowed.items[directive_mark_at(&state->mark_comments, close)];
+    uint32_t group = directive_mark_at(&state->mark_comments, close);
+    DirectiveSpan shadow = state->mark_shadowed.items[group];
     if (shadow.end && directive_has_raw_between(&state->unclosed_raw, shadow.start, shadow.end)) line = true;
+    if (!line && !crossing && state->mark_comments.items[group].start &&
+        directive_has_raw_between(&state->unclosed_raw, position.bytes, close)) return false;
     uint32_t end = line ? state->mark_lines.items[low].end : close;
-    if (!line && !crossing && directive_has_raw_between(&state->unclosed_raw, position.bytes, end)) return false;
     while (position.bytes < end && !pragma_eof(lexer)) {
         lexer->advance(lexer, false);
         lexer->get_position(lexer, &position);
@@ -113,7 +116,7 @@ static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput lin
         buffer->mark_group = state->mark_comments.count + 1;
     directive_spans_push(&state->mark_heads, start + 1, head);
     directive_spans_push(&state->mark_lines, head, line.byte);
-    directive_spans_push(&state->mark_comments, head, buffer->mark_comment_end);
+    directive_spans_push(&state->mark_comments, 0, buffer->mark_comment_end);
     directive_spans_push(&state->mark_shadowed, 0, 0);
     buffer->failed |= state->mark_shadowed.failed || state->mark_heads.failed || state->mark_lines.failed || state->mark_comments.failed;
 }
