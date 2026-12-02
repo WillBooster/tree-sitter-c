@@ -47,6 +47,9 @@ enum TokenType {
     PAIRED_ELSE_IF,
     PAIRED_ELSE_IFDEF,
     PAIRED_ELSE_IFNDEF,
+    DIRECT_ELSE_IF,
+    DIRECT_ELSE_IFDEF,
+    DIRECT_ELSE_IFNDEF,
     GUARDED_ELSE_PROBE,
     TOKEN_COUNT
 };
@@ -223,7 +226,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 40, "trailing tokens are all extras");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 43, "trailing tokens are all extras");
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -288,7 +291,9 @@ static bool scan_guarded_else(EmptyDirectives *state, TSLexer *lexer, uint32_t b
     lexer->mark_end_at(lexer, &end);
     if (alternative < 2) return false;
     TSSymbol paired = symbol == GUARDED_ELSE_IF ? PAIRED_ELSE_IF : symbol == GUARDED_ELSE_IFDEF ? PAIRED_ELSE_IFDEF : PAIRED_ELSE_IFNDEF;
-    if (alternative == 3 && valid[paired]) symbol = paired;
+    TSSymbol direct = DIRECT_ELSE_IF + (symbol - GUARDED_ELSE_IF);
+    if (alternative == 4 && valid[direct]) symbol = direct;
+    else if (alternative == 3 && valid[paired]) symbol = paired;
     if (!valid[symbol]) return false;
     lexer->result_symbol = symbol;
     return true;
@@ -334,7 +339,7 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
         valid_symbols[LEADING_CONDITIONAL_MARKER_IFNDEF] || valid_symbols[CONDITIONAL_MARKER_IFDEF] ||
         valid_symbols[CONDITIONAL_MARKER_IFNDEF]);
     TSSymbol guarded = error_recovery ? 0 : guarded_else_symbol(word);
-    if (guarded && (valid_symbols[guarded] || valid_symbols[PAIRED_ELSE_IF] || valid_symbols[PAIRED_ELSE_IFDEF] || valid_symbols[PAIRED_ELSE_IFNDEF])) {
+    if (guarded && (valid_symbols[guarded] || valid_symbols[DIRECT_ELSE_IF + (guarded - GUARDED_ELSE_IF)] || valid_symbols[PAIRED_ELSE_IF] || valid_symbols[PAIRED_ELSE_IFDEF] || valid_symbols[PAIRED_ELSE_IFNDEF])) {
         uint32_t i = guarded_else_index(&state->directive_starts, start.bytes);
         bool cached = state->guarded_else && i < state->directive_starts.count && state->guarded_else[i];
         if (scan_guarded_else(state, lexer, start.bytes, word, guarded, valid_symbols)) return true;

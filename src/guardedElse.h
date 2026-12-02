@@ -7,7 +7,7 @@ typedef struct {
     uint32_t opener;
     int32_t *condition;
     uint32_t length;
-    bool negated, multiple_arms, later_arm, changes_macros;
+    bool negated, multiple_arms, later_arm, changes_macros, direct_if;
     bool empty, earlier_empty, fallback, alternative;
 } GuardedElseFrame;
 
@@ -180,10 +180,11 @@ static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_
     if (guarded_else_opener(command)) return guarded_else_push(stack, cache, i, command, input);
     GuardedElseFrame *frame = &stack->frames[stack->depth - 1];
     if (strcmp(command, "endif") == 0) {
-        cache[frame->opener] = !frame->alternative ? 1 : guarded_else_has_complement(frame, input, state) ? 3 : 2;
+        cache[frame->opener] = !frame->alternative ? 1 : frame->direct_if && !frame->later_arm ? 4 : guarded_else_has_complement(frame, input, state) ? 3 : 2;
         free(frame->condition);
         if (!--stack->depth) return false;
         GuardedElseFrame *parent = frame - 1;
+        parent->direct_if = false;
         parent->multiple_arms |= frame->changes_macros || (parent->later_arm && frame->alternative);
         parent->changes_macros |= frame->changes_macros;
         parent->alternative |= parent->empty && frame->alternative;
@@ -275,7 +276,15 @@ static bool guarded_else_skip_operator(DirectiveInput *input, GuardedElseFrame *
         frame->multiple_arms = frame->changes_macros = true;
         return true;
     }
-    if (frame->empty && strcmp(word.directive, "else") == 0) {
+    if (strcmp(word.directive, "else") == 0) {
+        frame->direct_if = false;
+        if (!frame->empty) return false;
+        DirectiveInput next = *input;
+        int32_t first = guarded_else_pragma_token(&next, state);
+        if (first == 'i') {
+            DirectiveWord following = directive_word(&next, first, false, true, true);
+            frame->direct_if = strcmp(following.directive, "if") == 0;
+        }
         frame->multiple_arms |= frame->later_arm;
         frame->alternative = true;
     }
@@ -287,7 +296,7 @@ static bool guarded_else_word_start(int32_t c) { return c == 'e' || c == '_'; }
 static bool guarded_else_arm(DirectiveInput *input, GuardedElseFrame *frame, uint32_t end, const EmptyDirectives *state) {
     while (input->byte < end && directive_has(input, input->index)) {
         guarded_else_compact(input);
-        if (!frame->empty && (!state->pragmas || frame->multiple_arms)) {
+        if (!frame->empty && !frame->direct_if && (!state->pragmas || frame->multiple_arms)) {
             directive_physical_next(input);
             continue;
         }

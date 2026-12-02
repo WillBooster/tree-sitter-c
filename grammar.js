@@ -576,6 +576,9 @@ module.exports = Object.assign(
         sym('_paired_else_if'),
         sym('_paired_else_ifdef'),
         sym('_paired_else_ifndef'),
+        sym('_direct_else_if'),
+        sym('_direct_else_ifdef'),
+        sym('_direct_else_ifndef'),
         sym('_guarded_else_probe'),
       ],
 
@@ -823,6 +826,13 @@ module.exports = Object.assign(
           0,
           false,
           (command) => alias(sym('_guarded_else_' + command), '#' + command)
+        ),
+        ...preprocIf(
+          '_in_direct_else_chain',
+          () => sym('_open_else_clause'),
+          0,
+          false,
+          (command) => alias(sym('_direct_else_' + command), '#' + command)
         ),
         ...preprocIf(
           '_in_paired_chain',
@@ -1948,6 +1958,9 @@ module.exports = Object.assign(
               optional(
                 choice(
                   last,
+                  prec.right(
+                    seq(repeat1(field('alternative', guardedElseDirective('_in_direct_else_chain'))), optional(last))
+                  ),
                   prec.dynamic(3, seq(field('alternative', guardedElseDirective('_in_paired_else')), last)),
                   seq(repeat1(field('alternative', openGuardedElse())), last)
                 )
@@ -1964,7 +1977,12 @@ module.exports = Object.assign(
               'if',
               field('condition', $.parenthesized_expression),
               field('consequence', $._single_statement),
-              optional(field('alternative', choice(sym('_open_else_clause'), openGuardedElse())))
+              optional(
+                field(
+                  'alternative',
+                  choice(sym('_open_else_clause'), openGuardedElse(), guardedElseDirective('_in_direct_else_chain'))
+                )
+              )
             )
           ),
 
