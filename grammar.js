@@ -468,6 +468,10 @@ module.exports = Object.assign(
         [sym('_guarded_logical_condition'), sym('expression'), sym('va_arg_expression')],
         [sym('preproc_else_in_logical_prefix'), sym('_guarded_logical_condition')],
         [sym('_guarded_logical_middle'), sym('_guarded_value_binary')],
+        [sym('_guarded_logical_operand'), sym('type_specifier'), sym('expression')],
+        [sym('_guarded_end_suffix'), sym('_expression_with_guarded_ternary')],
+        [sym('_expression_with_guarded_ternary'), sym('initializer_pair')],
+        [sym('_expression_with_guarded_ternary'), sym('comma_expression')],
         [sym('_guarded_end_suffix'), sym('_guarded_ternary_tail')],
         [sym('_guarded_end_suffix'), sym('extension_expression')],
         [sym('_guarded_end_suffix'), sym('_initializer_element')],
@@ -477,6 +481,7 @@ module.exports = Object.assign(
         [sym('_declarator'), sym('_parameter_declarator')],
         [sym('_parameter_pointer_declarator')],
         [sym('_grouped_parameter_pointer'), sym('macro_specifier')],
+        [sym('_guarded_logical_operand'), sym('_type_name_specifier'), sym('expression')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -838,7 +843,11 @@ module.exports = Object.assign(
             seq(
               repeat(sym('_guarded_low_precedence_prefix')),
               repeat(logicalDirective('prefix')),
-              choice(sym('_guarded_logical_operand'), logicalDirective('value')),
+              choice(
+                sym('_guarded_logical_operand'),
+                logicalDirective('value'),
+                alias(sym('_guarded_value_binary'), sym('binary_expression'))
+              ),
               repeat(logicalDirective('suffix')),
               field('operator', choice('&&', '||'))
             ),
@@ -851,7 +860,11 @@ module.exports = Object.assign(
             seq(
               field('operator', choice('&&', '||')),
               repeat(logicalDirective('prefix')),
-              choice(sym('_guarded_logical_operand'), logicalDirective('value')),
+              choice(
+                sym('_guarded_logical_operand'),
+                logicalDirective('value'),
+                alias(sym('_guarded_value_binary'), sym('binary_expression'))
+              ),
               optional(seq(repeat(logicalDirective('suffix')), sym('_guarded_ternary_tail')))
             ),
             seq(logicalDirective('suffix'), optional(sym('_guarded_ternary_tail'))),
@@ -890,6 +903,10 @@ module.exports = Object.assign(
             middle
           );
           return choice(
+            prec.dynamic(
+              3,
+              seq(repeat1(logicalDirective('prefix')), $.binary_expression, repeat(logicalDirective('suffix')))
+            ),
             seq(repeat1(logicalDirective('prefix')), operand, repeat(logicalDirective('suffix'))),
             seq(operand, repeat1(logicalDirective('suffix'))),
             logicalDirective('value'),
@@ -933,12 +950,20 @@ module.exports = Object.assign(
                   2,
                   seq(
                     choice(
-                      seq(field('left', logicalDirective('value')), repeat(logicalDirective('suffix'))),
+                      seq(
+                        field(
+                          'left',
+                          choice(logicalDirective('value'), alias(sym('_guarded_value_binary'), $.binary_expression))
+                        ),
+                        repeat(logicalDirective('suffix'))
+                      ),
                       seq(
                         field('left', alias(sym('_guarded_logical_middle'), $.binary_expression)),
                         repeat(logicalDirective('suffix'))
                       ),
-                      sym('_guarded_end_suffix')
+                      op === '&&'
+                        ? seq(field('left', sym('_guarded_logical_operand')), repeat1(logicalDirective('suffix')))
+                        : sym('_guarded_end_suffix')
                     ),
                     field('operator', op),
                     repeat(logicalDirective('prefix')),
@@ -947,7 +972,7 @@ module.exports = Object.assign(
                       choice(
                         $.expression,
                         logicalDirective('value'),
-                        alias(sym('_guarded_logical_middle'), $.binary_expression),
+                        prec.dynamic(3, alias(sym('_guarded_logical_middle'), $.binary_expression)),
                         alias(sym('_guarded_value_binary'), $.binary_expression)
                       )
                     ),
@@ -959,7 +984,7 @@ module.exports = Object.assign(
           ),
         _guarded_value_binary: ($) =>
           choice(
-            ...BINARY_OPERATORS.map(([op, precedence]) =>
+            ...BINARY_OPERATORS.filter(([op]) => op !== '&&' && op !== '||').map(([op, precedence]) =>
               prec.left(
                 precedence,
                 seq(
@@ -968,9 +993,7 @@ module.exports = Object.assign(
                     choice(logicalDirective('value'), alias(sym('_guarded_value_binary'), $.binary_expression))
                   ),
                   field('operator', op),
-                  ...(op === '&&' || op === '||' ? [repeat(logicalDirective('prefix'))] : []),
-                  field('right', $.expression),
-                  ...(op === '&&' || op === '||' ? [repeat(logicalDirective('suffix'))] : [])
+                  field('right', $.expression)
                 )
               )
             )
@@ -2145,6 +2168,19 @@ module.exports = Object.assign(
         _top_level_expression_statement: ($) => seq(optional($._expression_not_binary), ';'),
 
         expression_statement: ($) => seq(optional(choice($.expression, $.comma_expression)), ';'),
+        _expression_with_guarded_ternary: ($) =>
+          choice($.expression, alias(sym('_suffix_ternary'), $.conditional_expression)),
+        _suffix_ternary: ($) =>
+          prec.right(
+            PREC.CONDITIONAL,
+            seq(
+              field('condition', sym('_guarded_end_suffix')),
+              '?',
+              optional(field('consequence', choice($.expression, $.comma_expression, sym('_guarded_condition')))),
+              ':',
+              field('alternative', choice($.expression, sym('_guarded_noncomma_condition')))
+            )
+          ),
 
         if_statement: ($) =>
           prec.right(
@@ -2299,11 +2335,14 @@ module.exports = Object.assign(
             choice(
               field('initializer', alias($._statement_declaration, $.declaration)),
               field('initializer', alias($._for_empty_declaration, $.declaration)),
-              seq(field('initializer', optional(choice($.expression, $.comma_expression))), ';')
+              seq(
+                field('initializer', optional(choice(sym('_expression_with_guarded_ternary'), $.comma_expression))),
+                ';'
+              )
             ),
             optional(field('condition', choice($.expression, $.comma_expression, sym('_guarded_condition')))),
             ';',
-            field('update', optional(choice($.expression, $.comma_expression)))
+            field('update', optional(choice(sym('_expression_with_guarded_ternary'), $.comma_expression)))
           ),
 
         _for_empty_declaration: ($) => prec.dynamic(-1, seq($._statement_declaration_specifiers, ';')),
@@ -2315,6 +2354,7 @@ module.exports = Object.assign(
               choice(
                 $.expression,
                 $.comma_expression,
+                alias(sym('_guarded_condition_comma'), $.comma_expression),
                 sym('_guarded_end_suffix'),
                 alias(sym('_guarded_ternary'), $.conditional_expression)
               )
@@ -2457,7 +2497,7 @@ module.exports = Object.assign(
                     ? choice(
                         $.expression,
                         logicalDirective('value'),
-                        alias(sym('_guarded_logical_middle'), $.binary_expression),
+                        prec.dynamic(3, alias(sym('_guarded_logical_middle'), $.binary_expression)),
                         alias(sym('_guarded_value_binary'), $.binary_expression)
                       )
                     : $.expression
@@ -2541,7 +2581,10 @@ module.exports = Object.assign(
           ),
 
         subscript_expression: ($) =>
-          prec(PREC.SUBSCRIPT, seq(field('argument', $.expression), '[', field('index', $.expression), ']')),
+          prec(
+            PREC.SUBSCRIPT,
+            seq(field('argument', $.expression), '[', field('index', sym('_expression_with_guarded_ternary')), ']')
+          ),
 
         call_expression: ($) =>
           prec(PREC.CALL, seq(field('function', $.expression), field('arguments', $.argument_list))),
@@ -2694,7 +2737,8 @@ module.exports = Object.assign(
             $.preproc_call
           ),
 
-        _initializer_element: ($) => choice($.initializer_pair, $.expression, $.initializer_list),
+        _initializer_element: ($) =>
+          choice($.initializer_pair, sym('_expression_with_guarded_ternary'), $.initializer_list),
 
         _initializer_branch: ($) => choice(seq(',', optional($._initializer_sequence)), $._initializer_sequence),
 
@@ -2708,9 +2752,13 @@ module.exports = Object.assign(
                 repeat1(choice($.subscript_designator, $.field_designator, $.subscript_range_designator))
               ),
               '=',
-              field('value', choice($.expression, $.initializer_list))
+              field('value', choice(sym('_expression_with_guarded_ternary'), $.initializer_list))
             ),
-            seq(field('designator', $._field_identifier), ':', field('value', choice($.expression, $.initializer_list)))
+            seq(
+              field('designator', $._field_identifier),
+              ':',
+              field('value', choice(sym('_expression_with_guarded_ternary'), $.initializer_list))
+            )
           ),
 
         subscript_designator: ($) => seq('[', $.expression, ']'),
