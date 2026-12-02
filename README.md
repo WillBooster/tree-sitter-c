@@ -87,10 +87,12 @@ those filters will reject the derived tokens before their scanner runs. When the
 `_trailing_object_declaration_start`, or external directive tokens are valid, dispatch to `scan_extras` first. Otherwise check null-directive consumption before directive-body tokens,
 then reject external scans at `empty_directives_at_line_end` unless `PREPROC_NEWLINE` is valid. Pass `empty_directives_skip` and its state through `ConditionalMacroSymbols.skip_empty` and
 `empty_context` so declaration lookahead ignores null directives without moving the opening token's range.
-Keep preprocessor argument/newline handling ahead of annotation lookahead. Append `_unterminated_raw_arg` and `_raw_argument_boundary` after the inherited directive tokens. Dispatch `scan_recorded_directive_argument` before scanning directive arguments or their leading splices, and at the start of error recovery. Pass the corresponding invalid-argument and boundary symbols and the valid text argument symbol, using zero for unavailable tokens. The scanner splits an unfinished token at its opening quote, consumes the recorded source range before recovering the missing closing quote, and treats Clang pragma mark labels as text. Recovery can include unfinished comment text before a following directive. For a pragma mark containing an unresolved block-comment opener, call `scan_mark_choices` before ordinary argument dispatch and include the boundary token in the body-token fast path. The two pragma productions can then choose the label line or the completed comment while parsing subsequent source.
+Keep preprocessor argument/newline handling ahead of annotation lookahead. Append `_unterminated_raw_arg` and `_raw_argument_boundary` after the field-qualifier directive tokens. Dispatch `scan_recorded_directive_argument` before scanning directive arguments or their leading splices, and at the start of error recovery. Pass the corresponding invalid-argument and boundary symbols and the valid text argument symbol, using zero for unavailable tokens. The scanner splits an unfinished token at its opening quote, consumes the recorded source range before recovering the missing closing quote, and treats Clang pragma mark labels as text. Recovery can include unfinished comment text before a following directive. For a pragma mark containing an unresolved block-comment opener, call `scan_mark_choices` before ordinary argument dispatch and include the boundary token in the body-token fast path. The two pragma productions can then choose the label line or the completed comment while parsing subsequent source.
 Port `preproc_argument_mode` selection together with `scan_preproc_arg` so tokenized pragmas retain raw bodies.
 Append `_gnu_raw_string_body` and `_raw_macro_type_tail` in their inherited enum slots and port their dispatch from `src/scanner.c`.
 A derived grammar overriding `raw_string_literal` can keep its own body scanner, but must retain the inherited enum slots.
+Port `_field_qualifier_ifdef` and `_field_qualifier_ifndef` after `preproc_directive` and set the matching
+`qualifier_ifdef` and `qualifier_ifndef` fields on `ConditionalMacroSymbols` for qualifiers after a field type.
 Port `_conditional_marker_ifdef`, `_conditional_marker_ifndef`, `_leading_conditional_marker_ifdef`, and
 `_leading_conditional_marker_ifndef` with `scan_conditional_macro_after_keyword`. Require `empty_directives_at_start` at the opening
 `#` before this dispatch, including after skipped whitespace. The leading pair checks a following type prefix;
@@ -206,11 +208,11 @@ The separate `_trailing_macro_modified_declaration` route uses public declaratio
 `_trailing_macro_object_declarator` / `_trailing_macro_pointer_declarator`; adapt these header rules when
 overriding declaration or declarator behavior.
 
-Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier,
+Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier or a single-word type qualifier,
 followed by `#endif` and a declaration prefix. Comments, blank lines and line splices in trivia are accepted.
 Leading markers require a builtin type, or a type alias followed by another identifier or `*`; declaration
-modifiers alone do not establish a type. Known grouped modifiers, pragma extras and bracket attributes are
-checked once before the type. Groups with unquoted braces, semicolons or directives need separate support.
+modifiers alone do not establish a type. The scanner recognizes grouped modifiers, pragma operators and bracket attributes while locating the type.
+Balanced attribute arguments can contain compound literals and aggregate declarations.
 EOF, another directive and adjacent marker blocks retain ordinary preprocessor parsing. The scanner does not infer whether a conditional identifier expands to a type or annotation.
 
 Normal and old-style pointer declarators and typedef type prefixes also accept conditional markers. Post-type
@@ -219,8 +221,7 @@ markers use `_conditional_declaration`, `_conditional_function_definition`, and
 definitions. The conditional remains a direct `preproc_ifdef` child of its annotated declaration or pointer,
 with its physical directive range. Tag-only declarations retain their top-level tag node without inventing a
 declarator. The marker identifier has the ordinary `macro_specifier.name` field. A containing function or field starts at its first annotation.
-Other conditional forms, multiple-marker bodies, adjacent marker blocks, implicit-int prefixes and body-bearing
-modifier groups need separate annotation support.
+Other conditional forms, multiple-marker bodies, adjacent marker blocks and implicit-int prefixes need separate annotation support.
 
 Trailing object annotations support one complete `primitive_type` token, plain pointer stars and an identifier,
 for example `int *value ATTR((1));`. The first argument token after initial parentheses must be numeric,

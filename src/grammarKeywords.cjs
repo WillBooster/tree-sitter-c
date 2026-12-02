@@ -7,6 +7,6 @@ module.exports = {
     '_Float16', '_Float32', '_Float64', '_Float128',
     '_Float32x', '_Float64x', '_Float128x',
     '_Decimal32', '_Decimal64', '_Decimal96', '_Decimal128', '_Decimal64x', '_Decimal128x',
-    '__fp16', '__float80', '__float128', '__ibm128',
+    '__int128', '__bf16', '__fp16', '__float80', '__float128', '__ibm128',
   ],
 };
