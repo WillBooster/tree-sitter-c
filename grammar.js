@@ -1458,8 +1458,7 @@ module.exports = Object.assign(
             seq(
               field('declarator', $.identifier),
               field('parameters', alias(sym('_braced_macro_attribute_argument_list'), $.parameter_list)),
-              optional($.gnu_asm_expression),
-              optional($._gnu_object_attributes)
+              optional(choice($.gnu_asm_expression, $._gnu_object_attributes))
             )
           ),
 
@@ -1511,7 +1510,6 @@ module.exports = Object.assign(
         _gnu_attributed_declarator: ($) =>
           seq(
             choice($._trailing_macro_object_declarator, alias(sym('_gnu_function_pointer'), $.function_declarator)),
-            optional($.gnu_asm_expression),
             $._gnu_object_attributes
           ),
         _gnu_function_pointer: ($) =>
@@ -1520,9 +1518,16 @@ module.exports = Object.assign(
             field('parameters', $.parameter_list)
           ),
         _gnu_object_attributes: ($) => {
-          const annotation = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
+          const macro = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
+          const modifiers = repeat(choice($.attribute_specifier, macro));
           return prec.right(
-            seq(repeat(annotation), $.attribute_specifier, repeat(choice($.attribute_specifier, annotation)))
+            seq(
+              repeat(macro),
+              choice(
+                seq($.gnu_asm_expression, repeat(macro), $.attribute_specifier, modifiers),
+                seq($.attribute_specifier, modifiers, optional(seq($.gnu_asm_expression, modifiers)))
+              )
+            )
           );
         },
         attributed_field_declarator: ($) => seq($._unattributed_field_declarator, repeat1($.attribute_declaration)),

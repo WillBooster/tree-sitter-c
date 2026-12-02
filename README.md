@@ -222,7 +222,7 @@ with its physical directive range. Tag-only declarations retain their top-level 
 declarator. The marker identifier has the ordinary `macro_specifier.name` field. A containing function or field starts at its first annotation.
 Other conditional forms, multiple-marker bodies, adjacent marker blocks and implicit-int prefixes need separate annotation support.
 
-A GNU attribute after an object declarator can follow an assembler name.
+An assembler name can appear among the attributes and annotation macros following a GNU object declarator.
 The parser keeps recognized annotation macros on either side of the GNU attribute with that object, including in initialized and comma-separated declarations.
 
 Trailing annotations made up entirely of macros support one complete `primitive_type` token, plain pointer stars and an identifier,

@@ -120,7 +120,7 @@ GNU attributes after object declarators
 ================================================================================
 
 #define ATTR(...)
-int (*a)(void) ATTR((1)) __attribute__((used)), b __asm__("object_b") ATTR((1)) __attribute__((used)) ATTR((1)) = 1;
+int (*a)(void) ATTR((1)) __attribute__((used)) __asm__("object_a"), b ATTR((1)) __asm__("object_b") ATTR((1)) __attribute__((used)) ATTR((1)) = 1;
 int ATTR(struct { int n; }) value __attribute__((unused)) = 3;
 
 --------------------------------------------------------------------------------
@@ -146,10 +146,18 @@ int ATTR(struct { int n; }) value __attribute__((unused)) = 3;
             (number_literal))))
       (attribute_specifier
         (argument_list
-          (identifier))))
+          (identifier)))
+      (gnu_asm_expression
+        (string_literal
+          (string_content))))
     (init_declarator
       (attributed_declarator
         (identifier)
+        (attribute_specifier
+          (identifier)
+          (argument_list
+            (parenthesized_expression
+              (number_literal))))
         (gnu_asm_expression
           (string_literal
             (string_content)))
