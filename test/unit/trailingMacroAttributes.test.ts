@@ -239,6 +239,32 @@ test.each([
   }
 });
 
+test('keeps named objects before braced annotations in typedef and inferred declarations', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const tree = parser.parse(`#define NOTE(...) __attribute__((aligned(32)))
+typedef int T;
+T global NOTE({0}) __attribute__((used)) = 1;
+void f(void) { auto local NOTE({0}) __attribute__((unused)) = 2; }`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(
+      tree.rootNode
+        .descendantsOfType('init_declarator')
+        .map((init) => [
+          init.childForFieldName('declarator')?.firstNamedChild?.text,
+          init.childForFieldName('value')?.text,
+        ])
+    ).toEqual([
+      ['global', '1'],
+      ['local', '2'],
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('preserves post-type prototypes and pragma extras outside the object annotation route', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));

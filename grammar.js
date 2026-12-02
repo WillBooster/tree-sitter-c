@@ -21,6 +21,7 @@ const C17_IDENTIFIER_CONTINUE =
 
 const PREC = {
   PAREN_DECLARATOR: -10,
+  ATTRIBUTED_INITIALIZER: 2,
   ASSIGNMENT: -2,
   CONDITIONAL: -1,
   DEFAULT: 0,
@@ -169,6 +170,8 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [$.declaration, $.init_declarator],
+        [$._statement_declaration, $.init_declarator],
         [$._declaration_modifiers, $._empty_declaration],
         [$.type_definition, $._declaration_modifiers, $._empty_declaration],
         [
@@ -1674,13 +1677,12 @@ module.exports = Object.assign(
           ),
 
         init_declarator: ($) =>
-          initDeclaratorRule(
-            $,
-            choice(
-              alias($._initialized_declarator, $._declarator),
-              alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)
-            )
+          choice(
+            initDeclaratorRule($, alias($._initialized_declarator, $._declarator)),
+            prec.dynamic(PREC.ATTRIBUTED_INITIALIZER, sym('_gnu_attributed_init_declarator'))
           ),
+        _gnu_attributed_init_declarator: ($) =>
+          initDeclaratorRule($, alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)),
         _guarded_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_guarded_initialized_declarator'), $._declarator)),
         _guarded_initialized_declarator: ($) => $._declaration_declarator,
@@ -3019,25 +3021,27 @@ function declarationRule(
     declarator === undefined && guard === undefined && !bareMarkerInitializer
       ? $._declaration_declarators
       : declarationDeclarators($, declarator, guard, bareMarkerInitializer);
+  const inferredPrecedence = PREC.PAREN_DECLARATOR - 1;
+  const inferred = seq(repeat(modifiers), alias('auto', $.storage_class_specifier), repeat(modifiers));
   return choice(
     seq(
-      prec.dynamic(
-        1,
-        allowInferredType
-          ? choice(
-              specifiers,
-              prec.dynamic(
-                PREC.PAREN_DECLARATOR - 1,
-                seq(repeat(modifiers), alias('auto', $.storage_class_specifier), repeat(modifiers))
-              )
-            )
-          : specifiers
-      ),
+      prec.dynamic(1, allowInferredType ? choice(specifiers, prec.dynamic(inferredPrecedence, inferred)) : specifiers),
       items,
       ';'
     ),
     ...(allowInferredType
-      ? [seq(repeat1($.type_qualifier), commaSep1(field('declarator', choice($.identifier, $.init_declarator))), ';')]
+      ? [
+          prec.dynamic(
+            PREC.ATTRIBUTED_INITIALIZER - inferredPrecedence,
+            seq(
+              inferred,
+              field('declarator', alias(sym('_gnu_attributed_init_declarator'), $.init_declarator)),
+              optional(seq(',', $._declaration_declarators)),
+              ';'
+            )
+          ),
+          seq(repeat1($.type_qualifier), commaSep1(field('declarator', choice($.identifier, $.init_declarator))), ';'),
+        ]
       : [])
   );
 }
