@@ -217,6 +217,14 @@ static bool guarded_else_arm(DirectiveInput *input, GuardedElseFrame *frame, uin
             directive_physical_next(input);
             continue;
         }
+        if (directive_character(input, input->index) == '\\') {
+            DirectiveInput probe = *input;
+            directive_physical_next(&probe);
+            if (directive_skip_splice(&probe)) {
+                *input = probe;
+                continue;
+            }
+        }
         int32_t c = directive_next(input);
         bool line = false;
         if (guarded_else_trivia(input, c, &line)) continue;
