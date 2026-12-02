@@ -13989,6 +13989,18 @@
             "name": "_declarator"
           },
           {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "gnu_asm_expression"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
             "type": "REPEAT1",
             "content": {
               "type": "SYMBOL",
@@ -36063,6 +36075,14 @@
       "macro_specifier",
       "_declarator",
       "attributed_declarator"
+    ],
+    [
+      "_declarator",
+      "_declaration_declarator"
+    ],
+    [
+      "_declarator",
+      "_macro_declaration_declarator"
     ],
     [
       "_statement_type_definition",

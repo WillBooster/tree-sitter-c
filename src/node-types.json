@@ -849,6 +849,10 @@
           "named": true
         },
         {
+          "type": "gnu_asm_expression",
+          "named": true
+        },
+        {
           "type": "primitive_type",
           "named": true
         },

@@ -416,6 +416,8 @@ module.exports = Object.assign(
         [$.macro_specifier, $._declarator],
         [$.macro_specifier, $._declarator, $.attributed_declarator, $.type_specifier],
         [$.macro_specifier, $._declarator, $.attributed_declarator],
+        [$._declarator, $._declaration_declarator],
+        [$._declarator, $._macro_declaration_declarator],
         [$._statement_type_definition, $.type_specifier, $.sized_type_specifier],
         [$._statement_type_definition, $.type_specifier, $._sized_bit_int_specifier],
         [$.type_definition, $.type_specifier, $.sized_type_specifier],
@@ -1494,7 +1496,8 @@ module.exports = Object.assign(
 
         attributed_declarator: ($) => seq($._unattributed_declarator, repeat1($.attribute_declaration)),
 
-        _gnu_attributed_declarator: ($) => prec.dynamic(-1, seq($._declarator, repeat1($.attribute_specifier))),
+        _gnu_attributed_declarator: ($) =>
+          prec.dynamic(-1, seq($._declarator, optional($.gnu_asm_expression), repeat1($.attribute_specifier))),
         attributed_field_declarator: ($) => seq($._unattributed_field_declarator, repeat1($.attribute_declaration)),
         attributed_type_declarator: ($) => seq($._unattributed_type_declarator, repeat1($.attribute_declaration)),
 

@@ -119,7 +119,7 @@ int main(void) { return sizeof(int * __attribute__((address_space(1)))) == 0; }
 GNU attributes after object declarators
 ================================================================================
 
-static int *a __attribute__((used)), b __attribute__((used)) = 1;
+static int *a __attribute__((used)), b __asm__("object_b") __attribute__((used)) = 1;
 
 --------------------------------------------------------------------------------
 
@@ -136,6 +136,9 @@ static int *a __attribute__((used)), b __attribute__((used)) = 1;
     (init_declarator
       (attributed_declarator
         (identifier)
+        (gnu_asm_expression
+          (string_literal
+            (string_content)))
         (attribute_specifier
           (argument_list
             (identifier))))
