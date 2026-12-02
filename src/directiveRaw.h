@@ -116,9 +116,9 @@ static void directive_mark_source(EmptyDirectives *state, const DirectiveInput *
         buffer->mark_initial_depth = buffer->conditional_depth;
         directive_mark_exit(state, buffer);
     }
+    if (buffer->raw_directive_start) return;
     if (c == '*' && !label && input->previous_byte == buffer->mark_comment_close)
         candidate->start = buffer->mark_ends_scope && state->mark_lines.items[buffer->mark_group - 1].start == UINT32_MAX ? input->previous_byte : UINT32_MAX;
-    if (buffer->raw_directive_start) return;
     if (c == '{') {
         if (!buffer->mark_braces++) candidate->start = input->previous_byte;
     } else if (c == '}') {
