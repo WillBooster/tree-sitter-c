@@ -14,6 +14,7 @@ test('regenerates scanner tables without existing headers or a scanner', { timeo
     await mkdir(path.join(directory, 'src/tree_sitter'), { recursive: true });
     for (const file of [
       'script/generateIdentifierRanges.js',
+      'script/buildIdentifierTables.mjs',
       'src/parser.c',
       'src/grammar.json',
       'src/grammarKeywords.cjs',
