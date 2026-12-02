@@ -142,7 +142,7 @@ unanchored macro types globally.
 Without these adapters, braced parameters, default arguments, or direct initializers can become annotations and lose
 their declaration boundaries. Copy the scanner headers from the same published C version
 as the grammar, update its external-token enum, then regenerate the derived parser.
-The `_proved_inferred_auto` guard selects an inferred declaration when a literal object name and a sequence of calls or attributes reach its initializer.
+The `_proved_inferred_auto` guard selects an inferred declaration when a named object declarator and a sequence of calls or attributes reach its initializer. Parentheses and C23 bracket attributes can be part of the object declarator.
 The `_trailing_object_declaration_start` guard checks an object prefix before declaration parsing;
 `_trailing_macro_attribute_name` consumes only the annotation name and preserves its ordinary identifier leaf.
 Keep the shared first-word dispatch so a failed lookahead never falls back from an advanced lexer cursor.

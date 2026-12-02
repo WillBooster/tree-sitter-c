@@ -171,7 +171,6 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
-        [$._inferred_attributed_object_declarator, $.macro_specifier],
         [$._macro_declaration_specifiers, $._guarded_type_specifiers, $._marked_macro_type_specifiers],
         [$._macro_declaration_specifiers, $._declaration_modifiers, $._marked_macro_type_specifiers],
         [
@@ -1697,7 +1696,8 @@ module.exports = Object.assign(
           initDeclaratorRule($, alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)),
         _inferred_attributed_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_inferred_attributed_object_declarator'), $.attributed_declarator)),
-        _inferred_attributed_object_declarator: ($) => seq($.identifier, repeat1($._inferred_object_suffix_element)),
+        _inferred_attributed_object_declarator: ($) =>
+          seq($._trailing_macro_object_declarator, repeat1($._inferred_object_suffix_element)),
         _inferred_object_suffix_element: ($) =>
           choice(
             $.attribute_specifier,

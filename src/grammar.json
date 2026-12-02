@@ -15691,7 +15691,7 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "identifier"
+          "name": "_trailing_macro_object_declarator"
         },
         {
           "type": "REPEAT1",
@@ -36368,10 +36368,6 @@
     }
   ],
   "conflicts": [
-    [
-      "_inferred_attributed_object_declarator",
-      "macro_specifier"
-    ],
     [
       "_macro_declaration_specifiers",
       "_guarded_type_specifiers",
