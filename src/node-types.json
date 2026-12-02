@@ -3393,7 +3393,51 @@
         "required": false,
         "types": [
           {
+            "type": "%=",
+            "named": false
+          },
+          {
             "type": "&&",
+            "named": false
+          },
+          {
+            "type": "&=",
+            "named": false
+          },
+          {
+            "type": "*=",
+            "named": false
+          },
+          {
+            "type": "+=",
+            "named": false
+          },
+          {
+            "type": "-=",
+            "named": false
+          },
+          {
+            "type": "/=",
+            "named": false
+          },
+          {
+            "type": "<<=",
+            "named": false
+          },
+          {
+            "type": "=",
+            "named": false
+          },
+          {
+            "type": ">>=",
+            "named": false
+          },
+          {
+            "type": "^=",
+            "named": false
+          },
+          {
+            "type": "|=",
             "named": false
           },
           {
@@ -3407,6 +3451,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "comma_expression",
+          "named": true
+        },
         {
           "type": "comment",
           "named": true
@@ -3539,7 +3587,51 @@
         "required": false,
         "types": [
           {
+            "type": "%=",
+            "named": false
+          },
+          {
             "type": "&&",
+            "named": false
+          },
+          {
+            "type": "&=",
+            "named": false
+          },
+          {
+            "type": "*=",
+            "named": false
+          },
+          {
+            "type": "+=",
+            "named": false
+          },
+          {
+            "type": "-=",
+            "named": false
+          },
+          {
+            "type": "/=",
+            "named": false
+          },
+          {
+            "type": "<<=",
+            "named": false
+          },
+          {
+            "type": "=",
+            "named": false
+          },
+          {
+            "type": ">>=",
+            "named": false
+          },
+          {
+            "type": "^=",
+            "named": false
+          },
+          {
+            "type": "|=",
             "named": false
           },
           {
@@ -3553,6 +3645,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "comma_expression",
+          "named": true
+        },
         {
           "type": "comment",
           "named": true
@@ -3657,7 +3753,51 @@
         "required": false,
         "types": [
           {
+            "type": "%=",
+            "named": false
+          },
+          {
             "type": "&&",
+            "named": false
+          },
+          {
+            "type": "&=",
+            "named": false
+          },
+          {
+            "type": "*=",
+            "named": false
+          },
+          {
+            "type": "+=",
+            "named": false
+          },
+          {
+            "type": "-=",
+            "named": false
+          },
+          {
+            "type": "/=",
+            "named": false
+          },
+          {
+            "type": "<<=",
+            "named": false
+          },
+          {
+            "type": "=",
+            "named": false
+          },
+          {
+            "type": ">>=",
+            "named": false
+          },
+          {
+            "type": "^=",
+            "named": false
+          },
+          {
+            "type": "|=",
             "named": false
           },
           {
@@ -3671,6 +3811,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "comma_expression",
+          "named": true
+        },
         {
           "type": "comment",
           "named": true
@@ -3881,7 +4025,51 @@
         "required": false,
         "types": [
           {
+            "type": "%=",
+            "named": false
+          },
+          {
             "type": "&&",
+            "named": false
+          },
+          {
+            "type": "&=",
+            "named": false
+          },
+          {
+            "type": "*=",
+            "named": false
+          },
+          {
+            "type": "+=",
+            "named": false
+          },
+          {
+            "type": "-=",
+            "named": false
+          },
+          {
+            "type": "/=",
+            "named": false
+          },
+          {
+            "type": "<<=",
+            "named": false
+          },
+          {
+            "type": "=",
+            "named": false
+          },
+          {
+            "type": ">>=",
+            "named": false
+          },
+          {
+            "type": "^=",
+            "named": false
+          },
+          {
+            "type": "|=",
             "named": false
           },
           {
@@ -3895,6 +4083,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "comma_expression",
+          "named": true
+        },
         {
           "type": "comment",
           "named": true
@@ -4027,7 +4219,51 @@
         "required": false,
         "types": [
           {
+            "type": "%=",
+            "named": false
+          },
+          {
             "type": "&&",
+            "named": false
+          },
+          {
+            "type": "&=",
+            "named": false
+          },
+          {
+            "type": "*=",
+            "named": false
+          },
+          {
+            "type": "+=",
+            "named": false
+          },
+          {
+            "type": "-=",
+            "named": false
+          },
+          {
+            "type": "/=",
+            "named": false
+          },
+          {
+            "type": "<<=",
+            "named": false
+          },
+          {
+            "type": "=",
+            "named": false
+          },
+          {
+            "type": ">>=",
+            "named": false
+          },
+          {
+            "type": "^=",
+            "named": false
+          },
+          {
+            "type": "|=",
             "named": false
           },
           {
@@ -4041,6 +4277,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "comma_expression",
+          "named": true
+        },
         {
           "type": "comment",
           "named": true

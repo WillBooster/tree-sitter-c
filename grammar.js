@@ -502,7 +502,6 @@ module.exports = Object.assign(
         [$.attributed_type_declarator, $._type_declarator],
         [$._declaration_modifiers, $._field_declaration_list_item],
         [$._declaration_specifiers],
-        [$._compound_literal_constexpr_specifier, $.type_qualifier],
         [$._marked_macro_type_specifiers],
         [$._braced_leading_macro_attribute_specifier, $._post_type_macro_attribute_specifier],
         [
@@ -592,6 +591,7 @@ module.exports = Object.assign(
         $._statement_identifier,
         $._assignment_left_expression,
         $._expression_not_binary,
+        sym('_non_assignment_primary'),
       ],
 
       supertypes: ($) => [
@@ -789,6 +789,7 @@ module.exports = Object.assign(
         ...preprocIf('_in_logical_prefix', () =>
           choice(
             seq(
+              repeat(sym('_guarded_low_precedence_prefix')),
               sym('_guarded_logical_operand'),
               repeat(logicalDirective('suffix')),
               field('operator', choice('&&', '||'))
@@ -802,7 +803,8 @@ module.exports = Object.assign(
             seq(
               field('operator', choice('&&', '||')),
               repeat(logicalDirective('prefix')),
-              sym('_guarded_logical_operand')
+              sym('_guarded_logical_operand'),
+              optional(sym('_guarded_ternary_tail'))
             ),
             logicalDirective('suffix'),
             sym('preproc_call')
@@ -811,10 +813,13 @@ module.exports = Object.assign(
         ...preprocIf(
           '_in_logical_value',
           () =>
-            seq(
-              repeat(sym('preproc_call')),
-              choice(sym('expression'), logicalDirective('value')),
-              repeat(sym('preproc_call'))
+            choice(
+              repeat1(sym('preproc_call')),
+              seq(
+                repeat(sym('preproc_call')),
+                choice(sym('expression'), logicalDirective('value')),
+                repeat(sym('preproc_call'))
+              )
             ),
           0,
           false
@@ -836,8 +841,14 @@ module.exports = Object.assign(
               )
             )
           ),
+        _guarded_low_precedence_prefix: ($) =>
+          choice(
+            seq($._assignment_left_expression, field('operator', assignmentOperator())),
+            seq(sym('_guarded_logical_operand'), '?', optional(choice($.expression, $.comma_expression)), ':')
+          ),
+        _guarded_ternary_tail: ($) => seq('?', optional(choice($.expression, $.comma_expression)), ':', $.expression),
         _guarded_logical_operand: ($) =>
-          choice($._expression_not_binary, alias(sym('_guarded_operand_binary'), $.binary_expression)),
+          choice(sym('_non_assignment_primary'), alias(sym('_guarded_operand_binary'), $.binary_expression)),
         _guarded_operand_binary: () =>
           choice(
             ...BINARY_OPERATORS.filter(([op]) => op !== '&&' && op !== '||').map(([op, precedence]) =>
@@ -1672,6 +1683,7 @@ module.exports = Object.assign(
             'static',
             'auto',
             'register',
+            'constexpr',
             'inline',
             '__inline',
             '__inline__',
@@ -1684,7 +1696,6 @@ module.exports = Object.assign(
         type_qualifier: ($) =>
           choice(
             'const',
-            'constexpr',
             'volatile',
             'restrict',
             '__restrict__',
@@ -2151,9 +2162,9 @@ module.exports = Object.assign(
         expression: ($) => choice($._expression_not_binary, $.binary_expression),
 
         _expression_not_binary: ($) =>
+          choice($.conditional_expression, $.assignment_expression, sym('_non_assignment_primary')),
+        _non_assignment_primary: ($) =>
           choice(
-            $.conditional_expression,
-            $.assignment_expression,
             $.unary_expression,
             $.update_expression,
             $.cast_expression,
@@ -2230,7 +2241,7 @@ module.exports = Object.assign(
             PREC.ASSIGNMENT,
             seq(
               field('left', $._assignment_left_expression),
-              field('operator', choice('=', '*=', '/=', '%=', '+=', '-=', '<<=', '>>=', '&=', '^=', '|=')),
+              field('operator', assignmentOperator()),
               field('right', $.expression)
             )
           ),
@@ -2338,7 +2349,7 @@ module.exports = Object.assign(
 
         platform_version: ($) => seq(field('platform', $.identifier), field('version', $.version_number)),
 
-        version_number: () => /\d+(\.\d+){0,2}/,
+        version_number: () => token(prec(-1, /\d+(\.\d+){0,2}/)),
 
         gnu_asm_expression: ($) =>
           prec(
@@ -2422,22 +2433,15 @@ module.exports = Object.assign(
           seq(
             '(',
             repeat(
-              seq(
-                optional(
-                  field('storage_class', alias($._compound_literal_constexpr_specifier, $.storage_class_specifier))
-                ),
-                field('storage_class', alias($._compound_literal_storage_class_specifier, $.storage_class_specifier))
-              )
+              field('storage_class', alias($._compound_literal_storage_class_specifier, $.storage_class_specifier))
             ),
             field('type', $.type_descriptor),
             ')',
             field('value', $.initializer_list)
           ),
 
-        _compound_literal_constexpr_specifier: () => 'constexpr',
-
         _compound_literal_storage_class_specifier: () =>
-          choice('static', 'register', 'thread_local', '_Thread_local', '__thread'),
+          choice('static', 'constexpr', 'register', 'thread_local', '_Thread_local', '__thread'),
 
         parenthesized_expression: ($) =>
           seq(
@@ -3198,7 +3202,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           field('condition', sym('_preproc_expression')),
           ...conditionalLineEnd,
           arm($),
-          field('alternative', optional(alternativeBlock())),
+          field('alternative', suffix === '_in_logical_value' ? alternativeBlock() : optional(alternativeBlock())),
           preprocessor('endif'),
           ...logicalLineEnd
         )
@@ -3212,7 +3216,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           field('name', sym('identifier')),
           ...logicalLineEnd,
           arm($),
-          field('alternative', optional(alternativeBlock())),
+          field('alternative', suffix === '_in_logical_value' ? alternativeBlock() : optional(alternativeBlock())),
           preprocessor('endif'),
           ...logicalLineEnd
         )
@@ -3228,7 +3232,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           field('condition', sym('_preproc_expression')),
           ...conditionalLineEnd,
           arm($),
-          field('alternative', optional(alternativeBlock()))
+          field('alternative', suffix === '_in_logical_value' ? alternativeBlock() : optional(alternativeBlock()))
         )
       ),
 
@@ -3240,10 +3244,14 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           field('name', sym('identifier')),
           ...logicalLineEnd,
           arm($),
-          field('alternative', optional(alternativeBlock()))
+          field('alternative', suffix === '_in_logical_value' ? alternativeBlock() : optional(alternativeBlock()))
         )
       ),
   };
+}
+
+function assignmentOperator() {
+  return choice('=', '*=', '/=', '%=', '+=', '-=', '<<=', '>>=', '&=', '^=', '|=');
 }
 
 /** @param {'prefix' | 'suffix' | 'value'} edge */
