@@ -307,10 +307,10 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
     bool can_start_braced = valid_symbols[BRACED_MACRO_TYPE_START] &&
         ((!consumed_backslash && c == '[') || starts_macro_scan(c, consumed_backslash));
     if (!can_start_braced && !starts_macro_scan(c, consumed_backslash)) return false;
-    if (!consumed_backslash && valid_symbols[KNOWN_PARAMETER_ANNOTATION] && state->annotations.count &&
-        annotation_child(&state->annotations, 0, c, false)) {
+    if (valid_symbols[KNOWN_PARAMETER_ANNOTATION] && state->annotations.count &&
+        (consumed_backslash || c == '\\' ? state->annotations.nonascii : annotation_child(&state->annotations, 0, c, false))) {
         lexer->result_symbol = KNOWN_PARAMETER_ANNOTATION;
-        return annotation_scan(&state->annotations, lexer);
+        return annotation_scan(&state->annotations, lexer, consumed_backslash);
     }
     static const TSSymbol attribute_tokens[] = {
         FUNCTION_ATTRIBUTE_START, POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX, POST_TYPE_FUNCTION_ATTRIBUTE_START,

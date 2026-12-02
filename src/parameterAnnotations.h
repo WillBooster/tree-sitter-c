@@ -12,6 +12,7 @@ typedef struct {
 typedef struct {
     AnnotationName *names;
     uint32_t count, capacity, skipped_depth;
+    bool nonascii;
     uint32_t *taken, taken_count, taken_capacity;
 } ParameterAnnotations;
 
@@ -118,11 +119,30 @@ static bool annotation_replacement(DirectiveInput input) {
         (strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0 || strcmp(word, "__declspec") == 0);
 }
 
+static bool directive_ucn_value(DirectiveInput *input, bool continuation, int32_t *value);
+
+static bool annotation_character(DirectiveInput *input, bool continuation, int32_t *value) {
+    int32_t c = directive_peek(input);
+    if (preproc_word(c, continuation)) {
+        *value = directive_next(input);
+        return true;
+    }
+    if (c != '\\') return false;
+    DirectiveInput probe = *input;
+    directive_next(&probe);
+    if (!directive_ucn_value(&probe, continuation, value)) return false;
+    *input = probe;
+    return true;
+}
+
+// code-gauge-allow functionCognitiveComplexity -- Reading the replacement and recording its name share the directive cursor and activation interval.
 static void annotation_record(ParameterAnnotations *index, DirectiveInput input, bool define) {
     annotation_spaces(&input);
-    if (index->skipped_depth || !preproc_word(directive_peek(&input), false)) return;
+    if (index->skipped_depth) return;
     DirectiveInput name = input;
-    while (preproc_word(directive_peek(&input), true)) directive_next(&input);
+    int32_t value;
+    if (!annotation_character(&input, false, &value)) return;
+    while (annotation_character(&input, true, &value)) {}
     bool active = define && !input.buffer->conditional_depth && annotation_replacement(input);
     if (!index->count) {
         if (!active || !directive_grow_items((void **)&index->names, 0, &index->capacity, sizeof(*index->names))) return;
@@ -130,7 +150,9 @@ static void annotation_record(ParameterAnnotations *index, DirectiveInput input,
     }
     uint32_t id = 0;
     while (name.byte < input.byte) {
-        id = annotation_child(index, id, directive_next(&name), active);
+        annotation_character(&name, id != 0, &value);
+        index->nonascii |= active && value >= 128;
+        id = annotation_child(index, id, value, active);
         if (!id) return;
     }
     DirectiveSpans *spans = &index->names[id].active;
@@ -149,14 +171,38 @@ static bool annotation_active(const DirectiveSpans *spans, uint32_t byte) {
     return low < spans->count && spans->items[low].start <= byte;
 }
 
-static bool annotation_scan(ParameterAnnotations *index, TSLexer *lexer) {
+static int32_t annotation_escape(TSLexer *lexer, bool continuation) {
+    if (!scan_preproc_splices(lexer)) return -1;
+    int32_t prefix = lexer->lookahead;
+    lexer->advance(lexer, false);
+    if (!scan_preproc_splices(lexer)) return -1;
+    bool braced = prefix == 'u' && lexer->lookahead == '{';
+    DirectiveUcn ucn;
+    if (!directive_ucn_start(&ucn, prefix, braced)) return -1;
+    if (braced) lexer->advance(lexer, false);
+    for (bool done = false; !done;) {
+        if (!scan_preproc_splices(lexer) || !directive_ucn_feed(&ucn, lexer->lookahead, continuation, &done)) return -1;
+        lexer->advance(lexer, false);
+    }
+    return (int32_t)ucn.value;
+}
+
+// code-gauge-allow functionCognitiveComplexity -- Splices and escaped code points advance both the lexer and the annotation-name trie.
+static bool annotation_scan(ParameterAnnotations *index, TSLexer *lexer, bool escaped) {
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
     uint32_t id = 0;
-    while (preproc_word(lexer->lookahead, true)) {
-        id = annotation_child(index, id, lexer->lookahead, false);
+    while (escaped || lexer->lookahead == '\\' || preproc_word(lexer->lookahead, id != 0)) {
+        int32_t c = lexer->lookahead;
+        if (!escaped) lexer->advance(lexer, false);
+        if (escaped || c == '\\') {
+            escaped = false;
+            if (scan_preproc_newline(lexer, false)) continue;
+            c = annotation_escape(lexer, id != 0);
+            if (c < 0) return false;
+        }
+        id = annotation_child(index, id, c, false);
         if (!id) return false;
-        lexer->advance(lexer, false);
     }
     if (!id || !annotation_active(&index->names[id].active, position.bytes)) return false;
     lexer->mark_end(lexer);

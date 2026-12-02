@@ -439,7 +439,7 @@ static bool directive_consume_ucn(DirectiveInput *input) {
     return true;
 }
 
-static bool directive_ucn(DirectiveInput *input, bool continuation) {
+static bool directive_ucn_value(DirectiveInput *input, bool continuation, int32_t *value) {
     bool had_spaced = input->spaced_splice;
     DirectiveInput copy = *input;
     copy.spaced_splice = false;
@@ -454,8 +454,16 @@ static bool directive_ucn(DirectiveInput *input, bool continuation) {
     }
     if (!copy.buffer->spaced_splices && copy.spaced_splice) return false;
     copy.spaced_splice = had_spaced || copy.spaced_splice;
+    if (value) {
+        if (ucn.named) return false;
+        *value = (int32_t)ucn.value;
+    }
     *input = copy;
     return true;
+}
+
+static bool directive_ucn(DirectiveInput *input, bool continuation) {
+    return directive_ucn_value(input, continuation, NULL);
 }
 
 #endif
