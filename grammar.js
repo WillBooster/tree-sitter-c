@@ -3201,10 +3201,12 @@ function splicedWord(word) {
   return choice(word, seq(word[0] ?? '', ...Array.from(word.slice(1), (ch) => seq(repeat(LINE_SPLICE), ch))));
 }
 
+/** @typedef {{ grammar: { rules: Record<`_spliced_${string}`, import('./types/treeSitterDsl').Rule> } }} SpliceRuleSchema */
+
 /**
  * @template {import('./types/treeSitterDsl').GrammarSchema<string>} Schema
  * @param {Schema} schema
- * @returns {Schema & import('./types/treeSitterDsl').GrammarSchema<ConditionalRuleName>}
+ * @returns {Schema & import('./types/treeSitterDsl').GrammarSchema<ConditionalRuleName> & SpliceRuleSchema}
  */
 function prepareCGrammar(schema) {
   assertMacroCaseIdentifierSpellsNoKeyword(schema);
