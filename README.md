@@ -91,6 +91,9 @@ Keep preprocessor argument/newline handling ahead of annotation lookahead.
 Port `preproc_argument_mode` selection together with `scan_preproc_arg` so tokenized pragmas retain raw bodies.
 Append `_gnu_raw_string_body` and `_raw_macro_type_tail` in their inherited enum slots and port their dispatch from `src/scanner.c`.
 A derived grammar overriding `raw_string_literal` can keep its own body scanner, but must retain the inherited enum slots.
+Port `_field_qualifier_ifdef` and `_field_qualifier_ifndef` in their inherited external slots and set the matching
+`qualifier_ifdef` and `qualifier_ifndef` fields on `ConditionalMacroSymbols` for qualifiers after a field type.
+For conditional function names, port `_implicit_name_endif` and the `_guarded_statement_macro` token after the field qualifiers. The closing directive checks the following parameter list. The statement token preserves macro-cased markers immediately before a block conditional.
 Port `_conditional_marker_ifdef`, `_conditional_marker_ifndef`, `_leading_conditional_marker_ifdef`, and
 `_leading_conditional_marker_ifndef` with `scan_conditional_macro_after_keyword`. Require `empty_directives_at_start` at the opening
 `#` before this dispatch, including after skipped whitespace. The leading pair checks a following type prefix;
@@ -206,11 +209,11 @@ The separate `_trailing_macro_modified_declaration` route uses public declaratio
 `_trailing_macro_object_declarator` / `_trailing_macro_pointer_declarator`; adapt these header rules when
 overriding declaration or declarator behavior.
 
-Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier,
+Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier or a single-word type qualifier,
 followed by `#endif` and a declaration prefix. Comments, blank lines and line splices in trivia are accepted.
 Leading markers require a builtin type, or a type alias followed by another identifier or `*`; declaration
-modifiers alone do not establish a type. Known grouped modifiers, pragma extras and bracket attributes are
-checked once before the type. Groups with unquoted braces, semicolons or directives need separate support.
+modifiers alone do not establish a type. The scanner recognizes grouped modifiers, pragma operators and bracket attributes while locating the type.
+Balanced attribute arguments can contain compound literals and aggregate declarations.
 EOF, another directive and adjacent marker blocks retain ordinary preprocessor parsing. The scanner does not infer whether a conditional identifier expands to a type or annotation.
 
 Normal and old-style pointer declarators and typedef type prefixes also accept conditional markers. Post-type
@@ -219,8 +222,7 @@ markers use `_conditional_declaration`, `_conditional_function_definition`, and
 definitions. The conditional remains a direct `preproc_ifdef` child of its annotated declaration or pointer,
 with its physical directive range. Tag-only declarations retain their top-level tag node without inventing a
 declarator. The marker identifier has the ordinary `macro_specifier.name` field. A containing function or field starts at its first annotation.
-Other conditional forms, multiple-marker bodies, adjacent marker blocks, implicit-int prefixes and body-bearing
-modifier groups need separate annotation support.
+Other conditional forms, multiple-marker bodies, adjacent marker blocks and implicit-int prefixes need separate annotation support.
 
 Trailing object annotations support one complete `primitive_type` token, plain pointer stars and an identifier,
 for example `int *value ATTR((1));`. The first argument token after initial parentheses must be numeric,

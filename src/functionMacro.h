@@ -38,6 +38,7 @@ typedef struct {
     TSSymbol object_start;
     bool allow_pragma;
     bool allow_object_start;
+    TSSymbol bare_guard;
     TSSymbol braced_start;
     bool allow_braced_start;
 } MacroAttributeSymbols;
@@ -111,6 +112,11 @@ static inline bool scan_raw_macro_type_tail(TSLexer *lexer, const PragmaTrivia *
     return true;
 }
 
+static bool function_macro_upper_name(const char *word) {
+    for (; *word; word++) if (!((*word >= 'A' && *word <= 'Z') || (*word >= '0' && *word <= '9') || *word == '_')) return false;
+    return true;
+}
+
 static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols, bool *handled) {
     const PragmaTrivia *trivia = &symbols->trivia;
     *handled = true;
@@ -122,6 +128,17 @@ static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, con
         lexer->result_symbol = symbols->object_start;
         return function_macro_object_prefix(lexer, trivia);
     }
+    if (symbols->bare_guard && name->ascii && name->length && name->word[0] >= 'A' && name->word[0] <= 'Z' &&
+        function_macro_upper_name(name->word)) {
+        TSLexerCheckpoint end;
+        lexer->get_checkpoint(lexer, &end);
+        if (scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '#') {
+            lexer->mark_end_at(lexer, &end);
+            lexer->result_symbol = symbols->bare_guard;
+            return true;
+        }
+    }
+    if (symbols->bare_guard && lexer->result_symbol == symbols->bare_guard) return false;
     *handled = false;
     return false;
 }
