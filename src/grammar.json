@@ -17104,13 +17104,17 @@
                             "name": "primitive_type"
                           },
                           {
-                            "type": "ALIAS",
+                            "type": "PREC_DYNAMIC",
+                            "value": 12,
                             "content": {
-                              "type": "SYMBOL",
-                              "name": "_known_type_word"
-                            },
-                            "named": true,
-                            "value": "type_identifier"
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_known_type_word"
+                              },
+                              "named": true,
+                              "value": "type_identifier"
+                            }
                           }
                         ]
                       }
@@ -17782,13 +17786,17 @@
                             "name": "_attributed_sized_base"
                           },
                           {
-                            "type": "ALIAS",
+                            "type": "PREC_DYNAMIC",
+                            "value": 12,
                             "content": {
-                              "type": "SYMBOL",
-                              "name": "_known_type_word"
-                            },
-                            "named": true,
-                            "value": "type_identifier"
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_known_type_word"
+                              },
+                              "named": true,
+                              "value": "type_identifier"
+                            }
                           }
                         ]
                       }
@@ -18622,13 +18630,17 @@
                                     "name": "_attributed_sized_base"
                                   },
                                   {
-                                    "type": "ALIAS",
+                                    "type": "PREC_DYNAMIC",
+                                    "value": 12,
                                     "content": {
-                                      "type": "SYMBOL",
-                                      "name": "_known_type_word"
-                                    },
-                                    "named": true,
-                                    "value": "type_identifier"
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "_known_type_word"
+                                      },
+                                      "named": true,
+                                      "value": "type_identifier"
+                                    }
                                   }
                                 ]
                               }
@@ -20710,13 +20722,17 @@
                         "name": "bit_int_specifier"
                       },
                       {
-                        "type": "ALIAS",
+                        "type": "PREC_DYNAMIC",
+                        "value": 12,
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "_known_type_word"
-                        },
-                        "named": true,
-                        "value": "type_identifier"
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_known_type_word"
+                          },
+                          "named": true,
+                          "value": "type_identifier"
+                        }
                       }
                     ]
                   }
@@ -23461,13 +23477,17 @@
                             "name": "primitive_type"
                           },
                           {
-                            "type": "ALIAS",
+                            "type": "PREC_DYNAMIC",
+                            "value": 12,
                             "content": {
-                              "type": "SYMBOL",
-                              "name": "_known_type_word"
-                            },
-                            "named": true,
-                            "value": "type_identifier"
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_known_type_word"
+                              },
+                              "named": true,
+                              "value": "type_identifier"
+                            }
                           }
                         ]
                       }
@@ -24193,13 +24213,17 @@
                             "name": "_attributed_sized_base"
                           },
                           {
-                            "type": "ALIAS",
+                            "type": "PREC_DYNAMIC",
+                            "value": 12,
                             "content": {
-                              "type": "SYMBOL",
-                              "name": "_known_type_word"
-                            },
-                            "named": true,
-                            "value": "type_identifier"
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_known_type_word"
+                              },
+                              "named": true,
+                              "value": "type_identifier"
+                            }
                           }
                         ]
                       }
@@ -25096,13 +25120,17 @@
                                     "name": "_attributed_sized_base"
                                   },
                                   {
-                                    "type": "ALIAS",
+                                    "type": "PREC_DYNAMIC",
+                                    "value": 12,
                                     "content": {
-                                      "type": "SYMBOL",
-                                      "name": "_known_type_word"
-                                    },
-                                    "named": true,
-                                    "value": "type_identifier"
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "_known_type_word"
+                                      },
+                                      "named": true,
+                                      "value": "type_identifier"
+                                    }
                                   }
                                 ]
                               }
@@ -27336,13 +27364,17 @@
                         "name": "bit_int_specifier"
                       },
                       {
-                        "type": "ALIAS",
+                        "type": "PREC_DYNAMIC",
+                        "value": 12,
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "_known_type_word"
-                        },
-                        "named": true,
-                        "value": "type_identifier"
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_known_type_word"
+                          },
+                          "named": true,
+                          "value": "type_identifier"
+                        }
                       }
                     ]
                   }
@@ -37048,6 +37080,35 @@
               ]
             },
             {
+              "type": "REPEAT",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "type_qualifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_declaration"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_defined_parameter_annotation"
+                    },
+                    "named": true,
+                    "value": "macro_specifier"
+                  }
+                ]
+              }
+            },
+            {
               "type": "CHOICE",
               "members": [
                 {
@@ -37063,6 +37124,18 @@
                       "content": {
                         "type": "SYMBOL",
                         "name": "_abstract_declarator"
+                      }
+                    },
+                    {
+                      "type": "PREC_DYNAMIC",
+                      "value": 12,
+                      "content": {
+                        "type": "FIELD",
+                        "name": "declarator",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_grouped_parameter_declarator"
+                        }
                       }
                     }
                   ]
@@ -47131,6 +47204,49 @@
       "attributed_type_declarator"
     ],
     [
+      "_parameter_declarator",
+      "_grouped_parameter_pointer"
+    ],
+    [
+      "_grouped_parameter_pointer",
+      "_parameter_pointer_declarator",
+      "pointer_declarator",
+      "abstract_pointer_declarator"
+    ],
+    [
+      "_grouped_parameter_pointer",
+      "_parameter_pointer_declarator",
+      "pointer_declarator"
+    ],
+    [
+      "_declarator",
+      "_grouped_parameter_name",
+      "type_specifier"
+    ],
+    [
+      "_declarator",
+      "_parameter_declarator",
+      "_grouped_parameter_pointer"
+    ],
+    [
+      "_parameter_macro_argument_list",
+      "parameter_list"
+    ],
+    [
+      "_declaration_modifiers",
+      "parameter_declaration"
+    ],
+    [
+      "_declaration_modifiers",
+      "parameter_declaration",
+      "type_descriptor"
+    ],
+    [
+      "type_specifier",
+      "_type_name_specifier",
+      "macro_type_specifier"
+    ],
+    [
       "sized_type_specifier"
     ],
     [
@@ -47257,10 +47373,6 @@
     ],
     [
       "_initialized_pointer_declarator"
-    ],
-    [
-      "pointer_declarator",
-      "abstract_pointer_declarator"
     ],
     [
       "pointer_field_declarator"

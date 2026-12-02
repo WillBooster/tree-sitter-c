@@ -542,6 +542,20 @@ module.exports = Object.assign(
         [sym('_type_declarator'), sym('attributed_type_declarator'), sym('sized_type_specifier')],
         [sym('type_definition'), sym('_type_declarator'), sym('sized_type_specifier')],
         [sym('type_definition'), sym('_type_declarator'), sym('attributed_type_declarator')],
+        [sym('_parameter_declarator'), sym('_grouped_parameter_pointer')],
+        [
+          sym('_grouped_parameter_pointer'),
+          sym('_parameter_pointer_declarator'),
+          sym('pointer_declarator'),
+          sym('abstract_pointer_declarator'),
+        ],
+        [sym('_grouped_parameter_pointer'), sym('_parameter_pointer_declarator'), sym('pointer_declarator')],
+        [sym('_declarator'), sym('_grouped_parameter_name'), sym('type_specifier')],
+        [sym('_declarator'), sym('_parameter_declarator'), sym('_grouped_parameter_pointer')],
+        [sym('_parameter_macro_argument_list'), sym('parameter_list')],
+        [sym('_declaration_modifiers'), sym('parameter_declaration')],
+        [sym('_declaration_modifiers'), sym('parameter_declaration'), sym('type_descriptor')],
+        [sym('type_specifier'), sym('_type_name_specifier'), sym('macro_type_specifier')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -575,7 +589,6 @@ module.exports = Object.assign(
         [$.pointer_declarator],
         [$.pointer_declarator, $._initialized_declarator],
         [$._initialized_pointer_declarator],
-        [$.pointer_declarator, $.abstract_pointer_declarator],
         [$.pointer_field_declarator],
         [$.pointer_type_declarator],
         [$.abstract_pointer_declarator],
@@ -2086,7 +2099,21 @@ module.exports = Object.assign(
                 alias($._macro_case_macro_specifier, $.macro_specifier),
                 alias(sym('_defined_parameter_annotation'), $.macro_specifier)
               ),
-              optional(choice(sym('_annotated_parameter_declarator'), field('declarator', $._abstract_declarator)))
+              repeat(
+                choice(
+                  $.type_qualifier,
+                  $.attribute_specifier,
+                  $.attribute_declaration,
+                  alias(sym('_defined_parameter_annotation'), $.macro_specifier)
+                )
+              ),
+              optional(
+                choice(
+                  sym('_annotated_parameter_declarator'),
+                  field('declarator', $._abstract_declarator),
+                  prec.dynamic(2 - PREC.PAREN_DECLARATOR, field('declarator', sym('_grouped_parameter_declarator')))
+                )
+              )
             ),
             seq(
               $._declaration_specifiers,
@@ -3429,7 +3456,7 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
   );
   const modifiers = repeat(nextModifier);
   const plainModifiers = repeat(seq(repeat(qualifiers), modifier));
-  const provenType = alias(sym('_known_type_word'), sym('type_identifier'));
+  const provenType = prec.dynamic(2 - PREC.PAREN_DECLARATOR, alias(sym('_known_type_word'), sym('type_identifier')));
   const knownTail = seq(repeat(qualifiers), field('type', choice(knownType, provenType)), modifiers);
   const attributedType = opaqueType ? choice(sym('_attributed_sized_base'), provenType) : knownType;
   const attributedTail = seq(interleaved, field('type', attributedType), modifiers);

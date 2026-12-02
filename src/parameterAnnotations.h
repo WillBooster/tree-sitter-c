@@ -1,3 +1,4 @@
+// code-gauge-allow-file fileNcss -- Conditional activity, replacement classification and the name index share one directive pass.
 #ifndef TREE_SITTER_C_PARAMETER_ANNOTATIONS_H_
 #define TREE_SITTER_C_PARAMETER_ANNOTATIONS_H_
 
@@ -207,12 +208,19 @@ static void annotation_condition(ParameterAnnotations *index, DirectiveInput inp
 static bool directive_word_continues(DirectiveInput *input, bool number, bool strict_identifier, bool *in_identifier, int32_t *previous);
 static bool directive_quoted(DirectiveInput *input, int32_t quote);
 
+static int32_t annotation_bracket(DirectiveInput *input, int32_t c) {
+    if (c == '<' && directive_peek(input) == ':') { directive_next(input); return '['; }
+    if (c == ':' && directive_peek(input) == '>') { directive_next(input); return ']'; }
+    return c;
+}
+
 // code-gauge-allow functionCognitiveComplexity -- Replacement-list quoting, comment boundaries and paired delimiters share a single cursor.
 static bool annotation_complete_group(DirectiveInput *input, int32_t open, int32_t close) {
     uint32_t depth = 1;
     while (depth) {
         int32_t c = directive_next(input);
         if (c < 0 || c == '\n') return false;
+        if (open == '[') c = annotation_bracket(input, c);
         if (preproc_word(c, false) || (c >= '0' && c <= '9')) {
             bool identifier = true, number = c >= '0' && c <= '9';
             while (directive_word_continues(input, number, true, &identifier, &c)) {}
@@ -229,9 +237,10 @@ static bool annotation_complete_group(DirectiveInput *input, int32_t open, int32
 }
 
 static bool annotation_group(DirectiveInput *input, int32_t c) {
-    if (c == '[') {
+    if (annotation_bracket(input, c) == '[') {
         annotation_spaces(input);
-        return directive_peek(input) == '[' && annotation_complete_group(input, '[', ']');
+        DirectiveInput second = *input;
+        return annotation_bracket(&second, directive_next(&second)) == '[' && annotation_complete_group(input, '[', ']');
     }
     if (c != '_') return false;
     char word[16] = "_";
@@ -281,10 +290,10 @@ static bool annotation_character(DirectiveInput *input, bool continuation, int32
     return true;
 }
 
-// code-gauge-allow functionCognitiveComplexity -- The whole object-like replacement must establish one role before it reaches the name index.
+static bool annotation_type_word(const char *word, MacroRole *role, bool *sized);
+
 static MacroRole annotation_definition(DirectiveInput input) {
     if (annotation_replacement(input)) return MACRO_ANNOTATION;
-    static const char *const sizes[] = {"_Complex", "_Imaginary", "char", "double", "int", "long", "short", "signed", "unsigned"};
     MacroRole role = MACRO_OTHER;
     bool sized = true;
     for (;;) {
@@ -295,17 +304,35 @@ static MacroRole annotation_definition(DirectiveInput input) {
             directive_next(&input);
             return directive_peek(&input) == '/' ? role : MACRO_OTHER;
         }
+        DirectiveInput attr = input;
+        if (annotation_group(&attr, directive_next(&attr))) {
+            input = attr;
+            continue;
+        }
         char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1];
-        if (!annotation_word(&input, word, sizeof word)) return MACRO_OTHER;
-        sized &= function_macro_word_in(word, sizes, sizeof sizes / sizeof *sizes);
-        if (role != MACRO_OTHER && !sized) return MACRO_OTHER;
-        if (!strcmp(word, "_BitInt")) role = MACRO_BIT_INT;
-        else if (sized || function_macro_word_in(word, function_macro_type_keywords,
-            sizeof(function_macro_type_keywords) / sizeof *function_macro_type_keywords)) role = MACRO_TYPE_WORD;
-        else return MACRO_OTHER;
+        if (!annotation_word(&input, word, sizeof word) || !annotation_type_word(word, &role, &sized)) return MACRO_OTHER;
     }
 }
 
+/** Returns false when `word` cannot continue a replacement made only of type specifiers and qualifiers. */
+static bool annotation_type_word(const char *word, MacroRole *role, bool *sized) {
+    static const char *const qualifiers[] = {"_Atomic", "const", "restrict", "volatile"};
+    static const char *const sizes[] = {"_Complex", "_Imaginary", "__complex__", "char", "double", "int", "long", "short", "signed", "unsigned"};
+    if (function_macro_word_in(word, qualifiers, sizeof qualifiers / sizeof *qualifiers)) return true;
+    if (*sized && strcmp(word, "_BitInt") == 0) {
+        *role = MACRO_BIT_INT;
+        *sized = false;
+        return true;
+    }
+    *sized &= function_macro_word_in(word, sizes, sizeof sizes / sizeof *sizes);
+    if (*role != MACRO_OTHER && !*sized) return false;
+    if (!*sized && !function_macro_word_in(word, function_macro_type_keywords,
+        sizeof(function_macro_type_keywords) / sizeof *function_macro_type_keywords)) return false;
+    *role = MACRO_TYPE_WORD;
+    return true;
+}
+
+static void annotation_record_boolean(ParameterAnnotations *index, DirectiveInput input, bool define, AnnotationActivity activity);
 static void annotation_record_role(AnnotationName *entry, DirectiveInput *input, MacroRole role);
 
 static void annotation_record(ParameterAnnotations *index, DirectiveInput input, bool define) {
@@ -313,9 +340,7 @@ static void annotation_record(ParameterAnnotations *index, DirectiveInput input,
     AnnotationActivity activity = annotation_activity(index);
     if (activity == ANNOTATION_NEVER) return;
     DirectiveInput name = input;
-    DirectiveInput alias = input;
-    int boolean = annotation_boolean(&alias);
-    if (boolean >= 0) index->boolean_override[boolean] = define || activity != ANNOTATION_ALWAYS;
+    annotation_record_boolean(index, input, define, activity);
     int32_t value;
     if (!annotation_character(&input, false, &value)) return;
     while (annotation_character(&input, true, &value)) {}
@@ -333,6 +358,12 @@ static void annotation_record(ParameterAnnotations *index, DirectiveInput input,
         if (!id) return;
     }
     annotation_record_role(&index->names[id], &input, role);
+}
+
+// Only an object-like definition shadows a bare C23 Boolean keyword in later conditions.
+static void annotation_record_boolean(ParameterAnnotations *index, DirectiveInput input, bool define, AnnotationActivity activity) {
+    int boolean = annotation_boolean(&input);
+    if (boolean >= 0) index->boolean_override[boolean] = activity != ANNOTATION_ALWAYS || (define && directive_peek(&input) != '(');
 }
 
 static void annotation_record_role(AnnotationName *entry, DirectiveInput *input, MacroRole role) {
