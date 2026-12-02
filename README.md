@@ -224,10 +224,10 @@ Other conditional forms, multiple-marker bodies, adjacent marker blocks and impl
 
 An assembler name can appear among the attributes and annotation macros following an object declarator.
 Each object in a comma-separated declaration owns its suffix and any initializer.
-A literal GNU attribute allows neighboring annotation macros to take structural arguments such as
-`ALIGN(CACHE_LINE)` or `ALIGN(sizeof(int))`.
+A literal GNU attribute or a following initializer establishes the object suffix for annotation macros with symbolic arguments such as
+`alignas(CACHE_LINE)` or `ALIGN(sizeof(int))`.
 
-For a trailing annotation made up entirely of macros, the scanner checks the first argument token after any initial parentheses.
+For a macro-only suffix on an uninitialized object, the scanner checks the first argument token after any initial parentheses.
 It recognizes numbers, string and character literals, GNU raw-string encoding prefixes, and commas.
 Comments and whitespace may separate the tokens. The remaining arguments use the structural annotation-argument grammar.
 

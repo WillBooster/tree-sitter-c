@@ -216,10 +216,12 @@ test.each([
   ['value', 'size_t'],
   ['value', 'NULL'],
   ['value', 'offsetof'],
-])('accepts contextual words in object and annotation positions: %s %s', async (object, annotation) => {
+  ['value', 'alignas', '(CACHE_LINE) __attribute__((used))'],
+  ['value', '__declspec', '(align(32)) __attribute__((used))'],
+])('accepts contextual words in object and annotation positions: %s %s', async (object, annotation, suffix = '(1)') => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
-  const source = `#define ${annotation}(...)\nint ${object} ${annotation}(1);\nint after(void) { return 0; }\n`;
+  const source = `#define ${annotation}(...)\nint ${object} ${annotation}${suffix};\nint after(void) { return 0; }\n`;
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);

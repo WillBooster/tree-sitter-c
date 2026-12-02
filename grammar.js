@@ -1686,7 +1686,7 @@ module.exports = Object.assign(
         _guarded_initialized_declarator: ($) => $._declaration_declarator,
 
         _braced_macro_init_declarator: ($) =>
-          initDeclaratorRule($, alias(sym('_braced_macro_declarator'), $._declarator)),
+          prec.dynamic(1, initDeclaratorRule($, alias(sym('_braced_macro_declarator'), $._declarator))),
 
         _initialized_declarator: ($) =>
           choice(
