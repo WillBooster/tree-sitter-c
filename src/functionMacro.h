@@ -40,6 +40,8 @@ typedef struct {
     bool allow_object_start;
     TSSymbol braced_start;
     bool allow_braced_start;
+    TSSymbol trailing_name;
+    bool allow_trailing_name;
 } MacroAttributeSymbols;
 
 typedef enum {
@@ -193,7 +195,7 @@ static bool function_macro_type_modifier_word(const MacroName *name) {
 }
 
 typedef enum {
-    MACRO_TYPE_PREFIX_INVALID, MACRO_TYPE_PREFIX_MODIFIER, MACRO_TYPE_PREFIX_MARKER, MACRO_TYPE_PREFIX_TYPE,
+    MACRO_TYPE_PREFIX_INVALID, MACRO_TYPE_PREFIX_UNMARKED_CALL, MACRO_TYPE_PREFIX_MODIFIER, MACRO_TYPE_PREFIX_MARKER, MACRO_TYPE_PREFIX_TYPE,
     MACRO_TYPE_PREFIX_KNOWN_TYPE, MACRO_TYPE_PREFIX_BALANCED_TYPE, MACRO_TYPE_PREFIX_TAGGED_TYPE,
 } MacroTypePrefix;
 
@@ -266,9 +268,19 @@ static MacroTypeResult function_macro_type_group(TSLexer *lexer, MacroTypeState 
 
 static MacroTypeResult function_macro_type_word(TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols,
     const char *const *reserved_words, unsigned reserved_count, MacroTypeState *state) {
+    bool try_trailing = !state->started && symbols->allow_trailing_name;
+    TSLexerCheckpoint guard_end, name_end;
+    if (try_trailing) {
+        if (!consumed_backslash) lexer->mark_end(lexer);
+        lexer->get_mark_end_checkpoint(lexer, &guard_end);
+    }
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
-    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = state->started || consumed_backslash};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = !try_trailing, .preserve_end = state->started || consumed_backslash};
     if (!scan_macro_name_from(lexer, &name, consumed_backslash)) return MACRO_TYPE_REJECT;
+    if (try_trailing) {
+        lexer->get_mark_end_checkpoint(lexer, &name_end);
+        lexer->mark_end_at(lexer, &guard_end);
+    }
     if (!state->started) {
         bool handled;
         bool accepted = function_macro_first_word(lexer, &name, symbols, &handled);
@@ -276,11 +288,18 @@ static MacroTypeResult function_macro_type_word(TSLexer *lexer, bool consumed_ba
     }
     state->started = true;
     MacroTypePrefix kind = function_macro_type_prefix_item(lexer, &name, reserved_words, reserved_count, state, &symbols->trivia);
+    if (try_trailing && kind == MACRO_TYPE_PREFIX_UNMARKED_CALL &&
+        function_macro_trailing_argument_prefix(lexer, &symbols->trivia)) {
+        lexer->mark_end_at(lexer, &name_end);
+        lexer->result_symbol = symbols->trailing_name;
+        return MACRO_TYPE_ACCEPT;
+    }
     return function_macro_type_transition(state, kind);
 }
 
 static MacroTypeResult function_macro_type_transition(MacroTypeState *state, MacroTypePrefix kind) {
     switch (kind) {
+        case MACRO_TYPE_PREFIX_UNMARKED_CALL:
         case MACRO_TYPE_PREFIX_INVALID:
             return MACRO_TYPE_REJECT;
         case MACRO_TYPE_PREFIX_TYPE:
@@ -324,7 +343,7 @@ static MacroTypePrefix function_macro_type_prefix_item(TSLexer *lexer, const Mac
         sizeof(function_macro_type_prefix_modifiers) / sizeof(function_macro_type_prefix_modifiers[0]))) return MACRO_TYPE_PREFIX_MODIFIER;
     if (function_macro_type_prefix_keyword(name, reserved_words, reserved_count)) return MACRO_TYPE_PREFIX_INVALID;
     if (lexer->lookahead == '(') {
-        return state->marker ? function_macro_macro_type_item(lexer, state, trivia) : MACRO_TYPE_PREFIX_INVALID;
+        return state->marker ? function_macro_macro_type_item(lexer, state, trivia) : MACRO_TYPE_PREFIX_UNMARKED_CALL;
     }
     return MACRO_TYPE_PREFIX_MARKER;
 }

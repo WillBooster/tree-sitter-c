@@ -322,6 +322,8 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
         .allow_object_start = valid_symbols[TRAILING_OBJECT_DECLARATION_START],
         .braced_start = BRACED_FUNCTION_ATTRIBUTE_START,
         .allow_braced_start = valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START],
+        .trailing_name = TRAILING_MACRO_ATTRIBUTE_NAME,
+        .allow_trailing_name = valid_symbols[TRAILING_MACRO_ATTRIBUTE_NAME],
     };
     if (can_start_braced) {
         lexer->result_symbol = BRACED_MACRO_TYPE_START;
