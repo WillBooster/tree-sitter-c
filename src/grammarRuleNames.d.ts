@@ -53,6 +53,7 @@ export type GrammarRuleName =
   | '_guarded_condition'
   | '_guarded_condition_assignment'
   | '_guarded_condition_comma'
+  | '_guarded_end_suffix'
   | '_guarded_init_declarator'
   | '_guarded_initialized_declarator'
   | '_guarded_logical_condition'
