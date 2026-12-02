@@ -81,7 +81,7 @@ static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool
     uint32_t close = state->mark_comments.items[low].end;
     bool crossing = directive_raw_crosses_comment(&state->mark_crossings, position.bytes, close);
     bool line = (short_text != 0) != crossing;
-    DirectiveSpan shadow = state->mark_shadowed.items[low];
+    DirectiveSpan shadow = state->mark_shadowed.items[directive_mark_at(&state->mark_comments, close)];
     if (shadow.end && directive_has_raw_between(&state->unclosed_raw, shadow.start, shadow.end)) line = true;
     uint32_t end = line ? state->mark_lines.items[low].end : close;
     if (!line && !crossing && directive_has_raw_between(&state->unclosed_raw, position.bytes, end)) return false;
@@ -109,6 +109,8 @@ static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput lin
         }
     }
     if (!buffer->mark_comment_end) return;
+    if (!state->mark_comments.count || state->mark_comments.items[state->mark_comments.count - 1].end != buffer->mark_comment_end)
+        buffer->mark_group = state->mark_comments.count + 1;
     directive_spans_push(&state->mark_heads, start + 1, head);
     directive_spans_push(&state->mark_lines, head, line.byte);
     directive_spans_push(&state->mark_comments, head, buffer->mark_comment_end);
@@ -188,7 +190,7 @@ static uint32_t directive_reached_raw_end(RawDelimiterIndex *index, uint32_t sta
 static void directive_mark_raw_close(DirectiveInput *candidate, DirectiveInput body, uint32_t quote, uint32_t match_end, uint32_t node) {
     DirectiveBuffer *buffer = body.buffer;
     if (quote >= buffer->mark_comment_end || buffer->mark_comment_end >= match_end) return;
-    directive_resume_raw(&buffer->raw_closings, node, body.byte, buffer->mark_shadowed->count);
+    directive_resume_raw(&buffer->raw_closings, node, body.byte, buffer->mark_group);
     directive_spans_push(buffer->mark_crossings, quote, buffer->mark_comment_end + 1);
     buffer->failed |= buffer->mark_crossings->failed;
     while (body.byte < buffer->mark_comment_end) directive_next(&body);
@@ -247,7 +249,7 @@ static bool directive_outer_raw_end(DirectiveInput *body, const DirectiveRawDeli
         directive_physical_next(&cursor);
         uint32_t mark = directive_reached_raw_end(index, body->byte, cursor.byte);
         if (mark) {
-            if (own && cursor.byte < limit) body->buffer->mark_shadowed->items[mark - 1] = (DirectiveSpan){cursor.byte, limit};
+            if (cursor.byte < limit) body->buffer->mark_shadowed->items[mark - 1] = (DirectiveSpan){cursor.byte, limit};
             *body = cursor;
             return true;
         }
