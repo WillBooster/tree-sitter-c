@@ -3,7 +3,7 @@
 
 #include "directiveBuffer.h"
 
-typedef enum { MACRO_OTHER, MACRO_ANNOTATION, MACRO_TYPE_WORD } MacroRole;
+typedef enum { MACRO_OTHER, MACRO_ANNOTATION, MACRO_TYPE_WORD, MACRO_BIT_INT } MacroRole;
 
 typedef struct {
     uint32_t start;
@@ -25,7 +25,7 @@ typedef struct {
 typedef struct {
     AnnotationName *names;
     uint32_t count, capacity;
-    bool nonascii;
+    bool nonascii, boolean_override[2];
     AnnotationBranch *branches;
     uint32_t depth, branch_capacity;
 } ParameterAnnotations;
@@ -135,7 +135,27 @@ static AnnotationActivity annotation_integer(DirectiveInput *input) {
     return nonzero ? ANNOTATION_ALWAYS : ANNOTATION_NEVER;
 }
 
-static AnnotationActivity annotation_constant(DirectiveInput input) {
+static bool annotation_word(DirectiveInput *input, char *word, size_t capacity) {
+    size_t length = 0;
+    while (preproc_word(directive_peek(input), true)) {
+        int32_t c = directive_next(input);
+        if (c > 127 || length + 1 == capacity) return false;
+        word[length++] = (char)c;
+    }
+    word[length] = 0;
+    return length != 0;
+}
+
+static int annotation_boolean(DirectiveInput *input) {
+    if (directive_peek(input) != 't' && directive_peek(input) != 'f') return -1;
+    char word[6];
+    if (!annotation_word(input, word, sizeof word)) return -1;
+    if (!strcmp(word, "true")) return 1;
+    if (!strcmp(word, "false")) return 0;
+    return -1;
+}
+
+static AnnotationActivity annotation_constant(const ParameterAnnotations *index, DirectiveInput input) {
     uint32_t parentheses = 0;
     annotation_spaces(&input);
     while (directive_peek(&input) == '(') {
@@ -143,7 +163,12 @@ static AnnotationActivity annotation_constant(DirectiveInput input) {
         annotation_spaces(&input);
         parentheses++;
     }
-    AnnotationActivity value = annotation_integer(&input);
+    AnnotationActivity value;
+    if (directive_peek(&input) == 't' || directive_peek(&input) == 'f') {
+        int boolean = annotation_boolean(&input);
+        if (boolean < 0 || index->boolean_override[boolean]) return ANNOTATION_MAYBE;
+        value = boolean ? ANNOTATION_ALWAYS : ANNOTATION_NEVER;
+    } else value = annotation_integer(&input);
     annotation_spaces(&input);
     while (parentheses && directive_peek(&input) == ')') {
         directive_next(&input);
@@ -173,7 +198,7 @@ static void annotation_condition(ParameterAnnotations *index, DirectiveInput inp
     AnnotationBranch *branch = &index->branches[index->depth - 1];
     AnnotationActivity value = ANNOTATION_MAYBE;
     if (strcmp(word, "else") == 0) value = ANNOTATION_ALWAYS;
-    else if (strcmp(word, "if") == 0 || strcmp(word, "elif") == 0) value = annotation_constant(input);
+    else if (strcmp(word, "if") == 0 || strcmp(word, "elif") == 0) value = annotation_constant(index, input);
     branch->current = value < branch->remaining ? value : branch->remaining;
     AnnotationActivity complement = (AnnotationActivity)(ANNOTATION_ALWAYS - value);
     if (complement < branch->remaining) branch->remaining = complement;
@@ -204,7 +229,10 @@ static bool annotation_complete_group(DirectiveInput *input, int32_t open, int32
 }
 
 static bool annotation_group(DirectiveInput *input, int32_t c) {
-    if (c == '[') return directive_peek(input) == '[' && annotation_complete_group(input, '[', ']');
+    if (c == '[') {
+        annotation_spaces(input);
+        return directive_peek(input) == '[' && annotation_complete_group(input, '[', ']');
+    }
     if (c != '_') return false;
     char word[16] = "_";
     unsigned length = 1;
@@ -253,21 +281,29 @@ static bool annotation_character(DirectiveInput *input, bool continuation, int32
     return true;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- The whole object-like replacement must establish one role before it reaches the name index.
 static MacroRole annotation_definition(DirectiveInput input) {
     if (annotation_replacement(input)) return MACRO_ANNOTATION;
-    annotation_spaces(&input);
-    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
-    uint32_t length = 0;
-    while (preproc_word(directive_peek(&input), true)) {
-        int32_t c = directive_next(&input);
-        if (length + 1 == sizeof word || c > 127) return MACRO_OTHER;
-        word[length++] = (char)c;
+    static const char *const sizes[] = {"_Complex", "_Imaginary", "char", "double", "int", "long", "short", "signed", "unsigned"};
+    MacroRole role = MACRO_OTHER;
+    bool sized = true;
+    for (;;) {
+        annotation_spaces(&input);
+        int32_t c = directive_peek(&input);
+        if (c < 0 || c == '\n') return role;
+        if (c == '/') {
+            directive_next(&input);
+            return directive_peek(&input) == '/' ? role : MACRO_OTHER;
+        }
+        char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1];
+        if (!annotation_word(&input, word, sizeof word)) return MACRO_OTHER;
+        sized &= function_macro_word_in(word, sizes, sizeof sizes / sizeof *sizes);
+        if (role != MACRO_OTHER && !sized) return MACRO_OTHER;
+        if (!strcmp(word, "_BitInt")) role = MACRO_BIT_INT;
+        else if (sized || function_macro_word_in(word, function_macro_type_keywords,
+            sizeof(function_macro_type_keywords) / sizeof *function_macro_type_keywords)) role = MACRO_TYPE_WORD;
+        else return MACRO_OTHER;
     }
-    annotation_spaces(&input);
-    int32_t end = directive_next(&input);
-    if (end >= 0 && end != '\n' && !(end == '/' && directive_peek(&input) == '/')) return MACRO_OTHER;
-    return function_macro_word_in(word, function_macro_type_keywords,
-        sizeof(function_macro_type_keywords) / sizeof(function_macro_type_keywords[0])) ? MACRO_TYPE_WORD : MACRO_OTHER;
 }
 
 static void annotation_record_role(AnnotationName *entry, DirectiveInput *input, MacroRole role);
@@ -277,6 +313,9 @@ static void annotation_record(ParameterAnnotations *index, DirectiveInput input,
     AnnotationActivity activity = annotation_activity(index);
     if (activity == ANNOTATION_NEVER) return;
     DirectiveInput name = input;
+    DirectiveInput alias = input;
+    int boolean = annotation_boolean(&alias);
+    if (boolean >= 0) index->boolean_override[boolean] = define || activity != ANNOTATION_ALWAYS;
     int32_t value;
     if (!annotation_character(&input, false, &value)) return;
     while (annotation_character(&input, true, &value)) {}
