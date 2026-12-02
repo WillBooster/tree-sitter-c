@@ -194,8 +194,7 @@ and the structural argument group in `parameters`, so a physical semicolon, comm
 terminates that role without absorbing the next declaration or statement. Retain this guarded alternative and its
 `_declarator` supertype alias in custom declaration-item and function-definition builders. Derived grammars with
 constructor syntax keep their ordinary constructor preference; use guarded macro-call initializer/body alternatives
-where that ordinary route cannot complete. The call ends at its argument group; a following identifier still needs
-the annotation alternative. Normal and old-style GNU nested
+where that ordinary route cannot complete. A braced macro declarator can carry an assembler name and GNU attributes after its argument group. A following object name uses the annotation alternative. Normal and old-style GNU nested
 function definitions retain the same guarded/marked type and annotation alternatives as top-level definitions. Macro calls and
 marked function headers remain structural; they do not resolve preprocessing or name bindings.
 
@@ -223,7 +222,10 @@ with its physical directive range. Tag-only declarations retain their top-level 
 declarator. The marker identifier has the ordinary `macro_specifier.name` field. A containing function or field starts at its first annotation.
 Other conditional forms, multiple-marker bodies, adjacent marker blocks and implicit-int prefixes need separate annotation support.
 
-Trailing object annotations support one complete `primitive_type` token, plain pointer stars and an identifier,
+A GNU attribute after an object declarator can follow an assembler name.
+The parser keeps recognized annotation macros on either side of the GNU attribute with that object, including in initialized and comma-separated declarations.
+
+Trailing annotations made up entirely of macros support one complete `primitive_type` token, plain pointer stars and an identifier,
 for example `int *value ATTR((1));`. The first argument token after initial parentheses must be numeric,
 a string/character quote, a GNU raw-string encoding prefix or a comma. Comments and whitespace may separate the prefix tokens; the remaining
 arguments use the structural annotation-argument grammar. Sized-only starts such as `unsigned` or `long`,

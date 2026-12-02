@@ -1035,10 +1035,32 @@ module.exports = Object.assign(
           seq(
             sym('_trailing_object_declaration_start'),
             declarationSpecifiers($, true),
-            field('declarator', $._trailing_macro_object_declarator),
-            repeat1(alias($._trailing_macro_attribute_specifier, $.attribute_specifier)),
+            choice(
+              seq(
+                field('declarator', $._trailing_macro_object_declarator),
+                repeat1(alias($._trailing_macro_attribute_specifier, $.attribute_specifier))
+              ),
+              seq(
+                field(
+                  'declarator',
+                  choice(
+                    alias(sym('_mixed_macro_object'), $.attributed_declarator),
+                    alias(sym('_mixed_macro_initializer'), $.init_declarator)
+                  )
+                ),
+                optional(seq(',', $._declaration_declarators))
+              )
+            ),
             ';'
           ),
+        _mixed_macro_object: ($) =>
+          seq(
+            $._trailing_macro_object_declarator,
+            repeat1(alias($._trailing_macro_attribute_specifier, $.attribute_specifier)),
+            $._gnu_object_attributes
+          ),
+        _mixed_macro_initializer: ($) =>
+          initDeclaratorRule($, alias(sym('_mixed_macro_object'), $.attributed_declarator)),
 
         _trailing_macro_object_declarator: ($) =>
           choice($.identifier, alias($._trailing_macro_pointer_declarator, $.pointer_declarator)),
@@ -1452,7 +1474,7 @@ module.exports = Object.assign(
               field('declarator', $.identifier),
               field('parameters', alias(sym('_braced_macro_attribute_argument_list'), $.parameter_list)),
               optional($.gnu_asm_expression),
-              repeat($.attribute_specifier)
+              optional($._gnu_object_attributes)
             )
           ),
 
@@ -1502,7 +1524,11 @@ module.exports = Object.assign(
         attributed_declarator: ($) => seq($._unattributed_declarator, repeat1($.attribute_declaration)),
 
         _gnu_attributed_declarator: ($) =>
-          seq(objectDeclaratorRule($), optional($.gnu_asm_expression), repeat1($.attribute_specifier)),
+          seq(objectDeclaratorRule($), optional($.gnu_asm_expression), $._gnu_object_attributes),
+        _gnu_object_attributes: ($) => {
+          const annotation = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
+          return prec.right(seq($.attribute_specifier, repeat(choice($.attribute_specifier, annotation))));
+        },
         attributed_field_declarator: ($) => seq($._unattributed_field_declarator, repeat1($.attribute_declaration)),
         attributed_type_declarator: ($) => seq($._unattributed_type_declarator, repeat1($.attribute_declaration)),
 
