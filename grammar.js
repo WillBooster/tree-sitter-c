@@ -832,6 +832,10 @@ module.exports = Object.assign(
                 seq(
                   choice(
                     field('left', logicalDirective('value')),
+                    seq(
+                      field('left', alias(sym('_guarded_logical_middle'), $.binary_expression)),
+                      repeat(logicalDirective('suffix'))
+                    ),
                     seq(field('left', $.expression), repeat1(logicalDirective('suffix')))
                   ),
                   field('operator', op),
@@ -3185,13 +3189,12 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
   /** @param {Parameters<typeof content>[0]} $ */
   const arm = ($) =>
     suffix === '_in_logical_value' ? content($) : repeatContent ? repeat(content($)) : optional(content($));
-  function alternativeBlock() {
-    return choice(
-      ...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) =>
-        suffix ? alias(sym(name + suffix), sym(name)) : sym(name)
-      )
-    );
-  }
+  const alternatives = choice(
+    ...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) =>
+      suffix ? alias(sym(name + suffix), sym(name)) : sym(name)
+    )
+  );
+  const alternative = suffix === '_in_logical_value' ? alternatives : optional(alternatives);
 
   return {
     ['preproc_if' + suffix]: ($) =>
@@ -3202,7 +3205,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           field('condition', sym('_preproc_expression')),
           ...conditionalLineEnd,
           arm($),
-          field('alternative', suffix === '_in_logical_value' ? alternativeBlock() : optional(alternativeBlock())),
+          field('alternative', alternative),
           preprocessor('endif'),
           ...logicalLineEnd
         )
@@ -3216,7 +3219,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           field('name', sym('identifier')),
           ...logicalLineEnd,
           arm($),
-          field('alternative', suffix === '_in_logical_value' ? alternativeBlock() : optional(alternativeBlock())),
+          field('alternative', alternative),
           preprocessor('endif'),
           ...logicalLineEnd
         )
@@ -3232,7 +3235,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           field('condition', sym('_preproc_expression')),
           ...conditionalLineEnd,
           arm($),
-          field('alternative', suffix === '_in_logical_value' ? alternativeBlock() : optional(alternativeBlock()))
+          field('alternative', alternative)
         )
       ),
 
@@ -3244,7 +3247,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           field('name', sym('identifier')),
           ...logicalLineEnd,
           arm($),
-          field('alternative', suffix === '_in_logical_value' ? alternativeBlock() : optional(alternativeBlock()))
+          field('alternative', alternative)
         )
       ),
   };
