@@ -7322,6 +7322,10 @@
               {
                 "type": "SYMBOL",
                 "name": "attribute_declaration"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "macro_specifier"
               }
             ]
           }
@@ -39979,6 +39983,10 @@
     [
       "preproc_elif_in_header",
       "preproc_elif_in_implicit_name"
+    ],
+    [
+      "_named_arm_function",
+      "macro_specifier"
     ],
     [
       "sized_type_specifier"

@@ -479,6 +479,7 @@ module.exports = Object.assign(
         [sym('preproc_if_in_header'), sym('preproc_if_in_implicit_name')],
         [sym('preproc_elifdef_in_header'), sym('preproc_elifdef_in_implicit_name')],
         [sym('preproc_elif_in_header'), sym('preproc_elif_in_implicit_name')],
+        [sym('_named_arm_function'), sym('macro_specifier')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -905,7 +906,14 @@ module.exports = Object.assign(
           ),
         _declarator_name_arm: ($) =>
           seq(
-            repeat(choice(sym('_declarator_name_directive'), $.attribute_specifier, $.attribute_declaration)),
+            repeat(
+              choice(
+                sym('_declarator_name_directive'),
+                $.attribute_specifier,
+                $.attribute_declaration,
+                $.macro_specifier
+              )
+            ),
             sym('_guarded_declarator_name'),
             repeat(choice(sym('_declarator_name_directive'), $.attribute_specifier, $.attribute_declaration))
           ),
@@ -3267,6 +3275,7 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
  *
  * @returns {import('./types/treeSitterDsl').RuleBuilders<string, string>}
  */
+// code-gauge-allow functionCognitiveComplexity -- Each conditional alternative must use the same line and arm policy as its opening directive.
 function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
   const functionChoice = suffix === '_in_function_choice';
   const tail = functionChoice ? '_in_function_tail' : '_in_name_tail';
@@ -3280,7 +3289,8 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
   /** @param {Parameters<typeof content>[0]} $ */
   const arm = ($) => {
     if (tailArm) return choice(content($), repeat(sym('_declarator_name_directive')));
-    return requireName ? content($) : repeatContent ? repeat(content($)) : optional(content($));
+    if (requireName) return content($);
+    return repeatContent ? repeat(content($)) : optional(content($));
   };
   function alternativeBlock(target = suffix) {
     return choice(
