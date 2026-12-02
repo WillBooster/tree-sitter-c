@@ -1661,18 +1661,20 @@ module.exports = Object.assign(
         primitive_type: () =>
           token(
             choice(
-              ...primitiveTypeKeywords,
-              'size_t',
-              'ssize_t',
-              'ptrdiff_t',
-              'intptr_t',
-              'uintptr_t',
-              'charptr_t',
-              'nullptr_t',
-              'max_align_t',
-              ...[8, 16, 32, 64].map((n) => `int${n}_t`),
-              ...[8, 16, 32, 64].map((n) => `uint${n}_t`),
-              ...[8, 16, 32, 64].map((n) => `char${n}_t`)
+              ...[
+                ...primitiveTypeKeywords,
+                'size_t',
+                'ssize_t',
+                'ptrdiff_t',
+                'intptr_t',
+                'uintptr_t',
+                'charptr_t',
+                'nullptr_t',
+                'max_align_t',
+                ...[8, 16, 32, 64].map((n) => `int${n}_t`),
+                ...[8, 16, 32, 64].map((n) => `uint${n}_t`),
+                ...[8, 16, 32, 64].map((n) => `char${n}_t`),
+              ].map(splicedWord)
             )
           ),
 
@@ -2405,24 +2407,27 @@ module.exports = Object.assign(
         field_designator: ($) => seq('.', $._field_identifier),
 
         number_literal: () => {
-          const separator = "'";
+          const join = repeat(LINE_SPLICE);
           const hex = /[0-9a-fA-F]/;
           const decimal = /[0-9]/;
-          const hexDigits = seq(repeat1(hex), repeat(seq(separator, repeat1(hex))));
-          const decimalDigits = seq(repeat1(decimal), repeat(seq(separator, repeat1(decimal))));
+          const digits = (/** @type {RegExp} */ digit) =>
+            seq(digit, repeat(seq(join, optional(seq("'", join)), digit)));
+          const hexDigits = digits(hex),
+            decimalDigits = digits(decimal);
+          const hexPrefix = seq('0', join, /[xX]/, join);
           return token(
             seq(
-              optional(/[-+]/),
+              optional(seq(/[-+]/, join)),
               choice(
                 seq(
-                  choice(decimalDigits, seq(/0[bB]/, decimalDigits), seq(/0[xX]/, hexDigits)),
-                  optional(seq('.', optional(hexDigits)))
+                  choice(decimalDigits, seq('0', join, /[bB]/, join, decimalDigits), seq(hexPrefix, hexDigits)),
+                  optional(seq(join, '.', optional(seq(join, hexDigits))))
                 ),
-                seq('.', decimalDigits),
-                seq(/0[xX]/, '.', hexDigits)
+                seq('.', join, decimalDigits),
+                seq(hexPrefix, '.', join, hexDigits)
               ),
-              optional(seq(/[eEpP]/, optional(seq(optional(/[-+]/), hexDigits)))),
-              /[uUlLwWfFbBdD]*/
+              optional(seq(join, /[eEpP]/, optional(seq(join, optional(seq(/[-+]/, join)), hexDigits)))),
+              repeat(seq(join, /[uUlLwWfFbBdD]/))
             )
           );
         },
@@ -2501,7 +2506,7 @@ module.exports = Object.assign(
         _macro_case_identifier: () => MACRO_CASE_IDENTIFIER,
         identifier: () =>
           new RegExp(
-            `(?:\\p{XID_Start}|\\$|_|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8}|${C17_IDENTIFIER_START.source})(?:\\p{XID_Continue}|\\$|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8}|${C17_IDENTIFIER_CONTINUE.source})*`,
+            `(?:\\p{XID_Start}|\\$|_|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8}|${C17_IDENTIFIER_START.source})(?:(?:${LINE_SPLICE.source})*(?:\\p{XID_Continue}|\\$|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8}|${C17_IDENTIFIER_CONTINUE.source}))*`,
             'u'
           ),
         _type_identifier: ($) => alias(choice($.identifier, VA_ARG_KEYWORDS), sym('type_identifier')),
@@ -3165,4 +3170,9 @@ function commaSep(rule) {
  */
 function commaSep1(rule) {
   return seq(rule, repeat(seq(',', rule)));
+}
+
+/** @param {string} word */
+function splicedWord(word) {
+  return choice(word, seq(word[0] ?? '', ...Array.from(word.slice(1), (ch) => seq(repeat(LINE_SPLICE), ch))));
 }

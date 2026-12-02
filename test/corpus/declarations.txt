@@ -1435,3 +1435,28 @@ _Atomic int qualified;
     (type_qualifier)
     (primitive_type)
     (identifier)))
+
+================================================================================
+Splices within scalar tokens
+================================================================================
+
+i\
+n\
+t bar(void) {
+  return 4\
+2;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (return_statement
+        (number_literal)))))
