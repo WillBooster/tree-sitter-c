@@ -188,7 +188,8 @@ test('preserves annotation name ranges and following captures', async () => {
 test.each(['Δ', String.raw`\u03B1`])('keeps the physical annotation name as an identifier leaf: %s', async (name) => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
-  const source = `#define ${name}(...)\nint *value ${name}((1));\nint after(void) { return 0; }\n`;
+  const attributed = `next ${name}(${name}Size) ${name}(extra) __attribute__((used))`;
+  const source = `#define ${name}(...)\nint *value ${name}((1));\nint ${attributed} = 1;\nint after(void) { return 0; }\n`;
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
@@ -198,6 +199,8 @@ test.each(['Δ', String.raw`\u03B1`])('keeps the physical annotation name as an 
     expect(identifier.childCount).toBe(0);
     expect(identifier.text).toBe(name);
     expect(source.slice(identifier.startIndex, identifier.endIndex)).toBe(name);
+    const initialized = tree.rootNode.descendantsOfType('init_declarator')[0]!;
+    expect(initialized.childForFieldName('declarator')?.text).toBe(attributed);
     expect(tree.rootNode.descendantsOfType('function_definition').map((node) => node.text)).toEqual([
       'int after(void) { return 0; }',
     ]);

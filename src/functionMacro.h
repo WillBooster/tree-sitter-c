@@ -376,7 +376,9 @@ static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const MacroA
     do {
         depth++;
         lexer->advance(lexer, false);
-        if (!scan_pragma_spacing_with(lexer, &symbols->trivia)) return false;
+        bool escaped = false;
+        if (!function_macro_tail_spacing(lexer, &escaped, &symbols->trivia)) return false;
+        if (escaped) return function_macro_gnu_suffix(lexer, depth, symbols);
     } while (lexer->lookahead == '(');
     return function_macro_literal_prefix(lexer) || function_macro_gnu_suffix(lexer, depth, symbols);
 }
@@ -408,9 +410,7 @@ static bool function_macro_encoded_literal(TSLexer *lexer) {
 
 static bool function_macro_gnu_suffix(TSLexer *lexer, unsigned depth, const MacroAttributeSymbols *symbols) {
     const PragmaTrivia *trivia = &symbols->trivia;
-    if (function_macro_group_contents(lexer, depth, '(', ')', NULL, NULL, false, true, trivia) != MACRO_GROUP_BALANCED ||
-        !scan_pragma_spacing_with(lexer, trivia) ||
-        !(preproc_word(lexer->lookahead, false) || lexer->lookahead == '\\')) return false;
+    if (function_macro_group_contents(lexer, depth, '(', ')', NULL, NULL, false, true, trivia) != MACRO_GROUP_BALANCED) return false;
     MacroProofMemo *memo = symbols->suffix_memo;
     if (!macro_proof_begin(memo, NULL, 0, trivia)) memo = NULL;
     bool accepted = function_macro_gnu_suffix_chain(lexer, memo, trivia);
@@ -419,16 +419,17 @@ static bool function_macro_gnu_suffix(TSLexer *lexer, unsigned depth, const Macr
 }
 
 static bool function_macro_gnu_suffix_chain(TSLexer *lexer, MacroProofMemo *memo, const PragmaTrivia *trivia) {
-    do {
-        unsigned cached = macro_proof_step(memo, lexer, 0);
-        if (cached) return cached == 2;
+    for (;;) {
+        bool escaped = false;
+        if (!function_macro_tail_spacing(lexer, &escaped, trivia)) return false;
         char word[sizeof("__attribute__")] = {0};
         MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
-        if (!scan_macro_name(lexer, &name) || !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return false;
+        if (!scan_macro_name_from(lexer, &name, escaped) || !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return false;
         if (name.ascii && (strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0)) return true;
-        if (!function_macro_modifier_balanced(lexer, '(', ')', trivia) || !scan_pragma_spacing_with(lexer, trivia)) return false;
-    } while (preproc_word(lexer->lookahead, false) || lexer->lookahead == '\\');
-    return false;
+        unsigned cached = macro_proof_step(memo, lexer, 0);
+        if (cached) return cached == 2;
+        if (!function_macro_modifier_balanced(lexer, '(', ')', trivia)) return false;
+    }
 }
 
 static bool function_macro_object_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols) {
