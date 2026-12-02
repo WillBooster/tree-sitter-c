@@ -595,10 +595,7 @@ static bool scan_macro_name_tail(TSLexer *lexer, MacroName *name, bool has_name)
         MacroNameCharacter character = scan_macro_name_character(lexer, has_name, name);
         if (character == MACRO_NAME_INVALID) return false;
         if (character == MACRO_NAME_END) return has_name;
-        if (character == MACRO_NAME_SPLICE) {
-            if (!has_name) continue;
-            return scan_preproc_splices(lexer);
-        }
+        if (character == MACRO_NAME_SPLICE) continue;
         has_name = true;
         if (!name->lookahead_only) lexer->mark_end(lexer);
     }
@@ -646,6 +643,7 @@ static bool scan_macro_name_ucn(TSLexer *lexer) {
     if (!digits) return false;
     lexer->advance(lexer, false);
     for (unsigned i = 0; i < digits; i++) {
+        if (!scan_preproc_splices(lexer)) return false;
         int32_t c = lexer->lookahead;
         if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) return false;
         lexer->advance(lexer, false);

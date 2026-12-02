@@ -1440,23 +1440,46 @@ _Atomic int qualified;
 Splices within scalar tokens
 ================================================================================
 
-i\
-n\
-t bar(void) {
-  return 4\
-2;
+s\
+tatic int na\
+me(int v) {
+  i\
+f (v <\
+= 4\
+2 &\
+& v !\
+= 0) re\
+turn v <\
+< 1;
+  re\
+turn v;
 }
 
 --------------------------------------------------------------------------------
 
 (translation_unit
   (function_definition
+    (storage_class_specifier)
     type: (primitive_type)
     declarator: (function_declarator
       declarator: (identifier)
       parameters: (parameter_list
         (parameter_declaration
-          type: (primitive_type))))
+          type: (primitive_type)
+          declarator: (identifier))))
     body: (compound_statement
+      (if_statement
+        condition: (parenthesized_expression
+          (binary_expression
+            left: (binary_expression
+              left: (identifier)
+              right: (number_literal))
+            right: (binary_expression
+              left: (identifier)
+              right: (number_literal))))
+        consequence: (return_statement
+          (binary_expression
+            left: (identifier)
+            right: (number_literal))))
       (return_statement
-        (number_literal)))))
+        (identifier)))))
