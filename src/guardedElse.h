@@ -11,7 +11,7 @@ typedef struct {
     GuardedExpression compound;
     uint32_t length, negation_depth;
     char comparison[32];
-    bool value_condition, has_elif;
+    bool value_condition, has_elif, inactive, parent_inactive, any_taken;
     bool negated, multiple_arms, later_arm, changes_macros, direct_if, closed_arm;
     bool empty, earlier_empty, fallback, alternative, guaranteed;
 } GuardedElseFrame;
@@ -298,13 +298,14 @@ static uint32_t guarded_else_key(GuardedNames *names, const GuardedElseFrame *fr
     return id;
 }
 
-static bool guarded_else_guaranteed(GuardedElseStack *stack, GuardedElseFrame *frame) {
-    if (guarded_expression_integer(&frame->compound)) return true;
-    if (!frame->previous_active) return false;
+static int guarded_else_truth(GuardedElseStack *stack, GuardedElseFrame *frame) {
+    int literal = guarded_expression_integer(&frame->compound);
+    if (literal >= 0) return literal;
+    if (!frame->previous_active) return -1;
     GuardedElseFrame *ancestor = &stack->frames[frame->previous_active - 1];
-    if (ancestor->has_elif || ancestor->opener < stack->last_unknown) return false;
-    if (frame->name && stack->names.nodes[frame->name].changed > ancestor->opener) return false;
-    if (!frame->name && (frame->compound.direct_names ? guarded_expression_dependencies(&frame->compound, &stack->names, false) : stack->last_mutation) > ancestor->opener) return false;
+    if (ancestor->has_elif || ancestor->opener < stack->last_unknown) return -1;
+    if (frame->name && stack->names.nodes[frame->name].changed > ancestor->opener) return -1;
+    if (!frame->name && (frame->compound.direct_names ? guarded_expression_dependencies(&frame->compound, &stack->names, false) : stack->last_mutation) > ancestor->opener) return -1;
     bool negative = frame->name ? frame->negated : frame->compound.negative;
     bool ancestor_negative = ancestor->name ? ancestor->negated : ancestor->compound.negative;
     return negative == (ancestor_negative != ancestor->fallback);
@@ -315,8 +316,13 @@ static bool guarded_else_push(GuardedElseStack *stack, uint8_t *cache, uint32_t 
     stack->frames[stack->depth++] = (GuardedElseFrame){.opener = i, .empty = true};
     GuardedElseFrame *frame = &stack->frames[stack->depth - 1];
     guarded_else_record_condition(frame, input, command);
-    if (strcmp(command, "if") == 0 && (!frame->length || frame->comparison[0])) {
+    if (strcmp(command, "if") == 0 && (!frame->length || frame->comparison[0] ||
+        (frame->value_condition && frame->condition[0] == '_'))) {
         guarded_expression_read(&frame->compound, input);
+        if (frame->compound.volatile_value) {
+            frame->length = 0;
+            frame->compound.end = 0;
+        }
         if (guarded_expression_dependencies(&frame->compound, &stack->names, true) == UINT32_MAX) input.buffer->failed = true;
     }
     frame->name = guarded_name_register(&stack->names, frame->condition, frame->length);
@@ -326,7 +332,10 @@ static bool guarded_else_push(GuardedElseStack *stack, uint8_t *cache, uint32_t 
         frame->previous_active = stack->names.nodes[frame->key].active;
         stack->names.nodes[frame->key].active = stack->depth;
     }
-    frame->guaranteed = guarded_else_guaranteed(stack, frame);
+    int truth = guarded_else_truth(stack, frame);
+    frame->guaranteed = frame->any_taken = truth == 1;
+    frame->parent_inactive = stack->depth > 1 && (frame - 1)->inactive;
+    frame->inactive = frame->parent_inactive || truth == 0;
     cache[i] = 1;
     return true;
 }
@@ -386,6 +395,26 @@ static bool guarded_else_close(GuardedElseStack *stack, GuardedElseFrame *frame,
     return true;
 }
 
+static void guarded_else_switch_arm(GuardedElseFrame *frame, const char *command, DirectiveInput input) {
+    frame->multiple_arms |= !frame->alternative;
+    frame->closed_arm |= !frame->direct_if;
+    frame->direct_if = false;
+    frame->later_arm = true;
+    int truth = strcmp(command, "else") == 0 ? 1 : -1;
+    if (strcmp(command, "elif") == 0) {
+        GuardedExpression operand = {0};
+        guarded_expression_read(&operand, input);
+        truth = guarded_expression_integer(&operand);
+        free(operand.tokens);
+    }
+    frame->inactive = frame->parent_inactive || frame->any_taken || truth == 0;
+    frame->any_taken |= truth == 1;
+    frame->has_elif |= strcmp(command, "else") != 0;
+    frame->earlier_empty |= frame->empty;
+    frame->empty = true;
+    frame->fallback |= strcmp(command, "else") == 0;
+}
+
 static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command, DirectiveInput input, const EmptyDirectives *state) {
     if (guarded_else_opener(command)) return guarded_else_push(stack, cache, i, command, input);
     GuardedElseFrame *frame = &stack->frames[stack->depth - 1];
@@ -393,15 +422,9 @@ static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_
         return guarded_else_close(stack, frame, cache, input, state);
     } else if (strcmp(command, "else") == 0 || strcmp(command, "elif") == 0 ||
                strcmp(command, "elifdef") == 0 || strcmp(command, "elifndef") == 0) {
-        frame->multiple_arms |= !frame->alternative;
-        frame->closed_arm |= !frame->direct_if;
-        frame->direct_if = false;
-        frame->later_arm = true;
-        frame->has_elif |= strcmp(command, "else") != 0;
-        frame->earlier_empty |= frame->empty;
-        frame->empty = true;
-        frame->fallback |= strcmp(command, "else") == 0;
-    } else if (strcmp(command, "define") == 0 || strcmp(command, "undef") == 0) {
+        guarded_else_switch_arm(frame, command, input);
+    } else if (frame->inactive) return true;
+    else if (strcmp(command, "define") == 0 || strcmp(command, "undef") == 0) {
         stack->last_mutation = i;
         if (!guarded_else_note_mutation(&stack->names, input, i)) {
             frame->multiple_arms |= guarded_else_changes_name(frame, input);
@@ -528,7 +551,7 @@ static bool guarded_else_skip_operator(DirectiveInput *input, GuardedElseFrame *
     bool diagnostic = false;
     if (strcmp(word.directive, pragma_word) == 0) {
         bool complete = guarded_else_pragma(input, state, &diagnostic);
-        if (!complete || !diagnostic) frame->multiple_arms = frame->changes_macros = true;
+        if (!frame->inactive && (!complete || !diagnostic)) frame->multiple_arms = frame->changes_macros = true;
         return complete;
     }
     if (strcmp(word.directive, "else") == 0) {

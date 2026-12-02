@@ -9,7 +9,7 @@ typedef struct {
 typedef struct {
     GuardedToken *tokens;
     uint32_t start, end, capacity;
-    bool negative, direct_names;
+    bool negative, direct_names, volatile_value;
 } GuardedExpression;
 
 static bool guarded_else_skip_horizontal(DirectiveInput *input);
@@ -78,6 +78,10 @@ static void guarded_expression_strip_atoms(GuardedExpression *expr) {
             bool keyword = guarded_expression_spelling(t + i + 1, stop - i - 1, "defined");
             int32_t first = -2 - t[i + 1].token;
             if (!defined && !keyword && first != 39 && !(first >= '0' && first <= '9')) expr->direct_names = false;
+            if (!defined && first == '_' && (guarded_expression_spelling(t + i + 1, stop - i - 1, "__COUNTER__") ||
+                guarded_expression_spelling(t + i + 1, stop - i - 1, "__LINE__") ||
+                guarded_expression_spelling(t + i + 1, stop - i - 1, "__FILE__") ||
+                guarded_expression_spelling(t + i + 1, stop - i - 1, "__INCLUDE_LEVEL__"))) expr->volatile_value = true;
             defined = keyword;
             while (i < stop) t[write++] = t[i++];
             continue;
@@ -232,12 +236,12 @@ static uint32_t guarded_expression_dependencies(GuardedExpression *expr, Guarded
 
 // code-gauge-allow functionCognitiveComplexity -- The literal base, digits and suffix must agree before a constant arm is guaranteed.
 // code-gauge-allow functionNcss -- The literal base, digits and suffix must agree before a constant arm is guaranteed.
-static bool guarded_expression_integer(const GuardedExpression *expr) {
+static int guarded_expression_integer(const GuardedExpression *expr) {
     uint32_t i = expr->start, end = expr->end;
     const GuardedToken *t = expr->tokens;
-    if (i + 1 >= end || t[i++].token != -1) return false;
+    if (i + 1 >= end || t[i++].token != -1) return -1;
     int32_t first = -2 - t[i].token;
-    if (first < '0' || first > '9') return false;
+    if (first < '0' || first > '9') return -1;
     int base = first == '0' ? 8 : 10;
     if (first == '0' && i + 1 < end) {
         int32_t prefix = (-2 - t[i+1].token) | 32;
@@ -253,15 +257,15 @@ static bool guarded_expression_integer(const GuardedExpression *expr) {
         nonzero |= digit != 0;
         i++;
     }
-    if (!digit_seen) return false;
+    if (!digit_seen) return -1;
     char suffix[5] = {0};
-    if (end - i >= sizeof suffix) return false;
+    if (end - i >= sizeof suffix) return -1;
     for (unsigned n = 0; i < end; i++, n++) suffix[n] = (char)((-2 - t[i].token) | 32);
     static const char *const suffixes[] = {"", "u", "l", "ll", "ul", "ull", "lu", "llu", "wb", "uwb", "wbu"};
     for (size_t n = 0; n < sizeof suffixes / sizeof *suffixes; n++) {
         if (!strcmp(suffix, suffixes[n])) return nonzero != expr->negative;
     }
-    return false;
+    return -1;
 }
 
 static bool guarded_expression_complements(const GuardedExpression *a, const GuardedExpression *b) {
