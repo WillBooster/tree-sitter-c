@@ -904,36 +904,6 @@ static bool directive_header(DirectiveInput *input, int32_t close) {
     return false;
 }
 
-static bool directive_label_skip_operand(DirectiveInput *input, DirectiveLine *line, int32_t c) {
-    if (directive_header_ready(line, c)) return directive_header(input, c == '<' ? '>' : '"');
-    if (!preproc_word(c, false)) {
-        directive_label_skip_quote(input, c);
-        return false;
-    }
-    DirectiveWord word = directive_word(input, c, false, true, false);
-    if (gnu_raw_string_prefix(&word.raw) && directive_peek(input) == '"') directive_raw(input, false);
-    DirectiveKind kind = strcmp(word.directive, "import") == 0 ? DIRECTIVE_HEADER : directive_word_kind(&word);
-    directive_word_role(line, kind, line->pending, false, line->operand, true);
-    return false;
-}
-
-static void directive_label_skip_directive(DirectiveInput *input) {
-    DirectiveLine line = {.pending = true};
-    while (directive_has(input, input->index) && directive_peek(input) != '\n') {
-        int32_t c = directive_next(input);
-        if (pragma_space(c)) continue;
-        if (c == '/' && (directive_peek(input) == '*' || directive_peek(input) == '/')) {
-            bool single;
-            directive_comment(input, &single);
-            if (single) break;
-            continue;
-        }
-        if (directive_label_skip_operand(input, &line, c)) break;
-        line.operand |= !line.pending;
-        line.pending = false;
-    }
-}
-
 static bool directive_pragma_part(DirectiveLine *line, int32_t c) {
     if (line->pragma_depth) {
         if (c == '(') line->pragma_depth++;

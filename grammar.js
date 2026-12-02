@@ -790,6 +790,7 @@ module.exports = Object.assign(
                 seq(
                   field('directive', alias(sym('_mark_' + kind + '_head'), sym('preproc_directive'))),
                   field('argument', alias(sym('_mark_' + kind + '_argument'), $.preproc_arg)),
+                  repeat(choice($.comment, $.pragma_operator)),
                   sym('_preproc_newline')
                 )
               )

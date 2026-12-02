@@ -342,6 +342,8 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
 static bool scan_argument_bounds(const EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, TSSymbol argument, bool valid) {
     TSSymbol invalid = valid_symbols[UNTERMINATED_RAW_ARG] ? UNTERMINATED_RAW_ARG : 0;
     TSSymbol boundary = valid_symbols[RAW_ARGUMENT_BOUNDARY] ? RAW_ARGUMENT_BOUNDARY : 0;
+    if (scan_mark_choices(state, lexer, valid_symbols[RAW_ARGUMENT_BOUNDARY], RAW_ARGUMENT_BOUNDARY,
+            valid_symbols[PREPROC_ARG] ? PREPROC_ARG : 0, valid_symbols[PREPROC_DIRECTIVE_ARG] ? PREPROC_DIRECTIVE_ARG : 0)) return true;
     return scan_recorded_directive_argument(state, lexer, invalid, boundary, valid ? argument : 0);
 }
 
@@ -353,8 +355,6 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
         valid_symbols[PREPROC_ARG], valid_symbols[PREPROC_DIRECTIVE_ARG], valid_symbols[PREPROC_LPAREN]);
     TSSymbol argument_symbol = directive_text ? PREPROC_DIRECTIVE_ARG : PREPROC_ARG;
     bool argument_valid = valid_symbols[PREPROC_ARG] || directive_text;
-    if (scan_mark_choices(state, lexer, valid_symbols[RAW_ARGUMENT_BOUNDARY], RAW_ARGUMENT_BOUNDARY,
-            valid_symbols[PREPROC_ARG] ? PREPROC_ARG : 0, valid_symbols[PREPROC_DIRECTIVE_ARG] ? PREPROC_DIRECTIVE_ARG : 0)) return true;
     if (scan_argument_bounds(state, lexer, valid_symbols, argument_symbol, argument_valid)) return true;
     while (valid_symbols[PREPROC_LPAREN] && lexer->lookahead == '\\') {
         lexer->advance(lexer, true);

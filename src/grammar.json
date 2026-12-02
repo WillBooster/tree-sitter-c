@@ -1098,6 +1098,22 @@
                 }
               },
               {
+                "type": "REPEAT",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "comment"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "pragma_operator"
+                    }
+                  ]
+                }
+              },
+              {
                 "type": "SYMBOL",
                 "name": "_preproc_newline"
               }
@@ -1134,6 +1150,22 @@
                   },
                   "named": true,
                   "value": "preproc_arg"
+                }
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "comment"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "pragma_operator"
+                    }
+                  ]
                 }
               },
               {

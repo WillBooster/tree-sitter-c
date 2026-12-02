@@ -197,10 +197,15 @@ static PreprocArgumentMode preproc_argument_mode(bool tokens, bool directive, bo
     return !tokens && directive ? PREPROC_ARGUMENT_TEXT : PREPROC_ARGUMENT_TOKENS;
 }
 
+static bool scan_preproc_arg_remainder(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode, bool has_content);
+
 static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode) {
+    return scan_preproc_arg_remainder(lexer, consumed_backslash, mode, consumed_backslash);
+}
+
+static bool scan_preproc_arg_remainder(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode, bool has_content) {
     bool directive_text = mode != PREPROC_ARGUMENT_TOKENS;
     bool raw_allowed = mode != PREPROC_ARGUMENT_TEXT;
-    bool has_content = consumed_backslash;
     while (!has_content && pragma_space(lexer->lookahead) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
         lexer->advance(lexer, true);
     }

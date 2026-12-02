@@ -68,7 +68,7 @@ static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool
     }
     lexer->result_symbol = token;
     lexer->mark_end(lexer);
-    return true;
+    return short_text || scan_preproc_arg_remainder(lexer, false, PREPROC_ARGUMENT_TEXT, true);
 }
 
 static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput line, uint32_t start, uint32_t head) {
@@ -81,7 +81,6 @@ static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput lin
             if (directive_next(&close) != '*' || directive_peek(&close) != '/') continue;
             buffer->mark_comment_close = close.previous_byte;
             directive_next(&close);
-            while (directive_has(&close, close.index) && directive_peek(&close) != '\n') directive_next(&close);
             buffer->mark_comment_end = close.byte;
             break;
         }
@@ -111,110 +110,6 @@ static bool directive_label_skip_quote(DirectiveInput *input, int32_t quote) {
     buffer->label_quote_failure_start[kind] = input->byte;
     buffer->label_quote_failure_end[kind] = scan.byte;
     return false;
-}
-
-static bool directive_raw(DirectiveInput *input, bool record);
-
-static bool directive_label_word(DirectiveInput *input, int32_t c) {
-    if (!preproc_word(c, false)) return false;
-    GnuRawStringPrefix prefix = {0};
-    gnu_raw_string_prefix_character(&prefix, c);
-    while (preproc_word(directive_peek(input), true))
-        gnu_raw_string_prefix_character(&prefix, directive_next(input));
-    if (gnu_raw_string_prefix(&prefix) && directive_peek(input) == '"') directive_raw(input, false);
-    return true;
-}
-
-static bool directive_label_keyword(DirectiveInput *input, int32_t c) {
-    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
-    unsigned length = 0;
-    do {
-        if (length < sizeof(word) - 1) word[length++] = c < 128 ? (char)c : '?';
-        if (!preproc_word(directive_peek(input), true)) break;
-        c = directive_next(input);
-    } while (true);
-    return function_macro_keyword(word);
-}
-
-static bool directive_label_declarator(DirectiveInput input) {
-    while (pragma_space(directive_peek(&input))) directive_next(&input);
-    int32_t first = directive_peek(&input);
-    if (!preproc_word(first, false)) return false;
-    directive_next(&input);
-    while (preproc_word(directive_peek(&input), true)) directive_next(&input);
-    while (directive_horizontal(directive_peek(&input))) directive_next(&input);
-    int32_t next = directive_peek(&input);
-    return next == ';' || next == '[' || next == '(' || next == '=';
-}
-
-static bool directive_label_tail(DirectiveInput input) {
-    bool label = false;
-    while (directive_has(&input, input.index)) {
-        int32_t c = directive_next(&input);
-        if (c == '\n') break;
-        if (pragma_space(c)) continue;
-        if (!preproc_word(c, false)) return false;
-        if (directive_label_keyword(&input, c)) return false;
-        label = true;
-    }
-    return label && !directive_label_declarator(input);
-}
-
-static bool directive_label_statement_close(DirectiveInput *input, bool single, bool *line_start, bool code) {
-    bool continued = single;
-    while (directive_has(input, input->index)) {
-        int32_t c = directive_next(input);
-        if (c == '\n') {
-            *line_start = true;
-            if (single) return false;
-            continued = true;
-        }
-        if (c != '*' || directive_peek(input) != '/') continue;
-        directive_next(input);
-        return single ? !code : continued && directive_label_tail(*input);
-    }
-    return false;
-}
-
-static void directive_label_skip_directive(DirectiveInput *input);
-
-static bool directive_label_skip_source(DirectiveInput *input, bool *line_start, int32_t c) {
-    if (c == '\n') { *line_start = true; return true; }
-    if (pragma_space(c)) return true;
-    if (*line_start && c == '#') {
-        directive_label_skip_directive(input);
-        return true;
-    }
-    return false;
-}
-
-static bool directive_label_step(DirectiveInput *input, bool *line_start, bool *code) {
-    int32_t c = directive_next(input), next = directive_peek(input);
-    if (c == '\n') *code = false;
-    if (directive_label_skip_source(input, line_start, c)) return false;
-    if (c == '/' && (next == '*' || next == '/')) {
-        directive_next(input);
-        bool closing = directive_label_statement_close(input, next == '/', line_start, *code);
-        if (*line_start) *code = false;
-        return closing;
-    }
-    *line_start = false;
-    if (directive_label_word(input, c) || directive_label_skip_quote(input, c)) return false;
-    if (c > 0 && c < 128 && strchr("(){};=", c)) *code = true;
-    return c == '*' && next == '/';
-}
-
-static bool directive_label_find_close(DirectiveInput input) {
-    DirectiveBuffer *buffer = input.buffer;
-    if (buffer->label_comment_limit > input.byte) return buffer->label_comment_closed;
-    bool line_start = true, code = false;
-    while (directive_has(&input, input.index)) {
-        if (!directive_label_step(&input, &line_start, &code)) continue;
-        buffer->label_comment_limit = input.byte;
-        return buffer->label_comment_closed = true;
-    }
-    buffer->label_comment_limit = input.byte;
-    return buffer->label_comment_closed = false;
 }
 
 static bool directive_label_has_open_comment(DirectiveInput input) {
