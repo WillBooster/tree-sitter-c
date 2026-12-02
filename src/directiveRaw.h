@@ -208,35 +208,27 @@ static bool directive_raw(DirectiveInput *input, bool record) {
     return true;
 }
 
-// code-gauge-allow functionCognitiveComplexity -- The open comment and ordinary source recognize opposite delimiters on the same logical line.
-static bool directive_raw_comment_line(DirectiveInput *line) {
-    bool comment = false;
-    while (directive_has(line, line->index) && directive_peek(line) != '\n') {
-        int32_t c = directive_next(line);
-        int32_t next = directive_peek(line);
-        if (comment) {
-            if (c != '*' || next != '/') continue;
-        } else {
-            if (c > 0 && c < 128 && strchr("#;{}", c)) return false;
-            if (directive_label_skip_quote(line, c) || c != '/' || next != '*') continue;
-        }
-        directive_next(line);
-        comment = !comment;
-    }
-    return comment;
-}
+static bool directive_comment(DirectiveInput *input, bool *line);
 
 static void directive_raw_body_comment(DirectiveInput *input) {
-    DirectiveInput line = *input;
-    if (directive_next(&line) != '\n' || !directive_raw_comment_line(&line)) return;
-    if (line.buffer->last_comment_close >= line.byte) return;
-    while (directive_peek(&line) == '\n') {
-        DirectiveInput following = line;
-        directive_next(&following);
-        while (directive_horizontal(directive_peek(&following))) directive_next(&following);
-        if (directive_peek(&following) == '#') { *input = line; return; }
-        while (directive_has(&following, following.index) && directive_peek(&following) != '\n') directive_next(&following);
-        line = following;
+    DirectiveInput cursor = *input;
+    bool unfinished = false;
+    while (directive_peek(&cursor) == '\n') {
+        DirectiveInput boundary = cursor;
+        directive_next(&cursor);
+        while (directive_horizontal(directive_peek(&cursor))) directive_next(&cursor);
+        if (directive_peek(&cursor) == '#') {
+            if (unfinished) *input = boundary;
+            return;
+        }
+        while (directive_has(&cursor, cursor.index) && directive_peek(&cursor) != '\n') {
+            int32_t c = directive_next(&cursor);
+            if (unfinished || directive_label_skip_quote(&cursor, c) || c != '/' || directive_peek(&cursor) != '*') continue;
+            DirectiveInput comment = cursor;
+            bool single = false;
+            if (cursor.byte <= cursor.buffer->last_comment_close && directive_comment(&comment, &single)) cursor = comment;
+            else unfinished = true;
+        }
     }
 }
 

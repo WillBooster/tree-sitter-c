@@ -418,7 +418,7 @@ static bool directive_segment(EmptyDirectives *state, DirectiveInput *input) {
 static bool directive_segment_ends(const DirectiveInput *input) {
     // An unclosed raw string has already buffered the suffix through EOF. Finish it in this segment so
     // following directives do not copy the same buffered suffix again when opening a new segment.
-    if (input->buffer->raw_closings.count || input->index < input->buffer->length - input->index) return false;
+    if (input->buffer->raw_closings.count || (input->buffer->label_comment_limit > input->byte && input->index < input->buffer->length - input->index)) return false;
     if (input->index >= DIRECTIVE_SEGMENT_UNITS) return true;
     if (input->index == input->buffer->length) return directive_lexer_segment_ends(input->buffer->lexer);
     uint32_t index = input->index, limit = input->index + DIRECTIVE_FILL_UNITS;
