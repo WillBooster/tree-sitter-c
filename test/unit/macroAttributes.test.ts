@@ -9,6 +9,28 @@ import { type NativeNode, parseNativeFiles } from '../helpers/nativeParse.ts';
 
 const wasmPath = path.join(import.meta.dirname, '../../tree-sitter-c.wasm');
 
+test('keeps storage classes after post-type annotation macros', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const tree = parser.parse(`
+#define DEPRECATED(message) __attribute__((deprecated(message)))
+int DEPRECATED("x") constexpr (*fp)(void) = 0;
+int DEPRECATED("x") static (*sp)(void) = 0;
+int after;
+`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('storage_class_specifier').map((node) => node.text)).toEqual([
+      'constexpr',
+      'static',
+    ]);
+    expect(tree.rootNode.lastNamedChild?.text).toBe('int after;');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('parses function-like declaration modifiers and retains following declarations', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));

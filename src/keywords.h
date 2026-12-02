@@ -178,7 +178,6 @@ static const char *const conditional_macro_type_qualifiers[] = {
   "__extension__",
   "__restrict__",
   "const",
-  "constexpr",
   "noreturn",
   "restrict",
   "volatile",
@@ -248,6 +247,11 @@ static const char *const function_macro_type_keywords[] = {
   "union",
   "unsigned",
   "void",
+};
+static const char *const function_macro_tagged_type_keywords[] = {
+  "enum",
+  "struct",
+  "union",
 };
 static const char *const function_macro_scalar_type_keywords[] = {
   "_Bool",
@@ -435,7 +439,6 @@ static const char *const function_macro_declaration_modifiers[] = {
   "alignas",
   "asm",
   "const",
-  "constexpr",
   "noreturn",
   "restrict",
   "volatile",
