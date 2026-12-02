@@ -189,6 +189,8 @@ published first type-name preference, even though the remaining declarator can b
 types and prefixes with recognized declaration attributes or known specifiers keep the concrete macro-type route.
 This preference preserves the `type` field; it does not resolve both macro expansions semantically.
 
+When two braced macro calls appear next to each other in an object declaration, either can supply the expanded name. The macro definitions determine which call supplies it.
+
 A proved braced macro call can also supply a declarator. Its `function_declarator` keeps the macro name in `declarator`
 and the structural argument group in `parameters`, so a physical semicolon, comma, initializer or function body
 terminates that role without absorbing the next declaration or statement. Retain this guarded alternative and its
