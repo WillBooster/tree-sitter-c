@@ -179,6 +179,7 @@ static void annotation_condition(ParameterAnnotations *index, DirectiveInput inp
     if (complement < branch->remaining) branch->remaining = complement;
 }
 
+static bool directive_word_continues(DirectiveInput *input, bool number, bool strict_identifier, bool *in_identifier, int32_t *previous);
 static bool directive_quoted(DirectiveInput *input, int32_t quote);
 
 // code-gauge-allow functionCognitiveComplexity -- Replacement-list quoting, comment boundaries and paired delimiters share a single cursor.
@@ -187,7 +188,10 @@ static bool annotation_complete_group(DirectiveInput *input, int32_t open, int32
     while (depth) {
         int32_t c = directive_next(input);
         if (c < 0 || c == '\n') return false;
-        if (c == open) depth++;
+        if (preproc_word(c, false) || (c >= '0' && c <= '9')) {
+            bool identifier = true, number = c >= '0' && c <= '9';
+            while (directive_word_continues(input, number, true, &identifier, &c)) {}
+        } else if (c == open) depth++;
         else if (c == close) depth--;
         else if (c == '"' || c == '\'') {
             if (directive_quoted(input, c)) return false;
@@ -196,31 +200,41 @@ static bool annotation_complete_group(DirectiveInput *input, int32_t open, int32
             if (!directive_comment(input, &line)) return false;
         } else if (c == '/' && directive_peek(input) == '/') return false;
     }
+    return true;
+}
+
+static bool annotation_group(DirectiveInput *input, int32_t c) {
+    if (c == '[') return directive_peek(input) == '[' && annotation_complete_group(input, '[', ']');
+    if (c != '_') return false;
+    char word[16] = "_";
+    unsigned length = 1;
+    while (length < sizeof(word) - 1 && preproc_word(directive_peek(input), true)) {
+        int32_t ch = directive_next(input);
+        if (ch > 127) return false;
+        word[length++] = (char)ch;
+    }
     annotation_spaces(input);
-    int32_t end = directive_next(input);
-    return end < 0 || end == '\n' || (end == '/' && directive_peek(input) == '/');
+    if (directive_next(input) != '(') return false;
+    if (strcmp(word, "__declspec") != 0) {
+        if (strcmp(word, "__attribute__") != 0 && strcmp(word, "__attribute") != 0) return false;
+        annotation_spaces(input);
+        if (directive_peek(input) != '(') return false;
+    }
+    return annotation_complete_group(input, '(', ')');
 }
 
 static bool annotation_replacement(DirectiveInput input) {
     annotation_spaces(&input);
-    int32_t c = directive_next(&input);
-    if (c == '[') return directive_peek(&input) == '[' && annotation_complete_group(&input, '[', ']');
-    if (c != '_') return false;
-    char word[16] = "_";
-    unsigned length = 1;
-    while (length < sizeof(word) - 1 && preproc_word(directive_peek(&input), true)) {
-        int32_t ch = directive_next(&input);
-        if (ch > 127) return false;
-        word[length++] = (char)ch;
-    }
-    annotation_spaces(&input);
-    if (directive_next(&input) != '(') return false;
-    if (strcmp(word, "__declspec") != 0) {
-        if (strcmp(word, "__attribute__") != 0 && strcmp(word, "__attribute") != 0) return false;
+    while (annotation_group(&input, directive_next(&input))) {
         annotation_spaces(&input);
-        if (directive_peek(&input) != '(') return false;
+        int32_t c = directive_peek(&input);
+        if (c < 0 || c == '\n') return true;
+        if (c == '/') {
+            directive_next(&input);
+            return directive_peek(&input) == '/';
+        }
     }
-    return annotation_complete_group(&input, '(', ')');
+    return false;
 }
 
 static bool directive_ucn_value(DirectiveInput *input, bool continuation, int32_t *value);
@@ -258,7 +272,6 @@ static MacroRole annotation_definition(DirectiveInput input) {
 
 static void annotation_record_role(AnnotationName *entry, DirectiveInput *input, MacroRole role);
 
-// code-gauge-allow functionCognitiveComplexity -- Reading the replacement and recording its name share the directive cursor and activation interval.
 static void annotation_record(ParameterAnnotations *index, DirectiveInput input, bool define) {
     annotation_spaces(&input);
     AnnotationActivity activity = annotation_activity(index);

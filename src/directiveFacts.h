@@ -51,7 +51,6 @@ static bool empty_directives_ucn_follows_splices(TSLexer *lexer, bool continuati
 static bool empty_directives_skip_splices(TSLexer *lexer, bool spaced_splices);
 static bool empty_directives_skip_line_splice(TSLexer *lexer, bool spaced_splices);
 static inline bool empty_directives_name_character(int32_t c, bool continuation);
-static bool directive_word_continues(DirectiveInput *input, bool number, bool strict_identifier, bool *in_identifier, int32_t *previous);
 static bool directive_consume_ucn(DirectiveInput *input);
 static bool directive_ucn(DirectiveInput *input, bool continuation);
 static TSSymbol empty_directives_keyword_symbol(const char *word, const PreprocDirectiveSymbols *symbols);
