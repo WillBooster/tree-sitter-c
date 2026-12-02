@@ -459,6 +459,7 @@ module.exports = Object.assign(
         ],
         [sym('_open_guarded_case')],
         [sym('_open_guarded_attributes'), sym('_open_guarded_case')],
+        [sym('_block_item'), sym('_guarded_else_chain_arm')],
         [$.sized_type_specifier],
         [sym('preproc_else_in_if_alternative'), sym('preproc_else_in_else_if_chain')],
         [sym('preproc_ifdef_in_if_alternative'), sym('preproc_ifdef_in_else_if_chain')],
@@ -823,23 +824,38 @@ module.exports = Object.assign(
           true,
           (command) => alias(sym('_guarded_else_' + command), '#' + command)
         ),
+        _guarded_else_chain_arm: ($) =>
+          seq(
+            repeat(
+              choice(
+                $.preproc_call,
+                $.preproc_include,
+                $.preproc_def,
+                $.preproc_function_def,
+                alias(sym('preproc_if_in_statement'), sym('preproc_if')),
+                alias(sym('preproc_ifdef_in_statement'), sym('preproc_ifdef'))
+              )
+            ),
+            repeat1(choice(sym('_open_else_clause'), openGuardedElse(), guardedElseDirective('_in_direct_else_chain'))),
+            repeat(sym('_block_item'))
+          ),
         ...preprocIf(
           '_in_else_if_chain',
-          () => seq(choice(sym('_open_else_clause'), openGuardedElse()), repeat(sym('_block_item'))),
+          () => sym('_guarded_else_chain_arm'),
           0,
           false,
           (command) => alias(sym('_guarded_else_' + command), '#' + command)
         ),
         ...preprocIf(
           '_in_direct_else_chain',
-          () => seq(choice(sym('_open_else_clause'), openGuardedElse()), repeat(sym('_block_item'))),
+          () => sym('_guarded_else_chain_arm'),
           0,
           false,
           (command) => alias(sym('_direct_else_' + command), '#' + command)
         ),
         ...preprocIf(
           '_in_paired_chain',
-          () => seq(choice(sym('_open_else_clause'), openGuardedElse()), repeat(sym('_block_item'))),
+          () => sym('_guarded_else_chain_arm'),
           0,
           false,
           (command) => alias(sym('_paired_else_' + command), '#' + command)
@@ -1955,6 +1971,7 @@ module.exports = Object.assign(
 
         if_statement: ($) => {
           const last = field('alternative', choice($.else_clause, guardedElseDirective()));
+          const prefix = field('alternative', choice(guardedElseDirective('_in_direct_else_chain'), openGuardedElse()));
           return prec.right(
             seq(
               'if',
@@ -1963,14 +1980,16 @@ module.exports = Object.assign(
               optional(
                 choice(
                   last,
-                  prec.right(
-                    seq(repeat1(field('alternative', guardedElseDirective('_in_direct_else_chain'))), optional(last))
-                  ),
+                  prec.right(seq(repeat1(prefix), optional(last))),
                   prec.dynamic(
                     3,
-                    seq(field('alternative', guardedElseDirective('_in_paired_else')), repeat($.preproc_call), last)
-                  ),
-                  seq(repeat1(field('alternative', openGuardedElse())), last)
+                    seq(
+                      repeat(prefix),
+                      field('alternative', guardedElseDirective('_in_paired_else')),
+                      repeat($.preproc_call),
+                      last
+                    )
+                  )
                 )
               )
             )

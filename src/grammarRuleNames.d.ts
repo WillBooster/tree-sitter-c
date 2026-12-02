@@ -50,6 +50,7 @@ export type GrammarRuleName =
   | '_for_statement_body'
   | '_function_declaration_declarator'
   | '_function_macro_specifier'
+  | '_guarded_else_chain_arm'
   | '_guarded_init_declarator'
   | '_guarded_initialized_declarator'
   | '_guarded_macro_type_specifier'
