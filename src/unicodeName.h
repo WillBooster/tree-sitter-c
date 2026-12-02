@@ -32,6 +32,12 @@ static uint32_t unicode_named_scalar(const char *name) {
     return unicode_range_name(name);
 }
 
+static uint32_t unicode_name_hex_digit(char c) {
+    if (c >= '0' && c <= '9') return (uint32_t)(c - '0');
+    if (c >= 'A' && c <= 'F') return (uint32_t)(c - 'A') + 10;
+    return UINT32_MAX;
+}
+
 static uint32_t unicode_range_name(const char *name) {
     const char *hex = NULL;
     for (const char *p = name; *p; p++) {
@@ -42,9 +48,9 @@ static uint32_t unicode_range_name(const char *name) {
     if (length < 4 || length > 6 || (length > 4 && *hex == '0')) return UINT32_MAX;
     uint32_t scalar = 0;
     for (const char *p = hex; *p; p++) {
-        if (*p >= '0' && *p <= '9') scalar = scalar * 16 + (uint32_t)(*p - '0');
-        else if (*p >= 'A' && *p <= 'F') scalar = scalar * 16 + (uint32_t)(*p - 'A') + 10;
-        else return UINT32_MAX;
+        uint32_t digit = unicode_name_hex_digit(*p);
+        if (digit == UINT32_MAX) return UINT32_MAX;
+        scalar = scalar * 16 + digit;
     }
     for (unsigned i = 0; i < sizeof unicode_name_ranges / sizeof *unicode_name_ranges; i++) {
         if (unicode_name_ranges[i].first <= scalar && scalar <= unicode_name_ranges[i].last &&

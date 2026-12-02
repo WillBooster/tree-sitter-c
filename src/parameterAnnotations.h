@@ -325,9 +325,11 @@ static int32_t annotation_escape(TSLexer *lexer, bool continuation) {
     int32_t prefix = lexer->lookahead;
     lexer->advance(lexer, false);
     if (!scan_preproc_splices(lexer)) return -1;
-    bool braced = prefix == 'u' && lexer->lookahead == '{';
+    bool braced = (prefix == 'u' || prefix == 'N') && lexer->lookahead == '{';
     DirectiveUcn ucn;
     if (!directive_ucn_start(&ucn, prefix, braced)) return -1;
+    char name[UNICODE_NAME_MAX + 1];
+    if (ucn.named) ucn.name = name;
     if (braced) lexer->advance(lexer, false);
     for (bool done = false; !done;) {
         if (!scan_preproc_splices(lexer) || !directive_ucn_feed(&ucn, lexer->lookahead, continuation, &done)) return -1;

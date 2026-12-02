@@ -640,16 +640,8 @@ static MacroNameCharacter scan_macro_name_character(TSLexer *lexer, bool continu
 
 static bool scan_macro_name_ucn(TSLexer *lexer) {
     if (!scan_preproc_splices(lexer)) return false;
-    unsigned digits = lexer->lookahead == 'u' ? 4 : lexer->lookahead == 'U' ? 8 : 0;
-    if (!digits) return false;
-    lexer->advance(lexer, false);
-    for (unsigned i = 0; i < digits; i++) {
-        if (!scan_preproc_splices(lexer)) return false;
-        int32_t c = lexer->lookahead;
-        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) return false;
-        lexer->advance(lexer, false);
-    }
-    return true;
+    bool number = false;
+    return scan_preproc_ucn(lexer, &number);
 }
 
 #endif

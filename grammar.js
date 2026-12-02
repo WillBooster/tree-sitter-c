@@ -67,7 +67,7 @@ const BINARY_OPERATORS = [
 
 const LINE_SPLICE = /\\(?:\r\n?|\n\r?)/;
 const SPLICES = `(?:${LINE_SPLICE.source})*`;
-const UCN = String.raw`\\${SPLICES}(?:u(?:${SPLICES}[0-9a-fA-F]){4}|U(?:${SPLICES}[0-9a-fA-F]){8})`;
+const UCN = String.raw`\\${SPLICES}(?:u(?:${SPLICES}[0-9a-fA-F]){4}|U(?:${SPLICES}[0-9a-fA-F]){8}|u${SPLICES}\{(?:${SPLICES}[0-9a-fA-F])+${SPLICES}\}|N${SPLICES}\{(?:${SPLICES}[A-Z0-9 -])+${SPLICES}\})`;
 const LINE_COMMENT = seq('/', repeat(LINE_SPLICE), '/', repeat(choice(/[^\\\r\n]/, '\\', LINE_SPLICE)));
 const COMMENT_SPLICES = repeat(seq('\\', /[\r\n]/));
 const COMMENT_ESCAPE = seq('\\', /[^\r\n*]/);
