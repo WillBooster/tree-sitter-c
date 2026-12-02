@@ -1517,7 +1517,8 @@ module.exports = Object.assign(
           const remaining = repeat(choice($.attribute_specifier, annotation));
           return prec.right(
             choice(
-              repeat1(recognized),
+              seq($.gnu_asm_expression, repeat1(recognized)),
+              seq(repeat1(recognized), optional(seq($.gnu_asm_expression, repeat(recognized)))),
               seq(
                 repeat(annotation),
                 choice(
