@@ -462,6 +462,11 @@ module.exports = Object.assign(
         [sym('preproc_if_in_if_alternative'), sym('preproc_if_in_else_if_chain')],
         [sym('preproc_elifdef_in_if_alternative'), sym('preproc_elifdef_in_else_if_chain')],
         [sym('preproc_elif_in_if_alternative'), sym('preproc_elif_in_else_if_chain')],
+        [sym('preproc_else_in_paired_else'), sym('preproc_else_in_paired_chain')],
+        [sym('preproc_ifdef_in_paired_else'), sym('preproc_ifdef_in_paired_chain')],
+        [sym('preproc_if_in_paired_else'), sym('preproc_if_in_paired_chain')],
+        [sym('preproc_elifdef_in_paired_else'), sym('preproc_elifdef_in_paired_chain')],
+        [sym('preproc_elif_in_paired_else'), sym('preproc_elif_in_paired_chain')],
         [$.if_statement, sym('_open_if_statement')],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -818,6 +823,13 @@ module.exports = Object.assign(
           0,
           false,
           (command) => alias(sym('_guarded_else_' + command), '#' + command)
+        ),
+        ...preprocIf(
+          '_in_paired_chain',
+          () => sym('_open_else_clause'),
+          0,
+          false,
+          (command) => alias(sym('_paired_else_' + command), '#' + command)
         ),
         ...preprocIf(
           '_in_paired_else',
@@ -1937,7 +1949,7 @@ module.exports = Object.assign(
                 choice(
                   last,
                   prec.dynamic(3, seq(field('alternative', guardedElseDirective('_in_paired_else')), last)),
-                  seq(repeat1(field('alternative', guardedElseDirective('_in_else_if_chain'))), last)
+                  seq(repeat1(field('alternative', openGuardedElse())), last)
                 )
               )
             )
@@ -1952,7 +1964,7 @@ module.exports = Object.assign(
               'if',
               field('condition', $.parenthesized_expression),
               field('consequence', $._single_statement),
-              optional(field('alternative', sym('_open_else_clause')))
+              optional(field('alternative', choice(sym('_open_else_clause'), openGuardedElse())))
             )
           ),
 
@@ -3225,6 +3237,10 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
         )
       ),
   };
+}
+
+function openGuardedElse() {
+  return choice(guardedElseDirective('_in_else_if_chain'), guardedElseDirective('_in_paired_chain'));
 }
 
 function guardedElseDirective(suffix = '_in_if_alternative') {
