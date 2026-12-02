@@ -454,18 +454,33 @@ module.exports = Object.assign(
         [sym('_guarded_logical_operand'), sym('expression')],
         [sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_logical_value')],
         [sym('_guarded_condition'), sym('_guarded_ternary'), sym('_guarded_logical_middle')],
-        [sym('_guarded_logical_middle'), sym('_guarded_ternary_tail'), $.conditional_expression],
         [sym('_guarded_condition_assignment'), sym('_guarded_low_precedence_prefix'), $.assignment_expression],
         [sym('_guarded_condition_assignment'), sym('_guarded_low_precedence_prefix')],
         [sym('_guarded_low_precedence_prefix'), $.assignment_expression],
-        [sym('_guarded_ternary'), sym('_guarded_logical_middle'), sym('_guarded_ternary_tail')],
-        [sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_logical_value'), sym('_guarded_condition')],
-        [sym('preproc_if_in_logical_value'), sym('_guarded_condition')],
-        [sym('preproc_ifdef_in_logical_prefix'), sym('preproc_ifdef_in_logical_value'), sym('_guarded_condition')],
-        [sym('preproc_ifdef_in_logical_value'), sym('_guarded_condition')],
-        [sym('preproc_else_in_logical_value'), sym('_guarded_condition')],
-        [sym('preproc_elif_in_logical_value'), sym('_guarded_condition')],
-        [sym('preproc_elifdef_in_logical_value'), sym('_guarded_condition')],
+        [sym('preproc_if_in_logical_prefix'), sym('_guarded_condition')],
+        [sym('_guarded_condition')],
+        [sym('_guarded_condition_comma'), sym('comma_expression')],
+        [
+          sym('_guarded_condition'),
+          sym('_guarded_condition_comma'),
+          sym('_guarded_ternary'),
+          sym('_guarded_logical_middle'),
+        ],
+        [
+          sym('_guarded_condition'),
+          sym('_guarded_ternary'),
+          sym('_guarded_condition_assignment'),
+          sym('_guarded_logical_middle'),
+        ],
+        [sym('_guarded_condition'), sym('_guarded_ternary'), sym('_guarded_logical_middle'), sym('comma_expression')],
+        [
+          sym('_guarded_condition'),
+          sym('_guarded_ternary'),
+          sym('_guarded_logical_middle'),
+          sym('_guarded_ternary_tail'),
+        ],
+        [sym('_guarded_condition_comma')],
+        [sym('comma_expression')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -833,9 +848,7 @@ module.exports = Object.assign(
               repeat1(sym('preproc_call')),
               seq(
                 repeat(sym('preproc_call')),
-                repeat(logicalDirective('prefix')),
-                choice(sym('expression'), logicalDirective('value'), sym('_guarded_condition')),
-                repeat(logicalDirective('suffix')),
+                choice(sym('expression'), sym('_guarded_condition')),
                 repeat(sym('preproc_call'))
               )
             ),
@@ -844,10 +857,23 @@ module.exports = Object.assign(
         ),
         _guarded_condition: ($) =>
           choice(
+            seq(
+              repeat1(logicalDirective('prefix')),
+              choice($.expression, logicalDirective('value')),
+              repeat(logicalDirective('suffix'))
+            ),
+            seq(choice($.expression, logicalDirective('value')), repeat1(logicalDirective('suffix'))),
+            alias(sym('_guarded_condition_comma'), $.comma_expression),
             logicalDirective('value'),
             alias(sym('_guarded_logical_middle'), $.binary_expression),
             alias(sym('_guarded_ternary'), $.conditional_expression),
             alias(sym('_guarded_condition_assignment'), $.assignment_expression)
+          ),
+        _guarded_condition_comma: ($) =>
+          seq(
+            field('left', sym('_guarded_condition')),
+            ',',
+            field('right', choice($.expression, $.comma_expression, sym('_guarded_condition')))
           ),
         _guarded_ternary: ($) =>
           prec.right(
@@ -861,7 +887,7 @@ module.exports = Object.assign(
                 seq(field('condition', $.expression), repeat1(logicalDirective('suffix')))
               ),
               '?',
-              optional(field('consequence', choice($.expression, $.comma_expression))),
+              optional(field('consequence', choice($.expression, $.comma_expression, sym('_guarded_condition')))),
               ':',
               field('alternative', choice($.expression, sym('_guarded_condition')))
             )
@@ -2183,13 +2209,7 @@ module.exports = Object.assign(
               field('initializer', alias($._for_empty_declaration, $.declaration)),
               seq(field('initializer', optional(choice($.expression, $.comma_expression))), ';')
             ),
-            optional(
-              seq(
-                repeat(logicalDirective('prefix')),
-                field('condition', choice($.expression, $.comma_expression, sym('_guarded_condition'))),
-                repeat(logicalDirective('suffix'))
-              )
-            ),
+            optional(field('condition', choice($.expression, $.comma_expression, sym('_guarded_condition')))),
             ';',
             field('update', optional(choice($.expression, $.comma_expression)))
           ),
@@ -2274,7 +2294,11 @@ module.exports = Object.assign(
           ),
 
         comma_expression: ($) =>
-          seq(field('left', $.expression), ',', field('right', choice($.expression, $.comma_expression))),
+          seq(
+            field('left', $.expression),
+            ',',
+            field('right', choice($.expression, $.comma_expression, sym('_guarded_condition')))
+          ),
 
         conditional_expression: ($) =>
           prec.right(
@@ -2282,7 +2306,7 @@ module.exports = Object.assign(
             seq(
               field('condition', $.expression),
               '?',
-              optional(field('consequence', choice($.expression, $.comma_expression))),
+              optional(field('consequence', choice($.expression, $.comma_expression, sym('_guarded_condition')))),
               ':',
               field('alternative', choice($.expression, sym('_guarded_condition')))
             )
@@ -2510,18 +2534,7 @@ module.exports = Object.assign(
           choice('static', 'constexpr', 'register', 'thread_local', '_Thread_local', '__thread'),
 
         parenthesized_expression: ($) =>
-          seq(
-            '(',
-            choice(
-              $.compound_statement,
-              seq(
-                repeat(logicalDirective('prefix')),
-                choice($.expression, $.comma_expression, sym('_guarded_condition')),
-                repeat(logicalDirective('suffix'))
-              )
-            ),
-            ')'
-          ),
+          seq('(', choice($.compound_statement, $.expression, $.comma_expression, sym('_guarded_condition')), ')'),
 
         initializer_list: ($) => seq('{', optional($._initializer_sequence), '}'),
 
