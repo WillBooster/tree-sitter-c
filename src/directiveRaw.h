@@ -374,30 +374,67 @@ static bool directive_recovery_hash(DirectiveInput *input) {
     return directive_peek(input) == '#';
 }
 
-// code-gauge-allow functionCognitiveComplexity -- A recovery span ends before the physical newline only when the next directive would otherwise be spliced into the raw body.
+static bool directive_body_declaration(DirectiveInput input, int32_t c) {
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1];
+    unsigned n = 0;
+    do {
+        if (n + 1 == sizeof word || c > 127) return false;
+        word[n++] = (char)c;
+        if (!directive_has(&input, input.index)) break;
+        c = directive_physical_next(&input);
+    } while (preproc_word(c, true));
+    word[n] = 0;
+    return function_macro_word_in(word, function_macro_object_prefix_keywords,
+        sizeof(function_macro_object_prefix_keywords) / sizeof *function_macro_object_prefix_keywords);
+}
+
+static void directive_body_quoted(DirectiveInput *cursor, int32_t c, bool word) {
+    if (c == '"' || c == 39) { directive_label_skip_quote(cursor, c); return; }
+    if (word || (c != 'R' && c != 'u' && c != 'U' && c != 'L')) return;
+    DirectiveInput raw = *cursor;
+    directive_recovery_word(&raw, c);
+    if (raw.index > cursor->index && directive_character(&raw, raw.index - 1) == '"') *cursor = raw;
+}
+
+static void directive_body_newline(DirectiveInput *cursor, int32_t c) {
+    if (!directive_has(cursor, cursor->index)) return;
+    int32_t next = directive_character(cursor, cursor->index);
+    if (directive_newline(next) && next != c) directive_physical_next(cursor);
+}
+
+// code-gauge-allow functionNcss -- Physical line boundaries and lexical ownership are tracked together before resuming directive scanning.
+// code-gauge-allow functionCognitiveComplexity -- Recovery observes physical lines in raw text and preserves independently complete C tokens.
 static bool directive_raw_body_splice(DirectiveInput *input) {
-    DirectiveInput cursor = *input;
+    DirectiveInput cursor = *input, boundary = *input;
     directive_next(&cursor);
-    bool slash = false, start = true;
+    bool first = true, slash = false, joined = false, word = false;
     while (directive_has(&cursor, cursor.index)) {
-        if (start) {
-            DirectiveInput next = cursor;
-            if (directive_recovery_hash(&next)) return false;
-            start = false;
-        }
-        DirectiveInput boundary = cursor;
+        DirectiveInput here = cursor;
         int32_t c = directive_physical_next(&cursor);
+        if (directive_horizontal(c)) { word = false; continue; }
         if (directive_newline(c)) {
-            if (directive_has(&cursor, cursor.index) && directive_newline(directive_character(&cursor, cursor.index)) &&
-                directive_character(&cursor, cursor.index) != c) directive_physical_next(&cursor);
-            DirectiveInput next = cursor;
-            if (slash && directive_recovery_hash(&next)) { *input = boundary; return true; }
-            start = true;
+            word = false;
+            directive_body_newline(&cursor, c);
+            boundary = here;
+            first = true;
+            joined = slash;
             slash = false;
-        } else {
-            if (c == ';' || c == '{' || c == '}') return false;
-            if (!directive_horizontal(c)) slash = c == '\\';
+            continue;
         }
+        if (first && c == '#') { if (joined) *input = boundary; return joined; }
+        if (first && preproc_word(c, false) && directive_body_declaration(cursor, c)) return false;
+        if (c == '/' && directive_has(&cursor, cursor.index) &&
+            (directive_character(&cursor, cursor.index) == '/' || directive_character(&cursor, cursor.index) == '*')) {
+            bool line = false;
+            if (!directive_comment(&cursor, &line)) return false;
+            if (line) { first = true; joined = false; }
+            slash = word = false;
+            continue;
+        }
+        directive_body_quoted(&cursor, c, word);
+        first = false;
+        word = preproc_word(c, true);
+        slash = c == '\\';
     }
     return false;
 }
