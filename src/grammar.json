@@ -7663,6 +7663,15 @@
                       "type": "ALIAS",
                       "content": {
                         "type": "SYMBOL",
+                        "name": "_guarded_logical_middle"
+                      },
+                      "named": true,
+                      "value": "binary_expression"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
                         "name": "_guarded_value_binary"
                       },
                       "named": true,
@@ -7875,6 +7884,15 @@
                           "value": "preproc_ifdef"
                         }
                       ]
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_logical_middle"
+                      },
+                      "named": true,
+                      "value": "binary_expression"
                     },
                     {
                       "type": "ALIAS",

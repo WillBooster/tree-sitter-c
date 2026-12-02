@@ -910,6 +910,7 @@ module.exports = Object.assign(
                     choice(
                       $.expression,
                       logicalDirective('value'),
+                      alias(sym('_guarded_logical_middle'), $.binary_expression),
                       alias(sym('_guarded_value_binary'), $.binary_expression)
                     )
                   )
