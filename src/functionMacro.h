@@ -649,8 +649,8 @@ static bool function_macro_tail_spacing(TSLexer *lexer, bool *escaped, const Pra
         } else if (c == '\\') {
             lexer->advance(lexer, false);
             if (scan_preproc_newline(lexer, false)) continue;
-            *escaped = lexer->lookahead == 'u' || lexer->lookahead == 'U';
-            return *escaped;
+            *escaped = true;
+            return true;
         } else if (c == '/') {
             if (!function_macro_argument_slash(lexer, false)) return false;
         } else {
