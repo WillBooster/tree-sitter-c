@@ -9,6 +9,14 @@ import { buildIdentifierTables } from './buildIdentifierTables.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const parser = await readFile(path.join(root, 'src/parser.c'), 'utf8');
 const grammar = JSON.parse(await readFile(path.join(root, 'src/grammar.json'), 'utf8'));
+const ruleNames = Object.keys(grammar.rules).toSorted();
+await writeFile(
+  path.join(root, 'types/grammarRuleNames.d.ts'),
+  `// Generated from src/grammar.json by script/generateIdentifierRanges.js.
+export type GrammarRuleName =
+${ruleNames.map((name) => `  | '${name}'`).join('\n')};
+`
+);
 /** @type {Set<string>} */
 const keywords = new Set();
 collectKeywords(grammar, keywords);

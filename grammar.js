@@ -3084,9 +3084,6 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
   );
 }
 
-/** @typedef {'_in_header' | '' | '_in_statement' | '_in_single_case' | '_in_field_declaration_list' | '_in_enumerator_list' | '_in_enumerator_directives' | '_in_enumerator_list_no_comma' | '_in_initializer_list'} ConditionalContext */
-/** @typedef {`${'preproc_if' | 'preproc_ifdef' | 'preproc_else' | 'preproc_elif' | 'preproc_elifdef'}${ConditionalContext}`} ConditionalRuleName */
-
 /**
  *
  * @param {string} suffix
@@ -3201,12 +3198,10 @@ function splicedWord(word) {
   return choice(word, seq(word[0] ?? '', ...Array.from(word.slice(1), (ch) => seq(repeat(LINE_SPLICE), ch))));
 }
 
-/** @typedef {{ grammar: { rules: Record<`_spliced_${string}`, import('./types/treeSitterDsl').Rule> } }} SpliceRuleSchema */
-
 /**
  * @template {import('./types/treeSitterDsl').GrammarSchema<string>} Schema
  * @param {Schema} schema
- * @returns {Schema & import('./types/treeSitterDsl').GrammarSchema<ConditionalRuleName> & SpliceRuleSchema}
+ * @returns {Schema & import('./types/treeSitterDsl').GrammarSchema<import('./types/grammarRuleNames').GrammarRuleName>}
  */
 function prepareCGrammar(schema) {
   assertMacroCaseIdentifierSpellsNoKeyword(schema);
