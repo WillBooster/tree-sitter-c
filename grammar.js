@@ -459,6 +459,7 @@ module.exports = Object.assign(
         [$.type_specifier, $._sized_bit_int_specifier],
         [sym('_parameter_pointer_declarator'), sym('pointer_declarator'), sym('_selected_function_pointer')],
         [sym('pointer_declarator'), sym('abstract_pointer_declarator'), sym('_selected_function_pointer')],
+        [sym('_guarded_declarator_name'), sym('macro_specifier')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -841,15 +842,20 @@ module.exports = Object.assign(
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
         ...preprocIf('', () => sym('_block_item')),
         ...preprocIf('_in_statement', () => sym('_block_item')),
+        ...preprocIf('_in_name_preamble', () => sym('_declarator_name_directive')),
+        _declarator_name_directive: () =>
+          choice(
+            sym('preproc_def'),
+            sym('preproc_function_def'),
+            sym('preproc_include'),
+            sym('preproc_call'),
+            alias(sym('preproc_if_in_name_preamble'), sym('preproc_if')),
+            alias(sym('preproc_ifdef_in_name_preamble'), sym('preproc_ifdef'))
+          ),
         ...preprocIf(
           '_in_declarator_name',
           () => {
-            const directive = choice(
-              sym('preproc_def'),
-              sym('preproc_function_def'),
-              sym('preproc_include'),
-              sym('preproc_call')
-            );
+            const directive = sym('_declarator_name_directive');
             return seq(repeat(directive), sym('_guarded_declarator_name'), repeat(directive));
           },
           0,
@@ -857,11 +863,13 @@ module.exports = Object.assign(
         ),
         _guarded_declarator_name: ($) =>
           choice(
+            alias(sym('_pointer_guarded_name'), $.pointer_declarator),
             reserved('declaratorName', $.identifier),
             alias(sym('_grouped_guarded_name'), $.parenthesized_declarator),
             alias(sym('preproc_if_in_declarator_name'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef'))
           ),
+        _pointer_guarded_name: ($) => pointerDeclaratorRule($, sym('_guarded_declarator_name')),
         _grouped_guarded_name: () => seq('(', field('declarator', sym('_guarded_declarator_name')), ')'),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
@@ -3163,7 +3171,10 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
  */
 function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
   const requireName = suffix === '_in_declarator_name';
-  const lineEnd = requireName ? [repeat(choice(sym('comment'), sym('pragma_operator'))), sym('_preproc_newline')] : [];
+  const lineEnd =
+    requireName || suffix === '_in_name_preamble'
+      ? [repeat(choice(sym('comment'), sym('pragma_operator'))), sym('_preproc_newline')]
+      : [];
   const conditionalEnd = [...lineEnd.slice(0, -1), alias(token(/\r\n?|\n\r?/), '\n')];
   /** @param {Parameters<typeof content>[0]} $ */
   const arm = ($) => (requireName ? content($) : repeatContent ? repeat(content($)) : optional(content($)));

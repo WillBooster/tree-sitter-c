@@ -596,7 +596,6 @@ static void function_macro_note_literal(bool *literal, unsigned depth, unsigned 
     if (c == '"' || (c == '\'' && !word->number) || (c >= '0' && c <= '9' && !word->identifier)) *literal = true;
 }
 
-// code-gauge-allow functionCognitiveComplexity -- Words, groups, and punctuators advance the same declaration-tail state.
 static bool function_macro_guarded_name(TSLexer *lexer, const MacroPrototypeTail *tail) {
     if (!tail->explicit_type || tail->declarator_name || tail->declarator_group) return false;
     lexer->advance(lexer, false);
@@ -608,6 +607,7 @@ static bool function_macro_guarded_name(TSLexer *lexer, const MacroPrototypeTail
     return strcmp(word, "if") == 0 || strcmp(word, "ifdef") == 0 || strcmp(word, "ifndef") == 0;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Words, groups, and punctuators advance the same declaration-tail state.
 static bool function_macro_declaration_continues(TSLexer *lexer, bool post_type, bool allow_braced, const PragmaTrivia *trivia) {
     MacroPrototypeTail tail = {.post_type = post_type, .explicit_type = post_type};
     for (;;) {

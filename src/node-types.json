@@ -3418,6 +3418,10 @@
           "named": true
         },
         {
+          "type": "pointer_declarator",
+          "named": true
+        },
+        {
           "type": "pragma_operator",
           "named": true
         },
@@ -3554,6 +3558,10 @@
           "named": true
         },
         {
+          "type": "pointer_declarator",
+          "named": true
+        },
+        {
           "type": "pragma_operator",
           "named": true
         },
@@ -3658,6 +3666,10 @@
         },
         {
           "type": "parenthesized_declarator",
+          "named": true
+        },
+        {
+          "type": "pointer_declarator",
           "named": true
         },
         {
@@ -3875,6 +3887,10 @@
           "named": true
         },
         {
+          "type": "pointer_declarator",
+          "named": true
+        },
+        {
           "type": "pragma_operator",
           "named": true
         },
@@ -4008,6 +4024,10 @@
         },
         {
           "type": "parenthesized_declarator",
+          "named": true
+        },
+        {
+          "type": "pointer_declarator",
           "named": true
         },
         {
