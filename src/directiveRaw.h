@@ -56,16 +56,21 @@ static bool directive_raw_crosses_comment(const DirectiveSpans *crossings, uint3
     return low < crossings->count && head < crossings->items[low].start && crossings->items[low].start < close;
 }
 
+static uint32_t directive_mark_at(const DirectiveSpans *heads, uint32_t position) {
+    uint32_t low = 0, high = heads->count;
+    while (low < high) {
+        uint32_t mid = low + (high - low) / 2;
+        if (heads->items[mid].end < position) low = mid + 1;
+        else high = mid;
+    }
+    return low;
+}
+
 static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool marker, TSSymbol boundary, TSSymbol short_text, TSSymbol long_text) {
     if (!state || !state->mark_heads.count) return false;
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
-    uint32_t low = 0, high = state->mark_heads.count;
-    while (low < high) {
-        uint32_t mid = low + (high - low) / 2;
-        if (state->mark_heads.items[mid].end < position.bytes) low = mid + 1;
-        else high = mid;
-    }
+    uint32_t low = directive_mark_at(&state->mark_heads, position.bytes);
     if (low == state->mark_heads.count || position.bytes < state->mark_heads.items[low].start) return false;
     if (marker && position.bytes < state->mark_heads.items[low].end)
         return scan_directive_argument_span(&state->mark_heads, lexer, boundary, true);
@@ -146,9 +151,18 @@ static void directive_index_closings(DirectiveInput scan);
 
 static bool directive_raw_close(DirectiveInput *candidate, const char *delimiter, unsigned length);
 
-static void directive_raw_recover(DirectiveInput *input, uint32_t quote_byte, bool record);
+static void directive_raw_recover(DirectiveInput *input, uint32_t quote_byte);
 
-static bool directive_raw(DirectiveInput *input, bool record) {
+static void directive_mark_raw_close(DirectiveInput *candidate, DirectiveInput body, uint32_t quote) {
+    DirectiveBuffer *buffer = body.buffer;
+    if (quote >= buffer->mark_comment_end || buffer->mark_comment_end >= candidate->byte) return;
+    directive_spans_push(buffer->mark_crossings, quote, candidate->byte);
+    buffer->failed |= buffer->mark_crossings->failed;
+    while (body.byte < buffer->mark_comment_end) directive_next(&body);
+    *candidate = body;
+}
+
+static bool directive_raw(DirectiveInput *input) {
     DirectiveInput candidate = *input;
     directive_next(&candidate);
     uint32_t quote_byte = candidate.previous_byte;
@@ -164,24 +178,38 @@ static bool directive_raw(DirectiveInput *input, bool record) {
     uint32_t node = index->count ? directive_raw_node(index, delimiter, length, false) : 0;
     if (!index->count || (node && index->nodes[node].last_quote >= body.byte)) {
         if (directive_raw_close(&candidate, delimiter, length)) {
-            DirectiveBuffer *buffer = input->buffer;
-            if (record && quote_byte < buffer->mark_comment_end && buffer->mark_comment_end < candidate.byte) {
-                directive_spans_push(buffer->mark_crossings, quote_byte, candidate.byte);
-                buffer->failed |= buffer->mark_crossings->failed;
-                candidate = body;
-                while (candidate.byte < buffer->mark_comment_end) directive_next(&candidate);
-            }
+            directive_mark_raw_close(&candidate, body, quote_byte);
             *input = candidate;
             return true;
         }
         if (!index->count) directive_index_closings(body);
     }
     *input = body;
-    directive_raw_recover(input, quote_byte, record);
+    directive_raw_recover(input, quote_byte);
     return true;
 }
 
 static bool directive_comment(DirectiveInput *input, bool *line);
+
+static void directive_recovery_word(DirectiveInput *input, int32_t first);
+
+static bool directive_recovery_unclosed_comment(DirectiveInput *input, int32_t c) {
+    if (preproc_word(c, false) || (c >= '0' && c <= '9')) {
+        directive_recovery_word(input, c);
+        return false;
+    }
+    if (directive_label_skip_quote(input, c) || c != '/') return false;
+    int32_t next = directive_peek(input);
+    if (next == '/') {
+        while (directive_has(input, input->index) && directive_peek(input) != '\n') directive_next(input);
+    } else if (next == '*') {
+        bool single = false;
+        DirectiveInput comment = *input;
+        if (input->byte > input->buffer->last_comment_close || !directive_comment(&comment, &single)) return true;
+        *input = comment;
+    }
+    return false;
+}
 
 static void directive_raw_body_comment(DirectiveInput *input) {
     DirectiveInput cursor = *input;
@@ -196,21 +224,16 @@ static void directive_raw_body_comment(DirectiveInput *input) {
         }
         while (directive_has(&cursor, cursor.index) && directive_peek(&cursor) != '\n') {
             int32_t c = directive_next(&cursor);
-            if (unfinished || directive_label_skip_quote(&cursor, c) || c != '/' || directive_peek(&cursor) != '*') continue;
-            DirectiveInput comment = cursor;
-            bool single = false;
-            if (cursor.byte <= cursor.buffer->last_comment_close && directive_comment(&comment, &single)) cursor = comment;
-            else unfinished = true;
+            if (!unfinished) unfinished = directive_recovery_unclosed_comment(&cursor, c);
         }
     }
 }
 
-static void directive_raw_recover(DirectiveInput *input, uint32_t quote_byte, bool record) {
+static void directive_raw_recover(DirectiveInput *input, uint32_t quote_byte) {
     while (directive_has(input, input->index) && !directive_newline(directive_character(input, input->index)))
         directive_physical_next(input);
-    if (!record) return;
-    directive_raw_body_comment(input);
     if (input->buffer->raw_directive_start) {
+        directive_raw_body_comment(input);
         directive_spans_push(input->buffer->unclosed_raw, *input->buffer->raw_directive_start + 1, quote_byte);
         directive_spans_push(input->buffer->raw_boundaries, quote_byte, input->byte);
         input->buffer->failed |= input->buffer->raw_boundaries->failed;
