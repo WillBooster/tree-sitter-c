@@ -464,6 +464,9 @@ module.exports = Object.assign(
         [sym('pointer_declarator'), sym('abstract_pointer_declarator'), sym('_selected_function_pointer')],
         [sym('_guarded_declarator_name'), sym('macro_specifier')],
         [sym('_pointer_guarded_name')],
+        [sym('preproc_if_in_declarator_name'), sym('_declarator_name_arm')],
+        [sym('preproc_if_in_name_preamble'), sym('preproc_if_in_declarator_name'), sym('_declarator_name_arm')],
+        [sym('preproc_else_in_name_tail'), sym('_declarator_name_arm')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -674,6 +677,19 @@ module.exports = Object.assign(
           'inline',
           '_Generic',
           '_Atomic',
+          '_Alignas',
+          '_Alignof',
+          '_Noreturn',
+          '_Thread_local',
+          '_BitInt',
+          'alignas',
+          'alignof',
+          'typeof',
+          'typeof_unqual',
+          'constexpr',
+          'nullptr',
+          'true',
+          'false',
         ],
       },
 
@@ -860,11 +876,9 @@ module.exports = Object.assign(
         ...preprocIf('_in_name_tail', () => sym('_declarator_name_arm'), 0, false),
         _declarator_name_arm: ($) =>
           seq(
-            repeat(sym('_declarator_name_directive')),
-            repeat(choice($.attribute_specifier, $.attribute_declaration)),
+            repeat(choice(sym('_declarator_name_directive'), $.attribute_specifier, $.attribute_declaration)),
             sym('_guarded_declarator_name'),
-            repeat(choice($.attribute_specifier, $.attribute_declaration)),
-            repeat(sym('_declarator_name_directive'))
+            repeat(choice(sym('_declarator_name_directive'), $.attribute_specifier, $.attribute_declaration))
           ),
         _guarded_declarator_name: ($) =>
           choice(
@@ -875,7 +889,11 @@ module.exports = Object.assign(
             alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef'))
           ),
         _pointer_guarded_name: ($) => pointerDeclaratorRule($, sym('_guarded_declarator_name')),
-        _grouped_guarded_name: ($) => parenthesizedDeclaratorRule($, sym('_guarded_declarator_name')),
+        _grouped_guarded_name: ($) =>
+          parenthesizedDeclaratorRule(
+            $,
+            seq(repeat(choice($.attribute_specifier, $.attribute_declaration)), sym('_guarded_declarator_name'))
+          ),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
         ...preprocIf('_in_enumerator_list', () => sym('_enumerator_list_item')),

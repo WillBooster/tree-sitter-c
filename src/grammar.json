@@ -5404,15 +5404,12 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "_declarator_name_directive"
-          }
-        },
-        {
-          "type": "REPEAT",
-          "content": {
             "type": "CHOICE",
             "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_declarator_name_directive"
+              },
               {
                 "type": "SYMBOL",
                 "name": "attribute_specifier"
@@ -5435,6 +5432,10 @@
             "members": [
               {
                 "type": "SYMBOL",
+                "name": "_declarator_name_directive"
+              },
+              {
+                "type": "SYMBOL",
                 "name": "attribute_specifier"
               },
               {
@@ -5442,13 +5443,6 @@
                 "name": "attribute_declaration"
               }
             ]
-          }
-        },
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_declarator_name_directive"
           }
         }
       ]
@@ -5623,8 +5617,29 @@
               "type": "FIELD",
               "name": "declarator",
               "content": {
-                "type": "SYMBOL",
-                "name": "_guarded_declarator_name"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "attribute_specifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "attribute_declaration"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_guarded_declarator_name"
+                  }
+                ]
               }
             },
             {
@@ -5666,8 +5681,29 @@
                     "type": "FIELD",
                     "name": "declarator",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "_guarded_declarator_name"
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "attribute_specifier"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "attribute_declaration"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_guarded_declarator_name"
+                        }
+                      ]
                     }
                   },
                   {
@@ -37896,6 +37932,19 @@
       "_pointer_guarded_name"
     ],
     [
+      "preproc_if_in_declarator_name",
+      "_declarator_name_arm"
+    ],
+    [
+      "preproc_if_in_name_preamble",
+      "preproc_if_in_declarator_name",
+      "_declarator_name_arm"
+    ],
+    [
+      "preproc_else_in_name_tail",
+      "_declarator_name_arm"
+    ],
+    [
       "sized_type_specifier"
     ],
     [
@@ -38471,6 +38520,58 @@
       {
         "type": "STRING",
         "value": "_Atomic"
+      },
+      {
+        "type": "STRING",
+        "value": "_Alignas"
+      },
+      {
+        "type": "STRING",
+        "value": "_Alignof"
+      },
+      {
+        "type": "STRING",
+        "value": "_Noreturn"
+      },
+      {
+        "type": "STRING",
+        "value": "_Thread_local"
+      },
+      {
+        "type": "STRING",
+        "value": "_BitInt"
+      },
+      {
+        "type": "STRING",
+        "value": "alignas"
+      },
+      {
+        "type": "STRING",
+        "value": "alignof"
+      },
+      {
+        "type": "STRING",
+        "value": "typeof"
+      },
+      {
+        "type": "STRING",
+        "value": "typeof_unqual"
+      },
+      {
+        "type": "STRING",
+        "value": "constexpr"
+      },
+      {
+        "type": "STRING",
+        "value": "nullptr"
+      },
+      {
+        "type": "STRING",
+        "value": "true"
+      },
+      {
+        "type": "STRING",
+        "value": "false"
       }
     ]
   }
