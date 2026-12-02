@@ -1509,7 +1509,16 @@ module.exports = Object.assign(
         attributed_declarator: ($) => seq($._unattributed_declarator, repeat1($.attribute_declaration)),
 
         _gnu_attributed_declarator: ($) =>
-          seq($._trailing_macro_object_declarator, optional($.gnu_asm_expression), $._gnu_object_attributes),
+          seq(
+            choice($._trailing_macro_object_declarator, alias(sym('_gnu_function_pointer'), $.function_declarator)),
+            optional($.gnu_asm_expression),
+            $._gnu_object_attributes
+          ),
+        _gnu_function_pointer: ($) =>
+          seq(
+            field('declarator', alias($._initialized_parenthesized_declarator, $.parenthesized_declarator)),
+            field('parameters', $.parameter_list)
+          ),
         _gnu_object_attributes: ($) => {
           const annotation = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
           return prec.right(

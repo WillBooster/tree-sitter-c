@@ -14082,8 +14082,22 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_trailing_macro_object_declarator"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_trailing_macro_object_declarator"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_gnu_function_pointer"
+              },
+              "named": true,
+              "value": "function_declarator"
+            }
+          ]
         },
         {
           "type": "CHOICE",
@@ -14100,6 +14114,32 @@
         {
           "type": "SYMBOL",
           "name": "_gnu_object_attributes"
+        }
+      ]
+    },
+    "_gnu_function_pointer": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_initialized_parenthesized_declarator"
+            },
+            "named": true,
+            "value": "parenthesized_declarator"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "parameters",
+          "content": {
+            "type": "SYMBOL",
+            "name": "parameter_list"
+          }
         }
       ]
     },
