@@ -149,17 +149,38 @@ static bool directive_label_has_open_comment(DirectiveInput input) {
 static uint32_t directive_raw_node(RawDelimiterIndex *index, const char *word, unsigned length, bool insert);
 static void directive_index_closings(DirectiveInput scan);
 
-static bool directive_raw_close(DirectiveInput *candidate, const char *delimiter, unsigned length);
+static bool directive_raw_close(DirectiveInput *candidate, const char *delimiter, unsigned length, uint32_t limit);
 
 static void directive_raw_recover(DirectiveInput *input, uint32_t quote_byte);
 
-static void directive_mark_raw_close(DirectiveInput *candidate, DirectiveInput body, uint32_t quote) {
+static void directive_mark_raw_close(DirectiveInput *candidate, DirectiveInput body, uint32_t quote, uint32_t match_end) {
     DirectiveBuffer *buffer = body.buffer;
-    if (quote >= buffer->mark_comment_end || buffer->mark_comment_end >= candidate->byte) return;
-    directive_spans_push(buffer->mark_crossings, quote, candidate->byte);
+    if (quote >= buffer->mark_comment_end || buffer->mark_comment_end >= match_end) return;
+    directive_spans_push(buffer->mark_crossings, quote, match_end);
     buffer->failed |= buffer->mark_crossings->failed;
     while (body.byte < buffer->mark_comment_end) directive_next(&body);
     *candidate = body;
+}
+
+static bool directive_raw_end(DirectiveInput *input, DirectiveInput body, uint32_t quote_byte, const char *delimiter, unsigned length) {
+    DirectiveInput candidate = body;
+    RawDelimiterIndex *index = &input->buffer->raw_closings;
+    uint32_t limit = quote_byte < input->buffer->mark_comment_end ? input->buffer->mark_comment_end : UINT32_MAX;
+    if (!index->count && limit != UINT32_MAX) directive_index_closings(body);
+    uint32_t node = index->count ? directive_raw_node(index, delimiter, length, false) : 0;
+    if (!index->count || (node && index->nodes[node].last_quote >= body.byte)) {
+        if (directive_raw_close(&candidate, delimiter, length, limit)) {
+            directive_mark_raw_close(&candidate, body, quote_byte, candidate.byte);
+            *input = candidate;
+            return true;
+        }
+        if (node && limit != UINT32_MAX && index->nodes[node].last_quote >= limit) {
+            directive_mark_raw_close(input, body, quote_byte, limit + 1);
+            return true;
+        }
+        if (!index->count) directive_index_closings(body);
+    }
+    return false;
 }
 
 static bool directive_raw(DirectiveInput *input) {
@@ -173,18 +194,8 @@ static bool directive_raw(DirectiveInput *input) {
         if (length == 16 || c < 0x21 || c > 0x7e || c == ')' || c == '\\') return false;
         delimiter[length++] = (char)c;
     }
-    DirectiveInput body = candidate;
-    RawDelimiterIndex *index = &input->buffer->raw_closings;
-    uint32_t node = index->count ? directive_raw_node(index, delimiter, length, false) : 0;
-    if (!index->count || (node && index->nodes[node].last_quote >= body.byte)) {
-        if (directive_raw_close(&candidate, delimiter, length)) {
-            directive_mark_raw_close(&candidate, body, quote_byte);
-            *input = candidate;
-            return true;
-        }
-        if (!index->count) directive_index_closings(body);
-    }
-    *input = body;
+    if (directive_raw_end(input, candidate, quote_byte, delimiter, length)) return true;
+    *input = candidate;
     directive_raw_recover(input, quote_byte);
     return true;
 }
@@ -241,8 +252,8 @@ static void directive_raw_recover(DirectiveInput *input, uint32_t quote_byte) {
     }
 }
 
-static bool directive_raw_close(DirectiveInput *candidate, const char *delimiter, unsigned length) {
-    while (directive_has(candidate, candidate->index)) {
+static bool directive_raw_close(DirectiveInput *candidate, const char *delimiter, unsigned length, uint32_t limit) {
+    while (candidate->byte < limit && directive_has(candidate, candidate->index)) {
         if (directive_physical_next(candidate) != ')') continue;
         DirectiveInput closing = *candidate;
         unsigned matched = 0;
