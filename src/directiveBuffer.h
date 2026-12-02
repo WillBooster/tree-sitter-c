@@ -332,7 +332,7 @@ static uint32_t directive_fill_units(DirectiveBuffer *buffer, uint32_t limit) {
     uint16_t *page = buffer->characters[index >> DIRECTIVE_PAGE_SHIFT] + (index & (DIRECTIVE_PAGE_SIZE - 1));
     uint32_t length = 0, c = 0;
     uint8_t seen = 0;
-    while (length < count && (c = directive_unit(units, size, length)) < UNIT_CLASS_COUNT) {
+    while (length < count && (c = directive_unit(units, size, length)) < UNIT_CLASS_COUNT && c != '\\') {
         page[length++] = (uint16_t)c;
         seen |= buffer->classes[c];
         if (directive_newline((int32_t)c)) break;
@@ -404,7 +404,7 @@ static bool directive_append_ascii(DirectiveBuffer *buffer, uint16_t c) {
 
 static inline void directive_note(DirectiveBuffer *buffer, uint32_t c) {
     buffer->recent = buffer->recent << 8 | (c < 0x80 ? c : 0);
-    if (directive_pragma_word(buffer->recent)) buffer->pragma = true;
+    if (directive_pragma_word(buffer->recent) || (c == '\\' && directive_pragma_pending(buffer->recent >> 8))) buffer->pragma = true;
 }
 
 static bool directive_reserve(DirectiveBuffer *buffer, unsigned width) {
