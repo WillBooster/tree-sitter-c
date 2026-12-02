@@ -15585,8 +15585,17 @@
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "SYMBOL",
-              "name": "_gnu_attributed_declarator"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_gnu_attributed_declarator"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_braced_attributed_object_declarator"
+                }
+              ]
             },
             "named": true,
             "value": "attributed_declarator"
@@ -15612,6 +15621,45 @@
               }
             ]
           }
+        }
+      ]
+    },
+    "_braced_attributed_object_declarator": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_trailing_macro_object_declarator"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_braced_leading_macro_attribute_specifier"
+          },
+          "named": true,
+          "value": "attribute_specifier"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "gnu_asm_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_gnu_object_attributes"
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },

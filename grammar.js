@@ -1682,7 +1682,19 @@ module.exports = Object.assign(
             prec.dynamic(PREC.ATTRIBUTED_INITIALIZER, sym('_gnu_attributed_init_declarator'))
           ),
         _gnu_attributed_init_declarator: ($) =>
-          initDeclaratorRule($, alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)),
+          initDeclaratorRule(
+            $,
+            alias(
+              choice(sym('_gnu_attributed_declarator'), sym('_braced_attributed_object_declarator')),
+              $.attributed_declarator
+            )
+          ),
+        _braced_attributed_object_declarator: ($) =>
+          seq(
+            $._trailing_macro_object_declarator,
+            alias($._braced_leading_macro_attribute_specifier, $.attribute_specifier),
+            optional(choice($.gnu_asm_expression, $._gnu_object_attributes))
+          ),
         _guarded_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_guarded_initialized_declarator'), $._declarator)),
         _guarded_initialized_declarator: ($) => $._declaration_declarator,
