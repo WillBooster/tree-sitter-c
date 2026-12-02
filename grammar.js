@@ -840,6 +840,7 @@ module.exports = Object.assign(
           choice(
             seq($.enumerator, ','),
             $._enumerator_macro,
+            seq(choice($.preproc_call, $.preproc_include), ','),
             prec.right(repeat1(choice($.preproc_call, $.preproc_include, $.preproc_def, $.preproc_function_def))),
             alias(sym('preproc_if_in_enumerator_list'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef'))
@@ -1751,7 +1752,7 @@ module.exports = Object.assign(
                 $._enumerator_macro,
                 alias(sym('preproc_if_in_enumerator_list'), sym('preproc_if')),
                 alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef')),
-                seq($.preproc_call, ','),
+                seq(choice($.preproc_call, $.preproc_include), ','),
                 $.preproc_def,
                 $.preproc_function_def,
                 $.preproc_include,
