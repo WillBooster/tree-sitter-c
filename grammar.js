@@ -450,6 +450,7 @@ module.exports = Object.assign(
         [$.type_specifier, $._sized_bit_int_specifier],
         [sym('_guarded_logical_operand'), sym('expression')],
         [sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_logical_value')],
+        [sym('_guarded_condition'), sym('_guarded_ternary'), sym('_guarded_logical_middle')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -830,6 +831,33 @@ module.exports = Object.assign(
           0,
           false
         ),
+        _guarded_condition: ($) =>
+          choice(
+            alias(sym('_guarded_logical_middle'), $.binary_expression),
+            alias(sym('_guarded_ternary'), $.conditional_expression),
+            alias(sym('_guarded_condition_assignment'), $.assignment_expression)
+          ),
+        _guarded_ternary: ($) =>
+          prec.right(
+            PREC.CONDITIONAL,
+            seq(
+              field('condition', alias(sym('_guarded_logical_middle'), $.binary_expression)),
+              repeat(logicalDirective('suffix')),
+              '?',
+              optional(field('consequence', choice($.expression, $.comma_expression))),
+              ':',
+              field('alternative', $.expression)
+            )
+          ),
+        _guarded_condition_assignment: ($) =>
+          prec.right(
+            PREC.ASSIGNMENT,
+            seq(
+              field('left', $._assignment_left_expression),
+              field('operator', assignmentOperator()),
+              field('right', sym('_guarded_condition'))
+            )
+          ),
         _guarded_logical_middle: ($) =>
           choice(
             ...['&&', '||'].map((op) =>
@@ -2130,10 +2158,7 @@ module.exports = Object.assign(
             optional(
               seq(
                 repeat(logicalDirective('prefix')),
-                field(
-                  'condition',
-                  choice($.expression, $.comma_expression, alias(sym('_guarded_logical_middle'), $.binary_expression))
-                ),
+                field('condition', choice($.expression, $.comma_expression, sym('_guarded_condition'))),
                 repeat(logicalDirective('suffix'))
               )
             ),
@@ -2461,7 +2486,7 @@ module.exports = Object.assign(
               $.compound_statement,
               seq(
                 repeat(logicalDirective('prefix')),
-                choice($.expression, $.comma_expression, alias(sym('_guarded_logical_middle'), $.binary_expression)),
+                choice($.expression, $.comma_expression, sym('_guarded_condition')),
                 repeat(logicalDirective('suffix'))
               )
             ),
