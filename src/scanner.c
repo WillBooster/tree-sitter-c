@@ -43,6 +43,8 @@ enum TokenType {
     PREPROC_DIRECTIVE,
     FIELD_QUALIFIER_IFDEF,
     FIELD_QUALIFIER_IFNDEF,
+    IMPLICIT_NAME_ENDIF,
+    GUARDED_STATEMENT_MACRO,
     TOKEN_COUNT
 };
 
@@ -200,7 +202,7 @@ static inline bool any_attribute_valid(const bool *valid_symbols) {
         "attribute tokens are contiguous");
     uint32_t bits = 0;
     memcpy(&bits, valid_symbols + FUNCTION_ATTRIBUTE_START, 4);
-    return bits != 0 || valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START];
+    return bits != 0 || valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START] || valid_symbols[GUARDED_STATEMENT_MACRO];
 }
 
 static bool in_error_recovery(const bool *valid_symbols) {
@@ -216,8 +218,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 35, "trailing tokens are all extras");
-    return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 37, "trailing tokens are all extras");
+    return !valid_symbols[GUARDED_STATEMENT_MACRO] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
 // Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since
@@ -284,6 +286,16 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
         lexer->result_symbol = GNU_RAW_STRING_BODY;
         return true;
     }
+    if (!error_recovery && valid_symbols[IMPLICIT_NAME_ENDIF] && strcmp(word, "endif") == 0) {
+        TSLexerCheckpoint end;
+        lexer->get_mark_end_checkpoint(lexer, &end);
+        bool parameters = scan_pragma_spacing_with(lexer, &(PragmaTrivia){empty_directives_skip, state}) && lexer->lookahead == '(';
+        lexer->mark_end_at(lexer, &end);
+        if (parameters) {
+            lexer->result_symbol = IMPLICIT_NAME_ENDIF;
+            return true;
+        }
+    }
     bool ifdef = strcmp(word, "ifdef") == 0;
     bool conditional = !error_recovery && (valid_symbols[LEADING_CONDITIONAL_MARKER_IFDEF] ||
         valid_symbols[LEADING_CONDITIONAL_MARKER_IFNDEF] || valid_symbols[CONDITIONAL_MARKER_IFDEF] ||
@@ -311,7 +323,7 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
     if (!can_start_braced && !starts_macro_scan(c, consumed_backslash)) return false;
     static const TSSymbol attribute_tokens[] = {
         FUNCTION_ATTRIBUTE_START, POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX, POST_TYPE_FUNCTION_ATTRIBUTE_START,
-        TRAILING_MACRO_ATTRIBUTE_NAME, TRAILING_OBJECT_DECLARATION_START, BRACED_FUNCTION_ATTRIBUTE_START,
+        TRAILING_MACRO_ATTRIBUTE_NAME, TRAILING_OBJECT_DECLARATION_START, BRACED_FUNCTION_ATTRIBUTE_START, GUARDED_STATEMENT_MACRO,
     };
     const MacroAttributeSymbols symbols = {
         .trivia = {empty_directives_skip, state},
@@ -320,6 +332,7 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
         .object_start = TRAILING_OBJECT_DECLARATION_START,
         .allow_pragma = valid_symbols[PRAGMA_OPERATOR],
         .allow_object_start = valid_symbols[TRAILING_OBJECT_DECLARATION_START],
+        .bare_guard = valid_symbols[GUARDED_STATEMENT_MACRO] ? GUARDED_STATEMENT_MACRO : 0,
         .braced_start = BRACED_FUNCTION_ATTRIBUTE_START,
         .allow_braced_start = valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START],
     };

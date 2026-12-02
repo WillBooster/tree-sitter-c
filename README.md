@@ -91,8 +91,9 @@ Keep preprocessor argument/newline handling ahead of annotation lookahead.
 Port `preproc_argument_mode` selection together with `scan_preproc_arg` so tokenized pragmas retain raw bodies.
 Append `_gnu_raw_string_body` and `_raw_macro_type_tail` in their inherited enum slots and port their dispatch from `src/scanner.c`.
 A derived grammar overriding `raw_string_literal` can keep its own body scanner, but must retain the inherited enum slots.
-Port `_field_qualifier_ifdef` and `_field_qualifier_ifndef` in the final external slots and set the matching
+Port `_field_qualifier_ifdef` and `_field_qualifier_ifndef` in their inherited external slots and set the matching
 `qualifier_ifdef` and `qualifier_ifndef` fields on `ConditionalMacroSymbols` for qualifiers after a field type.
+For conditional function names, port `_implicit_name_endif` and the `_guarded_statement_macro` token after the field qualifiers. The closing directive checks the following parameter list. The statement token preserves macro-cased markers immediately before a block conditional.
 Port `_conditional_marker_ifdef`, `_conditional_marker_ifndef`, `_leading_conditional_marker_ifdef`, and
 `_leading_conditional_marker_ifndef` with `scan_conditional_macro_after_keyword`. Require `empty_directives_at_start` at the opening
 `#` before this dispatch, including after skipped whitespace. The leading pair checks a following type prefix;

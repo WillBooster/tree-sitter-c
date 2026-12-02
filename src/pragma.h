@@ -55,6 +55,7 @@ static bool scan_pragma_argument(TSLexer *lexer);
 static bool scan_pragma_spacing(TSLexer *lexer);
 static bool scan_pragma_comment(TSLexer *lexer);
 static bool scan_preproc_line_comment(TSLexer *lexer);
+static void skip_preproc_line_tail(TSLexer *lexer);
 static bool scan_preproc_block_comment(TSLexer *lexer);
 static bool scan_pragma_spacing_with(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool scan_pragma_empty(TSLexer *lexer, const PragmaTrivia *trivia);
@@ -171,12 +172,16 @@ static bool scan_pragma_comment(TSLexer *lexer) {
 
 static bool scan_preproc_line_comment(TSLexer *lexer) {
     lexer->advance(lexer, false);
+    skip_preproc_line_tail(lexer);
+    return true;
+}
+
+static void skip_preproc_line_tail(TSLexer *lexer) {
     while (!pragma_eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
         int32_t c = lexer->lookahead;
         lexer->advance(lexer, false);
         if (c == '\\') scan_preproc_newline(lexer, false);
     }
-    return true;
 }
 
 static bool scan_preproc_block_comment(TSLexer *lexer) {

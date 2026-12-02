@@ -24,7 +24,7 @@ static bool conditional_macro_directive(TSLexer *lexer, MacroName *name);
 static bool conditional_macro_marker_line(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped, bool *qualifier);
 static bool conditional_macro_closing(TSLexer *lexer);
 static bool conditional_macro_qualifier_declarator(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped);
-static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped, bool qualifier);
+static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped, bool qualifier, bool *group);
 static bool conditional_macro_skip_lines(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
 static bool conditional_macro_reserved_word(const ConditionalMacroSymbols *symbols, const char *word);
 static bool conditional_macro_modifier_group(TSLexer *lexer, const ConditionalMacroSymbols *symbols, const char *word, bool *escaped);
@@ -42,9 +42,14 @@ static bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifdef, con
     bool escaped = false;
     bool qualifier = false;
     if (!conditional_macro_body(lexer, symbols, &escaped, &qualifier)) return false;
-    if (leading && conditional_macro_type_prefix(lexer, symbols, escaped, qualifier)) {
-        lexer->result_symbol = leading_symbol;
-        return true;
+    bool group = false;
+    if (leading || (generic && !escaped && lexer->lookahead < 128 && strchr("()_[", lexer->lookahead))) {
+        bool type = conditional_macro_type_prefix(lexer, symbols, escaped, qualifier, &group);
+        if (generic && group && !qualifier) return false;
+        if (leading && type) {
+            lexer->result_symbol = leading_symbol;
+            return true;
+        }
     }
     if (field && qualifier) {
         lexer->result_symbol = qualifier_symbol;
@@ -84,9 +89,20 @@ static ConditionalMacroPrefix conditional_macro_prefix_kind(const ConditionalMac
 
 static ConditionalMacroPrefix conditional_macro_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
 
-static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped, bool qualifier) {
+static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped, bool qualifier, bool *group) {
     ConditionalMacroPrefix kind;
     do {
+        if (!escaped && (lexer->lookahead == '(' || lexer->lookahead == ')')) {
+            *group = true;
+            if (lexer->lookahead != '(') return false;
+            lexer->advance(lexer, false);
+            MacroName name = {.ascii = true};
+            if (!conditional_macro_skip_lines(lexer, symbols, &escaped) || !conditional_macro_word(lexer, &name, escaped) ||
+                !conditional_macro_skip_lines(lexer, symbols, &escaped) || lexer->lookahead != ')') return false;
+            lexer->advance(lexer, false);
+            if (conditional_macro_skip_lines(lexer, symbols, &escaped) && (lexer->lookahead == '(' || lexer->lookahead == '[')) *group = false;
+            return false;
+        }
         kind = conditional_macro_prefix(lexer, symbols, &escaped);
     } while (kind == CONDITIONAL_MODIFIER);
     if (kind == CONDITIONAL_TYPE) return true;
@@ -122,6 +138,11 @@ static bool conditional_macro_qualifier_declarator(TSLexer *lexer, const Conditi
     }
 }
 
+static ConditionalMacroPrefix conditional_macro_pragma_trivia(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped) {
+    PragmaTrivia trivia = {.skip_empty = symbols->skip_empty, .empty_context = symbols->empty_context};
+    return scan_pragma_suffix_end_with(lexer, false, &trivia) && conditional_macro_skip_lines(lexer, symbols, escaped) ? CONDITIONAL_MODIFIER : CONDITIONAL_INVALID;
+}
+
 static ConditionalMacroPrefix conditional_macro_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped) {
     if (lexer->lookahead == '[') {
         return conditional_macro_attribute_declaration(lexer, symbols, escaped) ? CONDITIONAL_MODIFIER : CONDITIONAL_INVALID;
@@ -129,6 +150,7 @@ static ConditionalMacroPrefix conditional_macro_prefix(TSLexer *lexer, const Con
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName type = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
     if (!conditional_macro_word(lexer, &type, *escaped)) return CONDITIONAL_INVALID;
+    if (type.ascii && strcmp(word, pragma_word) == 0) return conditional_macro_pragma_trivia(lexer, symbols, escaped);
     ConditionalMacroPrefix kind = conditional_macro_prefix_kind(symbols, &type, word);
     if (kind == CONDITIONAL_TYPE) return kind;
     if (!conditional_macro_skip_lines(lexer, symbols, escaped)) return CONDITIONAL_INVALID;
@@ -140,7 +162,6 @@ static ConditionalMacroPrefix conditional_macro_prefix(TSLexer *lexer, const Con
 }
 
 static ConditionalMacroPrefix conditional_macro_prefix_kind(const ConditionalMacroSymbols *symbols, const MacroName *name, const char *word) {
-    if (name->ascii && strcmp(word, pragma_word) == 0) return CONDITIONAL_MODIFIER;
     if (!name->ascii) return CONDITIONAL_ALIAS;
     if (!function_macro_keyword(word)) {
         return conditional_macro_reserved_word(symbols, word) ? CONDITIONAL_RESERVED : CONDITIONAL_ALIAS;
@@ -163,7 +184,9 @@ static bool conditional_macro_reserved_word(const ConditionalMacroSymbols *symbo
 }
 
 static bool conditional_macro_modifier_group(TSLexer *lexer, const ConditionalMacroSymbols *symbols, const char *word, bool *escaped) {
-    if (!function_macro_attribute_keyword(word, true) || lexer->lookahead != '(') return true;
+    bool grouped = function_macro_word_in(word, function_macro_group_modifiers,
+        sizeof(function_macro_group_modifiers) / sizeof(function_macro_group_modifiers[0]));
+    if (!grouped || lexer->lookahead != '(') return true;
     return function_macro_modifier_balanced(lexer, '(', ')', &(PragmaTrivia){symbols->skip_empty, symbols->empty_context}) && conditional_macro_skip_lines(lexer, symbols, escaped);
 }
 
