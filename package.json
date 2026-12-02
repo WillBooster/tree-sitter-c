@@ -20,6 +20,7 @@
     "tree-sitter.json",
     "*.wasm",
     "src/grammarKeywords.cjs",
+    "src/grammarRuleNames.d.ts",
     "script/buildIdentifierTables.mjs",
     "src/pragma.h",
     "src/identifier.h",
