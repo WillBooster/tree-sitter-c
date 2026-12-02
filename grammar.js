@@ -451,6 +451,7 @@ module.exports = Object.assign(
         [sym('_guarded_logical_operand'), sym('expression')],
         [sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_logical_value')],
         [sym('_guarded_condition'), sym('_guarded_ternary'), sym('_guarded_logical_middle')],
+        [sym('_guarded_logical_middle'), sym('_guarded_ternary_tail'), $.conditional_expression],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -880,7 +881,13 @@ module.exports = Object.assign(
             seq($._assignment_left_expression, field('operator', assignmentOperator())),
             seq(sym('_guarded_logical_operand'), '?', optional(choice($.expression, $.comma_expression)), ':')
           ),
-        _guarded_ternary_tail: ($) => seq('?', optional(choice($.expression, $.comma_expression)), ':', $.expression),
+        _guarded_ternary_tail: ($) =>
+          seq(
+            '?',
+            optional(choice($.expression, $.comma_expression)),
+            ':',
+            choice($.expression, sym('_guarded_condition'))
+          ),
         _guarded_logical_operand: ($) =>
           choice(sym('_non_assignment_primary'), alias(sym('_guarded_operand_binary'), $.binary_expression)),
         _guarded_operand_binary: () =>
@@ -2253,7 +2260,7 @@ module.exports = Object.assign(
               '?',
               optional(field('consequence', choice($.expression, $.comma_expression))),
               ':',
-              field('alternative', $.expression)
+              field('alternative', choice($.expression, sym('_guarded_condition')))
             )
           ),
 

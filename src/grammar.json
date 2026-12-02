@@ -6355,8 +6355,17 @@
           "value": ":"
         },
         {
-          "type": "SYMBOL",
-          "name": "expression"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_guarded_condition"
+            }
+          ]
         }
       ]
     },
@@ -22283,8 +22292,17 @@
             "type": "FIELD",
             "name": "alternative",
             "content": {
-              "type": "SYMBOL",
-              "name": "expression"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_guarded_condition"
+                }
+              ]
             }
           }
         ]
@@ -28286,6 +28304,11 @@
       "_guarded_condition",
       "_guarded_ternary",
       "_guarded_logical_middle"
+    ],
+    [
+      "_guarded_logical_middle",
+      "_guarded_ternary_tail",
+      "conditional_expression"
     ],
     [
       "sized_type_specifier"
