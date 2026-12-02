@@ -391,9 +391,11 @@ static bool directive_body_declaration(DirectiveInput input, int32_t c) {
 static void directive_body_quoted(DirectiveInput *cursor, int32_t c, bool word) {
     if (c == '"' || c == 39) { directive_label_skip_quote(cursor, c); return; }
     if (word || (c != 'R' && c != 'u' && c != 'U' && c != 'L')) return;
-    DirectiveInput raw = *cursor;
-    directive_recovery_word(&raw, c);
-    if (raw.index > cursor->index && directive_character(&raw, raw.index - 1) == '"') *cursor = raw;
+    DirectiveInput prefix = *cursor;
+    if (c == 'u' && directive_peek(&prefix) == '8') directive_next(&prefix);
+    if (c != 'R' && directive_next(&prefix) != 'R') return;
+    if (directive_peek(&prefix) != '"') return;
+    directive_recovery_word(cursor, c);
 }
 
 static void directive_body_newline(DirectiveInput *cursor, int32_t c) {
@@ -402,18 +404,24 @@ static void directive_body_newline(DirectiveInput *cursor, int32_t c) {
     if (directive_newline(next) && next != c) directive_physical_next(cursor);
 }
 
+static bool directive_body_comment_opener(DirectiveInput cursor, bool boundary) {
+    int32_t next = directive_peek(&cursor);
+    return next == '*' || (boundary && next == '/');
+}
+
 // code-gauge-allow functionNcss -- Physical line boundaries and lexical ownership are tracked together before resuming directive scanning.
 // code-gauge-allow functionCognitiveComplexity -- Recovery observes physical lines in raw text and preserves independently complete C tokens.
 static bool directive_raw_body_splice(DirectiveInput *input) {
     DirectiveInput cursor = *input, boundary = *input;
     directive_next(&cursor);
-    bool first = true, slash = false, joined = false, word = false;
+    bool first = true, slash = false, joined = false, word = false, token_boundary = true;
     while (directive_has(&cursor, cursor.index)) {
         DirectiveInput here = cursor;
         int32_t c = directive_physical_next(&cursor);
-        if (directive_horizontal(c)) { word = false; continue; }
+        if (directive_horizontal(c)) { word = false; token_boundary = true; continue; }
         if (directive_newline(c)) {
             word = false;
+            token_boundary = true;
             directive_body_newline(&cursor, c);
             boundary = here;
             first = true;
@@ -423,17 +431,18 @@ static bool directive_raw_body_splice(DirectiveInput *input) {
         }
         if (first && c == '#') { if (joined) *input = boundary; return joined; }
         if (first && preproc_word(c, false) && directive_body_declaration(cursor, c)) return false;
-        if (c == '/' && directive_has(&cursor, cursor.index) &&
-            (directive_character(&cursor, cursor.index) == '/' || directive_character(&cursor, cursor.index) == '*')) {
+        if (c == '/' && directive_body_comment_opener(cursor, token_boundary)) {
             bool line = false;
             if (!directive_comment(&cursor, &line)) return false;
             if (line) { first = true; joined = false; }
             slash = word = false;
+            token_boundary = true;
             continue;
         }
         directive_body_quoted(&cursor, c, word);
         first = false;
         word = preproc_word(c, true);
+        token_boundary = c == ';' || c == '{' || c == '}' || c == ')';
         slash = c == '\\';
     }
     return false;
