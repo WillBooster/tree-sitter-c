@@ -48,6 +48,14 @@
       {
         "type": "pointer_declarator",
         "named": true
+      },
+      {
+        "type": "preproc_if",
+        "named": true
+      },
+      {
+        "type": "preproc_ifdef",
+        "named": true
       }
     ]
   },
@@ -2091,14 +2099,6 @@
           {
             "type": "_type_declarator",
             "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
-            "named": true
           }
         ]
       },
@@ -2162,7 +2162,7 @@
       },
       "type": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "type_specifier",
@@ -3049,14 +3049,6 @@
           {
             "type": "attribute_specifier",
             "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
-            "named": true
           }
         ]
       }
@@ -3163,14 +3155,6 @@
           },
           {
             "type": "_type_declarator",
-            "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
             "named": true
           }
         ]
@@ -3438,6 +3422,10 @@
           "named": true
         },
         {
+          "type": "function_declarator",
+          "named": true
+        },
+        {
           "type": "function_definition",
           "named": true
         },
@@ -3586,6 +3574,10 @@
           "named": true
         },
         {
+          "type": "function_declarator",
+          "named": true
+        },
+        {
           "type": "function_definition",
           "named": true
         },
@@ -3702,6 +3694,10 @@
         },
         {
           "type": "field_declaration",
+          "named": true
+        },
+        {
+          "type": "function_declarator",
           "named": true
         },
         {
@@ -3931,6 +3927,10 @@
           "named": true
         },
         {
+          "type": "function_declarator",
+          "named": true
+        },
+        {
           "type": "function_definition",
           "named": true
         },
@@ -4076,6 +4076,10 @@
         },
         {
           "type": "field_declaration",
+          "named": true
+        },
+        {
+          "type": "function_declarator",
           "named": true
         },
         {

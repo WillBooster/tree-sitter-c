@@ -467,6 +467,18 @@ module.exports = Object.assign(
         [sym('preproc_if_in_declarator_name'), sym('_declarator_name_arm')],
         [sym('preproc_if_in_name_preamble'), sym('preproc_if_in_declarator_name'), sym('_declarator_name_arm')],
         [sym('preproc_else_in_name_tail'), sym('_declarator_name_arm')],
+        [
+          sym('preproc_if_in_declarator_name'),
+          sym('preproc_if_in_function_choice'),
+          sym('_function_choice_arm'),
+          sym('_declarator_name_arm'),
+        ],
+        [sym('_function_choice_arm'), sym('_declarator_name_arm')],
+        [sym('preproc_else_in_header'), sym('preproc_else_in_implicit_name')],
+        [sym('preproc_ifdef_in_header'), sym('preproc_ifdef_in_implicit_name')],
+        [sym('preproc_if_in_header'), sym('preproc_if_in_implicit_name')],
+        [sym('preproc_elifdef_in_header'), sym('preproc_elifdef_in_implicit_name')],
+        [sym('preproc_elif_in_header'), sym('preproc_elif_in_implicit_name')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -701,6 +713,7 @@ module.exports = Object.assign(
         _top_level_item: ($) =>
           choice(
             $.function_definition,
+            alias(sym('_implicit_conditional_function_definition'), $.function_definition),
             alias($._old_style_function_definition, $.function_definition),
             alias(sym('_conditional_function_definition'), $.function_definition),
             alias(sym('_conditional_old_style_function_definition'), $.function_definition),
@@ -874,6 +887,22 @@ module.exports = Object.assign(
           ),
         ...preprocIf('_in_declarator_name', () => sym('_declarator_name_arm'), 0, false),
         ...preprocIf('_in_name_tail', () => sym('_declarator_name_arm'), 0, false),
+        ...preprocIf('_in_implicit_name', () => reserved('declaratorName', sym('identifier')), 0, false),
+        ...preprocIf('_in_function_choice', () => sym('_function_choice_arm'), 0, false),
+        ...preprocIf('_in_function_tail', () => sym('_function_choice_arm'), 0, false),
+        _function_choice_arm: ($) =>
+          seq(
+            repeat(sym('_declarator_name_directive')),
+            alias(sym('_named_arm_function'), $.function_declarator),
+            repeat(sym('_declarator_name_directive'))
+          ),
+        _named_arm_function: ($) =>
+          seq(field('declarator', reserved('declaratorName', $.identifier)), field('parameters', $.parameter_list)),
+        _branch_function_declarator: () =>
+          choice(
+            alias(sym('preproc_if_in_function_choice'), sym('preproc_if')),
+            alias(sym('preproc_ifdef_in_function_choice'), sym('preproc_ifdef'))
+          ),
         _declarator_name_arm: ($) =>
           seq(
             repeat(choice(sym('_declarator_name_directive'), $.attribute_specifier, $.attribute_declaration)),
@@ -994,6 +1023,22 @@ module.exports = Object.assign(
           );
         },
 
+        _implicit_conditional_function_definition: ($) =>
+          seq(
+            field('declarator', alias(sym('_implicit_selected_function'), $.function_declarator)),
+            field('body', $.compound_statement)
+          ),
+        _implicit_selected_function: ($) =>
+          seq(
+            field(
+              'declarator',
+              choice(
+                alias(sym('preproc_if_in_implicit_name'), sym('preproc_if')),
+                alias(sym('preproc_ifdef_in_implicit_name'), sym('preproc_ifdef'))
+              )
+            ),
+            field('parameters', $.parameter_list)
+          ),
         function_definition: ($) =>
           functionDefinitionRule($, functionDefinitionSpecifiers($, declarationSpecifiers($, true)), false),
         _statement_function_definition: ($) =>
@@ -2965,7 +3010,12 @@ function functionDefinitionRule($, specifiers, oldStyle) {
     choice(
       seq(
         optional(choice(sym('_post_type_function_attribute_start'), sym('_braced_function_attribute_start'))),
-        field('declarator', oldStyle ? alias($._old_style_declarator, $._declarator) : $._declarator)
+        field(
+          'declarator',
+          oldStyle
+            ? alias($._old_style_declarator, $._declarator)
+            : choice($._declarator, sym('_branch_function_declarator'))
+        )
       ),
       seq(
         sym('_braced_function_attribute_start'),
@@ -3091,6 +3141,7 @@ function declarationDeclaratorRule($, functionDeclarator) {
     $.attributed_declarator,
     $.pointer_declarator,
     functionDeclarator,
+    sym('_branch_function_declarator'),
     $.array_declarator,
     $.parenthesized_declarator,
     $.identifier,
@@ -3217,15 +3268,18 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
  * @returns {import('./types/treeSitterDsl').RuleBuilders<string, string>}
  */
 function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
-  const requireName = suffix === '_in_declarator_name';
+  const functionChoice = suffix === '_in_function_choice';
+  const tail = functionChoice ? '_in_function_tail' : '_in_name_tail';
+  const requireName = suffix === '_in_declarator_name' || functionChoice;
+  const tailArm = suffix === '_in_name_tail' || suffix === '_in_function_tail';
   const lineEnd =
-    requireName || suffix === '_in_name_preamble' || suffix === '_in_name_tail'
+    requireName || suffix === '_in_name_preamble' || tailArm
       ? [repeat(choice(sym('comment'), sym('pragma_operator'))), sym('_preproc_newline')]
       : [];
   const conditionalEnd = [...lineEnd.slice(0, -1), alias(token(/\r\n?|\n\r?/), '\n')];
   /** @param {Parameters<typeof content>[0]} $ */
   const arm = ($) => {
-    if (suffix === '_in_name_tail') return choice(content($), repeat(sym('_declarator_name_directive')));
+    if (tailArm) return choice(content($), repeat(sym('_declarator_name_directive')));
     return requireName ? content($) : repeatContent ? repeat(content($)) : optional(content($));
   };
   function alternativeBlock(target = suffix) {
@@ -3240,7 +3294,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
   const branches = ($) => {
     if (!requireName) return seq(arm($), field('alternative', optional(alternativeBlock())));
     return choice(
-      seq(content($), field('alternative', optional(alternativeBlock('_in_name_tail')))),
+      seq(content($), field('alternative', optional(alternativeBlock(tail)))),
       seq(repeat(sym('_declarator_name_directive')), field('alternative', alternativeBlock()))
     );
   };
