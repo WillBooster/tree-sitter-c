@@ -481,6 +481,7 @@ module.exports = Object.assign(
         ],
         [sym('_guarded_condition_comma')],
         [sym('comma_expression')],
+        [sym('_guarded_condition'), sym('_guarded_logical_middle')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -855,20 +856,19 @@ module.exports = Object.assign(
           0,
           false
         ),
-        _guarded_condition: ($) =>
-          choice(
-            seq(
-              repeat1(logicalDirective('prefix')),
-              choice($.expression, logicalDirective('value')),
-              repeat(logicalDirective('suffix'))
-            ),
-            seq(choice($.expression, logicalDirective('value')), repeat1(logicalDirective('suffix'))),
+        _guarded_condition: ($) => {
+          const middle = alias(sym('_guarded_logical_middle'), $.binary_expression);
+          const operand = choice($.expression, logicalDirective('value'), middle);
+          return choice(
+            seq(repeat1(logicalDirective('prefix')), operand, repeat(logicalDirective('suffix'))),
+            seq(operand, repeat1(logicalDirective('suffix'))),
             alias(sym('_guarded_condition_comma'), $.comma_expression),
             logicalDirective('value'),
-            alias(sym('_guarded_logical_middle'), $.binary_expression),
+            middle,
             alias(sym('_guarded_ternary'), $.conditional_expression),
             alias(sym('_guarded_condition_assignment'), $.assignment_expression)
-          ),
+          );
+        },
         _guarded_condition_comma: ($) =>
           seq(
             field('left', sym('_guarded_condition')),

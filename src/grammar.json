@@ -6625,6 +6625,15 @@
                       "value": "preproc_ifdef"
                     }
                   ]
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_guarded_logical_middle"
+                  },
+                  "named": true,
+                  "value": "binary_expression"
                 }
               ]
             },
@@ -6688,6 +6697,15 @@
                       "value": "preproc_ifdef"
                     }
                   ]
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_guarded_logical_middle"
+                  },
+                  "named": true,
+                  "value": "binary_expression"
                 }
               ]
             },
@@ -40565,6 +40583,10 @@
     ],
     [
       "comma_expression"
+    ],
+    [
+      "_guarded_condition",
+      "_guarded_logical_middle"
     ],
     [
       "sized_type_specifier"
