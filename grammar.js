@@ -1447,9 +1447,13 @@ module.exports = Object.assign(
 
         _braced_macro_declarator: ($) => alias(sym('_braced_macro_function_declarator'), $.function_declarator),
         _braced_macro_function_declarator: ($) =>
-          seq(
-            field('declarator', $.identifier),
-            field('parameters', alias(sym('_braced_macro_attribute_argument_list'), $.parameter_list))
+          prec.right(
+            seq(
+              field('declarator', $.identifier),
+              field('parameters', alias(sym('_braced_macro_attribute_argument_list'), $.parameter_list)),
+              optional($.gnu_asm_expression),
+              repeat($.attribute_specifier)
+            )
           ),
 
         _field_declarator: ($) =>
