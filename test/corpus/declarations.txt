@@ -1435,3 +1435,33 @@ _Atomic int qualified;
     (type_qualifier)
     (primitive_type)
     (identifier)))
+
+==================
+Function name selected by conditional preprocessing
+==================
+
+int
+#if 0
+foo
+#else
+main
+#endif
+(void) { return 0; }
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (preproc_if
+        condition: (number_literal)
+        (identifier)
+        alternative: (preproc_else
+          (identifier)))
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (return_statement
+        (number_literal)))))

@@ -783,6 +783,17 @@ module.exports = Object.assign(
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
         ...preprocIf('', () => sym('_block_item')),
         ...preprocIf('_in_statement', () => sym('_block_item')),
+        ...preprocIf(
+          '_in_declarator_name',
+          () =>
+            choice(
+              sym('identifier'),
+              alias(sym('preproc_if_in_declarator_name'), sym('preproc_if')),
+              alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef'))
+            ),
+          0,
+          false
+        ),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
         ...preprocIf('_in_enumerator_list', () => sym('_enumerator_list_item')),
@@ -1474,7 +1485,14 @@ module.exports = Object.assign(
           prec.right(
             1,
             seq(
-              field('declarator', $._declarator),
+              field(
+                'declarator',
+                choice(
+                  $._declarator,
+                  alias(sym('preproc_if_in_declarator_name'), sym('preproc_if')),
+                  alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef'))
+                )
+              ),
               field('parameters', $.parameter_list),
               optional($.gnu_asm_expression),
               repeat(
@@ -1491,7 +1509,14 @@ module.exports = Object.assign(
           prec.right(
             1,
             seq(
-              field('declarator', $._declarator),
+              field(
+                'declarator',
+                choice(
+                  $._declarator,
+                  alias(sym('preproc_if_in_declarator_name'), sym('preproc_if')),
+                  alias(sym('preproc_ifdef_in_declarator_name'), sym('preproc_ifdef'))
+                )
+              ),
               field('parameters', $.parameter_list),
               optional($.gnu_asm_expression),
               repeat($.attribute_specifier)
