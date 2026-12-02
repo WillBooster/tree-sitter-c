@@ -36655,6 +36655,38 @@
       },
       {
         "type": "STRING",
+        "value": "typeof"
+      },
+      {
+        "type": "STRING",
+        "value": "typeof_unqual"
+      },
+      {
+        "type": "STRING",
+        "value": "__typeof__"
+      },
+      {
+        "type": "STRING",
+        "value": "__typeof"
+      },
+      {
+        "type": "STRING",
+        "value": "__typeof_unqual"
+      },
+      {
+        "type": "STRING",
+        "value": "__typeof_unqual__"
+      },
+      {
+        "type": "STRING",
+        "value": "_BitInt"
+      },
+      {
+        "type": "STRING",
+        "value": "_Atomic"
+      },
+      {
+        "type": "STRING",
         "value": "signed"
       },
       {

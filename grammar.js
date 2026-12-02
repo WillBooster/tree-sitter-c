@@ -65,6 +65,8 @@ const BINARY_OPERATORS = [
   ['>>', PREC.SHIFT],
 ];
 
+const typeofKeywords = ['typeof', 'typeof_unqual', '__typeof__', '__typeof', '__typeof_unqual', '__typeof_unqual__'];
+
 const LINE_SPLICE = /\\(?:\r\n?|\n\r?)/;
 const SPLICES = `(?:${LINE_SPLICE.source})*`;
 const UCN = String.raw`\\${SPLICES}(?:u(?:${SPLICES}[0-9a-fA-F]){4}|U(?:${SPLICES}[0-9a-fA-F]){8})`;
@@ -638,6 +640,9 @@ module.exports = Object.assign(
         marker: ($) => [$.primitive_type],
         groupedParameter: ($) => [
           $.primitive_type,
+          ...typeofKeywords,
+          '_BitInt',
+          '_Atomic',
           'signed',
           'unsigned',
           'short',
@@ -1706,12 +1711,7 @@ module.exports = Object.assign(
         _sized_bit_int_type_name: ($) => sizedTypeSpecifier($.bit_int_specifier, false, undefined, false),
 
         typeof_specifier: ($) =>
-          seq(
-            choice('typeof', 'typeof_unqual', '__typeof__', '__typeof', '__typeof_unqual', '__typeof_unqual__'),
-            '(',
-            choice($.type_descriptor, $.expression, $.comma_expression),
-            ')'
-          ),
+          seq(choice(...typeofKeywords), '(', choice($.type_descriptor, $.expression, $.comma_expression), ')'),
         atomic_type_specifier: ($) => seq('_Atomic', '(', field('type', $.type_descriptor), ')'),
 
         bit_int_specifier: ($) => seq('_BitInt', '(', $.expression, ')'),
