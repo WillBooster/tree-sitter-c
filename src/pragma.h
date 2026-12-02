@@ -639,6 +639,7 @@ static MacroNameCharacter scan_macro_name_character(TSLexer *lexer, bool continu
 }
 
 static bool scan_macro_name_ucn(TSLexer *lexer) {
+    if (!scan_preproc_splices(lexer)) return false;
     unsigned digits = lexer->lookahead == 'u' ? 4 : lexer->lookahead == 'U' ? 8 : 0;
     if (!digits) return false;
     lexer->advance(lexer, false);
