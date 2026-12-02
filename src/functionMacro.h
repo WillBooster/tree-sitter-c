@@ -34,6 +34,7 @@ typedef struct {
 typedef struct {
     PragmaTrivia trivia;
     MacroProofMemo *proof_memo;
+    MacroProofMemo *suffix_memo;
     TSSymbol pragma;
     TSSymbol object_start;
     bool allow_pragma;
@@ -53,7 +54,7 @@ static MacroArgumentToken function_macro_argument_token(TSLexer *lexer, MacroArg
 static bool function_macro_balanced(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, const PragmaTrivia *trivia);
 static bool function_macro_modifier_balanced(TSLexer *lexer, int32_t open, int32_t close, const PragmaTrivia *trivia);
 static MacroGroup function_macro_group_prefix(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, bool type_argument, const PragmaTrivia *trivia);
-static MacroGroup function_macro_group_contents(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, bool type_argument, bool modifier, const PragmaTrivia *trivia);
+static MacroGroup function_macro_group_contents(TSLexer *lexer, unsigned depth, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, bool type_argument, bool modifier, const PragmaTrivia *trivia);
 static bool function_macro_group_separator(int32_t c, unsigned depth, unsigned nested, bool type_argument, unsigned braces);
 static bool function_macro_type_prefix_keyword(const MacroName *name, const char *const *reserved_words, unsigned reserved_count);
 static bool function_macro_group(int32_t c, int32_t open, int32_t close, unsigned *depth, unsigned *nested, unsigned *braces);
@@ -69,8 +70,8 @@ static bool function_macro_argument_slash(TSLexer *lexer, bool allow_division);
 static bool function_macro_tail_spacing(TSLexer *lexer, bool *escaped, const PragmaTrivia *trivia);
 static void function_macro_argument_word(MacroArgumentWord *word, int32_t c);
 
-static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const PragmaTrivia *trivia);
-static bool function_macro_object_prefix(TSLexer *lexer, const PragmaTrivia *trivia);
+static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols);
+static bool function_macro_object_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols);
 static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool escaped);
 static bool function_macro_scalar_type_keyword(const char *word);
 static bool function_macro_object_prefix_keyword(const char *word);
@@ -116,7 +117,7 @@ static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, con
     }
     if (symbols->allow_object_start && name->ascii && function_macro_scalar_type_keyword(name->word)) {
         lexer->result_symbol = symbols->object_start;
-        return function_macro_object_prefix(lexer, trivia);
+        return function_macro_object_prefix(lexer, symbols);
     }
     *handled = false;
     return false;
@@ -164,7 +165,7 @@ static bool scan_function_attribute_guard_from(TSLexer *lexer, bool prototype, b
     }
     if (name.ascii && function_macro_attribute_keyword(word, trailing)) return false;
     if (!scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return false;
-    if (trailing) return function_macro_trailing_argument_prefix(lexer, trivia);
+    if (trailing) return function_macro_trailing_argument_prefix(lexer, symbols);
     bool literal = false;
     bool unterminated_raw = false;
     MacroGroup group = function_macro_group_prefix(lexer, '(', ')', &literal, &unterminated_raw, false, trivia);
@@ -289,7 +290,7 @@ static MacroTypeResult function_macro_type_word(TSLexer *lexer, bool consumed_ba
     state->started = true;
     MacroTypePrefix kind = function_macro_type_prefix_item(lexer, &name, reserved_words, reserved_count, state, &symbols->trivia);
     if (try_trailing && kind == MACRO_TYPE_PREFIX_UNMARKED_CALL &&
-        function_macro_trailing_argument_prefix(lexer, &symbols->trivia)) {
+        function_macro_trailing_argument_prefix(lexer, symbols)) {
         lexer->mark_end_at(lexer, &name_end);
         lexer->result_symbol = symbols->trailing_name;
         return MACRO_TYPE_ACCEPT;
@@ -365,12 +366,22 @@ static MacroTypePrefix function_macro_macro_type_item(TSLexer *lexer, const Macr
     return MACRO_TYPE_PREFIX_INVALID;
 }
 
-// code-gauge-allow functionCognitiveComplexity -- Literal prefixes inspect one consumed first argument token without restarting the lexer.
-static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const PragmaTrivia *trivia) {
+static bool function_macro_gnu_suffix(TSLexer *lexer, unsigned depth, const MacroAttributeSymbols *symbols);
+static bool function_macro_gnu_suffix_chain(TSLexer *lexer, MacroProofMemo *memo, const PragmaTrivia *trivia);
+static bool function_macro_literal_prefix(TSLexer *lexer);
+static bool function_macro_encoded_literal(TSLexer *lexer);
+
+static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols) {
+    unsigned depth = 0;
     do {
+        depth++;
         lexer->advance(lexer, false);
-        if (!scan_pragma_spacing_with(lexer, trivia)) return false;
+        if (!scan_pragma_spacing_with(lexer, &symbols->trivia)) return false;
     } while (lexer->lookahead == '(');
+    return function_macro_literal_prefix(lexer) || function_macro_gnu_suffix(lexer, depth, symbols);
+}
+
+static bool function_macro_literal_prefix(TSLexer *lexer) {
     int32_t first = lexer->lookahead;
     if (first == '.') {
         lexer->advance(lexer, false);
@@ -378,19 +389,50 @@ static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const Pragma
         first = lexer->lookahead;
         return first >= '0' && first <= '9';
     }
-    if (first == 'R' || first == 'L' || first == 'u' || first == 'U') {
-        GnuRawStringPrefix prefix = {0};
-        while (lexer->lookahead != '"' && prefix.length < sizeof(prefix.value)) {
-            gnu_raw_string_prefix_character(&prefix, lexer->lookahead);
-            lexer->advance(lexer, false);
-            if (!scan_preproc_splices(lexer)) return false;
-        }
-        return lexer->lookahead == '"' && gnu_raw_string_prefix(&prefix);
-    }
+    if (first == 'R' || first == 'L' || first == 'u' || first == 'U') return function_macro_encoded_literal(lexer);
     return first == ',' || first == '"' || first == '\'' || (first >= '0' && first <= '9');
 }
 
-static bool function_macro_object_prefix(TSLexer *lexer, const PragmaTrivia *trivia) {
+static bool function_macro_encoded_literal(TSLexer *lexer) {
+    int32_t first = lexer->lookahead;
+    GnuRawStringPrefix prefix = {0};
+    while (preproc_word(lexer->lookahead, true) && prefix.length < sizeof(prefix.value)) {
+        gnu_raw_string_prefix_character(&prefix, lexer->lookahead);
+        lexer->advance(lexer, false);
+        if (!scan_preproc_splices(lexer)) return false;
+    }
+    if (lexer->lookahead != '"' && lexer->lookahead != '\'') return false;
+    if ((prefix.length == 1 && first != 'R') || (prefix.length == 2 && strcmp(prefix.value, "u8") == 0)) return true;
+    return lexer->lookahead == '"' && gnu_raw_string_prefix(&prefix);
+}
+
+static bool function_macro_gnu_suffix(TSLexer *lexer, unsigned depth, const MacroAttributeSymbols *symbols) {
+    const PragmaTrivia *trivia = &symbols->trivia;
+    if (function_macro_group_contents(lexer, depth, '(', ')', NULL, NULL, false, true, trivia) != MACRO_GROUP_BALANCED ||
+        !scan_pragma_spacing_with(lexer, trivia) ||
+        !(preproc_word(lexer->lookahead, false) || lexer->lookahead == '\\')) return false;
+    MacroProofMemo *memo = symbols->suffix_memo;
+    if (!macro_proof_begin(memo, NULL, 0, trivia)) memo = NULL;
+    bool accepted = function_macro_gnu_suffix_chain(lexer, memo, trivia);
+    macro_proof_finish(memo, accepted);
+    return accepted;
+}
+
+static bool function_macro_gnu_suffix_chain(TSLexer *lexer, MacroProofMemo *memo, const PragmaTrivia *trivia) {
+    do {
+        unsigned cached = macro_proof_step(memo, lexer, 0);
+        if (cached) return cached == 2;
+        char word[sizeof("__attribute__")] = {0};
+        MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+        if (!scan_macro_name(lexer, &name) || !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return false;
+        if (name.ascii && (strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0)) return true;
+        if (!function_macro_modifier_balanced(lexer, '(', ')', trivia) || !scan_pragma_spacing_with(lexer, trivia)) return false;
+    } while (preproc_word(lexer->lookahead, false) || lexer->lookahead == '\\');
+    return false;
+}
+
+static bool function_macro_object_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols) {
+    const PragmaTrivia *trivia = &symbols->trivia;
     bool escaped = false;
     if (!function_macro_tail_spacing(lexer, &escaped, trivia)) return false;
     while (!escaped && lexer->lookahead == '*') {
@@ -405,7 +447,7 @@ static bool function_macro_object_prefix(TSLexer *lexer, const PragmaTrivia *tri
     if (!function_macro_tail_spacing(lexer, &escaped, trivia)) return false;
     name = (MacroName){.word = word, .capacity = sizeof(word) - 1, .ascii = true};
     if (!function_macro_object_word(lexer, &name, escaped) || (name.ascii && function_macro_attribute_keyword(word, true))) return false;
-    return scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(' && function_macro_trailing_argument_prefix(lexer, trivia);
+    return scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(' && function_macro_trailing_argument_prefix(lexer, symbols);
 }
 
 static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool escaped) {
@@ -549,7 +591,7 @@ static bool function_macro_balanced(TSLexer *lexer, int32_t open, int32_t close,
 
 static bool function_macro_modifier_balanced(TSLexer *lexer, int32_t open, int32_t close, const PragmaTrivia *trivia) {
     lexer->advance(lexer, false);
-    return function_macro_group_contents(lexer, open, close, NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
+    return function_macro_group_contents(lexer, 1, open, close, NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
 }
 
 // code-gauge-allow functionParameterCount -- One group proof uses its delimiter pair, optional outputs, grammar mode, and trivia context.
@@ -558,13 +600,12 @@ static MacroGroup function_macro_group_prefix(TSLexer *lexer, int32_t open, int3
     if (type_argument && (!scan_pragma_spacing_with(lexer, trivia) || (!preproc_word(lexer->lookahead, false) && lexer->lookahead != '\\'))) {
         return MACRO_GROUP_INVALID;
     }
-    return function_macro_group_contents(lexer, open, close, literal, unterminated_raw, type_argument, false, trivia);
+    return function_macro_group_contents(lexer, 1, open, close, literal, unterminated_raw, type_argument, false, trivia);
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Trivia and delimiter alternatives update the same nesting and argument-word state.
 // code-gauge-allow functionParameterCount -- The shared group lexer uses its delimiter pair, optional outputs, two grammar modes, and trivia context.
-static MacroGroup function_macro_group_contents(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, bool type_argument, bool modifier, const PragmaTrivia *trivia) {
-    unsigned depth = 1;
+static MacroGroup function_macro_group_contents(TSLexer *lexer, unsigned depth, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, bool type_argument, bool modifier, const PragmaTrivia *trivia) {
     unsigned nested = 0;
     unsigned braces = open == '{';
     MacroArgumentWord word = {0};

@@ -14177,27 +14177,13 @@
               {
                 "type": "REPEAT",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_trailing_macro_attribute_specifier"
-                      },
-                      "named": true,
-                      "value": "attribute_specifier"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_macro_attribute_suffix"
-                      },
-                      "named": true,
-                      "value": "attribute_specifier"
-                    }
-                  ]
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_trailing_macro_attribute_specifier"
+                  },
+                  "named": true,
+                  "value": "attribute_specifier"
                 }
               },
               {
@@ -14213,27 +14199,13 @@
                       {
                         "type": "REPEAT",
                         "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "_trailing_macro_attribute_specifier"
-                              },
-                              "named": true,
-                              "value": "attribute_specifier"
-                            },
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "_macro_attribute_suffix"
-                              },
-                              "named": true,
-                              "value": "attribute_specifier"
-                            }
-                          ]
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_trailing_macro_attribute_specifier"
+                          },
+                          "named": true,
+                          "value": "attribute_specifier"
                         }
                       },
                       {
@@ -36445,9 +36417,6 @@
       "macro_specifier",
       "_declarator",
       "attributed_declarator"
-    ],
-    [
-      "_gnu_object_attributes"
     ],
     [
       "_trailing_macro_pointer_declarator"

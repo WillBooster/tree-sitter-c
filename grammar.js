@@ -416,7 +416,6 @@ module.exports = Object.assign(
         [$.macro_specifier, $._declarator],
         [$.macro_specifier, $._declarator, $.attributed_declarator, $.type_specifier],
         [$.macro_specifier, $._declarator, $.attributed_declarator],
-        [$._gnu_object_attributes],
         [$._trailing_macro_pointer_declarator],
         [$.macro_specifier, $._trailing_macro_object_declarator],
         [$._trailing_macro_object_declarator, $._declarator],
@@ -1520,9 +1519,9 @@ module.exports = Object.assign(
               seq($.gnu_asm_expression, repeat1(recognized)),
               seq(repeat1(recognized), optional(seq($.gnu_asm_expression, repeat(recognized)))),
               seq(
-                repeat(annotation),
+                repeat(recognized),
                 choice(
-                  seq($.gnu_asm_expression, repeat(annotation), $.attribute_specifier, remaining),
+                  seq($.gnu_asm_expression, repeat(recognized), $.attribute_specifier, remaining),
                   seq($.attribute_specifier, remaining, optional(seq($.gnu_asm_expression, remaining)))
                 )
               )

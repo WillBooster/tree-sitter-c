@@ -19,6 +19,8 @@ test.each([
       '*raw_value',
     ])
   ),
+  ['int label', 'u8"label"', 'label'],
+  ['int letter', "L'x'", 'letter'],
   ['int versioned', '7.56.0', 'versioned'],
   ['int empty_slots', ', 1, ,', 'empty_slots'],
   ['int fractional', '.5', 'fractional'],
@@ -33,7 +35,7 @@ test.each([
       expect(tree.rootNode.hasError).toBe(false);
       const declaration = tree.rootNode.descendantsOfType('declaration')[0]!;
       expect(declaration.childForFieldName('type')?.text).toBe('int');
-      expect(declaration.childForFieldName('declarator')?.text).toBe(declarator);
+      expect(declaration.childForFieldName('declarator')?.firstNamedChild?.text).toBe(declarator);
       const attribute = declaration.descendantsOfType('attribute_specifier')[0]!;
       expect(attribute.childForFieldName('name')?.text).toBe('ATTR');
       expect(attribute.childForFieldName('name')?.childCount).toBe(0);
@@ -219,7 +221,7 @@ test.each([
   try {
     expect(tree.rootNode.hasError).toBe(false);
     const declaration = tree.rootNode.descendantsOfType('declaration')[0]!;
-    expect(declaration.childForFieldName('declarator')?.text).toBe(object);
+    expect(declaration.childForFieldName('declarator')?.firstNamedChild?.text).toBe(object);
     const attribute = declaration.descendantsOfType('attribute_specifier')[0]!;
     expect(attribute.childForFieldName('name')?.text).toBe(annotation);
     expect(attribute.childForFieldName('name')?.childCount).toBe(0);
@@ -286,7 +288,9 @@ test.each(['\\\n', '\\\r\n'])(
     try {
       expect(tree.rootNode.hasError).toBe(false);
       expect(
-        tree.rootNode.descendantsOfType('declaration').map((node) => node.childForFieldName('declarator')?.text)
+        tree.rootNode
+          .descendantsOfType('declaration')
+          .map((node) => node.childForFieldName('declarator')?.firstNamedChild?.text)
       ).toEqual(['*first', '*second']);
       expect(tree.rootNode.descendantsOfType('attribute_specifier').map((node) => node.text)).toEqual([
         `ATTR${splice}((1))`,
@@ -389,7 +393,7 @@ function visitTrailingRoles(node: Node, emit: (name: string, target?: Node) => v
     const declarator = node.childForFieldName('declarator');
     if (type?.isNamed && declarator?.isNamed) {
       emit('type', type);
-      emit('object', declarator);
+      emit('object', declarator.firstNamedChild ?? undefined);
     }
   } else if (node.type === 'type_definition' || node.type === 'function_definition') {
     const declarator = node.childForFieldName('declarator');
