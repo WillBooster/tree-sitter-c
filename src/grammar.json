@@ -36658,60 +36658,120 @@
         "value": "typeof"
       },
       {
+        "type": "SYMBOL",
+        "name": "_spliced_typeof"
+      },
+      {
         "type": "STRING",
         "value": "typeof_unqual"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "_spliced_typeof_unqual"
       },
       {
         "type": "STRING",
         "value": "__typeof__"
       },
       {
+        "type": "SYMBOL",
+        "name": "_spliced___typeof__"
+      },
+      {
         "type": "STRING",
         "value": "__typeof"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "_spliced___typeof"
       },
       {
         "type": "STRING",
         "value": "__typeof_unqual"
       },
       {
+        "type": "SYMBOL",
+        "name": "_spliced___typeof_unqual"
+      },
+      {
         "type": "STRING",
         "value": "__typeof_unqual__"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "_spliced___typeof_unqual__"
       },
       {
         "type": "STRING",
         "value": "_BitInt"
       },
       {
+        "type": "SYMBOL",
+        "name": "_spliced__BitInt"
+      },
+      {
         "type": "STRING",
         "value": "_Atomic"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "_spliced__Atomic"
       },
       {
         "type": "STRING",
         "value": "signed"
       },
       {
+        "type": "SYMBOL",
+        "name": "_spliced_signed"
+      },
+      {
         "type": "STRING",
         "value": "unsigned"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "_spliced_unsigned"
       },
       {
         "type": "STRING",
         "value": "short"
       },
       {
+        "type": "SYMBOL",
+        "name": "_spliced_short"
+      },
+      {
         "type": "STRING",
         "value": "long"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "_spliced_long"
       },
       {
         "type": "STRING",
         "value": "_Complex"
       },
       {
+        "type": "SYMBOL",
+        "name": "_spliced__Complex"
+      },
+      {
         "type": "STRING",
         "value": "_Imaginary"
       },
       {
+        "type": "SYMBOL",
+        "name": "_spliced__Imaginary"
+      },
+      {
         "type": "STRING",
         "value": "__complex__"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "_spliced___complex__"
       }
     ]
   }

@@ -17,7 +17,7 @@
 #define EXTERNAL_TOKEN_COUNT 35
 #define FIELD_COUNT 43
 #define MAX_ALIAS_SEQUENCE_LENGTH 10
-#define MAX_RESERVED_WORD_SET_SIZE 16
+#define MAX_RESERVED_WORD_SET_SIZE 31
 #define PRODUCTION_ID_COUNT 315
 #define SUPERTYPE_COUNT 7
 
@@ -14892,6 +14892,16 @@ static const uint8_t ts_lex_mode_ids[STATE_COUNT] = {
 
 static const TSSymbol ts_reserved_words[] = {
   sym_primitive_type,
+  sym__spliced__Complex,
+  sym__spliced__Imaginary,
+  sym__spliced___complex__,
+  sym__spliced_typeof,
+  sym__spliced_typeof_unqual,
+  sym__spliced___typeof__,
+  sym__spliced___typeof,
+  sym__spliced___typeof_unqual,
+  sym__spliced___typeof_unqual__,
+  sym__spliced__BitInt,
   anon_sym__Complex,
   anon_sym__Imaginary,
   anon_sym___complex__,
@@ -14902,6 +14912,21 @@ static const TSSymbol ts_reserved_words[] = {
   anon_sym___typeof_unqual,
   anon_sym___typeof_unqual__,
   anon_sym__BitInt,
+  sym__spliced_signed,
+  sym__spliced_unsigned,
+  sym__spliced_long,
+  sym__spliced_short,
+  sym__spliced__Atomic,
+  sym__spliced__Complex,
+  sym__spliced__Imaginary,
+  sym__spliced___complex__,
+  sym__spliced_typeof,
+  sym__spliced_typeof_unqual,
+  sym__spliced___typeof__,
+  sym__spliced___typeof,
+  sym__spliced___typeof_unqual,
+  sym__spliced___typeof_unqual__,
+  sym__spliced__BitInt,
   anon_sym_signed,
   anon_sym_unsigned,
   anon_sym_long,
@@ -14918,6 +14943,20 @@ static const TSSymbol ts_reserved_words[] = {
   anon_sym___typeof_unqual__,
   anon_sym__BitInt,
   sym_primitive_type,
+  sym__spliced_signed,
+  sym__spliced_unsigned,
+  sym__spliced_long,
+  sym__spliced_short,
+  sym__spliced__Complex,
+  sym__spliced__Imaginary,
+  sym__spliced___complex__,
+  sym__spliced_typeof,
+  sym__spliced_typeof_unqual,
+  sym__spliced___typeof__,
+  sym__spliced___typeof,
+  sym__spliced___typeof_unqual,
+  sym__spliced___typeof_unqual__,
+  sym__spliced__BitInt,
   anon_sym_signed,
   anon_sym_unsigned,
   anon_sym_long,
@@ -14937,9 +14976,9 @@ static const TSSymbol ts_reserved_words[] = {
 static const TSMapSlice ts_reserved_word_slices[] = {
   {.index = 0, .length = 0},
   {.index = 0, .length = 1},
-  {.index = 1, .length = 10},
-  {.index = 11, .length = 16},
-  {.index = 27, .length = 15},
+  {.index = 1, .length = 20},
+  {.index = 21, .length = 31},
+  {.index = 52, .length = 29},
 };
 static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
   [STATE(0)] = {
