@@ -695,6 +695,10 @@ module.exports = Object.assign(
           '_Noreturn',
           '_Thread_local',
           '_BitInt',
+          '_Complex',
+          '_Imaginary',
+          '_Static_assert',
+          'static_assert',
           'alignas',
           'alignof',
           'typeof',
@@ -2427,7 +2431,13 @@ module.exports = Object.assign(
           prec(PREC.SUBSCRIPT, seq(field('argument', $.expression), '[', field('index', $.expression), ']')),
 
         call_expression: ($) =>
-          prec(PREC.CALL, seq(field('function', $.expression), field('arguments', $.argument_list))),
+          prec(
+            PREC.CALL,
+            seq(
+              field('function', choice($.expression, alias(choice('_Static_assert', 'static_assert'), $.identifier))),
+              field('arguments', $.argument_list)
+            )
+          ),
 
         builtin_available_expression: ($) =>
           seq('__builtin_available', '(', commaSep1(choice($.platform_version, '*')), ')'),
