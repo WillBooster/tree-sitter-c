@@ -772,12 +772,11 @@ static void directive_code(EmptyDirectives *state, DirectiveInput *input, Direct
         if (ended) directive_line_end(state, input, line);
         return;
     }
-    bool ucn_start = name && c == '\\' && directive_ucn(input, false);
+    bool ucn_start = c == '\\' && directive_ucn(input, false);
     if (!ucn_start && !preproc_word(c, false) && !(c >= '0' && c <= '9')) return;
     uint32_t end = name ? directive_keyword_end(input) : 0;
     bool label = line->kind == DIRECTIVE_PRAGMA_LABEL;
-    bool strict_identifier = name || (!operand && line->kind == DIRECTIVE_PRAGMA_DIRECTIVE);
-    DirectiveWord word = directive_word(input, ucn_start ? 0x80 : c, !label && line->kind != DIRECTIVE_DIAGNOSTIC, true, strict_identifier);
+    DirectiveWord word = directive_word(input, ucn_start ? 0x80 : c, !label && line->kind != DIRECTIVE_DIAGNOSTIC, true, true);
     if (!name && directive_pragma_label(state, input, line, &word, operand)) return;
     DirectiveKind kind = name ? directive_keyword(state, input, line, &word, end) : directive_word_kind(&word);
     if (!name && !pragma && kind == DIRECTIVE_PRAGMA) directive_pragma_name(line, input);
@@ -853,7 +852,7 @@ static bool directive_plain_condition_step(const uint16_t *page, uint32_t i, uin
     return true;
 }
 
-// Also consumes the stored characters after the token that leave the line state as it is.
+// code-gauge-allow functionCognitiveComplexity -- The neutral-line fast path must preserve identifier and quoted-token boundaries in directive replacements.
 static void directive_neutral_code(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, int32_t c) {
     line->operand = true;
     line->beginning = false;
@@ -863,10 +862,12 @@ static void directive_neutral_code(EmptyDirectives *state, DirectiveInput *input
             directive_line_end(state, input, line);
             return;
         }
-    } else if (preproc_word(c, false) || (c >= '0' && c <= '9')) {
-        directive_word(input, c, true, false, false);
+    } else {
+        bool escaped = c == '\\' && directive_ucn(input, false);
+        if (escaped || preproc_word(c, false) || (c >= '0' && c <= '9'))
+            directive_word(input, escaped ? 0x80 : c, true, true, true);
     }
-    if (!directive_before_mark_close(input)) directive_neutral_units(input);
+    if (!input->buffer->raw_directive_start && !directive_before_mark_close(input)) directive_neutral_units(input);
 }
 
 // Consumes the tokens stored after `input` up to the line feed or to the first one that needs more than its units, as
