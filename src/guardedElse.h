@@ -7,7 +7,7 @@
 typedef struct {
     uint32_t opener, name;
     int32_t *condition;
-    uint32_t length;
+    uint32_t length, negation_depth;
     char comparison[32];
     bool value_condition;
     bool negated, multiple_arms, later_arm, changes_macros, direct_if;
@@ -98,6 +98,7 @@ static bool guarded_else_skip_horizontal(DirectiveInput *input) {
     return false;
 }
 
+// code-gauge-allow functionNcss -- Grouping depth is recorded at the point each unary negation is read.
 // code-gauge-allow functionCognitiveComplexity -- Unary operators and grouping jointly determine whether a following macro is a value or a defined test.
 static bool guarded_else_condition_prefix(DirectiveInput *input, GuardedElseFrame *frame, uint32_t *groups) {
     for (;;) {
@@ -105,7 +106,7 @@ static bool guarded_else_condition_prefix(DirectiveInput *input, GuardedElseFram
         if (c != '(' && c != '!') break;
         directive_next(input);
         if (c == '(') (*groups)++;
-        else frame->negated = !frame->negated;
+        else { frame->negated = !frame->negated; frame->negation_depth = *groups + 1; }
         if (!guarded_else_skip_horizontal(input)) return false;
     }
     DirectiveInput probe = *input;
@@ -128,9 +129,14 @@ static bool guarded_else_condition_prefix(DirectiveInput *input, GuardedElseFram
 // code-gauge-allow functionCognitiveComplexity -- Operand grouping and the comparison operator must be checked against the same cursor.
 static bool guarded_else_condition_tail(DirectiveInput *input, GuardedElseFrame *frame, uint32_t groups) {
     bool more = guarded_else_skip_horizontal(input);
+    while (more && groups && directive_peek(input) == ')') {
+        directive_next(input);
+        groups--;
+        more = guarded_else_skip_horizontal(input);
+    }
     int32_t op = directive_peek(input);
     if (more && frame->value_condition && (op == '!' || op == '=')) {
-        if (frame->negated) return false;
+        if (frame->negation_depth > groups) return false;
         directive_next(input);
         if (directive_next(input) != '=' || !guarded_else_skip_horizontal(input)) return false;
         frame->negated ^= op == '!';
