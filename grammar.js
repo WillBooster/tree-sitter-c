@@ -3084,6 +3084,9 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
   );
 }
 
+/** @typedef {'_in_header' | '' | '_in_statement' | '_in_single_case' | '_in_field_declaration_list' | '_in_enumerator_list' | '_in_enumerator_directives' | '_in_enumerator_list_no_comma' | '_in_initializer_list'} ConditionalContext */
+/** @typedef {`${'preproc_if' | 'preproc_ifdef' | 'preproc_else' | 'preproc_elif' | 'preproc_elifdef'}${ConditionalContext}`} ConditionalRuleName */
+
 /**
  *
  * @param {string} suffix
@@ -3201,7 +3204,7 @@ function splicedWord(word) {
 /**
  * @template {import('./types/treeSitterDsl').GrammarSchema<string>} Schema
  * @param {Schema} schema
- * @returns {Schema}
+ * @returns {Schema & import('./types/treeSitterDsl').GrammarSchema<ConditionalRuleName>}
  */
 function prepareCGrammar(schema) {
   assertMacroCaseIdentifierSpellsNoKeyword(schema);
