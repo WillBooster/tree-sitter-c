@@ -852,15 +852,16 @@ module.exports = Object.assign(
             alias(sym('preproc_if_in_name_preamble'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_name_preamble'), sym('preproc_ifdef'))
           ),
-        ...preprocIf(
-          '_in_declarator_name',
-          () => {
-            const directive = sym('_declarator_name_directive');
-            return seq(repeat(directive), sym('_guarded_declarator_name'), repeat(directive));
-          },
-          0,
-          false
-        ),
+        ...preprocIf('_in_declarator_name', () => sym('_declarator_name_arm'), 0, false),
+        ...preprocIf('_in_name_tail', () => sym('_declarator_name_arm'), 0, false),
+        _declarator_name_arm: ($) =>
+          seq(
+            repeat(sym('_declarator_name_directive')),
+            repeat(choice($.attribute_specifier, $.attribute_declaration)),
+            sym('_guarded_declarator_name'),
+            repeat(choice($.attribute_specifier, $.attribute_declaration)),
+            repeat(sym('_declarator_name_directive'))
+          ),
         _guarded_declarator_name: ($) =>
           choice(
             alias(sym('_pointer_guarded_name'), $.pointer_declarator),
@@ -3172,16 +3173,19 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
 function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
   const requireName = suffix === '_in_declarator_name';
   const lineEnd =
-    requireName || suffix === '_in_name_preamble'
+    requireName || suffix === '_in_name_preamble' || suffix === '_in_name_tail'
       ? [repeat(choice(sym('comment'), sym('pragma_operator'))), sym('_preproc_newline')]
       : [];
   const conditionalEnd = [...lineEnd.slice(0, -1), alias(token(/\r\n?|\n\r?/), '\n')];
   /** @param {Parameters<typeof content>[0]} $ */
-  const arm = ($) => (requireName ? content($) : repeatContent ? repeat(content($)) : optional(content($)));
-  function alternativeBlock() {
+  const arm = ($) => {
+    if (suffix === '_in_name_tail') return choice(content($), repeat(sym('_declarator_name_directive')));
+    return requireName ? content($) : repeatContent ? repeat(content($)) : optional(content($));
+  };
+  function alternativeBlock(target = suffix) {
     return choice(
       ...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) =>
-        suffix ? alias(sym(name + suffix), sym(name)) : sym(name)
+        target ? alias(sym(name + target), sym(name)) : sym(name)
       )
     );
   }
@@ -3190,13 +3194,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
   const branches = ($) => {
     if (!requireName) return seq(arm($), field('alternative', optional(alternativeBlock())));
     return choice(
-      seq(
-        content($),
-        field(
-          'alternative',
-          optional(choice(alternativeBlock(), alias(sym('preproc_else_in_name_preamble'), sym('preproc_else'))))
-        )
-      ),
+      seq(content($), field('alternative', optional(alternativeBlock('_in_name_tail')))),
       seq(repeat(sym('_declarator_name_directive')), field('alternative', alternativeBlock()))
     );
   };
@@ -3233,13 +3231,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
     ['preproc_elif' + suffix]: ($) =>
       prec(
         precedence,
-        seq(
-          preprocessor('elif'),
-          field('condition', sym('_preproc_expression')),
-          ...conditionalEnd,
-          arm($),
-          field('alternative', optional(alternativeBlock()))
-        )
+        seq(preprocessor('elif'), field('condition', sym('_preproc_expression')), ...conditionalEnd, branches($))
       ),
 
     ['preproc_elifdef' + suffix]: ($) =>
@@ -3249,8 +3241,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           choice(preprocessor('elifdef'), preprocessor('elifndef')),
           field('name', sym('identifier')),
           ...lineEnd,
-          arm($),
-          field('alternative', optional(alternativeBlock()))
+          branches($)
         )
       ),
   };
