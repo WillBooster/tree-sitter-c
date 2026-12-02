@@ -86,6 +86,8 @@ static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool
     if (group == low && group + 1 < state->mark_comments.count &&
         state->mark_comments.items[group + 1].end == close && state->mark_comments.items[group].start == UINT32_MAX &&
         !crossing) line = false;
+    uint32_t owner = state->mark_lines.items[group].start;
+    if (!crossing && owner && state->mark_comments.items[group].start == UINT32_MAX) line = position.bytes < owner;
     DirectiveSpan shadow = state->mark_shadowed.items[group];
     if (shadow.end && directive_has_raw_between(&state->unclosed_raw, shadow.start, shadow.end)) line = true;
     if (!line && !crossing && !state->mark_comments.items[group].start &&
@@ -106,7 +108,7 @@ static void directive_mark_source(EmptyDirectives *state, const DirectiveInput *
     DirectiveSpan *candidate = &state->mark_comments.items[buffer->mark_group - 1];
     buffer->mark_ends_scope |= buffer->conditional_depth < buffer->mark_initial_depth;
     if (c == '*' && !label && input->previous_byte == buffer->mark_comment_close)
-        candidate->start = buffer->mark_ends_scope ? input->previous_byte : UINT32_MAX;
+        candidate->start = buffer->mark_ends_scope && !state->mark_lines.items[buffer->mark_group - 1].start ? input->previous_byte : UINT32_MAX;
     if (buffer->raw_directive_start) return;
     if (c == '{') {
         if (!buffer->mark_braces++) candidate->start = input->previous_byte;
@@ -132,7 +134,7 @@ static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput lin
     }
     if (!buffer->mark_comment_end) return;
     directive_spans_push(&state->mark_heads, start + 1, head);
-    directive_spans_push(&state->mark_lines, head, line.byte);
+    directive_spans_push(&state->mark_lines, 0, line.byte);
     directive_spans_push(&state->mark_comments, 0, buffer->mark_comment_end);
     directive_spans_push(&state->mark_shadowed, 0, 0);
     buffer->failed |= state->mark_shadowed.failed || state->mark_heads.failed || state->mark_lines.failed || state->mark_comments.failed;
@@ -143,6 +145,8 @@ static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput lin
         buffer->mark_braces = 0;
         buffer->mark_initial_depth = buffer->conditional_depth;
         buffer->mark_ends_scope = false;
+    } else if (buffer->mark_ends_scope && !state->mark_lines.items[buffer->mark_group - 1].start) {
+        state->mark_lines.items[buffer->mark_group - 1].start = head;
     }
 }
 
