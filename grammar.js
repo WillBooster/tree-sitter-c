@@ -1785,7 +1785,14 @@ module.exports = Object.assign(
                 '*',
                 repeat($.attribute_declaration),
                 repeat($.ms_pointer_modifier),
-                repeat(choice($.type_qualifier, $.attribute_specifier, prec(-1, $.ms_call_modifier))),
+                repeat(
+                  choice(
+                    $.type_qualifier,
+                    $.attribute_specifier,
+                    alias(sym('_defined_parameter_annotation'), $.macro_specifier),
+                    prec(-1, $.ms_call_modifier)
+                  )
+                ),
                 field('declarator', optional($._abstract_declarator))
               )
             )
@@ -2176,15 +2183,16 @@ module.exports = Object.assign(
             ),
             seq(
               $._declaration_specifiers,
-              choice(
-                sym('_annotated_parameter_declarator'),
-                seq(
-                  optional(field('declarator', $._abstract_declarator)),
-                  repeat(choice($.attribute_specifier, alias(sym('_defined_parameter_annotation'), $.macro_specifier)))
-                ),
-                seq(
-                  alias(sym('_defined_parameter_annotation'), $.macro_specifier),
-                  field('declarator', $._abstract_declarator)
+              repeat(choice($.attribute_specifier, alias(sym('_defined_parameter_annotation'), $.macro_specifier))),
+              optional(
+                choice(
+                  sym('_annotated_parameter_declarator'),
+                  seq(
+                    field('declarator', $._abstract_declarator),
+                    repeat(
+                      choice($.attribute_specifier, alias(sym('_defined_parameter_annotation'), $.macro_specifier))
+                    )
+                  )
                 )
               )
             )

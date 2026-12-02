@@ -179,10 +179,32 @@ static void annotation_condition(ParameterAnnotations *index, DirectiveInput inp
     if (complement < branch->remaining) branch->remaining = complement;
 }
 
+static bool directive_quoted(DirectiveInput *input, int32_t quote);
+
+// code-gauge-allow functionCognitiveComplexity -- Replacement-list quoting, comment boundaries and paired delimiters share a single cursor.
+static bool annotation_complete_group(DirectiveInput *input, int32_t open, int32_t close) {
+    uint32_t depth = 1;
+    while (depth) {
+        int32_t c = directive_next(input);
+        if (c < 0 || c == '\n') return false;
+        if (c == open) depth++;
+        else if (c == close) depth--;
+        else if (c == '"' || c == '\'') {
+            if (directive_quoted(input, c)) return false;
+        } else if (c == '/' && directive_peek(input) == '*') {
+            bool line;
+            if (!directive_comment(input, &line)) return false;
+        } else if (c == '/' && directive_peek(input) == '/') return false;
+    }
+    annotation_spaces(input);
+    int32_t end = directive_next(input);
+    return end < 0 || end == '\n' || (end == '/' && directive_peek(input) == '/');
+}
+
 static bool annotation_replacement(DirectiveInput input) {
     annotation_spaces(&input);
     int32_t c = directive_next(&input);
-    if (c == '[') return directive_peek(&input) == '[';
+    if (c == '[') return directive_peek(&input) == '[' && annotation_complete_group(&input, '[', ']');
     if (c != '_') return false;
     char word[16] = "_";
     unsigned length = 1;
@@ -192,8 +214,13 @@ static bool annotation_replacement(DirectiveInput input) {
         word[length++] = (char)ch;
     }
     annotation_spaces(&input);
-    return directive_peek(&input) == '(' &&
-        (strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0 || strcmp(word, "__declspec") == 0);
+    if (directive_next(&input) != '(') return false;
+    if (strcmp(word, "__declspec") != 0) {
+        if (strcmp(word, "__attribute__") != 0 && strcmp(word, "__attribute") != 0) return false;
+        annotation_spaces(&input);
+        if (directive_peek(&input) != '(') return false;
+    }
+    return annotation_complete_group(&input, '(', ')');
 }
 
 static bool directive_ucn_value(DirectiveInput *input, bool continuation, int32_t *value);
@@ -328,10 +355,9 @@ static bool annotation_scan(ParameterAnnotations *index, TSLexer *lexer, bool es
         }
         id = annotation_child(index, id, c, false);
         if (!id) return false;
+        lexer->mark_end(lexer);
     }
-    if (!id || !annotation_active(index, &index->names[id], position.bytes)) return false;
-    lexer->mark_end(lexer);
-    return true;
+    return id && annotation_active(index, &index->names[id], position.bytes);
 }
 
 #endif
