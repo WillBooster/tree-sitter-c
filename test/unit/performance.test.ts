@@ -83,6 +83,7 @@ test.each([
   ['GNU annotation arguments', 'int item MARK(({ ', '0; })) __attribute__((unused)) = 1; '],
   ['C23 bracket attributes', 'auto (item [[deprecated(MSG(({ ', '0; })))]] ) MARK(16) = 1; '],
   ['attributes before the object name', 'auto [[gnu::aligned(SIZE(({ ', '0; })))]] item MARK(16) = 1; '],
+  ['GNU modifiers before the object name', 'auto __attribute__((aligned(SIZE(({ ', '0; }))))) item MARK(16) = 1; '],
 ])('reads nested declarations in %s in proportion to their source size', (_label, opening, closing) => {
   expect(nestedObjectInputReads(48, opening, closing)).toBeLessThan(6 * nestedObjectInputReads(12, opening, closing));
 });
