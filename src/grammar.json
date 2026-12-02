@@ -5956,6 +5956,10 @@
                       },
                       {
                         "type": "SYMBOL",
+                        "name": "comma_expression"
+                      },
+                      {
+                        "type": "SYMBOL",
                         "name": "_guarded_condition"
                       }
                     ]
@@ -6125,6 +6129,10 @@
                       },
                       {
                         "type": "SYMBOL",
+                        "name": "comma_expression"
+                      },
+                      {
+                        "type": "SYMBOL",
                         "name": "_guarded_condition"
                       }
                     ]
@@ -6272,6 +6280,10 @@
                       },
                       {
                         "type": "SYMBOL",
+                        "name": "comma_expression"
+                      },
+                      {
+                        "type": "SYMBOL",
                         "name": "_guarded_condition"
                       }
                     ]
@@ -6370,6 +6382,10 @@
                       },
                       {
                         "type": "SYMBOL",
+                        "name": "comma_expression"
+                      },
+                      {
+                        "type": "SYMBOL",
                         "name": "_guarded_condition"
                       }
                     ]
@@ -6392,31 +6408,39 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "preproc_else_in_logical_value"
-                  },
-                  "named": true,
-                  "value": "preproc_else"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "preproc_else_in_logical_value"
+                      },
+                      "named": true,
+                      "value": "preproc_else"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "preproc_elif_in_logical_value"
+                      },
+                      "named": true,
+                      "value": "preproc_elif"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "preproc_elifdef_in_logical_value"
+                      },
+                      "named": true,
+                      "value": "preproc_elifdef"
+                    }
+                  ]
                 },
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "preproc_elif_in_logical_value"
-                  },
-                  "named": true,
-                  "value": "preproc_elif"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "preproc_elifdef_in_logical_value"
-                  },
-                  "named": true,
-                  "value": "preproc_elifdef"
+                  "type": "BLANK"
                 }
               ]
             }
@@ -6510,6 +6534,10 @@
                       },
                       {
                         "type": "SYMBOL",
+                        "name": "comma_expression"
+                      },
+                      {
+                        "type": "SYMBOL",
                         "name": "_guarded_condition"
                       }
                     ]
@@ -6532,31 +6560,39 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "preproc_else_in_logical_value"
-                  },
-                  "named": true,
-                  "value": "preproc_else"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "preproc_else_in_logical_value"
+                      },
+                      "named": true,
+                      "value": "preproc_else"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "preproc_elif_in_logical_value"
+                      },
+                      "named": true,
+                      "value": "preproc_elif"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "preproc_elifdef_in_logical_value"
+                      },
+                      "named": true,
+                      "value": "preproc_elifdef"
+                    }
+                  ]
                 },
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "preproc_elif_in_logical_value"
-                  },
-                  "named": true,
-                  "value": "preproc_elif"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "preproc_elifdef_in_logical_value"
-                  },
-                  "named": true,
-                  "value": "preproc_elifdef"
+                  "type": "BLANK"
                 }
               ]
             }
@@ -6565,6 +6601,51 @@
       }
     },
     "_guarded_condition": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_guarded_noncomma_condition"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_guarded_condition_comma"
+          },
+          "named": true,
+          "value": "comma_expression"
+        }
+      ]
+    },
+    "_guarded_noncomma_condition": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_guarded_logical_condition"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_guarded_ternary"
+          },
+          "named": true,
+          "value": "conditional_expression"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_guarded_condition_assignment"
+          },
+          "named": true,
+          "value": "assignment_expression"
+        }
+      ]
+    },
+    "_guarded_logical_condition": {
       "type": "CHOICE",
       "members": [
         {
@@ -6738,15 +6819,6 @@
           ]
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_guarded_condition_comma"
-          },
-          "named": true,
-          "value": "comma_expression"
-        },
-        {
           "type": "CHOICE",
           "members": [
             {
@@ -6777,24 +6849,6 @@
           },
           "named": true,
           "value": "binary_expression"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_guarded_ternary"
-          },
-          "named": true,
-          "value": "conditional_expression"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_guarded_condition_assignment"
-          },
-          "named": true,
-          "value": "assignment_expression"
         }
       ]
     },
@@ -6806,7 +6860,7 @@
           "name": "left",
           "content": {
             "type": "SYMBOL",
-            "name": "_guarded_condition"
+            "name": "_guarded_noncomma_condition"
           }
         },
         {
@@ -6843,92 +6897,12 @@
         "type": "SEQ",
         "members": [
           {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "FIELD",
-                    "name": "condition",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_guarded_logical_middle"
-                      },
-                      "named": true,
-                      "value": "binary_expression"
-                    }
-                  },
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "preproc_if_in_logical_suffix"
-                          },
-                          "named": true,
-                          "value": "preproc_if"
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "preproc_ifdef_in_logical_suffix"
-                          },
-                          "named": true,
-                          "value": "preproc_ifdef"
-                        }
-                      ]
-                    }
-                  }
-                ]
-              },
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "FIELD",
-                    "name": "condition",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
-                    }
-                  },
-                  {
-                    "type": "REPEAT1",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "preproc_if_in_logical_suffix"
-                          },
-                          "named": true,
-                          "value": "preproc_if"
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "preproc_ifdef_in_logical_suffix"
-                          },
-                          "named": true,
-                          "value": "preproc_ifdef"
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
-            ]
+            "type": "FIELD",
+            "name": "condition",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_guarded_logical_condition"
+            }
           },
           {
             "type": "STRING",
@@ -6979,7 +6953,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_guarded_condition"
+                  "name": "_guarded_noncomma_condition"
                 }
               ]
             }
@@ -7202,7 +7176,7 @@
                 "name": "right",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_guarded_condition"
+                  "name": "_guarded_noncomma_condition"
                 }
               },
               {
@@ -32888,7 +32862,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "_guarded_condition"
+                  "name": "_guarded_noncomma_condition"
                 }
               ]
             }
@@ -40579,13 +40553,23 @@
       "_guarded_ternary_tail"
     ],
     [
-      "_guarded_condition_comma"
-    ],
-    [
-      "comma_expression"
-    ],
-    [
       "_guarded_condition",
+      "_guarded_logical_middle"
+    ],
+    [
+      "preproc_if_in_logical_prefix",
+      "_guarded_logical_condition"
+    ],
+    [
+      "_guarded_logical_condition"
+    ],
+    [
+      "_guarded_logical_condition",
+      "_guarded_logical_middle"
+    ],
+    [
+      "_guarded_logical_condition",
+      "_guarded_condition_assignment",
       "_guarded_logical_middle"
     ],
     [

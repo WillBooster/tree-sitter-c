@@ -479,9 +479,11 @@ module.exports = Object.assign(
           sym('_guarded_logical_middle'),
           sym('_guarded_ternary_tail'),
         ],
-        [sym('_guarded_condition_comma')],
-        [sym('comma_expression')],
         [sym('_guarded_condition'), sym('_guarded_logical_middle')],
+        [sym('preproc_if_in_logical_prefix'), sym('_guarded_logical_condition')],
+        [sym('_guarded_logical_condition')],
+        [sym('_guarded_logical_condition'), sym('_guarded_logical_middle')],
+        [sym('_guarded_logical_condition'), sym('_guarded_condition_assignment'), sym('_guarded_logical_middle')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -849,29 +851,34 @@ module.exports = Object.assign(
               repeat1(sym('preproc_call')),
               seq(
                 repeat(sym('preproc_call')),
-                choice(sym('expression'), sym('_guarded_condition')),
+                choice(sym('expression'), sym('comma_expression'), sym('_guarded_condition')),
                 repeat(sym('preproc_call'))
               )
             ),
           0,
           false
         ),
-        _guarded_condition: ($) => {
+        _guarded_condition: ($) =>
+          choice(sym('_guarded_noncomma_condition'), alias(sym('_guarded_condition_comma'), $.comma_expression)),
+        _guarded_noncomma_condition: ($) =>
+          choice(
+            sym('_guarded_logical_condition'),
+            alias(sym('_guarded_ternary'), $.conditional_expression),
+            alias(sym('_guarded_condition_assignment'), $.assignment_expression)
+          ),
+        _guarded_logical_condition: ($) => {
           const middle = alias(sym('_guarded_logical_middle'), $.binary_expression);
           const operand = choice($.expression, logicalDirective('value'), middle);
           return choice(
             seq(repeat1(logicalDirective('prefix')), operand, repeat(logicalDirective('suffix'))),
             seq(operand, repeat1(logicalDirective('suffix'))),
-            alias(sym('_guarded_condition_comma'), $.comma_expression),
             logicalDirective('value'),
-            middle,
-            alias(sym('_guarded_ternary'), $.conditional_expression),
-            alias(sym('_guarded_condition_assignment'), $.assignment_expression)
+            middle
           );
         },
         _guarded_condition_comma: ($) =>
           seq(
-            field('left', sym('_guarded_condition')),
+            field('left', sym('_guarded_noncomma_condition')),
             ',',
             field('right', choice($.expression, $.comma_expression, sym('_guarded_condition')))
           ),
@@ -879,17 +886,11 @@ module.exports = Object.assign(
           prec.right(
             PREC.CONDITIONAL,
             seq(
-              choice(
-                seq(
-                  field('condition', alias(sym('_guarded_logical_middle'), $.binary_expression)),
-                  repeat(logicalDirective('suffix'))
-                ),
-                seq(field('condition', $.expression), repeat1(logicalDirective('suffix')))
-              ),
+              field('condition', sym('_guarded_logical_condition')),
               '?',
               optional(field('consequence', choice($.expression, $.comma_expression, sym('_guarded_condition')))),
               ':',
-              field('alternative', choice($.expression, sym('_guarded_condition')))
+              field('alternative', choice($.expression, sym('_guarded_noncomma_condition')))
             )
           ),
         _guarded_condition_assignment: ($) =>
@@ -899,7 +900,7 @@ module.exports = Object.assign(
               field('left', $._assignment_left_expression),
               field('operator', assignmentOperator()),
               choice(
-                field('right', sym('_guarded_condition')),
+                field('right', sym('_guarded_noncomma_condition')),
                 seq(field('right', $.expression), repeat1(logicalDirective('suffix')))
               )
             )
@@ -2308,7 +2309,7 @@ module.exports = Object.assign(
               '?',
               optional(field('consequence', choice($.expression, $.comma_expression, sym('_guarded_condition')))),
               ':',
-              field('alternative', choice($.expression, sym('_guarded_condition')))
+              field('alternative', choice($.expression, sym('_guarded_noncomma_condition')))
             )
           ),
 
@@ -3326,7 +3327,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           field('condition', sym('_preproc_expression')),
           ...conditionalLineEnd,
           arm($),
-          field('alternative', alternative)
+          field('alternative', optional(alternatives))
         )
       ),
 
@@ -3338,7 +3339,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           field('name', sym('identifier')),
           ...logicalLineEnd,
           arm($),
-          field('alternative', alternative)
+          field('alternative', optional(alternatives))
         )
       ),
   };
