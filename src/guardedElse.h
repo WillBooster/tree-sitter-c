@@ -221,6 +221,21 @@ static bool guarded_else_next_hash(DirectiveInput *input, const EmptyDirectives 
     }
 }
 
+static int32_t guarded_else_pragma_token(DirectiveInput *input, const EmptyDirectives *state);
+
+static bool guarded_else_starts_continuation(DirectiveInput input, const EmptyDirectives *state) {
+    guarded_else_skip_line(&input);
+    for (;;) {
+        int32_t first = guarded_else_pragma_token(&input, state);
+        if (first == '#') return true;
+        if (first != 'e' && first != '_') return false;
+        DirectiveWord token = guarded_else_word(&input, first, false);
+        if (strcmp(token.directive, "else") == 0) return true;
+        bool diagnostic = false;
+        if (strcmp(token.directive, pragma_word) != 0 || !guarded_else_pragma(&input, state, &diagnostic)) return false;
+    }
+}
+
 static bool guarded_else_has_complement(const GuardedElseFrame *frame, DirectiveInput input, const EmptyDirectives *state) {
     if (!frame->length || frame->multiple_arms) return false;
     guarded_else_skip_line(&input);
@@ -234,7 +249,7 @@ static bool guarded_else_has_complement(const GuardedElseFrame *frame, Directive
         strcmp(other.comparison, frame->comparison) == 0 &&
         memcmp(other.condition, frame->condition, frame->length * sizeof(*other.condition)) == 0;
     free(other.condition);
-    return complementary;
+    return complementary && guarded_else_starts_continuation(input, state);
 }
 
 static bool guarded_else_push(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command, DirectiveInput input) {
