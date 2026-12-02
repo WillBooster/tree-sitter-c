@@ -444,7 +444,7 @@ static bool preproc_identifier_character(int32_t c, bool continuation) {
 static bool scan_pragma_word(TSLexer *lexer) {
     const char *word = pragma_word;
     for (; *word; word++) {
-        if (lexer->lookahead != *word) return false;
+        if (!scan_preproc_splices(lexer) || lexer->lookahead != *word) return false;
         lexer->advance(lexer, false);
     }
     return true;

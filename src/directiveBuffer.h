@@ -383,7 +383,7 @@ static bool directive_append_ascii(DirectiveBuffer *buffer, uint16_t c) {
 
 static inline void directive_note(DirectiveBuffer *buffer, uint32_t c) {
     buffer->recent = buffer->recent << 8 | (c < 0x80 ? c : 0);
-    if (directive_pragma_word(buffer->recent)) buffer->pragma = true;
+    if (directive_pragma_word(buffer->recent) || (c == '\\' && directive_pragma_pending(buffer->recent >> 8))) buffer->pragma = true;
 }
 
 static bool directive_reserve(DirectiveBuffer *buffer, unsigned width) {

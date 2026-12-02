@@ -815,6 +815,62 @@
         "value": "\\x2d(?:\\\\(?:\\r\\n?|\\n\\r?))+\\x3e"
       }
     },
+    "_spliced_4c_27": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "\\x4c(?:\\\\(?:\\r\\n?|\\n\\r?))+\\x27"
+      }
+    },
+    "_spliced_75_27": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "\\x75(?:\\\\(?:\\r\\n?|\\n\\r?))+\\x27"
+      }
+    },
+    "_spliced_55_27": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "\\x55(?:\\\\(?:\\r\\n?|\\n\\r?))+\\x27"
+      }
+    },
+    "_spliced_75_38_27": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "\\x75(?:\\\\(?:\\r\\n?|\\n\\r?))+\\x38(?:\\\\(?:\\r\\n?|\\n\\r?))*\\x27|\\x75\\x38(?:\\\\(?:\\r\\n?|\\n\\r?))+\\x27"
+      }
+    },
+    "_spliced_4c_22": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "\\x4c(?:\\\\(?:\\r\\n?|\\n\\r?))+\\x22"
+      }
+    },
+    "_spliced_75_22": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "\\x75(?:\\\\(?:\\r\\n?|\\n\\r?))+\\x22"
+      }
+    },
+    "_spliced_55_22": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "\\x55(?:\\\\(?:\\r\\n?|\\n\\r?))+\\x22"
+      }
+    },
+    "_spliced_75_38_22": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "\\x75(?:\\\\(?:\\r\\n?|\\n\\r?))+\\x38(?:\\\\(?:\\r\\n?|\\n\\r?))*\\x22|\\x75\\x38(?:\\\\(?:\\r\\n?|\\n\\r?))+\\x22"
+      }
+    },
     "_spliced_true": {
       "type": "TOKEN",
       "content": {
@@ -29521,7 +29577,7 @@
         "value": -1,
         "content": {
           "type": "PATTERN",
-          "value": "\\d+(\\.\\d+){0,2}"
+          "value": "\\d(?:(?:\\\\(?:\\r\\n?|\\n\\r?))*\\d)*(?:(?:\\\\(?:\\r\\n?|\\n\\r?))*\\.(?:\\\\(?:\\r\\n?|\\n\\r?))*\\d(?:(?:\\\\(?:\\r\\n?|\\n\\r?))*\\d)*){0,2}"
         }
       }
     },
@@ -31962,20 +32018,76 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "STRING",
-              "value": "L'"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "L'"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_spliced_4c_27"
+                  },
+                  "named": false,
+                  "value": "L'"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "u'"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "u'"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_spliced_75_27"
+                  },
+                  "named": false,
+                  "value": "u'"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "U'"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "U'"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_spliced_55_27"
+                  },
+                  "named": false,
+                  "value": "U'"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "u8'"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "u8'"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_spliced_75_38_27"
+                  },
+                  "named": false,
+                  "value": "u8'"
+                }
+              ]
             },
             {
               "type": "STRING",
@@ -32133,20 +32245,76 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "STRING",
-              "value": "L\""
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "L\""
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_spliced_4c_22"
+                  },
+                  "named": false,
+                  "value": "L\""
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "u\""
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "u\""
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_spliced_75_22"
+                  },
+                  "named": false,
+                  "value": "u\""
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "U\""
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "U\""
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_spliced_55_22"
+                  },
+                  "named": false,
+                  "value": "U\""
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "u8\""
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "u8\""
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_spliced_75_38_22"
+                  },
+                  "named": false,
+                  "value": "u8\""
+                }
+              ]
             },
             {
               "type": "STRING",
@@ -32310,7 +32478,11 @@
               "members": [
                 {
                   "type": "PATTERN",
-                  "value": "[^>\\n]"
+                  "value": "[^>\\r\\n]"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "\\\\(?:\\r\\n?|\\n\\r?)"
                 },
                 {
                   "type": "STRING",

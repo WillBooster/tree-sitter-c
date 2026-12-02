@@ -2260,7 +2260,10 @@ module.exports = Object.assign(
 
         platform_version: ($) => seq(field('platform', $.identifier), field('version', $.version_number)),
 
-        version_number: () => token(prec(-1, /\d+(\.\d+){0,2}/)),
+        version_number: () => {
+          const digits = String.raw`\d(?:${SPLICES}\d)*`;
+          return token(prec(-1, new RegExp(String.raw`${digits}(?:${SPLICES}\.${SPLICES}${digits}){0,2}`)));
+        },
 
         gnu_asm_expression: ($) =>
           prec(
@@ -2497,7 +2500,7 @@ module.exports = Object.assign(
 
         invalid_escape_sequence: () => token(seq('\\', choice(/[^\r\n]/, /u[0-9a-fA-F]{1,3}/, /U[0-9a-fA-F]{1,7}/))),
 
-        system_lib_string: () => token(seq('<', repeat(choice(/[^>\n]/, String.raw`\>`)), '>')),
+        system_lib_string: () => token(seq('<', repeat(choice(/[^>\r\n]/, LINE_SPLICE, String.raw`\>`)), '>')),
 
         true: () => 'true',
         false: () => 'false',
@@ -3209,9 +3212,11 @@ function prepareCGrammar(schema) {
  * @returns {import('./types/treeSitterDsl').Rule}
  */
 function spliceSyntaxLiterals(rule, rules, aliased = false) {
-  if (rule.type === 'STRING' && /^(?:[A-Za-z_][A-Za-z_0-9]+|[.><=+&|!*/%:^-]{2,})$/.test(rule.value)) {
+  if (rule.type === 'STRING' && /^(?:[A-Za-z_][A-Za-z_0-9]+|(?:[LuU]|u8)["']|[.><=+&|!*/%:^-]{2,})$/.test(rule.value)) {
     const word = rule.value;
-    const suffix = /\w/.test(word) ? word : Array.from(word, (ch) => (ch.codePointAt(0) ?? 0).toString(16)).join('_');
+    const suffix = /^\w+$/.test(word)
+      ? word
+      : Array.from(word, (ch) => (ch.codePointAt(0) ?? 0).toString(16)).join('_');
     const name = '_spliced_' + suffix;
     if (!rules[name]) rules[name] = token(splicedLiteralPattern(word));
     return choice(rule, aliased ? sym(name) : alias(sym(name), word));
