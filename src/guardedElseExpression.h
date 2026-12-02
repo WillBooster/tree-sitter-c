@@ -9,7 +9,7 @@ typedef struct {
 typedef struct {
     GuardedToken *tokens;
     uint32_t start, end, capacity;
-    bool negative;
+    bool negative, direct_names;
 } GuardedExpression;
 
 static bool guarded_else_skip_horizontal(DirectiveInput *input);
@@ -29,6 +29,71 @@ static int32_t guarded_expression_operator(int32_t c, DirectiveInput *input) {
         return c * 256 + n;
     }
     return c;
+}
+
+static bool guarded_expression_spelling(const GuardedToken *tokens, uint32_t n, const char *word) {
+    if (strlen(word) != n) return false;
+    for (uint32_t i = 0; i < n; i++) if (tokens[i].token != -2 - word[i]) return false;
+    return true;
+}
+
+static bool guarded_expression_redundant_group(const GuardedToken *t, uint32_t open, uint32_t end) {
+    if (open + 1 >= end || t[open + 1].token != -1) return false;
+    for (uint32_t k = open + 2; k < end; k++) if (t[k].token >= -1) return false;
+    if (!open || t[open - 1].token >= -1) return true;
+    uint32_t head = open;
+    while (head && t[head - 1].token < -1) head--;
+    return guarded_expression_spelling(t + head, open - head, "defined");
+}
+
+static void guarded_expression_compact(GuardedExpression *expr, uint32_t count) {
+    GuardedToken *t = expr->tokens;
+    uint32_t open = UINT32_MAX;
+    expr->end = 0;
+    for (uint32_t i = 0; i < count; i++) {
+        if (!t[i].token) continue;
+        uint32_t at = expr->end++;
+        t[at] = t[i];
+        if (t[at].token == '(') { t[at].group = open; open = at; }
+        else if (t[at].token == ')') {
+            uint32_t parent = t[open].group;
+            t[open].group = at;
+            open = parent;
+        }
+    }
+}
+
+// code-gauge-allow functionNcss -- Token spans and matching delimiters are compacted together to preserve function-call groups.
+// code-gauge-allow functionCognitiveComplexity -- Token spans and matching delimiters are compacted together to preserve function-call groups.
+static void guarded_expression_strip_atoms(GuardedExpression *expr) {
+    GuardedToken *t = expr->tokens;
+    uint32_t write = 0, open = UINT32_MAX;
+    bool defined = false;
+    expr->direct_names = true;
+    for (uint32_t i = 0; i < expr->end;) {
+        int32_t token = t[i].token;
+        if (token == -1) {
+            uint32_t stop = i + 1;
+            while (stop < expr->end && t[stop].token < -1) stop++;
+            bool keyword = guarded_expression_spelling(t + i + 1, stop - i - 1, "defined");
+            int32_t first = -2 - t[i + 1].token;
+            if (!defined && !keyword && first != 39 && !(first >= '0' && first <= '9')) expr->direct_names = false;
+            defined = keyword;
+            while (i < stop) t[write++] = t[i++];
+            continue;
+        }
+        if (token == '(') {
+            t[write] = (GuardedToken){'(', open};
+            open = write++;
+        } else if (token == ')') {
+            uint32_t parent = t[open].group;
+            if (guarded_expression_redundant_group(t, open, write)) t[open].token = 0;
+            else t[write++] = (GuardedToken){')', open};
+            open = parent;
+        } else { t[write++] = t[i]; defined = false; }
+        i++;
+    }
+    guarded_expression_compact(expr, write);
 }
 
 static uint32_t guarded_expression_atom_end(const GuardedToken *t, uint32_t i, uint32_t end) {
@@ -85,13 +150,30 @@ static void guarded_expression_normalize(GuardedExpression *expr) {
 
 static bool guarded_expression_word(GuardedExpression *expr, DirectiveInput *input, int32_t c) {
     if (!guarded_expression_add(expr, -1, 0)) return false;
-    do {
+    bool number = c >= '0' && c <= '9';
+    for (;;) {
         if (!guarded_expression_add(expr, -2 - c, 0)) return false;
-    } while (guarded_else_name_character(input, true, &c));
+        if (guarded_else_name_character(input, true, &c)) continue;
+        if (!number || directive_peek(input) != 39) break;
+        c = directive_next(input);
+    }
     return true;
 }
 
+static bool guarded_expression_character(GuardedExpression *expr, DirectiveInput *input) {
+    if (!guarded_expression_add(expr, -1, 0) || !guarded_expression_add(expr, -2 - directive_next(input), 0)) return false;
+    bool escaped = false;
+    while (directive_has(input, input->index)) {
+        int32_t c = directive_next(input);
+        if (c == '\n' || !guarded_expression_add(expr, -2 - c, 0)) return false;
+        if (c == 39 && !escaped) return true;
+        escaped = !escaped && c == 92;
+    }
+    return false;
+}
+
 // code-gauge-allow functionCognitiveComplexity -- The token cursor and matching parentheses are recorded together in one pass.
+// code-gauge-allow functionNcss -- The cursor and group stack advance once per input token.
 static void guarded_expression_read(GuardedExpression *expr, DirectiveInput input) {
     uint32_t open = UINT32_MAX;
     while (guarded_else_skip_horizontal(&input)) {
@@ -100,7 +182,11 @@ static void guarded_expression_read(GuardedExpression *expr, DirectiveInput inpu
             if (!guarded_expression_word(expr, &input, c)) goto invalid;
             continue;
         }
-        if (c <= 0 || c == '\'' || c == '"' || c == '\\') goto invalid;
+        if (c == 39) {
+            if (!guarded_expression_character(expr, &input)) goto invalid;
+            continue;
+        }
+        if (c <= 0 || c == '"' || c == '\\') goto invalid;
         directive_next(&input);
         c = guarded_expression_operator(c, &input);
         uint32_t at = expr->end;
@@ -113,9 +199,69 @@ static void guarded_expression_read(GuardedExpression *expr, DirectiveInput inpu
             open = parent;
         }
     }
-    if (open == UINT32_MAX) { guarded_expression_normalize(expr); return; }
+    if (open == UINT32_MAX) { guarded_expression_strip_atoms(expr); guarded_expression_normalize(expr); return; }
 invalid:
     expr->end = 0;
+}
+
+// code-gauge-allow functionCognitiveComplexity -- Registration and mutation checks must use identical token boundaries.
+static uint32_t guarded_expression_dependencies(GuardedExpression *expr, GuardedNames *names, bool add) {
+    if (!expr->direct_names) return 0;
+    uint32_t latest = 0;
+    for (uint32_t i = 0; i < expr->end; i++) {
+        if (expr->tokens[i].token != -1) continue;
+        uint32_t start = ++i;
+        while (i < expr->end && expr->tokens[i].token < -1) i++;
+        if (add) {
+            static const int32_t seed[] = {'?'};
+            if (!guarded_name_register(names, seed, 1)) return UINT32_MAX;
+            uint32_t id = 0;
+            for (uint32_t j = start; j < i; j++) {
+                id = guarded_name_step(names, id, -2 - expr->tokens[j].token, true);
+                if (!id) return UINT32_MAX;
+            }
+            expr->tokens[start - 1].group = id;
+        } else {
+            uint32_t id = expr->tokens[start - 1].group;
+            if (id && names->nodes[id].changed > latest) latest = names->nodes[id].changed;
+        }
+        i--;
+    }
+    return latest;
+}
+
+// code-gauge-allow functionCognitiveComplexity -- The literal base, digits and suffix must agree before a constant arm is guaranteed.
+// code-gauge-allow functionNcss -- The literal base, digits and suffix must agree before a constant arm is guaranteed.
+static bool guarded_expression_integer(const GuardedExpression *expr) {
+    uint32_t i = expr->start, end = expr->end;
+    const GuardedToken *t = expr->tokens;
+    if (i + 1 >= end || t[i++].token != -1) return false;
+    int32_t first = -2 - t[i].token;
+    if (first < '0' || first > '9') return false;
+    int base = first == '0' ? 8 : 10;
+    if (first == '0' && i + 1 < end) {
+        int32_t prefix = (-2 - t[i+1].token) | 32;
+        if (prefix == 'x' || prefix == 'b') { base = prefix == 'x' ? 16 : 2; i += 2; }
+    }
+    bool nonzero = false, digit_seen = false;
+    while (i < end) {
+        int32_t c = -2 - t[i].token;
+        if (c == 39) { i++; continue; }
+        int digit = directive_hex_digit(c);
+        if (digit < 0 || digit >= base) break;
+        digit_seen = true;
+        nonzero |= digit != 0;
+        i++;
+    }
+    if (!digit_seen) return false;
+    char suffix[5] = {0};
+    if (end - i >= sizeof suffix) return false;
+    for (unsigned n = 0; i < end; i++, n++) suffix[n] = (char)((-2 - t[i].token) | 32);
+    static const char *const suffixes[] = {"", "u", "l", "ll", "ul", "ull", "lu", "llu", "wb", "uwb", "wbu"};
+    for (size_t n = 0; n < sizeof suffixes / sizeof *suffixes; n++) {
+        if (!strcmp(suffix, suffixes[n])) return nonzero != expr->negative;
+    }
+    return false;
 }
 
 static bool guarded_expression_complements(const GuardedExpression *a, const GuardedExpression *b) {

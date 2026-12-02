@@ -4,7 +4,7 @@
 #include "emptyDirectives.h"
 
 typedef struct {
-    uint32_t child, sibling, changed;
+    uint32_t child, sibling, changed, active;
     uint8_t ch;
 } GuardedNameNode;
 

@@ -1433,11 +1433,15 @@ foo(PRI "hello");
             (string_content)))))))
 
 ================================================================================
-Nonnull Type Qualifier
+Nullability qualifiers on nested pointer types
 ================================================================================
 
 void foo() {
-  int *_Nonnull n;
+  int *_Nonnull *
+#ifdef __clang__
+_Nullable
+#endif
+n;
 }
 
 ---
@@ -1453,7 +1457,11 @@ void foo() {
         (primitive_type)
         (pointer_declarator
           (type_qualifier)
-          (identifier))))))
+          (pointer_declarator
+            (preproc_ifdef
+              (identifier)
+              (type_qualifier))
+            (identifier)))))))
 
 ================================================================================
 Top Level Empty Expression Statement

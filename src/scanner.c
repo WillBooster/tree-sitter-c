@@ -41,6 +41,8 @@ enum TokenType {
     PREPROC_ENDIF,
     PREPROC_PRAGMA,
     PREPROC_DIRECTIVE,
+    FIELD_QUALIFIER_IFDEF,
+    FIELD_QUALIFIER_IFNDEF,
     GUARDED_ELSE_IF,
     GUARDED_ELSE_IFDEF,
     GUARDED_ELSE_IFNDEF,
@@ -226,7 +228,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 43, "trailing tokens are all extras");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 45, "trailing tokens are all extras");
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -313,6 +315,7 @@ static bool scan_marker_directive(EmptyDirectives *state, TSLexer *lexer, const 
     const ConditionalMacroSymbols symbols = {
         .ifdef = CONDITIONAL_MARKER_IFDEF, .ifndef = CONDITIONAL_MARKER_IFNDEF,
         .leading_ifdef = LEADING_CONDITIONAL_MARKER_IFDEF, .leading_ifndef = LEADING_CONDITIONAL_MARKER_IFNDEF,
+        .qualifier_ifdef = FIELD_QUALIFIER_IFDEF, .qualifier_ifndef = FIELD_QUALIFIER_IFNDEF,
         .skip_empty = empty_directives_skip, .empty_context = state,
     };
     if (scan_conditional_macro_after_keyword(lexer, ifdef, &symbols, valid_symbols)) return true;
@@ -337,7 +340,7 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
     }
     bool conditional = !error_recovery && (valid_symbols[LEADING_CONDITIONAL_MARKER_IFDEF] ||
         valid_symbols[LEADING_CONDITIONAL_MARKER_IFNDEF] || valid_symbols[CONDITIONAL_MARKER_IFDEF] ||
-        valid_symbols[CONDITIONAL_MARKER_IFNDEF]);
+        valid_symbols[CONDITIONAL_MARKER_IFNDEF] || valid_symbols[FIELD_QUALIFIER_IFDEF] || valid_symbols[FIELD_QUALIFIER_IFNDEF]);
     TSSymbol guarded = error_recovery ? 0 : guarded_else_symbol(word);
     if (guarded && (valid_symbols[guarded] || valid_symbols[DIRECT_ELSE_IF + (guarded - GUARDED_ELSE_IF)] || valid_symbols[PAIRED_ELSE_IF] || valid_symbols[PAIRED_ELSE_IFDEF] || valid_symbols[PAIRED_ELSE_IFNDEF])) {
         uint32_t i = guarded_else_index(&state->directive_starts, start.bytes);

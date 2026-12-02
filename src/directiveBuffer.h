@@ -1,3 +1,4 @@
+// code-gauge-allow-file fileNcss -- Source positions, character decoding and logical line splicing share a single reader.
 // The characters of a directive segment, read from the lexer as the line-state pass of `emptyDirectives.h` needs them.
 #ifndef TREE_SITTER_C_DIRECTIVE_BUFFER_H_
 #define TREE_SITTER_C_DIRECTIVE_BUFFER_H_
@@ -451,6 +452,7 @@ static bool directive_ucn_start(DirectiveUcn *ucn, int32_t prefix, bool braced) 
     return true;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Numeric and named escapes share one streaming state machine and identifier check.
 static bool directive_ucn_feed(DirectiveUcn *ucn, int32_t c, bool continuation, bool *done) {
     *done = false;
     if (ucn->braced && c == '}') {
