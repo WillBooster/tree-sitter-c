@@ -251,23 +251,30 @@ auto (wrapped [[maybe_unused]]) NOTE(int (*(*callback)(void))(void)) __attribute
 #if 1
 const auto inferred NOTE(ALIGNMENT) __attribute__((unused)) NOTE({0}) NOTE(0) = 3;
 #endif
-void f(void) { auto local NOTE({0}) __attribute__((unused)) = 2; }`)!;
+void f(void) {
+  auto local NOTE({0}) __attribute__((unused)) = 2;
+  auto T *ptr NOTE(32) __attribute__((unused)) = 0;
+  auto T array[1] NOTE(32) __attribute__((unused)) = {0};
+}`)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
     expect(
       tree.rootNode
         .descendantsOfType('init_declarator')
         .map((init) => [
+          init.parent?.childForFieldName('type')?.text,
           init.childForFieldName('declarator')?.firstNamedChild?.text,
           init.childForFieldName('value')?.text,
         ])
     ).toEqual([
-      ['global', '1'],
-      ['repeated', '4'],
-      ['callback_arg', '5'],
-      ['(wrapped [[maybe_unused]])', '6'],
-      ['inferred', '3'],
-      ['local', '2'],
+      ['T', 'global', '1'],
+      [undefined, 'repeated', '4'],
+      [undefined, 'callback_arg', '5'],
+      [undefined, '(wrapped [[maybe_unused]])', '6'],
+      [undefined, 'inferred', '3'],
+      [undefined, 'local', '2'],
+      ['T', '*ptr', '0'],
+      ['T', 'array[1]', '{0}'],
     ]);
   } finally {
     tree.delete();

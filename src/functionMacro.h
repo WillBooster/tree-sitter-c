@@ -213,7 +213,7 @@ static bool function_macro_bracket_attribute(TSLexer *lexer, const PragmaTrivia 
     if (!function_macro_modifier_balanced(lexer, '[', ']', trivia) ||
         !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != ']') return false;
     lexer->advance(lexer, false);
-    return scan_pragma_spacing_with(lexer, trivia);
+    return true;
 }
 
 static bool function_macro_type_modifier_word(const MacroName *name) {
@@ -287,7 +287,7 @@ static MacroTypeResult function_macro_type_group(TSLexer *lexer, MacroTypeState 
     if (lexer->lookahead == '[') {
         if (!state->started) lexer->mark_end(lexer);
         state->started = true;
-        return function_macro_bracket_attribute(lexer, trivia) ? MACRO_TYPE_CONTINUE : MACRO_TYPE_REJECT;
+        return function_macro_bracket_attribute(lexer, trivia) && scan_pragma_spacing_with(lexer, trivia) ? MACRO_TYPE_CONTINUE : MACRO_TYPE_REJECT;
     }
     if (!state->body || !function_macro_modifier_balanced(lexer, '{', '}', trivia)) return MACRO_TYPE_REJECT;
     state->body = state->tag = false;
@@ -466,33 +466,36 @@ static bool function_macro_encoded_literal(TSLexer *lexer) {
 
 static MacroTypeResult function_macro_read_inferred_word(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool *escaped, bool *object);
 static MacroTypeResult function_macro_inferred_item(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols, bool escaped, bool *object);
-static bool function_macro_inferred_declarator_group(TSLexer *lexer, bool *object, const PragmaTrivia *trivia);
+static bool function_macro_inferred_declarator_group(TSLexer *lexer, bool object, unsigned *depth, const PragmaTrivia *trivia);
 static bool function_macro_ends_inference(const MacroName *name, bool parenthesized);
 
 static bool function_macro_inferred_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols) {
     bool object = false, escaped = false;
+    unsigned depth = 0;
     if (!function_macro_tail_spacing(lexer, &escaped, &symbols->trivia)) return false;
     if (!escaped && lexer->lookahead == '(' && symbols->allow_trailing_name) return false;
     do {
-        if (!escaped && (lexer->lookahead == '(' || lexer->lookahead == '[' || lexer->lookahead == '*')) {
-            if (!function_macro_inferred_declarator_group(lexer, &object, &symbols->trivia)) return false;
+        if (!escaped && (lexer->lookahead == '(' || lexer->lookahead == ')' || lexer->lookahead == '[')) {
+            if (!function_macro_inferred_declarator_group(lexer, object, &depth, &symbols->trivia)) return false;
             continue;
         }
         MacroTypeResult result = function_macro_read_inferred_word(lexer, symbols, &escaped, &object);
-        if (result != MACRO_TYPE_CONTINUE) return result == MACRO_TYPE_ACCEPT;
+        if (result != MACRO_TYPE_CONTINUE) return result == MACRO_TYPE_ACCEPT && depth == 0;
     } while (function_macro_tail_spacing(lexer, &escaped, &symbols->trivia));
     return false;
 }
 
-static bool function_macro_inferred_declarator_group(TSLexer *lexer, bool *object, const PragmaTrivia *trivia) {
-    if (lexer->lookahead == '*') {
-        lexer->advance(lexer, false);
-        *object = false;
-        return true;
+static bool function_macro_inferred_declarator_group(TSLexer *lexer, bool object, unsigned *depth, const PragmaTrivia *trivia) {
+    if (lexer->lookahead == '[') return function_macro_bracket_attribute(lexer, trivia);
+    if (lexer->lookahead == '(') {
+        if (object) return false;
+        (*depth)++;
+    } else {
+        if (!object || !*depth) return false;
+        (*depth)--;
     }
-    if (lexer->lookahead == '[') return function_macro_modifier_balanced(lexer, '[', ']', trivia);
-    *object = true;
-    return function_macro_modifier_balanced(lexer, '(', ')', trivia);
+    lexer->advance(lexer, false);
+    return true;
 }
 
 static MacroTypeResult function_macro_read_inferred_word(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool *escaped, bool *object) {
