@@ -311,7 +311,7 @@ static uint32_t directive_fill_units(DirectiveBuffer *buffer, uint32_t limit) {
     uint16_t *page = buffer->characters[index >> DIRECTIVE_PAGE_SHIFT] + (index & (DIRECTIVE_PAGE_SIZE - 1));
     uint32_t length = 0, c = 0;
     uint8_t seen = 0;
-    while (length < count && (c = directive_unit(units, size, length)) < UNIT_CLASS_COUNT) {
+    while (length < count && (c = directive_unit(units, size, length)) < UNIT_CLASS_COUNT && c != '\\') {
         page[length++] = (uint16_t)c;
         seen |= buffer->classes[c];
         if (directive_newline((int32_t)c)) break;
