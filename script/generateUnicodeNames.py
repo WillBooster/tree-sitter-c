@@ -8,6 +8,21 @@ BLOCK_SIZE = 16
 
 def main():
     derived, aliases, license_file = map(Path, sys.argv[1:])
+    names, ranges = read_names(derived, aliases)
+    offsets, records = encode_blocks(names)
+    header = "\n".join([
+        "/*", license_file.read_text().rstrip(), "*/",
+        "// Generated from Unicode 17.0.0 by script/generateUnicodeNames.py.",
+        "#ifndef TREE_SITTER_C_UNICODE_NAME_DATA_H_", "#define TREE_SITTER_C_UNICODE_NAME_DATA_H_",
+        f"#define UNICODE_NAME_MAX {max(map(len, names))}",
+        "static const struct { const char *prefix; uint32_t first, last; } unicode_name_ranges[] = {",
+        *ranges, "};", "static const uint32_t unicode_name_blocks[] = {", *offsets, "};",
+        "static const char unicode_name_data[] =", *records, ";", "#endif", "",
+    ])
+    Path("src/unicodeNameData.h").write_text(header)
+
+
+def read_names(derived, aliases):
     names = {}
     ranges = []
     for source in (derived, aliases):
@@ -26,6 +41,10 @@ def main():
                 ranges.append(f'    {{"{name[:-1]}", 0x{first}, 0x{last}}},')
             else:
                 names[name] = int(code, 16)
+    return names, ranges
+
+
+def encode_blocks(names):
     blocks = []
     records = []
     offset = 0
@@ -44,16 +63,7 @@ def main():
         previous = name
     blocks.append(offset)
     offsets = [", ".join(map(str, blocks[i : i + 12])) + "," for i in range(0, len(blocks), 12)]
-    header = "\n".join([
-        "/*", license_file.read_text().rstrip(), "*/",
-        "// Generated from Unicode 17.0.0 by script/generateUnicodeNames.py.",
-        "#ifndef TREE_SITTER_C_UNICODE_NAME_DATA_H_", "#define TREE_SITTER_C_UNICODE_NAME_DATA_H_",
-        f"#define UNICODE_NAME_MAX {max(map(len, names))}",
-        "static const struct { const char *prefix; uint32_t first, last; } unicode_name_ranges[] = {",
-        *ranges, "};", "static const uint32_t unicode_name_blocks[] = {", *offsets, "};",
-        "static const char unicode_name_data[] =", *records, ";", "#endif", "",
-    ])
-    Path("src/unicodeNameData.h").write_text(header)
+    return offsets, records
 
 
 def octal(byte):

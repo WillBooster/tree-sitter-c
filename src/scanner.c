@@ -41,6 +41,8 @@ enum TokenType {
     PREPROC_ENDIF,
     PREPROC_PRAGMA,
     PREPROC_DIRECTIVE,
+    FIELD_QUALIFIER_IFDEF,
+    FIELD_QUALIFIER_IFNDEF,
     KNOWN_PARAMETER_ANNOTATION,
     KNOWN_TYPE_WORD,
     TOKEN_COUNT
@@ -216,7 +218,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 35, "trailing tokens are all extras");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 37, "trailing tokens are all extras");
     return !(valid_symbols[KNOWN_PARAMETER_ANNOTATION] || valid_symbols[KNOWN_TYPE_WORD]) && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -287,13 +289,14 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
     bool ifdef = strcmp(word, "ifdef") == 0;
     bool conditional = !error_recovery && (valid_symbols[LEADING_CONDITIONAL_MARKER_IFDEF] ||
         valid_symbols[LEADING_CONDITIONAL_MARKER_IFNDEF] || valid_symbols[CONDITIONAL_MARKER_IFDEF] ||
-        valid_symbols[CONDITIONAL_MARKER_IFNDEF]);
+        valid_symbols[CONDITIONAL_MARKER_IFNDEF] || valid_symbols[FIELD_QUALIFIER_IFDEF] || valid_symbols[FIELD_QUALIFIER_IFNDEF]);
     if (conditional && (ifdef || strcmp(word, "ifndef") == 0)) {
         TSLexerCheckpoint end;
         lexer->get_mark_end_checkpoint(lexer, &end);
         const ConditionalMacroSymbols symbols = {
             .ifdef = CONDITIONAL_MARKER_IFDEF, .ifndef = CONDITIONAL_MARKER_IFNDEF,
             .leading_ifdef = LEADING_CONDITIONAL_MARKER_IFDEF, .leading_ifndef = LEADING_CONDITIONAL_MARKER_IFNDEF,
+            .qualifier_ifdef = FIELD_QUALIFIER_IFDEF, .qualifier_ifndef = FIELD_QUALIFIER_IFNDEF,
             .skip_empty = empty_directives_skip, .empty_context = state,
         };
         if (scan_conditional_macro_after_keyword(lexer, ifdef, &symbols, valid_symbols)) return true;
