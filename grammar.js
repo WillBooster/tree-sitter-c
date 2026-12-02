@@ -568,6 +568,7 @@ module.exports = Object.assign(
         sym('_guarded_else_if'),
         sym('_guarded_else_ifdef'),
         sym('_guarded_else_ifndef'),
+        sym('_paired_else_if'),
         sym('_paired_else_ifdef'),
         sym('_paired_else_ifndef'),
         sym('_guarded_else_probe'),
@@ -823,7 +824,7 @@ module.exports = Object.assign(
           () => choice(sym('_block_item'), sym('else_clause'), guardedElseDirective()),
           0,
           true,
-          (command) => alias(sym(command === 'if' ? '_guarded_else_if' : '_paired_else_' + command), '#' + command)
+          (command) => alias(sym('_paired_else_' + command), '#' + command)
         ),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
@@ -1935,10 +1936,7 @@ module.exports = Object.assign(
               optional(
                 choice(
                   last,
-                  prec.dynamic(
-                    3,
-                    seq(field('alternative', alias(sym('preproc_ifdef_in_paired_else'), sym('preproc_ifdef'))), last)
-                  ),
+                  prec.dynamic(3, seq(field('alternative', guardedElseDirective('_in_paired_else')), last)),
                   seq(repeat1(field('alternative', guardedElseDirective('_in_else_if_chain'))), last)
                 )
               )
@@ -3230,10 +3228,12 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
 }
 
 function guardedElseDirective(suffix = '_in_if_alternative') {
+  const suffixes = suffix === '_in_if_alternative' ? [suffix, '_in_paired_else'] : [suffix];
   return choice(
-    alias(sym('preproc_if' + suffix), sym('preproc_if')),
-    alias(sym('preproc_ifdef' + suffix), sym('preproc_ifdef')),
-    ...(suffix === '_in_if_alternative' ? [alias(sym('preproc_ifdef_in_paired_else'), sym('preproc_ifdef'))] : [])
+    ...suffixes.flatMap((role) => [
+      alias(sym('preproc_if' + role), sym('preproc_if')),
+      alias(sym('preproc_ifdef' + role), sym('preproc_ifdef')),
+    ])
   );
 }
 

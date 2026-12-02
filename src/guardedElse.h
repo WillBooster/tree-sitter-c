@@ -84,9 +84,27 @@ static bool guarded_else_skip_horizontal(DirectiveInput *input) {
 }
 
 static void guarded_else_record_condition(GuardedElseFrame *frame, DirectiveInput input, const char *command) {
+    if (!guarded_else_skip_horizontal(&input)) return;
+    bool expression = strcmp(command, "if") == 0;
+    bool parenthesized = false;
     frame->negated = strcmp(command, "ifndef") == 0;
-    if ((!frame->negated && strcmp(command, "ifdef") != 0) || !guarded_else_skip_horizontal(&input) ||
-        !preproc_word(directive_peek(&input), false)) return;
+    if (expression) {
+        if (directive_peek(&input) == '!') {
+            directive_next(&input);
+            frame->negated = true;
+            if (!guarded_else_skip_horizontal(&input)) return;
+        }
+        const char *defined = "defined";
+        for (const char *letter = defined; *letter; letter++)
+            if (directive_next(&input) != *letter) return;
+        if (preproc_word(directive_peek(&input), true) || !guarded_else_skip_horizontal(&input)) return;
+        parenthesized = directive_peek(&input) == '(';
+        if (parenthesized) {
+            directive_next(&input);
+            if (!guarded_else_skip_horizontal(&input)) return;
+        }
+    } else if (!frame->negated && strcmp(command, "ifdef") != 0) return;
+    if (!preproc_word(directive_peek(&input), false)) return;
     uint32_t capacity = 0;
     while (preproc_word(directive_peek(&input), true) || directive_peek(&input) == '\\') {
         if (!directive_grow_items((void **)&frame->condition, frame->length, &capacity, sizeof(*frame->condition))) {
@@ -95,6 +113,8 @@ static void guarded_else_record_condition(GuardedElseFrame *frame, DirectiveInpu
         }
         frame->condition[frame->length++] = directive_next(&input);
     }
+    if (parenthesized && (!guarded_else_skip_horizontal(&input) || directive_next(&input) != ')')) frame->length = 0;
+    if (guarded_else_skip_horizontal(&input)) frame->length = 0;
 }
 
 static bool guarded_else_next_hash(DirectiveInput *input, const EmptyDirectives *state) {
@@ -121,11 +141,13 @@ static bool guarded_else_has_complement(const GuardedElseFrame *frame, Directive
     if (!guarded_else_next_hash(&input, state)) return false;
     bool ended = false;
     DirectiveWord next = guarded_else_command(&input, &ended);
-    if (ended || strcmp(next.directive, frame->negated ? "ifdef" : "ifndef") != 0 ||
-        !guarded_else_skip_horizontal(&input)) return false;
-    for (uint32_t j = 0; j < frame->length; j++)
-        if (directive_next(&input) != frame->condition[j]) return false;
-    return !preproc_word(directive_peek(&input), true) && directive_peek(&input) != '\\';
+    if (ended || !guarded_else_opener(next.directive)) return false;
+    GuardedElseFrame other = {0};
+    guarded_else_record_condition(&other, input, next.directive);
+    bool complementary = other.length == frame->length && other.negated != frame->negated &&
+        memcmp(other.condition, frame->condition, frame->length * sizeof(*other.condition)) == 0;
+    free(other.condition);
+    return complementary;
 }
 
 static bool guarded_else_push(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command, DirectiveInput input) {
@@ -162,6 +184,7 @@ static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_
 }
 
 static void guarded_else_compact(DirectiveInput *input) {
+    if (input->index < DIRECTIVE_PAGE_SIZE || input->index < input->buffer->length - input->index) return;
     directive_shift(input->buffer, input->index);
     *input = (DirectiveInput){.buffer = input->buffer, .byte = input->byte};
 }
@@ -238,7 +261,7 @@ static bool guarded_else_word_start(int32_t c) { return c == 'e' || c == '_'; }
 
 static bool guarded_else_arm(DirectiveInput *input, GuardedElseFrame *frame, uint32_t end, const EmptyDirectives *state) {
     while (input->byte < end && directive_has(input, input->index)) {
-        if (input->index >= DIRECTIVE_PAGE_SIZE) guarded_else_compact(input);
+        guarded_else_compact(input);
         if (!frame->empty && (!state->pragmas || frame->multiple_arms)) {
             directive_physical_next(input);
             continue;
