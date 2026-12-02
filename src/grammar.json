@@ -5898,19 +5898,6 @@
           "name": "_enumerator_macro"
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "preproc_include"
-            },
-            {
-              "type": "STRING",
-              "value": ","
-            }
-          ]
-        },
-        {
           "type": "PREC_RIGHT",
           "value": 0,
           "content": {
@@ -5923,8 +5910,25 @@
                   "name": "preproc_call"
                 },
                 {
-                  "type": "SYMBOL",
-                  "name": "preproc_include"
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "preproc_include"
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": ","
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   "type": "SYMBOL",
