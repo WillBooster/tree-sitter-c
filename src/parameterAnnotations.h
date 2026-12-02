@@ -315,8 +315,13 @@ static bool annotation_active(ParameterAnnotations *index, AnnotationName *name,
         }
         if (name->root && name->root != UINT32_MAX) i = annotation_range_lookup(index, name, byte);
         else {
-            i = 0;
-            while (i + 1 < spans->count && byte >= spans->items[i + 1].start) i++;
+            uint32_t lo = 0, hi = spans->count;
+            while (hi - lo > 1) {
+                uint32_t mid = lo + (hi - lo) / 2;
+                if (spans->items[mid].start <= byte) lo = mid;
+                else hi = mid;
+            }
+            i = lo;
         }
         name->current = i;
     }
