@@ -27457,7 +27457,7 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_enumerator_macro_call"
+            "name": "_function_like_macro_call"
           },
           "named": true,
           "value": "call_expression"
@@ -27476,7 +27476,7 @@
         }
       ]
     },
-    "_enumerator_macro_call": {
+    "_function_like_macro_call": {
       "type": "SEQ",
       "members": [
         {
@@ -32062,8 +32062,22 @@
             "type": "FIELD",
             "name": "assembly_code",
             "content": {
-              "type": "SYMBOL",
-              "name": "_string"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_asm_string_part"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_asm_string_sequence"
+                  },
+                  "named": true,
+                  "value": "concatenated_string"
+                }
+              ]
             }
           },
           {
@@ -32151,6 +32165,48 @@
           }
         ]
       }
+    },
+    "_asm_string_part": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "string_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "raw_string_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_function_like_macro_call"
+          },
+          "named": true,
+          "value": "call_expression"
+        }
+      ]
+    },
+    "_asm_string_sequence": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_asm_string_part"
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_asm_string_part"
+          }
+        }
+      ]
     },
     "gnu_asm_qualifier": {
       "type": "CHOICE",

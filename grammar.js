@@ -1939,9 +1939,9 @@ module.exports = Object.assign(
 
         bitfield_clause: ($) => seq(':', $.expression),
 
-        _enumerator_macro: ($) => seq(alias($._enumerator_macro_call, $.call_expression), optional(',')),
+        _enumerator_macro: ($) => seq(alias($._function_like_macro_call, $.call_expression), optional(',')),
 
-        _enumerator_macro_call: ($) =>
+        _function_like_macro_call: ($) =>
           seq(
             field('function', $.identifier),
             field('arguments', alias($._macro_attribute_argument_list, $.argument_list))
@@ -2418,7 +2418,7 @@ module.exports = Object.assign(
               choice('asm', '__asm__', '__asm'),
               repeat($.gnu_asm_qualifier),
               '(',
-              field('assembly_code', $._string),
+              field('assembly_code', choice($._asm_string_part, alias($._asm_string_sequence, $.concatenated_string))),
               optional(
                 seq(
                   field('output_operands', $.gnu_asm_output_operand_list),
@@ -2438,6 +2438,15 @@ module.exports = Object.assign(
               ')'
             )
           ),
+
+        _asm_string_part: ($) =>
+          choice(
+            $.string_literal,
+            $.raw_string_literal,
+            $.identifier,
+            alias($._function_like_macro_call, $.call_expression)
+          ),
+        _asm_string_sequence: ($) => seq($._asm_string_part, repeat1($._asm_string_part)),
 
         gnu_asm_qualifier: () => choice('volatile', '__volatile__', 'inline', 'goto'),
 

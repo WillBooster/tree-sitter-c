@@ -381,26 +381,42 @@ test('preserves GNU assembly labels and their fields beside trailing object anno
   await Parser.init();
   const language = await Language.load(wasmPath);
   const parser = new Parser().setLanguage(language);
-  const source = `int foo __asm__("bar");
+  const source = `#define LINK_NAME "renamed"
+#define LABEL(x) #x
+#define ATTR(...) __attribute__((unused))
+int foo __asm__("bar");
 int *baz asm("qux");
 int a2 __asm("x");
+auto value __asm__(LINK_NAME) __attribute__((used)) = 1;
+int second asm("prefix_" LABEL(second)) __attribute__((used)) = 2;
 int annotated ATTR(.5);
 int after(void) { return 0; }
 `;
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
-    const assemblyLiterals = tree.rootNode.descendantsOfType('gnu_asm_expression').flatMap((node) => {
-      const code = node.childForFieldName('assembly_code');
-      return code?.type === 'string_literal' ? [code.text] : [];
-    });
-    expect(assemblyLiterals).toEqual(['"bar"', '"qux"', '"x"']);
+    const codes = tree.rootNode
+      .descendantsOfType('gnu_asm_expression')
+      .map((node) => node.childForFieldName('assembly_code'));
+    expect(codes.map((code) => [code?.type, code?.text])).toEqual([
+      ['string_literal', '"bar"'],
+      ['string_literal', '"qux"'],
+      ['string_literal', '"x"'],
+      ['identifier', 'LINK_NAME'],
+      ['concatenated_string', '"prefix_" LABEL(second)'],
+    ]);
     expect(tree.rootNode.descendantsOfType('gnu_asm_expression').map((node) => node.text)).toEqual([
       '__asm__("bar")',
       'asm("qux")',
       '__asm("x")',
+      '__asm__(LINK_NAME)',
+      'asm("prefix_" LABEL(second))',
     ]);
-    expect(tree.rootNode.descendantsOfType('attribute_specifier').map((node) => node.text)).toEqual(['ATTR(.5)']);
+    expect(tree.rootNode.descendantsOfType('attribute_specifier').map((node) => node.text)).toEqual([
+      '__attribute__((used))',
+      '__attribute__((used))',
+      'ATTR(.5)',
+    ]);
     expect(tree.rootNode.descendantsOfType('function_definition').map((node) => node.text)).toEqual([
       'int after(void) { return 0; }',
     ]);
