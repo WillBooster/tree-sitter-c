@@ -909,7 +909,8 @@ static bool directive_label_skip_operand(DirectiveInput *input, DirectiveLine *l
     }
     DirectiveWord word = directive_word(input, c, false, true, false);
     if (gnu_raw_string_prefix(&word.raw) && directive_peek(input) == '"') directive_raw(input, false);
-    directive_word_role(line, directive_word_kind(&word), line->pending, false, line->operand, true);
+    DirectiveKind kind = strcmp(word.directive, "import") == 0 ? DIRECTIVE_HEADER : directive_word_kind(&word);
+    directive_word_role(line, kind, line->pending, false, line->operand, true);
     return false;
 }
 
