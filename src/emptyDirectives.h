@@ -1067,7 +1067,15 @@ static DirectiveWord directive_word(DirectiveInput *input, int32_t first, bool r
 }
 
 static void directive_recovery_word(DirectiveInput *input, int32_t first) {
-    directive_word(input, first, false, false, false);
+    DirectiveWord word = directive_word(input, first, false, false, false);
+    if (!gnu_raw_string_prefix(&word.raw) || directive_peek(input) != '"') return;
+    DirectiveInput body = *input;
+    DirectiveRawDelimiter delimiter = {0};
+    if (!directive_raw_open(&body, &delimiter)) return;
+    RawDelimiterIndex *index = &input->buffer->raw_closings;
+    uint32_t node = directive_raw_node(index, delimiter.text, delimiter.length, false);
+    if (node && index->nodes[node].last_quote >= body.byte &&
+        directive_raw_close(&body, delimiter.text, delimiter.length, UINT32_MAX)) *input = body;
 }
 
 static void directive_word_run(DirectiveInput *input, DirectiveWord *word, bool classify) {

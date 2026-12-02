@@ -156,7 +156,7 @@ static void directive_raw_recover(DirectiveInput *input, uint32_t quote_byte);
 static void directive_mark_raw_close(DirectiveInput *candidate, DirectiveInput body, uint32_t quote, uint32_t match_end) {
     DirectiveBuffer *buffer = body.buffer;
     if (quote >= buffer->mark_comment_end || buffer->mark_comment_end >= match_end) return;
-    directive_spans_push(buffer->mark_crossings, quote, match_end);
+    directive_spans_push(buffer->mark_crossings, quote, buffer->mark_comment_end + 1);
     buffer->failed |= buffer->mark_crossings->failed;
     while (body.byte < buffer->mark_comment_end) directive_next(&body);
     *candidate = body;
@@ -183,20 +183,30 @@ static bool directive_raw_end(DirectiveInput *input, DirectiveInput body, uint32
     return false;
 }
 
+typedef struct {
+    char text[16];
+    unsigned length;
+    uint32_t quote;
+} DirectiveRawDelimiter;
+
+static bool directive_raw_open(DirectiveInput *input, DirectiveRawDelimiter *delimiter) {
+    directive_next(input);
+    delimiter->quote = input->previous_byte;
+    int32_t c;
+    while ((c = directive_next(input)) != '(') {
+        if (delimiter->length == sizeof(delimiter->text) || c < 0x21 || c > 0x7e || c == ')' || c == '\\') return false;
+        delimiter->text[delimiter->length++] = (char)c;
+    }
+    return true;
+}
+
 static bool directive_raw(DirectiveInput *input) {
     DirectiveInput candidate = *input;
-    directive_next(&candidate);
-    uint32_t quote_byte = candidate.previous_byte;
-    char delimiter[16];
-    unsigned length = 0;
-    int32_t c;
-    while ((c = directive_next(&candidate)) != '(') {
-        if (length == 16 || c < 0x21 || c > 0x7e || c == ')' || c == '\\') return false;
-        delimiter[length++] = (char)c;
-    }
-    if (directive_raw_end(input, candidate, quote_byte, delimiter, length)) return true;
+    DirectiveRawDelimiter delimiter = {0};
+    if (!directive_raw_open(&candidate, &delimiter)) return false;
+    if (directive_raw_end(input, candidate, delimiter.quote, delimiter.text, delimiter.length)) return true;
     *input = candidate;
-    directive_raw_recover(input, quote_byte);
+    directive_raw_recover(input, delimiter.quote);
     return true;
 }
 
