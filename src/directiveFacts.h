@@ -447,6 +447,8 @@ static bool directive_ucn_value(DirectiveInput *input, bool continuation, int32_
     bool braced = prefix != 'U' && (prefix == 'u' || prefix == 'N') && directive_peek(&copy) == '{';
     DirectiveUcn ucn;
     if (!directive_ucn_start(&ucn, prefix, braced)) return false;
+    char name[UNICODE_NAME_MAX + 1];
+    if (value && ucn.named) ucn.name = name;
     if (braced) directive_next(&copy);
     for (bool done = false;;) {
         if (!directive_ucn_feed(&ucn, directive_next(&copy), continuation, &done)) return false;
@@ -454,10 +456,7 @@ static bool directive_ucn_value(DirectiveInput *input, bool continuation, int32_
     }
     if (!copy.buffer->spaced_splices && copy.spaced_splice) return false;
     copy.spaced_splice = had_spaced || copy.spaced_splice;
-    if (value) {
-        if (ucn.named) return false;
-        *value = (int32_t)ucn.value;
-    }
+    if (value) *value = (int32_t)ucn.value;
     *input = copy;
     return true;
 }
