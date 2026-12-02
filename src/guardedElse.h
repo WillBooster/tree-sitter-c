@@ -235,7 +235,7 @@ static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_
     } else if (strcmp(command, "define") == 0 || strcmp(command, "undef") == 0) {
         frame->multiple_arms |= guarded_else_changes_name(frame, input);
         frame->changes_macros = true;
-    } else if (strcmp(command, "include") == 0 || strcmp(command, "include_next") == 0 ||
+    } else if (strcmp(command, "include") == 0 || strcmp(command, "include_next") == 0 || strcmp(command, "import") == 0 ||
                (strcmp(command, "pragma") == 0 && !guarded_else_diagnostic(input))) {
         frame->multiple_arms = frame->changes_macros = true;
     }
@@ -327,8 +327,6 @@ static bool guarded_else_skip_operator(DirectiveInput *input, GuardedElseFrame *
     return false;
 }
 
-static bool guarded_else_word_start(int32_t c) { return c == 'e' || c == '_'; }
-
 static bool guarded_else_arm(DirectiveInput *input, GuardedElseFrame *frame, uint32_t end, const EmptyDirectives *state) {
     while (input->byte < end && directive_has(input, input->index)) {
         guarded_else_compact(input);
@@ -340,7 +338,7 @@ static bool guarded_else_arm(DirectiveInput *input, GuardedElseFrame *frame, uin
         int32_t c = directive_next(input);
         bool line = false;
         if (guarded_else_trivia(input, c, &line)) continue;
-        if (guarded_else_word_start(c) && guarded_else_skip_operator(input, frame, state, c)) continue;
+        if (preproc_word(c, false) && guarded_else_skip_operator(input, frame, state, c)) continue;
         frame->empty = false;
     }
     return input->byte == end && directive_peek(input) == '#';
