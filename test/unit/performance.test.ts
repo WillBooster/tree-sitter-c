@@ -79,6 +79,10 @@ test('keeps nested opaque parameter types approximately linear', { timeout: 60_0
   expectAverageCpuTimeLinear(small, large);
 });
 
+test('reads nested annotated object declarations in proportion to their source size', () => {
+  expect(nestedObjectInputReads(48)).toBeLessThan(6 * nestedObjectInputReads(12));
+});
+
 test.each(['leading', 'post-type', 'trailing', 'object'])(
   'keeps flat %s annotation chains approximately linear',
   { timeout: 60_000 },
@@ -172,6 +176,26 @@ test.each(
   const large = line.repeat(1000) + suffix;
   expectAverageCpuTimeLinear(small, large, expectedError);
 });
+
+function nestedObjectInputReads(depth: number): number {
+  const source =
+    '#define MARK(...) __attribute__((unused))\n' +
+    'int item MARK(({ '.repeat(depth) +
+    'int local = 1; ' +
+    '0; })) __attribute__((unused)) = 1; '.repeat(depth);
+  let reads = 0;
+  const tree = parser.parse((index) => {
+    reads++;
+    return source.slice(index, index + 48);
+  })!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('init_declarator')).toHaveLength(depth + 1);
+    return reads;
+  } finally {
+    tree.delete();
+  }
+}
 
 function attributedSwitchSource(count: number): string {
   return `void f(int x){switch(x){${Array.from({ length: count }, (_, index) => `case ${index}: [[a]] x++; break;`).join('')}}}`;

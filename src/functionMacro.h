@@ -371,8 +371,7 @@ static MacroTypePrefix function_macro_macro_type_item(TSLexer *lexer, const Macr
     return MACRO_TYPE_PREFIX_INVALID;
 }
 
-static bool function_macro_object_suffix(TSLexer *lexer, unsigned depth, const MacroAttributeSymbols *symbols);
-static bool function_macro_object_suffix_chain(TSLexer *lexer, MacroProofMemo *memo, const PragmaTrivia *trivia);
+static bool function_macro_object_suffix(TSLexer *lexer, uint32_t opening, unsigned depth, const MacroAttributeSymbols *symbols);
 static bool function_macro_literal_prefix(TSLexer *lexer);
 static bool function_macro_encoded_literal(TSLexer *lexer);
 
@@ -384,8 +383,9 @@ static bool function_macro_unmarked_call(const MacroName *name, bool try_trailin
 static bool function_macro_trailing_name(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols) {
     if (name->ascii && function_macro_reserved_suffix(name->word)) return false;
     if (!name->ascii || !function_macro_attribute_keyword(name->word, true)) return function_macro_trailing_argument_prefix(lexer, symbols);
+    uint32_t opening = macro_proof_byte(lexer);
     lexer->advance(lexer, false);
-    return function_macro_object_suffix(lexer, 1, symbols);
+    return function_macro_object_suffix(lexer, opening, 1, symbols);
 }
 
 static bool function_macro_reserved_suffix(const char *word) {
@@ -399,15 +399,16 @@ static bool function_macro_gnu_attribute(const char *word) {
 }
 
 static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols) {
+    uint32_t opening = macro_proof_byte(lexer);
     unsigned depth = 0;
     do {
         depth++;
         lexer->advance(lexer, false);
         bool escaped = false;
         if (!function_macro_tail_spacing(lexer, &escaped, &symbols->trivia)) return false;
-        if (escaped) return function_macro_object_suffix(lexer, depth, symbols);
+        if (escaped) return function_macro_object_suffix(lexer, opening, depth, symbols);
     } while (lexer->lookahead == '(');
-    return function_macro_literal_prefix(lexer) || function_macro_object_suffix(lexer, depth, symbols);
+    return function_macro_literal_prefix(lexer) || function_macro_object_suffix(lexer, opening, depth, symbols);
 }
 
 static bool function_macro_literal_prefix(TSLexer *lexer) {
@@ -435,30 +436,7 @@ static bool function_macro_encoded_literal(TSLexer *lexer) {
     return lexer->lookahead == '"' && gnu_raw_string_prefix(&prefix);
 }
 
-static bool function_macro_object_suffix(TSLexer *lexer, unsigned depth, const MacroAttributeSymbols *symbols) {
-    const PragmaTrivia *trivia = &symbols->trivia;
-    if (function_macro_group_contents(lexer, depth, '(', ')', NULL, NULL, false, true, trivia) != MACRO_GROUP_BALANCED) return false;
-    MacroProofMemo *memo = symbols->suffix_memo;
-    if (!macro_proof_begin(memo, NULL, 0, trivia)) memo = NULL;
-    bool accepted = function_macro_object_suffix_chain(lexer, memo, trivia);
-    macro_proof_finish(memo, accepted);
-    return accepted;
-}
-
-static bool function_macro_object_suffix_chain(TSLexer *lexer, MacroProofMemo *memo, const PragmaTrivia *trivia) {
-    for (;;) {
-        bool escaped = false;
-        if (!function_macro_tail_spacing(lexer, &escaped, trivia)) return false;
-        if (lexer->lookahead == '=') return !escaped;
-        char word[sizeof("__attribute__")] = {0};
-        MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
-        if (!scan_macro_name_from(lexer, &name, escaped) || !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return false;
-        if (name.ascii && function_macro_gnu_attribute(word)) return true;
-        unsigned cached = macro_proof_step(memo, lexer, 0);
-        if (cached) return cached == 2;
-        if (!function_macro_modifier_balanced(lexer, '(', ')', trivia)) return false;
-    }
-}
+#include "objectSuffix.h"
 
 static bool function_macro_object_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols) {
     const PragmaTrivia *trivia = &symbols->trivia;
