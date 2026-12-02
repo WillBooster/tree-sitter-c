@@ -66,6 +66,7 @@ export type GrammarRuleName =
   | '_guarded_ternary_tail'
   | '_guarded_type_specifier'
   | '_guarded_type_specifiers'
+  | '_guarded_value_binary'
   | '_header_preproc_item'
   | '_initialized_declarator'
   | '_initialized_parenthesized_content'

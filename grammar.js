@@ -453,37 +453,16 @@ module.exports = Object.assign(
         [$.type_specifier, $._sized_bit_int_specifier],
         [sym('_guarded_logical_operand'), sym('expression')],
         [sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_logical_value')],
-        [sym('_guarded_condition'), sym('_guarded_ternary'), sym('_guarded_logical_middle')],
         [sym('_guarded_condition_assignment'), sym('_guarded_low_precedence_prefix'), $.assignment_expression],
         [sym('_guarded_condition_assignment'), sym('_guarded_low_precedence_prefix')],
         [sym('_guarded_low_precedence_prefix'), $.assignment_expression],
-        [sym('preproc_if_in_logical_prefix'), sym('_guarded_condition')],
-        [sym('_guarded_condition')],
-        [sym('_guarded_condition_comma'), sym('comma_expression')],
-        [
-          sym('_guarded_condition'),
-          sym('_guarded_condition_comma'),
-          sym('_guarded_ternary'),
-          sym('_guarded_logical_middle'),
-        ],
-        [
-          sym('_guarded_condition'),
-          sym('_guarded_ternary'),
-          sym('_guarded_condition_assignment'),
-          sym('_guarded_logical_middle'),
-        ],
-        [sym('_guarded_condition'), sym('_guarded_ternary'), sym('_guarded_logical_middle'), sym('comma_expression')],
-        [
-          sym('_guarded_condition'),
-          sym('_guarded_ternary'),
-          sym('_guarded_logical_middle'),
-          sym('_guarded_ternary_tail'),
-        ],
-        [sym('_guarded_condition'), sym('_guarded_logical_middle')],
         [sym('preproc_if_in_logical_prefix'), sym('_guarded_logical_condition')],
         [sym('_guarded_logical_condition')],
         [sym('_guarded_logical_condition'), sym('_guarded_logical_middle')],
-        [sym('_guarded_logical_condition'), sym('_guarded_condition_assignment'), sym('_guarded_logical_middle')],
+        [sym('_guarded_logical_condition'), sym('expression')],
+        [sym('_guarded_logical_condition'), sym('_guarded_logical_operand'), sym('expression')],
+        [sym('_guarded_logical_condition'), sym('expression'), sym('va_arg_expression')],
+        [sym('preproc_else_in_logical_prefix'), sym('_guarded_logical_condition')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -838,9 +817,9 @@ module.exports = Object.assign(
               field('operator', choice('&&', '||')),
               repeat(logicalDirective('prefix')),
               choice(sym('_guarded_logical_operand'), logicalDirective('value')),
-              optional(sym('_guarded_ternary_tail'))
+              optional(seq(repeat(logicalDirective('suffix')), sym('_guarded_ternary_tail')))
             ),
-            logicalDirective('suffix'),
+            seq(logicalDirective('suffix'), optional(sym('_guarded_ternary_tail'))),
             sym('preproc_call')
           )
         ),
@@ -868,11 +847,18 @@ module.exports = Object.assign(
           ),
         _guarded_logical_condition: ($) => {
           const middle = alias(sym('_guarded_logical_middle'), $.binary_expression);
-          const operand = choice($.expression, logicalDirective('value'), middle);
+          const operand = choice(
+            sym('_non_assignment_primary'),
+            $.binary_expression,
+            logicalDirective('value'),
+            alias(sym('_guarded_value_binary'), $.binary_expression),
+            middle
+          );
           return choice(
             seq(repeat1(logicalDirective('prefix')), operand, repeat(logicalDirective('suffix'))),
             seq(operand, repeat1(logicalDirective('suffix'))),
             logicalDirective('value'),
+            alias(sym('_guarded_value_binary'), $.binary_expression),
             middle
           );
         },
@@ -899,10 +885,7 @@ module.exports = Object.assign(
             seq(
               field('left', $._assignment_left_expression),
               field('operator', assignmentOperator()),
-              choice(
-                field('right', sym('_guarded_noncomma_condition')),
-                seq(field('right', $.expression), repeat1(logicalDirective('suffix')))
-              )
+              field('right', sym('_guarded_noncomma_condition'))
             )
           ),
         _guarded_logical_middle: ($) =>
@@ -926,17 +909,31 @@ module.exports = Object.assign(
               )
             )
           ),
+        _guarded_value_binary: ($) =>
+          choice(
+            ...BINARY_OPERATORS.filter(([op]) => op !== '&&' && op !== '||').map(([op, precedence]) =>
+              prec.left(
+                precedence,
+                seq(field('left', logicalDirective('value')), field('operator', op), field('right', $.expression))
+              )
+            )
+          ),
         _guarded_low_precedence_prefix: ($) =>
           choice(
             prec(PREC.ASSIGNMENT, seq($._assignment_left_expression, field('operator', assignmentOperator()))),
-            seq(sym('_guarded_logical_operand'), '?', optional(choice($.expression, $.comma_expression)), ':')
+            seq(
+              choice(sym('_guarded_logical_operand'), sym('_guarded_logical_condition')),
+              '?',
+              optional(choice($.expression, $.comma_expression, sym('_guarded_condition'))),
+              ':'
+            )
           ),
         _guarded_ternary_tail: ($) =>
           seq(
             '?',
-            optional(choice($.expression, $.comma_expression)),
+            optional(choice($.expression, $.comma_expression, sym('_guarded_condition'))),
             ':',
-            choice($.expression, sym('_guarded_condition'))
+            choice($.expression, sym('_guarded_noncomma_condition'))
           ),
         _guarded_logical_operand: ($) =>
           choice(sym('_non_assignment_primary'), alias(sym('_guarded_operand_binary'), $.binary_expression)),
@@ -1152,7 +1149,9 @@ module.exports = Object.assign(
             $._non_macro_declaration_modifiers,
             false,
             $._macro_declaration_declarator,
-            { guard: choice(sym('_post_type_function_attribute_suffix'), sym('_braced_function_attribute_start')) }
+            {
+              guard: choice(sym('_post_type_function_attribute_suffix'), sym('_braced_function_attribute_start')),
+            }
           ),
 
         _macro_only_declaration: ($) =>
@@ -2305,7 +2304,7 @@ module.exports = Object.assign(
           prec.right(
             PREC.CONDITIONAL,
             seq(
-              field('condition', $.expression),
+              field('condition', choice(sym('_non_assignment_primary'), $.binary_expression)),
               '?',
               optional(field('consequence', choice($.expression, $.comma_expression, sym('_guarded_condition')))),
               ':',
@@ -2348,7 +2347,17 @@ module.exports = Object.assign(
                 field('left', $.expression),
                 field('operator', operator),
                 ...(logical ? [repeat(logicalDirective('prefix'))] : []),
-                field('right', logical ? choice($.expression, logicalDirective('value')) : $.expression)
+                field(
+                  'right',
+                  logical
+                    ? choice(
+                        $.expression,
+                        logicalDirective('value'),
+                        alias(sym('_guarded_logical_middle'), $.binary_expression),
+                        alias(sym('_guarded_value_binary'), $.binary_expression)
+                      )
+                    : $.expression
+                )
               );
               return prec.left(precedence, operator === '&&' ? prec.dynamic(1, body) : body);
             })
@@ -3432,9 +3441,15 @@ function spliceSyntaxLiterals(rule, rules, aliased = false) {
   }
   if (rule.type === 'TOKEN' || rule.type === 'IMMEDIATE_TOKEN') return rule;
   if ('members' in rule)
-    return { ...rule, members: rule.members.map((child) => spliceSyntaxLiterals(child, rules, aliased)) };
+    return {
+      ...rule,
+      members: rule.members.map((child) => spliceSyntaxLiterals(child, rules, aliased)),
+    };
   if ('content' in rule)
-    return { ...rule, content: spliceSyntaxLiterals(rule.content, rules, aliased || rule.type === 'ALIAS') };
+    return {
+      ...rule,
+      content: spliceSyntaxLiterals(rule.content, rules, aliased || rule.type === 'ALIAS'),
+    };
   return rule;
 }
 
