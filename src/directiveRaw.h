@@ -112,8 +112,10 @@ static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput lin
         }
     }
     if (!buffer->mark_comment_end) return;
-    if (!state->mark_comments.count || state->mark_comments.items[state->mark_comments.count - 1].end != buffer->mark_comment_end)
+    if (!state->mark_comments.count || state->mark_comments.items[state->mark_comments.count - 1].end != buffer->mark_comment_end) {
         buffer->mark_group = state->mark_comments.count + 1;
+        buffer->mark_braces = 0;
+    }
     directive_spans_push(&state->mark_heads, start + 1, head);
     directive_spans_push(&state->mark_lines, head, line.byte);
     directive_spans_push(&state->mark_comments, 0, buffer->mark_comment_end);
@@ -241,7 +243,7 @@ static bool directive_raw_open(DirectiveInput *input, DirectiveRawDelimiter *del
 
 static bool directive_outer_raw_end(DirectiveInput *body, const DirectiveRawDelimiter *delimiter) {
     RawDelimiterIndex *index = &body->buffer->raw_closings;
-    if (!index->pending || delimiter->quote < body->buffer->mark_comment_end) return false;
+    if (!index->pending || (body->buffer->raw_directive_start && delimiter->quote < body->buffer->mark_comment_end)) return false;
     directive_reached_raw_end(index, body->byte, body->byte);
     if (!index->pending) return false;
     uint32_t node = directive_raw_node(index, delimiter->text, delimiter->length, false);

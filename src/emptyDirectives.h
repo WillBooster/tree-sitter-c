@@ -606,11 +606,20 @@ static uint32_t directive_inert_width(uint32_t c, bool utf16) {
     return utf16 && (c < 0xd800 || c > 0xdfff) ? 2 : 0;
 }
 
-// code-gauge-allow functionCognitiveComplexity -- Mark terminators must be classified before comment, quote, and directive dispatch consume the current character.
-static void directive_line_character(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, int32_t c) {
+static void directive_mark_source(EmptyDirectives *state, const DirectiveInput *input, DirectiveKind kind, int32_t c) {
     DirectiveBuffer *buffer = input->buffer;
-    if (c == '*' && buffer->mark_group && line->kind != DIRECTIVE_PRAGMA_LABEL && input->previous_byte == buffer->mark_comment_close)
-        state->mark_comments.items[buffer->mark_group - 1].start = input->previous_byte;
+    if (!buffer->mark_group || input->previous_byte > buffer->mark_comment_close) return;
+    DirectiveSpan *candidate = &state->mark_comments.items[buffer->mark_group - 1];
+    if (c == '*' && kind != DIRECTIVE_PRAGMA_LABEL && input->previous_byte == buffer->mark_comment_close)
+        candidate->start = input->previous_byte;
+    if (buffer->raw_directive_start) return;
+    if (c == '{') {
+        if (!buffer->mark_braces++) candidate->start = input->previous_byte;
+    } else if (c == '}' && buffer->mark_braces && !--buffer->mark_braces) candidate->start = 0;
+}
+
+static void directive_line_character(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, int32_t c) {
+    directive_mark_source(state, input, line->kind, c);
     if (c == '\n') {
         directive_line_end(state, input, line);
         return;
