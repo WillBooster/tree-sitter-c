@@ -2686,11 +2686,11 @@ function leadingMacroCallRule($, precedence, name) {
 }
 
 /**
- * Returns a regular expression source that matches every string of a character in `first` followed by characters in
- * `rest`, the empty string included, except the given words.
+ * Excludes the same words after phase-2 line splicing, including when recursion continues an identifier prefix.
  * @param {string[]} words
  * @param {string} first
  * @param {string} rest
+ * @param {boolean} continuation Whether a preceding identifier character permits splices before this suffix.
  * @returns {string}
  */
 function identifierExcept(words, first, rest, continuation = false) {
