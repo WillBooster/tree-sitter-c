@@ -84,11 +84,10 @@ static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool
     bool crossing = directive_raw_crosses_comment(&state->mark_crossings, position.bytes, close);
     bool line = (short_text != 0) != crossing;
     uint32_t group = directive_mark_at(&state->mark_comments, close);
-    if (group == low && group + 1 < state->mark_comments.count &&
-        state->mark_comments.items[group + 1].end == close && state->mark_comments.items[group].start == UINT32_MAX &&
-        !crossing) line = false;
+    if (group == low && state->mark_comments.items[group].start == UINT32_MAX && !crossing) line = false;
     uint32_t owner = state->mark_lines.items[group].start;
-    if (!crossing && owner && state->mark_comments.items[group].start == UINT32_MAX) line = position.bytes < owner;
+    if (!crossing && owner && (owner == UINT32_MAX || state->mark_comments.items[group].start == UINT32_MAX))
+        line = position.bytes < owner;
     DirectiveSpan shadow = state->mark_shadowed.items[group];
     if (shadow.end && directive_has_raw_between(&state->unclosed_raw, shadow.start, shadow.end)) line = true;
     if (!line && !crossing && !state->mark_comments.items[group].start &&
@@ -105,9 +104,10 @@ static bool scan_mark_choices(const EmptyDirectives *state, TSLexer *lexer, bool
 
 static void directive_mark_exit(EmptyDirectives *state, DirectiveBuffer *buffer) {
     buffer->mark_ends_scope = true;
-    state->mark_lines.items[buffer->mark_group - 1].start = 0;
+    state->mark_lines.items[buffer->mark_group - 1].start = UINT32_MAX;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Matched braces and exits from earlier scope owners determine which pragma can claim a terminator.
 static void directive_mark_source(EmptyDirectives *state, const DirectiveInput *input, bool label, int32_t c) {
     DirectiveBuffer *buffer = input->buffer;
     if (!buffer->mark_group || input->previous_byte > buffer->mark_comment_close) return;
@@ -117,7 +117,7 @@ static void directive_mark_source(EmptyDirectives *state, const DirectiveInput *
         directive_mark_exit(state, buffer);
     }
     if (c == '*' && !label && input->previous_byte == buffer->mark_comment_close)
-        candidate->start = buffer->mark_ends_scope && !state->mark_lines.items[buffer->mark_group - 1].start ? input->previous_byte : UINT32_MAX;
+        candidate->start = buffer->mark_ends_scope && state->mark_lines.items[buffer->mark_group - 1].start == UINT32_MAX ? input->previous_byte : UINT32_MAX;
     if (buffer->raw_directive_start) return;
     if (c == '{') {
         if (!buffer->mark_braces++) candidate->start = input->previous_byte;
@@ -157,7 +157,7 @@ static void directive_mark_candidates(EmptyDirectives *state, DirectiveInput lin
         buffer->mark_braces = 0;
         buffer->mark_initial_depth = buffer->conditional_depth;
         buffer->mark_ends_scope = false;
-    } else if (buffer->mark_ends_scope && !state->mark_lines.items[buffer->mark_group - 1].start) {
+    } else if (buffer->mark_ends_scope && state->mark_lines.items[buffer->mark_group - 1].start == UINT32_MAX) {
         state->mark_lines.items[buffer->mark_group - 1].start = head;
     }
 }
