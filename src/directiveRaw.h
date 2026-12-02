@@ -55,31 +55,57 @@ static bool directive_label_skip_quote(DirectiveInput *input, int32_t quote) {
     return false;
 }
 
-static bool directive_label_source_start(bool line_start, bool statement, int32_t c, int32_t next) {
-    return (line_start && c == '#' && preproc_word(next, false)) ||
-        ((line_start || statement) && c == '/' && (next == '*' || next == '/'));
+static bool directive_label_tail(DirectiveInput input) {
+    bool word = false;
+    while (directive_has(&input, input.index)) {
+        int32_t c = directive_next(&input);
+        if (c == '\n') break;
+        if (pragma_space(c)) continue;
+        if (!preproc_word(c, true)) return false;
+        word = true;
+    }
+    return word;
+}
+
+static bool directive_label_statement_close(DirectiveInput *input) {
+    bool continued = false;
+    while (directive_has(input, input->index)) {
+        int32_t c = directive_next(input);
+        if (c == '\n') continued = true;
+        if (c != '*' || directive_peek(input) != '/') continue;
+        directive_next(input);
+        return continued && directive_label_tail(*input);
+    }
+    return false;
+}
+
+static bool directive_label_skip_source(DirectiveInput *input, bool *line_start, int32_t c, int32_t next) {
+    if (c == '\n') { *line_start = true; return true; }
+    if (pragma_space(c)) return true;
+    if ((*line_start && c == '#') || (c == '/' && next == '/')) {
+        while (directive_has(input, input->index) && directive_peek(input) != '\n') directive_next(input);
+        return true;
+    }
+    return false;
 }
 
 static bool directive_label_find_close(DirectiveInput input) {
     DirectiveBuffer *buffer = input.buffer;
     if (buffer->label_comment_limit > input.byte) return buffer->label_comment_closed;
-    bool line_start = true, statement = false;
+    bool line_start = true;
     while (directive_has(&input, input.index)) {
         int32_t c = directive_next(&input), next = directive_peek(&input);
-        if (c == '\n') {
-            line_start = true;
-            statement = false;
+        if (directive_label_skip_source(&input, &line_start, c, next)) continue;
+        line_start = false;
+        if (directive_label_skip_quote(&input, c)) continue;
+        if (c == '/' && next == '*') {
+            directive_next(&input);
+            if (!directive_label_statement_close(&input)) continue;
+        } else if (c != '*' || next != '/') {
             continue;
         }
-        if (pragma_space(c)) continue;
-        if (directive_label_source_start(line_start, statement, c, next)) break;
-        if (c == '*' && next == '/') {
-            buffer->label_comment_limit = input.byte;
-            return buffer->label_comment_closed = true;
-        }
-        if (statement && directive_label_skip_quote(&input, c)) continue;
-        line_start = false;
-        statement |= c == ';' || c == '=';
+        buffer->label_comment_limit = input.byte;
+        return buffer->label_comment_closed = true;
     }
     buffer->label_comment_limit = input.byte;
     return buffer->label_comment_closed = false;
