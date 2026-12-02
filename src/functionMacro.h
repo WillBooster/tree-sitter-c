@@ -37,6 +37,9 @@ typedef struct {
     MacroProofMemo *suffix_memo;
     TSSymbol pragma;
     TSSymbol object_start;
+    TSSymbol inferred_auto, inferred_context;
+    uint32_t *unproved_auto_end;
+    bool allow_inferred_auto;
     bool allow_pragma;
     bool allow_object_start;
     TSSymbol braced_start;
@@ -72,8 +75,10 @@ static void function_macro_argument_word(MacroArgumentWord *word, int32_t c);
 
 static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols);
 static bool function_macro_object_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols);
+static bool function_macro_inferred_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols);
 static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool escaped);
 static bool function_macro_scalar_type_keyword(const char *word);
+static bool function_macro_type_keyword(const char *word);
 static bool function_macro_object_prefix_keyword(const char *word);
 static bool function_macro_attribute_keyword(const char *word, bool trailing);
 static bool function_macro_unmarked_call(const MacroName *name, bool try_trailing);
@@ -119,6 +124,18 @@ static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, con
         lexer->result_symbol = symbols->pragma;
         return symbols->allow_pragma && scan_pragma_suffix_end_with(lexer, true, trivia);
     }
+    if (symbols->allow_inferred_auto && symbols->unproved_auto_end && name->ascii && strcmp(name->word, "auto") == 0) {
+        uint32_t end = macro_proof_byte(lexer);
+        if (*symbols->unproved_auto_end != end) {
+            if (function_macro_inferred_prefix(lexer, symbols)) {
+                lexer->result_symbol = symbols->inferred_auto;
+            } else {
+                *symbols->unproved_auto_end = end;
+                lexer->result_symbol = symbols->inferred_context;
+            }
+            return true;
+        }
+    }
     if (symbols->allow_object_start && name->ascii && function_macro_scalar_type_keyword(name->word)) {
         lexer->result_symbol = symbols->object_start;
         return function_macro_object_prefix(lexer, symbols);
@@ -156,12 +173,19 @@ static bool scan_function_attribute_guard_from(TSLexer *lexer, bool prototype, b
     const PragmaTrivia *trivia = &symbols->trivia;
     bool braced_only = symbols->allow_braced_start && lexer->result_symbol == symbols->braced_start;
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    TSLexerCheckpoint start;
+    bool track_start = trailing && symbols->allow_inferred_auto && lexer->lookahead == 'a';
+    if (track_start) lexer->get_checkpoint(lexer, &start);
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = !trailing};
     if (!scan_macro_name_from(lexer, &name, consumed_backslash)) return false;
     bool handled;
     bool accepted = function_macro_first_word(lexer, &name, symbols, &handled);
-    if (handled) return accepted;
-    if (lexer->result_symbol == symbols->object_start) return false;
+    if (handled) {
+        if (track_start && (lexer->result_symbol == symbols->inferred_auto || lexer->result_symbol == symbols->inferred_context))
+            lexer->mark_end_at(lexer, &start);
+        return accepted;
+    }
+    if (lexer->result_symbol == symbols->object_start || (symbols->allow_inferred_auto && lexer->result_symbol == symbols->inferred_auto)) return false;
     while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
     int32_t next = lexer->lookahead;
     if (next != '(' && (uint32_t)next < 0x80u && next != '\\' && next != '/' && next != '#' && !pragma_space(next)) {
@@ -195,8 +219,7 @@ static bool function_macro_bracket_attribute(TSLexer *lexer, const PragmaTrivia 
 static bool function_macro_type_modifier_word(const MacroName *name) {
     return name->ascii && function_macro_word_in(name->word, function_macro_group_modifiers,
         sizeof(function_macro_group_modifiers) / sizeof(function_macro_group_modifiers[0])) &&
-        !function_macro_word_in(name->word, function_macro_type_keywords,
-            sizeof(function_macro_type_keywords) / sizeof(function_macro_type_keywords[0]));
+        !function_macro_type_keyword(name->word);
 }
 
 typedef enum {
@@ -344,8 +367,7 @@ static MacroTypePrefix function_macro_type_prefix_item(TSLexer *lexer, const Mac
             ? MACRO_TYPE_PREFIX_MODIFIER : MACRO_TYPE_PREFIX_INVALID;
     }
     // Before a marker, function_macro_type_transition rejects every type, so its parentheses need not be scanned.
-    if (name->ascii && function_macro_word_in(name->word, function_macro_type_keywords,
-        sizeof(function_macro_type_keywords) / sizeof(function_macro_type_keywords[0]))) {
+    if (name->ascii && function_macro_type_keyword(name->word)) {
         return state->marker ? function_macro_known_type_item(lexer, name, trivia) : MACRO_TYPE_PREFIX_INVALID;
     }
     if (name->ascii && function_macro_word_in(name->word, function_macro_type_prefix_modifiers,
@@ -371,7 +393,7 @@ static MacroTypePrefix function_macro_macro_type_item(TSLexer *lexer, const Macr
     return MACRO_TYPE_PREFIX_INVALID;
 }
 
-static bool function_macro_object_suffix(TSLexer *lexer, uint32_t opening, unsigned depth, const MacroAttributeSymbols *symbols);
+static bool function_macro_object_suffix(TSLexer *lexer, uint32_t opening, unsigned depth, const MacroAttributeSymbols *symbols, bool initializer);
 static bool function_macro_literal_prefix(TSLexer *lexer);
 static bool function_macro_encoded_literal(TSLexer *lexer);
 
@@ -380,12 +402,16 @@ static bool function_macro_unmarked_call(const MacroName *name, bool try_trailin
     return try_trailing ? !function_macro_reserved_suffix(name->word) : !function_macro_attribute_keyword(name->word, true);
 }
 
+static bool function_macro_suffix_from_open(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool initializer) {
+    uint32_t opening = macro_proof_byte(lexer);
+    lexer->advance(lexer, false);
+    return function_macro_object_suffix(lexer, opening, 1, symbols, initializer);
+}
+
 static bool function_macro_trailing_name(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols) {
     if (name->ascii && function_macro_reserved_suffix(name->word)) return false;
     if (!name->ascii || !function_macro_attribute_keyword(name->word, true)) return function_macro_trailing_argument_prefix(lexer, symbols);
-    uint32_t opening = macro_proof_byte(lexer);
-    lexer->advance(lexer, false);
-    return function_macro_object_suffix(lexer, opening, 1, symbols);
+    return function_macro_suffix_from_open(lexer, symbols, false);
 }
 
 static bool function_macro_reserved_suffix(const char *word) {
@@ -406,9 +432,9 @@ static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const MacroA
         lexer->advance(lexer, false);
         bool escaped = false;
         if (!function_macro_tail_spacing(lexer, &escaped, &symbols->trivia)) return false;
-        if (escaped) return function_macro_object_suffix(lexer, opening, depth, symbols);
+        if (escaped) return function_macro_object_suffix(lexer, opening, depth, symbols, false);
     } while (lexer->lookahead == '(');
-    return function_macro_literal_prefix(lexer) || function_macro_object_suffix(lexer, opening, depth, symbols);
+    return function_macro_literal_prefix(lexer) || function_macro_object_suffix(lexer, opening, depth, symbols, false);
 }
 
 static bool function_macro_literal_prefix(TSLexer *lexer) {
@@ -437,6 +463,35 @@ static bool function_macro_encoded_literal(TSLexer *lexer) {
 }
 
 #include "objectSuffix.h"
+
+static MacroTypeResult function_macro_inferred_item(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols, bool escaped, bool *object);
+
+static bool function_macro_inferred_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols) {
+    bool object = false, escaped = false;
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    while (function_macro_tail_spacing(lexer, &escaped, &symbols->trivia)) {
+        MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
+        if (!function_macro_object_word(lexer, &name, escaped)) return false;
+        escaped = false;
+        if (!function_macro_tail_spacing(lexer, &escaped, &symbols->trivia)) return false;
+        MacroTypeResult result = function_macro_inferred_item(lexer, &name, symbols, escaped, &object);
+        if (result != MACRO_TYPE_CONTINUE) return result == MACRO_TYPE_ACCEPT;
+    }
+    return false;
+}
+
+static MacroTypeResult function_macro_inferred_item(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols, bool escaped, bool *object) {
+    if (escaped || lexer->lookahead != '(') {
+        if (name->ascii && (strcmp(name->word, "auto") == 0 || function_macro_type_keyword(name->word))) return MACRO_TYPE_REJECT;
+        *object = !name->ascii || !function_macro_object_prefix_keyword(name->word);
+        return MACRO_TYPE_CONTINUE;
+    }
+    bool pragma = name->ascii && strcmp(name->word, pragma_word) == 0;
+    if (pragma || (!*object && function_macro_type_modifier_word(name))) {
+        return function_macro_modifier_balanced(lexer, '(', ')', &symbols->trivia) ? MACRO_TYPE_CONTINUE : MACRO_TYPE_REJECT;
+    }
+    return *object && function_macro_suffix_from_open(lexer, symbols, true) ? MACRO_TYPE_ACCEPT : MACRO_TYPE_REJECT;
+}
 
 static bool function_macro_object_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols) {
     const PragmaTrivia *trivia = &symbols->trivia;
@@ -471,6 +526,10 @@ static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool esc
         if (c != MACRO_NAME_CHARACTER) return false;
         continuation = true;
     }
+}
+
+static bool function_macro_type_keyword(const char *word) {
+    return function_macro_word_in(word, function_macro_type_keywords, sizeof(function_macro_type_keywords) / sizeof(*function_macro_type_keywords));
 }
 
 static bool function_macro_scalar_type_keyword(const char *word) {

@@ -71,7 +71,6 @@ export type GrammarRuleName =
   | '_inferred_macro_attribute'
   | '_inferred_macro_attribute_arguments'
   | '_inferred_object_suffix_element'
-  | '_inferred_object_suffix_start'
   | '_initialized_declarator'
   | '_initialized_parenthesized_content'
   | '_initialized_parenthesized_declarator'

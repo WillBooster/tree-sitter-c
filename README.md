@@ -72,7 +72,7 @@ The scanner sources include `scanner.c`, `pragma.h`, `identifier.h`, `keywords.h
 Derived grammars must port the inherited external-token dispatch from `src/scanner.c`.
 The headers call `peek_units` and `advance_units` of `TSLexer`, so generate the derived parser with the CLI of
 WillBooster/tree-sitter 23.1.0 or later, whose `src/tree_sitter/parser.h` declares them, and run it on that runtime.
-Append `_directive_context` and `preproc_empty` in their inherited external-token slots and retain them as extras.
+Retain `_directive_context`, `preproc_empty`, and `_inferred_auto_context` as extras in their inherited external-token slots. A failed inferred-object lookahead records the physical end of `auto` in the serialized scanner state, so the next scan can try the ordinary declaration guards at the original position.
 Append `_preproc_include`, `_preproc_define`, `_preproc_if`, `_preproc_ifdef`, `_preproc_ifndef`, `_preproc_else`,
 `_preproc_elif`, `_preproc_elifdef`, `_preproc_elifndef`, `_preproc_endif`, `_preproc_pragma`, and `preproc_directive`
 in their inherited slots, and scan `#` directives with `empty_directives_scan_word`, `empty_directives_has_keyword_end`,
@@ -142,6 +142,7 @@ unanchored macro types globally.
 Without these adapters, braced parameters, default arguments, or direct initializers can become annotations and lose
 their declaration boundaries. Copy the scanner headers from the same published C version
 as the grammar, update its external-token enum, then regenerate the derived parser.
+The `_proved_inferred_auto` guard selects an inferred declaration when a literal object name and a sequence of calls or attributes reach its initializer.
 The `_trailing_object_declaration_start` guard checks an object prefix before declaration parsing;
 `_trailing_macro_attribute_name` consumes only the annotation name and preserves its ordinary identifier leaf.
 Keep the shared first-word dispatch so a failed lookahead never falls back from an advanced lexer cursor.

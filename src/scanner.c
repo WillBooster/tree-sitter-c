@@ -6,6 +6,7 @@ typedef struct {
     EmptyDirectives directives;
     MacroProofMemo proof_memo;
     MacroProofMemo suffix_memo;
+    uint32_t unproved_auto_end;
 } CScanner;
 
 enum TokenType {
@@ -28,6 +29,7 @@ enum TokenType {
     RAW_MACRO_TYPE_TAIL,
     BRACED_FUNCTION_ATTRIBUTE_START,
     BRACED_MACRO_TYPE_START,
+    PROVED_INFERRED_AUTO,
     DIRECTIVE_CONTEXT,
     PREPROC_EMPTY,
     PREPROC_INCLUDE,
@@ -44,6 +46,7 @@ enum TokenType {
     PREPROC_DIRECTIVE,
     FIELD_QUALIFIER_IFDEF,
     FIELD_QUALIFIER_IFNDEF,
+    INFERRED_AUTO_CONTEXT,
     TOKEN_COUNT
 };
 
@@ -74,7 +77,7 @@ static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer
 static EmptyDirectives *scanner_directives(CScanner *scanner);
 static bool in_error_recovery(const bool *valid_symbols);
 static inline bool any_preproc_body_valid(const bool *valid_symbols);
-static inline bool any_attribute_valid(const bool *valid_symbols);
+static inline bool any_attribute_valid(uint32_t c, const bool *valid_symbols);
 static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_symbols);
 static bool scan_extras(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
@@ -106,13 +109,18 @@ enum { SERIALIZED_READY = 1, SERIALIZED_ANCHORED = 2 };
 unsigned tree_sitter_c_external_scanner_serialize(void *payload, char *buffer) {
     const EmptyDirectives *state = scanner_directives(payload);
     buffer[0] = state ? (state->ready ? SERIALIZED_READY : 0) | (state->anchored ? SERIALIZED_ANCHORED : 0) : 0;
-    return 1;
+    CScanner *scanner = payload;
+    if (!scanner || !scanner->unproved_auto_end) return 1;
+    memcpy(buffer + 1, &scanner->unproved_auto_end, sizeof(scanner->unproved_auto_end));
+    return 1 + sizeof(scanner->unproved_auto_end);
 }
 
 void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
     CScanner *scanner = payload;
     EmptyDirectives *state = scanner_directives(scanner);
     if (!state) return;
+    scanner->unproved_auto_end = 0;
+    if (length == 1 + sizeof(scanner->unproved_auto_end)) memcpy(&scanner->unproved_auto_end, buffer + 1, sizeof(scanner->unproved_auto_end));
     state->ready = length && (buffer[0] & SERIALIZED_READY);
     state->anchored = length && (buffer[0] & SERIALIZED_ANCHORED);
 }
@@ -135,7 +143,7 @@ static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *s
     if (c == '#') return state->directive_starts.count > 0;
     if (c == '[') return valid_symbols[BRACED_MACRO_TYPE_START];
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
-    return any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
+    return any_attribute_valid(c, valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)c)) ||
         (c == '_' && valid_symbols[PRAGMA_OPERATOR] && state->pragmas);
 }
@@ -173,7 +181,7 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
     int32_t peeked = peek_after_ascii_spaces(lexer);
     if (peeked >= 0) {
         bool ident = starts_macro_scan(peeked, false) &&
-            (any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
+            (any_attribute_valid((uint32_t)peeked, valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
              (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
              (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state)));
         if (!ident && !(peeked == '#' && empty_directives_has_directives(state)) &&
@@ -197,12 +205,12 @@ static inline bool any_preproc_body_valid(const bool *valid_symbols) {
     return (head | raw) != 0;
 }
 
-static inline bool any_attribute_valid(const bool *valid_symbols) {
+static inline bool any_attribute_valid(uint32_t c, const bool *valid_symbols) {
     _Static_assert(TRAILING_MACRO_ATTRIBUTE_NAME - FUNCTION_ATTRIBUTE_START == 3,
         "attribute tokens are contiguous");
     uint32_t bits = 0;
     memcpy(&bits, valid_symbols + FUNCTION_ATTRIBUTE_START, 4);
-    return bits != 0 || valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START];
+    return bits != 0 || valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START] || (c == 'a' && valid_symbols[PROVED_INFERRED_AUTO]);
 }
 
 static bool in_error_recovery(const bool *valid_symbols) {
@@ -210,7 +218,7 @@ static bool in_error_recovery(const bool *valid_symbols) {
 }
 
 static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_symbols) {
-    static const uint8_t extras[24] = {
+    static const uint8_t extras[PREPROC_IF + 1] = {
         [PRAGMA_OPERATOR] = 0xff,
         [TRAILING_OBJECT_DECLARATION_START] = 0xff,
         [CONDITIONAL_MARKER_IFDEF] = 0xff, [CONDITIONAL_MARKER_IFNDEF] = 0xff,
@@ -218,7 +226,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 35, "trailing tokens are all extras");
+    _Static_assert(DIRECTIVE_CONTEXT == 20 && TOKEN_COUNT == 37, "trailing tokens are all extras");
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -313,7 +321,7 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
     if (!can_start_braced && !starts_macro_scan(c, consumed_backslash)) return false;
     static const TSSymbol attribute_tokens[] = {
         FUNCTION_ATTRIBUTE_START, POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX, POST_TYPE_FUNCTION_ATTRIBUTE_START,
-        TRAILING_MACRO_ATTRIBUTE_NAME, TRAILING_OBJECT_DECLARATION_START, BRACED_FUNCTION_ATTRIBUTE_START,
+        TRAILING_MACRO_ATTRIBUTE_NAME, TRAILING_OBJECT_DECLARATION_START, BRACED_FUNCTION_ATTRIBUTE_START, PROVED_INFERRED_AUTO,
     };
     const MacroAttributeSymbols symbols = {
         .trivia = {empty_directives_skip, state},
@@ -321,6 +329,10 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
         .suffix_memo = scanner ? &scanner->suffix_memo : NULL,
         .pragma = PRAGMA_OPERATOR,
         .object_start = TRAILING_OBJECT_DECLARATION_START,
+        .inferred_auto = PROVED_INFERRED_AUTO,
+        .inferred_context = INFERRED_AUTO_CONTEXT,
+        .unproved_auto_end = scanner ? &scanner->unproved_auto_end : NULL,
+        .allow_inferred_auto = valid_symbols[PROVED_INFERRED_AUTO],
         .allow_pragma = valid_symbols[PRAGMA_OPERATOR],
         .allow_object_start = valid_symbols[TRAILING_OBJECT_DECLARATION_START],
         .braced_start = BRACED_FUNCTION_ATTRIBUTE_START,

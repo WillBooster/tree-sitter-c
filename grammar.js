@@ -171,8 +171,15 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
-        [$._macro_attribute_argument_list, $._inferred_macro_attribute_arguments],
-        [$._gnu_object_attributes, $._inferred_object_suffix_element],
+        [$._inferred_attributed_object_declarator, $.macro_specifier],
+        [$._macro_declaration_specifiers, $._guarded_type_specifiers, $._marked_macro_type_specifiers],
+        [$._macro_declaration_specifiers, $._declaration_modifiers, $._marked_macro_type_specifiers],
+        [
+          $._macro_declaration_specifiers,
+          $._declaration_modifiers,
+          $._guarded_type_specifiers,
+          $._marked_macro_type_specifiers,
+        ],
         [$._declaration_modifiers, $._empty_declaration],
         [$.type_definition, $._declaration_modifiers, $._empty_declaration],
         [
@@ -558,6 +565,7 @@ module.exports = Object.assign(
         sym('_raw_macro_type_tail'),
         sym('_braced_function_attribute_start'),
         sym('_braced_macro_type_start'),
+        sym('_proved_inferred_auto'),
         sym('_directive_context'),
         sym('preproc_empty'),
         sym('_preproc_include'),
@@ -574,6 +582,7 @@ module.exports = Object.assign(
         sym('preproc_directive'),
         sym('_field_qualifier_ifdef'),
         sym('_field_qualifier_ifndef'),
+        sym('_inferred_auto_context'),
       ],
 
       mergeableExternals: () => [
@@ -591,6 +600,7 @@ module.exports = Object.assign(
 
       extras: ($) => [
         sym('_directive_context'),
+        sym('_inferred_auto_context'),
         sym('preproc_empty'),
         $.pragma_operator,
         /\s|\\(?:\r\n?|\n\r?)/,
@@ -1687,13 +1697,7 @@ module.exports = Object.assign(
           initDeclaratorRule($, alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)),
         _inferred_attributed_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_inferred_attributed_object_declarator'), $.attributed_declarator)),
-        _inferred_attributed_object_declarator: ($) =>
-          seq($._inferred_object_suffix_start, repeat($._inferred_object_suffix_element)),
-        _inferred_object_suffix_start: ($) =>
-          prec.dynamic(
-            PREC.ATTRIBUTED_INITIALIZER - INFERRED_AUTO_PRECEDENCE,
-            seq($._trailing_macro_object_declarator, $._inferred_object_suffix_element)
-          ),
+        _inferred_attributed_object_declarator: ($) => seq($.identifier, repeat1($._inferred_object_suffix_element)),
         _inferred_object_suffix_element: ($) =>
           choice(
             $.attribute_specifier,
@@ -1708,10 +1712,7 @@ module.exports = Object.assign(
           ),
         _inferred_macro_attribute_arguments: ($) =>
           macroAttributeArgumentList(
-            choice(
-              macroAttributeArgument($, $.type_descriptor, $.initializer_list),
-              alias(sym('_macro_attribute_parameter'), $.parameter_declaration)
-            )
+            choice(macroAttributeArgument($), alias(sym('_macro_attribute_parameter'), $.parameter_declaration))
           ),
         _guarded_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_guarded_initialized_declarator'), $._declarator)),
@@ -3065,14 +3066,12 @@ function declarationRule(
       ? [
           seq(
             choice(
-              inferred,
-              seq(
-                sym('_braced_macro_type_start'),
-                repeat(sym('_non_macro_declaration_modifiers')),
-                alias('auto', $.storage_class_specifier),
-                repeat(sym('_non_macro_declaration_modifiers'))
-              )
+              repeat(modifiers),
+              seq(sym('_braced_macro_type_start'), repeat(sym('_non_macro_declaration_modifiers')))
             ),
+            sym('_proved_inferred_auto'),
+            alias('auto', $.storage_class_specifier),
+            repeat(sym('_declaration_modifiers')),
             field('declarator', alias(sym('_inferred_attributed_init_declarator'), $.init_declarator)),
             optional(seq(',', $._declaration_declarators)),
             ';'
@@ -3212,20 +3211,15 @@ function macroAttributeArgumentList(argument) {
 /**
  * @param {import('./types/treeSitterDsl').GrammarSymbols<'expression' | 'parameter_declaration' | 'type_descriptor' | '_preproc_number' | 'number_literal' | 'compound_statement' | 'initializer_pair' | 'initializer_list'>} $
  * @param {import('./types/treeSitterDsl').Rule | false} [type] The type argument form, or `false` for none.
- * @param {import('./types/treeSitterDsl').Rule} [initializer]
  */
-function macroAttributeArgument(
-  $,
-  type = prec.dynamic(-1, $.type_descriptor),
-  initializer = prec.dynamic(-1, $.initializer_list)
-) {
+function macroAttributeArgument($, type = prec.dynamic(-1, $.type_descriptor)) {
   return choice(
     $.expression,
     ...(type ? [type] : []),
     alias($._preproc_number, $.number_literal),
     $.compound_statement,
     $.initializer_pair,
-    initializer
+    prec.dynamic(-1, $.initializer_list)
   );
 }
 

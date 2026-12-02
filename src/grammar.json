@@ -8192,41 +8192,11 @@
                   "type": "CHOICE",
                   "members": [
                     {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "REPEAT",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_declaration_modifiers"
-                          }
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "STRING",
-                                "value": "auto"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "_spliced_auto"
-                              }
-                            ]
-                          },
-                          "named": true,
-                          "value": "storage_class_specifier"
-                        },
-                        {
-                          "type": "REPEAT",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_declaration_modifiers"
-                          }
-                        }
-                      ]
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_declaration_modifiers"
+                      }
                     },
                     {
                       "type": "SEQ",
@@ -8241,35 +8211,39 @@
                             "type": "SYMBOL",
                             "name": "_non_macro_declaration_modifiers"
                           }
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "STRING",
-                                "value": "auto"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "_spliced_auto"
-                              }
-                            ]
-                          },
-                          "named": true,
-                          "value": "storage_class_specifier"
-                        },
-                        {
-                          "type": "REPEAT",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_non_macro_declaration_modifiers"
-                          }
                         }
                       ]
                     }
                   ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_proved_inferred_auto"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "auto"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_spliced_auto"
+                      }
+                    ]
+                  },
+                  "named": true,
+                  "value": "storage_class_specifier"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_declaration_modifiers"
+                  }
                 },
                 {
                   "type": "FIELD",
@@ -8479,41 +8453,11 @@
                   "type": "CHOICE",
                   "members": [
                     {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "REPEAT",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_statement_declaration_modifiers"
-                          }
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "STRING",
-                                "value": "auto"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "_spliced_auto"
-                              }
-                            ]
-                          },
-                          "named": true,
-                          "value": "storage_class_specifier"
-                        },
-                        {
-                          "type": "REPEAT",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_statement_declaration_modifiers"
-                          }
-                        }
-                      ]
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_statement_declaration_modifiers"
+                      }
                     },
                     {
                       "type": "SEQ",
@@ -8528,35 +8472,39 @@
                             "type": "SYMBOL",
                             "name": "_non_macro_declaration_modifiers"
                           }
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "STRING",
-                                "value": "auto"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "_spliced_auto"
-                              }
-                            ]
-                          },
-                          "named": true,
-                          "value": "storage_class_specifier"
-                        },
-                        {
-                          "type": "REPEAT",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_non_macro_declaration_modifiers"
-                          }
                         }
                       ]
                     }
                   ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_proved_inferred_auto"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "auto"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_spliced_auto"
+                      }
+                    ]
+                  },
+                  "named": true,
+                  "value": "storage_class_specifier"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_declaration_modifiers"
+                  }
                 },
                 {
                   "type": "FIELD",
@@ -15743,33 +15691,16 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_inferred_object_suffix_start"
+          "name": "identifier"
         },
         {
-          "type": "REPEAT",
+          "type": "REPEAT1",
           "content": {
             "type": "SYMBOL",
             "name": "_inferred_object_suffix_element"
           }
         }
       ]
-    },
-    "_inferred_object_suffix_start": {
-      "type": "PREC_DYNAMIC",
-      "value": 13,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "SYMBOL",
-            "name": "_trailing_macro_object_declarator"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "_inferred_object_suffix_element"
-          }
-        ]
-      }
     },
     "_inferred_object_suffix_element": {
       "type": "CHOICE",
@@ -15875,8 +15806,12 @@
                       "name": "expression"
                     },
                     {
-                      "type": "SYMBOL",
-                      "name": "type_descriptor"
+                      "type": "PREC_DYNAMIC",
+                      "value": -1,
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "type_descriptor"
+                      }
                     },
                     {
                       "type": "ALIAS",
@@ -15896,8 +15831,12 @@
                       "name": "initializer_pair"
                     },
                     {
-                      "type": "SYMBOL",
-                      "name": "initializer_list"
+                      "type": "PREC_DYNAMIC",
+                      "value": -1,
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "initializer_list"
+                      }
                     }
                   ]
                 },
@@ -15940,8 +15879,12 @@
                             "name": "expression"
                           },
                           {
-                            "type": "SYMBOL",
-                            "name": "type_descriptor"
+                            "type": "PREC_DYNAMIC",
+                            "value": -1,
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "type_descriptor"
+                            }
                           },
                           {
                             "type": "ALIAS",
@@ -15961,8 +15904,12 @@
                             "name": "initializer_pair"
                           },
                           {
-                            "type": "SYMBOL",
-                            "name": "initializer_list"
+                            "type": "PREC_DYNAMIC",
+                            "value": -1,
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "initializer_list"
+                            }
                           }
                         ]
                       },
@@ -36401,6 +36348,10 @@
     },
     {
       "type": "SYMBOL",
+      "name": "_inferred_auto_context"
+    },
+    {
+      "type": "SYMBOL",
       "name": "preproc_empty"
     },
     {
@@ -36418,12 +36369,24 @@
   ],
   "conflicts": [
     [
-      "_macro_attribute_argument_list",
-      "_inferred_macro_attribute_arguments"
+      "_inferred_attributed_object_declarator",
+      "macro_specifier"
     ],
     [
-      "_gnu_object_attributes",
-      "_inferred_object_suffix_element"
+      "_macro_declaration_specifiers",
+      "_guarded_type_specifiers",
+      "_marked_macro_type_specifiers"
+    ],
+    [
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_marked_macro_type_specifiers"
+    ],
+    [
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_marked_macro_type_specifiers"
     ],
     [
       "_declaration_modifiers",
@@ -37541,6 +37504,10 @@
     },
     {
       "type": "SYMBOL",
+      "name": "_proved_inferred_auto"
+    },
+    {
+      "type": "SYMBOL",
       "name": "_directive_context"
     },
     {
@@ -37602,6 +37569,10 @@
     {
       "type": "SYMBOL",
       "name": "_field_qualifier_ifndef"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_inferred_auto_context"
     }
   ],
   "inline": [
