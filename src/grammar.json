@@ -4681,13 +4681,8 @@
                         ]
                       },
                       {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_guarded_logical_middle"
-                        },
-                        "named": true,
-                        "value": "binary_expression"
+                        "type": "SYMBOL",
+                        "name": "_guarded_condition"
                       }
                     ]
                   },
@@ -4930,13 +4925,8 @@
                         ]
                       },
                       {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_guarded_logical_middle"
-                        },
-                        "named": true,
-                        "value": "binary_expression"
+                        "type": "SYMBOL",
+                        "name": "_guarded_condition"
                       }
                     ]
                   },
@@ -5157,13 +5147,8 @@
                         ]
                       },
                       {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_guarded_logical_middle"
-                        },
-                        "named": true,
-                        "value": "binary_expression"
+                        "type": "SYMBOL",
+                        "name": "_guarded_condition"
                       }
                     ]
                   },
@@ -5335,13 +5320,8 @@
                         ]
                       },
                       {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_guarded_logical_middle"
-                        },
-                        "named": true,
-                        "value": "binary_expression"
+                        "type": "SYMBOL",
+                        "name": "_guarded_condition"
                       }
                     ]
                   },
@@ -5555,13 +5535,8 @@
                         ]
                       },
                       {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_guarded_logical_middle"
-                        },
-                        "named": true,
-                        "value": "binary_expression"
+                        "type": "SYMBOL",
+                        "name": "_guarded_condition"
                       }
                     ]
                   },
@@ -5755,8 +5730,17 @@
             "type": "FIELD",
             "name": "alternative",
             "content": {
-              "type": "SYMBOL",
-              "name": "expression"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_guarded_condition"
+                }
+              ]
             }
           }
         ]

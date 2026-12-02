@@ -819,11 +819,7 @@ module.exports = Object.assign(
               seq(
                 repeat(sym('preproc_call')),
                 repeat(logicalDirective('prefix')),
-                choice(
-                  sym('expression'),
-                  logicalDirective('value'),
-                  alias(sym('_guarded_logical_middle'), sym('binary_expression'))
-                ),
+                choice(sym('expression'), logicalDirective('value'), sym('_guarded_condition')),
                 repeat(logicalDirective('suffix')),
                 repeat(sym('preproc_call'))
               )
@@ -846,7 +842,7 @@ module.exports = Object.assign(
               '?',
               optional(field('consequence', choice($.expression, $.comma_expression))),
               ':',
-              field('alternative', $.expression)
+              field('alternative', choice($.expression, sym('_guarded_condition')))
             )
           ),
         _guarded_condition_assignment: ($) =>
