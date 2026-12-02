@@ -790,7 +790,7 @@ module.exports = Object.assign(
           choice(
             seq(
               repeat(sym('_guarded_low_precedence_prefix')),
-              sym('_guarded_logical_operand'),
+              choice(sym('_guarded_logical_operand'), logicalDirective('value')),
               repeat(logicalDirective('suffix')),
               field('operator', choice('&&', '||'))
             ),
@@ -803,7 +803,7 @@ module.exports = Object.assign(
             seq(
               field('operator', choice('&&', '||')),
               repeat(logicalDirective('prefix')),
-              sym('_guarded_logical_operand'),
+              choice(sym('_guarded_logical_operand'), logicalDirective('value')),
               optional(sym('_guarded_ternary_tail'))
             ),
             logicalDirective('suffix'),
@@ -817,7 +817,13 @@ module.exports = Object.assign(
               repeat1(sym('preproc_call')),
               seq(
                 repeat(sym('preproc_call')),
-                choice(sym('expression'), logicalDirective('value')),
+                repeat(logicalDirective('prefix')),
+                choice(
+                  sym('expression'),
+                  logicalDirective('value'),
+                  alias(sym('_guarded_logical_middle'), sym('binary_expression'))
+                ),
+                repeat(logicalDirective('suffix')),
                 repeat(sym('preproc_call'))
               )
             ),
@@ -2222,6 +2228,7 @@ module.exports = Object.assign(
             PREC.CONDITIONAL,
             seq(
               field('condition', $.expression),
+              repeat(logicalDirective('suffix')),
               '?',
               optional(field('consequence', choice($.expression, $.comma_expression))),
               ':',
