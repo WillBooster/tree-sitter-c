@@ -2506,6 +2506,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "preproc_call",
+          "named": true
+        }
+      ]
     }
   },
   {

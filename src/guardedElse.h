@@ -85,6 +85,7 @@ static bool guarded_else_skip_horizontal(DirectiveInput *input) {
     return false;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Unary operators and grouping jointly determine whether a following macro is a value or a defined test.
 static bool guarded_else_condition_prefix(DirectiveInput *input, GuardedElseFrame *frame, uint32_t *groups) {
     for (;;) {
         int32_t c = directive_peek(input);
@@ -100,7 +101,7 @@ static bool guarded_else_condition_prefix(DirectiveInput *input, GuardedElseFram
         frame->value_condition = true;
         return true;
     }
-    if (preproc_word(directive_peek(&probe), true)) { frame->value_condition = true; return true; }
+    if (preproc_word(directive_peek(&probe), true) || directive_peek(&probe) == '\\') { frame->value_condition = true; return true; }
     if (!guarded_else_skip_horizontal(&probe)) return false;
     if (directive_peek(&probe) == '(') {
         directive_next(&probe);
@@ -111,6 +112,7 @@ static bool guarded_else_condition_prefix(DirectiveInput *input, GuardedElseFram
     return true;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Operand grouping and the comparison operator must be checked against the same cursor.
 static bool guarded_else_condition_tail(DirectiveInput *input, GuardedElseFrame *frame, uint32_t groups) {
     bool more = guarded_else_skip_horizontal(input);
     int32_t op = directive_peek(input);
@@ -170,16 +172,28 @@ static void guarded_else_record_condition(GuardedElseFrame *frame, DirectiveInpu
 
 static bool guarded_else_pragma(DirectiveInput *input, const EmptyDirectives *state, bool *diagnostic);
 
+static bool guarded_else_diagnostic(DirectiveInput input);
+
+static bool guarded_else_hash_trivia(DirectiveInput *input, const EmptyDirectives *state) {
+    DirectiveInput probe = *input;
+    directive_next(&probe);
+    uint32_t hash = probe.previous_byte;
+    probe = *input;
+    bool ended = false;
+    DirectiveWord command = guarded_else_command(&probe, &ended);
+    if (!directive_bit(state, state->starts, hash) &&
+        (ended || strcmp(command.directive, "pragma") != 0 || !guarded_else_diagnostic(probe))) return false;
+    guarded_else_skip_line(input);
+    return true;
+}
+
+// code-gauge-allow functionCognitiveComplexity -- Directive and operator pragmas both participate in the same source gap.
 static bool guarded_else_next_hash(DirectiveInput *input, const EmptyDirectives *state) {
     for (;;) {
         if (!directive_has(input, input->index)) return false;
         int32_t c = directive_peek(input);
         if (c == '#') {
-            DirectiveInput hash = *input;
-            directive_next(&hash);
-            if (!directive_bit(state, state->starts, hash.previous_byte)) return true;
-            *input = hash;
-            guarded_else_skip_line(input);
+            if (!guarded_else_hash_trivia(input, state)) return true;
             continue;
         }
         directive_next(input);
@@ -221,8 +235,12 @@ static bool guarded_else_push(GuardedElseStack *stack, uint8_t *cache, uint32_t 
 static bool guarded_else_changes_name(const GuardedElseFrame *frame, DirectiveInput input) {
     if (!guarded_else_skip_horizontal(&input)) return true;
     int32_t value;
-    for (uint32_t i = 0; i < frame->length; i++)
-        if (!guarded_else_name_character(&input, i != 0, &value) || value != frame->condition[i]) return false;
+    for (uint32_t i = 0; i < frame->length; i++) {
+        if (!guarded_else_name_character(&input, i != 0, &value)) {
+            return directive_next(&input) == '\\' && directive_peek(&input) == 'N';
+        }
+        if (value != frame->condition[i]) return false;
+    }
     return !preproc_word(directive_peek(&input), true) && directive_peek(&input) != '\\';
 }
 
@@ -235,11 +253,12 @@ static bool guarded_else_diagnostic(DirectiveInput input) {
     return strcmp(command.directive, "diagnostic") == 0;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Nested arms propagate ownership and macro-mutation facts together when a directive closes.
 static bool guarded_else_update(GuardedElseStack *stack, uint8_t *cache, uint32_t i, const char *command, DirectiveInput input, const EmptyDirectives *state) {
     if (guarded_else_opener(command)) return guarded_else_push(stack, cache, i, command, input);
     GuardedElseFrame *frame = &stack->frames[stack->depth - 1];
     if (strcmp(command, "endif") == 0) {
-        cache[frame->opener] = !frame->alternative ? 1 : frame->direct_if && !frame->later_arm ? 4 : guarded_else_has_complement(frame, input, state) ? 3 : 2;
+        cache[frame->opener] = !frame->alternative ? 1 : guarded_else_has_complement(frame, input, state) ? 3 : frame->direct_if && !frame->later_arm ? 4 : 2;
         free(frame->condition);
         if (!--stack->depth) return false;
         GuardedElseFrame *parent = frame - 1;
@@ -331,11 +350,12 @@ static bool guarded_else_skip_splice(DirectiveInput *input) {
 }
 
 static bool guarded_else_skip_operator(DirectiveInput *input, GuardedElseFrame *frame, const EmptyDirectives *state, int32_t c) {
-    DirectiveWord word = directive_word(input, c, false, true, true);
+    DirectiveWord word = directive_word(input, c, true, true, true);
     bool diagnostic = false;
-    if (strcmp(word.directive, pragma_word) == 0 && guarded_else_pragma(input, state, &diagnostic)) {
-        if (!diagnostic) frame->multiple_arms = frame->changes_macros = true;
-        return true;
+    if (strcmp(word.directive, pragma_word) == 0) {
+        bool complete = guarded_else_pragma(input, state, &diagnostic);
+        if (!complete || !diagnostic) frame->multiple_arms = frame->changes_macros = true;
+        return complete;
     }
     if (strcmp(word.directive, "else") == 0) {
         frame->direct_if = false;
@@ -352,6 +372,7 @@ static bool guarded_else_skip_operator(DirectiveInput *input, GuardedElseFrame *
     return false;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Trivia and quoted operands must advance with the same arm boundary and source cursor.
 static bool guarded_else_arm(DirectiveInput *input, GuardedElseFrame *frame, uint32_t end, const EmptyDirectives *state) {
     while (input->byte < end && directive_has(input, input->index)) {
         guarded_else_compact(input);
@@ -364,6 +385,7 @@ static bool guarded_else_arm(DirectiveInput *input, GuardedElseFrame *frame, uin
         bool line = false;
         if (guarded_else_trivia(input, c, &line)) continue;
         if (preproc_word(c, false) && guarded_else_skip_operator(input, frame, state, c)) continue;
+        if (c == '"' || c == '\'') directive_quoted(input, c);
         frame->empty = false;
     }
     return input->byte == end && directive_peek(input) == '#';

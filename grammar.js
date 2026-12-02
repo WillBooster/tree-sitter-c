@@ -1966,7 +1966,10 @@ module.exports = Object.assign(
                   prec.right(
                     seq(repeat1(field('alternative', guardedElseDirective('_in_direct_else_chain'))), optional(last))
                   ),
-                  prec.dynamic(3, seq(field('alternative', guardedElseDirective('_in_paired_else')), last)),
+                  prec.dynamic(
+                    3,
+                    seq(field('alternative', guardedElseDirective('_in_paired_else')), repeat($.preproc_call), last)
+                  ),
                   seq(repeat1(field('alternative', openGuardedElse())), last)
                 )
               )
