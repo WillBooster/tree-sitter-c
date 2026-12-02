@@ -11,7 +11,7 @@ static int f(const char *arg)
 }
 static int g(void)
 {
-  BEGIN_TEST;
+  BEGIN_TEST
 
 #ifdef USE_SSL
   struct peer origin;

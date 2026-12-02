@@ -455,6 +455,7 @@ module.exports = Object.assign(
         [sym('_guarded_condition_assignment'), sym('_guarded_low_precedence_prefix'), $.assignment_expression],
         [sym('_guarded_condition_assignment'), sym('_guarded_low_precedence_prefix')],
         [sym('_guarded_low_precedence_prefix'), $.assignment_expression],
+        [sym('_guarded_ternary'), sym('_guarded_logical_middle'), sym('_guarded_ternary_tail')],
         [$.sized_type_specifier],
         [$._sized_bit_int_specifier],
         [$.sized_type_specifier, $._sized_bit_int_specifier],
@@ -841,8 +842,13 @@ module.exports = Object.assign(
           prec.right(
             PREC.CONDITIONAL,
             seq(
-              field('condition', alias(sym('_guarded_logical_middle'), $.binary_expression)),
-              repeat(logicalDirective('suffix')),
+              choice(
+                seq(
+                  field('condition', alias(sym('_guarded_logical_middle'), $.binary_expression)),
+                  repeat(logicalDirective('suffix'))
+                ),
+                seq(field('condition', $.expression), repeat1(logicalDirective('suffix')))
+              ),
               '?',
               optional(field('consequence', choice($.expression, $.comma_expression))),
               ':',
@@ -855,7 +861,10 @@ module.exports = Object.assign(
             seq(
               field('left', $._assignment_left_expression),
               field('operator', assignmentOperator()),
-              field('right', sym('_guarded_condition'))
+              choice(
+                field('right', sym('_guarded_condition')),
+                seq(field('right', $.expression), repeat1(logicalDirective('suffix')))
+              )
             )
           ),
         _guarded_logical_middle: ($) =>
@@ -2259,7 +2268,6 @@ module.exports = Object.assign(
             PREC.CONDITIONAL,
             seq(
               field('condition', $.expression),
-              repeat(logicalDirective('suffix')),
               '?',
               optional(field('consequence', choice($.expression, $.comma_expression))),
               ':',
