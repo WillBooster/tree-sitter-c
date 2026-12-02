@@ -3186,6 +3186,21 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
     );
   }
 
+  /** @param {Parameters<typeof content>[0]} $ */
+  const branches = ($) => {
+    if (!requireName) return seq(arm($), field('alternative', optional(alternativeBlock())));
+    return choice(
+      seq(
+        content($),
+        field(
+          'alternative',
+          optional(choice(alternativeBlock(), alias(sym('preproc_else_in_name_preamble'), sym('preproc_else'))))
+        )
+      ),
+      seq(repeat(sym('_declarator_name_directive')), field('alternative', alternativeBlock()))
+    );
+  };
+
   return {
     ['preproc_if' + suffix]: ($) =>
       prec(
@@ -3194,8 +3209,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           preprocessor('if'),
           field('condition', sym('_preproc_expression')),
           ...conditionalEnd,
-          arm($),
-          field('alternative', optional(alternativeBlock())),
+          branches($),
           preprocessor('endif'),
           ...lineEnd
         )
@@ -3208,8 +3222,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
           choice(preprocessor('ifdef'), preprocessor('ifndef')),
           field('name', sym('identifier')),
           ...lineEnd,
-          arm($),
-          field('alternative', optional(alternativeBlock())),
+          branches($),
           preprocessor('endif'),
           ...lineEnd
         )
