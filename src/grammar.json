@@ -5901,17 +5901,8 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "preproc_call"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "preproc_include"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "preproc_include"
             },
             {
               "type": "STRING",
