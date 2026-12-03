@@ -1204,6 +1204,7 @@ module.exports = Object.assign(
           choice(
             objectDeclaratorRule($, alias($._trailing_macro_pointer_declarator, $.pointer_declarator)),
             alias(sym('_contextual_type_name'), $.identifier),
+            alias($._initialized_parenthesized_declarator, $.parenthesized_declarator),
             alias(sym('_gnu_function_pointer'), $.function_declarator)
           ),
 
@@ -3483,7 +3484,8 @@ function gnuObjectAttributes($, form) {
   if (form === 'bare') return prec.right(seq(sym('_bare_object_suffix_start'), afterBare, anchored));
   const tail = choice(seq(optional(afterBare), anchored), prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, afterBare));
   const afterCall = seq(macro, repeat(grouped), optional(tail));
-  return prec.right(choice(anchored, afterCall, seq($.gnu_asm_expression, choice(tail, afterCall))));
+  const known = seq(alias(sym('_defined_parameter_annotation'), $.macro_specifier), afterCall);
+  return prec.right(choice(anchored, known, afterCall, seq($.gnu_asm_expression, choice(tail, afterCall))));
 }
 
 /** @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier'>} $ */

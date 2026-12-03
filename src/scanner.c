@@ -100,7 +100,8 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool is_c_space(int32_t c);
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
-static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, bool *consumed);
+static bool scan_known_object_suffix(TSLexer *lexer, const MacroAttributeSymbols *symbols, MacroRole role, uint32_t byte, const TSLexerCheckpoint *start);
+static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, const MacroAttributeSymbols *symbols, bool consumed_backslash, bool *consumed);
 
 void *tree_sitter_c_external_scanner_create(void) {
     return calloc(1, sizeof(CScanner));
@@ -345,9 +346,6 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
     int32_t c = lexer->lookahead;
     bool starts_bracket = !consumed_backslash && c == '[' && valid_symbols[BRACED_MACRO_TYPE_START];
     if (!starts_bracket && !starts_macro_scan(c, consumed_backslash)) return false;
-    bool consumed = false;
-    if (scan_annotation_role(scanner, lexer, valid_symbols, consumed_backslash, &consumed)) return true;
-    if (consumed) return false;
     static const TSSymbol attribute_tokens[] = {
         FUNCTION_ATTRIBUTE_START, POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX, POST_TYPE_FUNCTION_ATTRIBUTE_START,
         TRAILING_MACRO_ATTRIBUTE_NAME, BRACED_FUNCTION_ATTRIBUTE_START, PROVED_INFERRED_AUTO, BARE_OBJECT_SUFFIX_START,
@@ -370,6 +368,9 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
         .bare_start = BARE_OBJECT_SUFFIX_START,
         .allow_bare_start = valid_symbols[BARE_OBJECT_SUFFIX_START],
     };
+    bool consumed = false;
+    if (scan_annotation_role(scanner, lexer, valid_symbols, &symbols, consumed_backslash, &consumed)) return true;
+    if (consumed) return false;
     if (valid_symbols[BRACED_MACRO_TYPE_START]) {
         lexer->result_symbol = BRACED_MACRO_TYPE_START;
         return scan_braced_macro_type_start_from(lexer, consumed_backslash, &symbols, NULL, 0);
@@ -437,7 +438,7 @@ static bool is_c_space(int32_t c) {
 }
 
 // code-gauge-allow functionNcss -- A lookup miss hands the same source position back to declaration lookahead.
-static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, bool *consumed) {
+static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, const MacroAttributeSymbols *symbols, bool consumed_backslash, bool *consumed) {
     if (!any_annotation_hint_valid(valid_symbols)) return false;
     ParameterAnnotations *index = &scanner_directives(scanner)->annotations;
     if (!index->count) return false;
@@ -462,6 +463,7 @@ static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *
     TSSymbol token = tokens[role];
     if (role != MACRO_OTHER && valid_symbols[token]) {
         scanner->retry.annotation_retry = 0;
+        if (scan_known_object_suffix(lexer, symbols, role, position.bytes, &start)) return true;
         lexer->result_symbol = token;
         return true;
     }
@@ -481,4 +483,15 @@ static bool starts_macro_scan(int32_t c, bool consumed_backslash) {
 
 static EmptyDirectives *scanner_directives(CScanner *scanner) {
     return scanner ? &scanner->directives : NULL;
+}
+
+static bool scan_known_object_suffix(TSLexer *lexer, const MacroAttributeSymbols *symbols, MacroRole role, uint32_t byte, const TSLexerCheckpoint *start) {
+    if (!symbols->allow_bare_start || (role != MACRO_ANNOTATION && role != MACRO_EMPTY)) return false;
+    TSLexerCheckpoint name_end;
+    lexer->get_mark_end_checkpoint(lexer, &name_end);
+    bool escaped = false;
+    if (function_macro_tail_spacing(lexer, &escaped, &symbols->trivia) &&
+        function_macro_bare_after_name(lexer, symbols, byte, start, escaped)) return true;
+    lexer->mark_end_at(lexer, &name_end);
+    return false;
 }

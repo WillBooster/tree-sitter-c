@@ -34,6 +34,7 @@ static void attribute_prefix_resolve(AttributePrefixIndex *index, MacroProofMemo
 static void attribute_prefix_bare_result(AttributePrefixToken *item, const AttributePrefixToken *next, MacroProofMemo *memo);
 static uint32_t attribute_prefix_after_name(const AttributePrefixToken *following);
 static void attribute_prefix_name_result(AttributePrefixToken *item, AttributePrefixToken *tokens, uint32_t i, uint32_t length);
+static bool attribute_prefix_grouped_pointer(const AttributePrefixToken *tokens, uint32_t i, uint32_t length);
 static void attribute_prefix_parenthesis_result(AttributePrefixToken *tokens, uint32_t i, uint32_t length, MacroProofMemo *memo);
 static void attribute_prefix_bracket_result(AttributePrefixToken *item, AttributePrefixToken *tokens, uint32_t i, uint32_t length, MacroProofMemo *memo);
 static uint32_t attribute_prefix_modifier_result(const AttributePrefixToken *tokens, uint32_t i, uint32_t length);
@@ -84,7 +85,7 @@ static int32_t attribute_prefix_token(TSLexer *lexer, MacroArgumentWord *word, c
     if (token != MACRO_ARGUMENT_PLAIN) return PREFIX_OTHER;
     function_macro_argument_word(word, c);
     lexer->advance(lexer, false);
-    return c > 0 && c < 128 && strchr("()[]{}=", c) ? c : PREFIX_OTHER;
+    return c > 0 && c < 128 && strchr("()[]{}=*", c) ? c : PREFIX_OTHER;
 }
 
 static int32_t attribute_prefix_word(TSLexer *lexer, MacroArgumentWord *word, bool escaped) {
@@ -190,12 +191,20 @@ static uint32_t attribute_prefix_after_name(const AttributePrefixToken *followin
 
 static void attribute_prefix_name_result(AttributePrefixToken *item, AttributePrefixToken *tokens, uint32_t i, uint32_t length) {
     AttributePrefixToken *next = &tokens[i + 1];
-    if (item->kind == PREFIX_QUALIFIER) item->names = next->names;
+    if (item->kind == PREFIX_QUALIFIER) {
+        item->names = next->names;
+        if (attribute_prefix_grouped_pointer(tokens, i + 1, length)) return;
+    }
     if (next->match <= i + 1 || next->match >= length - 1) return;
     AttributePrefixToken *after = &tokens[next->match + 1];
     item->initializer = after->initializer;
     item->prefix = item->kind == PREFIX_PRAGMA ? after->prefix : after->initializer ? PREFIX_DIRECT : PREFIX_NO;
     if (item->kind == PREFIX_PRAGMA || attribute_prefix_group_modifier(item->kind)) item->names = after->names;
+}
+
+static bool attribute_prefix_grouped_pointer(const AttributePrefixToken *tokens, uint32_t i, uint32_t length) {
+    while (i < length && tokens[i].kind == '(') i++;
+    return i < length && tokens[i].kind == '*';
 }
 
 static void attribute_prefix_parenthesis_result(AttributePrefixToken *tokens, uint32_t i, uint32_t length, MacroProofMemo *memo) {
@@ -256,8 +265,13 @@ static bool bare_suffix_has_anchor(TSLexer *lexer, const MacroAttributeSymbols *
     return found;
 }
 
+static bool function_macro_bare_after_name(TSLexer *lexer, const MacroAttributeSymbols *symbols, uint32_t byte, const TSLexerCheckpoint *start, bool escaped);
+
 static bool function_macro_bare_start(TSLexer *lexer, const MacroAttributeSymbols *symbols, const MacroName *name, uint32_t byte, const TSLexerCheckpoint *start, bool escaped) {
-    if (!attribute_prefix_bare_name(name)) return false;
+    return attribute_prefix_bare_name(name) && function_macro_bare_after_name(lexer, symbols, byte, start, escaped);
+}
+
+static bool function_macro_bare_after_name(TSLexer *lexer, const MacroAttributeSymbols *symbols, uint32_t byte, const TSLexerCheckpoint *start, bool escaped) {
     int32_t next = lexer->lookahead;
     if (!escaped && next != '=' && next != '[' && !preproc_word(next, false)) return false;
     MacroProofKey key = {byte, BARE_ATTRIBUTE_EVIDENCE};
