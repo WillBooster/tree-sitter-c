@@ -178,7 +178,10 @@ Call expressions vs empty declarations w/ macros as types
 
 int main() {
   int a = 1;
+  int values[2];
   b(a);
+  b(values[a]);
+  b(a * (a));
   A(A *);
 }
 
@@ -196,11 +199,32 @@ int main() {
         (init_declarator
           (identifier)
           (number_literal)))
+      (declaration
+        (primitive_type)
+        (array_declarator
+          (identifier)
+          (number_literal)))
       (expression_statement
         (call_expression
           (identifier)
           (argument_list
             (identifier))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (subscript_expression
+              (identifier)
+              (identifier)))))
+      (macro_type_specifier
+        (identifier)
+        (type_descriptor
+          (type_identifier)
+          (abstract_pointer_declarator
+            (abstract_function_declarator
+              (parameter_list
+                (parameter_declaration
+                  (type_identifier)))))))
       (macro_type_specifier
         (identifier)
         (type_descriptor

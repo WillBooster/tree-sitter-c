@@ -164,6 +164,10 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [sym('_macro_attribute_argument_list'), $.expression],
+        [$.abstract_pointer_declarator, sym('_macro_pointer_chain')],
+        [$.expression, $.macro_type_specifier],
+        [$.expression, $.va_arg_expression, $.macro_type_specifier],
         [$.type_descriptor, sym('_explicit_macro_type_argument')],
         [sym('_abstract_declarator'), sym('_explicit_macro_type_argument')],
         [$.type_specifier, $.expression, sym('_empty_type_macro'), $.macro_type_specifier],
@@ -1350,7 +1354,9 @@ module.exports = Object.assign(
           ),
 
         _macro_attribute_argument_list: ($) =>
-          macroAttributeArgumentList(choice(macroAttributeArgument($), $.system_lib_string)),
+          macroAttributeArgumentList(
+            choice(prec.dynamic(2, $.call_expression), macroAttributeArgument($), $.system_lib_string)
+          ),
         // A list with a type ranks two below one without, once however many types it has, so a function declarator
         // reading of the same parentheses outranks a trailing annotation only with a type: `int *CC FOO(int)` declares a
         // function, while `char *buf __counted_by(len)` is annotated.
@@ -1676,20 +1682,9 @@ module.exports = Object.assign(
               )
             )
           ),
-        abstract_pointer_declarator: ($) =>
-          prec.dynamic(
-            1,
-            prec.right(
-              seq(
-                optional(prec.dynamic(2, $.ms_call_modifier)),
-                '*',
-                repeat($.attribute_declaration),
-                repeat($.ms_pointer_modifier),
-                repeat(choice($.type_qualifier, $.attribute_specifier, prec(-1, $.ms_call_modifier))),
-                field('declarator', optional($._abstract_declarator))
-              )
-            )
-          ),
+        abstract_pointer_declarator: ($) => abstractPointerDeclaratorRule($, $._abstract_declarator),
+        _macro_pointer_chain: ($) =>
+          abstractPointerDeclaratorRule($, alias(sym('_macro_pointer_chain'), $.abstract_pointer_declarator)),
 
         function_declarator: ($) =>
           prec.right(
@@ -3031,6 +3026,26 @@ function pointerDeclaratorModifier($, ...markers) {
 }
 
 /**
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier'>} $
+ * @param {import('./types/treeSitterDsl').Rule} declarator
+ */
+function abstractPointerDeclaratorRule($, declarator) {
+  return prec.dynamic(
+    1,
+    prec.right(
+      seq(
+        optional(prec.dynamic(2, $.ms_call_modifier)),
+        '*',
+        repeat($.attribute_declaration),
+        repeat($.ms_pointer_modifier),
+        repeat(choice($.type_qualifier, $.attribute_specifier, prec(-1, $.ms_call_modifier))),
+        field('declarator', optional(declarator))
+      )
+    )
+  );
+}
+
+/**
  * @param {import('./types/treeSitterDsl').GrammarSymbols<'_guarded_type_specifiers' | '_marked_macro_type_specifiers' | '_macro_declaration_specifiers'>} $
  * @param {import('./types/treeSitterDsl').Rule} ordinary
  */
@@ -3244,13 +3259,8 @@ function typeDescriptorRule($, unambiguousType) {
     seq(field('type', unambiguousType), declarator),
     seq(repeat1(modifier), type, repeat(modifier), declarator),
     seq(type, repeat1(modifier), declarator),
-    seq(
-      type,
-      field(
-        'declarator',
-        choice($.abstract_pointer_declarator, $.abstract_array_declarator, $.abstract_parenthesized_declarator)
-      )
-    )
+    seq(type, field('declarator', alias(sym('_macro_pointer_chain'), $.abstract_pointer_declarator))),
+    prec.dynamic(-2, seq(type, field('declarator', $._abstract_declarator)))
   );
 }
 
