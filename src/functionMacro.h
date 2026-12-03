@@ -60,7 +60,7 @@ static MacroArgumentToken function_macro_argument_token(TSLexer *lexer, MacroArg
 static bool function_macro_balanced(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, const PragmaTrivia *trivia);
 static bool function_macro_modifier_balanced(TSLexer *lexer, int32_t open, int32_t close, const PragmaTrivia *trivia);
 static MacroGroup function_macro_group_prefix(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, bool type_argument, const PragmaTrivia *trivia);
-static MacroGroup function_macro_group_contents(TSLexer *lexer, unsigned depth, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, bool type_argument, bool modifier, const PragmaTrivia *trivia);
+static MacroGroup function_macro_group_contents(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, bool type_argument, bool modifier, const PragmaTrivia *trivia);
 static bool function_macro_group_separator(int32_t c, unsigned depth, unsigned nested, bool type_argument, unsigned braces);
 static bool function_macro_type_prefix_keyword(const MacroName *name, const char *const *reserved_words, unsigned reserved_count);
 static bool function_macro_group(int32_t c, int32_t open, int32_t close, unsigned *depth, unsigned *nested, unsigned *braces);
@@ -709,7 +709,7 @@ static bool function_macro_balanced(TSLexer *lexer, int32_t open, int32_t close,
 
 static bool function_macro_modifier_balanced(TSLexer *lexer, int32_t open, int32_t close, const PragmaTrivia *trivia) {
     lexer->advance(lexer, false);
-    return function_macro_group_contents(lexer, 1, open, close, NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
+    return function_macro_group_contents(lexer, open, close, NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
 }
 
 // code-gauge-allow functionParameterCount -- One group proof uses its delimiter pair, optional outputs, grammar mode, and trivia context.
@@ -718,12 +718,13 @@ static MacroGroup function_macro_group_prefix(TSLexer *lexer, int32_t open, int3
     if (type_argument && (!scan_pragma_spacing_with(lexer, trivia) || (!preproc_word(lexer->lookahead, false) && lexer->lookahead != '\\'))) {
         return MACRO_GROUP_INVALID;
     }
-    return function_macro_group_contents(lexer, 1, open, close, literal, unterminated_raw, type_argument, false, trivia);
+    return function_macro_group_contents(lexer, open, close, literal, unterminated_raw, type_argument, false, trivia);
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Trivia and delimiter alternatives update the same nesting and argument-word state.
 // code-gauge-allow functionParameterCount -- The shared group lexer uses its delimiter pair, optional outputs, two grammar modes, and trivia context.
-static MacroGroup function_macro_group_contents(TSLexer *lexer, unsigned depth, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, bool type_argument, bool modifier, const PragmaTrivia *trivia) {
+static MacroGroup function_macro_group_contents(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, bool type_argument, bool modifier, const PragmaTrivia *trivia) {
+    unsigned depth = 1;
     unsigned nested = 0;
     unsigned braces = open == '{';
     MacroArgumentWord word = {0};
