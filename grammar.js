@@ -426,6 +426,7 @@ module.exports = Object.assign(
         [$.macro_specifier, $._field_declarator],
         [$.macro_specifier, $._declarator],
         [$.macro_specifier, $._declarator, $.attributed_declarator, $.type_specifier],
+        [$._asm_string_macro_call, $._asm_preproc_macro_name],
         [$._trailing_macro_pointer_declarator],
         [$._trailing_macro_object_declarator, $._declarator, $.attributed_declarator, $.macro_specifier],
         [$._trailing_macro_object_declarator, $._declarator, $.attributed_declarator],
@@ -584,6 +585,7 @@ module.exports = Object.assign(
         sym('_field_qualifier_ifndef'),
         sym('_inferred_auto_context'),
         sym('_bare_object_suffix_start'),
+        sym('_asm_preproc_punctuation'),
       ],
 
       mergeableExternals: () => [
@@ -1936,9 +1938,9 @@ module.exports = Object.assign(
 
         bitfield_clause: ($) => seq(':', $.expression),
 
-        _enumerator_macro: ($) => seq(alias($._function_like_macro_call, $.call_expression), optional(',')),
+        _enumerator_macro: ($) => seq(alias($._enumerator_macro_call, $.call_expression), optional(',')),
 
-        _function_like_macro_call: ($) =>
+        _enumerator_macro_call: ($) =>
           seq(
             field('function', $.identifier),
             field('arguments', alias($._macro_attribute_argument_list, $.argument_list))
@@ -2446,7 +2448,33 @@ module.exports = Object.assign(
             $.string_literal,
             $.raw_string_literal,
             $.identifier,
-            alias($._function_like_macro_call, $.call_expression)
+            alias($._asm_string_macro_call, $.call_expression)
+          ),
+        _asm_string_macro_call: ($) =>
+          choice(
+            seq(
+              field('function', $.identifier),
+              field('arguments', alias($._declaration_macro_attribute_arguments, $.argument_list))
+            ),
+            seq(
+              field('function', $._asm_preproc_macro_name),
+              field('arguments', alias($._asm_preproc_arguments, $.argument_list))
+            )
+          ),
+        _asm_preproc_macro_name: ($) => prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, $.identifier),
+        _asm_preproc_arguments: ($) => macroAttributeArgumentList(alias($._asm_preproc_argument, $.preproc_arg)),
+        _asm_preproc_argument: ($) => repeat1($._asm_preproc_piece),
+        _asm_preproc_piece: ($) =>
+          choice(
+            $.identifier,
+            $.string_literal,
+            $.raw_string_literal,
+            $.char_literal,
+            alias($._preproc_number, $.number_literal),
+            sym('_asm_preproc_punctuation'),
+            '/',
+            '\\',
+            seq('(', repeat(choice($._asm_preproc_piece, ',')), ')')
           ),
         _asm_string_sequence: ($) => seq($._asm_string_part, repeat1($._asm_string_part)),
 

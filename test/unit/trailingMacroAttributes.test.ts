@@ -388,12 +388,14 @@ test('preserves GNU assembly labels and their fields beside trailing object anno
   const parser = new Parser().setLanguage(language);
   const source = `#define LINK_NAME "renamed"
 #define LABEL(x) #x
+#define DECL_LABEL(name, ...) #name
 #define ATTR(...) __attribute__((unused))
 int foo __asm__("bar");
 int *baz asm("qux");
 int a2 __asm("x");
 auto value __asm__(LINK_NAME) __attribute__((used)) = 1;
-int second asm("prefix_" LABEL(second)) __attribute__((used)) = 2;
+int second asm(LABEL(.L) "second") __attribute__((used)) = 2;
+int third asm(DECL_LABEL(third, int (*callback)(int))) __attribute__((used)) = 3;
 int annotated ATTR(.5);
 int after(void) { return 0; }
 `;
@@ -408,16 +410,21 @@ int after(void) { return 0; }
       ['string_literal', '"qux"'],
       ['string_literal', '"x"'],
       ['identifier', 'LINK_NAME'],
-      ['concatenated_string', '"prefix_" LABEL(second)'],
+      ['concatenated_string', 'LABEL(.L) "second"'],
+      ['call_expression', 'DECL_LABEL(third, int (*callback)(int))'],
     ]);
+    const signature = codes.at(-1)?.childForFieldName('arguments')?.namedChildren[1];
+    expect(signature?.childForFieldName('declarator')?.text).toBe('(*callback)(int)');
     expect(tree.rootNode.descendantsOfType('gnu_asm_expression').map((node) => node.text)).toEqual([
       '__asm__("bar")',
       'asm("qux")',
       '__asm("x")',
       '__asm__(LINK_NAME)',
-      'asm("prefix_" LABEL(second))',
+      'asm(LABEL(.L) "second")',
+      'asm(DECL_LABEL(third, int (*callback)(int)))',
     ]);
     expect(tree.rootNode.descendantsOfType('attribute_specifier').map((node) => node.text)).toEqual([
+      '__attribute__((used))',
       '__attribute__((used))',
       '__attribute__((used))',
       'ATTR(.5)',

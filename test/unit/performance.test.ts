@@ -81,6 +81,7 @@ test('keeps nested opaque parameter types approximately linear', { timeout: 60_0
 
 test.each([
   ['GNU annotation arguments', 'int item MARK(({ ', '0; })) __attribute__((unused)) = 1; '],
+  ['assembler label macro arguments', 'int item __asm__("item" MSG(({ ', '0; }))) __attribute__((unused)) = 1; '],
   ['C23 bracket attributes', 'auto (item [[deprecated(MSG(({ ', '0; })))]] ) MARK(16) = 1; '],
   ['attributes before the object name', 'auto [[gnu::aligned(SIZE(({ ', '0; })))]] item MARK(16) = 1; '],
   ['GNU modifiers before the object name', 'auto __attribute__((aligned(SIZE(({ ', '0; }))))) item MARK(16) = 1; '],
