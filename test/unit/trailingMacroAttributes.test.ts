@@ -267,6 +267,7 @@ typedef int T;
 int NOTE(int (*callback)(int) TAIL(3), {0}) prefixed = 8;
 T global NOTE({0}) __attribute__((used)) = 1;
 T EMPTY FLAG typed_marker __attribute__((used)) = 26;
+T (objects[2]) FLAG __attribute__((used)) = {0};
 static int counters SECTION(.data.metrics) __attribute__((used)) = 17;
 static int path SECTION(nested(old\\tools)) __attribute__((used)) = 18;
 int externalized FLAG EXTERNAL __attribute__((unused)) = 21;
@@ -286,6 +287,7 @@ void f(void) {
   auto EMPTY bare = 23;
   auto FLAG ((grouped_bare)) = 24;
   auto EMPTY ((bracketed_name [[maybe_unused]])) = 25;
+  auto ((EMPTY grouped_name [[maybe_unused]])) __attribute__((unused)) = 27;
   auto EMPTY T EMPTY (marked_item) EMPTY __attribute__((unused)) = 20;
   auto __attribute__((aligned(1\\\n'6))) spliced NOTE(ALIGNMENT) __attribute__((unused)) = 9;
   auto size_t NOTE(32) __attribute__((unused)) = 10;
@@ -313,6 +315,7 @@ void f(void) {
       ['int', 'prefixed', '8'],
       ['T', 'global', '1'],
       ['T', 'typed_marker', '26'],
+      ['T', '(objects[2])', '{0}'],
       ['int', 'counters', '17'],
       ['int', 'path', '18'],
       ['int', 'externalized', '21'],
@@ -329,6 +332,7 @@ void f(void) {
       [undefined, 'bare', '23'],
       [undefined, '((grouped_bare))', '24'],
       [undefined, '((bracketed_name [[maybe_unused]]))', '25'],
+      [undefined, '((EMPTY grouped_name [[maybe_unused]]))', '27'],
       ['T', '(marked_item)', '20'],
       [undefined, 'spliced', '9'],
       [undefined, 'size_t', '10'],

@@ -125,7 +125,7 @@ Pass the braced-type memo as `MacroAttributeSymbols.proof_memo` to reuse continu
 Its first-word dispatch stays uncached because it depends on the valid external tokens. The braced-type memo binds to one reserved-word table and trivia callback/context;
 a different table or trivia context disables reuse. Derived scanners can leave `proof_memo` unset, or own a memo with the same lifetime.
 Supply `suffix_memo` for trailing annotation evidence and `attribute_prefix_memo` for inferred object names, grouped modifiers and bracket attributes. Both reuse results at physical source positions so enclosing declarations can share work with nested ones.
-The C scanner supplies `prefix_name` to consult its object-like macro definitions. This callback classifies each spelling at its source position so an empty or attribute-only macro can precede or follow the inferred object name, including a grouped name. These source facts need no serialized bytes.
+The C scanner supplies `prefix_name` to consult its object-like macro definitions. This callback classifies each spelling at its source position so an empty or attribute-only macro can precede or follow the inferred object name, including within the parentheses of a grouped inferred name. A grouped object before a known suffix can contain a complete declarator, including an array. These source facts need no serialized bytes.
 
 When overriding declarations or function definitions, retain both guarded ordinary-type/declarator alternatives and
 annotation alternatives in ordinary, block, and for-declaration builders. Accept the matching passive guard after calling conventions and before ordinary, builtin,

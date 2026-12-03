@@ -234,7 +234,7 @@ module.exports = Object.assign(
         ],
         [$._macro_declaration_specifiers, $._statement_declaration_modifiers, $._guarded_type_specifiers],
         [$._declarator, sym('_braced_macro_function_declarator')],
-        [$._declarator, sym('_known_suffix_grouped_name')],
+        [$._declarator, sym('_grouped_object_declarator')],
         [
           $._macro_declaration_specifiers,
           $._declaration_modifiers,
@@ -1675,15 +1675,22 @@ module.exports = Object.assign(
         _gnu_attributed_declarator: ($) =>
           choice(
             seq($._trailing_macro_object_declarator, choice($._gnu_object_attributes, $._bare_first_object_attributes)),
-            seq(alias(sym('_known_suffix_grouped_name'), $.parenthesized_declarator), sym('_known_object_attributes'))
+            seq(alias(sym('_grouped_object_declarator'), $.parenthesized_declarator), sym('_known_object_attributes'))
           ),
-        _known_suffix_grouped_name: ($) =>
+        _grouped_object_declarator: ($) =>
           seq(
             '(',
+            repeat(knownMacroSpecifier($)),
             field(
               'declarator',
-              choice(objectIdentifier($), alias(sym('_known_suffix_grouped_name'), $.parenthesized_declarator))
+              choice(
+                objectIdentifier($),
+                $.array_declarator,
+                $.attributed_declarator,
+                alias(sym('_grouped_object_declarator'), $.parenthesized_declarator)
+              )
             ),
+            repeat(knownMacroSpecifier($)),
             ')'
           ),
         _known_object_attributes: ($) => gnuObjectAttributes($, 'known'),
@@ -1816,13 +1823,16 @@ module.exports = Object.assign(
             $,
             choice(
               objectIdentifier($),
-              $.parenthesized_declarator,
+              alias(sym('_grouped_object_declarator'), $.parenthesized_declarator),
               alias(sym('_inferred_attributed_object_declarator'), $.attributed_declarator)
             )
           ),
         _inferred_attributed_object_declarator: ($) =>
           seq(
-            $._trailing_macro_object_declarator,
+            choice(
+              $._trailing_macro_object_declarator,
+              alias(sym('_grouped_object_declarator'), $.parenthesized_declarator)
+            ),
             choice(
               $._bare_first_object_attributes,
               gnuObjectAttributes($, 'before-initializer'),

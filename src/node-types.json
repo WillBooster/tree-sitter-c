@@ -3086,6 +3086,10 @@
       "required": false,
       "types": [
         {
+          "type": "macro_specifier",
+          "named": true
+        },
+        {
           "type": "ms_call_modifier",
           "named": true
         }
