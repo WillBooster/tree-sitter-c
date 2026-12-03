@@ -1,8 +1,10 @@
+// code-gauge-allow-file fileNcss -- Source positions, character decoding and logical line splicing share a single reader.
 // The characters of a directive segment, read from the lexer as the line-state pass of `emptyDirectives.h` needs them.
 #ifndef TREE_SITTER_C_DIRECTIVE_BUFFER_H_
 #define TREE_SITTER_C_DIRECTIVE_BUFFER_H_
 
 #include "directiveScan.h"
+#include "unicodeName.h"
 #include <stdlib.h>
 
 #define DIRECTIVE_PAGE_SHIFT 12
@@ -44,6 +46,7 @@ typedef enum { DIRECTIVE_RUN_WORD, DIRECTIVE_RUN_SPACE, DIRECTIVE_RUN_LINE_COMME
 typedef struct {
     uint32_t value;
     unsigned digits, limit;
+    char *name;
     bool named, braced;
 } DirectiveUcn;
 
@@ -449,14 +452,23 @@ static bool directive_ucn_start(DirectiveUcn *ucn, int32_t prefix, bool braced) 
     return true;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Numeric and named escapes share one streaming state machine and identifier check.
 static bool directive_ucn_feed(DirectiveUcn *ucn, int32_t c, bool continuation, bool *done) {
     *done = false;
     if (ucn->braced && c == '}') {
         *done = true;
-        return ucn->digits > 0 && (ucn->named || directive_valid_ucn_scalar(ucn->value, continuation));
+        if (ucn->named && ucn->name) {
+            ucn->name[ucn->digits] = 0;
+            ucn->value = unicode_named_scalar(ucn->name);
+        }
+        return ucn->digits > 0 && ((ucn->named && !ucn->name) || directive_valid_ucn_scalar(ucn->value, continuation));
     }
     if (ucn->named) {
         if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' || c == '-')) return false;
+        if (ucn->name) {
+            if (ucn->digits >= UNICODE_NAME_MAX) return false;
+            ucn->name[ucn->digits] = (char)c;
+        }
         ucn->digits++;
         return true;
     }
