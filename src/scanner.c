@@ -295,9 +295,9 @@ static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, 
 }
 
 static bool scan_asm_preproc_punctuation(TSLexer *lexer) {
-    while (pragma_space(lexer->lookahead)) lexer->advance(lexer, true);
+    while (is_c_space(lexer->lookahead)) lexer->advance(lexer, true);
     int32_t c = lexer->lookahead;
-    if (pragma_eof(lexer) || preproc_word(c, true) || c == '(' || c == ')' || c == ',' ||
+    if (pragma_eof(lexer) || preproc_identifier_character(c, false) || (c >= '0' && c <= '9') || c == '(' || c == ')' || c == ',' ||
         c == '"' || c == '\'' || c == '/' || c == '\\') return false;
     lexer->advance(lexer, false);
     return true;

@@ -394,7 +394,7 @@ int foo __asm__("bar");
 int *baz asm("qux");
 int a2 __asm("x");
 auto value __asm__(LINK_NAME) __attribute__((used)) = 1;
-int second asm(LABEL(.L) "second") __attribute__((used)) = 2;
+int second asm(LABEL(.L) DECL_LABEL(second, .L♥)) __attribute__((used)) = 2;
 int third asm(DECL_LABEL(third, int (*callback)(int))) __attribute__((used)) = 3;
 int annotated ATTR(.5);
 int after(void) { return 0; }
@@ -410,7 +410,7 @@ int after(void) { return 0; }
       ['string_literal', '"qux"'],
       ['string_literal', '"x"'],
       ['identifier', 'LINK_NAME'],
-      ['concatenated_string', 'LABEL(.L) "second"'],
+      ['concatenated_string', 'LABEL(.L) DECL_LABEL(second, .L♥)'],
       ['call_expression', 'DECL_LABEL(third, int (*callback)(int))'],
     ]);
     const signature = codes.at(-1)?.childForFieldName('arguments')?.namedChildren[1];
@@ -420,7 +420,7 @@ int after(void) { return 0; }
       'asm("qux")',
       '__asm("x")',
       '__asm__(LINK_NAME)',
-      'asm(LABEL(.L) "second")',
+      'asm(LABEL(.L) DECL_LABEL(second, .L♥))',
       'asm(DECL_LABEL(third, int (*callback)(int)))',
     ]);
     expect(tree.rootNode.descendantsOfType('attribute_specifier').map((node) => node.text)).toEqual([
