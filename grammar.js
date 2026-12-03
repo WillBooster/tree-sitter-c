@@ -2187,7 +2187,7 @@ module.exports = Object.assign(
               field('initializer', alias($._for_empty_declaration, $.declaration)),
               seq(field('initializer', optional(choice($.expression, $.comma_expression))), ';')
             ),
-            field('condition', optional(choice($.expression, $.comma_expression))),
+            optional(guardedLogicalEdges(field('condition', choice($.expression, $.comma_expression)))),
             ';',
             field('update', optional(choice($.expression, $.comma_expression)))
           ),
@@ -2493,18 +2493,7 @@ module.exports = Object.assign(
           choice('static', 'constexpr', 'register', 'thread_local', '_Thread_local', '__thread'),
 
         parenthesized_expression: ($) =>
-          seq(
-            '(',
-            choice(
-              $.compound_statement,
-              seq(
-                repeat(logicalDirective('prefix')),
-                choice($.expression, $.comma_expression),
-                repeat(logicalDirective('suffix'))
-              )
-            ),
-            ')'
-          ),
+          seq('(', choice($.compound_statement, guardedLogicalEdges(choice($.expression, $.comma_expression))), ')'),
 
         initializer_list: ($) => seq('{', optional($._initializer_sequence), '}'),
 
@@ -3242,6 +3231,15 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
         )
       ),
   };
+}
+
+/**
+ * @param {import('./types/treeSitterDsl').Rule} condition
+ *
+ * @returns {import('./types/treeSitterDsl').SeqRule}
+ */
+function guardedLogicalEdges(condition) {
+  return seq(repeat(logicalDirective('prefix')), condition, repeat(logicalDirective('suffix')));
 }
 
 /** @param {'prefix' | 'suffix'} edge */

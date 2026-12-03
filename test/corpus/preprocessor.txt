@@ -1568,3 +1568,70 @@ int choose(int a, int b, int c) {
             (identifier)
             (identifier))
           (identifier))))))
+
+================================================================================
+Preprocessor-guarded for-loop conditions
+================================================================================
+
+int f(int n) {
+  int i;
+  for (i = 0;
+#ifdef CHECK
+       i < 5 &&
+#endif
+       i < n; ++i) {}
+  for (i = 0; i < n
+#if LIMIT
+       && i < 5
+#endif
+       ; ++i) {}
+  return i;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (declaration
+        (primitive_type)
+        (identifier))
+      (for_statement
+        (assignment_expression
+          (identifier)
+          (number_literal))
+        (preproc_ifdef
+          (identifier)
+          (binary_expression
+            (identifier)
+            (number_literal)))
+        (binary_expression
+          (identifier)
+          (identifier))
+        (update_expression
+          (identifier))
+        (compound_statement))
+      (for_statement
+        (assignment_expression
+          (identifier)
+          (number_literal))
+        (binary_expression
+          (identifier)
+          (identifier))
+        (preproc_if
+          (identifier)
+          (binary_expression
+            (identifier)
+            (number_literal)))
+        (update_expression
+          (identifier))
+        (compound_statement))
+      (return_statement
+        (identifier)))))
