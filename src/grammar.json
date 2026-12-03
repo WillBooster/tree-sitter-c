@@ -135,6 +135,19 @@
       "type": "CHOICE",
       "members": [
         {
+          "type": "SYMBOL",
+          "name": "_block_code_item"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_block_directive_item"
+        }
+      ]
+    },
+    "_block_code_item": {
+      "type": "CHOICE",
+      "members": [
+        {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
@@ -172,7 +185,12 @@
         {
           "type": "SYMBOL",
           "name": "_statement_empty_declaration"
-        },
+        }
+      ]
+    },
+    "_block_directive_item": {
+      "type": "CHOICE",
+      "members": [
         {
           "type": "ALIAS",
           "content": {
@@ -2364,7 +2382,7 @@
                     "type": "REPEAT",
                     "content": {
                       "type": "SYMBOL",
-                      "name": "_block_item"
+                      "name": "_block_directive_item"
                     }
                   },
                   {
@@ -2374,8 +2392,17 @@
                         "type": "SEQ",
                         "members": [
                           {
-                            "type": "SYMBOL",
-                            "name": "else_clause"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "else_clause"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "_block_code_item"
+                              }
+                            ]
                           },
                           {
                             "type": "REPEAT",
@@ -2501,7 +2528,7 @@
                     "type": "REPEAT",
                     "content": {
                       "type": "SYMBOL",
-                      "name": "_block_item"
+                      "name": "_block_directive_item"
                     }
                   },
                   {
@@ -2511,8 +2538,17 @@
                         "type": "SEQ",
                         "members": [
                           {
-                            "type": "SYMBOL",
-                            "name": "else_clause"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "else_clause"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "_block_code_item"
+                              }
+                            ]
                           },
                           {
                             "type": "REPEAT",
@@ -2616,7 +2652,7 @@
                     "type": "REPEAT",
                     "content": {
                       "type": "SYMBOL",
-                      "name": "_block_item"
+                      "name": "_block_directive_item"
                     }
                   },
                   {
@@ -2626,8 +2662,17 @@
                         "type": "SEQ",
                         "members": [
                           {
-                            "type": "SYMBOL",
-                            "name": "else_clause"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "else_clause"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "_block_code_item"
+                              }
+                            ]
                           },
                           {
                             "type": "REPEAT",
@@ -2698,7 +2743,7 @@
                     "type": "REPEAT",
                     "content": {
                       "type": "SYMBOL",
-                      "name": "_block_item"
+                      "name": "_block_directive_item"
                     }
                   },
                   {
@@ -2708,8 +2753,17 @@
                         "type": "SEQ",
                         "members": [
                           {
-                            "type": "SYMBOL",
-                            "name": "else_clause"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "else_clause"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "_block_code_item"
+                              }
+                            ]
                           },
                           {
                             "type": "REPEAT",
@@ -2826,7 +2880,7 @@
                     "type": "REPEAT",
                     "content": {
                       "type": "SYMBOL",
-                      "name": "_block_item"
+                      "name": "_block_directive_item"
                     }
                   },
                   {
@@ -2836,8 +2890,17 @@
                         "type": "SEQ",
                         "members": [
                           {
-                            "type": "SYMBOL",
-                            "name": "else_clause"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "else_clause"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "_block_code_item"
+                              }
+                            ]
                           },
                           {
                             "type": "REPEAT",
@@ -24257,6 +24320,8 @@
     }
   ],
   "inline": [
+    "_block_code_item",
+    "_block_directive_item",
     "_bare_marker_initializer_declaration",
     "_unattributed_non_case_statement",
     "_single_unattributed_non_case_statement",

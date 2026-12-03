@@ -617,6 +617,8 @@ module.exports = Object.assign(
       ],
 
       inline: ($) => [
+        $._block_code_item,
+        $._block_directive_item,
         $._bare_marker_initializer_declaration,
         $._unattributed_non_case_statement,
         $._single_unattributed_non_case_statement,
@@ -694,14 +696,20 @@ module.exports = Object.assign(
             $.preproc_call
           ),
 
-        _block_item: ($) =>
+        _block_item: ($) => choice($._block_code_item, $._block_directive_item),
+
+        _block_code_item: ($) =>
           choice(
             alias($._statement_function_definition, $.function_definition),
             $.linkage_specification,
             alias($._statement_declaration, $.declaration),
             $.statement,
             alias($._statement_type_definition, $.type_definition),
-            $._statement_empty_declaration,
+            $._statement_empty_declaration
+          ),
+
+        _block_directive_item: ($) =>
+          choice(
             alias(sym('preproc_if_in_statement'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_statement'), sym('preproc_ifdef')),
             $.preproc_include,
@@ -829,7 +837,11 @@ module.exports = Object.assign(
         ...preprocIf('_in_statement', () => sym('_block_item')),
         ...preprocIf(
           '_in_if_alternative',
-          () => seq(repeat(sym('_block_item')), optional(seq(sym('else_clause'), repeat(sym('_block_item'))))),
+          () =>
+            seq(
+              repeat(sym('_block_directive_item')),
+              optional(seq(choice(sym('else_clause'), sym('_block_code_item')), repeat(sym('_block_item'))))
+            ),
           0,
           false,
           (command) => alias(sym('_guarded_else_' + command), '#' + command)

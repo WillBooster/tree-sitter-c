@@ -7,6 +7,8 @@ export type GrammarRuleName =
   | '_bare_initializer_type'
   | '_bare_marker_initializer_declaration'
   | '_bare_post_type_markers'
+  | '_block_code_item'
+  | '_block_directive_item'
   | '_block_item'
   | '_braced_leading_macro_attribute_specifier'
   | '_braced_macro_attribute_argument_list'
