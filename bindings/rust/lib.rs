@@ -14,11 +14,10 @@
 //! assert!(!tree.root_node().has_error());
 //! ```
 //!
-//! The parser uses the ABI of the WillBooster/tree-sitter generator. Use the matching
-//! `willbooster-tree-sitter` runtime, 23.1.0 or later within 23.x; earlier releases and other tree-sitter runtimes
-//! reject it.
+//! The parser uses the ABI of the WillBooster/tree-sitter generator, which upstream tree-sitter runtimes reject. Use
+//! the `willbooster-tree-sitter` runtime that this crate is tested with, 26.0.6 or later within 26.x.
 //!
-//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/23/tree_sitter/struct.Parser.html
+//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/26/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
 
 use tree_sitter_language::LanguageFn;
