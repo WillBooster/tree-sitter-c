@@ -60,9 +60,9 @@ test('keeps declaration names and parameter types distinct from trailing annotat
   const source = `typedef int options_t;
 #define EMPTY
 #define PARAM_NOTE(...)
-struct Entry { int *member EMPTY; };
-typedef int *handle_t EMPTY;
-int *create(options_t *, const char **argv EMPTY, int (count) EMPTY, int *EMPTY PARAM_NOTE(k + 1), int *PARAM_NOTE);
+struct Entry { int *member EMPTY [[maybe_unused]]; };
+typedef int *handle_t EMPTY [[maybe_unused]];
+int *create(options_t *, const char **argv EMPTY, int (count) __attribute__((unused)) EMPTY, int *EMPTY PARAM_NOTE(k + 1), int *PARAM_NOTE);
 int *create_int(int);
 int *create_void(void);
 int *factory(int (*callback)(int));
@@ -72,7 +72,9 @@ int run(int value) { return callback(value); }
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
-    expect(tree.rootNode.descendantsOfType('attribute_specifier')).toHaveLength(0);
+    expect(tree.rootNode.descendantsOfType('attribute_specifier').map((node) => node.text)).toEqual([
+      '__attribute__((unused))',
+    ]);
     expect(
       tree.rootNode.descendantsOfType('function_declarator').map((node) => node.childForFieldName('declarator')?.text)
     ).toEqual(['create', 'create_int', 'create_void', 'factory', '(*callback)', 'literal_type', 'run']);
@@ -284,7 +286,7 @@ test('keeps named objects before braced annotations in typedef and inferred decl
 typedef int T;
 int NOTE(int (*callback)(int) TAIL(3), {0}) prefixed = 8;
 T global NOTE({0}) __attribute__((used)) = 1;
-T EMPTY FLAG typed_marker __attribute__((used)) = 26;
+T const EMPTY FLAG typed_marker __attribute__((used)) = 26;
 T (objects[2]) FLAG __attribute__((used)) = {0};
 static int counters SECTION(.data.metrics) __attribute__((used)) = 17;
 static int path SECTION(nested(old\\tools)) __attribute__((used)) = 18;
@@ -305,7 +307,7 @@ void f(void) {
   auto EMPTY bare = 23;
   auto FLAG ((grouped_bare)) = 24;
   auto EMPTY ((bracketed_name [[maybe_unused]])) = 25;
-  auto ((EMPTY grouped_name [[maybe_unused]])) __attribute__((unused)) = 27;
+  auto ((EMPTY grouped_name EMPTY [[maybe_unused]])) __attribute__((unused)) = 27;
   auto EMPTY T EMPTY (marked_item) EMPTY __attribute__((unused)) = 20;
   auto __attribute__((aligned(1\\\n'6))) spliced NOTE(ALIGNMENT) __attribute__((unused)) = 9;
   auto size_t NOTE(32) __attribute__((unused)) = 10;
@@ -350,7 +352,7 @@ void f(void) {
       [undefined, 'bare', '23'],
       [undefined, '((grouped_bare))', '24'],
       [undefined, '((bracketed_name [[maybe_unused]]))', '25'],
-      [undefined, '((EMPTY grouped_name [[maybe_unused]]))', '27'],
+      [undefined, '((EMPTY grouped_name EMPTY [[maybe_unused]]))', '27'],
       ['T', '(marked_item)', '20'],
       [undefined, 'spliced', '9'],
       [undefined, 'size_t', '10'],

@@ -415,7 +415,6 @@ module.exports = Object.assign(
         [$._sized_type_name, $._sized_bit_int_type_name],
         [$.storage_class_specifier, $._type_name_specifier],
         [$._compound_literal_storage_class_specifier, $._type_name_specifier],
-        [$._field_declaration_specifiers],
         [$._sized_type_identifier, $._enum_underlying_type],
         [$.type_specifier, $._sized_type_identifier, $.macro_specifier],
         [$.type_specifier, $._sized_type_identifier],
@@ -482,6 +481,9 @@ module.exports = Object.assign(
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
         [sym('_bare_post_type_markers')],
+        [sym('_conditional_function_specifiers'), sym('_declaration_specifiers')],
+        [sym('_grouped_parameter_declarator'), sym('_named_parameter_declaration')],
+        [sym('_grouped_parameter_declarator'), $.parameter_declaration],
         [sym('_bare_post_type_markers'), $.type_specifier],
         [sym('_bare_post_type_markers'), $.macro_specifier],
         [sym('_bare_post_type_markers'), sym('storage_class_specifier')],
@@ -1097,14 +1099,17 @@ module.exports = Object.assign(
           ),
         _bare_post_type_markers: ($) => {
           const known = knownMacroSpecifier($);
-          const modifier = choice(known, $.type_qualifier, $.attribute_specifier, $.attribute_declaration);
+          const ordinary = choice($.type_qualifier, $.attribute_specifier, $.attribute_declaration);
           return choice(
             seq(
               field('type', sym('_bare_annotation_type')),
               choice(known, $.macro_specifier),
-              repeat(choice(modifier, $.macro_specifier))
+              repeat(choice(ordinary, known, $.macro_specifier))
             ),
-            prec.dynamic(PREC.ATTRIBUTED_INITIALIZER, seq(field('type', $._type_identifier), known, repeat(modifier))),
+            prec.dynamic(
+              PREC.ATTRIBUTED_INITIALIZER,
+              seq(field('type', $._type_identifier), modifierSequence(known, ordinary))
+            ),
             prec.dynamic(
               PREC.ATTRIBUTED_INITIALIZER,
               seq(
@@ -1261,13 +1266,12 @@ module.exports = Object.assign(
             repeat(sym('_typedef_annotation'))
           ),
 
-        _type_definition_declarators: ($) => commaSep1(declaratorWithKnownMarkers($, $._type_declarator)),
+        _type_definition_declarators: ($) => commaSep1(annotatedDeclarationItem($, $._type_declarator)),
 
         _declaration_modifiers: ($) =>
           choice(
             $._non_macro_declaration_modifiers,
-            $.macro_specifier,
-            prec.right(1, seq($.macro_specifier, repeat1(knownMacroSpecifier($)))),
+            modifierWithTrailingMarkers($.macro_specifier, knownMacroSpecifier($)),
             $._leading_conditional_macro_specifier
           ),
 
@@ -1364,7 +1368,7 @@ module.exports = Object.assign(
           seq(
             repeat($._statement_declaration_modifiers),
             field('type', $.type_specifier),
-            repeat($._statement_declaration_modifiers)
+            repeat(modifierWithTrailingMarkers($._statement_declaration_modifiers, knownMacroSpecifier($)))
           ),
 
         linkage_specification: ($) =>
@@ -1703,7 +1707,7 @@ module.exports = Object.assign(
                 alias(sym('_grouped_object_declarator'), $.parenthesized_declarator)
               )
             ),
-            repeat(knownMacroSpecifier($)),
+            optional(modifierSequence(knownMacroSpecifier($), $.attribute_declaration)),
             ')'
           ),
         _known_object_attributes: ($) => gnuObjectAttributes($, 'known'),
@@ -2122,16 +2126,12 @@ module.exports = Object.assign(
                 $._field_declaration_declarator
               )
             ),
-            optional($.attribute_specifier),
             ';'
           ),
-        _field_declaration_declarator: ($) =>
-          commaSep1(
-            choice(
-              seq(declaratorWithKnownMarkers($, $._field_declarator), optional($.bitfield_clause)),
-              $.bitfield_clause
-            )
-          ),
+        _field_declaration_declarator: ($) => {
+          const bitfield = seq($.bitfield_clause, repeat($.attribute_specifier));
+          return commaSep1(choice(seq(annotatedDeclarationItem($, $._field_declarator), optional(bitfield)), bitfield));
+        },
 
         bitfield_clause: ($) => seq(':', $.expression),
 
@@ -3110,7 +3110,7 @@ function identifierExcept(words, first, rest, continuation = false) {
 
 /**
  * Build declaration specifiers, optionally retaining real types after a braced group guard.
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'_declaration_specifiers' | '_declaration_modifiers' | 'type_specifier' | '_non_macro_declaration_modifiers'>} $
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier' | '_declaration_specifiers' | '_declaration_modifiers' | 'type_specifier' | '_non_macro_declaration_modifiers'>} $
  * @param {boolean} [braced=false] Enable the guard for declaration owners; parameter and annotation readers keep it off.
  */
 function declarationSpecifiers($, braced = false) {
@@ -3118,7 +3118,7 @@ function declarationSpecifiers($, braced = false) {
     repeat($._declaration_modifiers),
     ...(braced ? [sym('_braced_function_attribute_start')] : []),
     field('type', $.type_specifier),
-    repeat($._non_macro_declaration_modifiers)
+    repeat(modifierWithTrailingMarkers($._non_macro_declaration_modifiers, knownMacroSpecifier($)))
   );
   return braced ? choice($._declaration_specifiers, specifiers) : specifiers;
 }
@@ -3357,11 +3357,30 @@ function initDeclaratorRule($, declarator) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier'>} $
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier' | 'attribute_specifier' | 'attribute_declaration'>} $
  * @param {import('./types/treeSitterDsl').Rule} declarator
  */
-function declaratorWithKnownMarkers($, declarator) {
-  return seq(field('declarator', declarator), repeat(knownMacroSpecifier($)));
+function annotatedDeclarationItem($, declarator) {
+  return seq(
+    field('declarator', declarator),
+    optional(modifierSequence(choice(knownMacroSpecifier($), $.attribute_specifier), $.attribute_declaration))
+  );
+}
+
+/**
+ * @param {import('./types/treeSitterDsl').Rule} first
+ * @param {import('./types/treeSitterDsl').Rule} other
+ */
+function modifierSequence(first, other) {
+  return seq(first, repeat(choice(first, other)));
+}
+
+/**
+ * @param {import('./types/treeSitterDsl').Rule} ordinary
+ * @param {import('./types/treeSitterDsl').Rule} known
+ */
+function modifierWithTrailingMarkers(ordinary, known) {
+  return choice(ordinary, prec.right(1, seq(ordinary, repeat1(known))));
 }
 
 /**
@@ -3374,12 +3393,13 @@ function parameterDeclaration($, requireName) {
   const namedGroup = prec.dynamic(2 - PREC.PAREN_DECLARATOR, field('declarator', grouped));
   const abstract = field('declarator', $._abstract_declarator);
   const trailing = repeat(choice($.attribute_specifier, knownMacroSpecifier($)));
+  const attributes = choice($.attribute_specifier, $.attribute_declaration);
   const annotated = choice(
     sym('_annotated_parameter_declarator'),
     seq(
       field('declarator', alias(sym('_grouped_parameter_name'), sym('parenthesized_declarator'))),
-      knownMacroSpecifier($),
-      trailing
+      repeat(attributes),
+      modifierSequence(knownMacroSpecifier($), attributes)
     )
   );
   const modifiers = repeat(
@@ -3435,7 +3455,6 @@ function typeDefinitionRule($, modifiers, allowPrefixMarkers) {
       )
     ),
     $._type_definition_declarators,
-    repeat($.attribute_specifier),
     ';'
   );
 }
