@@ -3484,16 +3484,18 @@ function gnuObjectAttributes($, form) {
   if (form === 'bare') return prec.right(seq(sym('_bare_object_suffix_start'), afterBare, anchored));
   const tail = choice(seq(optional(afterBare), anchored), prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, afterBare));
   const afterCall = seq(macro, repeat(grouped), optional(tail));
-  const known = seq(alias(sym('_defined_parameter_annotation'), $.macro_specifier), afterCall);
+  const known = seq(repeat1(knownObjectAnnotation($)), optional(afterCall));
   return prec.right(choice(anchored, known, afterCall, seq($.gnu_asm_expression, choice(tail, afterCall))));
 }
 
 /** @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier'>} $ */
 function bareObjectAnnotation($) {
-  return alias(
-    choice(sym('_function_macro_specifier'), sym('_defined_parameter_annotation'), sym('_empty_object_annotation')),
-    $.macro_specifier
-  );
+  return choice(alias(sym('_function_macro_specifier'), $.macro_specifier), knownObjectAnnotation($));
+}
+
+/** @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier'>} $ */
+function knownObjectAnnotation($) {
+  return alias(choice(sym('_defined_parameter_annotation'), sym('_empty_object_annotation')), $.macro_specifier);
 }
 
 /**

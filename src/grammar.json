@@ -14668,139 +14668,68 @@
             "type": "SEQ",
             "members": [
               {
-                "type": "ALIAS",
+                "type": "REPEAT1",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "_defined_parameter_annotation"
-                },
-                "named": true,
-                "value": "macro_specifier"
-              },
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_trailing_macro_attribute_specifier"
-                    },
-                    "named": true,
-                    "value": "attribute_specifier"
-                  },
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_trailing_macro_attribute_specifier"
-                          },
-                          "named": true,
-                          "value": "attribute_specifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "gnu_asm_expression"
-                        }
-                      ]
-                    }
-                  },
-                  {
+                  "type": "ALIAS",
+                  "content": {
                     "type": "CHOICE",
                     "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_defined_parameter_annotation"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_empty_object_annotation"
+                      }
+                    ]
+                  },
+                  "named": true,
+                  "value": "macro_specifier"
+                }
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_trailing_macro_attribute_specifier"
+                        },
+                        "named": true,
+                        "value": "attribute_specifier"
+                      },
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_trailing_macro_attribute_specifier"
+                              },
+                              "named": true,
+                              "value": "attribute_specifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "gnu_asm_expression"
+                            }
+                          ]
+                        }
+                      },
                       {
                         "type": "CHOICE",
                         "members": [
                           {
-                            "type": "SEQ",
+                            "type": "CHOICE",
                             "members": [
-                              {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "SEQ",
-                                    "members": [
-                                      {
-                                        "type": "ALIAS",
-                                        "content": {
-                                          "type": "CHOICE",
-                                          "members": [
-                                            {
-                                              "type": "SYMBOL",
-                                              "name": "_function_macro_specifier"
-                                            },
-                                            {
-                                              "type": "SYMBOL",
-                                              "name": "_defined_parameter_annotation"
-                                            },
-                                            {
-                                              "type": "SYMBOL",
-                                              "name": "_empty_object_annotation"
-                                            }
-                                          ]
-                                        },
-                                        "named": true,
-                                        "value": "macro_specifier"
-                                      },
-                                      {
-                                        "type": "REPEAT",
-                                        "content": {
-                                          "type": "CHOICE",
-                                          "members": [
-                                            {
-                                              "type": "ALIAS",
-                                              "content": {
-                                                "type": "CHOICE",
-                                                "members": [
-                                                  {
-                                                    "type": "SYMBOL",
-                                                    "name": "_function_macro_specifier"
-                                                  },
-                                                  {
-                                                    "type": "SYMBOL",
-                                                    "name": "_defined_parameter_annotation"
-                                                  },
-                                                  {
-                                                    "type": "SYMBOL",
-                                                    "name": "_empty_object_annotation"
-                                                  }
-                                                ]
-                                              },
-                                              "named": true,
-                                              "value": "macro_specifier"
-                                            },
-                                            {
-                                              "type": "CHOICE",
-                                              "members": [
-                                                {
-                                                  "type": "ALIAS",
-                                                  "content": {
-                                                    "type": "SYMBOL",
-                                                    "name": "_trailing_macro_attribute_specifier"
-                                                  },
-                                                  "named": true,
-                                                  "value": "attribute_specifier"
-                                                },
-                                                {
-                                                  "type": "SYMBOL",
-                                                  "name": "gnu_asm_expression"
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "type": "BLANK"
-                                  }
-                                ]
-                              },
                               {
                                 "type": "SEQ",
                                 "members": [
@@ -14808,111 +14737,242 @@
                                     "type": "CHOICE",
                                     "members": [
                                       {
-                                        "type": "SYMBOL",
-                                        "name": "attribute_specifier"
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "ALIAS",
+                                                "content": {
+                                                  "type": "SYMBOL",
+                                                  "name": "_function_macro_specifier"
+                                                },
+                                                "named": true,
+                                                "value": "macro_specifier"
+                                              },
+                                              {
+                                                "type": "ALIAS",
+                                                "content": {
+                                                  "type": "CHOICE",
+                                                  "members": [
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "_defined_parameter_annotation"
+                                                    },
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "_empty_object_annotation"
+                                                    }
+                                                  ]
+                                                },
+                                                "named": true,
+                                                "value": "macro_specifier"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "type": "REPEAT",
+                                            "content": {
+                                              "type": "CHOICE",
+                                              "members": [
+                                                {
+                                                  "type": "CHOICE",
+                                                  "members": [
+                                                    {
+                                                      "type": "ALIAS",
+                                                      "content": {
+                                                        "type": "SYMBOL",
+                                                        "name": "_function_macro_specifier"
+                                                      },
+                                                      "named": true,
+                                                      "value": "macro_specifier"
+                                                    },
+                                                    {
+                                                      "type": "ALIAS",
+                                                      "content": {
+                                                        "type": "CHOICE",
+                                                        "members": [
+                                                          {
+                                                            "type": "SYMBOL",
+                                                            "name": "_defined_parameter_annotation"
+                                                          },
+                                                          {
+                                                            "type": "SYMBOL",
+                                                            "name": "_empty_object_annotation"
+                                                          }
+                                                        ]
+                                                      },
+                                                      "named": true,
+                                                      "value": "macro_specifier"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "CHOICE",
+                                                  "members": [
+                                                    {
+                                                      "type": "ALIAS",
+                                                      "content": {
+                                                        "type": "SYMBOL",
+                                                        "name": "_trailing_macro_attribute_specifier"
+                                                      },
+                                                      "named": true,
+                                                      "value": "attribute_specifier"
+                                                    },
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "gnu_asm_expression"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
                                       },
                                       {
-                                        "type": "SYMBOL",
-                                        "name": "attribute_declaration"
+                                        "type": "BLANK"
                                       }
                                     ]
                                   },
                                   {
-                                    "type": "REPEAT",
-                                    "content": {
-                                      "type": "SYMBOL",
-                                      "name": "_object_suffix_element"
-                                    }
-                                  }
-                                ]
-                              }
-                            ]
-                          },
-                          {
-                            "type": "PREC_DYNAMIC",
-                            "value": -11,
-                            "content": {
-                              "type": "SEQ",
-                              "members": [
-                                {
-                                  "type": "ALIAS",
-                                  "content": {
-                                    "type": "CHOICE",
+                                    "type": "SEQ",
                                     "members": [
-                                      {
-                                        "type": "SYMBOL",
-                                        "name": "_function_macro_specifier"
-                                      },
-                                      {
-                                        "type": "SYMBOL",
-                                        "name": "_defined_parameter_annotation"
-                                      },
-                                      {
-                                        "type": "SYMBOL",
-                                        "name": "_empty_object_annotation"
-                                      }
-                                    ]
-                                  },
-                                  "named": true,
-                                  "value": "macro_specifier"
-                                },
-                                {
-                                  "type": "REPEAT",
-                                  "content": {
-                                    "type": "CHOICE",
-                                    "members": [
-                                      {
-                                        "type": "ALIAS",
-                                        "content": {
-                                          "type": "CHOICE",
-                                          "members": [
-                                            {
-                                              "type": "SYMBOL",
-                                              "name": "_function_macro_specifier"
-                                            },
-                                            {
-                                              "type": "SYMBOL",
-                                              "name": "_defined_parameter_annotation"
-                                            },
-                                            {
-                                              "type": "SYMBOL",
-                                              "name": "_empty_object_annotation"
-                                            }
-                                          ]
-                                        },
-                                        "named": true,
-                                        "value": "macro_specifier"
-                                      },
                                       {
                                         "type": "CHOICE",
                                         "members": [
                                           {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "SYMBOL",
-                                              "name": "_trailing_macro_attribute_specifier"
-                                            },
-                                            "named": true,
-                                            "value": "attribute_specifier"
+                                            "type": "SYMBOL",
+                                            "name": "attribute_specifier"
                                           },
                                           {
                                             "type": "SYMBOL",
-                                            "name": "gnu_asm_expression"
+                                            "name": "attribute_declaration"
                                           }
                                         ]
+                                      },
+                                      {
+                                        "type": "REPEAT",
+                                        "content": {
+                                          "type": "SYMBOL",
+                                          "name": "_object_suffix_element"
+                                        }
                                       }
                                     ]
                                   }
+                                ]
+                              },
+                              {
+                                "type": "PREC_DYNAMIC",
+                                "value": -11,
+                                "content": {
+                                  "type": "SEQ",
+                                  "members": [
+                                    {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "ALIAS",
+                                          "content": {
+                                            "type": "SYMBOL",
+                                            "name": "_function_macro_specifier"
+                                          },
+                                          "named": true,
+                                          "value": "macro_specifier"
+                                        },
+                                        {
+                                          "type": "ALIAS",
+                                          "content": {
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "SYMBOL",
+                                                "name": "_defined_parameter_annotation"
+                                              },
+                                              {
+                                                "type": "SYMBOL",
+                                                "name": "_empty_object_annotation"
+                                              }
+                                            ]
+                                          },
+                                          "named": true,
+                                          "value": "macro_specifier"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "REPEAT",
+                                      "content": {
+                                        "type": "CHOICE",
+                                        "members": [
+                                          {
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "ALIAS",
+                                                "content": {
+                                                  "type": "SYMBOL",
+                                                  "name": "_function_macro_specifier"
+                                                },
+                                                "named": true,
+                                                "value": "macro_specifier"
+                                              },
+                                              {
+                                                "type": "ALIAS",
+                                                "content": {
+                                                  "type": "CHOICE",
+                                                  "members": [
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "_defined_parameter_annotation"
+                                                    },
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "_empty_object_annotation"
+                                                    }
+                                                  ]
+                                                },
+                                                "named": true,
+                                                "value": "macro_specifier"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "ALIAS",
+                                                "content": {
+                                                  "type": "SYMBOL",
+                                                  "name": "_trailing_macro_attribute_specifier"
+                                                },
+                                                "named": true,
+                                                "value": "attribute_specifier"
+                                              },
+                                              {
+                                                "type": "SYMBOL",
+                                                "name": "gnu_asm_expression"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
                                 }
-                              ]
-                            }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "BLANK"
                           }
                         ]
-                      },
-                      {
-                        "type": "BLANK"
                       }
                     ]
+                  },
+                  {
+                    "type": "BLANK"
                   }
                 ]
               }
@@ -14967,26 +15027,36 @@
                                 "type": "SEQ",
                                 "members": [
                                   {
-                                    "type": "ALIAS",
-                                    "content": {
-                                      "type": "CHOICE",
-                                      "members": [
-                                        {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
                                           "type": "SYMBOL",
                                           "name": "_function_macro_specifier"
                                         },
-                                        {
-                                          "type": "SYMBOL",
-                                          "name": "_defined_parameter_annotation"
+                                        "named": true,
+                                        "value": "macro_specifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_defined_parameter_annotation"
+                                            },
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_empty_object_annotation"
+                                            }
+                                          ]
                                         },
-                                        {
-                                          "type": "SYMBOL",
-                                          "name": "_empty_object_annotation"
-                                        }
-                                      ]
-                                    },
-                                    "named": true,
-                                    "value": "macro_specifier"
+                                        "named": true,
+                                        "value": "macro_specifier"
+                                      }
+                                    ]
                                   },
                                   {
                                     "type": "REPEAT",
@@ -14994,26 +15064,36 @@
                                       "type": "CHOICE",
                                       "members": [
                                         {
-                                          "type": "ALIAS",
-                                          "content": {
-                                            "type": "CHOICE",
-                                            "members": [
-                                              {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
                                                 "type": "SYMBOL",
                                                 "name": "_function_macro_specifier"
                                               },
-                                              {
-                                                "type": "SYMBOL",
-                                                "name": "_defined_parameter_annotation"
+                                              "named": true,
+                                              "value": "macro_specifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "CHOICE",
+                                                "members": [
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "_defined_parameter_annotation"
+                                                  },
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "_empty_object_annotation"
+                                                  }
+                                                ]
                                               },
-                                              {
-                                                "type": "SYMBOL",
-                                                "name": "_empty_object_annotation"
-                                              }
-                                            ]
-                                          },
-                                          "named": true,
-                                          "value": "macro_specifier"
+                                              "named": true,
+                                              "value": "macro_specifier"
+                                            }
+                                          ]
                                         },
                                         {
                                           "type": "CHOICE",
@@ -15077,26 +15157,36 @@
                           "type": "SEQ",
                           "members": [
                             {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
                                     "type": "SYMBOL",
                                     "name": "_function_macro_specifier"
                                   },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "_defined_parameter_annotation"
+                                  "named": true,
+                                  "value": "macro_specifier"
+                                },
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "_defined_parameter_annotation"
+                                      },
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "_empty_object_annotation"
+                                      }
+                                    ]
                                   },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "_empty_object_annotation"
-                                  }
-                                ]
-                              },
-                              "named": true,
-                              "value": "macro_specifier"
+                                  "named": true,
+                                  "value": "macro_specifier"
+                                }
+                              ]
                             },
                             {
                               "type": "REPEAT",
@@ -15104,26 +15194,36 @@
                                 "type": "CHOICE",
                                 "members": [
                                   {
-                                    "type": "ALIAS",
-                                    "content": {
-                                      "type": "CHOICE",
-                                      "members": [
-                                        {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
                                           "type": "SYMBOL",
                                           "name": "_function_macro_specifier"
                                         },
-                                        {
-                                          "type": "SYMBOL",
-                                          "name": "_defined_parameter_annotation"
+                                        "named": true,
+                                        "value": "macro_specifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_defined_parameter_annotation"
+                                            },
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_empty_object_annotation"
+                                            }
+                                          ]
                                         },
-                                        {
-                                          "type": "SYMBOL",
-                                          "name": "_empty_object_annotation"
-                                        }
-                                      ]
-                                    },
-                                    "named": true,
-                                    "value": "macro_specifier"
+                                        "named": true,
+                                        "value": "macro_specifier"
+                                      }
+                                    ]
                                   },
                                   {
                                     "type": "CHOICE",
@@ -15181,26 +15281,36 @@
                                 "type": "SEQ",
                                 "members": [
                                   {
-                                    "type": "ALIAS",
-                                    "content": {
-                                      "type": "CHOICE",
-                                      "members": [
-                                        {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
                                           "type": "SYMBOL",
                                           "name": "_function_macro_specifier"
                                         },
-                                        {
-                                          "type": "SYMBOL",
-                                          "name": "_defined_parameter_annotation"
+                                        "named": true,
+                                        "value": "macro_specifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_defined_parameter_annotation"
+                                            },
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_empty_object_annotation"
+                                            }
+                                          ]
                                         },
-                                        {
-                                          "type": "SYMBOL",
-                                          "name": "_empty_object_annotation"
-                                        }
-                                      ]
-                                    },
-                                    "named": true,
-                                    "value": "macro_specifier"
+                                        "named": true,
+                                        "value": "macro_specifier"
+                                      }
+                                    ]
                                   },
                                   {
                                     "type": "REPEAT",
@@ -15208,26 +15318,36 @@
                                       "type": "CHOICE",
                                       "members": [
                                         {
-                                          "type": "ALIAS",
-                                          "content": {
-                                            "type": "CHOICE",
-                                            "members": [
-                                              {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
                                                 "type": "SYMBOL",
                                                 "name": "_function_macro_specifier"
                                               },
-                                              {
-                                                "type": "SYMBOL",
-                                                "name": "_defined_parameter_annotation"
+                                              "named": true,
+                                              "value": "macro_specifier"
+                                            },
+                                            {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "CHOICE",
+                                                "members": [
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "_defined_parameter_annotation"
+                                                  },
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "_empty_object_annotation"
+                                                  }
+                                                ]
                                               },
-                                              {
-                                                "type": "SYMBOL",
-                                                "name": "_empty_object_annotation"
-                                              }
-                                            ]
-                                          },
-                                          "named": true,
-                                          "value": "macro_specifier"
+                                              "named": true,
+                                              "value": "macro_specifier"
+                                            }
+                                          ]
                                         },
                                         {
                                           "type": "CHOICE",
@@ -15291,26 +15411,36 @@
                           "type": "SEQ",
                           "members": [
                             {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
                                     "type": "SYMBOL",
                                     "name": "_function_macro_specifier"
                                   },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "_defined_parameter_annotation"
+                                  "named": true,
+                                  "value": "macro_specifier"
+                                },
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "_defined_parameter_annotation"
+                                      },
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "_empty_object_annotation"
+                                      }
+                                    ]
                                   },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "_empty_object_annotation"
-                                  }
-                                ]
-                              },
-                              "named": true,
-                              "value": "macro_specifier"
+                                  "named": true,
+                                  "value": "macro_specifier"
+                                }
+                              ]
                             },
                             {
                               "type": "REPEAT",
@@ -15318,26 +15448,36 @@
                                 "type": "CHOICE",
                                 "members": [
                                   {
-                                    "type": "ALIAS",
-                                    "content": {
-                                      "type": "CHOICE",
-                                      "members": [
-                                        {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
                                           "type": "SYMBOL",
                                           "name": "_function_macro_specifier"
                                         },
-                                        {
-                                          "type": "SYMBOL",
-                                          "name": "_defined_parameter_annotation"
+                                        "named": true,
+                                        "value": "macro_specifier"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_defined_parameter_annotation"
+                                            },
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_empty_object_annotation"
+                                            }
+                                          ]
                                         },
-                                        {
-                                          "type": "SYMBOL",
-                                          "name": "_empty_object_annotation"
-                                        }
-                                      ]
-                                    },
-                                    "named": true,
-                                    "value": "macro_specifier"
+                                        "named": true,
+                                        "value": "macro_specifier"
+                                      }
+                                    ]
                                   },
                                   {
                                     "type": "CHOICE",
@@ -15414,26 +15554,36 @@
                                         "type": "SEQ",
                                         "members": [
                                           {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "CHOICE",
-                                              "members": [
-                                                {
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "ALIAS",
+                                                "content": {
                                                   "type": "SYMBOL",
                                                   "name": "_function_macro_specifier"
                                                 },
-                                                {
-                                                  "type": "SYMBOL",
-                                                  "name": "_defined_parameter_annotation"
+                                                "named": true,
+                                                "value": "macro_specifier"
+                                              },
+                                              {
+                                                "type": "ALIAS",
+                                                "content": {
+                                                  "type": "CHOICE",
+                                                  "members": [
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "_defined_parameter_annotation"
+                                                    },
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "_empty_object_annotation"
+                                                    }
+                                                  ]
                                                 },
-                                                {
-                                                  "type": "SYMBOL",
-                                                  "name": "_empty_object_annotation"
-                                                }
-                                              ]
-                                            },
-                                            "named": true,
-                                            "value": "macro_specifier"
+                                                "named": true,
+                                                "value": "macro_specifier"
+                                              }
+                                            ]
                                           },
                                           {
                                             "type": "REPEAT",
@@ -15441,26 +15591,36 @@
                                               "type": "CHOICE",
                                               "members": [
                                                 {
-                                                  "type": "ALIAS",
-                                                  "content": {
-                                                    "type": "CHOICE",
-                                                    "members": [
-                                                      {
+                                                  "type": "CHOICE",
+                                                  "members": [
+                                                    {
+                                                      "type": "ALIAS",
+                                                      "content": {
                                                         "type": "SYMBOL",
                                                         "name": "_function_macro_specifier"
                                                       },
-                                                      {
-                                                        "type": "SYMBOL",
-                                                        "name": "_defined_parameter_annotation"
+                                                      "named": true,
+                                                      "value": "macro_specifier"
+                                                    },
+                                                    {
+                                                      "type": "ALIAS",
+                                                      "content": {
+                                                        "type": "CHOICE",
+                                                        "members": [
+                                                          {
+                                                            "type": "SYMBOL",
+                                                            "name": "_defined_parameter_annotation"
+                                                          },
+                                                          {
+                                                            "type": "SYMBOL",
+                                                            "name": "_empty_object_annotation"
+                                                          }
+                                                        ]
                                                       },
-                                                      {
-                                                        "type": "SYMBOL",
-                                                        "name": "_empty_object_annotation"
-                                                      }
-                                                    ]
-                                                  },
-                                                  "named": true,
-                                                  "value": "macro_specifier"
+                                                      "named": true,
+                                                      "value": "macro_specifier"
+                                                    }
+                                                  ]
                                                 },
                                                 {
                                                   "type": "CHOICE",
@@ -15524,26 +15684,36 @@
                                   "type": "SEQ",
                                   "members": [
                                     {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "CHOICE",
-                                        "members": [
-                                          {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "ALIAS",
+                                          "content": {
                                             "type": "SYMBOL",
                                             "name": "_function_macro_specifier"
                                           },
-                                          {
-                                            "type": "SYMBOL",
-                                            "name": "_defined_parameter_annotation"
+                                          "named": true,
+                                          "value": "macro_specifier"
+                                        },
+                                        {
+                                          "type": "ALIAS",
+                                          "content": {
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "SYMBOL",
+                                                "name": "_defined_parameter_annotation"
+                                              },
+                                              {
+                                                "type": "SYMBOL",
+                                                "name": "_empty_object_annotation"
+                                              }
+                                            ]
                                           },
-                                          {
-                                            "type": "SYMBOL",
-                                            "name": "_empty_object_annotation"
-                                          }
-                                        ]
-                                      },
-                                      "named": true,
-                                      "value": "macro_specifier"
+                                          "named": true,
+                                          "value": "macro_specifier"
+                                        }
+                                      ]
                                     },
                                     {
                                       "type": "REPEAT",
@@ -15551,26 +15721,36 @@
                                         "type": "CHOICE",
                                         "members": [
                                           {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "CHOICE",
-                                              "members": [
-                                                {
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "ALIAS",
+                                                "content": {
                                                   "type": "SYMBOL",
                                                   "name": "_function_macro_specifier"
                                                 },
-                                                {
-                                                  "type": "SYMBOL",
-                                                  "name": "_defined_parameter_annotation"
+                                                "named": true,
+                                                "value": "macro_specifier"
+                                              },
+                                              {
+                                                "type": "ALIAS",
+                                                "content": {
+                                                  "type": "CHOICE",
+                                                  "members": [
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "_defined_parameter_annotation"
+                                                    },
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "_empty_object_annotation"
+                                                    }
+                                                  ]
                                                 },
-                                                {
-                                                  "type": "SYMBOL",
-                                                  "name": "_empty_object_annotation"
-                                                }
-                                              ]
-                                            },
-                                            "named": true,
-                                            "value": "macro_specifier"
+                                                "named": true,
+                                                "value": "macro_specifier"
+                                              }
+                                            ]
                                           },
                                           {
                                             "type": "CHOICE",
@@ -15626,26 +15806,36 @@
             "type": "SEQ",
             "members": [
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
                       "type": "SYMBOL",
                       "name": "_function_macro_specifier"
                     },
-                    {
-                      "type": "SYMBOL",
-                      "name": "_defined_parameter_annotation"
+                    "named": true,
+                    "value": "macro_specifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_defined_parameter_annotation"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_empty_object_annotation"
+                        }
+                      ]
                     },
-                    {
-                      "type": "SYMBOL",
-                      "name": "_empty_object_annotation"
-                    }
-                  ]
-                },
-                "named": true,
-                "value": "macro_specifier"
+                    "named": true,
+                    "value": "macro_specifier"
+                  }
+                ]
               },
               {
                 "type": "REPEAT",
@@ -15653,26 +15843,36 @@
                   "type": "CHOICE",
                   "members": [
                     {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
                             "type": "SYMBOL",
                             "name": "_function_macro_specifier"
                           },
-                          {
-                            "type": "SYMBOL",
-                            "name": "_defined_parameter_annotation"
+                          "named": true,
+                          "value": "macro_specifier"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "_defined_parameter_annotation"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "_empty_object_annotation"
+                              }
+                            ]
                           },
-                          {
-                            "type": "SYMBOL",
-                            "name": "_empty_object_annotation"
-                          }
-                        ]
-                      },
-                      "named": true,
-                      "value": "macro_specifier"
+                          "named": true,
+                          "value": "macro_specifier"
+                        }
+                      ]
                     },
                     {
                       "type": "CHOICE",
@@ -16880,26 +17080,36 @@
                     "type": "SEQ",
                     "members": [
                       {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
                               "type": "SYMBOL",
                               "name": "_function_macro_specifier"
                             },
-                            {
-                              "type": "SYMBOL",
-                              "name": "_defined_parameter_annotation"
+                            "named": true,
+                            "value": "macro_specifier"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_defined_parameter_annotation"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_empty_object_annotation"
+                                }
+                              ]
                             },
-                            {
-                              "type": "SYMBOL",
-                              "name": "_empty_object_annotation"
-                            }
-                          ]
-                        },
-                        "named": true,
-                        "value": "macro_specifier"
+                            "named": true,
+                            "value": "macro_specifier"
+                          }
+                        ]
                       },
                       {
                         "type": "REPEAT",
@@ -16907,26 +17117,36 @@
                           "type": "CHOICE",
                           "members": [
                             {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
                                     "type": "SYMBOL",
                                     "name": "_function_macro_specifier"
                                   },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "_defined_parameter_annotation"
+                                  "named": true,
+                                  "value": "macro_specifier"
+                                },
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "_defined_parameter_annotation"
+                                      },
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "_empty_object_annotation"
+                                      }
+                                    ]
                                   },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "_empty_object_annotation"
-                                  }
-                                ]
-                              },
-                              "named": true,
-                              "value": "macro_specifier"
+                                  "named": true,
+                                  "value": "macro_specifier"
+                                }
+                              ]
                             },
                             {
                               "type": "CHOICE",
@@ -17037,26 +17257,36 @@
                         "type": "SEQ",
                         "members": [
                           {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "ALIAS",
+                                "content": {
                                   "type": "SYMBOL",
                                   "name": "_function_macro_specifier"
                                 },
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "_defined_parameter_annotation"
+                                "named": true,
+                                "value": "macro_specifier"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "_defined_parameter_annotation"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "_empty_object_annotation"
+                                    }
+                                  ]
                                 },
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "_empty_object_annotation"
-                                }
-                              ]
-                            },
-                            "named": true,
-                            "value": "macro_specifier"
+                                "named": true,
+                                "value": "macro_specifier"
+                              }
+                            ]
                           },
                           {
                             "type": "REPEAT",
@@ -17064,26 +17294,36 @@
                               "type": "CHOICE",
                               "members": [
                                 {
-                                  "type": "ALIAS",
-                                  "content": {
-                                    "type": "CHOICE",
-                                    "members": [
-                                      {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
                                         "type": "SYMBOL",
                                         "name": "_function_macro_specifier"
                                       },
-                                      {
-                                        "type": "SYMBOL",
-                                        "name": "_defined_parameter_annotation"
+                                      "named": true,
+                                      "value": "macro_specifier"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "CHOICE",
+                                        "members": [
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "_defined_parameter_annotation"
+                                          },
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "_empty_object_annotation"
+                                          }
+                                        ]
                                       },
-                                      {
-                                        "type": "SYMBOL",
-                                        "name": "_empty_object_annotation"
-                                      }
-                                    ]
-                                  },
-                                  "named": true,
-                                  "value": "macro_specifier"
+                                      "named": true,
+                                      "value": "macro_specifier"
+                                    }
+                                  ]
                                 },
                                 {
                                   "type": "CHOICE",
@@ -17171,26 +17411,36 @@
           "name": "attribute_declaration"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
                 "type": "SYMBOL",
                 "name": "_function_macro_specifier"
               },
-              {
-                "type": "SYMBOL",
-                "name": "_defined_parameter_annotation"
+              "named": true,
+              "value": "macro_specifier"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_defined_parameter_annotation"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_empty_object_annotation"
+                  }
+                ]
               },
-              {
-                "type": "SYMBOL",
-                "name": "_empty_object_annotation"
-              }
-            ]
-          },
-          "named": true,
-          "value": "macro_specifier"
+              "named": true,
+              "value": "macro_specifier"
+            }
+          ]
         },
         {
           "type": "SYMBOL",

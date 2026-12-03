@@ -12,7 +12,7 @@ const declarations = [
   'MARK Word *w = {0};',
 ];
 const trailers = [
-  ['static const struct S x __read_mostly;', '__read_mostly'],
+  ['static const struct S x __read_mostly;', 'x __read_mostly'],
   ['static volatile struct S x __aligned(8);', 'x __aligned(8)'],
   ['static const struct S x __section(".data");', 'x __section(".data")'],
 ];

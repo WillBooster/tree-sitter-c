@@ -143,13 +143,13 @@ test('keeps array names and initializers around bare annotations', async () => {
 #define FLAG __attribute__((unused))
 extern const char messages[] HIDDEN;
 int items[2] HIDDEN NOTE(N) = {0};
-int *known FLAG NOTE(8);
+int *known HIDDEN FLAG FLAG HIDDEN NOTE(8);
 int after(void) { return 0; }
 `;
   const tree = parser.parse(source)!;
   try {
     const declaration = tree.rootNode.descendantsOfType('declaration')[0]!;
-    expect(declaration.childForFieldName('declarator')?.text).toBe('messages[]');
+    expect(declaration.childForFieldName('declarator')?.text).toBe('messages[] HIDDEN');
     expect(declaration.descendantsOfType('array_declarator')[0]?.childForFieldName('declarator')?.text).toBe(
       'messages'
     );
