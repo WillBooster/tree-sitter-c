@@ -1595,7 +1595,7 @@ test('retains physical declaration-macro terminators in blocks and for initializ
   }
 });
 
-test('retains GNU nested annotation and macro-type function bodies including old-style definitions', async () => {
+test('retains GNU nested annotation and macro-type function bodies', async () => {
   await Parser.init();
   const language = await Language.load(wasmPath);
   const parser = new Parser().setLanguage(language);
@@ -1616,23 +1616,15 @@ test('retains GNU nested annotation and macro-type function bodies including old
       const body = node.childForFieldName('body');
       return type?.isNamed && declarator?.isNamed && body?.isNamed ? [{ type, declarator, body }] : [];
     });
-    expect(definitions).toHaveLength(8);
+    expect(definitions).toHaveLength(6);
     expect(
       definitions
         .filter(({ declarator }) => declarator.startIndex !== markedDeclarator?.startIndex)
         .map(({ declarator }) => declarator.text)
-    ).toEqual([
-      'outer(void)',
-      'annotated(void)',
-      'typed(void)',
-      'braced(void)',
-      'old_style(value)',
-      'OLD_FN(old_provided, {1})',
-      'following(void)',
-    ]);
+    ).toEqual(['outer(void)', 'annotated(void)', 'typed(void)', 'braced(void)', 'following(void)']);
     expect(
       definitions.filter(({ type }) => type.startIndex !== markedType?.startIndex).map(({ type }) => type.text)
-    ).toEqual(['int', 'int', 'TYPE(int)', 'TYPE(struct { int member; } *)', 'int', 'int', 'int']);
+    ).toEqual(['int', 'int', 'TYPE(int)', 'TYPE(struct { int member; } *)', 'int']);
     const outerBody = tree.rootNode.namedChildren
       .find((node) => node.childForFieldName('declarator')?.text === 'outer(void)')
       ?.childForFieldName('body');
@@ -1641,17 +1633,8 @@ test('retains GNU nested annotation and macro-type function bodies including old
       'function_definition',
       'function_definition',
       'function_definition',
-      'function_definition',
-      'function_definition',
       'return_statement',
     ]);
-    const oldStyle = tree.rootNode
-      .descendantsOfType('function_definition')
-      .find((node) => node.childForFieldName('declarator')?.text === 'old_style(value)');
-    expect(oldStyle?.namedChildren.filter((node) => node.type === 'declaration').map((node) => node.text)).toEqual([
-      'int value;',
-    ]);
-    expect(oldStyle?.childForFieldName('body')?.text).toBe('{ return value; }');
     expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void) { return 0; }');
     verifyGuardedGroupComments(parser, tree, source);
   } finally {

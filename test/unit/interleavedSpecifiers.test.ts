@@ -27,7 +27,6 @@ test('preserves declaration types and names when size and signedness specifiers 
       ['declaration', 'int static long', 'y'],
       ['declaration', 'signed static char', 'z'],
       ['declaration', 'unsigned const int', 'qualified'],
-      ['declaration', 'unsigned __attribute__((aligned(8))) int', 'aligned'],
       ['function_definition', 'int static long inline long', 'function(void)'],
       ['parameter_declaration', 'void', undefined],
       ['field_declaration', 'unsigned const long', 'field'],
@@ -37,13 +36,9 @@ test('preserves declaration types and names when size and signedness specifiers 
       ['parameter_declaration', 'unsigned const int', 'argument'],
       ['declaration', 'unsigned register long', 'local = argument'],
       ['type_descriptor', 'unsigned const long', undefined],
-      ['type_descriptor', '__int128 __attribute__((aligned(8))) unsigned', undefined],
       ['declaration', 'int', 'ordinary'],
       ['declaration', 'long', 'untyped'],
     ]);
-    expect(tree.rootNode.descendantsOfType('enum_specifier')[0]?.childForFieldName('underlying_type')?.text).toBe(
-      'unsigned __attribute__((aligned(8))) int'
-    );
     for (const replacement of ['long int', 'int static long', 'long static int']) {
       const variant = parser.parse(replacement + original.slice(original.indexOf(' x;')))!;
       try {

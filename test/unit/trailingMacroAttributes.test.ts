@@ -12,13 +12,7 @@ test.each([
   ['int *value', '(1)', '*value'],
   ['int value', '1', 'value'],
   ['int *deprecated_value', '"use replacement"', '*deprecated_value'],
-  ...['R', 'LR', 'uR', 'UR', 'u8R'].flatMap((prefix) =>
-    [prefix, prefix.split('').join('\\\n') + '\\\n'].map((encoding) => [
-      'int *raw_value',
-      `${encoding}"tag(a " (b) {c})tag"`,
-      '*raw_value',
-    ])
-  ),
+  ...['R', 'LR', 'uR', 'UR', 'u8R'].map((prefix) => ['int *raw_value', `${prefix}"tag(a " (b) {c})tag"`, '*raw_value']),
   ['int versioned', '7.56.0', 'versioned'],
   ['int empty_slots', ', 1, ,', 'empty_slots'],
   ['int fractional', '.5', 'fractional'],
@@ -207,7 +201,6 @@ test.each(['Δ', String.raw`\u03B1`])('keeps the physical annotation name as an 
 
 test.each([
   ['defined', 'ATTR'],
-  ['size_t', 'ATTR'],
   ['value', 'size_t'],
   ['value', 'NULL'],
   ['value', 'offsetof'],

@@ -11,7 +11,6 @@ typedef struct {
     unsigned reserved_word_count;
     bool (*skip_empty)(TSLexer *, void *);
     void *empty_context;
-    TSSymbol qualifier_ifdef, qualifier_ifndef;
 } ConditionalMacroSymbols;
 
 static bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifdef, const ConditionalMacroSymbols *symbols, const bool *valid_symbols);
@@ -35,19 +34,13 @@ static bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifdef, con
     TSSymbol generic_symbol = ifdef ? symbols->ifdef : symbols->ifndef;
     bool leading = valid_symbols[leading_symbol];
     bool generic = valid_symbols[generic_symbol];
-    TSSymbol qualifier_symbol = ifdef ? symbols->qualifier_ifdef : symbols->qualifier_ifndef;
-    bool field = qualifier_symbol && valid_symbols[qualifier_symbol];
-    if (!leading && !generic && !field) return false;
+    if (!leading && !generic) return false;
 
     bool escaped = false;
     bool qualifier = false;
     if (!conditional_macro_body(lexer, symbols, &escaped, &qualifier)) return false;
     if (leading && conditional_macro_type_prefix(lexer, symbols, escaped, qualifier)) {
         lexer->result_symbol = leading_symbol;
-        return true;
-    }
-    if (field && qualifier) {
-        lexer->result_symbol = qualifier_symbol;
         return true;
     }
     lexer->result_symbol = generic_symbol;

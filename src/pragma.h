@@ -396,33 +396,18 @@ static bool scan_preproc_quote_step(TSLexer *lexer, PreprocQuoteState *state, in
     return true;
 }
 
-// code-gauge-allow functionCognitiveComplexity -- Standard, delimited, and named universal character names share hex/name validation.
-// code-gauge-allow functionNcss -- Standard, delimited, and named universal character names share hex/name validation.
 static bool scan_preproc_ucn(TSLexer *lexer, bool *in_number) {
     while (!scan_preproc_splices(lexer)) *in_number = false;
     int32_t prefix = lexer->lookahead;
-    if (prefix != 'u' && prefix != 'U' && prefix != 'N') return false;
+    if (prefix != 'u' && prefix != 'U') return false;
     lexer->advance(lexer, false);
-    if (!scan_preproc_splices(lexer)) return false;
-    bool braced = prefix != 'U' && lexer->lookahead == '{';
-    if (prefix == 'N' && !braced) return false;
-    if (braced) lexer->advance(lexer, false);
-    unsigned remaining = prefix == 'U' ? 8 : 4;
-    bool content = false;
-    for (;;) {
+    for (unsigned remaining = prefix == 'U' ? 8 : 4; remaining; remaining--) {
         if (!scan_preproc_splices(lexer)) return false;
-        if (braced && lexer->lookahead == '}') {
-            lexer->advance(lexer, false);
-            return content;
-        }
         int32_t c = lexer->lookahead;
-        bool accepted = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
-        if (prefix == 'N') accepted = (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' || c == '-';
-        if (!accepted) return false;
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) return false;
         lexer->advance(lexer, false);
-        content = true;
-        if (!braced && --remaining == 0) return true;
     }
+    return true;
 }
 
 static bool preproc_word(int32_t c, bool continuation) {
@@ -639,7 +624,6 @@ static MacroNameCharacter scan_macro_name_character(TSLexer *lexer, bool continu
 }
 
 static bool scan_macro_name_ucn(TSLexer *lexer) {
-    if (!scan_preproc_splices(lexer)) return false;
     bool number = false;
     return scan_preproc_ucn(lexer, &number);
 }
