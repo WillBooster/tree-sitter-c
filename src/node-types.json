@@ -841,6 +841,10 @@
           "named": true
         },
         {
+          "type": "attributed_declarator",
+          "named": true
+        },
+        {
           "type": "field_identifier",
           "named": true
         },

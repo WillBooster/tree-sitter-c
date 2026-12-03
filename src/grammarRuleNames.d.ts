@@ -78,6 +78,7 @@ export type GrammarRuleName =
   | '_macro_case_array_declarator'
   | '_macro_case_array_field_declarator'
   | '_macro_case_attributed_declarator'
+  | '_macro_case_attributed_field_declarator'
   | '_macro_case_field_declarator'
   | '_macro_case_function_declarator'
   | '_macro_case_identifier'

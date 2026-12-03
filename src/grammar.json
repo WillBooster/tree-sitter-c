@@ -8575,6 +8575,31 @@
           },
           "named": true,
           "value": "array_declarator"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_macro_case_attributed_field_declarator"
+          },
+          "named": true,
+          "value": "attributed_declarator"
+        }
+      ]
+    },
+    "_macro_case_attributed_field_declarator": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_macro_case_field_declarator"
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute_declaration"
+          }
         }
       ]
     },
@@ -22302,6 +22327,9 @@
     }
   ],
   "conflicts": [
+    [
+      "_macro_case_attributed_field_declarator"
+    ],
     [
       "_sized_type_name",
       "field_declaration"

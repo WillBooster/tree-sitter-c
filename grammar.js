@@ -164,6 +164,7 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [sym('_macro_case_attributed_field_declarator')],
         [sym('_sized_type_name'), sym('field_declaration')],
         [sym('_macro_case_field_declarator'), sym('_macro_case_macro_specifier')],
         [sym('_type_name_specifier'), sym('_sized_type_name'), sym('field_declaration')],
@@ -1093,8 +1094,11 @@ module.exports = Object.assign(
         _macro_case_field_declarator: ($) =>
           choice(
             alias($._macro_case_identifier, sym('field_identifier')),
-            alias(sym('_macro_case_array_field_declarator'), $.array_declarator)
+            alias(sym('_macro_case_array_field_declarator'), $.array_declarator),
+            alias(sym('_macro_case_attributed_field_declarator'), $.attributed_declarator)
           ),
+        _macro_case_attributed_field_declarator: ($) =>
+          seq(sym('_macro_case_field_declarator'), repeat1($.attribute_declaration)),
         _macro_case_array_field_declarator: ($) =>
           prec(
             1,
