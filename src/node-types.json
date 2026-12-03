@@ -481,10 +481,6 @@
           "named": true
         },
         {
-          "type": "macro_specifier",
-          "named": true
-        },
-        {
           "type": "ms_call_modifier",
           "named": true
         },
@@ -1011,15 +1007,11 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": true,
+      "multiple": false,
       "required": true,
       "types": [
         {
           "type": "expression",
-          "named": true
-        },
-        {
-          "type": "type_identifier",
           "named": true
         }
       ]
@@ -1182,10 +1174,6 @@
         },
         {
           "type": "escape_sequence",
-          "named": true
-        },
-        {
-          "type": "invalid_escape_sequence",
           "named": true
         }
       ]
@@ -1838,11 +1826,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "false",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "field_declaration",
@@ -2849,22 +2832,7 @@
     "fields": {}
   },
   {
-    "type": "ms_restrict_modifier",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "ms_signed_ptr_modifier",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "ms_unaligned_ptr_modifier",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "ms_unsigned_ptr_modifier",
     "named": true,
     "fields": {}
   },
@@ -4230,10 +4198,6 @@
       "required": false,
       "types": [
         {
-          "type": "attribute_specifier",
-          "named": true
-        },
-        {
           "type": "storage_class_specifier",
           "named": true
         },
@@ -4285,10 +4249,6 @@
       "types": [
         {
           "type": "escape_sequence",
-          "named": true
-        },
-        {
-          "type": "invalid_escape_sequence",
           "named": true
         },
         {
@@ -4568,11 +4528,6 @@
     }
   },
   {
-    "type": "true",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "type_definition",
     "named": true,
     "fields": {
@@ -4602,23 +4557,7 @@
       "required": false,
       "types": [
         {
-          "type": "atomic_type_specifier",
-          "named": true
-        },
-        {
-          "type": "attribute_declaration",
-          "named": true
-        },
-        {
           "type": "attribute_specifier",
-          "named": true
-        },
-        {
-          "type": "bit_int_specifier",
-          "named": true
-        },
-        {
-          "type": "enum_specifier",
           "named": true
         },
         {
@@ -4626,39 +4565,11 @@
           "named": true
         },
         {
-          "type": "ms_declspec_modifier",
-          "named": true
-        },
-        {
           "type": "preproc_ifdef",
           "named": true
         },
         {
-          "type": "primitive_type",
-          "named": true
-        },
-        {
-          "type": "sized_type_specifier",
-          "named": true
-        },
-        {
-          "type": "storage_class_specifier",
-          "named": true
-        },
-        {
-          "type": "struct_specifier",
-          "named": true
-        },
-        {
           "type": "type_qualifier",
-          "named": true
-        },
-        {
-          "type": "typeof_specifier",
-          "named": true
-        },
-        {
-          "type": "union_specifier",
           "named": true
         }
       ]
@@ -5304,15 +5215,7 @@
     "named": false
   },
   {
-    "type": "__restrict",
-    "named": false
-  },
-  {
     "type": "__restrict__",
-    "named": false
-  },
-  {
-    "type": "__sptr",
     "named": false
   },
   {
@@ -5349,10 +5252,6 @@
   },
   {
     "type": "__unaligned",
-    "named": false
-  },
-  {
-    "type": "__uptr",
     "named": false
   },
   {
@@ -5446,7 +5345,7 @@
   },
   {
     "type": "false",
-    "named": false
+    "named": true
   },
   {
     "type": "field_identifier",
@@ -5473,12 +5372,20 @@
     "named": false
   },
   {
-    "type": "invalid_escape_sequence",
+    "type": "long",
+    "named": false
+  },
+  {
+    "type": "ms_restrict_modifier",
     "named": true
   },
   {
-    "type": "long",
-    "named": false
+    "type": "ms_signed_ptr_modifier",
+    "named": true
+  },
+  {
+    "type": "ms_unsigned_ptr_modifier",
+    "named": true
   },
   {
     "type": "noreturn",
@@ -5572,7 +5479,7 @@
   },
   {
     "type": "true",
-    "named": false
+    "named": true
   },
   {
     "type": "type_identifier",

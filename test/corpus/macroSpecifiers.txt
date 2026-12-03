@@ -640,3 +640,66 @@ int following(void) { return 0; }
     body: (compound_statement
       (return_statement
         (number_literal)))))
+
+================================================================================
+Object-like markers after a built-in return type
+================================================================================
+
+void NORETURN die(const char *message);
+static void CALLBACK on_wait(void *context, BOOLEAN timed_out) {}
+unsigned int WINAPI entry(void *data);
+int plain(int count UNUSED);
+
+---
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          (primitive_type)
+          (pointer_declarator
+            (identifier))))))
+  (function_definition
+    (storage_class_specifier)
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))
+        (parameter_declaration
+          (type_identifier)
+          (identifier))))
+    (compound_statement))
+  (declaration
+    (sized_type_specifier
+      (primitive_type))
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (identifier))))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier)
+          (macro_specifier
+            (identifier)))))))

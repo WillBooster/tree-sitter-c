@@ -36,7 +36,6 @@ for (const rule of [
 const declarationModifiers = new Set();
 for (const rule of [
   'type_qualifier',
-  '_nullability_qualifier',
   'alignas_qualifier',
   'ms_call_modifier',
   'ms_declspec_modifier',
@@ -48,9 +47,7 @@ for (const rule of [
 const typeKeywords = new Set();
 /** @type {Set<string>} */
 const scalarTypeKeywords = new Set();
-for (const rule of ['_sized_primitive_type', '_other_primitive_type'])
-  collectKeywords(grammar.rules[rule], scalarTypeKeywords);
-for (const word of scalarTypeKeywords) typeKeywords.add(word);
+collectKeywords(grammar.rules.primitive_type, scalarTypeKeywords);
 /** @type {Set<string>} */
 const objectPrefixKeywords = new Set(grammarKeywords.primitiveTypeKeywords);
 for (const rule of ['sized_type_specifier', 'storage_class_specifier', 'type_definition'])
@@ -60,10 +57,6 @@ for (const keyword of declarationModifiers) objectPrefixKeywords.add(keyword);
 const typePrefixModifiers = new Set(declarationModifiers);
 collectKeywords(grammar.rules.storage_class_specifier, typePrefixModifiers);
 collectTypeKeywords(grammar.rules._non_identifier_type_specifier, typeKeywords);
-/** @type {Set<string>} */
-const typeQualifiers = new Set();
-collectKeywords(grammar.rules.type_qualifier, typeQualifiers);
-collectKeywords(grammar.rules._nullability_qualifier, typeQualifiers);
 const sortedKeywords = [...keywords].toSorted();
 const taggedTypeKeywords = new Set();
 for (const rule of ['struct_specifier', 'union_specifier', 'enum_specifier'])
@@ -74,12 +67,6 @@ ${sortedKeywords.map((word) => `  ${JSON.stringify(word)},`).join('\n')}
 };
 static const char *const function_macro_group_modifiers[] = {
 ${[...groupModifiers]
-  .toSorted()
-  .map((word) => `  ${JSON.stringify(word)},`)
-  .join('\n')}
-};
-static const char *const conditional_macro_type_qualifiers[] = {
-${[...typeQualifiers]
   .toSorted()
   .map((word) => `  ${JSON.stringify(word)},`)
   .join('\n')}
