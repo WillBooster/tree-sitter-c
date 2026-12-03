@@ -1174,7 +1174,6 @@ module.exports = Object.assign(
         _trailing_macro_object_declarator: ($) =>
           choice(
             objectDeclaratorRule($, alias($._trailing_macro_pointer_declarator, $.pointer_declarator)),
-            alias(sym('_contextual_type_name'), $.identifier),
             alias($._initialized_parenthesized_declarator, $.parenthesized_declarator),
             alias(sym('_gnu_function_pointer'), $.function_declarator)
           ),
@@ -1433,8 +1432,7 @@ module.exports = Object.assign(
             $.function_declarator,
             $.array_declarator,
             $.parenthesized_declarator,
-            reserved('objectName', $.identifier),
-            alias(VA_ARG_KEYWORDS, $.identifier)
+            objectIdentifier($)
           ),
 
         _declaration_declarator: ($) =>
@@ -1452,8 +1450,7 @@ module.exports = Object.assign(
             $.array_declarator,
             $.parenthesized_declarator,
             sym('_outer_nullable_declarator'),
-            $.identifier,
-            alias(VA_ARG_KEYWORDS, $.identifier)
+            objectIdentifier($)
           ),
 
         _outer_nullable_declarator: ($) =>
@@ -1616,7 +1613,8 @@ module.exports = Object.assign(
             alias($.function_field_declarator, $.function_declarator),
             alias($.array_field_declarator, $.array_declarator),
             alias($.parenthesized_field_declarator, $.parenthesized_declarator),
-            $._field_identifier
+            $._field_identifier,
+            alias(sym('_contextual_type_name'), sym('field_identifier'))
           ),
 
         _type_declarator: ($) =>
@@ -3367,12 +3365,14 @@ function declarationDeclaratorRule($, functionDeclarator) {
  * @param {import('./types/treeSitterDsl').Rule} [pointer]
  */
 function objectDeclaratorRule($, pointer = $.pointer_declarator) {
+  return choice($.attributed_declarator, pointer, $.array_declarator, $.parenthesized_declarator, objectIdentifier($));
+}
+
+/** @param {import('./types/treeSitterDsl').GrammarSymbols<'identifier'>} $ */
+function objectIdentifier($) {
   return choice(
-    $.attributed_declarator,
-    pointer,
-    $.array_declarator,
-    $.parenthesized_declarator,
     reserved('objectName', $.identifier),
+    alias(sym('_contextual_type_name'), $.identifier),
     alias(VA_ARG_KEYWORDS, $.identifier)
   );
 }

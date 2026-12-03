@@ -9883,59 +9883,64 @@
               "name": "parenthesized_declarator"
             },
             {
-              "type": "RESERVED",
-              "content": {
-                "type": "SYMBOL",
-                "name": "identifier"
-              },
-              "context_name": "objectName"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "RESERVED",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "identifier"
+                  },
+                  "context_name": "objectName"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_contextual_type_name"
+                  },
+                  "named": true,
+                  "value": "identifier"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
                     "type": "CHOICE",
                     "members": [
                       {
-                        "type": "STRING",
-                        "value": "va_arg"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "va_arg"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_spliced_va_arg"
+                          }
+                        ]
                       },
                       {
-                        "type": "SYMBOL",
-                        "name": "_spliced_va_arg"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "__builtin_va_arg"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_spliced___builtin_va_arg"
+                          }
+                        ]
                       }
                     ]
                   },
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "__builtin_va_arg"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "_spliced___builtin_va_arg"
-                      }
-                    ]
-                  }
-                ]
-              },
-              "named": true,
-              "value": "identifier"
+                  "named": true,
+                  "value": "identifier"
+                }
+              ]
             }
           ]
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_contextual_type_name"
-          },
-          "named": true,
-          "value": "identifier"
         },
         {
           "type": "ALIAS",
@@ -12461,82 +12466,8 @@
           "name": "parenthesized_declarator"
         },
         {
-          "type": "RESERVED",
-          "content": {
-            "type": "SYMBOL",
-            "name": "identifier"
-          },
-          "context_name": "objectName"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "va_arg"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "_spliced_va_arg"
-                  }
-                ]
-              },
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "__builtin_va_arg"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "_spliced___builtin_va_arg"
-                  }
-                ]
-              }
-            ]
-          },
-          "named": true,
-          "value": "identifier"
-        }
-      ]
-    },
-    "_declaration_declarator": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_gnu_attributed_declarator"
-          },
-          "named": true,
-          "value": "attributed_declarator"
-        },
-        {
           "type": "CHOICE",
           "members": [
-            {
-              "type": "SYMBOL",
-              "name": "attributed_declarator"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "pointer_declarator"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "array_declarator"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "parenthesized_declarator"
-            },
             {
               "type": "RESERVED",
               "content": {
@@ -12544,6 +12475,15 @@
                 "name": "identifier"
               },
               "context_name": "objectName"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_contextual_type_name"
+              },
+              "named": true,
+              "value": "identifier"
             },
             {
               "type": "ALIAS",
@@ -12580,6 +12520,99 @@
               },
               "named": true,
               "value": "identifier"
+            }
+          ]
+        }
+      ]
+    },
+    "_declaration_declarator": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_gnu_attributed_declarator"
+          },
+          "named": true,
+          "value": "attributed_declarator"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "attributed_declarator"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "pointer_declarator"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "array_declarator"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "parenthesized_declarator"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "RESERVED",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "identifier"
+                  },
+                  "context_name": "objectName"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_contextual_type_name"
+                  },
+                  "named": true,
+                  "value": "identifier"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "va_arg"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_spliced_va_arg"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "__builtin_va_arg"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_spliced___builtin_va_arg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "named": true,
+                  "value": "identifier"
+                }
+              ]
             }
           ]
         },
@@ -12626,48 +12659,62 @@
               "name": "parenthesized_declarator"
             },
             {
-              "type": "RESERVED",
-              "content": {
-                "type": "SYMBOL",
-                "name": "identifier"
-              },
-              "context_name": "objectName"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "RESERVED",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "identifier"
+                  },
+                  "context_name": "objectName"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_contextual_type_name"
+                  },
+                  "named": true,
+                  "value": "identifier"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
                     "type": "CHOICE",
                     "members": [
                       {
-                        "type": "STRING",
-                        "value": "va_arg"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "va_arg"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_spliced_va_arg"
+                          }
+                        ]
                       },
                       {
-                        "type": "SYMBOL",
-                        "name": "_spliced_va_arg"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "__builtin_va_arg"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_spliced___builtin_va_arg"
+                          }
+                        ]
                       }
                     ]
                   },
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "__builtin_va_arg"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "_spliced___builtin_va_arg"
-                      }
-                    ]
-                  }
-                ]
-              },
-              "named": true,
-              "value": "identifier"
+                  "named": true,
+                  "value": "identifier"
+                }
+              ]
             }
           ]
         },
@@ -12715,44 +12762,62 @@
           "name": "_outer_nullable_declarator"
         },
         {
-          "type": "SYMBOL",
-          "name": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "RESERVED",
+              "content": {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              "context_name": "objectName"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_contextual_type_name"
+              },
+              "named": true,
+              "value": "identifier"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "STRING",
-                    "value": "va_arg"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "va_arg"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_spliced_va_arg"
+                      }
+                    ]
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "_spliced_va_arg"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "__builtin_va_arg"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_spliced___builtin_va_arg"
+                      }
+                    ]
                   }
                 ]
               },
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "__builtin_va_arg"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "_spliced___builtin_va_arg"
-                  }
-                ]
-              }
-            ]
-          },
-          "named": true,
-          "value": "identifier"
+              "named": true,
+              "value": "identifier"
+            }
+          ]
         }
       ]
     },
@@ -14061,6 +14126,15 @@
         {
           "type": "SYMBOL",
           "name": "_field_identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_contextual_type_name"
+          },
+          "named": true,
+          "value": "field_identifier"
         }
       ]
     },

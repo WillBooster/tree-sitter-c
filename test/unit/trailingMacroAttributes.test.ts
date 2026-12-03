@@ -263,6 +263,8 @@ typedef int T;
 int NOTE(int (*callback)(int) TAIL(3), {0}) prefixed = 8;
 T global NOTE({0}) __attribute__((used)) = 1;
 static int counters SECTION(.data.metrics) __attribute__((used)) = 17;
+int size_t[2] __attribute__((unused)) = {0};
+int (*uint32_t)(void) __attribute__((unused)) = 0;
 unsigned long typed NOTE(int (*callback)(void) FLAG) __attribute__((used)) NOTE(int result(int arg)) = 7;
 auto repeated ${'NOTE(ALIGNMENT) '.repeat(8)}= 4;
 auto _Atomic callback_arg NOTE(int (*(*callback)(void))(void)) __attribute__((used)) = 5;
@@ -290,17 +292,16 @@ void f(void) {
     expect(tree.rootNode.hasError).toBe(false);
     expect(
       tree.rootNode.descendantsOfType('init_declarator').map((init) => {
-        const declarator = init.childForFieldName('declarator');
-        return [
-          init.parent?.childForFieldName('type')?.text,
-          (declarator?.firstNamedChild ?? declarator)?.text,
-          init.childForFieldName('value')?.text,
-        ];
+        let declarator = init.childForFieldName('declarator');
+        while (declarator?.type === 'attributed_declarator') declarator = declarator.firstNamedChild;
+        return [init.parent?.childForFieldName('type')?.text, declarator?.text, init.childForFieldName('value')?.text];
       })
     ).toEqual([
       ['int', 'prefixed', '8'],
       ['T', 'global', '1'],
       ['int', 'counters', '17'],
+      ['int', 'size_t[2]', '{0}'],
+      ['int', '(*uint32_t)(void)', '0'],
       ['unsigned long', 'typed', '7'],
       [undefined, 'repeated', '4'],
       [undefined, 'callback_arg', '5'],
