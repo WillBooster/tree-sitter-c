@@ -164,6 +164,7 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [$.sized_type_specifier, sym('_explicit_macro_type_argument')],
         [$.pointer_declarator, $.abstract_pointer_declarator, sym('_initialized_pointer_declarator')],
         [sym('_gnu_suffix_body'), $.function_declarator],
         [sym('_braced_macro_function_declarator')],
@@ -1293,7 +1294,9 @@ module.exports = Object.assign(
             field('body', choice($.function_definition, $.declaration, $.declaration_list))
           ),
 
-        attribute_specifier: ($) => seq(choice('__attribute__', '__attribute'), '(', $.argument_list, ')'),
+        attribute_specifier: ($) =>
+          seq(choice('__attribute__', '__attribute'), '(', alias(sym('_gnu_attribute_list'), $.argument_list), ')'),
+        _gnu_attribute_list: ($) => macroAttributeArgumentList($.expression),
 
         _macro_attribute_specifier: ($) => macroAttributeRule($, 'leading'),
 
@@ -1537,7 +1540,7 @@ module.exports = Object.assign(
                 seq($._declarator, sym('_gnu_declarator_suffix')),
                 seq($.array_declarator, repeat1($.macro_specifier)),
                 seq(
-                  choice($.array_declarator, $.parenthesized_declarator),
+                  choice($.array_declarator, $.parenthesized_declarator, $.attributed_declarator),
                   sym('_structural_gnu_suffix_start'),
                   sym('_gnu_suffix_markers'),
                   sym('_gnu_suffix_body')
@@ -2388,13 +2391,7 @@ module.exports = Object.assign(
         cast_expression: ($) =>
           prec(PREC.CAST, seq('(', field('type', $.type_descriptor), ')', field('value', $.expression))),
 
-        type_descriptor: ($) =>
-          seq(
-            repeat(choice($.type_qualifier, $.attribute_specifier)),
-            field('type', alias($._type_name_specifier, $.type_specifier)),
-            repeat(choice($.type_qualifier, $.attribute_specifier)),
-            field('declarator', optional($._abstract_declarator))
-          ),
+        type_descriptor: ($) => typeDescriptorRule($, alias($._type_name_specifier, $.type_specifier)),
 
         sizeof_expression: ($) =>
           prec.dynamic(
@@ -2536,8 +2533,8 @@ module.exports = Object.assign(
 
         _macro_initialized_declaration: ($) =>
           seq(field('type', $.primitive_type), field('declarator', $.init_declarator)),
-        _explicit_macro_type_argument: ($) =>
-          seq(field('type', $._non_identifier_type_specifier), field('declarator', optional($._abstract_declarator))),
+        _explicit_macro_type_argument: ($) => typeDescriptorRule($, $._non_identifier_type_specifier),
+
         field_expression: ($) =>
           seq(
             prec(PREC.FIELD, seq(field('argument', $.expression), field('operator', choice('.', '->')))),
@@ -3165,6 +3162,20 @@ function macroAttributeArgument($, type = prec.dynamic(-1, $.type_descriptor)) {
     $.compound_statement,
     $.initializer_pair,
     prec.dynamic(-1, $.initializer_list)
+  );
+}
+
+/**
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'type_qualifier' | 'attribute_specifier' | '_abstract_declarator'>} $
+ * @param {import('./types/treeSitterDsl').Rule} type
+ */
+function typeDescriptorRule($, type) {
+  const modifier = choice($.type_qualifier, $.attribute_specifier);
+  return seq(
+    repeat(modifier),
+    field('type', type),
+    repeat(modifier),
+    field('declarator', optional($._abstract_declarator))
   );
 }
 

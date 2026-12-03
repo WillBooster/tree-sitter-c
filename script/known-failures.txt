@@ -219,7 +219,6 @@ examples/curl/tests/unit/unit3303.c
 examples/curl/tests/unit/unit3304.c
 examples/curl/tests/unit/unit3306.c
 examples/curl/tests/unit/unit3400.c
-examples/git/add-interactive.c
 examples/git/advice.c
 examples/git/apply.c
 examples/git/attr.c
@@ -238,7 +237,6 @@ examples/git/builtin/count-objects.c
 examples/git/builtin/credential-store.c
 examples/git/builtin/describe.c
 examples/git/builtin/difftool.c
-examples/git/builtin/fast-export.c
 examples/git/builtin/fast-import.c
 examples/git/builtin/fetch.c
 examples/git/builtin/fsck.c
@@ -273,7 +271,6 @@ examples/git/chdir-notify.c
 examples/git/commit-reach.c
 examples/git/compat/fsmonitor/fsm-ipc-unix.c
 examples/git/compat/fsmonitor/fsm-listen-linux.c
-examples/git/compat/mingw.c
 examples/git/compat/obstack.c
 examples/git/compat/obstack.h
 examples/git/compat/poll/poll.c
@@ -283,7 +280,6 @@ examples/git/compat/regex/regex.h
 examples/git/compat/regex/regex_internal.c
 examples/git/compat/regex/regex_internal.h
 examples/git/compat/regex/regexec.c
-examples/git/compat/terminal.c
 examples/git/compat/win32/flush.c
 examples/git/config.c
 examples/git/contrib/credential/wincred/git-credential-wincred.c
@@ -300,7 +296,6 @@ examples/git/fmt-merge-msg.c
 examples/git/fsck.c
 examples/git/gettext.h
 examples/git/git-compat-util.h
-examples/git/hashmap.c
 examples/git/hook.c
 examples/git/http-backend.c
 examples/git/http-walker.c
@@ -313,8 +308,6 @@ examples/git/merge-ort.c
 examples/git/name-hash.c
 examples/git/negotiator/skipping.c
 examples/git/notes.c
-examples/git/odb.c
-examples/git/oidmap.c
 examples/git/pack-bitmap.c
 examples/git/pack-objects.c
 examples/git/pack-refs.c
@@ -328,7 +321,6 @@ examples/git/promisor-remote.c
 examples/git/protocol-caps.c
 examples/git/protocol.c
 examples/git/pseudo-merge.c
-examples/git/range-diff.c
 examples/git/read-cache.c
 examples/git/ref-filter.c
 examples/git/refs.c
@@ -357,13 +349,11 @@ examples/git/sideband.c
 examples/git/strbuf.c
 examples/git/string-list.c
 examples/git/strmap.c
-examples/git/sub-process.c
 examples/git/submodule-config.c
 examples/git/submodule.c
 examples/git/t/helper/test-bitmap.c
 examples/git/t/helper/test-example-tap.c
 examples/git/t/helper/test-find-pack.c
-examples/git/t/helper/test-hashmap.c
 examples/git/t/helper/test-lazy-init-name-hash.c
 examples/git/t/helper/test-pack-mtimes.c
 examples/git/t/helper/test-proc-receive.c
@@ -421,7 +411,6 @@ examples/libuv/src/win/tty.c
 examples/libuv/src/win/udp.c
 examples/libuv/src/win/winapi.h
 examples/libuv/test/appcontainer.c
-examples/libuv/test/benchmark-async-pummel.c
 examples/libuv/test/benchmark-list.h
 examples/libuv/test/benchmark-ping-udp.c
 examples/libuv/test/benchmark-udp-pummel.c

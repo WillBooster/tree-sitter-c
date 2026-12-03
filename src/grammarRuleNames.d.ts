@@ -53,6 +53,7 @@ export type GrammarRuleName =
   | '_for_statement_body'
   | '_function_declaration_declarator'
   | '_function_macro_specifier'
+  | '_gnu_attribute_list'
   | '_gnu_attributed_declarator'
   | '_gnu_declarator_suffix'
   | '_gnu_suffix_body'
