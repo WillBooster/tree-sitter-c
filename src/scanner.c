@@ -91,6 +91,7 @@ static bool guarded_else_follows(EmptyDirectives *state, TSLexer *lexer);
 static bool skip_directive_line(TSLexer *lexer);
 static bool guarded_else_keyword(TSLexer *lexer);
 static bool guarded_else_skip_directive(EmptyDirectives *state, TSLexer *lexer, unsigned *depth);
+static void skip_directive_character(TSLexer *lexer, MacroArgumentWord *word);
 static void skip_directive_quote(TSLexer *lexer, int32_t quote);
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
@@ -386,18 +387,27 @@ static bool guarded_else_skip_directive(EmptyDirectives *state, TSLexer *lexer, 
 }
 
 static bool skip_directive_line(TSLexer *lexer) {
+    MacroArgumentWord word = {0};
     while (lexer->lookahead != '\n' && lexer->lookahead != '\r') {
         if (pragma_eof(lexer)) return false;
-        int32_t c = lexer->lookahead;
-        if (c == '/') {
-            if (!function_macro_argument_slash(lexer, true)) return false;
+        if (lexer->lookahead != '/') {
+            skip_directive_character(lexer, &word);
             continue;
         }
-        lexer->advance(lexer, false);
-        if (c == '\\') scan_preproc_newline(lexer, false);
-        else if (c == '"' || c == '\'') skip_directive_quote(lexer, c);
+        word = (MacroArgumentWord){0};
+        if (!function_macro_argument_slash(lexer, true)) return false;
     }
     return true;
+}
+
+static void skip_directive_character(TSLexer *lexer, MacroArgumentWord *word) {
+    int32_t c = lexer->lookahead;
+    lexer->advance(lexer, false);
+    if (c == '\\' && scan_preproc_newline(lexer, false)) return;
+    // An apostrophe inside a preprocessing number is a digit separator, not a character constant.
+    bool quote = c == '"' || (c == '\'' && !word->number);
+    function_macro_argument_word(word, quote ? ' ' : c);
+    if (quote) skip_directive_quote(lexer, c);
 }
 
 static void skip_directive_quote(TSLexer *lexer, int32_t quote) {
