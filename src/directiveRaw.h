@@ -216,7 +216,7 @@ static bool directive_body_comment(DirectiveInput *cursor, DirectiveInput opener
 static bool directive_raw_body_join(DirectiveInput *input, DirectiveInput *cursor) {
     DirectiveInput boundary = *input;
     directive_next(cursor);
-    bool first = true, slash = false, joined = false, word = false, token_boundary = true, declaration = false;
+    bool first = true, slash = false, joined = false, word = false, token_boundary = true, declaration = false, line_comment = false;
     while (directive_has(cursor, cursor->index)) {
         DirectiveInput here = *cursor;
         int32_t c = directive_physical_next(cursor);
@@ -228,7 +228,12 @@ static bool directive_raw_body_join(DirectiveInput *input, DirectiveInput *curso
             boundary = here;
             first = true;
             joined = slash;
-            slash = false;
+            slash = line_comment = false;
+            continue;
+        }
+        // A line comment keeps the scan on its physical line, so a trailing backslash still joins the next line.
+        if (line_comment) {
+            slash = c == '\\';
             continue;
         }
         if (first && c == '#' && directive_body_command(*cursor)) {
@@ -238,9 +243,9 @@ static bool directive_raw_body_join(DirectiveInput *input, DirectiveInput *curso
         if (first && preproc_word(c, false)) declaration |= directive_body_declaration(*cursor, c);
         if (declaration && (c == ';' || c == '{')) return false;
         if (c == '/' && directive_body_comment_opener(*cursor, token_boundary)) {
+            line_comment = directive_peek(cursor) == '/';
             bool line = false;
-            if (!directive_body_comment(cursor, here, &line)) return false;
-            if (line) { first = true; joined = false; }
+            if (!line_comment && !directive_body_comment(cursor, here, &line)) return false;
             slash = word = false;
             token_boundary = true;
             continue;

@@ -446,6 +446,7 @@ test.each([
     '  int total = (V) + \\\n',
     '/* comment\necho first \\\n',
     '"hello \\\n',
+    '// comment \\\n',
   ]) {
     expectRecoveredDirective(`#define MSG R"tag(${body}${directive}\nint next;\n`, type);
   }
