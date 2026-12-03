@@ -397,6 +397,7 @@ int *baz asm("qux");
 int a2 __asm("x");
 auto value __asm__(LINK_NAME) __attribute__((used)) = 1;
 int second asm(LABEL(.L) DECL_LABEL(second, .L♥)) __attribute__((used)) = 2;
+static int head [[gnu::used]] = 4, (fourth [[gnu::used]]) __asm__(LABEL(fourth)) = 5;
 int third asm(DECL_LABEL(third, int (*callback)(int))) __attribute__((used)) = 3;
 int annotated ATTR(.5);
 int after(void) { return 0; }
@@ -413,8 +414,13 @@ int after(void) { return 0; }
       ['string_literal', '"x"'],
       ['identifier', 'LINK_NAME'],
       ['concatenated_string', 'LABEL(.L) DECL_LABEL(second, .L♥)'],
+      ['call_expression', 'LABEL(fourth)'],
       ['call_expression', 'DECL_LABEL(third, int (*callback)(int))'],
     ]);
+    const named = tree.rootNode
+      .descendantsOfType('init_declarator')
+      .find((init) => init.childForFieldName('value')?.text === '5');
+    expect(named?.childForFieldName('declarator')?.text).toBe('(fourth [[gnu::used]]) __asm__(LABEL(fourth))');
     const signature = codes.at(-1)?.childForFieldName('arguments')?.namedChildren[1];
     expect(signature?.childForFieldName('declarator')?.text).toBe('(*callback)(int)');
     expect(tree.rootNode.descendantsOfType('gnu_asm_expression').map((node) => node.text)).toEqual([
@@ -423,6 +429,7 @@ int after(void) { return 0; }
       '__asm("x")',
       '__asm__(LINK_NAME)',
       'asm(LABEL(.L) DECL_LABEL(second, .L♥))',
+      '__asm__(LABEL(fourth))',
       'asm(DECL_LABEL(third, int (*callback)(int)))',
     ]);
     expect(tree.rootNode.descendantsOfType('attribute_specifier').map((node) => node.text)).toEqual([

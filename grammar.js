@@ -1684,11 +1684,14 @@ module.exports = Object.assign(
             $,
             choice(
               alias(sym('_gnu_attributed_declarator'), $.attributed_declarator),
-              alias(sym('_bare_object_before_initializer'), $.attributed_declarator)
+              alias(sym('_annotated_object_before_initializer'), $.attributed_declarator)
             )
           ),
-        _bare_object_before_initializer: ($) =>
-          seq($._trailing_macro_object_declarator, gnuObjectAttributes($, 'before-initializer')),
+        _annotated_object_before_initializer: ($) =>
+          seq(
+            $._trailing_macro_object_declarator,
+            choice($.gnu_asm_expression, gnuObjectAttributes($, 'before-initializer'))
+          ),
         _inferred_attributed_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_inferred_attributed_object_declarator'), $.attributed_declarator)),
         _inferred_attributed_object_declarator: ($) =>
