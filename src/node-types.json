@@ -2488,11 +2488,19 @@
     "named": true,
     "fields": {
       "alternative": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
             "type": "else_clause",
+            "named": true
+          },
+          {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
             "named": true
           }
         ]
@@ -3030,6 +3038,10 @@
       "required": false,
       "types": [
         {
+          "type": "macro_specifier",
+          "named": true
+        },
+        {
           "type": "ms_call_modifier",
           "named": true
         }
@@ -3374,6 +3386,10 @@
           "named": true
         },
         {
+          "type": "else_clause",
+          "named": true
+        },
+        {
           "type": "enumerator",
           "named": true
         },
@@ -3498,6 +3514,10 @@
           "named": true
         },
         {
+          "type": "else_clause",
+          "named": true
+        },
+        {
           "type": "enumerator",
           "named": true
         },
@@ -3590,6 +3610,10 @@
       "types": [
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
           "named": true
         },
         {
@@ -3799,6 +3823,10 @@
           "named": true
         },
         {
+          "type": "else_clause",
+          "named": true
+        },
+        {
           "type": "enumerator",
           "named": true
         },
@@ -3920,6 +3948,10 @@
       "types": [
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
           "named": true
         },
         {

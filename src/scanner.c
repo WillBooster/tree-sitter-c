@@ -43,6 +43,9 @@ enum TokenType {
     PREPROC_DIRECTIVE,
     UNTERMINATED_RAW_ARG,
     RAW_ARGUMENT_BOUNDARY,
+    GUARDED_ELSE_IF,
+    GUARDED_ELSE_IFDEF,
+    GUARDED_ELSE_IFNDEF,
     GNU_SUFFIX_START,
     STRUCTURAL_GNU_SUFFIX_START,
     TOKEN_COUNT
@@ -84,6 +87,13 @@ static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
+static bool scan_conditional_lookahead(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word);
+static bool scan_conditional_marker(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool ifdef);
+static bool scan_guarded_else_opener(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word);
+static bool guarded_else_follows(EmptyDirectives *state, TSLexer *lexer);
+static bool skip_directive_line(EmptyDirectives *state, TSLexer *lexer);
+static bool guarded_else_keyword(TSLexer *lexer);
+static bool guarded_else_skip_directive(EmptyDirectives *state, TSLexer *lexer, unsigned *depth);
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool is_c_space(int32_t c);
@@ -229,7 +239,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 37, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the raw-argument boundary and GNU suffix guards are checked separately");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 40, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the raw-argument boundary and GNU suffix guards are checked separately");
     return !gnu_suffix_valid(valid_symbols) && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -297,22 +307,103 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
         lexer->result_symbol = GNU_RAW_STRING_BODY;
         return true;
     }
-    bool ifdef = strcmp(word, "ifdef") == 0;
-    bool conditional = !error_recovery && (valid_symbols[LEADING_CONDITIONAL_MARKER_IFDEF] ||
-        valid_symbols[LEADING_CONDITIONAL_MARKER_IFNDEF] || valid_symbols[CONDITIONAL_MARKER_IFDEF] ||
-        valid_symbols[CONDITIONAL_MARKER_IFNDEF]);
-    if (conditional && (ifdef || strcmp(word, "ifndef") == 0)) {
-        TSLexerCheckpoint end;
-        lexer->get_mark_end_checkpoint(lexer, &end);
-        const ConditionalMacroSymbols symbols = {
-            .ifdef = CONDITIONAL_MARKER_IFDEF, .ifndef = CONDITIONAL_MARKER_IFNDEF,
-            .leading_ifdef = LEADING_CONDITIONAL_MARKER_IFDEF, .leading_ifndef = LEADING_CONDITIONAL_MARKER_IFNDEF,
-            .skip_empty = empty_directives_skip, .empty_context = state,
-        };
-        if (scan_conditional_macro_after_keyword(lexer, ifdef, &symbols, valid_symbols)) return true;
-        lexer->mark_end_at(lexer, &end);
-    }
+    if (!error_recovery && scan_conditional_lookahead(state, lexer, valid_symbols, word)) return true;
     return empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
+}
+
+static bool scan_conditional_lookahead(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word) {
+    bool marker = valid_symbols[LEADING_CONDITIONAL_MARKER_IFDEF] || valid_symbols[LEADING_CONDITIONAL_MARKER_IFNDEF] ||
+        valid_symbols[CONDITIONAL_MARKER_IFDEF] || valid_symbols[CONDITIONAL_MARKER_IFNDEF];
+    // Both lookaheads consume the directive's line, so only one can run. Markers are not valid where a block item can
+    // start, which is where an if statement in a block can take a guarded alternative.
+    if (!marker) return scan_guarded_else_opener(state, lexer, valid_symbols, word);
+    bool ifdef = strcmp(word, "ifdef") == 0;
+    return (ifdef || strcmp(word, "ifndef") == 0) && scan_conditional_marker(state, lexer, valid_symbols, ifdef);
+}
+
+static bool scan_conditional_marker(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool ifdef) {
+    TSLexerCheckpoint end;
+    lexer->get_mark_end_checkpoint(lexer, &end);
+    const ConditionalMacroSymbols symbols = {
+        .ifdef = CONDITIONAL_MARKER_IFDEF, .ifndef = CONDITIONAL_MARKER_IFNDEF,
+        .leading_ifdef = LEADING_CONDITIONAL_MARKER_IFDEF, .leading_ifndef = LEADING_CONDITIONAL_MARKER_IFNDEF,
+        .skip_empty = empty_directives_skip, .empty_context = state,
+    };
+    if (scan_conditional_macro_after_keyword(lexer, ifdef, &symbols, valid_symbols)) return true;
+    lexer->mark_end_at(lexer, &end);
+    return false;
+}
+
+// Emits the opener of a conditional group whose first token is `else`, which makes the group an alternative of the
+// preceding if statement.
+static bool scan_guarded_else_opener(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word) {
+    TSSymbol symbol = strcmp(word, "if") == 0 ? GUARDED_ELSE_IF
+        : strcmp(word, "ifdef") == 0 ? GUARDED_ELSE_IFDEF
+        : strcmp(word, "ifndef") == 0 ? GUARDED_ELSE_IFNDEF
+        : 0;
+    if (!symbol || !valid_symbols[symbol]) return false;
+    TSLexerCheckpoint end;
+    lexer->get_mark_end_checkpoint(lexer, &end);
+    bool found = guarded_else_follows(state, lexer);
+    lexer->mark_end_at(lexer, &end);
+    lexer->result_symbol = symbol;
+    return found;
+}
+
+// Looks for `else` as the first C token of the group, past pragma operators and directives that leave no C tokens:
+// non-conditional directives and nested conditional groups holding only such directives.
+static bool guarded_else_follows(EmptyDirectives *state, TSLexer *lexer) {
+    const PragmaTrivia trivia = {empty_directives_skip, state};
+    unsigned depth = 0;
+    for (;;) {
+        if (!skip_directive_line(state, lexer) || !scan_pragma_spacing_with(lexer, &trivia)) return false;
+        while (lexer->lookahead == '_') {
+            if (!scan_pragma_with(lexer, &trivia) || !scan_pragma_spacing_with(lexer, &trivia)) return false;
+        }
+        if (lexer->lookahead != '#') return depth == 0 && guarded_else_keyword(lexer);
+        if (!guarded_else_skip_directive(state, lexer, &depth)) return false;
+    }
+}
+
+static bool guarded_else_keyword(TSLexer *lexer) {
+    for (const char *keyword = "else"; *keyword; keyword++) {
+        if (lexer->lookahead != *keyword) return false;
+        lexer->advance(lexer, false);
+    }
+    return scan_preproc_splices(lexer) && !preproc_word(lexer->lookahead, true);
+}
+
+// Reads the name of a directive that produces no C tokens, tracking the nesting of conditional groups; fails at a
+// directive that ends or switches the arm being inspected.
+static bool guarded_else_skip_directive(EmptyDirectives *state, TSLexer *lexer, unsigned *depth) {
+    char word[10] = {0};
+    uint32_t keyword_end = 0;
+    if (!empty_directives_at_start(state, lexer) || !empty_directives_scan_word(lexer, word, sizeof word, &keyword_end) ||
+        !empty_directives_has_keyword_end(state, keyword_end)) return false;
+    if (strcmp(word, "if") == 0 || strcmp(word, "ifdef") == 0 || strcmp(word, "ifndef") == 0) {
+        (*depth)++;
+        return true;
+    }
+    bool ends = strcmp(word, "endif") == 0;
+    if (!ends && strcmp(word, "else") != 0 && strncmp(word, "elif", 4) != 0) return true;
+    if (*depth == 0) return false;
+    if (ends) (*depth)--;
+    return true;
+}
+
+// Advances past the newline that ends the current directive, as the directive facts record it, so that comments,
+// literals, and raw strings in the directive need no lexing here.
+static bool skip_directive_line(EmptyDirectives *state, TSLexer *lexer) {
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    uint32_t end = 0;
+    if (!empty_directives_directive_end_after(state, position.bytes, &end)) return false;
+    while (position.bytes < end) {
+        if (pragma_eof(lexer)) return false;
+        lexer->advance(lexer, false);
+        lexer->get_position(lexer, &position);
+    }
+    return position.bytes == end;
 }
 
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash) {

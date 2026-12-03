@@ -164,6 +164,13 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [$.type_descriptor, sym('_explicit_macro_type_argument')],
+        [sym('_abstract_declarator'), sym('_explicit_macro_type_argument')],
+        [$.type_specifier, $.expression, sym('_empty_type_macro'), $.macro_type_specifier],
+        [sym('_type_name_specifier'), sym('_sized_bit_int_type_name'), sym('_sized_bit_int_specifier')],
+        [sym('_type_name_specifier'), sym('_explicit_macro_type_argument')],
+        [sym('_type_name_specifier'), sym('_sized_type_name'), $.sized_type_specifier],
+        [sym('_type_name_specifier'), sym('_macro_initialized_declaration'), sym('_explicit_macro_type_argument')],
         [$.sized_type_specifier, sym('_explicit_macro_type_argument')],
         [$.pointer_declarator, $.abstract_pointer_declarator, sym('_initialized_pointer_declarator')],
         [sym('_gnu_suffix_body'), $.function_declarator],
@@ -600,6 +607,9 @@ module.exports = Object.assign(
         sym('preproc_directive'),
         sym('_unterminated_raw_arg'),
         sym('_raw_argument_boundary'),
+        sym('_guarded_else_if'),
+        sym('_guarded_else_ifdef'),
+        sym('_guarded_else_ifndef'),
         sym('_gnu_suffix_start'),
         sym('_structural_gnu_suffix_start'),
       ],
@@ -615,6 +625,9 @@ module.exports = Object.assign(
         sym('_preproc_endif'),
         sym('_preproc_pragma'),
         sym('preproc_directive'),
+        sym('_guarded_else_if'),
+        sym('_guarded_else_ifdef'),
+        sym('_guarded_else_ifndef'),
       ],
 
       extras: ($) => [
@@ -627,6 +640,8 @@ module.exports = Object.assign(
       ],
 
       inline: ($) => [
+        $._block_code_item,
+        $._block_directive_item,
         $._bare_marker_initializer_declaration,
         $._unattributed_non_case_statement,
         $._single_unattributed_non_case_statement,
@@ -704,14 +719,20 @@ module.exports = Object.assign(
             $.preproc_call
           ),
 
-        _block_item: ($) =>
+        _block_item: ($) => choice($._block_code_item, $._block_directive_item),
+
+        _block_code_item: ($) =>
           choice(
             alias($._statement_function_definition, $.function_definition),
             $.linkage_specification,
             alias($._statement_declaration, $.declaration),
             $.statement,
             alias($._statement_type_definition, $.type_definition),
-            $._statement_empty_declaration,
+            $._statement_empty_declaration
+          ),
+
+        _block_directive_item: ($) =>
+          choice(
             alias(sym('preproc_if_in_statement'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_statement'), sym('preproc_ifdef')),
             $.preproc_include,
@@ -837,6 +858,17 @@ module.exports = Object.assign(
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
         ...preprocIf('', () => sym('_block_item')),
         ...preprocIf('_in_statement', () => sym('_block_item')),
+        ...preprocIf(
+          '_in_if_alternative',
+          () =>
+            seq(
+              repeat(sym('_block_directive_item')),
+              optional(seq(choice(sym('else_clause'), sym('_block_code_item')), repeat(sym('_block_item'))))
+            ),
+          0,
+          false,
+          (command) => alias(sym('_guarded_else_' + command), '#' + command)
+        ),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
         ...preprocIf('_in_enumerator_list', () => sym('_enumerator_list_item')),
@@ -1680,7 +1712,10 @@ module.exports = Object.assign(
           prec.right(
             1,
             seq(
-              field('declarator', $._declarator),
+              field(
+                'declarator',
+                choice($._declarator, alias(sym('_marked_parenthesized_pointer'), $.parenthesized_declarator))
+              ),
               field('parameters', $.parameter_list),
               optional(sym('_gnu_declarator_suffix'))
             )
@@ -1688,6 +1723,17 @@ module.exports = Object.assign(
 
         // Outranks the shift into a `function_declarator` (precedence 1) that an identifier after `(*callback)(int)` would
         // otherwise take, so a trailing marker belongs to the parameter whatever its spelling.
+        _marked_parenthesized_pointer: ($) =>
+          prec.dynamic(
+            2,
+            seq(
+              '(',
+              alias($._macro_case_macro_specifier, $.macro_specifier),
+              field('declarator', $.pointer_declarator),
+              ')'
+            )
+          ),
+
         _parameter_function_declarator: ($) =>
           prec.right(
             2,
@@ -2109,6 +2155,15 @@ module.exports = Object.assign(
               'if',
               field('condition', $.parenthesized_expression),
               field('consequence', $._single_statement),
+              repeat(
+                field(
+                  'alternative',
+                  choice(
+                    alias(sym('preproc_if_in_if_alternative'), sym('preproc_if')),
+                    alias(sym('preproc_ifdef_in_if_alternative'), sym('preproc_ifdef'))
+                  )
+                )
+              ),
               optional(field('alternative', $.else_clause))
             )
           ),
@@ -2391,7 +2446,7 @@ module.exports = Object.assign(
         cast_expression: ($) =>
           prec(PREC.CAST, seq('(', field('type', $.type_descriptor), ')', field('value', $.expression))),
 
-        type_descriptor: ($) => typeDescriptorRule($, alias($._type_name_specifier, $.type_specifier)),
+        type_descriptor: ($) => typeDescriptorRule($),
 
         sizeof_expression: ($) =>
           prec.dynamic(
@@ -2679,17 +2734,28 @@ module.exports = Object.assign(
           ),
 
         _statement_empty_declaration: ($) =>
+          choice(
+            prec.dynamic(1, seq(alias(sym('_empty_type_macro'), $.macro_type_specifier), ';')),
+            seq(
+              repeat(
+                choice(
+                  $.ms_declspec_modifier,
+                  prec.dynamic(-1, $.storage_class_specifier),
+                  prec.dynamic(-1, $.type_qualifier)
+                )
+              ),
+              $.type_specifier,
+              repeat(choice($.type_qualifier, prec.dynamic(-1, $.storage_class_specifier))),
+              ';'
+            )
+          ),
+
+        _empty_type_macro: ($) =>
           seq(
-            repeat(
-              choice(
-                $.ms_declspec_modifier,
-                prec.dynamic(-1, $.storage_class_specifier),
-                prec.dynamic(-1, $.type_qualifier)
-              )
-            ),
-            $.type_specifier,
-            repeat(choice($.type_qualifier, prec.dynamic(-1, $.storage_class_specifier))),
-            ';'
+            field('name', $.identifier),
+            '(',
+            field('type', alias(sym('_explicit_macro_type_argument'), $.type_descriptor)),
+            ')'
           ),
 
         macro_specifier: ($) => prec.dynamic(-2, field('name', reserved('marker', $.identifier))),
@@ -3166,16 +3232,25 @@ function macroAttributeArgument($, type = prec.dynamic(-1, $.type_descriptor)) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'type_qualifier' | 'attribute_specifier' | '_abstract_declarator'>} $
- * @param {import('./types/treeSitterDsl').Rule} type
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'type_qualifier' | 'attribute_specifier' | '_abstract_declarator' | '_type_name_specifier' | 'type_specifier' | 'abstract_pointer_declarator' | 'abstract_array_declarator' | 'abstract_parenthesized_declarator'>} $
+ * @param {import('./types/treeSitterDsl').Rule} [unambiguousType]
  */
-function typeDescriptorRule($, type) {
+function typeDescriptorRule($, unambiguousType) {
+  const type = field('type', alias($._type_name_specifier, $.type_specifier));
   const modifier = choice($.type_qualifier, $.attribute_specifier);
-  return seq(
-    repeat(modifier),
-    field('type', type),
-    repeat(modifier),
-    field('declarator', optional($._abstract_declarator))
+  const declarator = field('declarator', optional($._abstract_declarator));
+  if (!unambiguousType) return seq(repeat(modifier), type, repeat(modifier), declarator);
+  return choice(
+    seq(field('type', unambiguousType), declarator),
+    seq(repeat1(modifier), type, repeat(modifier), declarator),
+    seq(type, repeat1(modifier), declarator),
+    seq(
+      type,
+      field(
+        'declarator',
+        choice($.abstract_pointer_declarator, $.abstract_array_declarator, $.abstract_parenthesized_declarator)
+      )
+    )
   );
 }
 
@@ -3241,10 +3316,13 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
  *
  * @param {number} precedence
  * @param {boolean} repeatContent
+ * @param {(command: string) => import('./types/treeSitterDsl').AliasRule} opener Creates the `#if`, `#ifdef`, and
+ *   `#ifndef` tokens; the scanner emits a distinct opener for a conditional group that a grammar context recognizes
+ *   before it reaches the group's content.
  *
  * @returns {import('./types/treeSitterDsl').RuleBuilders<string, string>}
  */
-function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
+function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener = preprocessor) {
   function alternativeBlock() {
     return choice(
       ...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) =>
@@ -3258,7 +3336,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
       prec(
         precedence,
         seq(
-          preprocessor('if'),
+          opener('if'),
           field('condition', sym('_preproc_expression')),
           alias(token(/\r\n?|\n\r?/), '\n'),
           repeatContent ? repeat(content($)) : optional(content($)),
@@ -3271,7 +3349,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
       prec(
         precedence,
         seq(
-          choice(preprocessor('ifdef'), preprocessor('ifndef')),
+          choice(opener('ifdef'), opener('ifndef')),
           field('name', sym('identifier')),
           repeatContent ? repeat(content($)) : optional(content($)),
           field('alternative', optional(alternativeBlock())),

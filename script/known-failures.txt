@@ -39,7 +39,6 @@ examples/curl/lib/ftp.c
 examples/curl/lib/getinfo.c
 examples/curl/lib/hash.c
 examples/curl/lib/http.c
-examples/curl/lib/http_proxy.c
 examples/curl/lib/idn.c
 examples/curl/lib/if2ip.c
 examples/curl/lib/if2ip.h
@@ -56,7 +55,6 @@ examples/curl/lib/openldap.c
 examples/curl/lib/peer.c
 examples/curl/lib/pingpong.h
 examples/curl/lib/pop3.c
-examples/curl/lib/proxy.c
 examples/curl/lib/rand.c
 examples/curl/lib/rand.h
 examples/curl/lib/ratelimit.c
@@ -75,10 +73,7 @@ examples/curl/lib/url.c
 examples/curl/lib/vauth/digest.c
 examples/curl/lib/vauth/digest_sspi.c
 examples/curl/lib/vauth/gsasl.c
-examples/curl/lib/vdns/asyn-ares.c
-examples/curl/lib/vdns/cf-dns.c
 examples/curl/lib/vdns/dnscache.c
-examples/curl/lib/vdns/doh.c
 examples/curl/lib/vdns/hostip.c
 examples/curl/lib/vdns/hostip4.c
 examples/curl/lib/vquic/cf-quiche.c
@@ -108,7 +103,6 @@ examples/curl/src/tool_main.c
 examples/curl/src/tool_msgs.c
 examples/curl/src/tool_msgs.h
 examples/curl/src/tool_operate.c
-examples/curl/src/tool_parsecfg.c
 examples/curl/src/tool_setopt.h
 examples/curl/tests/libtest/lib1156.c
 examples/curl/tests/libtest/lib1396.c
@@ -117,7 +111,6 @@ examples/curl/tests/libtest/lib1451.c
 examples/curl/tests/libtest/lib1605.c
 examples/curl/tests/libtest/lib1989.c
 examples/curl/tests/libtest/lib2380.c
-examples/curl/tests/libtest/lib2405.c
 examples/curl/tests/libtest/lib3207.c
 examples/curl/tests/libtest/lib3595.c
 examples/curl/tests/libtest/lib3596.c
@@ -312,7 +305,6 @@ examples/git/pack-bitmap.c
 examples/git/pack-objects.c
 examples/git/pack-refs.c
 examples/git/packfile.c
-examples/git/pager.c
 examples/git/path-walk.c
 examples/git/path.c
 examples/git/pathspec.c
@@ -363,7 +355,6 @@ examples/git/t/helper/test-string-list.c
 examples/git/t/helper/test-trace2.c
 examples/git/t/t4051/appended1.c
 examples/git/t/t4051/appended2.c
-examples/git/t/unit-tests/clar/clar.c
 examples/git/t/unit-tests/clar/example/main.c
 examples/git/t/unit-tests/clar/test/main.c
 examples/git/t/unit-tests/clar/test/suites/main.c
@@ -374,7 +365,6 @@ examples/git/trace2.c
 examples/git/trace2/tr2_cfg.c
 examples/git/trailer.c
 examples/git/transport-helper.c
-examples/git/unpack-trees.c
 examples/git/upload-pack.c
 examples/git/utf8.c
 examples/git/wt-status.c
@@ -406,7 +396,6 @@ examples/libuv/src/win/fs.c
 examples/libuv/src/win/internal.h
 examples/libuv/src/win/loop-watcher.c
 examples/libuv/src/win/signal.c
-examples/libuv/src/win/thread.c
 examples/libuv/src/win/tty.c
 examples/libuv/src/win/udp.c
 examples/libuv/src/win/winapi.h
