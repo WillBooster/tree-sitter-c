@@ -429,44 +429,58 @@ static bool directive_body_command(DirectiveInput input);
 
 // code-gauge-allow functionNcss -- Physical line boundaries and lexical ownership are tracked together before resuming directive scanning.
 // code-gauge-allow functionCognitiveComplexity -- Recovery observes physical lines in raw text and preserves independently complete C tokens.
-static bool directive_raw_body_splice(DirectiveInput *input) {
-    DirectiveInput cursor = *input, boundary = *input;
-    directive_next(&cursor);
+static bool directive_raw_body_join(DirectiveInput *input, DirectiveInput *cursor) {
+    DirectiveInput boundary = *input;
+    directive_next(cursor);
     bool first = true, slash = false, joined = false, word = false, token_boundary = true, declaration = false;
-    while (directive_has(&cursor, cursor.index)) {
-        DirectiveInput here = cursor;
-        int32_t c = directive_physical_next(&cursor);
+    while (directive_has(cursor, cursor->index)) {
+        DirectiveInput here = *cursor;
+        int32_t c = directive_physical_next(cursor);
         if (directive_horizontal(c)) { word = false; token_boundary = true; continue; }
         if (directive_newline(c)) {
             word = false;
             token_boundary = true;
-            directive_body_newline(&cursor, c);
+            directive_body_newline(cursor, c);
             boundary = here;
             first = true;
             joined = slash;
             slash = false;
             continue;
         }
-        if (first && c == '#' && directive_body_command(cursor)) {
+        if (first && c == '#' && directive_body_command(*cursor)) {
             if (joined) *input = boundary;
             return joined;
         }
-        if (first && preproc_word(c, false)) declaration |= directive_body_declaration(cursor, c);
+        if (first && preproc_word(c, false)) declaration |= directive_body_declaration(*cursor, c);
         if (declaration && (c == ';' || c == '{')) return false;
-        if (c == '/' && directive_body_comment_opener(cursor, token_boundary)) {
+        if (c == '/' && directive_body_comment_opener(*cursor, token_boundary)) {
             bool line = false;
-            if (!directive_comment(&cursor, &line)) return false;
+            if (!directive_comment(cursor, &line)) return false;
             if (line) { first = true; joined = false; }
             slash = word = false;
             token_boundary = true;
             continue;
         }
-        directive_body_quoted(&cursor, c, word);
+        directive_body_quoted(cursor, c, word);
         first = false;
         word = preproc_word(c, true);
         token_boundary = c == ';' || c == '{' || c == '}' || c == ')';
         slash = c == '\\';
     }
+    return false;
+}
+
+// Raw directives starting inside the range of a scan that found no joined directive skip the scan, which keeps recovery
+// linear in the input. A fresh scan from such a start could differ only where the earlier scan read a joined directive
+// as quoted or commented text.
+static bool directive_raw_body_splice(DirectiveInput *input) {
+    DirectiveBuffer *buffer = input->buffer;
+    if (input->byte > buffer->raw_body_start && input->byte < buffer->raw_body_end) return false;
+    DirectiveInput cursor = *input;
+    uint32_t start = input->byte;
+    if (directive_raw_body_join(input, &cursor)) return true;
+    buffer->raw_body_start = start;
+    buffer->raw_body_end = cursor.byte;
     return false;
 }
 

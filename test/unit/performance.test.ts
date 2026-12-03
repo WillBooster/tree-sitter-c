@@ -50,7 +50,7 @@ test.each([
   }
 );
 
-test.each(['#pragma foo R"(\n', '#define M R"(\n'])(
+test.each(['#pragma foo R"(\n', '#define M R"(\n', '#foo R"(\n'])(
   'recovers unclosed macro raw strings on each line in linear time: %j',
   { timeout: 60_000 },
   (line) => {
