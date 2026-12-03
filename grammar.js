@@ -1079,15 +1079,12 @@ module.exports = Object.assign(
             field('type', choice($.primitive_type, $.sized_type_specifier)),
             alias($._macro_case_macro_specifier, $.macro_specifier)
           ),
-        // A marker after a built-in field type, as `__iomem` in `void __iomem *regs;`, ranks below a trailing annotation
-        // so that `int error DEPRECATED;` names `error`.
+        // A marker after a built-in field type, as `__iomem` in `void __iomem *regs;`, leads a pointer declarator, so a
+        // field name followed by a comma or an annotation stays the declarator.
         _field_post_type_marker: ($) =>
-          prec.dynamic(
-            -4,
-            seq(
-              field('type', choice($.primitive_type, alias($._sized_type_name, $.sized_type_specifier))),
-              $.macro_specifier
-            )
+          seq(
+            field('type', choice($.primitive_type, alias($._sized_type_name, $.sized_type_specifier))),
+            $.macro_specifier
           ),
 
         _guarded_type_specifiers: ($) =>
@@ -1160,7 +1157,7 @@ module.exports = Object.assign(
         _field_declaration_specifiers: ($) =>
           seq(
             repeat($._declaration_modifiers),
-            choice(field('type', alias($._type_name_specifier, $.type_specifier)), sym('_field_post_type_marker')),
+            field('type', alias($._type_name_specifier, $.type_specifier)),
             repeat($._non_macro_declaration_modifiers)
           ),
 
@@ -1786,8 +1783,15 @@ module.exports = Object.assign(
 
         field_declaration: ($) =>
           seq(
-            $._field_declaration_specifiers,
-            optional(seq($._field_declaration_declarator, repeat($.macro_specifier))),
+            choice(
+              seq($._field_declaration_specifiers, optional($._field_declaration_declarator)),
+              seq(
+                repeat($._declaration_modifiers),
+                sym('_field_post_type_marker'),
+                field('declarator', alias($.pointer_field_declarator, $.pointer_declarator))
+              )
+            ),
+            repeat($.macro_specifier),
             optional($.attribute_specifier),
             ';'
           ),

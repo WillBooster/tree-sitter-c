@@ -8520,39 +8520,35 @@
       ]
     },
     "_field_post_type_marker": {
-      "type": "PREC_DYNAMIC",
-      "value": -4,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "FIELD",
-            "name": "type",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "primitive_type"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
                   "type": "SYMBOL",
-                  "name": "primitive_type"
+                  "name": "_sized_type_name"
                 },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_sized_type_name"
-                  },
-                  "named": true,
-                  "value": "sized_type_specifier"
-                }
-              ]
-            }
-          },
-          {
-            "type": "SYMBOL",
-            "name": "macro_specifier"
+                "named": true,
+                "value": "sized_type_specifier"
+              }
+            ]
           }
-        ]
-      }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "macro_specifier"
+        }
+      ]
     },
     "_guarded_type_specifiers": {
       "type": "PREC_DYNAMIC",
@@ -8890,26 +8886,17 @@
           }
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "FIELD",
-              "name": "type",
-              "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_type_name_specifier"
-                },
-                "named": true,
-                "value": "type_specifier"
-              }
-            },
-            {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "ALIAS",
+            "content": {
               "type": "SYMBOL",
-              "name": "_field_post_type_marker"
-            }
-          ]
+              "name": "_type_name_specifier"
+            },
+            "named": true,
+            "value": "type_specifier"
+          }
         },
         {
           "type": "REPEAT",
@@ -15186,10 +15173,6 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_field_declaration_specifiers"
-        },
-        {
           "type": "CHOICE",
           "members": [
             {
@@ -15197,21 +15180,59 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_field_declaration_declarator"
+                  "name": "_field_declaration_specifiers"
                 },
                 {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "macro_specifier"
-                  }
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_field_declaration_declarator"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
                 }
               ]
             },
             {
-              "type": "BLANK"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_declaration_modifiers"
+                  }
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_field_post_type_marker"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "declarator",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "pointer_field_declarator"
+                    },
+                    "named": true,
+                    "value": "pointer_declarator"
+                  }
+                }
+              ]
             }
           ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "macro_specifier"
+          }
         },
         {
           "type": "CHOICE",
