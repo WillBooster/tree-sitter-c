@@ -115,7 +115,7 @@ static bool conditional_macro_qualifier_declarator(TSLexer *lexer, const Conditi
         char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
         MacroName name = {.ascii = true, .capacity = sizeof(word) - 1, .word = word};
         if (!conditional_macro_word(lexer, &name, escaped)) return false;
-        if (!name.ascii || !function_macro_attribute_keyword(word, true)) return true;
+        if (!name.ascii || !function_macro_trailing_keyword(word)) return true;
         if (!conditional_macro_skip_lines(lexer, symbols, &escaped)) return false;
         if (lexer->lookahead != '(') return true;
         if (!conditional_macro_modifier_group(lexer, symbols, word, &escaped)) return false;
@@ -163,7 +163,7 @@ static bool conditional_macro_reserved_word(const ConditionalMacroSymbols *symbo
 }
 
 static bool conditional_macro_modifier_group(TSLexer *lexer, const ConditionalMacroSymbols *symbols, const char *word, bool *escaped) {
-    if (!function_macro_attribute_keyword(word, true) || lexer->lookahead != '(') return true;
+    if (!function_macro_trailing_keyword(word) || lexer->lookahead != '(') return true;
     return function_macro_modifier_balanced(lexer, '(', ')', &(PragmaTrivia){symbols->skip_empty, symbols->empty_context}) && conditional_macro_skip_lines(lexer, symbols, escaped);
 }
 

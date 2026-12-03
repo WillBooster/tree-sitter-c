@@ -88,7 +88,7 @@ static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool esc
 static bool function_macro_scalar_type_keyword(const char *word);
 static bool function_macro_type_keyword(const char *word);
 static bool function_macro_object_prefix_keyword(const char *word);
-static bool function_macro_attribute_keyword(const char *word, bool trailing);
+static bool function_macro_trailing_keyword(const char *word);
 static bool function_macro_unmarked_call(const MacroName *name, bool try_trailing);
 static bool function_macro_reserved_suffix(const char *word);
 static bool function_macro_gnu_attribute(const char *word);
@@ -426,7 +426,7 @@ static bool function_macro_encoded_literal(TSLexer *lexer);
 
 static bool function_macro_unmarked_call(const MacroName *name, bool try_trailing) {
     if (!name->ascii) return true;
-    return try_trailing ? !function_macro_reserved_suffix(name->word) : !function_macro_attribute_keyword(name->word, true);
+    return try_trailing ? !function_macro_reserved_suffix(name->word) : !function_macro_trailing_keyword(name->word);
 }
 
 static bool function_macro_suffix_from_open(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool initializer) {
@@ -437,7 +437,7 @@ static bool function_macro_suffix_from_open(TSLexer *lexer, const MacroAttribute
 
 static bool function_macro_trailing_name(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols) {
     if (name->ascii && function_macro_reserved_suffix(name->word)) return false;
-    if (!name->ascii || !function_macro_attribute_keyword(name->word, true)) return function_macro_trailing_argument_prefix(lexer, symbols);
+    if (!name->ascii || !function_macro_trailing_keyword(name->word)) return function_macro_trailing_argument_prefix(lexer, symbols);
     return function_macro_suffix_from_open(lexer, symbols, false);
 }
 
@@ -698,8 +698,7 @@ static bool function_macro_object_prefix_keyword(const char *word) {
         sizeof(function_macro_object_prefix_keywords) / sizeof(function_macro_object_prefix_keywords[0]));
 }
 
-static bool function_macro_attribute_keyword(const char *word, bool trailing) {
-    if (!trailing) return function_macro_keyword(word);
+static bool function_macro_trailing_keyword(const char *word) {
     return strcmp(word, pragma_word) == 0 || function_macro_word_in(word, function_macro_group_modifiers,
         sizeof(function_macro_group_modifiers) / sizeof(function_macro_group_modifiers[0]));
 }
