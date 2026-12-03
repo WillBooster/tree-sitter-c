@@ -54,7 +54,9 @@ test.each(['#define M R"(\n', '# /* */ define M R"(\n'])(
   'recovers an unclosed macro raw string on each line in linear time: %j',
   { timeout: 60_000 },
   (line) => {
-    expectAverageCpuTimeLinear(line.repeat(200), line.repeat(2000), true);
+    for (const suffix of ['', '#include <stddef.h>\n']) {
+      expectAverageCpuTimeLinear(line.repeat(200) + suffix, line.repeat(2000) + suffix, true);
+    }
   }
 );
 

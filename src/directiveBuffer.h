@@ -39,8 +39,8 @@ typedef struct {
     const uint32_t *raw_directive_start;
     // The range of the last raw-body scan that found no joined directive.
     uint32_t raw_body_start, raw_body_end;
-    // One past the start of a raw-body comment scan that reached the end of the input without a stop, or zero.
-    uint32_t raw_comment_exhausted;
+    // The range of the last raw-body comment scan that ended without a stop.
+    uint32_t raw_comment_start, raw_comment_end;
     // The characters stored last, as `DirectiveScan` keeps those it reads.
     uint64_t recent;
     // Whether the current segment recorded a null directive or a line-end barrier, which the reverse pass carries, and

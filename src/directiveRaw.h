@@ -290,26 +290,30 @@ static bool directive_raw_body_splice(DirectiveInput *input) {
     return false;
 }
 
-// A scan starting after one that reached the end of the input without a stop would reach it too, so it is skipped,
-// which keeps recovery linear in the input.
+// Raw directives starting inside the range of a comment scan that ended without a stop skip the scan, which keeps
+// recovery linear in the input: such a scan would end at the same directive or end of input without a stop.
 static void directive_raw_body_comment(DirectiveInput *input) {
     DirectiveBuffer *buffer = input->buffer;
-    if (buffer->raw_comment_exhausted && input->byte >= buffer->raw_comment_exhausted) return;
+    if (input->byte > buffer->raw_comment_start && input->byte < buffer->raw_comment_end) return;
     DirectiveInput cursor = *input;
     bool unfinished = false;
     while (directive_peek(&cursor) == '\n') {
         DirectiveInput boundary = cursor;
         directive_next(&cursor);
         if (directive_recovery_hash(&cursor)) {
-            if (unfinished) *input = boundary;
-            return;
+            if (unfinished) {
+                *input = boundary;
+                return;
+            }
+            break;
         }
         while (directive_has(&cursor, cursor.index) && directive_peek(&cursor) != '\n') {
             int32_t c = directive_next(&cursor);
             if (!unfinished) unfinished = directive_recovery_unclosed_comment(&cursor, c);
         }
     }
-    if (!directive_has(&cursor, cursor.index)) buffer->raw_comment_exhausted = input->byte + 1;
+    buffer->raw_comment_start = input->byte;
+    buffer->raw_comment_end = cursor.byte;
 }
 
 // Only a macro replacement list ends at its recovery boundary; any other unclosed raw string runs to the end of the input.
