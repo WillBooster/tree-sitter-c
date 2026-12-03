@@ -4,16 +4,18 @@
 
 #include "directiveBuffer.h"
 
-typedef enum { MACRO_OTHER, MACRO_ANNOTATION, MACRO_TYPE_WORD, MACRO_BIT_INT, MACRO_EMPTY } MacroRole;
+typedef enum { MACRO_OTHER, MACRO_ANNOTATION, MACRO_TYPE_WORD, MACRO_BIT_INT, MACRO_EMPTY, MACRO_ANNOTATION_CALL } MacroRole;
 
 typedef struct {
     uint32_t start;
     MacroRole role;
 } MacroDefinition;
 
+enum { ANNOTATION_OBJECT_NAMES = 1, ANNOTATION_CALL_NAMES = 2 };
+
 typedef struct {
     uint32_t child, next, current, count, capacity;
-    int32_t character;
+    uint8_t character, name_kinds;
     MacroDefinition *definitions;
 } AnnotationName;
 
@@ -26,7 +28,8 @@ typedef struct {
 typedef struct {
     AnnotationName *names;
     uint32_t count, capacity;
-    bool nonascii, boolean_override[2];
+    uint8_t escaped_name_kinds;
+    bool boolean_override[2];
     AnnotationBranch *branches;
     uint32_t depth, branch_capacity;
 } ParameterAnnotations;
@@ -37,7 +40,7 @@ static uint32_t annotation_edge(ParameterAnnotations *index, uint32_t parent, in
     if (child || !create) return child;
     if (!directive_grow_items((void **)&index->names, index->count, &index->capacity, sizeof(*index->names))) return 0;
     child = index->count++;
-    index->names[child] = (AnnotationName){.character = c, .next = index->names[parent].child};
+    index->names[child] = (AnnotationName){.character = (uint8_t)c, .next = index->names[parent].child};
     index->names[parent].child = child;
     return child;
 }
@@ -290,7 +293,16 @@ static bool annotation_character(DirectiveInput *input, bool continuation, int32
 
 static bool annotation_type_word(const char *word, MacroRole *role, bool *sized);
 
+static MacroRole annotation_object_definition(DirectiveInput input);
+
 static MacroRole annotation_definition(DirectiveInput input) {
+    if (directive_peek(&input) != '(') return annotation_object_definition(input);
+    directive_next(&input);
+    if (!annotation_complete_group(&input, '(', ')')) return MACRO_OTHER;
+    return annotation_replacement(input) != MACRO_OTHER ? MACRO_ANNOTATION_CALL : MACRO_OTHER;
+}
+
+static MacroRole annotation_object_definition(DirectiveInput input) {
     MacroRole role = annotation_replacement(input);
     if (role != MACRO_OTHER) return role;
     bool sized = true;
@@ -331,6 +343,7 @@ static bool annotation_type_word(const char *word, MacroRole *role, bool *sized)
 }
 
 static void annotation_record_boolean(ParameterAnnotations *index, DirectiveInput input, bool define, AnnotationActivity activity);
+static void annotation_store_name(ParameterAnnotations *index, DirectiveInput name, DirectiveInput *end, MacroRole role);
 static void annotation_record_role(AnnotationName *entry, DirectiveInput *input, MacroRole role);
 
 static void annotation_record(ParameterAnnotations *index, DirectiveInput input, bool define) {
@@ -343,19 +356,28 @@ static void annotation_record(ParameterAnnotations *index, DirectiveInput input,
     if (!annotation_character(&input, false, &value)) return;
     while (annotation_character(&input, true, &value)) {}
     MacroRole role = define && activity == ANNOTATION_ALWAYS ? annotation_definition(input) : MACRO_OTHER;
-    bool active = role != MACRO_OTHER;
     if (!index->count) {
-        if (!active || !directive_grow_items((void **)&index->names, 0, &index->capacity, sizeof(*index->names))) return;
+        if (role == MACRO_OTHER || !directive_grow_items((void **)&index->names, 0, &index->capacity, sizeof(*index->names))) return;
         index->names[index->count++] = (AnnotationName){0};
     }
+    annotation_store_name(index, name, &input, role);
+}
+
+static void annotation_store_name(ParameterAnnotations *index, DirectiveInput name, DirectiveInput *end, MacroRole role) {
+    bool active = role != MACRO_OTHER;
+    unsigned kind = role == MACRO_ANNOTATION_CALL ? ANNOTATION_CALL_NAMES : active ? ANNOTATION_OBJECT_NAMES : 0;
+    index->names[0].name_kinds |= kind;
     uint32_t id = 0;
-    while (name.byte < input.byte) {
+    int32_t value;
+    while (name.byte < end->byte) {
         annotation_character(&name, id != 0, &value);
-        index->nonascii |= active && value >= 128;
+        bool first = id == 0;
+        if (value >= 128) index->escaped_name_kinds |= kind;
         id = annotation_child(index, id, value, active);
         if (!id) return;
+        if (first) index->names[id].name_kinds |= kind;
     }
-    annotation_record_role(&index->names[id], &input, role);
+    annotation_record_role(&index->names[id], end, role);
 }
 
 // Only an object-like definition shadows a bare C23 Boolean keyword in later conditions.

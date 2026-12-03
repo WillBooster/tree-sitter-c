@@ -612,6 +612,7 @@ module.exports = Object.assign(
         [$._parameter_pointer_declarator, $.pointer_declarator],
         [$._declarator, $._leading_macro_call_expression, $.macro_specifier],
         [$._parameter_pointer_declarator, $.pointer_declarator, $.abstract_pointer_declarator],
+        [$._parameter_pointer_declarator, $.abstract_pointer_declarator],
         [$._parameter_declarator, $.macro_specifier],
         [$.pointer_declarator],
         [$.pointer_declarator, $._initialized_declarator],
@@ -694,6 +695,7 @@ module.exports = Object.assign(
         sym('_known_type_word'),
         sym('_known_bit_int'),
         sym('_known_empty_macro'),
+        sym('_known_annotation_call'),
       ],
 
       mergeableExternals: () => [
@@ -1525,7 +1527,11 @@ module.exports = Object.assign(
         // as `FOO` in `int *CC FOO[3]`. It is not valid right after `*`, where it would take the operand of an
         // expression reading such as `foo(width * HEIGHT)`.
         _parameter_pointer_declarator: ($) => {
-          const modifier = pointerDeclaratorModifier($, $._conditional_macro_specifier);
+          const modifier = pointerDeclaratorModifier(
+            $,
+            $._conditional_macro_specifier,
+            alias(sym('_proved_pointer_macro_call'), $.call_expression)
+          );
           return prec.right(
             seq(
               ...pointerDeclaratorHead($),
@@ -1558,6 +1564,13 @@ module.exports = Object.assign(
             )
           );
         },
+
+        _proved_pointer_macro_call: ($) =>
+          leadingMacroCallRule(
+            $,
+            0,
+            alias(choice(sym('_known_annotation_call'), sym('_trailing_macro_attribute_name')), $.identifier)
+          ),
 
         // A first leading marker with arguments, as in `const void *__sized_by(n) buffer`, outranks the reading of its
         // name and arguments as a function declarator whose following name is a trailing annotation (-1), whatever the
@@ -1714,7 +1727,13 @@ module.exports = Object.assign(
               seq(
                 optional(prec.dynamic(2, $.ms_call_modifier)),
                 '*',
-                repeat(pointerDeclaratorModifier($, knownMacroSpecifier($))),
+                repeat(
+                  pointerDeclaratorModifier(
+                    $,
+                    knownMacroSpecifier($),
+                    alias(sym('_proved_pointer_macro_call'), $.call_expression)
+                  )
+                ),
                 field('declarator', optional($._abstract_declarator))
               )
             )
@@ -2140,7 +2159,7 @@ module.exports = Object.assign(
               choice(
                 $.attribute_specifier,
                 alias($._trailing_macro_specifier, $.macro_specifier),
-                alias($._trailing_macro_call_expression, $.call_expression)
+                alias(choice($._trailing_macro_call_expression, sym('_proved_pointer_macro_call')), $.call_expression)
               )
             )
           ),

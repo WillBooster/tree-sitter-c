@@ -13848,6 +13848,15 @@
                 {
                   "type": "SYMBOL",
                   "name": "_conditional_macro_specifier"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_proved_pointer_macro_call"
+                  },
+                  "named": true,
+                  "value": "call_expression"
                 }
               ]
             }
@@ -13907,6 +13916,15 @@
                         {
                           "type": "SYMBOL",
                           "name": "_conditional_macro_specifier"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_proved_pointer_macro_call"
+                          },
+                          "named": true,
+                          "value": "call_expression"
                         }
                       ]
                     }
@@ -13995,6 +14013,15 @@
                             {
                               "type": "SYMBOL",
                               "name": "_conditional_macro_specifier"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_proved_pointer_macro_call"
+                              },
+                              "named": true,
+                              "value": "call_expression"
                             }
                           ]
                         },
@@ -14061,6 +14088,50 @@
                 ]
               }
             ]
+          }
+        ]
+      }
+    },
+    "_proved_pointer_macro_call": {
+      "type": "PREC_DYNAMIC",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "function",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_known_annotation_call"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_trailing_macro_attribute_name"
+                  }
+                ]
+              },
+              "named": true,
+              "value": "identifier"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "arguments",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_parameter_macro_argument_list"
+              },
+              "named": true,
+              "value": "argument_list"
+            }
           }
         ]
       }
@@ -17707,6 +17778,15 @@
                     },
                     "named": true,
                     "value": "macro_specifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_proved_pointer_macro_call"
+                    },
+                    "named": true,
+                    "value": "call_expression"
                   }
                 ]
               }
@@ -40664,8 +40744,17 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "_trailing_macro_call_expression"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_trailing_macro_call_expression"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_proved_pointer_macro_call"
+                    }
+                  ]
                 },
                 "named": true,
                 "value": "call_expression"
@@ -52081,6 +52170,10 @@
       "abstract_pointer_declarator"
     ],
     [
+      "_parameter_pointer_declarator",
+      "abstract_pointer_declarator"
+    ],
+    [
       "_parameter_declarator",
       "macro_specifier"
     ],
@@ -52378,6 +52471,10 @@
     {
       "type": "SYMBOL",
       "name": "_known_empty_macro"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_known_annotation_call"
     }
   ],
   "inline": [

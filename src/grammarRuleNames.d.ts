@@ -148,6 +148,7 @@ export type GrammarRuleName =
   | '_preproc_macro_piece'
   | '_preproc_newline'
   | '_preproc_number'
+  | '_proved_pointer_macro_call'
   | '_proved_preproc_macro_name'
   | '_raw_string_macro_type_arguments'
   | '_raw_string_type_argument'

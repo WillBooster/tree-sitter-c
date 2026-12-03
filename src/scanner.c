@@ -57,6 +57,7 @@ enum TokenType {
     KNOWN_TYPE_WORD,
     KNOWN_BIT_INT,
     KNOWN_EMPTY_MACRO,
+    KNOWN_ANNOTATION_CALL,
     TOKEN_COUNT
 };
 
@@ -101,6 +102,8 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
 static bool is_c_space(int32_t c);
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
 static int32_t scan_prefix_name(TSLexer *lexer, MacroName *name, bool escaped, void *context);
+static bool annotation_hint_starts(ParameterAnnotations *index, int32_t c, bool escaped, unsigned hints);
+static bool annotation_call_follows(TSLexer *lexer, EmptyDirectives *state);
 static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, bool *consumed);
 
 void *tree_sitter_c_external_scanner_create(void) {
@@ -153,15 +156,17 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
     return scan_c_token_slow(scanner, lexer, valid_symbols);
 }
 
-static inline bool any_annotation_hint_valid(const bool *valid_symbols) {
-    return valid_symbols[KNOWN_PARAMETER_ANNOTATION] || valid_symbols[KNOWN_TYPE_WORD] || valid_symbols[KNOWN_BIT_INT] || valid_symbols[KNOWN_EMPTY_MACRO];
+static inline unsigned annotation_hints(const bool *valid_symbols) {
+    unsigned kinds = valid_symbols[KNOWN_ANNOTATION_CALL] ? ANNOTATION_CALL_NAMES : 0;
+    if (valid_symbols[KNOWN_PARAMETER_ANNOTATION] || valid_symbols[KNOWN_TYPE_WORD] || valid_symbols[KNOWN_BIT_INT] || valid_symbols[KNOWN_EMPTY_MACRO]) kinds |= ANNOTATION_OBJECT_NAMES;
+    return kinds;
 }
 
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols) {
     if (c == '#') return state->directive_starts.count > 0;
     if (c == '[') return valid_symbols[BRACED_MACRO_TYPE_START];
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
-    return any_annotation_hint_valid(valid_symbols) || any_attribute_valid(c, valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
+    return annotation_hints(valid_symbols) || any_attribute_valid(c, valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
         (c == '_' && valid_symbols[PRAGMA_OPERATOR] && state->pragmas);
 }
 
@@ -198,7 +203,7 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
     int32_t peeked = peek_after_ascii_spaces(lexer);
     if (peeked >= 0) {
         bool ident = starts_macro_scan(peeked, false) &&
-            (any_annotation_hint_valid(valid_symbols) || any_attribute_valid((uint32_t)peeked, valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
+            (annotation_hints(valid_symbols) || any_attribute_valid((uint32_t)peeked, valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
              (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state)));
         if (!ident && !(peeked == '#' && empty_directives_has_directives(state)) &&
             !(peeked == '[' && valid_symbols[BRACED_MACRO_TYPE_START])) {
@@ -241,8 +246,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && BARE_OBJECT_SUFFIX_START == 36 && KNOWN_EMPTY_MACRO == 41 && TOKEN_COUNT == 42, "check the external-token mask when scanner slots change");
-    if (valid_symbols[BARE_OBJECT_SUFFIX_START] || valid_symbols[PREPROC_MACRO_PUNCTUATION] || any_annotation_hint_valid(valid_symbols)) return false;
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && BARE_OBJECT_SUFFIX_START == 36 && KNOWN_ANNOTATION_CALL == 42 && TOKEN_COUNT == 43, "check the external-token mask when scanner slots change");
+    if (valid_symbols[BARE_OBJECT_SUFFIX_START] || valid_symbols[PREPROC_MACRO_PUNCTUATION] || annotation_hints(valid_symbols)) return false;
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -438,14 +443,9 @@ static bool is_c_space(int32_t c) {
     return c == ' ' || (uint32_t)(c - '\t') <= '\r' - '\t';
 }
 
-// code-gauge-allow functionNcss -- A lookup miss hands the same source position back to declaration lookahead.
 static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, bool *consumed) {
-    if (!any_annotation_hint_valid(valid_symbols)) return false;
-    ParameterAnnotations *index = &scanner_directives(scanner)->annotations;
-    if (!index->count) return false;
-    if (consumed_backslash || lexer->lookahead == '\\') {
-        if (!index->nonascii) return false;
-    } else if (!annotation_child(index, 0, lexer->lookahead, false)) return false;
+    EmptyDirectives *state = scanner_directives(scanner);
+    if (!state || !annotation_hint_starts(&state->annotations, lexer->lookahead, consumed_backslash, annotation_hints(valid_symbols))) return false;
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
     if (scanner->retry.annotation_retry == position.bytes + 1) {
@@ -457,13 +457,13 @@ static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *
     else lexer->get_checkpoint(lexer, &start);
     *consumed = true;
     MacroRole role;
-    annotation_scan(index, lexer, consumed_backslash, NULL, &role);
+    annotation_scan(&state->annotations, lexer, consumed_backslash, NULL, &role);
     static const TSSymbol tokens[] = {
         [MACRO_ANNOTATION] = KNOWN_PARAMETER_ANNOTATION, [MACRO_TYPE_WORD] = KNOWN_TYPE_WORD,
-        [MACRO_BIT_INT] = KNOWN_BIT_INT, [MACRO_EMPTY] = KNOWN_EMPTY_MACRO,
+        [MACRO_BIT_INT] = KNOWN_BIT_INT, [MACRO_EMPTY] = KNOWN_EMPTY_MACRO, [MACRO_ANNOTATION_CALL] = KNOWN_ANNOTATION_CALL,
     };
     TSSymbol token = tokens[role];
-    if (role != MACRO_OTHER && valid_symbols[token]) {
+    if (role != MACRO_OTHER && valid_symbols[token] && (role != MACRO_ANNOTATION_CALL || annotation_call_follows(lexer, state))) {
         scanner->retry.annotation_retry = 0;
         lexer->result_symbol = token;
         return true;
@@ -475,9 +475,26 @@ static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *
     return true;
 }
 
+static bool annotation_hint_starts(ParameterAnnotations *index, int32_t c, bool escaped, unsigned hints) {
+    if (!hints || !index->count) return false;
+    if (escaped || c == '\\') return (index->escaped_name_kinds & hints) != 0;
+    uint32_t first = annotation_child(index, 0, c, false);
+    return first && (index->names[first].name_kinds & hints);
+}
+
+static bool annotation_call_follows(TSLexer *lexer, EmptyDirectives *state) {
+    if (lexer->lookahead == '(') return true;
+    TSLexerCheckpoint name_end;
+    lexer->get_mark_end_checkpoint(lexer, &name_end);
+    bool escaped = false;
+    bool call = function_macro_tail_spacing(lexer, &escaped, &(PragmaTrivia){empty_directives_skip, state}) && !escaped && lexer->lookahead == '(';
+    lexer->mark_end_at(lexer, &name_end);
+    return call;
+}
+
 static int32_t scan_prefix_name(TSLexer *lexer, MacroName *name, bool escaped, void *context) {
     EmptyDirectives *state = context;
-    if (!state || !state->annotations.count) return attribute_prefix_plain_name(lexer, name, escaped);
+    if (!state || !state->annotations.count || !(state->annotations.names[0].name_kinds & ANNOTATION_OBJECT_NAMES)) return attribute_prefix_plain_name(lexer, name, escaped);
     MacroRole role;
     if (!annotation_scan(&state->annotations, lexer, escaped, name, &role)) return PREFIX_OTHER;
     if (role == MACRO_ANNOTATION || role == MACRO_EMPTY) return PREFIX_KNOWN_ANNOTATION;

@@ -59,9 +59,10 @@ test('keeps declaration names and parameter types distinct from trailing annotat
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
   const source = `typedef int options_t;
 #define EMPTY
+#define PARAM_NOTE(...)
 struct Entry { int *member EMPTY; };
 typedef int *handle_t EMPTY;
-int *create(options_t *, const char **argv EMPTY, int (count) EMPTY);
+int *create(options_t *, const char **argv EMPTY, int (count) EMPTY, int *EMPTY PARAM_NOTE(k + 1), int *PARAM_NOTE);
 int *create_int(int);
 int *create_void(void);
 int *factory(int (*callback)(int));
@@ -87,8 +88,14 @@ int run(int value) { return callback(value); }
         .slice(1, 3)
         .map((param) => param.childForFieldName('declarator')?.text)
     ).toEqual(['**argv', '(count)']);
+    const parameters = tree.rootNode.descendantsOfType('parameter_declaration');
+    expect(parameters[3]?.childForFieldName('declarator')?.type).toBe('abstract_pointer_declarator');
+    expect(parameters[4]?.childForFieldName('declarator')?.childForFieldName('declarator')?.text).toBe('PARAM_NOTE');
     expect(tree.rootNode.descendantsOfType('type_identifier').some((node) => node.text === 'options_t')).toBe(true);
-    expect(tree.rootNode.descendantsOfType('call_expression').map((node) => node.text)).toEqual(['callback(value)']);
+    expect(tree.rootNode.descendantsOfType('call_expression').map((node) => node.text)).toEqual([
+      'PARAM_NOTE(k + 1)',
+      'callback(value)',
+    ]);
   } finally {
     tree.delete();
     parser.delete();
