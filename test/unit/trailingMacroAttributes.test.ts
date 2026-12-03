@@ -127,17 +127,17 @@ test('keeps parameter-list wrappers available instead of treating them as traili
   }
 });
 
-test('retains the array name when an unsupported bare marker follows it', async () => {
+test('retains the array name and its trailing bare marker', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
   const source = '#define HIDDEN\nextern const char messages[] HIDDEN;\nint after(void) { return 0; }\n';
   const tree = parser.parse(source)!;
   try {
     const declaration = tree.rootNode.descendantsOfType('declaration')[0]!;
-    expect(declaration.childForFieldName('declarator')?.text).toBe('messages[]');
-    expect(declaration.descendantsOfType('array_declarator')[0]?.childForFieldName('declarator')?.text).toBe(
-      'messages'
-    );
+    const object = declaration.childForFieldName('declarator')!;
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(object.descendantsOfType('array_declarator')[0]?.childForFieldName('declarator')?.text).toBe('messages');
+    expect(object.descendantsOfType('macro_specifier')[0]?.text).toBe('HIDDEN');
     expect(tree.rootNode.descendantsOfType('function_definition').map((node) => node.text)).toEqual([
       'int after(void) { return 0; }',
     ]);

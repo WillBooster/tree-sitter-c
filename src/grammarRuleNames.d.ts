@@ -148,6 +148,8 @@ export type GrammarRuleName =
   | '_top_level_expression_statement'
   | '_top_level_item'
   | '_top_level_statement'
+  | '_trailing_gnu_initializer'
+  | '_trailing_gnu_object'
   | '_trailing_macro_attribute_specifier'
   | '_trailing_macro_call_expression'
   | '_trailing_macro_modified_declaration'

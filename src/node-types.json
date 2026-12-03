@@ -857,6 +857,10 @@
           "named": true
         },
         {
+          "type": "macro_specifier",
+          "named": true
+        },
+        {
           "type": "primitive_type",
           "named": true
         },

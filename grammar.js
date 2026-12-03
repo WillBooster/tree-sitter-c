@@ -164,6 +164,8 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [sym('_declarator'), sym('_gnu_attributed_declarator')],
+        [$.macro_specifier, sym('_function_macro_specifier')],
         [sym('_gnu_declarator_suffix'), $.function_declarator],
         [$._declarator, $._declaration_declarator],
         [$._declarator, $._macro_declaration_declarator],
@@ -1050,10 +1052,32 @@ module.exports = Object.assign(
           seq(
             sym('_trailing_object_declaration_start'),
             declarationSpecifiers($, true),
-            field('declarator', $._trailing_macro_object_declarator),
-            repeat1(alias($._trailing_macro_attribute_specifier, $.attribute_specifier)),
+            choice(
+              seq(
+                field('declarator', $._trailing_macro_object_declarator),
+                repeat1(alias($._trailing_macro_attribute_specifier, $.attribute_specifier))
+              ),
+              seq(
+                field(
+                  'declarator',
+                  choice(
+                    alias(sym('_trailing_gnu_object'), $.attributed_declarator),
+                    alias(sym('_trailing_gnu_initializer'), $.init_declarator)
+                  )
+                ),
+                optional(seq(',', $._declaration_declarators))
+              )
+            ),
             ';'
           ),
+        _trailing_gnu_object: ($) =>
+          seq(
+            $._trailing_macro_object_declarator,
+            repeat1(alias($._trailing_macro_attribute_specifier, $.attribute_specifier)),
+            sym('_gnu_declarator_suffix')
+          ),
+        _trailing_gnu_initializer: ($) =>
+          initDeclaratorRule($, alias(sym('_trailing_gnu_object'), $.attributed_declarator)),
 
         _trailing_macro_object_declarator: ($) =>
           choice($.identifier, alias($._trailing_macro_pointer_declarator, $.pointer_declarator)),
@@ -1494,11 +1518,26 @@ module.exports = Object.assign(
 
         attributed_declarator: ($) => seq($._unattributed_declarator, repeat1($.attribute_declaration)),
         _gnu_attributed_declarator: ($) =>
-          prec.dynamic(-1, prec.right(seq($._declarator, sym('_gnu_declarator_suffix')))),
+          prec.dynamic(
+            -1,
+            prec.right(
+              choice(
+                seq($._declarator, sym('_gnu_declarator_suffix')),
+                seq($.array_declarator, repeat1($.macro_specifier))
+              )
+            )
+          ),
         _gnu_declarator_suffix: ($) => {
           const gnu = choice($.attribute_specifier, $.gnu_asm_expression);
           const macro = alias($.preproc_call_expression, $.call_expression);
-          return prec.right(1, seq(gnu, repeat(choice(gnu, $.attribute_declaration, macro))));
+          return prec.right(
+            1,
+            seq(
+              repeat(macro),
+              gnu,
+              repeat(choice(gnu, $.attribute_declaration, macro, prec.dynamic(2, $.macro_specifier)))
+            )
+          );
         },
         attributed_field_declarator: ($) => seq($._unattributed_field_declarator, repeat1($.attribute_declaration)),
         attributed_type_declarator: ($) => seq($._unattributed_type_declarator, repeat1($.attribute_declaration)),
@@ -1567,7 +1606,7 @@ module.exports = Object.assign(
 
         function_declarator: ($) =>
           prec.right(
-            1,
+            0,
             seq(
               field('declarator', $._declarator),
               field('parameters', $.parameter_list),
