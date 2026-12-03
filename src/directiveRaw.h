@@ -151,6 +151,8 @@ static bool directive_recovery_unclosed_comment(DirectiveInput *input, int32_t c
     return false;
 }
 
+static bool directive_body_command(DirectiveInput input);
+
 static bool directive_recovery_hash(DirectiveInput *input) {
     for (;;) {
         int32_t c;
@@ -161,7 +163,8 @@ static bool directive_recovery_hash(DirectiveInput *input) {
         if (comment.byte > comment.buffer->last_comment_close || !directive_comment(&comment, &single)) break;
         *input = comment;
     }
-    return directive_peek(input) == '#';
+    DirectiveInput hash = *input;
+    return directive_next(&hash) == '#' && directive_body_command(hash);
 }
 
 static bool directive_body_declaration(DirectiveInput input, int32_t c) {
@@ -199,8 +202,6 @@ static bool directive_body_comment_opener(DirectiveInput cursor, bool boundary) 
     return next == '*' || (boundary && next == '/');
 }
 
-static bool directive_body_command(DirectiveInput input);
-
 // An unclosed block comment ends the scan at its opener, so later scans resume after it.
 static bool directive_body_comment(DirectiveInput *cursor, DirectiveInput opener, bool *line) {
     bool unclosed = directive_peek(cursor) == '*' && opener.byte > cursor->buffer->last_comment_close;
@@ -211,29 +212,38 @@ static bool directive_body_comment(DirectiveInput *cursor, DirectiveInput opener
     return true;
 }
 
+typedef struct {
+    bool word, number, token_boundary, slash;
+} DirectiveBodyToken;
+
+static void directive_body_token(DirectiveInput *cursor, int32_t c, DirectiveBodyToken *token);
+
 // code-gauge-allow functionNcss -- Physical line boundaries and lexical ownership are tracked together before resuming directive scanning.
 // code-gauge-allow functionCognitiveComplexity -- Recovery observes physical lines in raw text and preserves independently complete C tokens.
 static bool directive_raw_body_join(DirectiveInput *input, DirectiveInput *cursor) {
     DirectiveInput boundary = *input;
     directive_next(cursor);
-    bool first = true, slash = false, joined = false, word = false, token_boundary = true, declaration = false, line_comment = false;
+    DirectiveBodyToken token = {.token_boundary = true};
+    bool first = true, joined = false, declaration = false, line_comment = false;
     while (directive_has(cursor, cursor->index)) {
         DirectiveInput here = *cursor;
         int32_t c = directive_physical_next(cursor);
-        if (directive_horizontal(c)) { word = false; token_boundary = true; continue; }
+        if (directive_horizontal(c)) {
+            token = (DirectiveBodyToken){.token_boundary = true, .slash = token.slash};
+            continue;
+        }
         if (directive_newline(c)) {
-            word = false;
-            token_boundary = true;
             directive_body_newline(cursor, c);
             boundary = here;
             first = true;
-            joined = slash;
-            slash = line_comment = false;
+            joined = token.slash;
+            token = (DirectiveBodyToken){.token_boundary = true};
+            line_comment = false;
             continue;
         }
         // A line comment keeps the scan on its physical line, so a trailing backslash still joins the next line.
         if (line_comment) {
-            slash = c == '\\';
+            token.slash = c == '\\';
             continue;
         }
         if (first && c == '#' && directive_body_command(*cursor)) {
@@ -242,21 +252,28 @@ static bool directive_raw_body_join(DirectiveInput *input, DirectiveInput *curso
         }
         if (first && preproc_word(c, false)) declaration |= directive_body_declaration(*cursor, c);
         if (declaration && (c == ';' || c == '{')) return false;
-        if (c == '/' && directive_body_comment_opener(*cursor, token_boundary)) {
+        if (c == '/' && directive_body_comment_opener(*cursor, token.token_boundary)) {
             line_comment = directive_peek(cursor) == '/';
             bool line = false;
             if (!line_comment && !directive_body_comment(cursor, here, &line)) return false;
-            slash = word = false;
-            token_boundary = true;
+            token = (DirectiveBodyToken){.token_boundary = true};
             continue;
         }
-        directive_body_quoted(cursor, c, word);
+        directive_body_token(cursor, c, &token);
         first = false;
-        word = preproc_word(c, true);
-        token_boundary = c == ';' || c == '{' || c == '}' || c == ')';
-        slash = c == '\\';
     }
     return false;
+}
+
+// Skips quoted text and tracks the token around `c`, treating a quote inside a number as a digit separator.
+static void directive_body_token(DirectiveInput *cursor, int32_t c, DirectiveBodyToken *token) {
+    bool separator = token->number && c == '\'' && preproc_digit_separator_follower(directive_peek(cursor));
+    if (!separator) directive_body_quoted(cursor, c, token->word);
+    token->number = separator || (token->number && (preproc_word(c, true) || c == '.')) ||
+        (!token->word && c >= '0' && c <= '9');
+    token->word = separator || preproc_word(c, true);
+    token->token_boundary = c == ';' || c == '{' || c == '}' || c == ')';
+    token->slash = c == '\\';
 }
 
 // Raw directives starting inside the range of a scan that found no joined directive skip the scan, which keeps recovery

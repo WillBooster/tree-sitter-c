@@ -441,12 +441,15 @@ test.each([
     '\n',
     'z\n',
     'unfinished\n',
-    'echo first \\\n',
+    '\necho first \\\n',
     '# shell comment\necho first \\\n',
-    '  int total = (V) + \\\n',
-    '/* comment\necho first \\\n',
-    '"hello \\\n',
-    '// comment \\\n',
+    '\n  int total = (V) + \\\n',
+    '\n/* comment\necho first \\\n',
+    '\n"hello \\\n',
+    '\n// comment \\\n',
+    '\n# shell comment\n/* unclosed comment\n',
+    '\n/* comment\n# shell comment \\\n',
+    "\nint x = 1'000 + ';' + \\\n",
   ]) {
     expectRecoveredDirective(`#define MSG R"tag(${body}${directive}\nint next;\n`, type);
   }
