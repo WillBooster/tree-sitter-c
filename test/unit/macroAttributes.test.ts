@@ -1686,7 +1686,7 @@ test('retains braced declarator-macro fields and following assignments at declar
     expect(macroCalls.map(({ node }) => node.text)).toEqual([
       'ARRAY(global_values, {1, 2})',
       'ARRAY(first, {1, 2})',
-      'NAME(initialized, {0})',
+      'NAME(initialized, {0}) EMPTY __attribute__((unused))',
       'ARRAY(values, {1, 2})',
       'ARRAY(values, {1, 2})',
     ]);
@@ -1717,7 +1717,10 @@ test('retains braced declarator-macro fields and following assignments at declar
     ).toEqual(['ARRAY(first, {1, 2})', 'second = 3']);
     expect(
       declarations
-        .find((node) => node.childForFieldName('declarator')?.text === 'NAME(initialized, {0}) = 4')
+        .find(
+          (node) =>
+            node.childForFieldName('declarator')?.text === 'NAME(initialized, {0}) EMPTY __attribute__((unused)) = 4'
+        )
         ?.childForFieldName('declarator')
         ?.childForFieldName('value')?.text
     ).toBe('4');

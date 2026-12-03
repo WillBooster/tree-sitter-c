@@ -1187,6 +1187,7 @@ module.exports = Object.assign(
           );
           const postModifier = choice(
             $._non_macro_declaration_modifiers,
+            knownMacroSpecifier($),
             alias($._post_type_macro_attribute_suffix, $.attribute_specifier)
           );
           return choice(
@@ -3396,7 +3397,7 @@ function gnuObjectAttributes($, form) {
   if (form === 'bare') return prec.right(seq(sym('_bare_object_suffix_start'), afterBare, anchored));
   const tail = choice(seq(optional(afterBare), anchored), prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, afterBare));
   const afterCall = seq(macro, repeat(grouped), optional(tail));
-  const known = seq(repeat1(knownMacroSpecifier($)), optional(afterCall));
+  const known = seq(repeat1(knownMacroSpecifier($)), optional(choice(anchored, afterCall)));
   return prec.right(choice(anchored, known, afterCall, seq($.gnu_asm_expression, choice(tail, afterCall))));
 }
 

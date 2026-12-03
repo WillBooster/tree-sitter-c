@@ -201,7 +201,7 @@ and the structural argument group in `parameters`, so a physical semicolon, comm
 terminates that role without absorbing the next declaration or statement. Retain this guarded alternative and its
 `_declarator` supertype alias in custom declaration-item and function-definition builders. Derived grammars with
 constructor syntax keep their ordinary constructor preference; use guarded macro-call initializer/body alternatives
-where that ordinary route cannot complete. A braced macro declarator can carry an assembler name and GNU attributes after its argument group. A following object name uses the annotation alternative. Normal and old-style GNU nested
+where that ordinary route cannot complete. A braced macro declarator can carry an assembler name and GNU attributes after its argument group. A locally defined empty or attribute-only macro can follow the braced call on either path. A following object name uses the annotation alternative. Normal and old-style GNU nested
 function definitions retain the same guarded/marked type and annotation alternatives as top-level definitions. Macro calls and
 marked function headers remain structural; they do not resolve preprocessing or name bindings.
 
