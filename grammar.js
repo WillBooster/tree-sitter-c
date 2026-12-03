@@ -2305,7 +2305,12 @@ module.exports = Object.assign(
         binary_expression: ($) => {
           return choice(
             ...BINARY_OPERATORS.map(([operator, precedence]) => {
-              const body = seq(field('left', $.expression), field('operator', operator), field('right', $.expression));
+              const body = seq(
+                field('left', $.expression),
+                field('operator', operator),
+                ...(operator === '&&' || operator === '||' ? [repeat(logicalDirective('prefix'))] : []),
+                field('right', $.expression)
+              );
               return prec.left(precedence, operator === '&&' ? prec.dynamic(1, body) : body);
             })
           );
