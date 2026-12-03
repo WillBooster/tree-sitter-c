@@ -142,7 +142,7 @@ unanchored macro types globally.
 Without these adapters, braced parameters, default arguments, or direct initializers can become annotations and lose
 their declaration boundaries. Copy the scanner headers from the same published C version
 as the grammar, update its external-token enum, then regenerate the derived parser.
-The `_gnu_suffix_call_start` guard recognizes a call immediately before a literal GNU attribute or assembler label. It checks a single parenthesized argument group. The probe stops after 128 lexer steps so a missing closing parenthesis cannot make repeated calls scan the rest of the file. Quoted strings and comments are scanned as units. A call following a physical attribute uses the argument grammar directly.
+The `_gnu_suffix_call_start` guard recognizes consecutive calls before a literal GNU attribute or assembler label. All argument groups share a 128-step lookahead budget, which bounds the cost of a long chain or an unmatched parenthesis. Quoted strings and comments are scanned as units. A call following a physical attribute uses the argument grammar directly.
 
 Scalar and array declarations can carry trailing GNU attributes in an `attributed_declarator`. An `init_declarator` holds the attributed declarator and its initializer, including in a comma-separated list. A call such as `ALIGN(8)` can precede or follow the GNU attribute. A bare marker after the attribute can also stay with the same object. A function declarator can own its attributes directly.
 
