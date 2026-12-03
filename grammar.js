@@ -587,6 +587,9 @@ module.exports = Object.assign(
         sym('preproc_directive'),
         sym('_unterminated_raw_arg'),
         sym('_raw_argument_boundary'),
+        sym('_guarded_else_if'),
+        sym('_guarded_else_ifdef'),
+        sym('_guarded_else_ifndef'),
       ],
 
       mergeableExternals: () => [
@@ -600,6 +603,9 @@ module.exports = Object.assign(
         sym('_preproc_endif'),
         sym('_preproc_pragma'),
         sym('preproc_directive'),
+        sym('_guarded_else_if'),
+        sym('_guarded_else_ifdef'),
+        sym('_guarded_else_ifndef'),
       ],
 
       extras: ($) => [
@@ -611,6 +617,8 @@ module.exports = Object.assign(
       ],
 
       inline: ($) => [
+        $._block_code_item,
+        $._block_directive_item,
         $._bare_marker_initializer_declaration,
         $._unattributed_non_case_statement,
         $._single_unattributed_non_case_statement,
@@ -688,14 +696,20 @@ module.exports = Object.assign(
             $.preproc_call
           ),
 
-        _block_item: ($) =>
+        _block_item: ($) => choice($._block_code_item, $._block_directive_item),
+
+        _block_code_item: ($) =>
           choice(
             alias($._statement_function_definition, $.function_definition),
             $.linkage_specification,
             alias($._statement_declaration, $.declaration),
             $.statement,
             alias($._statement_type_definition, $.type_definition),
-            $._statement_empty_declaration,
+            $._statement_empty_declaration
+          ),
+
+        _block_directive_item: ($) =>
+          choice(
             alias(sym('preproc_if_in_statement'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_statement'), sym('preproc_ifdef')),
             $.preproc_include,
@@ -821,6 +835,23 @@ module.exports = Object.assign(
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
         ...preprocIf('', () => sym('_block_item')),
         ...preprocIf('_in_statement', () => sym('_block_item')),
+        ...preprocIf('_in_logical_prefix', () =>
+          choice(seq(sym('expression'), field('operator', choice('&&', '||'))), logicalDirective('prefix'))
+        ),
+        ...preprocIf('_in_logical_suffix', () =>
+          choice(seq(field('operator', choice('&&', '||')), sym('expression')), logicalDirective('suffix'))
+        ),
+        ...preprocIf(
+          '_in_if_alternative',
+          () =>
+            seq(
+              repeat(sym('_block_directive_item')),
+              optional(seq(choice(sym('else_clause'), sym('_block_code_item')), repeat(sym('_block_item'))))
+            ),
+          0,
+          false,
+          (command) => alias(sym('_guarded_else_' + command), '#' + command)
+        ),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
         ...preprocIf('_in_enumerator_list', () => sym('_enumerator_list_item')),
@@ -1998,6 +2029,15 @@ module.exports = Object.assign(
               'if',
               field('condition', $.parenthesized_expression),
               field('consequence', $._single_statement),
+              repeat(
+                field(
+                  'alternative',
+                  choice(
+                    alias(sym('preproc_if_in_if_alternative'), sym('preproc_if')),
+                    alias(sym('preproc_ifdef_in_if_alternative'), sym('preproc_ifdef'))
+                  )
+                )
+              ),
               optional(field('alternative', $.else_clause))
             )
           ),
@@ -2147,7 +2187,7 @@ module.exports = Object.assign(
               field('initializer', alias($._for_empty_declaration, $.declaration)),
               seq(field('initializer', optional(choice($.expression, $.comma_expression))), ';')
             ),
-            field('condition', optional(choice($.expression, $.comma_expression))),
+            optional(field('condition', guardedLogicalEdges(choice($.expression, $.comma_expression)))),
             ';',
             field('update', optional(choice($.expression, $.comma_expression)))
           ),
@@ -2265,7 +2305,12 @@ module.exports = Object.assign(
         binary_expression: ($) => {
           return choice(
             ...BINARY_OPERATORS.map(([operator, precedence]) => {
-              const body = seq(field('left', $.expression), field('operator', operator), field('right', $.expression));
+              const body = seq(
+                field('left', $.expression),
+                field('operator', operator),
+                ...(operator === '&&' || operator === '||' ? [repeat(logicalDirective('prefix'))] : []),
+                field('right', $.expression)
+              );
               return prec.left(precedence, operator === '&&' ? prec.dynamic(1, body) : body);
             })
           );
@@ -2447,7 +2492,8 @@ module.exports = Object.assign(
         _compound_literal_storage_class_specifier: () =>
           choice('static', 'constexpr', 'register', 'thread_local', '_Thread_local', '__thread'),
 
-        parenthesized_expression: ($) => seq('(', choice($.expression, $.comma_expression, $.compound_statement), ')'),
+        parenthesized_expression: ($) =>
+          seq('(', choice($.compound_statement, guardedLogicalEdges(choice($.expression, $.comma_expression))), ')'),
 
         initializer_list: ($) => seq('{', optional($._initializer_sequence), '}'),
 
@@ -3118,10 +3164,13 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
  *
  * @param {number} precedence
  * @param {boolean} repeatContent
+ * @param {(command: string) => import('./types/treeSitterDsl').AliasRule} opener Creates the `#if`, `#ifdef`, and
+ *   `#ifndef` tokens; the scanner emits a distinct opener for a conditional group that a grammar context recognizes
+ *   before it reaches the group's content.
  *
  * @returns {import('./types/treeSitterDsl').RuleBuilders<string, string>}
  */
-function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
+function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener = preprocessor) {
   function alternativeBlock() {
     return choice(
       ...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) =>
@@ -3135,7 +3184,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
       prec(
         precedence,
         seq(
-          preprocessor('if'),
+          opener('if'),
           field('condition', sym('_preproc_expression')),
           alias(token(/\r\n?|\n\r?/), '\n'),
           repeatContent ? repeat(content($)) : optional(content($)),
@@ -3148,7 +3197,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
       prec(
         precedence,
         seq(
-          choice(preprocessor('ifdef'), preprocessor('ifndef')),
+          choice(opener('ifdef'), opener('ifndef')),
           field('name', sym('identifier')),
           repeatContent ? repeat(content($)) : optional(content($)),
           field('alternative', optional(alternativeBlock())),
@@ -3182,6 +3231,23 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true) {
         )
       ),
   };
+}
+
+/**
+ * @param {import('./types/treeSitterDsl').Rule} condition
+ *
+ * @returns {import('./types/treeSitterDsl').SeqRule}
+ */
+function guardedLogicalEdges(condition) {
+  return seq(repeat(logicalDirective('prefix')), condition, repeat(logicalDirective('suffix')));
+}
+
+/** @param {'prefix' | 'suffix'} edge */
+function logicalDirective(edge) {
+  return choice(
+    alias(sym('preproc_if_in_logical_' + edge), sym('preproc_if')),
+    alias(sym('preproc_ifdef_in_logical_' + edge), sym('preproc_ifdef'))
+  );
 }
 
 /**

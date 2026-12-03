@@ -1,4 +1,3 @@
-examples/curl/docs/examples/block_ip.c
 examples/curl/docs/examples/log_failed_transfers.c
 examples/curl/docs/examples/multi-formadd.c
 examples/curl/docs/examples/multi-legacy.c
@@ -24,7 +23,6 @@ examples/curl/lib/content_encoding.c
 examples/curl/lib/cookie.h
 examples/curl/lib/curl_addrinfo.c
 examples/curl/lib/curl_ntlm_core.c
-examples/curl/lib/curl_sasl.c
 examples/curl/lib/curl_setup.h
 examples/curl/lib/curl_trc.c
 examples/curl/lib/curl_trc.h
@@ -40,7 +38,6 @@ examples/curl/lib/ftp.c
 examples/curl/lib/getinfo.c
 examples/curl/lib/hash.c
 examples/curl/lib/http.c
-examples/curl/lib/http_proxy.c
 examples/curl/lib/idn.c
 examples/curl/lib/if2ip.c
 examples/curl/lib/if2ip.h
@@ -53,11 +50,9 @@ examples/curl/lib/mime.h
 examples/curl/lib/multi.c
 examples/curl/lib/multiif.h
 examples/curl/lib/netrc.c
-examples/curl/lib/openldap.c
 examples/curl/lib/peer.c
 examples/curl/lib/pingpong.h
 examples/curl/lib/pop3.c
-examples/curl/lib/proxy.c
 examples/curl/lib/rand.c
 examples/curl/lib/rand.h
 examples/curl/lib/ratelimit.c
@@ -71,15 +66,11 @@ examples/curl/lib/socketpair.c
 examples/curl/lib/socks.c
 examples/curl/lib/strerror.c
 examples/curl/lib/thrdpool.c
-examples/curl/lib/transfer.c
 examples/curl/lib/url.c
 examples/curl/lib/vauth/digest.c
 examples/curl/lib/vauth/digest_sspi.c
 examples/curl/lib/vauth/gsasl.c
-examples/curl/lib/vdns/asyn-ares.c
-examples/curl/lib/vdns/cf-dns.c
 examples/curl/lib/vdns/dnscache.c
-examples/curl/lib/vdns/doh.c
 examples/curl/lib/vdns/hostip.c
 examples/curl/lib/vdns/hostip4.c
 examples/curl/lib/vquic/cf-ngtcp2-proxy.c
@@ -98,19 +89,16 @@ examples/curl/lib/vtls/wolfssl.c
 examples/curl/projects/OS400/os400sys.c
 examples/curl/projects/vms/curl_crtl_init.c
 examples/curl/src/config2setopts.c
-examples/curl/src/tool_cb_hdr.c
 examples/curl/src/tool_cb_rea.c
 examples/curl/src/tool_cb_soc.c
 examples/curl/src/tool_cb_wrt.c
 examples/curl/src/tool_doswin.c
 examples/curl/src/tool_easysrc.h
-examples/curl/src/tool_formparse.c
 examples/curl/src/tool_help.c
 examples/curl/src/tool_main.c
 examples/curl/src/tool_msgs.c
 examples/curl/src/tool_msgs.h
 examples/curl/src/tool_operate.c
-examples/curl/src/tool_parsecfg.c
 examples/curl/src/tool_setopt.h
 examples/curl/tests/http/testenv/mod_curltest/mod_curltest.c
 examples/curl/tests/libtest/lib1156.c
@@ -120,11 +108,9 @@ examples/curl/tests/libtest/lib1451.c
 examples/curl/tests/libtest/lib1605.c
 examples/curl/tests/libtest/lib1989.c
 examples/curl/tests/libtest/lib2380.c
-examples/curl/tests/libtest/lib2405.c
 examples/curl/tests/libtest/lib3207.c
 examples/curl/tests/libtest/lib3595.c
 examples/curl/tests/libtest/lib3596.c
-examples/curl/tests/libtest/lib518.c
 examples/curl/tests/libtest/lib537.c
 examples/curl/tests/libtest/lib670.c
 examples/curl/tests/server/dnsd.c
@@ -304,7 +290,6 @@ examples/git/diffcore-rename.c
 examples/git/dir.c
 examples/git/entry.c
 examples/git/environment.c
-examples/git/exec-cmd.c
 examples/git/fetch-pack.c
 examples/git/fmt-merge-msg.c
 examples/git/fsck.c
@@ -340,7 +325,6 @@ examples/git/pack-bitmap.c
 examples/git/pack-objects.c
 examples/git/pack-refs.c
 examples/git/packfile.c
-examples/git/pager.c
 examples/git/parse.c
 examples/git/patch-ids.c
 examples/git/path-walk.c
@@ -400,7 +384,6 @@ examples/git/t/helper/test-string-list.c
 examples/git/t/helper/test-trace2.c
 examples/git/t/t4051/appended1.c
 examples/git/t/t4051/appended2.c
-examples/git/t/unit-tests/clar/clar.c
 examples/git/t/unit-tests/clar/example/main.c
 examples/git/t/unit-tests/clar/test/main.c
 examples/git/t/unit-tests/clar/test/suites/main.c
@@ -412,7 +395,6 @@ examples/git/trace2.c
 examples/git/trace2/tr2_cfg.c
 examples/git/trailer.c
 examples/git/transport-helper.c
-examples/git/unpack-trees.c
 examples/git/upload-pack.c
 examples/git/utf8.c
 examples/git/wt-status.c
@@ -435,7 +417,6 @@ examples/libuv/src/unix/os390-syscalls.c
 examples/libuv/src/unix/process.c
 examples/libuv/src/unix/signal.c
 examples/libuv/src/unix/stream.c
-examples/libuv/src/unix/tcp.c
 examples/libuv/src/unix/udp.c
 examples/libuv/src/uv-common.c
 examples/libuv/src/uv-data-getter-setters.c

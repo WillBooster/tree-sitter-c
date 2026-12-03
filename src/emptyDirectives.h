@@ -22,7 +22,8 @@ typedef struct {
 } DirectiveCarry;
 
 typedef struct {
-    bool beginning, pending, operand, pragma_pending, pragma_newline, pragma_name;
+    // `directive` is whether the line being read began with a directive's `#`.
+    bool beginning, pending, operand, pragma_pending, pragma_newline, pragma_name, directive;
     unsigned pragma_depth, header;
     DirectiveKind kind;
     // `comment_start` is the first comment after a pending `#`, or 0.
@@ -326,6 +327,7 @@ static bool directive_units_plain_keyword(DirectiveUnitsSlice slice, uint32_t *i
 // code-gauge-allow functionParameterCount -- Commits starts, conditional depth, ends, and line-end spans for one unbuffered directive.
 static bool directive_units_record_plain(EmptyDirectives *state, DirectiveBuffer *buffer, DirectiveUnitsSlice slice, const DirectiveWord *word, DirectiveKind kind, uint32_t hash, uint32_t kw_end, uint32_t nl, bool has_operand) {
     directive_offset_push(&state->directive_starts, buffer, slice.base_byte + hash * slice.size);
+    directive_offset_push(&state->directive_line_ends, buffer, slice.base_byte + (nl + 1) * slice.size);
     bool ignored = buffer->conditional_depth > 0;
     if (strcmp(word->directive, "if") == 0 || strcmp(word->directive, "ifdef") == 0 || strcmp(word->directive, "ifndef") == 0) buffer->conditional_depth++;
     else if (strcmp(word->directive, "endif") == 0 && buffer->conditional_depth) buffer->conditional_depth--;
@@ -644,6 +646,7 @@ static void directive_start_hash(EmptyDirectives *state, DirectiveInput *input, 
     line->comment_start = 0;
     directive_offset_push(&state->directive_starts, input->buffer, line->start);
     if (directive_try_plain_directive(state, input, line)) return;
+    line->directive = true;
     line->beginning = false;
     line->pending = true;
 }
@@ -685,6 +688,7 @@ static void directive_record_plain_directive(EmptyDirectives *state, DirectiveIn
     if (!directive_requires_operand(kind) || ignored || has_operand) directive_offset_push(&state->directive_ends, buffer, kw_end_byte);
     directive_advance_plain(input, nl - input->index);
     directive_next(input);
+    directive_offset_push(&state->directive_line_ends, buffer, directive_byte(input));
     line->beginning = true;
     line->pending = false;
     if (kind == DIRECTIVE_CONDITION || (directive_requires_operand(kind) && !has_operand)) directive_barrier(state, input);
@@ -924,6 +928,8 @@ static void directive_line_end(EmptyDirectives *state, DirectiveInput *input, Di
     input->buffer->raw_directive_start = NULL;
     directive_complete_required(state, input, line);
     if (line->pending) directive_record(state, input, line, directive_byte(input));
+    if (line->directive) directive_offset_push(&state->directive_line_ends, input->buffer, directive_byte(input));
+    line->directive = false;
     line->beginning = true;
     line->pending = false;
     bool required = line->kind == DIRECTIVE_CONDITION ||
