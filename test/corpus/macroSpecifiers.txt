@@ -284,7 +284,7 @@ int reserved(const char **argv __maybe_unused, void *arg __unused, int (*hook)(v
 int returning(int **called(int) ATTR(4));
 int bounds(char *buf __counted_by(len), int len, void *data GUARDED_BY(lock), char **names ATTR(), int types ATTR(int, long));
 int ordinary(int count unused, char buffer[] unused, int size attr(1), int *CC UPPER(size));
-void abstract(int *CC UNUSED, int (**CC UNUSED)(int));
+void abstract(int *CC [[gnu::may_alias]] UNUSED, int (**CC UNUSED)(int));
 int leading(int *CC pointer, char **CC strings, int *CC callback(int), int *CC __restrict restricted);
 int upper(int *CC BUFFER[3], char *CC ARGS[], int *CC HANDLER(int), int *CC ANNOTATED(int) UNUSED);
 void bounded(const void *__sized_by(n) source, const void *_LIBC_SIZE(n) __dst, void *__unsafe_indexable *__counted_by(count) results);
@@ -531,6 +531,10 @@ int following(void) { return 0; }
           declarator: (abstract_pointer_declarator
             (macro_specifier
               name: (identifier))
+            (attribute_declaration
+              (attribute
+                prefix: (identifier)
+                name: (identifier)))
             (macro_specifier
               name: (identifier))))
         (parameter_declaration
@@ -579,8 +583,8 @@ int following(void) { return 0; }
           declarator: (pointer_declarator
             (macro_specifier
               name: (identifier))
-            (macro_specifier
-              name: (identifier))
+            (ms_pointer_modifier
+              (ms_restrict_modifier))
             declarator: (identifier))))))
   (declaration
     type: (primitive_type)

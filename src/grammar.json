@@ -7501,22 +7501,16 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SYMBOL",
-                "name": "attribute_declaration"
-              }
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SYMBOL",
-                "name": "ms_pointer_modifier"
-              }
-            },
-            {
-              "type": "REPEAT",
-              "content": {
                 "type": "CHOICE",
                 "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_declaration"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "ms_pointer_modifier"
+                  },
                   {
                     "type": "SYMBOL",
                     "name": "type_qualifier"
@@ -10004,22 +9998,16 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "SYMBOL",
-              "name": "attribute_declaration"
-            }
-          },
-          {
-            "type": "REPEAT",
-            "content": {
-              "type": "SYMBOL",
-              "name": "ms_pointer_modifier"
-            }
-          },
-          {
-            "type": "REPEAT",
-            "content": {
               "type": "CHOICE",
               "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "attribute_declaration"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "ms_pointer_modifier"
+                },
                 {
                   "type": "SYMBOL",
                   "name": "type_qualifier"
@@ -13118,22 +13106,16 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "SYMBOL",
-              "name": "attribute_declaration"
-            }
-          },
-          {
-            "type": "REPEAT",
-            "content": {
-              "type": "SYMBOL",
-              "name": "ms_pointer_modifier"
-            }
-          },
-          {
-            "type": "REPEAT",
-            "content": {
               "type": "CHOICE",
               "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "attribute_declaration"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "ms_pointer_modifier"
+                },
                 {
                   "type": "SYMBOL",
                   "name": "type_qualifier"
@@ -13432,22 +13414,16 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "SYMBOL",
-              "name": "attribute_declaration"
-            }
-          },
-          {
-            "type": "REPEAT",
-            "content": {
-              "type": "SYMBOL",
-              "name": "ms_pointer_modifier"
-            }
-          },
-          {
-            "type": "REPEAT",
-            "content": {
               "type": "CHOICE",
               "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "attribute_declaration"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "ms_pointer_modifier"
+                },
                 {
                   "type": "SYMBOL",
                   "name": "type_qualifier"
@@ -13499,6 +13475,14 @@
                     "content": {
                       "type": "CHOICE",
                       "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "attribute_declaration"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "ms_pointer_modifier"
+                        },
                         {
                           "type": "SYMBOL",
                           "name": "type_qualifier"
@@ -13579,6 +13563,14 @@
                         {
                           "type": "CHOICE",
                           "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "attribute_declaration"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "ms_pointer_modifier"
+                            },
                             {
                               "type": "SYMBOL",
                               "name": "type_qualifier"
@@ -16052,22 +16044,16 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "SYMBOL",
-              "name": "attribute_declaration"
-            }
-          },
-          {
-            "type": "REPEAT",
-            "content": {
-              "type": "SYMBOL",
-              "name": "ms_pointer_modifier"
-            }
-          },
-          {
-            "type": "REPEAT",
-            "content": {
               "type": "CHOICE",
               "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "attribute_declaration"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "ms_pointer_modifier"
+                },
                 {
                   "type": "SYMBOL",
                   "name": "type_qualifier"
@@ -16168,22 +16154,16 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SYMBOL",
-                "name": "attribute_declaration"
-              }
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SYMBOL",
-                "name": "ms_pointer_modifier"
-              }
-            },
-            {
-              "type": "REPEAT",
-              "content": {
                 "type": "CHOICE",
                 "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_declaration"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "ms_pointer_modifier"
+                  },
                   {
                     "type": "SYMBOL",
                     "name": "type_qualifier"
@@ -16285,22 +16265,16 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SYMBOL",
-                "name": "attribute_declaration"
-              }
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SYMBOL",
-                "name": "ms_pointer_modifier"
-              }
-            },
-            {
-              "type": "REPEAT",
-              "content": {
                 "type": "CHOICE",
                 "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_declaration"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "ms_pointer_modifier"
+                  },
                   {
                     "type": "SYMBOL",
                     "name": "type_qualifier"
@@ -16390,22 +16364,16 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SYMBOL",
-                "name": "attribute_declaration"
-              }
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SYMBOL",
-                "name": "ms_pointer_modifier"
-              }
-            },
-            {
-              "type": "REPEAT",
-              "content": {
                 "type": "CHOICE",
                 "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_declaration"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "ms_pointer_modifier"
+                  },
                   {
                     "type": "SYMBOL",
                     "name": "type_qualifier"
@@ -16413,6 +16381,14 @@
                   {
                     "type": "SYMBOL",
                     "name": "attribute_specifier"
+                  },
+                  {
+                    "type": "PREC",
+                    "value": -1,
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "ms_call_modifier"
+                    }
                   },
                   {
                     "type": "ALIAS",
@@ -16431,14 +16407,6 @@
                     },
                     "named": true,
                     "value": "macro_specifier"
-                  },
-                  {
-                    "type": "PREC",
-                    "value": -1,
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "ms_call_modifier"
-                    }
                   }
                 ]
               }
@@ -17942,22 +17910,16 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "SYMBOL",
-              "name": "attribute_declaration"
-            }
-          },
-          {
-            "type": "REPEAT",
-            "content": {
-              "type": "SYMBOL",
-              "name": "ms_pointer_modifier"
-            }
-          },
-          {
-            "type": "REPEAT",
-            "content": {
               "type": "CHOICE",
               "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "attribute_declaration"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "ms_pointer_modifier"
+                },
                 {
                   "type": "SYMBOL",
                   "name": "type_qualifier"
@@ -49766,6 +49728,21 @@
     ],
     [
       "_trailing_macro_pointer_declarator"
+    ],
+    [
+      "_declarator",
+      "attributed_declarator",
+      "macro_specifier"
+    ],
+    [
+      "_type_declarator",
+      "attributed_type_declarator",
+      "macro_specifier"
+    ],
+    [
+      "_field_declarator",
+      "attributed_field_declarator",
+      "macro_specifier"
     ],
     [
       "_trailing_macro_object_declarator",
