@@ -1090,17 +1090,16 @@ module.exports = Object.assign(
         _macro_case_field_declarator: ($) =>
           choice(
             alias($._macro_case_identifier, sym('field_identifier')),
-            alias(
-              prec(
-                1,
-                seq(
-                  field('declarator', sym('_macro_case_field_declarator')),
-                  '[',
-                  field('size', optional(choice($.expression, '*'))),
-                  ']'
-                )
-              ),
-              $.array_declarator
+            alias(sym('_macro_case_array_field_declarator'), $.array_declarator)
+          ),
+        _macro_case_array_field_declarator: ($) =>
+          prec(
+            1,
+            seq(
+              field('declarator', sym('_macro_case_field_declarator')),
+              '[',
+              field('size', optional(choice($.expression, '*'))),
+              ']'
             )
           ),
 
