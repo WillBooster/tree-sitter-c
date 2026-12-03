@@ -13214,8 +13214,12 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "type_qualifier"
+                    "type": "PREC_DYNAMIC",
+                    "value": 1,
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "type_qualifier"
+                    }
                   },
                   {
                     "type": "SYMBOL",
@@ -13301,8 +13305,12 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "type_qualifier"
+                    "type": "PREC_DYNAMIC",
+                    "value": 1,
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "type_qualifier"
+                    }
                   },
                   {
                     "type": "SYMBOL",

@@ -3038,7 +3038,7 @@ function abstractPointerDeclaratorRule($, declarator) {
         '*',
         repeat($.attribute_declaration),
         repeat($.ms_pointer_modifier),
-        repeat(choice($.type_qualifier, $.attribute_specifier, prec(-1, $.ms_call_modifier))),
+        repeat(choice(prec.dynamic(1, $.type_qualifier), $.attribute_specifier, prec(-1, $.ms_call_modifier))),
         field('declarator', optional(declarator))
       )
     )

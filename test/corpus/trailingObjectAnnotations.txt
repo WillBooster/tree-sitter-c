@@ -50,7 +50,7 @@ typedef unsigned long storage_t;
 static int kept __attribute__((used));
 static int initialized __attribute__((used)) = 1,
   *pointer __asm__("object_pointer") __attribute__((used)) ALIGN(sizeof(long double)) = 0,
-  (*callback)(void) __attribute__((used)) ALIGN_AS(int (*)(int)) HEADER(RESOLVE(<stdint.h>)) ALIGN(SIZE(const storage_t *)) = 0,
+  (*callback)(void) __attribute__((used)) ALIGN_AS(int (*)(int)) HEADER(RESOLVE(<stdint.h>)) ALIGN(SIZE(const storage_t *)) ALIGN(SIZE(storage_t (*const)(int))) = 0,
   array[2] [[maybe_unused]] ProjectUnused ALIGN(8) ALIGN(MAX(PLATFORM_CACHE_LINE_ALIGNMENT_BYTES,
                               MAX(NETWORK_DMA_MINIMUM_ALIGNMENT_BYTES, PLATFORM_CACHE_LINE_ALIGNMENT_BYTES))) __attribute__((used)) __attribute__((aligned(8))) KEEP = {1, 2};
 int first ALIGN(8) __attribute__((used)) SECTION(.data.objects) ALIGN(BASE_ALIGN \
@@ -138,7 +138,22 @@ int (CALLING_CONVENTION *slot)(int, storage_t *) __attribute__((used));
                 (type_descriptor
                   (type_qualifier)
                   (type_identifier)
-                  (abstract_pointer_declarator)))))))
+                  (abstract_pointer_declarator))))))
+        (call_expression
+          (identifier)
+          (argument_list
+            (call_expression
+              (identifier)
+              (argument_list
+                (call_expression
+                  (call_expression
+                    (identifier)
+                    (argument_list
+                      (pointer_expression
+                        (identifier))))
+                  (argument_list
+                    (type_descriptor
+                      (primitive_type)))))))))
       (number_literal))
     (init_declarator
       (attributed_declarator
