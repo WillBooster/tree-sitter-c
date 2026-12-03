@@ -208,9 +208,10 @@ Annotation declarations use `_macro_modified_declaration`, `_macro_declaration_s
 overrides when extending C. Keep `_macro_only_declaration` as a complete semicolon-terminated item in header, block and for-declaration contexts. Allow
 `_macro_declaration_specifiers` in function definitions so their bodies stay attached. The annotation declarator uses
 `function_declarator` to retain trailing macro calls.
-The separate `_trailing_macro_modified_declaration` route uses public declaration specifiers and
-`_trailing_macro_object_declarator` / `_trailing_macro_pointer_declarator`; adapt these header rules when
-overriding declaration or declarator behavior.
+When overriding header declarations, retain the ordinary `_declaration_declarators` list. Its uninitialized
+and initialized items share `_gnu_attributed_declarator`, which attaches the suffix to a complete
+`_trailing_macro_object_declarator`. Keep the initializer alternatives in `_gnu_attributed_init_declarator`
+when overriding how individual items parse.
 
 Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier or a single-word type qualifier,
 followed by `#endif` and a declaration prefix. Comments, blank lines and line splices in trivia are accepted.
