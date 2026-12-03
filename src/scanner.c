@@ -21,7 +21,6 @@ enum TokenType {
     POST_TYPE_FUNCTION_ATTRIBUTE_START,
     POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX,
     TRAILING_MACRO_ATTRIBUTE_NAME,
-    TRAILING_OBJECT_DECLARATION_START,
     CONDITIONAL_MARKER_IFDEF,
     CONDITIONAL_MARKER_IFNDEF,
     LEADING_CONDITIONAL_MARKER_IFDEF,
@@ -149,7 +148,6 @@ static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *s
     if (c == '[') return valid_symbols[BRACED_MACRO_TYPE_START];
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
     return any_attribute_valid(c, valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
-        (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)c)) ||
         (c == '_' && valid_symbols[PRAGMA_OPERATOR] && state->pragmas);
 }
 
@@ -187,7 +185,6 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
     if (peeked >= 0) {
         bool ident = starts_macro_scan(peeked, false) &&
             (any_attribute_valid((uint32_t)peeked, valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
-             (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
              (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state)));
         if (!ident && !(peeked == '#' && empty_directives_has_directives(state)) &&
             !(peeked == '[' && valid_symbols[BRACED_MACRO_TYPE_START])) {
@@ -225,18 +222,17 @@ static bool in_error_recovery(const bool *valid_symbols) {
 static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_symbols) {
     static const uint8_t extras[PREPROC_IF + 1] = {
         [PRAGMA_OPERATOR] = 0xff,
-        [TRAILING_OBJECT_DECLARATION_START] = 0xff,
         [CONDITIONAL_MARKER_IFDEF] = 0xff, [CONDITIONAL_MARKER_IFNDEF] = 0xff,
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 20 && BARE_OBJECT_SUFFIX_START == 37 && ASM_PREPROC_PUNCTUATION == 38 && TOKEN_COUNT == 39, "the bare annotation and asm tokens follow the extras");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && BARE_OBJECT_SUFFIX_START == 36 && ASM_PREPROC_PUNCTUATION == 37 && TOKEN_COUNT == 38, "the bare annotation and asm tokens follow the extras");
     if (valid_symbols[BARE_OBJECT_SUFFIX_START] || valid_symbols[ASM_PREPROC_PUNCTUATION]) return false;
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
-// Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since
+// Fails without consuming a character unless a directive or pragma can start here, since
 // the lexer rereads from the start what a failed scan consumed.
 static bool scan_extras(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     EmptyDirectives *state = scanner_directives(scanner);
@@ -246,18 +242,17 @@ static bool scan_extras(CScanner *scanner, TSLexer *lexer, const bool *valid_sym
         return true;
     }
     bool allow_directive = empty_directives_has_directives(state);
-    bool allow_object = valid_symbols[TRAILING_OBJECT_DECLARATION_START];
     bool allow_pragma = valid_symbols[PRAGMA_OPERATOR] && state->pragmas;
-    PeekExtrasKind kind = peek_extras_kind(lexer, allow_directive, allow_object, allow_pragma);
+    PeekExtrasKind kind = peek_extras_kind(lexer, allow_directive, allow_pragma);
     if (kind == PEEK_EXTRAS_NONE) return false;
     bool at_line_end = kind != PEEK_EXTRAS_DIRECTIVE && empty_directives_at_line_end(state, lexer);
-    if (kind == PEEK_EXTRAS_DECLARATION && at_line_end) return false;
+    if (kind == PEEK_EXTRAS_PRAGMA && at_line_end) return false;
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
     if (!consumed_backslash && lexer->lookahead == '#') {
         return allow_directive && scan_hash_directive(state, lexer, valid_symbols, false);
     }
-    if ((!allow_object && !allow_pragma) || at_line_end) return false;
+    if (!allow_pragma || at_line_end) return false;
     return scan_declaration_tokens(scanner, lexer, valid_symbols, consumed_backslash);
 }
 
@@ -340,7 +335,7 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
     if (!can_start_braced && !starts_macro_scan(c, consumed_backslash)) return false;
     static const TSSymbol attribute_tokens[] = {
         FUNCTION_ATTRIBUTE_START, POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX, POST_TYPE_FUNCTION_ATTRIBUTE_START,
-        TRAILING_MACRO_ATTRIBUTE_NAME, TRAILING_OBJECT_DECLARATION_START, BRACED_FUNCTION_ATTRIBUTE_START, PROVED_INFERRED_AUTO, BARE_OBJECT_SUFFIX_START,
+        TRAILING_MACRO_ATTRIBUTE_NAME, BRACED_FUNCTION_ATTRIBUTE_START, PROVED_INFERRED_AUTO, BARE_OBJECT_SUFFIX_START,
     };
     const MacroAttributeSymbols symbols = {
         .trivia = {empty_directives_skip, state},
@@ -348,13 +343,11 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
         .suffix_memo = scanner ? &scanner->suffix_memo : NULL,
         .attribute_prefix_memo = scanner ? &scanner->attribute_prefix_memo : NULL,
         .pragma = PRAGMA_OPERATOR,
-        .object_start = TRAILING_OBJECT_DECLARATION_START,
         .inferred_auto = PROVED_INFERRED_AUTO,
         .inferred_context = INFERRED_AUTO_CONTEXT,
         .unproved_auto_end = scanner ? &scanner->unproved_auto_end : NULL,
         .allow_inferred_auto = valid_symbols[PROVED_INFERRED_AUTO],
         .allow_pragma = valid_symbols[PRAGMA_OPERATOR],
-        .allow_object_start = valid_symbols[TRAILING_OBJECT_DECLARATION_START],
         .braced_start = BRACED_FUNCTION_ATTRIBUTE_START,
         .allow_braced_start = valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START],
         .trailing_name = TRAILING_MACRO_ATTRIBUTE_NAME,

@@ -37,12 +37,10 @@ typedef struct {
     MacroProofMemo *suffix_memo;
     MacroProofMemo *attribute_prefix_memo;
     TSSymbol pragma;
-    TSSymbol object_start;
     TSSymbol inferred_auto, inferred_context;
     uint32_t *unproved_auto_end;
     bool allow_inferred_auto;
     bool allow_pragma;
-    bool allow_object_start;
     TSSymbol braced_start;
     bool allow_braced_start;
     TSSymbol trailing_name;
@@ -82,7 +80,6 @@ static bool function_macro_name_checkpoint(TSLexer *lexer, MacroName *name, bool
 static void function_macro_start_checkpoint(TSLexer *lexer, bool escaped, TSLexerCheckpoint *start);
 static bool function_macro_attribute_group(TSLexer *lexer, bool prototype, bool require_literal, const MacroAttributeSymbols *symbols);
 static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols);
-static bool function_macro_object_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols);
 static bool function_macro_inferred_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols);
 static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool escaped);
 static bool function_macro_scalar_type_keyword(const char *word);
@@ -144,10 +141,6 @@ static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, con
             return true;
         }
     }
-    if (symbols->allow_object_start && name->ascii && function_macro_scalar_type_keyword(name->word)) {
-        lexer->result_symbol = symbols->object_start;
-        return function_macro_object_prefix(lexer, symbols);
-    }
     *handled = false;
     return false;
 }
@@ -155,7 +148,7 @@ static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, con
 typedef enum {
     PEEK_EXTRAS_NONE,
     PEEK_EXTRAS_DIRECTIVE,
-    PEEK_EXTRAS_DECLARATION,
+    PEEK_EXTRAS_PRAGMA,
     PEEK_EXTRAS_UNKNOWN,
 } PeekExtrasKind;
 
@@ -165,15 +158,11 @@ typedef struct {
 } PeekUnitsView;
 
 static bool scan_function_attribute_guard_from(TSLexer *lexer, bool prototype, bool require_literal, bool trailing, bool consumed_backslash, const MacroAttributeSymbols *symbols);
-static PeekExtrasKind peek_extras_kind(const TSLexer *lexer, bool allow_directive, bool allow_object, bool allow_pragma);
-static PeekExtrasKind peek_extras_first(uint16_t first, bool allow_directive, bool allow_object, bool allow_pragma);
-static PeekExtrasKind peek_extras_word(PeekUnitsView view, uint32_t i, bool allow_object, bool allow_pragma);
-static bool peek_object_declarator_units(PeekUnitsView view, uint32_t i);
-static uint32_t peek_skip_ident(PeekUnitsView view, uint32_t i, bool *non_plain);
-static inline bool peek_object_starter(uint16_t c);
+static PeekExtrasKind peek_extras_kind(const TSLexer *lexer, bool allow_directive, bool allow_pragma);
+static PeekExtrasKind peek_extras_first(uint16_t first, bool allow_directive, bool allow_pragma);
+static PeekExtrasKind peek_pragma_word(PeekUnitsView view, uint32_t i);
 static inline uint16_t peek_unit_at(const char *units, uint32_t size, uint32_t index);
 static inline bool peek_ascii_space(uint16_t c);
-static inline bool peek_ascii_ident(uint16_t c, bool continuation);
 
 // code-gauge-allow functionCognitiveComplexity -- Attribute roles share first-word dispatch, token ranges, and group results.
 // code-gauge-allow functionNcss -- Attribute roles share first-word dispatch, token ranges, and group results.
@@ -195,7 +184,7 @@ static bool scan_function_attribute_guard_from(TSLexer *lexer, bool prototype, b
             lexer->mark_end_at(lexer, &start);
         return accepted;
     }
-    if (lexer->result_symbol == symbols->object_start || (symbols->allow_inferred_auto && lexer->result_symbol == symbols->inferred_auto)) return false;
+    if (symbols->allow_inferred_auto && lexer->result_symbol == symbols->inferred_auto) return false;
     bool escaped = false;
     if (lexer->lookahead != '(' && !function_macro_tail_spacing(lexer, &escaped, trivia)) return false;
     if (escaped || lexer->lookahead != '(')
@@ -549,25 +538,6 @@ static MacroTypeResult function_macro_inferred_item(TSLexer *lexer, int32_t kind
     return *object && !depth && function_macro_suffix_from_open(lexer, symbols, true) ? MACRO_TYPE_ACCEPT : MACRO_TYPE_REJECT;
 }
 
-static bool function_macro_object_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols) {
-    const PragmaTrivia *trivia = &symbols->trivia;
-    bool escaped = false;
-    if (!function_macro_tail_spacing(lexer, &escaped, trivia)) return false;
-    while (!escaped && lexer->lookahead == '*') {
-        lexer->advance(lexer, false);
-        if (!function_macro_tail_spacing(lexer, &escaped, trivia)) return false;
-    }
-    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
-    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
-    if (!function_macro_object_word(lexer, &name, escaped) ||
-        (name.ascii && (function_macro_object_prefix_keyword(word) || strcmp(word, pragma_word) == 0))) return false;
-    escaped = false;
-    if (!function_macro_tail_spacing(lexer, &escaped, trivia)) return false;
-    name = (MacroName){.word = word, .capacity = sizeof(word) - 1, .ascii = true};
-    if (!function_macro_object_word(lexer, &name, escaped)) return false;
-    return scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(' && function_macro_trailing_name(lexer, &name, symbols);
-}
-
 static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool escaped) {
     memset(name->word, 0, name->capacity + 1);
     if (escaped) {
@@ -593,12 +563,11 @@ static bool function_macro_scalar_type_keyword(const char *word) {
         sizeof(function_macro_scalar_type_keywords) / sizeof(function_macro_scalar_type_keywords[0]));
 }
 
-// Conservative lookahead: rules out `#` directives, `_Pragma`, and scalar-typed object declarations from
-// `lexer->lookahead` and buffered ASCII units without moving the lexer cursor.
-static PeekExtrasKind peek_extras_kind(const TSLexer *lexer, bool allow_directive, bool allow_object, bool allow_pragma) {
+// Inspect buffered units here since a failed external scan rereads any consumed trivia.
+static PeekExtrasKind peek_extras_kind(const TSLexer *lexer, bool allow_directive, bool allow_pragma) {
     int32_t look = lexer->lookahead;
     if (look > 0 && look < 0x80 && !peek_ascii_space((uint16_t)look) && look != '\\') {
-        PeekExtrasKind direct = peek_extras_first((uint16_t)look, allow_directive, allow_object, allow_pragma);
+        PeekExtrasKind direct = peek_extras_first((uint16_t)look, allow_directive, allow_pragma);
         if (direct != PEEK_EXTRAS_UNKNOWN) return direct;
     }
     PeekUnitsView view = {0};
@@ -609,76 +578,25 @@ static PeekExtrasKind peek_extras_kind(const TSLexer *lexer, bool allow_directiv
     if (i >= view.count) return PEEK_EXTRAS_UNKNOWN;
     uint16_t first = peek_unit_at(view.units, view.size, i);
     if (first >= 0x80 || first == '\\') return PEEK_EXTRAS_UNKNOWN;
-    PeekExtrasKind direct = peek_extras_first(first, allow_directive, allow_object, allow_pragma);
+    PeekExtrasKind direct = peek_extras_first(first, allow_directive, allow_pragma);
     if (direct != PEEK_EXTRAS_UNKNOWN) return direct;
-    return peek_extras_word(view, i, allow_object, allow_pragma);
+    return peek_pragma_word(view, i);
 }
 
-static PeekExtrasKind peek_extras_first(uint16_t first, bool allow_directive, bool allow_object, bool allow_pragma) {
+static PeekExtrasKind peek_extras_first(uint16_t first, bool allow_directive, bool allow_pragma) {
     if (first == '#') return allow_directive ? PEEK_EXTRAS_DIRECTIVE : PEEK_EXTRAS_NONE;
     bool pragma_possible = allow_pragma && first == '_';
-    bool object_possible = allow_object && peek_object_starter(first);
-    return object_possible || pragma_possible ? PEEK_EXTRAS_UNKNOWN : PEEK_EXTRAS_NONE;
+    return pragma_possible ? PEEK_EXTRAS_UNKNOWN : PEEK_EXTRAS_NONE;
 }
 
-enum { PEEK_EXTRAS_WORD_CAPACITY = FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1 > sizeof pragma_word ?
-    FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1 : sizeof pragma_word };
-
-static PeekExtrasKind peek_extras_word(PeekUnitsView view, uint32_t i, bool allow_object, bool allow_pragma) {
-    char word[PEEK_EXTRAS_WORD_CAPACITY] = {0};
-    unsigned length = 0;
-    while (i < view.count) {
+static PeekExtrasKind peek_pragma_word(PeekUnitsView view, uint32_t i) {
+    for (unsigned j = 0; i < view.count; i++, j++) {
         uint16_t c = peek_unit_at(view.units, view.size, i);
-        if (c >= 0x80 || c == '\\') return PEEK_EXTRAS_UNKNOWN;
-        if (!peek_ascii_ident(c, true)) break;
-        if (length < sizeof word - 1) word[length++] = (char)c;
-        else length = sizeof word;
-        i++;
+        if (c >= 128 || c == '\\') return PEEK_EXTRAS_UNKNOWN;
+        if (!pragma_word[j]) return preproc_word(c, true) ? PEEK_EXTRAS_NONE : PEEK_EXTRAS_PRAGMA;
+        if (c != (unsigned char)pragma_word[j]) return PEEK_EXTRAS_NONE;
     }
-    if (i >= view.count) return PEEK_EXTRAS_UNKNOWN;
-    if (allow_pragma && length == sizeof pragma_word - 1 && strcmp(word, pragma_word) == 0) return PEEK_EXTRAS_DECLARATION;
-    if (!allow_object || length >= sizeof word || !function_macro_scalar_type_keyword(word)) return PEEK_EXTRAS_NONE;
-    return peek_object_declarator_units(view, i) ? PEEK_EXTRAS_DECLARATION : PEEK_EXTRAS_NONE;
-}
-
-static bool peek_object_declarator_units(PeekUnitsView view, uint32_t i) {
-    while (i < view.count && (peek_ascii_space(peek_unit_at(view.units, view.size, i)) || peek_unit_at(view.units, view.size, i) == '*')) i++;
-    if (i >= view.count) return true;
-    uint16_t decl = peek_unit_at(view.units, view.size, i);
-    if (decl >= 0x80 || decl == '\\' || decl == '/' || decl == '#') return true;
-    if (!peek_ascii_ident(decl, false)) return false;
-    bool non_plain = false;
-    i = peek_skip_ident(view, i + 1, &non_plain);
-    if (non_plain) return true;
-    while (i < view.count && peek_ascii_space(peek_unit_at(view.units, view.size, i))) i++;
-    if (i >= view.count) return true;
-    uint16_t after = peek_unit_at(view.units, view.size, i);
-    return after >= 0x80 || after == '\\' || after == '/' || after == '#' || peek_ascii_ident(after, false);
-}
-
-static uint32_t peek_skip_ident(PeekUnitsView view, uint32_t i, bool *non_plain) {
-    for (; i < view.count; i++) {
-        uint16_t c = peek_unit_at(view.units, view.size, i);
-        if (c >= 0x80 || c == '\\') {
-            *non_plain = true;
-            return i;
-        }
-        if (!peek_ascii_ident(c, true)) break;
-    }
-    return i;
-}
-
-static inline bool peek_object_starter(uint16_t c) {
-    unsigned low = 0, high = sizeof(function_macro_scalar_type_keywords) / sizeof(*function_macro_scalar_type_keywords);
-    if (c >= 128) return false;
-    while (low < high) {
-        unsigned mid = low + (high - low) / 2;
-        unsigned first = (unsigned char)function_macro_scalar_type_keywords[mid][0];
-        if (first == c) return true;
-        if (first < c) low = mid + 1;
-        else high = mid;
-    }
-    return false;
+    return PEEK_EXTRAS_UNKNOWN;
 }
 
 static inline uint16_t peek_unit_at(const char *units, uint32_t size, uint32_t index) {
@@ -689,11 +607,6 @@ static inline uint16_t peek_unit_at(const char *units, uint32_t size, uint32_t i
 
 static inline bool peek_ascii_space(uint16_t c) {
     return c == ' ' || (uint32_t)(c - '\t') < 5;
-}
-
-static inline bool peek_ascii_ident(uint16_t c, bool continuation) {
-    return c < 0x80 && ((preproc_identifier_continue_ascii[c / 64] >> (c % 64)) & 1) &&
-        (continuation || c < '0' || c > '9');
 }
 
 static bool function_macro_object_prefix_keyword(const char *word) {

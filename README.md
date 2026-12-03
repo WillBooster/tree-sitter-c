@@ -84,7 +84,7 @@ facts belong to one full parse and are freed by `empty_directives_release` in sc
 and starter characters before `scan_c_token_slow` or token-specific lookahead runs; extend or bypass every one of those predicates for each
 external token the derived grammar adds (including unspaced tokens, error-recovery slots, and spaced punctuation or identifier starters), or
 those filters will reject the derived tokens before their scanner runs. When the scanner is ready and only extras, conditional markers,
-`_trailing_object_declaration_start`, or external directive tokens are valid, dispatch to `scan_extras` first. Otherwise check null-directive consumption before directive-body tokens,
+or external directive tokens are valid, dispatch to `scan_extras` first. Otherwise check null-directive consumption before directive-body tokens,
 then reject external scans at `empty_directives_at_line_end` unless `PREPROC_NEWLINE` is valid. Pass `empty_directives_skip` and its state through `ConditionalMacroSymbols.skip_empty` and
 `empty_context` so declaration lookahead ignores null directives without moving the opening token's range.
 Keep preprocessor argument/newline handling ahead of annotation lookahead.
@@ -115,7 +115,7 @@ This separate zero-width guard proves marker words followed by a braced macro-ty
 consumes each marker and validates its type. Keep `MacroName.preserve_end` in `pragma.h` so scanning subsequent words
 does not move the guard's end. Its default is false for ordinary name scans. Derived grammars can supply reserved
 starter words and the same `MacroAttributeSymbols` context to the guard helper; the C scanner supplies an empty table.
-The helper shares pragma and scalar-object dispatch with annotation guards. Copy `functionMacro.h`, `macroProof.h`, `objectSuffix.h`, `attributePrefix.h`, and `pragma.h`
+The helper shares pragma dispatch with annotation guards. Copy `functionMacro.h`, `macroProof.h`, `objectSuffix.h`, `attributePrefix.h`, and `pragma.h`
 when porting this dispatch. Later pragma lookahead must preserve the zero-width token end.
 
 The C scanner owns its `MacroProofMemo` instances for one full parse and frees them on scanner destruction.
@@ -144,8 +144,7 @@ Without these adapters, braced parameters, default arguments, or direct initiali
 their declaration boundaries. Copy the scanner headers from the same published C version
 as the grammar, update its external-token enum, then regenerate the derived parser.
 The `_proved_inferred_auto` guard selects an inferred declaration when a named object declarator and a sequence of calls or attributes reach its initializer. Parentheses and C23 bracket attributes can be part of the object declarator.
-The `_trailing_object_declaration_start` guard checks an object prefix before declaration parsing;
-`_trailing_macro_attribute_name` consumes only the annotation name and preserves its ordinary identifier leaf.
+The ordinary declaration rule accepts GNU attributes on each object. Its `_trailing_macro_attribute_name` token consumes only the annotation name and preserves its ordinary identifier leaf.
 Keep the shared first-word dispatch so a failed lookahead never falls back from an advanced lexer cursor.
 When both post-type guards are valid, prefer the continuation suffix so annotation chains remain on their existing path.
 First prototype guards check the prototype tail; post-type continuation guards inspect only their own argument group.

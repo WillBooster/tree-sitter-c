@@ -557,7 +557,6 @@ module.exports = Object.assign(
         sym('_post_type_function_attribute_start'),
         sym('_post_type_function_attribute_suffix'),
         sym('_trailing_macro_attribute_name'),
-        sym('_trailing_object_declaration_start'),
         sym('_conditional_marker_ifdef'),
         sym('_conditional_marker_ifndef'),
         sym('_leading_conditional_marker_ifdef'),
@@ -693,7 +692,6 @@ module.exports = Object.assign(
             $.declaration,
             alias(sym('_macro_modified_declaration'), $.declaration),
             alias(sym('_macro_only_declaration'), $.declaration),
-            alias(sym('_trailing_macro_modified_declaration'), $.declaration),
             alias(sym('_conditional_declaration'), $.declaration),
             $._top_level_statement,
             $.attributed_statement,
@@ -734,7 +732,6 @@ module.exports = Object.assign(
             $.declaration,
             alias(sym('_macro_modified_declaration'), $.declaration),
             alias(sym('_macro_only_declaration'), $.declaration),
-            alias(sym('_trailing_macro_modified_declaration'), $.declaration),
             alias(sym('_conditional_declaration'), $.declaration),
             $.statement,
             $.type_definition,
@@ -1050,14 +1047,6 @@ module.exports = Object.assign(
 
         _conditional_declaration: ($) =>
           declarationRule($, sym('_conditional_function_specifiers'), $._non_macro_declaration_modifiers, false),
-
-        _trailing_macro_modified_declaration: ($) =>
-          seq(
-            sym('_trailing_object_declaration_start'),
-            declarationSpecifiers($, true),
-            $._declaration_declarators,
-            ';'
-          ),
 
         _trailing_macro_object_declarator: ($) =>
           choice(

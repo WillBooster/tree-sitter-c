@@ -298,7 +298,6 @@ export type GrammarRuleName =
   | '_top_level_statement'
   | '_trailing_macro_attribute_specifier'
   | '_trailing_macro_call_expression'
-  | '_trailing_macro_modified_declaration'
   | '_trailing_macro_object_declarator'
   | '_trailing_macro_pointer_declarator'
   | '_trailing_macro_specifier'
