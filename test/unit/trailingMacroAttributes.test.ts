@@ -272,6 +272,7 @@ void f(void) {
   auto uint32_t [[gnu::unused]] word NOTE(32) __attribute__((unused)) = 11;
   auto T named __attribute__((unused)) = 12;
   auto __attribute__((unused)) T grouped_type __attribute__((unused)) = 13;
+  auto T __attribute__((unused)) marked FLAG NOTE(32) __attribute__((unused)) = 15;
   auto T *ptr NOTE(32) __attribute__((unused)) = 0;
   auto T array[1] NOTE(32) __attribute__((unused)) = {0};
 }`)!;
@@ -301,6 +302,7 @@ void f(void) {
       ['uint32_t', 'word', '11'],
       ['T', 'named', '12'],
       ['T', 'grouped_type', '13'],
+      ['T', 'marked', '15'],
       ['T', '*ptr', '0'],
       ['T', 'array[1]', '{0}'],
     ]);

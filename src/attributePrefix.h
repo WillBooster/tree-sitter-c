@@ -8,8 +8,13 @@ enum { PREFIX_OTHER = 1, PREFIX_NAME = 128, PREFIX_PRAGMA, PREFIX_TYPE, PREFIX_Q
 enum { PREFIX_NO = 1, PREFIX_DIRECT = 2 };
 
 typedef struct {
+    uint32_t inferred, possible;
+} AttributePrefixNames;
+
+typedef struct {
     // An open group links to its parent until its matching closing token replaces that link.
-    uint32_t byte, match, prefix, before_name;
+    uint32_t byte, match, prefix;
+    AttributePrefixNames names;
     int32_t kind;
     bool initializer, suffix_anchor;
 } AttributePrefixToken;
@@ -49,7 +54,7 @@ static bool attribute_prefix_matches(TSLexer *lexer, unsigned depth, bool after_
             entry = attribute_prefix_entry(memo, byte, true);
             if (entry) *entry = result;
         } else if (index.tokens[0].kind == '(') result = attribute_prefix_modifier_result(index.tokens, 0, index.length);
-        else result = index.tokens[0].before_name;
+        else result = index.tokens[0].names.inferred;
     }
     free(index.tokens);
     return result == PREFIX_DIRECT + depth;
@@ -144,7 +149,7 @@ static bool attribute_prefix_add(AttributePrefixIndex *index, int32_t kind, uint
         index->tokens = tokens;
         index->capacity = next;
     }
-    index->tokens[index->length++] = (AttributePrefixToken){.kind = kind, .byte = byte, .prefix = PREFIX_NO, .before_name = PREFIX_NO};
+    index->tokens[index->length++] = (AttributePrefixToken){.kind = kind, .byte = byte, .prefix = PREFIX_NO, .names = {PREFIX_NO, PREFIX_NO}};
     return true;
 }
 
@@ -163,31 +168,34 @@ static void attribute_prefix_resolve(AttributePrefixIndex *index, MacroProofMemo
 
 static void attribute_prefix_bare_result(AttributePrefixToken *item, const AttributePrefixToken *next, MacroProofMemo *memo) {
     if (item->kind == PREFIX_TYPE) return;
-    item->before_name = next->before_name;
+    item->names = next->names;
     if (item->kind != PREFIX_NAME) return;
-    item->before_name = attribute_prefix_after_name(next);
+    item->names.inferred = attribute_prefix_after_name(next);
+    if (next->prefix > item->names.possible) item->names.possible = next->prefix;
     uint32_t *entry = attribute_prefix_entry(memo, item->byte, true);
-    if (entry) *entry = item->before_name;
+    if (entry) *entry = item->names.inferred;
     item->initializer = next->initializer;
 }
 
 static uint32_t attribute_prefix_after_name(const AttributePrefixToken *following) {
     // A header can define the spelling as a type; keep that reading when another declarator follows.
-    return following->before_name >= PREFIX_DIRECT ? PREFIX_NO : following->prefix;
+    return following->names.possible >= PREFIX_DIRECT ? PREFIX_NO : following->prefix;
 }
 
 static void attribute_prefix_name_result(AttributePrefixToken *item, AttributePrefixToken *tokens, uint32_t i, uint32_t length) {
     AttributePrefixToken *next = &tokens[i + 1];
-    if (item->kind == PREFIX_QUALIFIER) item->before_name = next->before_name;
+    if (item->kind == PREFIX_QUALIFIER) item->names = next->names;
     if (next->match <= i + 1 || next->match >= length - 1) return;
     AttributePrefixToken *after = &tokens[next->match + 1];
     item->initializer = after->initializer;
     item->prefix = item->kind == PREFIX_PRAGMA ? after->prefix : after->initializer ? PREFIX_DIRECT : PREFIX_NO;
-    if (item->kind == PREFIX_PRAGMA || attribute_prefix_group_modifier(item->kind)) item->before_name = after->before_name;
+    if (item->kind == PREFIX_PRAGMA || attribute_prefix_group_modifier(item->kind)) item->names = after->names;
 }
 
 static void attribute_prefix_parenthesis_result(AttributePrefixToken *tokens, uint32_t i, uint32_t length, MacroProofMemo *memo) {
-    if (tokens[i + 1].before_name > PREFIX_DIRECT) tokens[i].before_name = tokens[i + 1].before_name - 1;
+    AttributePrefixNames inner = tokens[i + 1].names;
+    if (inner.inferred > PREFIX_DIRECT) tokens[i].names.inferred = inner.inferred - 1;
+    if (inner.possible > PREFIX_DIRECT) tokens[i].names.possible = inner.possible - 1;
     if (i && !attribute_prefix_group_modifier(tokens[i - 1].kind)) return;
     uint32_t *entry = attribute_prefix_entry(memo, tokens[i].byte, true);
     if (entry) *entry = attribute_prefix_modifier_result(tokens, i, length);
@@ -198,15 +206,15 @@ static void attribute_prefix_bracket_result(AttributePrefixToken *item, Attribut
         const AttributePrefixToken *after = &tokens[item->match + 1];
         item->initializer = after->initializer;
         item->prefix = after->initializer ? PREFIX_DIRECT : after->prefix;
-        item->before_name = after->before_name;
+        item->names = after->names;
     }
     uint32_t *entry = attribute_prefix_entry(memo, item->byte, true);
-    if (entry) *entry = item->before_name;
+    if (entry) *entry = item->names.inferred;
 }
 
 static uint32_t attribute_prefix_modifier_result(const AttributePrefixToken *tokens, uint32_t i, uint32_t length) {
     uint32_t close = tokens[i].match;
-    return close > i && close < length - 1 ? tokens[close + 1].before_name : PREFIX_NO;
+    return close > i && close < length - 1 ? tokens[close + 1].names.inferred : PREFIX_NO;
 }
 
 static bool attribute_prefix_double_bracket(const AttributePrefixToken *tokens, uint32_t i) {
