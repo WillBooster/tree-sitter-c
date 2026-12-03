@@ -60,6 +60,8 @@ typedef struct {
     uint32_t index, byte, position_index, previous_byte, before_previous_byte, plain_retry;
     // Whether a line splice with spaces before its newline was read, which the lexer's tokens do not take as a splice.
     bool spaced_splice;
+    // Whether `directive_next` returns line splices as characters, as unclosed raw-string recovery reads physical lines.
+    bool physical;
 } DirectiveInput;
 
 typedef enum { DIRECTIVE_RUN_WORD, DIRECTIVE_RUN_SPACE, DIRECTIVE_RUN_LINE_COMMENT, DIRECTIVE_RUN_BLOCK_COMMENT } DirectiveRun;
@@ -151,7 +153,7 @@ static int32_t directive_next(DirectiveInput *input) {
     }
     while (directive_has(input, input->index)) {
         int32_t c = directive_physical_next(input);
-        if (c == '\\' && directive_skip_splice(input)) continue;
+        if (c == '\\' && !input->physical && directive_skip_splice(input)) continue;
         if (directive_newline(c)) {
             if (directive_has(input, input->index) && directive_newline(directive_character(input, input->index)) &&
                 directive_character(input, input->index) != c) directive_physical_next(input);

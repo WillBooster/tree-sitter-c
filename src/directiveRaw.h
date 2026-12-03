@@ -293,7 +293,10 @@ static void directive_raw_recover(DirectiveInput *input, uint32_t quote_byte) {
     }
     while (directive_has(input, input->index) && !directive_newline(directive_character(input, input->index)))
         directive_physical_next(input);
+    bool physical = input->physical;
+    input->physical = true;
     if (!directive_raw_body_splice(input)) directive_raw_body_comment(input);
+    input->physical = physical;
     directive_spans_push(input->buffer->unclosed_raw, *input->buffer->raw_directive_start + 1, quote_byte);
     directive_spans_push(input->buffer->raw_boundaries, quote_byte, input->byte);
     input->buffer->failed |= input->buffer->raw_boundaries->failed;
