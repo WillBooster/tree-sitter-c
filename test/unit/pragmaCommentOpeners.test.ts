@@ -44,6 +44,21 @@ test.each([String.raw`/\* ignored */`, String.raw`/\x* ignored */`, '/\\\n* unfi
   }
 );
 
+test.each([
+  ['#pragma mark a /*\nint x;\n#pragma mark b */\nint y;\n', ['x', 'y']],
+  ['#pragma mark - Section /* note\nint x;\n', ['x']],
+  ['#pragma mark a /*\nint x; */\nint y;\n', ['y']],
+])('reads a pragma mark label with a comment opener as its line or a comment: %j', (source, declared) => {
+  withTree(source, (tree) => {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(
+      tree.rootNode.namedChildren
+        .filter((node) => node.type === 'declaration')
+        .map((node) => node.childForFieldName('declarator')?.text)
+    ).toEqual(declared);
+  });
+});
+
 function withTree(source: string, check: (tree: NonNullable<ReturnType<Parser['parse']>>) => void): void {
   const parser = new Parser().setLanguage(language);
   const tree = parser.parse(source)!;
