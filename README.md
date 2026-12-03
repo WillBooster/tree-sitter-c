@@ -168,9 +168,12 @@ The primitive keyword data shared by grammar generation and object-prefix classi
 The `_preproc_function_name` token ends before splices used to determine adjacency, so the `_preproc_lparen`
 scanner must skip those splices again to reach `(`.
 
-Annotation lookahead hands the first unquoted brace in an argument group to the grammar instead of scanning the
-whole braced body. The argument grammar handles compound literals, inline types, aggregate initializers, and GNU
-statement expressions. Braced arguments and macro annotations on proved object declarators also accept named
+When the braced annotation guard is available, the first unquoted opening brace in an argument group selects
+`_braced_function_attribute_start`. The grammar then parses the braced argument. A trailing annotation call can
+need evidence beyond its argument list. For example, the object-suffix scanner balances the braces and parentheses in
+`NOTE(({ int n = 1; n; })) __attribute__((unused))` to reach the GNU attribute. A following C23 bracket attribute
+or initializer can also establish the suffix. The argument grammar handles compound literals, inline types,
+aggregate initializers, and GNU statement expressions. Braced arguments and macro annotations on proved object declarators also accept named
 parameter declarations such as `register int a[sizeof(struct { int m; })]` and `int (*callback)(void)`. Quoted punctuation and comments remain literal content. Semicolons and preprocessing directives
 encountered before an unknown annotation's braced handoff reject that lookahead; directive-bearing arguments need
 separate support. The marker proof balances recognized declaration-modifier groups, including inline types inside
