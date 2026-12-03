@@ -1,8 +1,7 @@
-// code-gauge-allow-file fileNcss -- The directive fact index and its lexer predicates share the scanner layout.
 #ifndef TREE_SITTER_C_DIRECTIVE_FACTS_H_
 #define TREE_SITTER_C_DIRECTIVE_FACTS_H_
 
-#include "parameterAnnotations.h"
+#include "directiveBuffer.h"
 #include <stdlib.h>
 
 #define DIRECTIVE_FACT_PAGE_SHIFT 15
@@ -32,7 +31,6 @@ typedef struct {
     DirectiveOffsets directive_starts, directive_ends;
     DirectiveBarriers barriers;
     DirectiveSpans line_ends;
-    ParameterAnnotations annotations;
     // `anchored` and `ready` belong to the scanner state: whether the token at the start of the input is out, and
     // whether the facts, which `built` says exist, are in use. `pragmas` is the fact that the input read for them holds
     // `pragma_word`, without which no scan has to look for a `_Pragma` operator. `spaced_splices` enables C++23
@@ -51,6 +49,7 @@ static bool empty_directives_ucn_follows_splices(TSLexer *lexer, bool continuati
 static bool empty_directives_skip_splices(TSLexer *lexer, bool spaced_splices);
 static bool empty_directives_skip_line_splice(TSLexer *lexer, bool spaced_splices);
 static inline bool empty_directives_name_character(int32_t c, bool continuation);
+static bool directive_word_continues(DirectiveInput *input, bool number, bool strict_identifier, bool *in_identifier, int32_t *previous);
 static bool directive_consume_ucn(DirectiveInput *input);
 static bool directive_ucn(DirectiveInput *input, bool continuation);
 static TSSymbol empty_directives_keyword_symbol(const char *word, const PreprocDirectiveSymbols *symbols);
@@ -120,13 +119,9 @@ static bool empty_directives_ucn_follows(TSLexer *lexer, bool continuation) {
 static bool empty_directives_ucn_follows_splices(TSLexer *lexer, bool continuation, bool spaced_splices) {
     if (!empty_directives_skip_splices(lexer, spaced_splices)) return false;
     int32_t prefix = lexer->lookahead;
-    if (prefix != 'u' && prefix != 'U' && prefix != 'N') return false;
-    lexer->advance(lexer, false);
-    if (!empty_directives_skip_splices(lexer, spaced_splices)) return false;
-    bool braced = prefix != 'U' && lexer->lookahead == '{';
     DirectiveUcn ucn;
-    if (!directive_ucn_start(&ucn, prefix, braced)) return false;
-    if (braced) lexer->advance(lexer, false);
+    if (!directive_ucn_start(&ucn, prefix)) return false;
+    lexer->advance(lexer, false);
     for (bool done = false;;) {
         if (!empty_directives_skip_splices(lexer, spaced_splices)) return false;
         if (!directive_ucn_feed(&ucn, lexer->lookahead, continuation, &done)) return false;
@@ -338,7 +333,6 @@ static void empty_directives_release(EmptyDirectives *state) {
     free(state->directive_ends.items);
     free(state->barriers.items);
     free(state->line_ends.items);
-    annotation_release(&state->annotations);
     state->directive_starts = state->directive_ends = (DirectiveOffsets){0};
     state->barriers = (DirectiveBarriers){0};
     state->line_ends = (DirectiveSpans){0};
@@ -439,30 +433,20 @@ static bool directive_consume_ucn(DirectiveInput *input) {
     return true;
 }
 
-static bool directive_ucn_value(DirectiveInput *input, bool continuation, int32_t *value) {
+static bool directive_ucn(DirectiveInput *input, bool continuation) {
     bool had_spaced = input->spaced_splice;
     DirectiveInput copy = *input;
     copy.spaced_splice = false;
-    int32_t prefix = directive_next(&copy);
-    bool braced = prefix != 'U' && (prefix == 'u' || prefix == 'N') && directive_peek(&copy) == '{';
     DirectiveUcn ucn;
-    if (!directive_ucn_start(&ucn, prefix, braced)) return false;
-    char name[UNICODE_NAME_MAX + 1];
-    if (value && ucn.named) ucn.name = name;
-    if (braced) directive_next(&copy);
+    if (!directive_ucn_start(&ucn, directive_next(&copy))) return false;
     for (bool done = false;;) {
         if (!directive_ucn_feed(&ucn, directive_next(&copy), continuation, &done)) return false;
         if (done) break;
     }
     if (!copy.buffer->spaced_splices && copy.spaced_splice) return false;
     copy.spaced_splice = had_spaced || copy.spaced_splice;
-    if (value) *value = (int32_t)ucn.value;
     *input = copy;
     return true;
-}
-
-static bool directive_ucn(DirectiveInput *input, bool continuation) {
-    return directive_ucn_value(input, continuation, NULL);
 }
 
 #endif

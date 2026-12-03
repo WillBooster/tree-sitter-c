@@ -1437,11 +1437,8 @@ Nullability qualifiers on nested pointer types
 ================================================================================
 
 void foo() {
-  int *_Nonnull *
-#ifdef __clang__
-_Nullable
-#endif
-n;
+  int *_Nonnull *_Nullable n;
+  int *_Null_unspecified a, *_Nullable_result b;
 }
 
 ---
@@ -1458,10 +1455,16 @@ n;
         (pointer_declarator
           (type_qualifier)
           (pointer_declarator
-            (preproc_ifdef
-              (identifier)
-              (type_qualifier))
-            (identifier)))))))
+            (type_qualifier)
+            (identifier))))
+      (declaration
+        (primitive_type)
+        (pointer_declarator
+          (type_qualifier)
+          (identifier))
+        (pointer_declarator
+          (type_qualifier)
+          (identifier))))))
 
 ================================================================================
 Top Level Empty Expression Statement

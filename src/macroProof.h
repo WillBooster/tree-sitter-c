@@ -35,36 +35,26 @@ static bool macro_proof_begin(MacroProofMemo *memo, const char *const *reserved_
     return true;
 }
 
-static uint32_t macro_proof_byte(TSLexer *lexer) {
-    TSLexerPosition position;
-    lexer->get_position(lexer, &position);
-    return position.bytes;
-}
-
-static unsigned macro_proof_lookup(MacroProofMemo *memo, MacroProofKey key) {
-    MacroProofPage *page = memo ? macro_proof_page(memo, key.byte, false) : NULL;
-    return page ? (page->values[key.byte & 255] >> (2 * key.state)) & 3 : 0;
-}
-
-static void macro_proof_store(MacroProofMemo *memo, MacroProofKey key, bool accepted) {
-    MacroProofPage *page = memo ? macro_proof_page(memo, key.byte, true) : NULL;
-    if (!page) return;
-    unsigned shift = 2 * key.state;
-    uint32_t *value = &page->values[key.byte & 255];
-    *value = (*value & ~(3u << shift)) | ((accepted ? 2u : 1u) << shift);
-}
-
 static unsigned macro_proof_step(MacroProofMemo *memo, TSLexer *lexer, uint8_t state) {
     if (!memo) return 0;
-    MacroProofKey key = {macro_proof_byte(lexer), state};
-    unsigned result = macro_proof_lookup(memo, key);
-    if (!result) macro_proof_append(memo, key);
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    MacroProofPage *page = macro_proof_page(memo, position.bytes, false);
+    unsigned result = page ? (page->values[position.bytes & 255] >> (2 * state)) & 3 : 0;
+    if (!result) macro_proof_append(memo, (MacroProofKey){position.bytes, state});
     return result;
 }
 
 static void macro_proof_finish(MacroProofMemo *memo, bool accepted) {
     if (!memo) return;
-    for (uint32_t i = 0; i < memo->length; i++) macro_proof_store(memo, memo->trace[i], accepted);
+    for (uint32_t i = 0; i < memo->length; i++) {
+        MacroProofKey key = memo->trace[i];
+        MacroProofPage *page = macro_proof_page(memo, key.byte, true);
+        if (!page) continue;
+        unsigned shift = 2 * key.state;
+        uint32_t *value = &page->values[key.byte & 255];
+        *value = (*value & ~(3u << shift)) | ((accepted ? 2u : 1u) << shift);
+    }
 }
 
 static inline void macro_proof_destroy(MacroProofMemo *memo) {

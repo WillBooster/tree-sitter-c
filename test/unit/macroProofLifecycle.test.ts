@@ -15,8 +15,8 @@ test('keeps marker proof results local to each complete source', async () => {
       const tree = parser.parse(source)!;
       try {
         expect(tree.rootNode.hasError, source).toBe(!valid);
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following;');
         if (valid) {
-          expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following;');
           const body = tree.rootNode.descendantsOfType('function_definition')[0]?.childForFieldName('body');
           const declaration = body?.descendantsOfType('declaration')[0];
           expect(declaration?.childForFieldName('declarator')?.text).toBe('value');

@@ -11,7 +11,6 @@ typedef struct {
     unsigned reserved_word_count;
     bool (*skip_empty)(TSLexer *, void *);
     void *empty_context;
-    TSSymbol qualifier_ifdef, qualifier_ifndef;
 } ConditionalMacroSymbols;
 
 static bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifdef, const ConditionalMacroSymbols *symbols, const bool *valid_symbols);
@@ -35,19 +34,13 @@ static bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifdef, con
     TSSymbol generic_symbol = ifdef ? symbols->ifdef : symbols->ifndef;
     bool leading = valid_symbols[leading_symbol];
     bool generic = valid_symbols[generic_symbol];
-    TSSymbol qualifier_symbol = ifdef ? symbols->qualifier_ifdef : symbols->qualifier_ifndef;
-    bool field = qualifier_symbol && valid_symbols[qualifier_symbol];
-    if (!leading && !generic && !field) return false;
+    if (!leading && !generic) return false;
 
     bool escaped = false;
     bool qualifier = false;
     if (!conditional_macro_body(lexer, symbols, &escaped, &qualifier)) return false;
     if (leading && conditional_macro_type_prefix(lexer, symbols, escaped, qualifier)) {
         lexer->result_symbol = leading_symbol;
-        return true;
-    }
-    if (field && qualifier) {
-        lexer->result_symbol = qualifier_symbol;
         return true;
     }
     lexer->result_symbol = generic_symbol;
@@ -115,7 +108,7 @@ static bool conditional_macro_qualifier_declarator(TSLexer *lexer, const Conditi
         char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
         MacroName name = {.ascii = true, .capacity = sizeof(word) - 1, .word = word};
         if (!conditional_macro_word(lexer, &name, escaped)) return false;
-        if (!name.ascii || !function_macro_trailing_keyword(word)) return true;
+        if (!name.ascii || !function_macro_attribute_keyword(word, true)) return true;
         if (!conditional_macro_skip_lines(lexer, symbols, &escaped)) return false;
         if (lexer->lookahead != '(') return true;
         if (!conditional_macro_modifier_group(lexer, symbols, word, &escaped)) return false;
@@ -163,7 +156,7 @@ static bool conditional_macro_reserved_word(const ConditionalMacroSymbols *symbo
 }
 
 static bool conditional_macro_modifier_group(TSLexer *lexer, const ConditionalMacroSymbols *symbols, const char *word, bool *escaped) {
-    if (!function_macro_trailing_keyword(word) || lexer->lookahead != '(') return true;
+    if (!function_macro_attribute_keyword(word, true) || lexer->lookahead != '(') return true;
     return function_macro_modifier_balanced(lexer, '(', ')', &(PragmaTrivia){symbols->skip_empty, symbols->empty_context}) && conditional_macro_skip_lines(lexer, symbols, escaped);
 }
 

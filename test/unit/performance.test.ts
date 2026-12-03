@@ -79,16 +79,6 @@ test('keeps nested opaque parameter types approximately linear', { timeout: 60_0
   expectAverageCpuTimeLinear(small, large);
 });
 
-test.each([
-  ['GNU annotation arguments', 'int item MARK(({ ', '0; })) __attribute__((unused)) = 1; '],
-  ['assembler label macro arguments', 'int item __asm__("item" MSG(({ ', '0; }))) __attribute__((unused)) = 1; '],
-  ['C23 bracket attributes', 'auto (item [[deprecated(MSG(({ ', '0; })))]] ) MARK(16) = 1; '],
-  ['attributes before the object name', 'auto [[gnu::aligned(SIZE(({ ', '0; })))]] item MARK(16) = 1; '],
-  ['GNU modifiers before the object name', 'auto __attribute__((aligned(SIZE(({ ', '0; }))))) item MARK(16) = 1; '],
-])('reads nested declarations in %s in proportion to their source size', (_label, opening, closing) => {
-  expect(nestedObjectInputReads(48, opening, closing)).toBeLessThan(6 * nestedObjectInputReads(12, opening, closing));
-});
-
 test.each(['leading', 'post-type', 'trailing', 'object'])(
   'keeps flat %s annotation chains approximately linear',
   { timeout: 60_000 },
@@ -182,27 +172,6 @@ test.each(
   const large = line.repeat(1000) + suffix;
   expectAverageCpuTimeLinear(small, large, expectedError);
 });
-
-function nestedObjectInputReads(depth: number, opening: string, closing: string): number {
-  const source =
-    '#define MARK(...) __attribute__((unused))\n#define MSG(...) ""\n#define SIZE(...) 16\nvoid f(void) { ' +
-    opening.repeat(depth) +
-    'int local = 1; ' +
-    closing.repeat(depth) +
-    '}\n';
-  let reads = 0;
-  const tree = parser.parse((index) => {
-    reads++;
-    return source.slice(index, index + 48);
-  })!;
-  try {
-    expect(tree.rootNode.hasError).toBe(false);
-    expect(tree.rootNode.descendantsOfType('init_declarator')).toHaveLength(depth + 1);
-    return reads;
-  } finally {
-    tree.delete();
-  }
-}
 
 function attributedSwitchSource(count: number): string {
   return `void f(int x){switch(x){${Array.from({ length: count }, (_, index) => `case ${index}: [[a]] x++; break;`).join('')}}}`;

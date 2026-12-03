@@ -67,18 +67,16 @@ The package also ships `grammar.js`, scanner sources under `src/`,
 and the node types in `src/node-types.json` for grammars extending C (such as C++).
 The scanner sources include `scanner.c`, `pragma.h`, `identifier.h`, `keywords.h`, `functionMacro.h`,
 `conditionalMacro.h`, `emptyDirectives.h`, `directiveFacts.h`, `directiveBuffer.h`, `directiveScan.h`,
-`directiveUnits.h`, `macroProof.h`, `objectSuffix.h`, `attributePrefix.h`, and `gnuRawString.h`.
+`directiveUnits.h`, `macroProof.h`, and `gnuRawString.h`.
 
 Derived grammars must port the inherited external-token dispatch from `src/scanner.c`.
 The headers call `peek_units` and `advance_units` of `TSLexer`, so generate the derived parser with the CLI of
 WillBooster/tree-sitter 23.1.0 or later, whose `src/tree_sitter/parser.h` declares them, and run it on that runtime.
-Retain `_directive_context`, `preproc_empty`, and `_inferred_auto_context` as extras in their inherited external-token slots. A failed inferred-object lookahead records the physical end of `auto` in the serialized scanner state, so the next scan can try the ordinary declaration guards at the original position.
+Append `_directive_context` and `preproc_empty` in their inherited external-token slots and retain them as extras.
 Append `_preproc_include`, `_preproc_define`, `_preproc_if`, `_preproc_ifdef`, `_preproc_ifndef`, `_preproc_else`,
 `_preproc_elif`, `_preproc_elifdef`, `_preproc_elifndef`, `_preproc_endif`, `_preproc_pragma`, and `preproc_directive`
 in their inherited slots, and scan `#` directives with `empty_directives_scan_word`, `empty_directives_has_keyword_end`,
 and `empty_directives_select_symbol`, which check the logical-line start and keyword-end facts recorded in `EmptyDirectives`.
-The shared `unicodeName.h` and `unicodeNameData.h` tables decode C23 named escapes in source macro identifiers. The source-fact pass in `parameterAnnotations.h` records object-like macros with an empty replacement, attributes, a type keyword, or a run of size and type keywords. It also records locally defined function-like macros whose replacement is empty or consists of attributes. The `_known_annotation_call` token recognizes those names when followed by a call in pointer parameters. An empty or attribute-only macro can modify a pointer after its `*` or act as a bare annotation after its object name. Pointer modifiers can include a bracketed attribute after a marker. For example, `int *EMPTY [[gnu::may_alias]]` retains an abstract pointer declarator when `EMPTY` has an empty replacement. When the macro could also modify a pointer, the scanner checks the following suffix before consuming the name. An uninitialized object can end with a sequence of locally defined attribute or empty macros, optionally followed by a recognized annotation call. The index follows active branches whose integer or C23 Boolean guard is known locally. Port `_known_parameter_annotation`, `_known_type_word`, `_known_bit_int` and `_known_empty_macro` together with their declaration scanner dispatch. An object-like alias for `_BitInt` takes its width from the source at the use site. For example, `int VALUE unused` retains `VALUE` as the parameter when `unused` expands to a GNU attribute, and `unsigned WORD x` retains `WORD` in the type when it expands to `int`.
-
 Port the scanner lifecycle functions together with `EmptyDirectives` from `directiveFacts.h` and `emptyDirectives.h`; the source-boundary
 facts belong to one full parse and are freed by `empty_directives_release` in scanner destruction. The entry fast path in
 `tree_sitter_c_external_scanner_scan` (together with `scan_c_token_spaced_fast`), `only_extras_valid`, `any_preproc_body_valid`,
@@ -86,15 +84,13 @@ facts belong to one full parse and are freed by `empty_directives_release` in sc
 and starter characters before `scan_c_token_slow` or token-specific lookahead runs; extend or bypass every one of those predicates for each
 external token the derived grammar adds (including unspaced tokens, error-recovery slots, and spaced punctuation or identifier starters), or
 those filters will reject the derived tokens before their scanner runs. When the scanner is ready and only extras, conditional markers,
-or external directive tokens are valid, dispatch to `scan_extras` first. Otherwise check null-directive consumption before directive-body tokens,
+`_trailing_object_declaration_start`, or external directive tokens are valid, dispatch to `scan_extras` first. Otherwise check null-directive consumption before directive-body tokens,
 then reject external scans at `empty_directives_at_line_end` unless `PREPROC_NEWLINE` is valid. Pass `empty_directives_skip` and its state through `ConditionalMacroSymbols.skip_empty` and
 `empty_context` so declaration lookahead ignores null directives without moving the opening token's range.
 Keep preprocessor argument/newline handling ahead of annotation lookahead.
 Port `preproc_argument_mode` selection together with `scan_preproc_arg` so tokenized pragmas retain raw bodies.
 Append `_gnu_raw_string_body` and `_raw_macro_type_tail` in their inherited enum slots and port their dispatch from `src/scanner.c`.
 A derived grammar overriding `raw_string_literal` can keep its own body scanner, but must retain the inherited enum slots.
-Keep `_field_qualifier_ifdef` and `_field_qualifier_ifndef` in the external order declared in `grammar.js`, immediately before `_inferred_auto_context`. Set the matching
-`qualifier_ifdef` and `qualifier_ifndef` fields on `ConditionalMacroSymbols` for qualifiers after a field type.
 Port `_conditional_marker_ifdef`, `_conditional_marker_ifndef`, `_leading_conditional_marker_ifdef`, and
 `_leading_conditional_marker_ifndef` with `scan_conditional_macro_after_keyword`. Require `empty_directives_at_start` at the opening
 `#` before this dispatch, including after skipped whitespace. The leading pair checks a following type prefix;
@@ -117,15 +113,14 @@ This separate zero-width guard proves marker words followed by a braced macro-ty
 consumes each marker and validates its type. Keep `MacroName.preserve_end` in `pragma.h` so scanning subsequent words
 does not move the guard's end. Its default is false for ordinary name scans. Derived grammars can supply reserved
 starter words and the same `MacroAttributeSymbols` context to the guard helper; the C scanner supplies an empty table.
-The helper shares pragma dispatch with annotation guards. Copy `functionMacro.h`, `macroProof.h`, `objectSuffix.h`, `attributePrefix.h`, and `pragma.h`
+The helper shares pragma and scalar-object dispatch with annotation guards. Copy `functionMacro.h`, `macroProof.h`, and `pragma.h`
 when porting this dispatch. Later pragma lookahead must preserve the zero-width token end.
 
-The C scanner owns its `MacroProofMemo` instances for one full parse and frees them on scanner destruction.
-Pass the braced-type memo as `MacroAttributeSymbols.proof_memo` to reuse continuation proofs by physical byte position and lexical state.
-Its first-word dispatch stays uncached because it depends on the valid external tokens. The braced-type memo binds to one reserved-word table and trivia callback/context;
+The C scanner owns a `MacroProofMemo` for each full parse and frees it on scanner destruction.
+Pass it as `MacroAttributeSymbols.proof_memo` to reuse continuation proofs by physical byte position and lexical state.
+The first-word dispatch stays uncached because it depends on the valid external tokens. The memo binds to one reserved-word table and trivia callback/context;
 a different table or trivia context disables reuse. Derived scanners can leave `proof_memo` unset, or own a memo with the same lifetime.
-Supply `suffix_memo` for trailing annotation evidence and `attribute_prefix_memo` for inferred object names, grouped modifiers and bracket attributes. Both reuse results at physical source positions so enclosing declarations can share work with nested ones.
-The C scanner supplies `prefix_name` to consult its object-like macro definitions. This callback classifies each spelling at its source position so an empty or attribute-only macro can precede or follow the inferred object name, including within the parentheses of a grouped inferred name. A grouped object before a known suffix can contain a complete declarator, including an array. These source facts need no serialized bytes.
+These source facts need no serialized bytes.
 
 When overriding declarations or function definitions, retain both guarded ordinary-type/declarator alternatives and
 annotation alternatives in ordinary, block, and for-declaration builders. Accept the matching passive guard after calling conventions and before ordinary, builtin,
@@ -145,8 +140,10 @@ unanchored macro types globally.
 Without these adapters, braced parameters, default arguments, or direct initializers can become annotations and lose
 their declaration boundaries. Copy the scanner headers from the same published C version
 as the grammar, update its external-token enum, then regenerate the derived parser.
-The `_proved_inferred_auto` guard selects an inferred declaration when a named object declarator reaches its initializer, directly or through a sequence of calls and attributes. Parentheses and C23 bracket attributes can be part of the object declarator.
-The ordinary declaration rule accepts GNU attributes on each object. Common typedef spellings such as `size_t` can name arrays, pointers and function pointers in these declarations. The `_trailing_macro_attribute_name` token consumes only the annotation name and preserves its ordinary identifier leaf.
+Scalar and array declarations can carry trailing GNU attributes in an `attributed_declarator`. An `init_declarator` holds the attributed declarator and its initializer, including in a comma-separated list. A function declarator can own its attributes directly.
+
+The `_trailing_object_declaration_start` guard checks an object prefix before declaration parsing;
+`_trailing_macro_attribute_name` consumes only the annotation name and preserves its ordinary identifier leaf.
 Keep the shared first-word dispatch so a failed lookahead never falls back from an advanced lexer cursor.
 When both post-type guards are valid, prefer the continuation suffix so annotation chains remain on their existing path.
 First prototype guards check the prototype tail; post-type continuation guards inspect only their own argument group.
@@ -170,13 +167,11 @@ The primitive keyword data shared by grammar generation and object-prefix classi
 The `_preproc_function_name` token ends before splices used to determine adjacency, so the `_preproc_lparen`
 scanner must skip those splices again to reach `(`.
 
-When the braced annotation guard is available, the first unquoted opening brace in an argument group selects
-`_braced_function_attribute_start`. The grammar then parses the braced argument. A trailing annotation call can
-need evidence beyond its argument list. For example, the object-suffix scanner balances the braces and parentheses in
-`NOTE(({ int n = 1; n; })) __attribute__((unused))` to reach the GNU attribute. A following C23 bracket attribute
-or initializer can also establish the suffix. The argument grammar handles compound literals, inline types,
-aggregate initializers, and GNU statement expressions. Braced arguments and macro annotations on proved object declarators also accept named
-parameter declarations such as `register int a[sizeof(struct { int m; })]` and `int (*callback)(void)`. Quoted punctuation and comments remain literal content. Semicolons and preprocessing directives
+Annotation lookahead hands the first unquoted brace in an argument group to the grammar instead of scanning the
+whole braced body. The argument grammar handles compound literals, inline types, aggregate initializers, and GNU
+statement expressions. Proved braced arguments also accept named declarations such as `register int a[sizeof(struct { int m; })]`,
+including declaration specifiers and trailing GNU attributes. Their `parameter_declaration` nodes require a name and retain
+public type and declarator supertypes. Quoted punctuation and comments remain literal content. Semicolons and preprocessing directives
 encountered before an unknown annotation's braced handoff reject that lookahead; directive-bearing arguments need
 separate support. The marker proof balances recognized declaration-modifier groups, including inline types inside
 attribute arguments, in one pass. Those recognized groups do not turn an attribute's internal brace into the following
@@ -194,14 +189,13 @@ published first type-name preference, even though the remaining declarator can b
 types and prefixes with recognized declaration attributes or known specifiers keep the concrete macro-type route.
 This preference preserves the `type` field; it does not resolve both macro expansions semantically.
 
-When two braced macro calls appear next to each other in an object declaration, either can supply the expanded name. The macro definitions determine which call supplies it.
-
 A proved braced macro call can also supply a declarator. Its `function_declarator` keeps the macro name in `declarator`
 and the structural argument group in `parameters`, so a physical semicolon, comma, initializer or function body
 terminates that role without absorbing the next declaration or statement. Retain this guarded alternative and its
 `_declarator` supertype alias in custom declaration-item and function-definition builders. Derived grammars with
 constructor syntax keep their ordinary constructor preference; use guarded macro-call initializer/body alternatives
-where that ordinary route cannot complete. A braced macro declarator can carry an assembler name and GNU attributes after its argument group. A locally defined empty or attribute-only macro can follow the braced call on either path. A following object name uses the annotation alternative. Normal and old-style GNU nested
+where that ordinary route cannot complete. The call ends at its argument group; a following identifier still needs
+the annotation alternative. GNU nested
 function definitions retain the same guarded/marked type and annotation alternatives as top-level definitions. Macro calls and
 marked function headers remain structural; they do not resolve preprocessing or name bindings.
 
@@ -210,10 +204,9 @@ Annotation declarations use `_macro_modified_declaration`, `_macro_declaration_s
 overrides when extending C. Keep `_macro_only_declaration` as a complete semicolon-terminated item in header, block and for-declaration contexts. Allow
 `_macro_declaration_specifiers` in function definitions so their bodies stay attached. The annotation declarator uses
 `function_declarator` to retain trailing macro calls.
-When overriding header declarations, retain the ordinary `_declaration_declarators` list. Its uninitialized
-and initialized items share `_gnu_attributed_declarator`, which attaches the suffix to a complete
-`_trailing_macro_object_declarator`. Keep the initializer alternatives in `_gnu_attributed_init_declarator`
-when overriding how individual items parse.
+The separate `_trailing_macro_modified_declaration` route uses public declaration specifiers and
+`_trailing_macro_object_declarator` / `_trailing_macro_pointer_declarator`; adapt these header rules when
+overriding declaration or declarator behavior.
 
 Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier or a single-word type qualifier,
 followed by `#endif` and a declaration prefix. Comments, blank lines and line splices in trivia are accepted.
@@ -223,22 +216,18 @@ Balanced attribute arguments can contain compound literals and aggregate declara
 EOF, another directive and adjacent marker blocks retain ordinary preprocessor parsing. The scanner does not infer whether a conditional identifier expands to a type or annotation.
 
 Normal and old-style pointer declarators and typedef type prefixes also accept conditional markers. Post-type
-markers use `_conditional_declaration`, `_conditional_function_definition`, and
-`_conditional_old_style_function_definition`; adapt these header rules when overriding declarations or function
-definitions. The conditional remains a direct `preproc_ifdef` child of its annotated declaration or pointer,
+markers use `_conditional_declaration` and `_conditional_function_definition`; adapt these header rules when
+overriding declarations or function definitions. The conditional remains a direct `preproc_ifdef` child of its annotated declaration or pointer,
 with its physical directive range. Tag-only declarations retain their top-level tag node without inventing a
 declarator. The marker identifier has the ordinary `macro_specifier.name` field. A containing function or field starts at its first annotation.
 Other conditional forms, multiple-marker bodies, adjacent marker blocks and implicit-int prefixes need separate annotation support.
 
-An assembler name can appear among the attributes and annotation macros following an object declarator.
-Once the parser recognizes an object declarator, it attaches the suffix and any initializer to that object, including in a comma-separated declaration.
-A literal GNU attribute or a following initializer establishes the suffix for macros with symbolic arguments such as `alignas(CACHE_LINE)`. A trailing call can also stringify preprocessing tokens, as in `SECTION(.data.metrics) __attribute__((used))`. Its argument list keeps the token text in `preproc_arg` when the argument has no C expression or declaration form. Parentheses delimit macro calls; braces and square brackets inside a stringified argument can be unpaired.
-A sequence of bare identifiers before a literal attribute can contain a typedef, a declarator name and object-like macros in different positions. The parser recognizes locally defined empty or attribute-only markers around the name, including after a typedef spelling and before the object declarator. Known markers can interleave with attributes following a field, typedef or grouped parameter declarator. Qualifiers and declaration attributes can precede a known post-type marker. Other bare words may require definitions from a header to identify the expanded name. For example, with `EMPTY` defined locally as empty, `auto candidate EMPTY EXTERNAL __attribute__((used)) = 5;` can define either `candidate` or `EXTERNAL`. The parser gives `candidate` the type position and `EXTERNAL` the initialized name in this spelling.
-A typedef name followed by a parenthesized object name can also match a macro type. In `T (x) __attribute__((used)) ALIGN(N) = 1;`, the parser reads `T (x)` as the type and `ALIGN(N)` as the declarator being initialized.
-
-For a macro-only suffix on an uninitialized object, the scanner checks the first argument token after any initial parentheses.
-It recognizes numbers, string and character literals, GNU raw-string encoding prefixes, and commas.
-Comments and whitespace may separate the tokens. The remaining arguments use the structural annotation-argument grammar.
+Trailing object annotations support one complete `primitive_type` token, plain pointer stars and an identifier,
+for example `int *value ATTR((1));`. The first argument token after initial parentheses must be numeric,
+a string/character quote, a GNU raw-string encoding prefix or a comma. Comments and whitespace may separate the prefix tokens; the remaining
+arguments use the structural annotation-argument grammar. Sized-only starts such as `unsigned` or `long`,
+qualified/multiword/unknown-type prefixes,
+arrays, parenthesized/function declarators, initializers and multiple declarators need separate support.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and

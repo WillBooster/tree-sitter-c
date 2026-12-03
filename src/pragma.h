@@ -396,33 +396,18 @@ static bool scan_preproc_quote_step(TSLexer *lexer, PreprocQuoteState *state, in
     return true;
 }
 
-// code-gauge-allow functionCognitiveComplexity -- Standard, delimited, and named universal character names share hex/name validation.
-// code-gauge-allow functionNcss -- Standard, delimited, and named universal character names share hex/name validation.
 static bool scan_preproc_ucn(TSLexer *lexer, bool *in_number) {
     while (!scan_preproc_splices(lexer)) *in_number = false;
     int32_t prefix = lexer->lookahead;
-    if (prefix != 'u' && prefix != 'U' && prefix != 'N') return false;
+    if (prefix != 'u' && prefix != 'U') return false;
     lexer->advance(lexer, false);
-    if (!scan_preproc_splices(lexer)) return false;
-    bool braced = prefix != 'U' && lexer->lookahead == '{';
-    if (prefix == 'N' && !braced) return false;
-    if (braced) lexer->advance(lexer, false);
-    unsigned remaining = prefix == 'U' ? 8 : 4;
-    bool content = false;
-    for (;;) {
+    for (unsigned remaining = prefix == 'U' ? 8 : 4; remaining; remaining--) {
         if (!scan_preproc_splices(lexer)) return false;
-        if (braced && lexer->lookahead == '}') {
-            lexer->advance(lexer, false);
-            return content;
-        }
         int32_t c = lexer->lookahead;
-        bool accepted = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
-        if (prefix == 'N') accepted = (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' || c == '-';
-        if (!accepted) return false;
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) return false;
         lexer->advance(lexer, false);
-        content = true;
-        if (!braced && --remaining == 0) return true;
     }
+    return true;
 }
 
 static bool preproc_word(int32_t c, bool continuation) {
@@ -601,17 +586,14 @@ static bool scan_macro_name_tail(TSLexer *lexer, MacroName *name, bool has_name)
     }
 }
 
-static void macro_name_append(MacroName *name, int32_t c) {
-    if (!name->ascii) return;
-    if (c < 128 && name->length < name->capacity) name->word[name->length++] = (char)c;
-    else name->ascii = false;
-}
-
 static bool scan_macro_name_ascii(TSLexer *lexer, MacroName *name) {
     int32_t c = lexer->lookahead;
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
     do {
-        macro_name_append(name, c);
+        if (name->ascii) {
+            if (name->length < name->capacity) name->word[name->length++] = (char)c;
+            else name->ascii = false;
+        }
         lexer->advance(lexer, false);
         c = lexer->lookahead;
     } while ((uint32_t)c < 0x80u && c != '\\' && ((preproc_identifier_continue_ascii[c / 64] >> (c % 64)) & 1));
@@ -633,13 +615,15 @@ static MacroNameCharacter scan_macro_name_character(TSLexer *lexer, bool continu
         return scan_macro_name_ucn(lexer) ? MACRO_NAME_CHARACTER : MACRO_NAME_INVALID;
     }
     if (!preproc_identifier_character(c, continuation)) return MACRO_NAME_END;
-    macro_name_append(name, c);
+    if (name->ascii) {
+        if (c < 128 && name->length < name->capacity) name->word[name->length++] = (char)c;
+        else name->ascii = false;
+    }
     lexer->advance(lexer, false);
     return MACRO_NAME_CHARACTER;
 }
 
 static bool scan_macro_name_ucn(TSLexer *lexer) {
-    if (!scan_preproc_splices(lexer)) return false;
     bool number = false;
     return scan_preproc_ucn(lexer, &number);
 }

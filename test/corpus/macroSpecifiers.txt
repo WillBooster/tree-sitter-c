@@ -284,7 +284,6 @@ int reserved(const char **argv __maybe_unused, void *arg __unused, int (*hook)(v
 int returning(int **called(int) ATTR(4));
 int bounds(char *buf __counted_by(len), int len, void *data GUARDED_BY(lock), char **names ATTR(), int types ATTR(int, long));
 int ordinary(int count unused, char buffer[] unused, int size attr(1), int *CC UPPER(size));
-void abstract(int *CC [[gnu::may_alias]] UNUSED, int (**CC UNUSED)(int));
 int leading(int *CC pointer, char **CC strings, int *CC callback(int), int *CC __restrict restricted);
 int upper(int *CC BUFFER[3], char *CC ARGS[], int *CC HANDLER(int), int *CC ANNOTATED(int) UNUSED);
 void bounded(const void *__sized_by(n) source, const void *_LIBC_SIZE(n) __dst, void *__unsafe_indexable *__counted_by(count) results);
@@ -514,42 +513,11 @@ int following(void) { return 0; }
         (parameter_declaration
           type: (primitive_type)
           declarator: (pointer_declarator
-            (macro_specifier
-              name: (identifier))
-            declarator: (function_declarator
-              declarator: (identifier)
-              parameters: (parameter_list
-                (parameter_declaration
-                  type: (type_identifier)))))))))
-  (declaration
-    type: (primitive_type)
-    declarator: (function_declarator
-      declarator: (identifier)
-      parameters: (parameter_list
-        (parameter_declaration
-          type: (primitive_type)
-          declarator: (abstract_pointer_declarator
-            (macro_specifier
-              name: (identifier))
-            (attribute_declaration
-              (attribute
-                prefix: (identifier)
-                name: (identifier)))
-            (macro_specifier
-              name: (identifier))))
-        (parameter_declaration
-          type: (primitive_type)
-          declarator: (abstract_function_declarator
-            declarator: (abstract_parenthesized_declarator
-              declarator: (abstract_pointer_declarator
-                declarator: (abstract_pointer_declarator
-                  (macro_specifier
-                    name: (identifier))
-                  (macro_specifier
-                    name: (identifier)))))
-            parameters: (parameter_list
-              (parameter_declaration
-                type: (primitive_type))))))))
+            declarator: (identifier))
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))))))
   (declaration
     type: (primitive_type)
     declarator: (function_declarator
@@ -583,8 +551,8 @@ int following(void) { return 0; }
           declarator: (pointer_declarator
             (macro_specifier
               name: (identifier))
-            (ms_pointer_modifier
-              (ms_restrict_modifier))
+            (macro_specifier
+              name: (identifier))
             declarator: (identifier))))))
   (declaration
     type: (primitive_type)
@@ -672,3 +640,173 @@ int following(void) { return 0; }
     body: (compound_statement
       (return_statement
         (number_literal)))))
+
+================================================================================
+Object-like markers after a built-in return type
+================================================================================
+
+void NORETURN die(const char *message);
+static void CALLBACK on_wait(void *context, BOOLEAN timed_out) {}
+unsigned int WINAPI entry(void *data);
+extern void W32KAPI WINAPI notify(void);
+int plain(int count UNUSED);
+int leading(int __unused count);
+
+---
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          (primitive_type)
+          (pointer_declarator
+            (identifier))))))
+  (function_definition
+    (storage_class_specifier)
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))
+        (parameter_declaration
+          (type_identifier)
+          (identifier))))
+    (compound_statement))
+  (declaration
+    (sized_type_specifier
+      (primitive_type))
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (identifier))))))
+  (declaration
+    (storage_class_specifier)
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier)
+          (macro_specifier
+            (identifier))))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (macro_specifier
+            (identifier))
+          (identifier))))))
+
+================================================================================
+Object-like markers in typedefs, fields, and pointer parameters
+================================================================================
+
+typedef int __bitwise rwf_t;
+typedef char FAR charf;
+struct S { void __iomem *regs, *more; unsigned long __percpu *counts; int __bitwise flags; int error DEPRECATED_MEMBER; int N; char NAME[N]; int OLD [[deprecated]]; u8 __iomem *bytes; };
+long copy(const char __user *buf);
+
+---
+
+(translation_unit
+  (type_definition
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (type_identifier))
+  (type_definition
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (type_identifier))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (macro_specifier
+          (identifier))
+        (pointer_declarator
+          (field_identifier))
+        (pointer_declarator
+          (field_identifier)))
+      (field_declaration
+        (sized_type_specifier)
+        (macro_specifier
+          (identifier))
+        (pointer_declarator
+          (field_identifier)))
+      (field_declaration
+        (primitive_type)
+        (macro_specifier
+          (identifier))
+        (field_identifier))
+      (field_declaration
+        (primitive_type)
+        (field_identifier)
+        (macro_specifier
+          (identifier)))
+      (field_declaration
+        (primitive_type)
+        (field_identifier))
+      (field_declaration
+        (primitive_type)
+        (array_declarator
+          (field_identifier)
+          (identifier)))
+      (field_declaration
+        (primitive_type)
+        (attributed_declarator
+          (field_identifier)
+          (attribute_declaration
+            (attribute
+              (identifier)))))
+      (field_declaration
+        (macro_specifier
+          (identifier))
+        (type_identifier)
+        (pointer_declarator
+          (field_identifier)))))
+  (declaration
+    (sized_type_specifier)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          (primitive_type)
+          (macro_specifier
+            (identifier))
+          (pointer_declarator
+            (identifier)))))))
