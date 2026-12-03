@@ -3028,58 +3028,8 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "operator",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "&&"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "||"
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "expression"
-                    }
-                  ]
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_if_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_if"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_ifdef_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_ifdef"
-                    }
-                  ]
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_logical_suffix_item"
             }
           },
           {
@@ -3178,58 +3128,8 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "operator",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "&&"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "||"
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "expression"
-                    }
-                  ]
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_if_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_if"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_ifdef_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_ifdef"
-                    }
-                  ]
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_logical_suffix_item"
             }
           },
           {
@@ -3306,58 +3206,8 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "operator",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "&&"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "||"
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "expression"
-                    }
-                  ]
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_if_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_if"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_ifdef_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_ifdef"
-                    }
-                  ]
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_logical_suffix_item"
             }
           }
         ]
@@ -3401,58 +3251,8 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "operator",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "&&"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "||"
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "expression"
-                    }
-                  ]
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_if_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_if"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_ifdef_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_ifdef"
-                    }
-                  ]
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_logical_suffix_item"
             }
           },
           {
@@ -3542,58 +3342,8 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "operator",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "&&"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "||"
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "expression"
-                    }
-                  ]
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_if_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_if"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_ifdef_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_ifdef"
-                    }
-                  ]
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_logical_suffix_item"
             }
           },
           {
@@ -3681,58 +3431,8 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "operator",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "&&"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "||"
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "expression"
-                    }
-                  ]
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_if_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_if"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_ifdef_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_ifdef"
-                    }
-                  ]
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_logical_suffix_item"
             }
           },
           {
@@ -3831,58 +3531,8 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "operator",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "&&"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "||"
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "expression"
-                    }
-                  ]
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_if_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_if"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_ifdef_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_ifdef"
-                    }
-                  ]
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_logical_suffix_item"
             }
           },
           {
@@ -3959,58 +3609,8 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "operator",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "&&"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "||"
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "expression"
-                    }
-                  ]
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_if_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_if"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_ifdef_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_ifdef"
-                    }
-                  ]
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_logical_suffix_item"
             }
           }
         ]
@@ -4054,58 +3654,8 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "operator",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "&&"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "||"
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "expression"
-                    }
-                  ]
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_if_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_if"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_ifdef_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_ifdef"
-                    }
-                  ]
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_logical_suffix_item"
             }
           },
           {
@@ -4195,58 +3745,8 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "operator",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "&&"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "||"
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "expression"
-                    }
-                  ]
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_if_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_if"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_ifdef_in_logical_nested_suffix"
-                      },
-                      "named": true,
-                      "value": "preproc_ifdef"
-                    }
-                  ]
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_logical_suffix_item"
             }
           },
           {
@@ -4295,6 +3795,86 @@
           }
         ]
       }
+    },
+    "_logical_suffix_item": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "operator",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "&&"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "||"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "expression"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "preproc_if_in_logical_suffix"
+                    },
+                    "named": true,
+                    "value": "preproc_if"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "preproc_ifdef_in_logical_suffix"
+                    },
+                    "named": true,
+                    "value": "preproc_ifdef"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_if_in_logical_nested_suffix"
+              },
+              "named": true,
+              "value": "preproc_if"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_ifdef_in_logical_nested_suffix"
+              },
+              "named": true,
+              "value": "preproc_ifdef"
+            }
+          ]
+        }
+      ]
     },
     "preproc_if_in_if_alternative": {
       "type": "PREC",

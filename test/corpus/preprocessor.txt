@@ -1633,3 +1633,59 @@ int f(int n) {
         (compound_statement))
       (return_statement
         (identifier)))))
+
+================================================================================
+Nested preprocessor-guarded logical suffixes
+================================================================================
+
+int f(int a, int b, int c, int d) {
+  if (a
+#if X
+      && b
+#ifdef Y
+      && c
+#endif
+#else
+      && d
+#endif
+     )
+    return 1;
+  return 0;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (if_statement
+        (parenthesized_expression
+          (identifier)
+          (preproc_if
+            (identifier)
+            (identifier)
+            (preproc_ifdef
+              (identifier)
+              (identifier))
+            (preproc_else
+              (identifier))))
+        (return_statement
+          (number_literal)))
+      (return_statement
+        (number_literal)))))

@@ -846,17 +846,20 @@ module.exports = Object.assign(
         ),
         ...preprocIf(
           '_in_logical_suffix',
-          () =>
-            choice(seq(field('operator', choice('&&', '||')), sym('expression')), logicalDirective('nested_suffix')),
+          () => sym('_logical_suffix_item'),
           0,
           true,
           (command) => alias(sym('_logical_suffix_' + command), '#' + command)
         ),
-        // Nested groups take the ordinary opener: the opener of the outermost group already proved that the group
-        // continues the expression, and checking each nested opener again would rescan the nesting.
-        ...preprocIf('_in_logical_nested_suffix', () =>
-          choice(seq(field('operator', choice('&&', '||')), sym('expression')), logicalDirective('nested_suffix'))
-        ),
+        // A group opening a branch takes the ordinary opener: the opener of the enclosing group already proved that the
+        // branch continues the expression, and checking each nested opener again would rescan the nesting. A group after
+        // an operand takes the scanned opener, as it does after an operand of a binary expression.
+        ...preprocIf('_in_logical_nested_suffix', () => sym('_logical_suffix_item')),
+        _logical_suffix_item: ($) =>
+          choice(
+            seq(field('operator', choice('&&', '||')), $.expression, repeat(logicalDirective('suffix'))),
+            logicalDirective('nested_suffix')
+          ),
         ...preprocIf(
           '_in_if_alternative',
           () =>

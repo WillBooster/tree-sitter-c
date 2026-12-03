@@ -74,6 +74,7 @@ export type GrammarRuleName =
   | '_leading_conditional_macro_specifier'
   | '_leading_macro_call_expression'
   | '_leading_marker_preproc_ifdef'
+  | '_logical_suffix_item'
   | '_macro_attribute_argument_list'
   | '_macro_attribute_parameter'
   | '_macro_attribute_specifier'
