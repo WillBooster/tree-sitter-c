@@ -534,7 +534,6 @@ module.exports = Object.assign(
         [sym('_declarator'), sym('_parameter_declarator')],
         [sym('_parameter_pointer_declarator')],
         [sym('_grouped_parameter_pointer'), sym('macro_specifier')],
-        [sym('_mark_line_head'), sym('_mark_comment_head')],
         [sym('_bare_annotation_type'), sym('type_definition')],
         [sym('_bare_annotation_type'), sym('_statement_type_definition')],
         [sym('_declarator'), sym('_grouped_parameter_name')],
@@ -910,33 +909,14 @@ module.exports = Object.assign(
 
         preproc_params: ($) => seq(alias($._preproc_lparen, '('), commaSep(choice($.identifier, '...')), ')'),
 
-        _mark_line_head: () => sym('_preproc_pragma'),
-        _mark_comment_head: () => sym('_preproc_pragma'),
-        _mark_line_argument: ($) => seq(sym('_raw_argument_boundary'), $.preproc_arg),
-        _mark_comment_argument: () => seq(sym('_raw_argument_boundary'), sym('_preproc_directive_arg')),
         preproc_call: ($) =>
           choice(
-            ...['line', 'comment'].map((kind) =>
-              prec.dynamic(
-                kind === 'line' ? 1 : 0,
-                seq(
-                  field('directive', alias(sym('_mark_' + kind + '_head'), sym('preproc_directive'))),
-                  field('argument', alias(sym('_mark_' + kind + '_argument'), $.preproc_arg)),
-                  repeat(choice($.comment, $.pragma_operator)),
-                  sym('_preproc_newline')
-                )
-              )
-            ),
             preprocCall(
               $,
               alias(sym('_preproc_pragma'), sym('preproc_directive')),
-              choice(alias($._preproc_directive_arg, $.preproc_arg), $._macro_replacement)
+              choice($._preproc_directive_arg, $.preproc_arg)
             ),
-            preprocCall(
-              $,
-              sym('preproc_directive'),
-              choice(alias($._preproc_directive_arg, $.preproc_arg), sym('_invalid_raw_argument'))
-            )
+            preprocCall($, sym('preproc_directive'), $._preproc_directive_arg)
           ),
 
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
@@ -3108,7 +3088,7 @@ function preprocCall($, directive, argument) {
   return seq(
     field('directive', directive),
     repeat(choice($.comment, $.pragma_operator)),
-    optional(seq(field('argument', argument), repeat(choice($.comment, $.pragma_operator)))),
+    optional(seq(field('argument', alias(argument, $.preproc_arg)), repeat(choice($.comment, $.pragma_operator)))),
     sym('_preproc_newline')
   );
 }

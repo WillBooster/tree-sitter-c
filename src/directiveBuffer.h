@@ -22,13 +22,11 @@ typedef struct {
 } DirectiveOffsets;
 
 typedef struct {
-    uint32_t first, next, last_quote, next_match, last_match;
+    uint32_t first, next, last_quote;
     char ch;
 } RawDelimiterNode;
 
 typedef struct {
-    struct RawClosing { uint32_t start, end, next, resume; } *matches;
-    uint32_t match_count, match_capacity, resume_cursor, pending;
     RawDelimiterNode *nodes;
     uint32_t count, capacity;
 } RawDelimiterIndex;
@@ -43,10 +41,8 @@ typedef struct {
     uint32_t fill_byte;
     uint32_t conditional_depth;
     RawDelimiterIndex raw_closings;
-    DirectiveSpans *unclosed_raw, *raw_boundaries, *mark_crossings, *mark_shadowed;
-    uint32_t label_quote_failure_start[2], label_quote_failure_end[2];
-    uint32_t mark_comment_close, mark_comment_end, mark_group, mark_braces, mark_initial_depth, last_comment_close;
-    bool mark_ends_scope;
+    DirectiveSpans *unclosed_raw, *raw_boundaries;
+    uint32_t quote_failure_start[2], quote_failure_end[2], last_comment_close;
     const uint32_t *raw_directive_start;
     // The range of the last raw-body scan that found no joined directive.
     uint32_t raw_body_start, raw_body_end;
@@ -459,7 +455,6 @@ static void directive_store(DirectiveBuffer *buffer, uint16_t c) {
 static void directive_release(DirectiveBuffer *buffer) {
     for (uint32_t i = 0; i < buffer->page_count; i++) free(buffer->characters[i]);
     free(buffer->raw_closings.nodes);
-    free(buffer->raw_closings.matches);
     free(buffer->characters);
     free(buffer->positions);
 }

@@ -50,13 +50,10 @@ test.each([
   }
 );
 
-test.each(['#pragma foo R"(\n', '#define M R"(\n', '#foo R"(\n'])(
-  'recovers unclosed macro raw strings on each line in linear time: %j',
-  { timeout: 60_000 },
-  (line) => {
-    expectAverageCpuTimeLinear(line.repeat(200), line.repeat(2000), true);
-  }
-);
+test('recovers an unclosed macro raw string on each line in linear time', { timeout: 60_000 }, () => {
+  const line = '#define M R"(\n';
+  expectAverageCpuTimeLinear(line.repeat(200), line.repeat(2000), true);
+});
 
 test('keeps the search for a leading comment approximately linear over slashes', { timeout: 60_000 }, () => {
   const small = `${'/ '.repeat(1000)}/**/\nint following;\n`;

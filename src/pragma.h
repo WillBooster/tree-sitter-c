@@ -29,7 +29,6 @@ typedef struct {
 typedef enum {
     PREPROC_ARGUMENT_TOKENS,
     PREPROC_ARGUMENT_TEXT,
-    PREPROC_ARGUMENT_TEXT_CONTINUATION,
     PREPROC_ARGUMENT_PRAGMA,
 } PreprocArgumentMode;
 
@@ -69,8 +68,8 @@ static bool scan_preproc_splices(TSLexer *lexer);
 static bool scan_preproc_ucn(TSLexer *lexer, bool *in_number);
 static bool preproc_word(int32_t c, bool continuation);
 static bool preproc_identifier_character(int32_t c, bool continuation);
-static bool scan_preproc_raw_quote(TSLexer *lexer);
 static bool scan_preproc_quote(TSLexer *lexer, int32_t quote, bool escaped, bool directive_text);
+static bool scan_preproc_raw_quote(TSLexer *lexer);
 
 static bool scan_pragma_with(TSLexer *lexer, const PragmaTrivia *trivia) {
     while (pragma_space(lexer->lookahead)) {
@@ -204,8 +203,8 @@ static bool preproc_digit_separator_follower(int32_t c) {
 
 static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode) {
     bool directive_text = mode != PREPROC_ARGUMENT_TOKENS;
-    bool raw_allowed = mode == PREPROC_ARGUMENT_TOKENS || mode == PREPROC_ARGUMENT_PRAGMA;
-    bool has_content = consumed_backslash || mode == PREPROC_ARGUMENT_TEXT_CONTINUATION;
+    bool raw_allowed = mode != PREPROC_ARGUMENT_TEXT;
+    bool has_content = consumed_backslash;
     while (!has_content && pragma_space(lexer->lookahead) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
         lexer->advance(lexer, true);
     }

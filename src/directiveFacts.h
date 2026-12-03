@@ -8,7 +8,6 @@
 #define DIRECTIVE_FACT_PAGE_SHIFT 15
 #define DIRECTIVE_FACT_PAGE_SIZE (1 << DIRECTIVE_FACT_PAGE_SHIFT)
 
-
 typedef struct {
     uint32_t index, byte, end_byte;
 } DirectiveBarrier;
@@ -26,7 +25,7 @@ typedef struct {
     uint8_t **starts, **ends, **comments;
     uint32_t pages;
     DirectiveOffsets directive_starts, directive_ends;
-    DirectiveSpans unclosed_raw, raw_boundaries, pragma_labels, mark_heads, mark_lines, mark_comments, mark_crossings, mark_shadowed;
+    DirectiveSpans unclosed_raw, raw_boundaries;
     DirectiveBarriers barriers;
     DirectiveSpans line_ends;
     ParameterAnnotations annotations;
@@ -336,7 +335,7 @@ static void empty_directives_release(EmptyDirectives *state) {
     free(state->barriers.items);
     annotation_release(&state->annotations);
     state->directive_starts = state->directive_ends = (DirectiveOffsets){0};
-    DirectiveSpans *spans[] = {&state->unclosed_raw, &state->raw_boundaries, &state->pragma_labels, &state->mark_heads, &state->mark_lines, &state->mark_comments, &state->mark_crossings, &state->mark_shadowed, &state->line_ends};
+    DirectiveSpans *spans[] = {&state->unclosed_raw, &state->raw_boundaries, &state->line_ends};
     for (unsigned i = 0; i < sizeof spans / sizeof *spans; i++) {
         free(spans[i]->items);
         *spans[i] = (DirectiveSpans){0};

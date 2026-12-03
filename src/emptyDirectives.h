@@ -9,7 +9,7 @@ typedef struct {
     bool open;
 } DirectiveOpenSpan;
 
-typedef enum { DIRECTIVE_ORDINARY, DIRECTIVE_CONDITION, DIRECTIVE_DIAGNOSTIC, DIRECTIVE_REQUIRED, DIRECTIVE_PRAGMA_DIRECTIVE, DIRECTIVE_PRAGMA_LABEL, DIRECTIVE_UNDEF, DIRECTIVE_LINE, DIRECTIVE_PRAGMA, DIRECTIVE_HEADER, DIRECTIVE_IMPORT } DirectiveKind;
+typedef enum { DIRECTIVE_ORDINARY, DIRECTIVE_CONDITION, DIRECTIVE_DIAGNOSTIC, DIRECTIVE_REQUIRED, DIRECTIVE_UNDEF, DIRECTIVE_LINE, DIRECTIVE_PRAGMA, DIRECTIVE_HEADER, DIRECTIVE_IMPORT } DirectiveKind;
 
 static bool directive_header_kind(DirectiveKind kind) {
     return kind == DIRECTIVE_HEADER || kind == DIRECTIVE_IMPORT;
@@ -97,7 +97,6 @@ static bool directive_header(DirectiveInput *input, int32_t close);
 static void directive_line_comment(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line);
 
 static bool empty_directives_build(EmptyDirectives *state, TSLexer *lexer);
-static bool directive_pragma_label(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, const DirectiveWord *word, bool operand);
 static void directive_pragma_name(DirectiveLine *line, const DirectiveInput *input);
 static bool directive_pragma_operator(const DirectiveInput *input);
 static int32_t directive_pragma_token(DirectiveInput *input);
@@ -142,7 +141,7 @@ static bool empty_directives_initialize(EmptyDirectives *state, TSLexer *lexer, 
 static bool empty_directives_build(EmptyDirectives *state, TSLexer *lexer) {
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
-    DirectiveBuffer buffer = {.lexer = lexer, .fill_byte = position.bytes, .spaced_splices = state->spaced_splices, .unclosed_raw = &state->unclosed_raw, .raw_boundaries = &state->raw_boundaries, .mark_crossings = &state->mark_crossings, .mark_shadowed = &state->mark_shadowed};
+    DirectiveBuffer buffer = {.lexer = lexer, .fill_byte = position.bytes, .spaced_splices = state->spaced_splices, .unclosed_raw = &state->unclosed_raw, .raw_boundaries = &state->raw_boundaries};
     DirectiveInput input = {.buffer = &buffer, .byte = position.bytes};
     // `run` holds the run before a segment's `#`, and `tail` the segment's trailing run.
     DirectiveSpans run = {0}, tail = {0};
@@ -419,14 +418,10 @@ static bool directive_segment(EmptyDirectives *state, DirectiveInput *input) {
 // line comment that ends within `DIRECTIVE_FILL_UNITS` characters, because handing each short line over costs more than
 // the line-state pass on it, until the segment holds `DIRECTIVE_SEGMENT_UNITS` characters. Code or another comment,
 // which may run on for any length, goes back to `DirectiveScan`.
-static bool directive_before_mark_close(const DirectiveInput *input) {
-    return input->buffer->mark_comment_end && input->byte < input->buffer->mark_comment_end;
-}
-
 static bool directive_segment_ends(const DirectiveInput *input) {
     // An unclosed raw string has already buffered the suffix through EOF. Finish it in this segment so
     // following directives do not copy the same buffered suffix again when opening a new segment.
-    if (input->buffer->raw_closings.count || directive_before_mark_close(input)) return false;
+    if (input->buffer->raw_closings.count) return false;
     uint32_t tail = input->buffer->length - input->index;
     if (tail > DIRECTIVE_FILL_UNITS && tail > input->index) return false;
     if (input->index >= DIRECTIVE_SEGMENT_UNITS) return true;
@@ -610,7 +605,6 @@ static uint32_t directive_inert_width(uint32_t c, bool utf16) {
 }
 
 static void directive_line_character(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, int32_t c) {
-    directive_mark_source(state, input, line->kind == DIRECTIVE_PRAGMA_LABEL, c);
     if (c == '\n') {
         directive_line_end(state, input, line);
         return;
@@ -650,7 +644,6 @@ static void directive_start_hash(EmptyDirectives *state, DirectiveInput *input, 
     line->comment_start = 0;
     directive_offset_push(&state->directive_starts, input->buffer, line->start);
     if (directive_try_plain_directive(state, input, line)) return;
-    input->buffer->raw_directive_start = &line->start;
     line->beginning = false;
     line->pending = true;
 }
@@ -661,7 +654,7 @@ static void directive_start_hash(EmptyDirectives *state, DirectiveInput *input, 
 // code-gauge-allow functionNcss -- Keeps the single-page fast path self-contained.
 static bool directive_try_plain_directive(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line) {
     DirectiveBuffer *buffer = input->buffer;
-    if (!buffer->encoding_known || directive_before_mark_close(input)) return false;
+    if (!buffer->encoding_known) return false;
     uint32_t index = input->index, end = directive_plain_line_end(input);
     if (index >= end) return false;
     const uint16_t *page = buffer->characters[index >> DIRECTIVE_PAGE_SHIFT];
@@ -766,27 +759,10 @@ static void directive_code(EmptyDirectives *state, DirectiveInput *input, Direct
     bool ucn_start = c == '\\' && directive_ucn(input, false);
     if (!ucn_start && !preproc_word(c, false) && !(c >= '0' && c <= '9')) return;
     uint32_t end = name ? directive_keyword_end(input) : 0;
-    bool label = line->kind == DIRECTIVE_PRAGMA_LABEL;
-    DirectiveWord word = directive_word(input, ucn_start ? 0x80 : c, !label && line->kind != DIRECTIVE_DIAGNOSTIC, true, true);
-    if (!name && directive_pragma_label(state, input, line, &word, operand)) return;
+    DirectiveWord word = directive_word(input, ucn_start ? 0x80 : c, line->kind != DIRECTIVE_DIAGNOSTIC, true, true);
     DirectiveKind kind = name ? directive_keyword(state, input, line, &word, end) : directive_word_kind(&word);
     if (!name && !pragma && kind == DIRECTIVE_PRAGMA) directive_pragma_name(line, input);
     directive_word_role(line, kind, name, pragma, operand, ucn_start || preproc_word(c, false));
-}
-
-static bool directive_pragma_label(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, const DirectiveWord *word, bool operand) {
-    bool starts_label = !operand && line->kind == DIRECTIVE_PRAGMA_DIRECTIVE && word->length == 4 && memcmp(word->directive, "mark", 4) == 0;
-    if (starts_label) line->kind = DIRECTIVE_PRAGMA_LABEL;
-    if (line->kind != DIRECTIVE_PRAGMA_LABEL) return false;
-    bool raw = gnu_raw_string_prefix(&word->raw) && directive_peek(input) == '"';
-    bool comment = starts_label && directive_label_has_open_comment(*input);
-    if (!raw && !comment) return false;
-    uint32_t head = input->byte;
-    while (directive_has(input, input->index) && directive_peek(input) != '\n') directive_next(input);
-    if (comment) directive_mark_candidates(state, *input, line->start, head);
-    directive_spans_push(&state->pragma_labels, line->start + 1, input->byte);
-    input->buffer->failed |= state->pragma_labels.failed;
-    return true;
 }
 
 // Outside a directive name, a line with no `_Pragma` or header operand in progress keeps its state through every token
@@ -801,7 +777,7 @@ static bool directive_neutral(const DirectiveLine *line) {
 // code-gauge-allow functionCognitiveComplexity -- Checks all plain-line exclusions in one pass to the buffered newline.
 static bool directive_skip_plain_line(DirectiveInput *input, int32_t first, bool condition) {
     if ((uint32_t)first >= 0x80u || first == '"' || first == '\'' || first == '\\' || (condition && first == '<')) return false;
-    if (directive_before_mark_close(input) || input->index < input->plain_retry) return false;
+    if (input->index < input->plain_retry) return false;
     uint32_t index = input->index, end = directive_plain_line_end(input);
     if (index >= end) return false;
     const DirectiveBuffer *buffer = input->buffer;
@@ -844,7 +820,7 @@ static bool directive_plain_condition_step(const uint16_t *page, uint32_t i, uin
     return true;
 }
 
-// code-gauge-allow functionCognitiveComplexity -- The neutral-line fast path must preserve identifier and quoted-token boundaries in directive replacements.
+// Also consumes the stored characters after the token that leave the line state as it is.
 static void directive_neutral_code(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, int32_t c) {
     line->operand = true;
     line->beginning = false;
@@ -859,7 +835,7 @@ static void directive_neutral_code(EmptyDirectives *state, DirectiveInput *input
         if (escaped || preproc_word(c, false) || (c >= '0' && c <= '9'))
             directive_word(input, escaped ? 0x80 : c, true, true, true);
     }
-    if (!input->buffer->raw_directive_start && !directive_before_mark_close(input)) directive_neutral_units(input);
+    if (!input->buffer->raw_directive_start) directive_neutral_units(input);
 }
 
 // Consumes the tokens stored after `input` up to the line feed or to the first one that needs more than its units, as
@@ -938,10 +914,9 @@ static bool directive_pragma_part(DirectiveLine *line, int32_t c) {
     return false;
 }
 
-
 static void directive_line_comment(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line) {
     bool single = false;
-    if (!directive_comment_with_raw_ends(input, &single, &input->buffer->raw_closings)) line->pending = false;
+    if (!directive_comment(input, &single)) line->pending = false;
     if (single) directive_line_end(state, input, line);
 }
 
@@ -1037,8 +1012,9 @@ static uint32_t directive_keyword_end(const DirectiveInput *input) {
 }
 
 static DirectiveKind directive_keyword(EmptyDirectives *state, DirectiveInput *input, DirectiveLine *line, const DirectiveWord *word, uint32_t end) {
-    DirectiveKind kind = strcmp(word->directive, "pragma") == 0 ? DIRECTIVE_PRAGMA_DIRECTIVE : directive_word_kind(word);
+    DirectiveKind kind = directive_word_kind(word);
     DirectiveBuffer *buffer = input->buffer;
+    if (strcmp(word->directive, "define") == 0) buffer->raw_directive_start = &line->start;
     if (word->length < sizeof word->directive) {
         if (annotation_directive(word->directive)) annotation_record(&state->annotations, *input, strcmp(word->directive, "define") == 0);
         else annotation_condition(&state->annotations, *input, word->directive);

@@ -2092,153 +2092,9 @@
         }
       ]
     },
-    "_mark_line_head": {
-      "type": "SYMBOL",
-      "name": "_preproc_pragma"
-    },
-    "_mark_comment_head": {
-      "type": "SYMBOL",
-      "name": "_preproc_pragma"
-    },
-    "_mark_line_argument": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_raw_argument_boundary"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "preproc_arg"
-        }
-      ]
-    },
-    "_mark_comment_argument": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_raw_argument_boundary"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_preproc_directive_arg"
-        }
-      ]
-    },
     "preproc_call": {
       "type": "CHOICE",
       "members": [
-        {
-          "type": "PREC_DYNAMIC",
-          "value": 1,
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "FIELD",
-                "name": "directive",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_mark_line_head"
-                  },
-                  "named": true,
-                  "value": "preproc_directive"
-                }
-              },
-              {
-                "type": "FIELD",
-                "name": "argument",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_mark_line_argument"
-                  },
-                  "named": true,
-                  "value": "preproc_arg"
-                }
-              },
-              {
-                "type": "REPEAT",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "comment"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "pragma_operator"
-                    }
-                  ]
-                }
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_preproc_newline"
-              }
-            ]
-          }
-        },
-        {
-          "type": "PREC_DYNAMIC",
-          "value": 0,
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "FIELD",
-                "name": "directive",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_mark_comment_head"
-                  },
-                  "named": true,
-                  "value": "preproc_directive"
-                }
-              },
-              {
-                "type": "FIELD",
-                "name": "argument",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_mark_comment_argument"
-                  },
-                  "named": true,
-                  "value": "preproc_arg"
-                }
-              },
-              {
-                "type": "REPEAT",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "comment"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "pragma_operator"
-                    }
-                  ]
-                }
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_preproc_newline"
-              }
-            ]
-          }
-        },
         {
           "type": "SEQ",
           "members": [
@@ -2281,22 +2137,22 @@
                       "type": "FIELD",
                       "name": "argument",
                       "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "ALIAS",
-                            "content": {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
                               "type": "SYMBOL",
                               "name": "_preproc_directive_arg"
                             },
-                            "named": true,
-                            "value": "preproc_arg"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "_macro_replacement"
-                          }
-                        ]
+                            {
+                              "type": "SYMBOL",
+                              "name": "preproc_arg"
+                            }
+                          ]
+                        },
+                        "named": true,
+                        "value": "preproc_arg"
                       }
                     },
                     {
@@ -2365,22 +2221,13 @@
                       "type": "FIELD",
                       "name": "argument",
                       "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_preproc_directive_arg"
-                            },
-                            "named": true,
-                            "value": "preproc_arg"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "_invalid_raw_argument"
-                          }
-                        ]
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_preproc_directive_arg"
+                        },
+                        "named": true,
+                        "value": "preproc_arg"
                       }
                     },
                     {
@@ -47421,10 +47268,6 @@
     [
       "_grouped_parameter_pointer",
       "macro_specifier"
-    ],
-    [
-      "_mark_line_head",
-      "_mark_comment_head"
     ],
     [
       "_bare_annotation_type",
