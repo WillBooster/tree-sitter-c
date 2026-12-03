@@ -16205,6 +16205,24 @@
                     "name": "macro_specifier"
                   },
                   {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_defined_parameter_annotation"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_defined_empty_macro"
+                        }
+                      ]
+                    },
+                    "named": true,
+                    "value": "macro_specifier"
+                  },
+                  {
                     "type": "SYMBOL",
                     "name": "_conditional_macro_specifier"
                   }
@@ -16304,6 +16322,24 @@
                     "name": "macro_specifier"
                   },
                   {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_defined_parameter_annotation"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_defined_empty_macro"
+                        }
+                      ]
+                    },
+                    "named": true,
+                    "value": "macro_specifier"
+                  },
+                  {
                     "type": "SYMBOL",
                     "name": "_conditional_macro_specifier"
                   }
@@ -16381,8 +16417,17 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "_defined_parameter_annotation"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_defined_parameter_annotation"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_defined_empty_macro"
+                        }
+                      ]
                     },
                     "named": true,
                     "value": "macro_specifier"

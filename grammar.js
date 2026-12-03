@@ -1666,52 +1666,8 @@ module.exports = Object.assign(
         attributed_type_declarator: ($) => seq($._unattributed_type_declarator, repeat1($.attribute_declaration)),
 
         pointer_declarator: ($) => pointerDeclaratorRule($, $._declarator),
-        pointer_field_declarator: ($) =>
-          prec.dynamic(
-            1,
-            prec.right(
-              seq(
-                optional($.ms_based_modifier),
-                optional(prec.dynamic(2, $.ms_call_modifier)),
-                '*',
-                repeat($.attribute_declaration),
-                repeat($.ms_pointer_modifier),
-                repeat(
-                  choice(
-                    $.type_qualifier,
-                    $.attribute_specifier,
-                    prec(-1, $.ms_call_modifier),
-                    $.macro_specifier,
-                    $._conditional_macro_specifier
-                  )
-                ),
-                field('declarator', $._field_declarator)
-              )
-            )
-          ),
-        pointer_type_declarator: ($) =>
-          prec.dynamic(
-            1,
-            prec.right(
-              seq(
-                optional($.ms_based_modifier),
-                optional(prec.dynamic(2, $.ms_call_modifier)),
-                '*',
-                repeat($.attribute_declaration),
-                repeat($.ms_pointer_modifier),
-                repeat(
-                  choice(
-                    $.type_qualifier,
-                    $.attribute_specifier,
-                    prec(-1, $.ms_call_modifier),
-                    $.macro_specifier,
-                    $._conditional_macro_specifier
-                  )
-                ),
-                field('declarator', $._type_declarator)
-              )
-            )
-          ),
+        pointer_field_declarator: ($) => prec.dynamic(1, pointerDeclaratorRule($, $._field_declarator)),
+        pointer_type_declarator: ($) => prec.dynamic(1, pointerDeclaratorRule($, $._type_declarator)),
         abstract_pointer_declarator: ($) =>
           prec.dynamic(
             1,
@@ -1722,12 +1678,7 @@ module.exports = Object.assign(
                 repeat($.attribute_declaration),
                 repeat($.ms_pointer_modifier),
                 repeat(
-                  choice(
-                    $.type_qualifier,
-                    $.attribute_specifier,
-                    alias(sym('_defined_parameter_annotation'), $.macro_specifier),
-                    prec(-1, $.ms_call_modifier)
-                  )
+                  choice($.type_qualifier, $.attribute_specifier, knownMacroSpecifier($), prec(-1, $.ms_call_modifier))
                 ),
                 field('declarator', optional($._abstract_declarator))
               )
