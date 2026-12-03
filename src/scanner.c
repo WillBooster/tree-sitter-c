@@ -100,8 +100,8 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool is_c_space(int32_t c);
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
-static bool scan_known_object_suffix(TSLexer *lexer, const MacroAttributeSymbols *symbols, MacroRole role, uint32_t byte, const TSLexerCheckpoint *start);
-static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, const MacroAttributeSymbols *symbols, bool consumed_backslash, bool *consumed);
+static int32_t scan_prefix_name(TSLexer *lexer, MacroName *name, bool escaped, void *context);
+static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, bool *consumed);
 
 void *tree_sitter_c_external_scanner_create(void) {
     return calloc(1, sizeof(CScanner));
@@ -367,9 +367,10 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
         .allow_trailing_name = valid_symbols[TRAILING_MACRO_ATTRIBUTE_NAME],
         .bare_start = BARE_OBJECT_SUFFIX_START,
         .allow_bare_start = valid_symbols[BARE_OBJECT_SUFFIX_START],
+        .prefix_name = scan_prefix_name,
     };
     bool consumed = false;
-    if (scan_annotation_role(scanner, lexer, valid_symbols, &symbols, consumed_backslash, &consumed)) return true;
+    if (scan_annotation_role(scanner, lexer, valid_symbols, consumed_backslash, &consumed)) return true;
     if (consumed) return false;
     if (valid_symbols[BRACED_MACRO_TYPE_START]) {
         lexer->result_symbol = BRACED_MACRO_TYPE_START;
@@ -438,7 +439,7 @@ static bool is_c_space(int32_t c) {
 }
 
 // code-gauge-allow functionNcss -- A lookup miss hands the same source position back to declaration lookahead.
-static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, const MacroAttributeSymbols *symbols, bool consumed_backslash, bool *consumed) {
+static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, bool *consumed) {
     if (!any_annotation_hint_valid(valid_symbols)) return false;
     ParameterAnnotations *index = &scanner_directives(scanner)->annotations;
     if (!index->count) return false;
@@ -455,7 +456,8 @@ static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *
     if (consumed_backslash) lexer->get_mark_end_checkpoint(lexer, &start);
     else lexer->get_checkpoint(lexer, &start);
     *consumed = true;
-    MacroRole role = annotation_scan(index, lexer, consumed_backslash);
+    MacroRole role;
+    annotation_scan(index, lexer, consumed_backslash, NULL, &role);
     static const TSSymbol tokens[] = {
         [MACRO_ANNOTATION] = KNOWN_PARAMETER_ANNOTATION, [MACRO_TYPE_WORD] = KNOWN_TYPE_WORD,
         [MACRO_BIT_INT] = KNOWN_BIT_INT, [MACRO_EMPTY] = KNOWN_EMPTY_MACRO,
@@ -463,7 +465,6 @@ static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *
     TSSymbol token = tokens[role];
     if (role != MACRO_OTHER && valid_symbols[token]) {
         scanner->retry.annotation_retry = 0;
-        if (scan_known_object_suffix(lexer, symbols, role, position.bytes, &start)) return true;
         lexer->result_symbol = token;
         return true;
     }
@@ -472,6 +473,16 @@ static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *
     lexer->mark_end_at(lexer, &start);
     lexer->result_symbol = DIRECTIVE_CONTEXT;
     return true;
+}
+
+static int32_t scan_prefix_name(TSLexer *lexer, MacroName *name, bool escaped, void *context) {
+    EmptyDirectives *state = context;
+    if (!state || !state->annotations.count) return attribute_prefix_plain_name(lexer, name, escaped);
+    MacroRole role;
+    if (!annotation_scan(&state->annotations, lexer, escaped, name, &role)) return PREFIX_OTHER;
+    if (role == MACRO_ANNOTATION || role == MACRO_EMPTY) return PREFIX_KNOWN_ANNOTATION;
+    if (role == MACRO_TYPE_WORD || role == MACRO_BIT_INT) return PREFIX_TYPE;
+    return attribute_prefix_name_kind(name);
 }
 
 static bool starts_macro_scan(int32_t c, bool consumed_backslash) {
@@ -483,15 +494,4 @@ static bool starts_macro_scan(int32_t c, bool consumed_backslash) {
 
 static EmptyDirectives *scanner_directives(CScanner *scanner) {
     return scanner ? &scanner->directives : NULL;
-}
-
-static bool scan_known_object_suffix(TSLexer *lexer, const MacroAttributeSymbols *symbols, MacroRole role, uint32_t byte, const TSLexerCheckpoint *start) {
-    if (!symbols->allow_bare_start || (role != MACRO_ANNOTATION && role != MACRO_EMPTY)) return false;
-    TSLexerCheckpoint name_end;
-    lexer->get_mark_end_checkpoint(lexer, &name_end);
-    bool escaped = false;
-    if (function_macro_tail_spacing(lexer, &escaped, &symbols->trivia) &&
-        function_macro_bare_after_name(lexer, symbols, byte, start, escaped)) return true;
-    lexer->mark_end_at(lexer, &name_end);
-    return false;
 }

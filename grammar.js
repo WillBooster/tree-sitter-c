@@ -234,6 +234,7 @@ module.exports = Object.assign(
         ],
         [$._macro_declaration_specifiers, $._statement_declaration_modifiers, $._guarded_type_specifiers],
         [$._declarator, sym('_braced_macro_function_declarator')],
+        [$._declarator, sym('_known_suffix_grouped_name')],
         [
           $._macro_declaration_specifiers,
           $._declaration_modifiers,
@@ -481,6 +482,10 @@ module.exports = Object.assign(
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
         [sym('_bare_post_type_markers')],
+        [sym('_bare_post_type_markers'), sym('storage_class_specifier')],
+        [sym('_bare_post_type_markers'), sym('_statement_declaration'), sym('storage_class_specifier')],
+        [sym('_bare_post_type_markers'), sym('_trailing_macro_object_declarator')],
+        [sym('_bare_post_type_markers'), $.declaration, $.storage_class_specifier],
         [sym('_type_name_specifier'), sym('sized_type_specifier')],
         [sym('_type_name_specifier'), sym('_sized_type_name'), sym('sized_type_specifier')],
         [sym('_declaration_modifiers'), sym('field_declaration')],
@@ -1090,16 +1095,26 @@ module.exports = Object.assign(
             alias($._sized_bit_int_specifier, $.sized_type_specifier)
           ),
         _bare_post_type_markers: ($) =>
-          seq(
-            field('type', sym('_bare_annotation_type')),
-            choice(knownMacroSpecifier($), $.macro_specifier),
-            repeat(
-              choice(
-                knownMacroSpecifier($),
-                $.macro_specifier,
-                $.type_qualifier,
-                $.attribute_specifier,
-                $.attribute_declaration
+          choice(
+            seq(
+              field('type', sym('_bare_annotation_type')),
+              choice(knownMacroSpecifier($), $.macro_specifier),
+              repeat(
+                choice(
+                  knownMacroSpecifier($),
+                  $.macro_specifier,
+                  $.type_qualifier,
+                  $.attribute_specifier,
+                  $.attribute_declaration
+                )
+              )
+            ),
+            prec.dynamic(
+              PREC.ATTRIBUTED_INITIALIZER,
+              seq(
+                alias('auto', $.storage_class_specifier),
+                field('type', $._type_identifier),
+                repeat1(knownMacroSpecifier($))
               )
             )
           ),
@@ -1656,7 +1671,20 @@ module.exports = Object.assign(
         attributed_declarator: ($) => seq($._unattributed_declarator, repeat1($.attribute_declaration)),
 
         _gnu_attributed_declarator: ($) =>
-          seq($._trailing_macro_object_declarator, choice($._gnu_object_attributes, $._bare_first_object_attributes)),
+          choice(
+            seq($._trailing_macro_object_declarator, choice($._gnu_object_attributes, $._bare_first_object_attributes)),
+            seq(alias(sym('_known_suffix_grouped_name'), $.parenthesized_declarator), sym('_known_object_attributes'))
+          ),
+        _known_suffix_grouped_name: ($) =>
+          seq(
+            '(',
+            field(
+              'declarator',
+              choice(objectIdentifier($), alias(sym('_known_suffix_grouped_name'), $.parenthesized_declarator))
+            ),
+            ')'
+          ),
+        _known_object_attributes: ($) => gnuObjectAttributes($, 'known'),
         _gnu_function_pointer: ($) =>
           seq(
             field('declarator', alias($._initialized_parenthesized_declarator, $.parenthesized_declarator)),
@@ -1784,20 +1812,21 @@ module.exports = Object.assign(
         _inferred_attributed_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_inferred_attributed_object_declarator'), $.attributed_declarator)),
         _inferred_attributed_object_declarator: ($) =>
-          choice(
-            seq(
-              choice($.parenthesized_declarator, $.attributed_declarator),
-              choice($._bare_first_object_attributes, gnuObjectAttributes($, 'before-initializer'))
-            ),
-            seq(
-              $._trailing_macro_object_declarator,
-              choice(
-                $.attribute_specifier,
-                $.attribute_declaration,
-                $.gnu_asm_expression,
-                alias(sym('_object_macro_attribute'), $.attribute_specifier)
-              ),
-              repeat($._object_suffix_element)
+          seq(
+            $._trailing_macro_object_declarator,
+            choice(
+              $._bare_first_object_attributes,
+              gnuObjectAttributes($, 'before-initializer'),
+              seq(
+                choice(
+                  knownMacroSpecifier($),
+                  $.attribute_specifier,
+                  $.attribute_declaration,
+                  $.gnu_asm_expression,
+                  alias(sym('_object_macro_attribute'), $.attribute_specifier)
+                ),
+                repeat($._object_suffix_element)
+              )
             )
           ),
         _object_suffix_element: ($) =>
@@ -3384,7 +3413,7 @@ function objectIdentifier($) {
 
 /**
  * @param {import('./types/treeSitterDsl').GrammarSymbols<'_trailing_macro_attribute_specifier' | '_object_suffix_element' | 'attribute_specifier' | 'attribute_declaration' | 'macro_specifier' | 'gnu_asm_expression'>} $
- * @param {'ordinary' | 'bare' | 'before-initializer'} form
+ * @param {'ordinary' | 'known' | 'bare' | 'before-initializer'} form
  */
 function gnuObjectAttributes($, form) {
   const macro = alias($._trailing_macro_attribute_specifier, $.attribute_specifier);
@@ -3397,8 +3426,10 @@ function gnuObjectAttributes($, form) {
   if (form === 'bare') return prec.right(seq(sym('_bare_object_suffix_start'), afterBare, anchored));
   const tail = choice(seq(optional(afterBare), anchored), prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, afterBare));
   const afterCall = seq(macro, repeat(grouped), optional(tail));
-  const known = seq(repeat1(knownMacroSpecifier($)), optional(choice(anchored, afterCall)));
-  return prec.right(choice(anchored, known, afterCall, seq($.gnu_asm_expression, choice(tail, afterCall))));
+  if (form === 'known') return prec.right(seq(repeat1(knownMacroSpecifier($)), optional(choice(anchored, afterCall))));
+  return prec.right(
+    choice(anchored, sym('_known_object_attributes'), afterCall, seq($.gnu_asm_expression, choice(tail, afterCall)))
+  );
 }
 
 /** @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier'>} $ */

@@ -90,6 +90,8 @@ export type GrammarRuleName =
   | '_initializer_element'
   | '_initializer_sequence'
   | '_known_annotation_type_specifier'
+  | '_known_object_attributes'
+  | '_known_suffix_grouped_name'
   | '_later_macro_call_expression'
   | '_leading_conditional_macro_specifier'
   | '_leading_macro_call_expression'

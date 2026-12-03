@@ -47,6 +47,7 @@ typedef struct {
     bool allow_trailing_name;
     TSSymbol bare_start;
     bool allow_bare_start;
+    int32_t (*prefix_name)(TSLexer *, MacroName *, bool, void *);
 } MacroAttributeSymbols;
 
 typedef enum {
@@ -505,11 +506,11 @@ static MacroTypeResult function_macro_read_inferred_word(TSLexer *lexer, const M
     uint32_t byte = macro_proof_byte(lexer);
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
-    if (!function_macro_object_word(lexer, &name, *escaped)) return MACRO_TYPE_REJECT;
+    int32_t kind = attribute_prefix_read_name(lexer, &name, *escaped, symbols);
+    if (kind == PREFIX_OTHER) return MACRO_TYPE_REJECT;
     *escaped = false;
     if (!function_macro_tail_spacing(lexer, escaped, &symbols->trivia)) return MACRO_TYPE_REJECT;
     if (lexer->lookahead == '=') return MACRO_TYPE_REJECT;
-    int32_t kind = attribute_prefix_name_kind(&name);
     if (*escaped || lexer->lookahead != '(') {
         if (kind == PREFIX_NAME) return attribute_prefix_matches(lexer, depth, true, byte, symbols) ? MACRO_TYPE_ACCEPT : MACRO_TYPE_REJECT;
         return kind == PREFIX_TYPE ? MACRO_TYPE_REJECT : MACRO_TYPE_CONTINUE;

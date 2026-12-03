@@ -1,7 +1,7 @@
 #ifndef TREE_SITTER_C_ATTRIBUTE_PREFIX_H_
 #define TREE_SITTER_C_ATTRIBUTE_PREFIX_H_
 
-enum { PREFIX_OTHER = 1, PREFIX_NAME = 128, PREFIX_PRAGMA, PREFIX_TYPE, PREFIX_QUALIFIER, PREFIX_GROUP_MODIFIER, PREFIX_DUAL, PREFIX_GNU_ATTRIBUTE };
+enum { PREFIX_OTHER = 1, PREFIX_NAME = 128, PREFIX_PRAGMA, PREFIX_TYPE, PREFIX_QUALIFIER, PREFIX_GROUP_MODIFIER, PREFIX_DUAL, PREFIX_GNU_ATTRIBUTE, PREFIX_KNOWN_ANNOTATION };
 
 // Bracket keys use a different source byte from the parenthesis keys used by the ordinary suffix proof.
 // Zero is unknown, one is failure and higher values encode two plus the number of enclosing ')' tokens.
@@ -26,11 +26,14 @@ typedef struct {
 } AttributePrefixIndex;
 
 static void attribute_prefix_index(TSLexer *lexer, AttributePrefixIndex *index, const MacroAttributeSymbols *symbols);
-static int32_t attribute_prefix_token(TSLexer *lexer, MacroArgumentWord *word, const PragmaTrivia *trivia, uint32_t *byte);
-static int32_t attribute_prefix_word(TSLexer *lexer, MacroArgumentWord *word, bool escaped);
+static int32_t attribute_prefix_token(TSLexer *lexer, MacroArgumentWord *word, const MacroAttributeSymbols *symbols, uint32_t *byte);
+static int32_t attribute_prefix_word(TSLexer *lexer, MacroArgumentWord *word, bool escaped, const MacroAttributeSymbols *symbols);
+static int32_t attribute_prefix_read_name(TSLexer *lexer, MacroName *name, bool escaped, const MacroAttributeSymbols *symbols);
+static int32_t attribute_prefix_plain_name(TSLexer *lexer, MacroName *name, bool escaped);
 static bool attribute_prefix_record(AttributePrefixIndex *index, int32_t kind, uint32_t byte);
 static bool attribute_prefix_add(AttributePrefixIndex *index, int32_t kind, uint32_t byte);
 static void attribute_prefix_resolve(AttributePrefixIndex *index, MacroProofMemo *memo);
+static void attribute_prefix_close(AttributePrefixToken *item, const AttributePrefixToken *next);
 static void attribute_prefix_bare_result(AttributePrefixToken *item, const AttributePrefixToken *next, MacroProofMemo *memo);
 static uint32_t attribute_prefix_after_name(const AttributePrefixToken *following);
 static void attribute_prefix_name_result(AttributePrefixToken *item, AttributePrefixToken *tokens, uint32_t i, uint32_t length);
@@ -64,7 +67,7 @@ static bool attribute_prefix_matches(TSLexer *lexer, unsigned depth, bool after_
 static void attribute_prefix_index(TSLexer *lexer, AttributePrefixIndex *index, const MacroAttributeSymbols *symbols) {
     while (!pragma_eof(lexer)) {
         uint32_t byte;
-        int32_t kind = attribute_prefix_token(lexer, &index->word, &symbols->trivia, &byte);
+        int32_t kind = attribute_prefix_token(lexer, &index->word, symbols, &byte);
         bool tail = index->open == SUFFIX_NO;
         if (tail && kind < PREFIX_NAME && kind != '(' && kind != '[' && kind != ')' && kind != '=') break;
         if (!attribute_prefix_record(index, kind, byte)) break;
@@ -73,14 +76,14 @@ static void attribute_prefix_index(TSLexer *lexer, AttributePrefixIndex *index, 
     }
 }
 
-static int32_t attribute_prefix_token(TSLexer *lexer, MacroArgumentWord *word, const PragmaTrivia *trivia, uint32_t *byte) {
+static int32_t attribute_prefix_token(TSLexer *lexer, MacroArgumentWord *word, const MacroAttributeSymbols *symbols, uint32_t *byte) {
     bool escaped = false, separated;
-    bool spaced = function_macro_skip_trivia(lexer, &escaped, trivia, &separated);
+    bool spaced = function_macro_skip_trivia(lexer, &escaped, &symbols->trivia, &separated);
     *byte = macro_proof_byte(lexer);
     if (separated) *word = (MacroArgumentWord){0};
     if (!spaced || pragma_eof(lexer)) return PREFIX_OTHER;
     int32_t c = lexer->lookahead;
-    if (escaped || (!word->number && preproc_word(c, false))) return attribute_prefix_word(lexer, word, escaped);
+    if (escaped || (!word->number && preproc_word(c, false))) return attribute_prefix_word(lexer, word, escaped, symbols);
     MacroArgumentToken token = function_macro_argument_token(lexer, word, NULL);
     if (token != MACRO_ARGUMENT_PLAIN) return PREFIX_OTHER;
     function_macro_argument_word(word, c);
@@ -88,15 +91,25 @@ static int32_t attribute_prefix_token(TSLexer *lexer, MacroArgumentWord *word, c
     return c > 0 && c < 128 && strchr("()[]{}=*", c) ? c : PREFIX_OTHER;
 }
 
-static int32_t attribute_prefix_word(TSLexer *lexer, MacroArgumentWord *word, bool escaped) {
+static int32_t attribute_prefix_word(TSLexer *lexer, MacroArgumentWord *word, bool escaped, const MacroAttributeSymbols *symbols) {
     char text[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = text, .capacity = sizeof(text) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
-    if (!scan_macro_name_from(lexer, &name, escaped)) return PREFIX_OTHER;
+    int32_t kind = attribute_prefix_read_name(lexer, &name, escaped, symbols);
+    if (kind == PREFIX_OTHER) return kind;
     *word = (MacroArgumentWord){0};
     if (lexer->lookahead == '"') {
         for (unsigned i = 0; name.ascii && text[i]; i++) function_macro_argument_word(word, text[i]);
     }
-    return attribute_prefix_name_kind(&name);
+    return kind;
+}
+
+static int32_t attribute_prefix_read_name(TSLexer *lexer, MacroName *name, bool escaped, const MacroAttributeSymbols *symbols) {
+    if (symbols->prefix_name) return symbols->prefix_name(lexer, name, escaped, symbols->trivia.empty_context);
+    return attribute_prefix_plain_name(lexer, name, escaped);
+}
+
+static int32_t attribute_prefix_plain_name(TSLexer *lexer, MacroName *name, bool escaped) {
+    return function_macro_object_word(lexer, name, escaped) ? attribute_prefix_name_kind(name) : PREFIX_OTHER;
 }
 
 static int32_t attribute_prefix_name_kind(const MacroName *name) {
@@ -112,8 +125,12 @@ static int32_t attribute_prefix_name_kind(const MacroName *name) {
     return function_macro_object_prefix_keyword(name->word) ? PREFIX_QUALIFIER : PREFIX_NAME;
 }
 
+static bool attribute_prefix_bare_kind(int32_t kind) {
+    return kind == PREFIX_NAME || kind == PREFIX_KNOWN_ANNOTATION;
+}
+
 static bool attribute_prefix_bare_name(const MacroName *name) {
-    return attribute_prefix_name_kind(name) == PREFIX_NAME;
+    return attribute_prefix_bare_kind(attribute_prefix_name_kind(name));
 }
 
 static bool attribute_prefix_group_modifier(int32_t kind) {
@@ -168,17 +185,29 @@ static void attribute_prefix_resolve(AttributePrefixIndex *index, MacroProofMemo
         else if (item->kind >= PREFIX_NAME) attribute_prefix_bare_result(item, next, memo);
         else if (item->kind == '[') attribute_prefix_bracket_result(item, tokens, i, index->length, memo);
         else if (item->kind == '=') item->initializer = true;
-        else if (item->kind == ')' && next->prefix >= PREFIX_DIRECT) item->prefix = next->prefix + 1;
+        else if (item->kind == ')') attribute_prefix_close(item, next);
         else if (item->kind == '(') attribute_prefix_parenthesis_result(tokens, i, index->length, memo);
     }
+}
+
+static void attribute_prefix_close(AttributePrefixToken *item, const AttributePrefixToken *next) {
+    if (next->prefix >= PREFIX_DIRECT) item->prefix = next->prefix + 1;
+    if (next->kind == '=') item->names.possible = PREFIX_DIRECT + 1;
+    else if (next->kind == ')' && next->names.possible >= PREFIX_DIRECT) item->names.possible = next->names.possible + 1;
 }
 
 static void attribute_prefix_bare_result(AttributePrefixToken *item, const AttributePrefixToken *next, MacroProofMemo *memo) {
     if (item->kind == PREFIX_TYPE) return;
     item->names = next->names;
+    if (item->kind == PREFIX_KNOWN_ANNOTATION) {
+        item->initializer = next->initializer;
+        item->prefix = next->initializer ? PREFIX_DIRECT : next->prefix;
+        return;
+    }
     if (item->kind != PREFIX_NAME) return;
     item->names.inferred = attribute_prefix_after_name(next);
-    if (next->prefix > item->names.possible) item->names.possible = next->prefix;
+    uint32_t possible = next->kind == '=' ? PREFIX_DIRECT : next->prefix;
+    if (possible > item->names.possible) item->names.possible = possible;
     uint32_t *entry = attribute_prefix_entry(memo, item->byte, true);
     if (entry) *entry = item->names.inferred;
     item->initializer = next->initializer;
@@ -191,7 +220,7 @@ static uint32_t attribute_prefix_after_name(const AttributePrefixToken *followin
 
 static void attribute_prefix_name_result(AttributePrefixToken *item, AttributePrefixToken *tokens, uint32_t i, uint32_t length) {
     AttributePrefixToken *next = &tokens[i + 1];
-    if (item->kind == PREFIX_QUALIFIER) {
+    if (item->kind == PREFIX_QUALIFIER || item->kind == PREFIX_KNOWN_ANNOTATION) {
         item->names = next->names;
         if (attribute_prefix_grouped_pointer(tokens, i + 1, length)) return;
     }
@@ -242,7 +271,7 @@ static bool bare_suffix_has_anchor(TSLexer *lexer, const MacroAttributeSymbols *
     AttributePrefixIndex index = {.open = SUFFIX_NO, .parenthesis = SUFFIX_NO};
     if (escaped) {
         uint32_t byte = macro_proof_byte(lexer);
-        int32_t kind = attribute_prefix_word(lexer, &index.word, true);
+        int32_t kind = attribute_prefix_word(lexer, &index.word, true, symbols);
         if (!attribute_prefix_record(&index, kind, byte)) return false;
     }
     attribute_prefix_index(lexer, &index, symbols);
@@ -254,7 +283,7 @@ static bool bare_suffix_has_anchor(TSLexer *lexer, const MacroAttributeSymbols *
                 item->suffix_anchor = true;
             } else if (item->kind >= PREFIX_NAME && next->kind == '(' && next->match > i + 1 && next->match < index.length - 1) {
                 item->suffix_anchor = item->kind == PREFIX_GNU_ATTRIBUTE || index.tokens[next->match + 1].suffix_anchor;
-            } else if (item->kind == PREFIX_NAME && next->kind != '(') {
+            } else if (attribute_prefix_bare_kind(item->kind) && next->kind != '(') {
                 item->suffix_anchor = next->suffix_anchor;
                 macro_proof_store(symbols->suffix_memo, (MacroProofKey){item->byte, BARE_ATTRIBUTE_EVIDENCE}, item->suffix_anchor);
             }

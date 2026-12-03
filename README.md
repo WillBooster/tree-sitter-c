@@ -125,7 +125,7 @@ Pass the braced-type memo as `MacroAttributeSymbols.proof_memo` to reuse continu
 Its first-word dispatch stays uncached because it depends on the valid external tokens. The braced-type memo binds to one reserved-word table and trivia callback/context;
 a different table or trivia context disables reuse. Derived scanners can leave `proof_memo` unset, or own a memo with the same lifetime.
 Supply `suffix_memo` for trailing annotation evidence and `attribute_prefix_memo` for inferred object names, grouped modifiers and bracket attributes. Both reuse results at physical source positions so enclosing declarations can share work with nested ones.
-These source facts need no serialized bytes.
+The C scanner supplies `prefix_name` to consult its object-like macro definitions. This callback classifies each spelling at its source position so an empty or attribute-only macro can follow the inferred object name. These source facts need no serialized bytes.
 
 When overriding declarations or function definitions, retain both guarded ordinary-type/declarator alternatives and
 annotation alternatives in ordinary, block, and for-declaration builders. Accept the matching passive guard after calling conventions and before ordinary, builtin,
@@ -233,7 +233,7 @@ Other conditional forms, multiple-marker bodies, adjacent marker blocks and impl
 An assembler name can appear among the attributes and annotation macros following an object declarator.
 Once the parser recognizes an object declarator, it attaches the suffix and any initializer to that object, including in a comma-separated declaration.
 A literal GNU attribute or a following initializer establishes the suffix for macros with symbolic arguments such as `alignas(CACHE_LINE)`. A trailing call can also stringify preprocessing tokens, as in `SECTION(.data.metrics) __attribute__((used))`. Its argument list keeps the token text in `preproc_arg` when the argument has no C expression or declaration form. Parentheses delimit macro calls; braces and square brackets inside a stringified argument can be unpaired.
-A sequence of bare identifiers before a literal attribute can contain a typedef, a declarator name and object-like macros in different positions. Identifying the expanded name requires the macro definitions.
+A sequence of bare identifiers before a literal attribute can contain a typedef, a declarator name and object-like macros in different positions. The parser recognizes locally defined empty or attribute-only markers around the name. Other bare words may require definitions from a header to identify the expanded name.
 A typedef name followed by a parenthesized object name can also match a macro type. In `T (x) __attribute__((used)) ALIGN(N) = 1;`, the parser reads `T (x)` as the type and `ALIGN(N)` as the declarator being initialized.
 
 For a macro-only suffix on an uninitialized object, the scanner checks the first argument token after any initial parentheses.

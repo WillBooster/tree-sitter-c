@@ -601,14 +601,17 @@ static bool scan_macro_name_tail(TSLexer *lexer, MacroName *name, bool has_name)
     }
 }
 
+static void macro_name_append(MacroName *name, int32_t c) {
+    if (!name->ascii) return;
+    if (c < 128 && name->length < name->capacity) name->word[name->length++] = (char)c;
+    else name->ascii = false;
+}
+
 static bool scan_macro_name_ascii(TSLexer *lexer, MacroName *name) {
     int32_t c = lexer->lookahead;
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
     do {
-        if (name->ascii) {
-            if (name->length < name->capacity) name->word[name->length++] = (char)c;
-            else name->ascii = false;
-        }
+        macro_name_append(name, c);
         lexer->advance(lexer, false);
         c = lexer->lookahead;
     } while ((uint32_t)c < 0x80u && c != '\\' && ((preproc_identifier_continue_ascii[c / 64] >> (c % 64)) & 1));
@@ -630,10 +633,7 @@ static MacroNameCharacter scan_macro_name_character(TSLexer *lexer, bool continu
         return scan_macro_name_ucn(lexer) ? MACRO_NAME_CHARACTER : MACRO_NAME_INVALID;
     }
     if (!preproc_identifier_character(c, continuation)) return MACRO_NAME_END;
-    if (name->ascii) {
-        if (c < 128 && name->length < name->capacity) name->word[name->length++] = (char)c;
-        else name->ascii = false;
-    }
+    macro_name_append(name, c);
     lexer->advance(lexer, false);
     return MACRO_NAME_CHARACTER;
 }

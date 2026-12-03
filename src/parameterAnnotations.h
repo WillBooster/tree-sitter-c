@@ -406,25 +406,38 @@ static int32_t annotation_escape(TSLexer *lexer, bool continuation) {
     return (int32_t)ucn.value;
 }
 
-// code-gauge-allow functionCognitiveComplexity -- Splices and escaped code points advance both the lexer and the annotation-name trie.
-static MacroRole annotation_scan(ParameterAnnotations *index, TSLexer *lexer, bool escaped) {
+enum { ANNOTATION_SPLICE = -2 };
+
+static int32_t annotation_scan_character(TSLexer *lexer, bool continuation, bool *escaped, MacroName *name) {
+    int32_t c = lexer->lookahead;
+    if (!*escaped) lexer->advance(lexer, false);
+    if (!*escaped && c != '\\') return c;
+    *escaped = false;
+    if (scan_preproc_newline(lexer, false)) return ANNOTATION_SPLICE;
+    if (name) name->ascii = false;
+    return annotation_escape(lexer, continuation);
+}
+
+static bool annotation_scan(ParameterAnnotations *index, TSLexer *lexer, bool escaped, MacroName *name, MacroRole *role) {
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
     uint32_t id = 0;
-    while (escaped || lexer->lookahead == '\\' || preproc_word(lexer->lookahead, id != 0)) {
-        int32_t c = lexer->lookahead;
-        if (!escaped) lexer->advance(lexer, false);
-        if (escaped || c == '\\') {
-            escaped = false;
-            if (scan_preproc_newline(lexer, false)) continue;
-            c = annotation_escape(lexer, id != 0);
-            if (c < 0) return false;
+    bool started = false;
+    *role = MACRO_OTHER;
+    while (escaped || lexer->lookahead == '\\' || preproc_word(lexer->lookahead, started)) {
+        int32_t c = annotation_scan_character(lexer, started, &escaped, name);
+        if (c == ANNOTATION_SPLICE) continue;
+        if (c < 0) return false;
+        if (id || !started) id = annotation_child(index, id, c, false);
+        if (name) macro_name_append(name, c);
+        else {
+            if (!id) return false;
+            lexer->mark_end(lexer);
         }
-        id = annotation_child(index, id, c, false);
-        if (!id) return false;
-        lexer->mark_end(lexer);
+        started = true;
     }
-    return id ? annotation_role(&index->names[id], position.bytes) : MACRO_OTHER;
+    *role = annotation_role(&index->names[id], position.bytes);
+    return started;
 }
 
 #endif
