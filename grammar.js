@@ -890,6 +890,12 @@ module.exports = Object.assign(
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
         ...preprocIf('', () => sym('_block_item')),
         ...preprocIf('_in_statement', () => sym('_block_item')),
+        ...preprocIf('_in_logical_prefix', () =>
+          choice(seq(sym('expression'), field('operator', choice('&&', '||'))), logicalDirective('prefix'))
+        ),
+        ...preprocIf('_in_logical_suffix', () =>
+          choice(seq(field('operator', choice('&&', '||')), sym('expression')), logicalDirective('suffix'))
+        ),
         ...preprocIf(
           '_in_if_alternative',
           () =>
@@ -2325,7 +2331,7 @@ module.exports = Object.assign(
               field('initializer', alias($._for_empty_declaration, $.declaration)),
               seq(field('initializer', optional(choice($.expression, $.comma_expression))), ';')
             ),
-            field('condition', optional(choice($.expression, $.comma_expression))),
+            optional(field('condition', guardedLogicalEdges(choice($.expression, $.comma_expression)))),
             ';',
             field('update', optional(choice($.expression, $.comma_expression)))
           ),
@@ -2448,7 +2454,12 @@ module.exports = Object.assign(
         binary_expression: ($) => {
           return choice(
             ...BINARY_OPERATORS.map(([operator, precedence]) => {
-              const body = seq(field('left', $.expression), field('operator', operator), field('right', $.expression));
+              const body = seq(
+                field('left', $.expression),
+                field('operator', operator),
+                ...(operator === '&&' || operator === '||' ? [repeat(logicalDirective('prefix'))] : []),
+                field('right', $.expression)
+              );
               return prec.left(precedence, operator === '&&' ? prec.dynamic(1, body) : body);
             })
           );
@@ -2628,7 +2639,8 @@ module.exports = Object.assign(
         _compound_literal_storage_class_specifier: () =>
           choice('static', 'constexpr', 'register', 'thread_local', '_Thread_local', '__thread'),
 
-        parenthesized_expression: ($) => seq('(', choice($.expression, $.comma_expression, $.compound_statement), ')'),
+        parenthesized_expression: ($) =>
+          seq('(', choice($.compound_statement, guardedLogicalEdges(choice($.expression, $.comma_expression))), ')'),
 
         initializer_list: ($) => seq('{', optional($._initializer_sequence), '}'),
 
@@ -3416,6 +3428,23 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
         )
       ),
   };
+}
+
+/**
+ * @param {import('./types/treeSitterDsl').Rule} condition
+ *
+ * @returns {import('./types/treeSitterDsl').SeqRule}
+ */
+function guardedLogicalEdges(condition) {
+  return seq(repeat(logicalDirective('prefix')), condition, repeat(logicalDirective('suffix')));
+}
+
+/** @param {'prefix' | 'suffix'} edge */
+function logicalDirective(edge) {
+  return choice(
+    alias(sym('preproc_if_in_logical_' + edge), sym('preproc_if')),
+    alias(sym('preproc_ifdef_in_logical_' + edge), sym('preproc_ifdef'))
+  );
 }
 
 /**
