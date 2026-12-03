@@ -1,10 +1,8 @@
-// code-gauge-allow-file fileNcss -- Source positions, character decoding and logical line splicing share a single reader.
 // The characters of a directive segment, read from the lexer as the line-state pass of `emptyDirectives.h` needs them.
 #ifndef TREE_SITTER_C_DIRECTIVE_BUFFER_H_
 #define TREE_SITTER_C_DIRECTIVE_BUFFER_H_
 
 #include "directiveScan.h"
-#include "unicodeName.h"
 #include <stdlib.h>
 
 #define DIRECTIVE_PAGE_SHIFT 12
@@ -15,11 +13,6 @@
 typedef struct {
     uint32_t index, byte, width;
 } DirectivePosition;
-
-typedef struct {
-    uint32_t *items;
-    uint32_t count, capacity;
-} DirectiveOffsets;
 
 typedef struct {
     uint32_t first, next, last_quote;
@@ -69,8 +62,6 @@ typedef enum { DIRECTIVE_RUN_WORD, DIRECTIVE_RUN_SPACE, DIRECTIVE_RUN_LINE_COMME
 typedef struct {
     uint32_t value;
     unsigned digits, limit;
-    char *name;
-    bool named, braced;
 } DirectiveUcn;
 
 static void directive_shift(DirectiveBuffer *buffer, uint32_t start);
@@ -101,7 +92,7 @@ static uint16_t directive_character(const DirectiveInput *input, uint32_t index)
 static void directive_store(DirectiveBuffer *buffer, uint16_t c);
 static void directive_release(DirectiveBuffer *buffer);
 static unsigned directive_utf8_width(uint32_t c);
-static bool directive_ucn_start(DirectiveUcn *ucn, int32_t prefix, bool braced);
+static bool directive_ucn_start(DirectiveUcn *ucn, int32_t prefix);
 static bool directive_ucn_feed(DirectiveUcn *ucn, int32_t c, bool continuation, bool *done);
 static int directive_hex_digit(int32_t c);
 static bool directive_valid_ucn_scalar(uint32_t value, bool continuation);
@@ -465,45 +456,18 @@ static unsigned directive_utf8_width(uint32_t c) {
     return c < 0x80 || c > 0x10ffff ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
 }
 
-static bool directive_ucn_start(DirectiveUcn *ucn, int32_t prefix, bool braced) {
-    if (prefix == 'N') {
-        if (!braced) return false;
-        *ucn = (DirectiveUcn){.named = true, .braced = true};
-        return true;
-    }
-    if ((prefix != 'u' && prefix != 'U') || (prefix == 'U' && braced)) return false;
-    *ucn = (DirectiveUcn){.limit = prefix == 'U' ? 8u : 4u, .braced = braced};
+static bool directive_ucn_start(DirectiveUcn *ucn, int32_t prefix) {
+    if (prefix != 'u' && prefix != 'U') return false;
+    *ucn = (DirectiveUcn){.limit = prefix == 'U' ? 8u : 4u};
     return true;
 }
 
-// code-gauge-allow functionCognitiveComplexity -- Numeric and named escapes share one streaming state machine and identifier check.
 static bool directive_ucn_feed(DirectiveUcn *ucn, int32_t c, bool continuation, bool *done) {
-    *done = false;
-    if (ucn->braced && c == '}') {
-        *done = true;
-        if (ucn->named && ucn->name) {
-            ucn->name[ucn->digits] = 0;
-            ucn->value = unicode_named_scalar(ucn->name);
-        }
-        return ucn->digits > 0 && ((ucn->named && !ucn->name) || directive_valid_ucn_scalar(ucn->value, continuation));
-    }
-    if (ucn->named) {
-        if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' || c == '-')) return false;
-        if (ucn->name) {
-            if (ucn->digits >= UNICODE_NAME_MAX) return false;
-            ucn->name[ucn->digits] = (char)c;
-        }
-        ucn->digits++;
-        return true;
-    }
     int digit = directive_hex_digit(c);
     if (digit < 0) return false;
-    ucn->value = ucn->value <= 0x10ffff ? (ucn->value << 4) | (uint32_t)digit : 0x110000;
-    if (++ucn->digits == ucn->limit && !ucn->braced) {
-        *done = true;
-        return directive_valid_ucn_scalar(ucn->value, continuation);
-    }
-    return true;
+    ucn->value = ucn->value << 4 | (uint32_t)digit;
+    *done = ++ucn->digits == ucn->limit;
+    return !*done || directive_valid_ucn_scalar(ucn->value, continuation);
 }
 
 static int directive_hex_digit(int32_t c) {

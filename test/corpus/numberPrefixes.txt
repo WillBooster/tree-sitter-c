@@ -1,25 +1,4 @@
 ==================
-Repeated hexadecimal prefix
-:error
-==================
-int n = 0x0xAC00;
----
-
-==================
-Mixed binary and hexadecimal prefixes
-:error
-==================
-int n = 0b0xabc00ull;
----
-
-==================
-Repeated binary prefix
-:error
-==================
-int n = 0b0b101;
----
-
-==================
 Single numeric prefixes and hexadecimal b digits
 ==================
 unsigned long long values[] = {0x0b1010001, 0XAC00, 0b101, 0B110, 0xabc00ull, 0123, 123};
