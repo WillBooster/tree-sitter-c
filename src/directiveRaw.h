@@ -201,6 +201,16 @@ static bool directive_body_comment_opener(DirectiveInput cursor, bool boundary) 
 
 static bool directive_body_command(DirectiveInput input);
 
+// An unclosed block comment ends the scan at its opener, so later scans resume after it.
+static bool directive_body_comment(DirectiveInput *cursor, DirectiveInput opener, bool *line) {
+    bool unclosed = directive_peek(cursor) == '*' && opener.byte > cursor->buffer->last_comment_close;
+    if (unclosed || !directive_comment(cursor, line)) {
+        *cursor = opener;
+        return false;
+    }
+    return true;
+}
+
 // code-gauge-allow functionNcss -- Physical line boundaries and lexical ownership are tracked together before resuming directive scanning.
 // code-gauge-allow functionCognitiveComplexity -- Recovery observes physical lines in raw text and preserves independently complete C tokens.
 static bool directive_raw_body_join(DirectiveInput *input, DirectiveInput *cursor) {
@@ -229,7 +239,7 @@ static bool directive_raw_body_join(DirectiveInput *input, DirectiveInput *curso
         if (declaration && (c == ';' || c == '{')) return false;
         if (c == '/' && directive_body_comment_opener(*cursor, token_boundary)) {
             bool line = false;
-            if (!directive_comment(cursor, &line)) return false;
+            if (!directive_body_comment(cursor, here, &line)) return false;
             if (line) { first = true; joined = false; }
             slash = word = false;
             token_boundary = true;
