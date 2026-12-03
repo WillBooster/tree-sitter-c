@@ -254,9 +254,11 @@ test('keeps named objects before braced annotations in typedef and inferred decl
 #define TAIL(...) __attribute__((unused))
 #define FLAG __attribute__((unused))
 #define EMPTY /* no tokens */ // marker
+#define SECTION(name) __attribute__((section(#name)))
 typedef int T;
 int NOTE(int (*callback)(int) TAIL(3), {0}) prefixed = 8;
 T global NOTE({0}) __attribute__((used)) = 1;
+static int counters SECTION(.data.metrics) __attribute__((used)) = 17;
 unsigned long typed NOTE(int (*callback)(void) FLAG) __attribute__((used)) NOTE(int result(int arg)) = 7;
 auto repeated ${'NOTE(ALIGNMENT) '.repeat(8)}= 4;
 auto _Atomic callback_arg NOTE(int (*(*callback)(void))(void)) __attribute__((used)) = 5;
@@ -292,6 +294,7 @@ void f(void) {
     ).toEqual([
       ['int', 'prefixed', '8'],
       ['T', 'global', '1'],
+      ['int', 'counters', '17'],
       ['unsigned long', 'typed', '7'],
       [undefined, 'repeated', '4'],
       [undefined, 'callback_arg', '5'],
@@ -309,6 +312,10 @@ void f(void) {
       ['T', '*ptr', '0'],
       ['T', 'array[1]', '{0}'],
     ]);
+    const section = tree.rootNode
+      .descendantsOfType('attribute_specifier')
+      .find((node) => node.childForFieldName('name')?.text === 'SECTION');
+    expect(section?.childForFieldName('arguments')?.firstNamedChild?.text).toBe('.data.metrics');
     const typed = tree.rootNode
       .descendantsOfType('attributed_declarator')
       .find((node) => node.firstNamedChild?.text === 'typed');

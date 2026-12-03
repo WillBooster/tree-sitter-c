@@ -5,13 +5,13 @@
 static const uint32_t SUFFIX_NO = UINT32_MAX, SUFFIX_YES = UINT32_MAX - 1;
 
 typedef struct {
-    uint32_t byte, parent, successor, separators;
+    uint32_t byte, parent, successor;
     int32_t close;
 } ObjectSuffixGroup;
 
 typedef struct {
     ObjectSuffixGroup *groups;
-    uint32_t length, capacity, current, separators;
+    uint32_t length, capacity, current;
     unsigned leading_depth;
     MacroArgumentWord word;
 } ObjectSuffixScan;
@@ -54,7 +54,6 @@ static bool object_suffix_walk(TSLexer *lexer, ObjectSuffixScan *scan, const Mac
         case '[': return object_suffix_start(lexer, scan, ']');
         case '{': return object_suffix_start(lexer, scan, '}');
         case ')': case ']': case '}': return object_suffix_close(lexer, scan, symbols);
-        case ';': case '#': scan->separators++; break;
     }
     lexer->advance(lexer, false);
     return true;
@@ -62,7 +61,6 @@ static bool object_suffix_walk(TSLexer *lexer, ObjectSuffixScan *scan, const Mac
 
 static bool object_suffix_start(TSLexer *lexer, ObjectSuffixScan *scan, int32_t close) {
     if (!object_suffix_open(scan, macro_proof_byte(lexer), close)) return false;
-    if (close == '}') scan->separators = 0;
     lexer->advance(lexer, false);
     return true;
 }
@@ -77,8 +75,7 @@ static bool object_suffix_close(TSLexer *lexer, ObjectSuffixScan *scan, const Ma
         return true;
     }
     scan->current = group->parent;
-    if (group->close == '}') scan->separators = group->separators;
-    if (group->close == ')' && group->separators == scan->separators) {
+    if (group->close == ')') {
         // Reading a following macro call can grow the group array.
         uint32_t successor = object_suffix_successor(lexer, scan, symbols);
         scan->groups[closed].successor = successor;
@@ -141,7 +138,7 @@ static bool object_suffix_open(ObjectSuffixScan *scan, uint32_t byte, int32_t cl
         scan->groups = groups;
         scan->capacity = next;
     }
-    scan->groups[scan->length] = (ObjectSuffixGroup){byte, scan->current, SUFFIX_NO, scan->separators, close};
+    scan->groups[scan->length] = (ObjectSuffixGroup){byte, scan->current, SUFFIX_NO, close};
     scan->current = scan->length++;
     return true;
 }

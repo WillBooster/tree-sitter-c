@@ -52,7 +52,7 @@ enum TokenType {
     FIELD_QUALIFIER_IFNDEF,
     INFERRED_AUTO_CONTEXT,
     BARE_OBJECT_SUFFIX_START,
-    ASM_PREPROC_PUNCTUATION,
+    PREPROC_MACRO_PUNCTUATION,
     KNOWN_PARAMETER_ANNOTATION,
     KNOWN_TYPE_WORD,
     KNOWN_BIT_INT,
@@ -94,7 +94,7 @@ static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
-static bool scan_asm_preproc_punctuation(TSLexer *lexer);
+static bool scan_preproc_macro_punctuation(TSLexer *lexer);
 static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
@@ -217,7 +217,7 @@ static inline bool any_preproc_body_valid(const bool *valid_symbols) {
     uint16_t raw = 0;
     memcpy(&head, valid_symbols + PREPROC_ARG, 5);
     memcpy(&raw, valid_symbols + GNU_RAW_STRING_BODY, 2);
-    return (head | raw) != 0 || valid_symbols[ASM_PREPROC_PUNCTUATION];
+    return (head | raw) != 0 || valid_symbols[PREPROC_MACRO_PUNCTUATION];
 }
 
 static inline bool any_attribute_valid(uint32_t c, const bool *valid_symbols) {
@@ -241,7 +241,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 19 && BARE_OBJECT_SUFFIX_START == 36 && KNOWN_EMPTY_OBJECT_ANNOTATION == 41 && TOKEN_COUNT == 42, "check the external-token mask when scanner slots change");
-    if (valid_symbols[BARE_OBJECT_SUFFIX_START] || valid_symbols[ASM_PREPROC_PUNCTUATION] || any_annotation_hint_valid(valid_symbols)) return false;
+    if (valid_symbols[BARE_OBJECT_SUFFIX_START] || valid_symbols[PREPROC_MACRO_PUNCTUATION] || any_annotation_hint_valid(valid_symbols)) return false;
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -283,9 +283,9 @@ static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, c
 }
 
 static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols) {
-    if (valid_symbols[ASM_PREPROC_PUNCTUATION]) {
-        lexer->result_symbol = ASM_PREPROC_PUNCTUATION;
-        return scan_asm_preproc_punctuation(lexer);
+    if (valid_symbols[PREPROC_MACRO_PUNCTUATION]) {
+        lexer->result_symbol = PREPROC_MACRO_PUNCTUATION;
+        return scan_preproc_macro_punctuation(lexer);
     }
     if (valid_symbols[GNU_RAW_STRING_BODY]) {
         lexer->result_symbol = GNU_RAW_STRING_BODY;
@@ -302,7 +302,7 @@ static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, 
     return scan_preproc_tokens(state, lexer, valid_symbols);
 }
 
-static bool scan_asm_preproc_punctuation(TSLexer *lexer) {
+static bool scan_preproc_macro_punctuation(TSLexer *lexer) {
     while (is_c_space(lexer->lookahead)) lexer->advance(lexer, true);
     int32_t c = lexer->lookahead;
     if (pragma_eof(lexer) || preproc_identifier_character(c, false) || (c >= '0' && c <= '9') || c == '(' || c == ')' || c == ',' ||

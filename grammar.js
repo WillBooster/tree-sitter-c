@@ -426,7 +426,10 @@ module.exports = Object.assign(
         [$.macro_specifier, $._field_declarator],
         [$.macro_specifier, $._declarator],
         [$.macro_specifier, $._declarator, $.attributed_declarator, $.type_specifier],
-        [$._asm_string_macro_call, $._asm_preproc_macro_name],
+        [sym('_trailing_macro_attribute_specifier'), sym('_proved_preproc_macro_name')],
+        [sym('_object_macro_attribute'), sym('_proved_preproc_macro_name')],
+        [sym('_object_macro_attribute'), sym('_preproc_macro_name')],
+        [$._asm_string_macro_call, $._preproc_macro_name],
         [$._trailing_macro_pointer_declarator],
         [$._trailing_macro_object_declarator, $._declarator, $.attributed_declarator, $.macro_specifier],
         [$._trailing_macro_object_declarator, $._declarator, $.attributed_declarator],
@@ -687,7 +690,7 @@ module.exports = Object.assign(
         sym('_field_qualifier_ifndef'),
         sym('_inferred_auto_context'),
         sym('_bare_object_suffix_start'),
-        sym('_asm_preproc_punctuation'),
+        sym('_preproc_macro_punctuation'),
         sym('_known_parameter_annotation'),
         sym('_known_type_word'),
         sym('_known_bit_int'),
@@ -1391,7 +1394,12 @@ module.exports = Object.assign(
         _macro_attribute_suffix: ($) => macroAttributeRule($, 'continuation'),
 
         _trailing_macro_attribute_specifier: ($) =>
-          objectMacroAttribute($, alias(sym('_trailing_macro_attribute_name'), $.identifier)),
+          macroCallArguments(
+            $,
+            'name',
+            alias(sym('_trailing_macro_attribute_name'), $.identifier),
+            sym('_proved_preproc_macro_name')
+          ),
 
         _post_type_macro_attribute_suffix: ($) => macroAttributeRule($, 'post-type-continuation'),
 
@@ -1885,7 +1893,12 @@ module.exports = Object.assign(
         _object_macro_attribute: ($) =>
           seq(
             optional(choice(sym('_post_type_function_attribute_suffix'), sym('_braced_function_attribute_start'))),
-            objectMacroAttribute($, choice($.identifier, alias(sym('_trailing_macro_attribute_name'), $.identifier)))
+            macroCallArguments(
+              $,
+              'name',
+              choice($.identifier, alias(sym('_trailing_macro_attribute_name'), $.identifier)),
+              choice(sym('_preproc_macro_name'), sym('_proved_preproc_macro_name'))
+            )
           ),
         _guarded_init_declarator: ($) =>
           initDeclaratorRule($, alias(sym('_guarded_initialized_declarator'), $._declarator)),
@@ -2637,31 +2650,23 @@ module.exports = Object.assign(
             $.identifier,
             alias($._asm_string_macro_call, $.call_expression)
           ),
-        _asm_string_macro_call: ($) =>
-          choice(
-            seq(
-              field('function', $.identifier),
-              field('arguments', alias($._declaration_macro_attribute_arguments, $.argument_list))
-            ),
-            seq(
-              field('function', $._asm_preproc_macro_name),
-              field('arguments', alias($._asm_preproc_arguments, $.argument_list))
-            )
-          ),
-        _asm_preproc_macro_name: ($) => prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, $.identifier),
-        _asm_preproc_arguments: ($) => macroAttributeArgumentList(alias($._asm_preproc_argument, $.preproc_arg)),
-        _asm_preproc_argument: ($) => repeat1($._asm_preproc_piece),
-        _asm_preproc_piece: ($) =>
+        _asm_string_macro_call: ($) => macroCallArguments($, 'function', $.identifier, sym('_preproc_macro_name')),
+        _proved_preproc_macro_name: ($) =>
+          prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, alias(sym('_trailing_macro_attribute_name'), $.identifier)),
+        _preproc_macro_name: ($) => prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, $.identifier),
+        _preproc_macro_arguments: ($) => macroAttributeArgumentList(alias($._preproc_macro_argument, $.preproc_arg)),
+        _preproc_macro_argument: ($) => repeat1($._preproc_macro_piece),
+        _preproc_macro_piece: ($) =>
           choice(
             $.identifier,
             $.string_literal,
             $.raw_string_literal,
             $.char_literal,
             alias($._preproc_number, $.number_literal),
-            sym('_asm_preproc_punctuation'),
+            sym('_preproc_macro_punctuation'),
             '/',
             '\\',
-            seq('(', repeat(choice($._asm_preproc_piece, ',')), ')')
+            seq('(', repeat(choice($._preproc_macro_piece, ',')), ')')
           ),
         _asm_string_sequence: ($) => seq($._asm_string_part, repeat1($._asm_string_part)),
 
@@ -3491,12 +3496,14 @@ function bareObjectAnnotation($) {
 
 /**
  * @param {import('./types/treeSitterDsl').GrammarSymbols<'argument_list'>} $
+ * @param {'function' | 'name'} callee
  * @param {import('./types/treeSitterDsl').Rule} name
+ * @param {import('./types/treeSitterDsl').Rule} preprocName
  */
-function objectMacroAttribute($, name) {
-  return seq(
-    field('name', name),
-    field('arguments', alias(sym('_declaration_macro_attribute_arguments'), $.argument_list))
+function macroCallArguments($, callee, name, preprocName) {
+  return choice(
+    seq(field(callee, name), field('arguments', alias(sym('_declaration_macro_attribute_arguments'), $.argument_list))),
+    seq(field(callee, preprocName), field('arguments', alias(sym('_preproc_macro_arguments'), $.argument_list)))
   );
 }
 
