@@ -219,11 +219,10 @@ static void attribute_prefix_index(TSLexer *lexer, AttributePrefixIndex *index, 
 }
 
 static int32_t attribute_prefix_token(TSLexer *lexer, MacroArgumentWord *word, const PragmaTrivia *trivia, uint32_t *byte) {
-    uint32_t start = macro_proof_byte(lexer);
-    bool escaped = false;
-    bool spaced = function_macro_tail_spacing(lexer, &escaped, trivia);
+    bool escaped = false, separated;
+    bool spaced = function_macro_skip_trivia(lexer, &escaped, trivia, &separated);
     *byte = macro_proof_byte(lexer);
-    if (*byte != start) *word = (MacroArgumentWord){0};
+    if (separated) *word = (MacroArgumentWord){0};
     if (!spaced || pragma_eof(lexer)) return PREFIX_OTHER;
     int32_t c = lexer->lookahead;
     if (escaped || (!word->number && preproc_word(c, false))) return attribute_prefix_word(lexer, word, escaped);

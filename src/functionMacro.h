@@ -74,6 +74,7 @@ static bool function_macro_argument_quote(TSLexer *lexer, int32_t quote, bool ra
 static bool function_macro_argument_escape(TSLexer *lexer, MacroArgumentWord *word);
 static bool function_macro_argument_slash(TSLexer *lexer, bool allow_division);
 static bool function_macro_tail_spacing(TSLexer *lexer, bool *escaped, const PragmaTrivia *trivia);
+static bool function_macro_skip_trivia(TSLexer *lexer, bool *escaped, const PragmaTrivia *trivia, bool *separated);
 static void function_macro_argument_word(MacroArgumentWord *word, int32_t c);
 
 static bool function_macro_bare_start(TSLexer *lexer, const MacroAttributeSymbols *symbols, const MacroName *name, uint32_t byte, const TSLexerCheckpoint *start, bool escaped);
@@ -823,10 +824,20 @@ static MacroGroup function_macro_tail_group(TSLexer *lexer, int32_t c, MacroProt
 }
 
 static bool function_macro_tail_spacing(TSLexer *lexer, bool *escaped, const PragmaTrivia *trivia) {
+    bool separated;
+    return function_macro_skip_trivia(lexer, escaped, trivia, &separated);
+}
+
+static bool function_macro_skip_trivia(TSLexer *lexer, bool *escaped, const PragmaTrivia *trivia, bool *separated) {
+    *separated = false;
     for (;;) {
-        if (scan_pragma_empty(lexer, trivia)) continue;
+        if (scan_pragma_empty(lexer, trivia)) {
+            *separated = true;
+            continue;
+        }
         int32_t c = lexer->lookahead;
         if (pragma_space(c)) {
+            *separated = true;
             lexer->advance(lexer, false);
         } else if (c == '\\') {
             lexer->advance(lexer, false);
@@ -834,6 +845,7 @@ static bool function_macro_tail_spacing(TSLexer *lexer, bool *escaped, const Pra
             *escaped = true;
             return true;
         } else if (c == '/') {
+            *separated = true;
             if (!function_macro_argument_slash(lexer, false)) return false;
         } else {
             return true;

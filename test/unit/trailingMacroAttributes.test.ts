@@ -265,6 +265,7 @@ const auto inferred NOTE(ALIGNMENT) __attribute__((unused)) NOTE({0}) NOTE(0) = 
 #endif
 void f(void) {
   auto local NOTE({0}) __attribute__((unused)) = 2;
+  auto __attribute__((aligned(1\\\n'6))) spliced NOTE(ALIGNMENT) __attribute__((unused)) = 9;
   auto T *ptr NOTE(32) __attribute__((unused)) = 0;
   auto T array[1] NOTE(32) __attribute__((unused)) = {0};
 }`)!;
@@ -288,6 +289,7 @@ void f(void) {
       [undefined, '(wrapped [[maybe_unused]])', '6'],
       [undefined, 'inferred', '3'],
       [undefined, 'local', '2'],
+      [undefined, 'spliced', '9'],
       ['T', '*ptr', '0'],
       ['T', 'array[1]', '{0}'],
     ]);
