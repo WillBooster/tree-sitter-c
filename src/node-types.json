@@ -710,19 +710,11 @@
         ]
       },
       "right": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
             "type": "expression",
-            "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
             "named": true
           }
         ]
@@ -849,6 +841,10 @@
           "named": true
         },
         {
+          "type": "attributed_declarator",
+          "named": true
+        },
+        {
           "type": "field_identifier",
           "named": true
         },
@@ -912,14 +908,6 @@
           },
           {
             "type": "preproc_defined",
-            "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
             "named": true
           }
         ]
@@ -1013,31 +1001,9 @@
           {
             "type": "preproc_defined",
             "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
-            "named": true
           }
         ]
       }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "preproc_if",
-          "named": true
-        },
-        {
-          "type": "preproc_ifdef",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -1213,10 +1179,6 @@
         {
           "type": "escape_sequence",
           "named": true
-        },
-        {
-          "type": "invalid_escape_sequence",
-          "named": true
         }
       ]
     }
@@ -1226,25 +1188,17 @@
     "named": true,
     "fields": {
       "left": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
             "type": "expression",
             "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
-            "named": true
           }
         ]
       },
       "right": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
@@ -1253,14 +1207,6 @@
           },
           {
             "type": "expression",
-            "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
             "named": true
           }
         ]
@@ -1402,67 +1348,33 @@
     "named": true,
     "fields": {
       "alternative": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
             "type": "expression",
-            "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
             "named": true
           }
         ]
       },
       "condition": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
             "type": "expression",
             "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
-            "named": true
           }
         ]
       },
       "consequence": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
             "type": "comma_expression",
             "named": true
           },
-          {
-            "type": "expression",
-            "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
-            "named": true
-          }
-        ]
-      },
-      "left": {
-        "multiple": false,
-        "required": false,
-        "types": [
           {
             "type": "expression",
             "named": true
@@ -1875,11 +1787,23 @@
           "named": true
         },
         {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
           "type": "preproc_if",
           "named": true
         },
         {
           "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
           "named": true
         }
       ]
@@ -1918,11 +1842,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "false",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "field_declaration",
@@ -2023,6 +1942,10 @@
         {
           "type": "preproc_ifdef",
           "named": true
+        },
+        {
+          "type": "preproc_include",
+          "named": true
         }
       ]
     }
@@ -2097,7 +2020,7 @@
         ]
       },
       "condition": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
@@ -2106,14 +2029,6 @@
           },
           {
             "type": "expression",
-            "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
             "named": true
           }
         ]
@@ -2565,11 +2480,19 @@
     "named": true,
     "fields": {
       "alternative": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
             "type": "else_clause",
+            "named": true
+          },
+          {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
             "named": true
           }
         ]
@@ -2937,22 +2860,7 @@
     "fields": {}
   },
   {
-    "type": "ms_restrict_modifier",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "ms_signed_ptr_modifier",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "ms_unaligned_ptr_modifier",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "ms_unsigned_ptr_modifier",
     "named": true,
     "fields": {}
   },
@@ -3131,18 +3039,7 @@
   {
     "type": "parenthesized_expression",
     "named": true,
-    "fields": {
-      "left": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "expression",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
       "multiple": true,
       "required": true,
@@ -3177,14 +3074,6 @@
         },
         {
           "type": "preproc_defined",
-          "named": true
-        },
-        {
-          "type": "preproc_if",
-          "named": true
-        },
-        {
-          "type": "preproc_ifdef",
           "named": true
         },
         {
@@ -3371,9 +3260,13 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "\"",
+            "named": false
+          },
           {
             "type": "preproc_arg",
             "named": true
@@ -3470,64 +3363,6 @@
             "named": true
           }
         ]
-      },
-      "operator": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "%=",
-            "named": false
-          },
-          {
-            "type": "&&",
-            "named": false
-          },
-          {
-            "type": "&=",
-            "named": false
-          },
-          {
-            "type": "*=",
-            "named": false
-          },
-          {
-            "type": "+=",
-            "named": false
-          },
-          {
-            "type": "-=",
-            "named": false
-          },
-          {
-            "type": "/=",
-            "named": false
-          },
-          {
-            "type": "<<=",
-            "named": false
-          },
-          {
-            "type": "=",
-            "named": false
-          },
-          {
-            "type": ">>=",
-            "named": false
-          },
-          {
-            "type": "^=",
-            "named": false
-          },
-          {
-            "type": "|=",
-            "named": false
-          },
-          {
-            "type": "||",
-            "named": false
-          }
-        ]
       }
     },
     "children": {
@@ -3535,15 +3370,11 @@
       "required": false,
       "types": [
         {
-          "type": "comma_expression",
-          "named": true
-        },
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
           "named": true
         },
         {
@@ -3580,10 +3411,6 @@
         },
         {
           "type": "ms_declspec_modifier",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
           "named": true
         },
         {
@@ -3664,64 +3491,6 @@
             "named": true
           }
         ]
-      },
-      "operator": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "%=",
-            "named": false
-          },
-          {
-            "type": "&&",
-            "named": false
-          },
-          {
-            "type": "&=",
-            "named": false
-          },
-          {
-            "type": "*=",
-            "named": false
-          },
-          {
-            "type": "+=",
-            "named": false
-          },
-          {
-            "type": "-=",
-            "named": false
-          },
-          {
-            "type": "/=",
-            "named": false
-          },
-          {
-            "type": "<<=",
-            "named": false
-          },
-          {
-            "type": "=",
-            "named": false
-          },
-          {
-            "type": ">>=",
-            "named": false
-          },
-          {
-            "type": "^=",
-            "named": false
-          },
-          {
-            "type": "|=",
-            "named": false
-          },
-          {
-            "type": "||",
-            "named": false
-          }
-        ]
       }
     },
     "children": {
@@ -3729,15 +3498,11 @@
       "required": false,
       "types": [
         {
-          "type": "comma_expression",
-          "named": true
-        },
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
           "named": true
         },
         {
@@ -3774,10 +3539,6 @@
         },
         {
           "type": "ms_declspec_modifier",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
           "named": true
         },
         {
@@ -3830,80 +3591,17 @@
   {
     "type": "preproc_else",
     "named": true,
-    "fields": {
-      "operator": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "%=",
-            "named": false
-          },
-          {
-            "type": "&&",
-            "named": false
-          },
-          {
-            "type": "&=",
-            "named": false
-          },
-          {
-            "type": "*=",
-            "named": false
-          },
-          {
-            "type": "+=",
-            "named": false
-          },
-          {
-            "type": "-=",
-            "named": false
-          },
-          {
-            "type": "/=",
-            "named": false
-          },
-          {
-            "type": "<<=",
-            "named": false
-          },
-          {
-            "type": "=",
-            "named": false
-          },
-          {
-            "type": ">>=",
-            "named": false
-          },
-          {
-            "type": "^=",
-            "named": false
-          },
-          {
-            "type": "|=",
-            "named": false
-          },
-          {
-            "type": "||",
-            "named": false
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
       "multiple": true,
       "required": false,
       "types": [
         {
-          "type": "comma_expression",
-          "named": true
-        },
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
           "named": true
         },
         {
@@ -3940,10 +3638,6 @@
         },
         {
           "type": "ms_declspec_modifier",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
           "named": true
         },
         {
@@ -4018,9 +3712,13 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "\"",
+            "named": false
+          },
           {
             "type": "preproc_arg",
             "named": true
@@ -4102,64 +3800,6 @@
             "named": true
           }
         ]
-      },
-      "operator": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "%=",
-            "named": false
-          },
-          {
-            "type": "&&",
-            "named": false
-          },
-          {
-            "type": "&=",
-            "named": false
-          },
-          {
-            "type": "*=",
-            "named": false
-          },
-          {
-            "type": "+=",
-            "named": false
-          },
-          {
-            "type": "-=",
-            "named": false
-          },
-          {
-            "type": "/=",
-            "named": false
-          },
-          {
-            "type": "<<=",
-            "named": false
-          },
-          {
-            "type": "=",
-            "named": false
-          },
-          {
-            "type": ">>=",
-            "named": false
-          },
-          {
-            "type": "^=",
-            "named": false
-          },
-          {
-            "type": "|=",
-            "named": false
-          },
-          {
-            "type": "||",
-            "named": false
-          }
-        ]
       }
     },
     "children": {
@@ -4167,15 +3807,11 @@
       "required": false,
       "types": [
         {
-          "type": "comma_expression",
-          "named": true
-        },
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
           "named": true
         },
         {
@@ -4212,10 +3848,6 @@
         },
         {
           "type": "ms_declspec_modifier",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
           "named": true
         },
         {
@@ -4296,64 +3928,6 @@
             "named": true
           }
         ]
-      },
-      "operator": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "%=",
-            "named": false
-          },
-          {
-            "type": "&&",
-            "named": false
-          },
-          {
-            "type": "&=",
-            "named": false
-          },
-          {
-            "type": "*=",
-            "named": false
-          },
-          {
-            "type": "+=",
-            "named": false
-          },
-          {
-            "type": "-=",
-            "named": false
-          },
-          {
-            "type": "/=",
-            "named": false
-          },
-          {
-            "type": "<<=",
-            "named": false
-          },
-          {
-            "type": "=",
-            "named": false
-          },
-          {
-            "type": ">>=",
-            "named": false
-          },
-          {
-            "type": "^=",
-            "named": false
-          },
-          {
-            "type": "|=",
-            "named": false
-          },
-          {
-            "type": "||",
-            "named": false
-          }
-        ]
       }
     },
     "children": {
@@ -4361,15 +3935,11 @@
       "required": false,
       "types": [
         {
-          "type": "comma_expression",
-          "named": true
-        },
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
           "named": true
         },
         {
@@ -4406,10 +3976,6 @@
         },
         {
           "type": "ms_declspec_modifier",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
           "named": true
         },
         {
@@ -4567,20 +4133,9 @@
   {
     "type": "return_statement",
     "named": true,
-    "fields": {
-      "left": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "expression",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
-      "multiple": true,
+      "multiple": false,
       "required": false,
       "types": [
         {
@@ -4589,14 +4144,6 @@
         },
         {
           "type": "expression",
-          "named": true
-        },
-        {
-          "type": "preproc_if",
-          "named": true
-        },
-        {
-          "type": "preproc_ifdef",
           "named": true
         }
       ]
@@ -4758,10 +4305,6 @@
       "types": [
         {
           "type": "escape_sequence",
-          "named": true
-        },
-        {
-          "type": "invalid_escape_sequence",
           "named": true
         },
         {
@@ -5041,11 +4584,6 @@
     }
   },
   {
-    "type": "true",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "type_definition",
     "named": true,
     "fields": {
@@ -5075,10 +4613,6 @@
       "required": false,
       "types": [
         {
-          "type": "atomic_type_specifier",
-          "named": true
-        },
-        {
           "type": "attribute_declaration",
           "named": true
         },
@@ -5087,19 +4621,7 @@
           "named": true
         },
         {
-          "type": "bit_int_specifier",
-          "named": true
-        },
-        {
-          "type": "enum_specifier",
-          "named": true
-        },
-        {
           "type": "macro_specifier",
-          "named": true
-        },
-        {
-          "type": "ms_declspec_modifier",
           "named": true
         },
         {
@@ -5107,31 +4629,7 @@
           "named": true
         },
         {
-          "type": "primitive_type",
-          "named": true
-        },
-        {
-          "type": "sized_type_specifier",
-          "named": true
-        },
-        {
-          "type": "storage_class_specifier",
-          "named": true
-        },
-        {
-          "type": "struct_specifier",
-          "named": true
-        },
-        {
           "type": "type_qualifier",
-          "named": true
-        },
-        {
-          "type": "typeof_specifier",
-          "named": true
-        },
-        {
-          "type": "union_specifier",
           "named": true
         }
       ]
@@ -5777,15 +5275,7 @@
     "named": false
   },
   {
-    "type": "__restrict",
-    "named": false
-  },
-  {
     "type": "__restrict__",
-    "named": false
-  },
-  {
-    "type": "__sptr",
     "named": false
   },
   {
@@ -5822,10 +5312,6 @@
   },
   {
     "type": "__unaligned",
-    "named": false
-  },
-  {
-    "type": "__uptr",
     "named": false
   },
   {
@@ -5919,7 +5405,7 @@
   },
   {
     "type": "false",
-    "named": false
+    "named": true
   },
   {
     "type": "field_identifier",
@@ -5946,12 +5432,20 @@
     "named": false
   },
   {
-    "type": "invalid_escape_sequence",
+    "type": "long",
+    "named": false
+  },
+  {
+    "type": "ms_restrict_modifier",
     "named": true
   },
   {
-    "type": "long",
-    "named": false
+    "type": "ms_signed_ptr_modifier",
+    "named": true
+  },
+  {
+    "type": "ms_unsigned_ptr_modifier",
+    "named": true
   },
   {
     "type": "noreturn",
@@ -6045,7 +5539,7 @@
   },
   {
     "type": "true",
-    "named": false
+    "named": true
   },
   {
     "type": "type_identifier",

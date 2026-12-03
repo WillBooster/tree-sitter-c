@@ -5,7 +5,7 @@
 [![Test](https://github.com/WillBooster/tree-sitter-c/actions/workflows/test.yml/badge.svg)](https://github.com/WillBooster/tree-sitter-c/actions/workflows/test.yml)
 [![Test rust](https://github.com/WillBooster/tree-sitter-c/actions/workflows/test-rust.yml/badge.svg)](https://github.com/WillBooster/tree-sitter-c/actions/workflows/test-rust.yml)
 [![semantic-release](https://img.shields.io/badge/%20%20%F0%9F%93%A6%F0%9F%9A%80-semantic--release-e10079.svg)](https://github.com/semantic-release/semantic-release)
-[![wbfy](https://img.shields.io/badge/wbfy-22.1.1-1e90ff.svg)](https://github.com/WillBooster/shared/tree/main/packages/wbfy)
+[![wbfy](https://img.shields.io/badge/wbfy-22.4.0-1e90ff.svg)](https://github.com/WillBooster/shared/tree/main/packages/wbfy)
 [![crates.io](https://img.shields.io/crates/v/willbooster-tree-sitter-c.svg)](https://crates.io/crates/willbooster-tree-sitter-c)
 
 C grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), forked from
@@ -67,7 +67,7 @@ The package also ships `grammar.js`, scanner sources under `src/`,
 and the node types in `src/node-types.json` for grammars extending C (such as C++).
 The scanner sources include `scanner.c`, `pragma.h`, `identifier.h`, `keywords.h`, `functionMacro.h`,
 `conditionalMacro.h`, `emptyDirectives.h`, `directiveFacts.h`, `directiveBuffer.h`, `directiveScan.h`,
-`directiveUnits.h`, `macroProof.h`, and `gnuRawString.h`.
+`directiveUnits.h`, `macroProof.h`, `directiveRaw.h`, and `gnuRawString.h`.
 
 Derived grammars must port the inherited external-token dispatch from `src/scanner.c`.
 The headers call `peek_units` and `advance_units` of `TSLexer`, so generate the derived parser with the CLI of
@@ -83,16 +83,22 @@ facts belong to one full parse and are freed by `empty_directives_release` in sc
 `can_start_spaced_c_token`, and the `peek_after_ascii_spaces` precheck in `scan_active_tokens` inspect only the inherited external-token slots
 and starter characters before `scan_c_token_slow` or token-specific lookahead runs; extend or bypass every one of those predicates for each
 external token the derived grammar adds (including unspaced tokens, error-recovery slots, and spaced punctuation or identifier starters), or
-those filters will reject the derived tokens before their scanner runs. When the scanner is ready and only extras, conditional markers,
-`_trailing_object_declaration_start`, or external directive tokens are valid, dispatch to `scan_extras` first. Otherwise check null-directive consumption before directive-body tokens,
+those filters will reject the derived tokens before their scanner runs. Follow the `scan_c_token_slow` dispatch order in `src/scanner.c`.
+When `_raw_argument_boundary` is valid, bypass `scan_extras`: the inherited extras mask does not inspect that slot.
+In other states, dispatch to `scan_extras` first when the scanner is ready and only extras, conditional markers,
+`_trailing_object_declaration_start`, or external directive tokens are valid. Otherwise check null-directive consumption before directive-body tokens,
 then reject external scans at `empty_directives_at_line_end` unless `PREPROC_NEWLINE` is valid. Pass `empty_directives_skip` and its state through `ConditionalMacroSymbols.skip_empty` and
 `empty_context` so declaration lookahead ignores null directives without moving the opening token's range.
-Keep preprocessor argument/newline handling ahead of annotation lookahead.
+Keep preprocessor argument/newline handling ahead of annotation lookahead. Append `_unterminated_raw_arg` and `_raw_argument_boundary` after `preproc_directive`. Port `scan_argument_bounds`: where `scan_raw_boundary_end` accepts the position, it emits `_preproc_newline` whenever that newline or any directive argument token is valid, before dispatching `scan_recorded_directive_argument`, so every parse branch ends the malformed macro at its boundary. At the start of error recovery, dispatch `scan_recorded_directive_argument`, then emit `_preproc_newline` where `scan_raw_boundary_end` accepts the position. Pass the corresponding invalid-argument and boundary symbols and the valid text argument symbol, using zero for unavailable tokens. The fact pass records these spans only for an unclosed raw string in a `#define` replacement list: the scanner splits that token at its opening quote and consumes the recorded source range before the missing closing quote. Recovery can include unfinished comment text before a following directive. Include the boundary token in the body-token fast path.
+Append `_guarded_else_if`, `_guarded_else_ifdef`, and `_guarded_else_ifndef` after `_raw_argument_boundary`, keep them in
+`mergeableExternals`, and port `scan_guarded_else_opener` with its call in `scan_hash_directive`, which emits them for a
+conditional group whose first C token is `else` so that the group attaches to the preceding if statement.
+`_block_item` is now a choice of `_block_code_item` (declarations and statements) and `_block_directive_item` (directives and
+nested conditional groups), and only the latter may precede an `else_clause` in a guarded arm; filter or override those two
+lists instead of `_block_item`'s members.
 Port `preproc_argument_mode` selection together with `scan_preproc_arg` so tokenized pragmas retain raw bodies.
 Append `_gnu_raw_string_body` and `_raw_macro_type_tail` in their inherited enum slots and port their dispatch from `src/scanner.c`.
 A derived grammar overriding `raw_string_literal` can keep its own body scanner, but must retain the inherited enum slots.
-Port `_field_qualifier_ifdef` and `_field_qualifier_ifndef` in the final external slots and set the matching
-`qualifier_ifdef` and `qualifier_ifndef` fields on `ConditionalMacroSymbols` for qualifiers after a field type.
 Port `_conditional_marker_ifdef`, `_conditional_marker_ifndef`, `_leading_conditional_marker_ifdef`, and
 `_leading_conditional_marker_ifndef` with `scan_conditional_macro_after_keyword`. Require `empty_directives_at_start` at the opening
 `#` before this dispatch, including after skipped whitespace. The leading pair checks a following type prefix;
@@ -195,7 +201,7 @@ terminates that role without absorbing the next declaration or statement. Retain
 `_declarator` supertype alias in custom declaration-item and function-definition builders. Derived grammars with
 constructor syntax keep their ordinary constructor preference; use guarded macro-call initializer/body alternatives
 where that ordinary route cannot complete. The call ends at its argument group; a following identifier still needs
-the annotation alternative. Normal and old-style GNU nested
+the annotation alternative. GNU nested
 function definitions retain the same guarded/marked type and annotation alternatives as top-level definitions. Macro calls and
 marked function headers remain structural; they do not resolve preprocessing or name bindings.
 
@@ -216,9 +222,8 @@ Balanced attribute arguments can contain compound literals and aggregate declara
 EOF, another directive and adjacent marker blocks retain ordinary preprocessor parsing. The scanner does not infer whether a conditional identifier expands to a type or annotation.
 
 Normal and old-style pointer declarators and typedef type prefixes also accept conditional markers. Post-type
-markers use `_conditional_declaration`, `_conditional_function_definition`, and
-`_conditional_old_style_function_definition`; adapt these header rules when overriding declarations or function
-definitions. The conditional remains a direct `preproc_ifdef` child of its annotated declaration or pointer,
+markers use `_conditional_declaration` and `_conditional_function_definition`; adapt these header rules when
+overriding declarations or function definitions. The conditional remains a direct `preproc_ifdef` child of its annotated declaration or pointer,
 with its physical directive range. Tag-only declarations retain their top-level tag node without inventing a
 declarator. The marker identifier has the ordinary `macro_specifier.name` field. A containing function or field starts at its first annotation.
 Other conditional forms, multiple-marker bodies, adjacent marker blocks and implicit-int prefixes need separate annotation support.

@@ -36,7 +36,6 @@ for (const rule of [
 const declarationModifiers = new Set();
 for (const rule of [
   'type_qualifier',
-  '_nullability_qualifier',
   'alignas_qualifier',
   'ms_call_modifier',
   'ms_declspec_modifier',
@@ -61,7 +60,6 @@ collectTypeKeywords(grammar.rules._non_identifier_type_specifier, typeKeywords);
 /** @type {Set<string>} */
 const typeQualifiers = new Set();
 collectKeywords(grammar.rules.type_qualifier, typeQualifiers);
-collectKeywords(grammar.rules._nullability_qualifier, typeQualifiers);
 const sortedKeywords = [...keywords].toSorted();
 const taggedTypeKeywords = new Set();
 for (const rule of ['struct_specifier', 'union_specifier', 'enum_specifier'])

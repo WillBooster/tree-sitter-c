@@ -23,12 +23,14 @@ typedef struct {
 
 // Null-directive positions (`starts`, `ends`, `comments`) are directories of `pages` pointers, one per
 // `DIRECTIVE_FACT_PAGE_SIZE` source bytes, to bitset pages allocated only when a null directive exists; directive
-// boundaries (`directive_starts`, `directive_ends`) and condition line-end runs (`line_ends`) are sorted byte arrays.
+// boundaries (`directive_starts`, `directive_ends`, and `directive_line_ends`, the byte after each directive's
+// terminating newline) and condition line-end runs (`line_ends`) are sorted byte arrays.
 // `empty_directives_release` frees them.
 typedef struct {
     uint8_t **starts, **ends, **comments;
     uint32_t pages;
-    DirectiveOffsets directive_starts, directive_ends;
+    DirectiveOffsets directive_starts, directive_ends, directive_line_ends;
+    DirectiveSpans unclosed_raw, raw_boundaries;
     DirectiveBarriers barriers;
     DirectiveSpans line_ends;
     // `anchored` and `ready` belong to the scanner state: whether the token at the start of the input is out, and
@@ -53,8 +55,10 @@ static bool directive_word_continues(DirectiveInput *input, bool number, bool st
 static bool directive_consume_ucn(DirectiveInput *input);
 static bool directive_ucn(DirectiveInput *input, bool continuation);
 static TSSymbol empty_directives_keyword_symbol(const char *word, const PreprocDirectiveSymbols *symbols);
+static bool empty_directives_directive_end_after(const EmptyDirectives *state, uint32_t byte, uint32_t *end);
 static bool empty_directives_line_end_at(const EmptyDirectives *state, uint32_t byte);
 static bool directive_offset_has(const DirectiveOffsets *offsets, uint32_t byte);
+static uint32_t directive_offset_lower_bound(const DirectiveOffsets *offsets, uint32_t byte);
 static void directive_offset_push(DirectiveOffsets *offsets, DirectiveBuffer *buffer, uint32_t byte);
 static void directive_barrier_push(DirectiveBarriers *barriers, DirectiveBuffer *buffer, uint32_t index, uint32_t byte, uint32_t end_byte);
 static bool empty_directives_consume(TSLexer *lexer, EmptyDirectives *state, bool skip_prefix);
@@ -119,13 +123,9 @@ static bool empty_directives_ucn_follows(TSLexer *lexer, bool continuation) {
 static bool empty_directives_ucn_follows_splices(TSLexer *lexer, bool continuation, bool spaced_splices) {
     if (!empty_directives_skip_splices(lexer, spaced_splices)) return false;
     int32_t prefix = lexer->lookahead;
-    if (prefix != 'u' && prefix != 'U' && prefix != 'N') return false;
-    lexer->advance(lexer, false);
-    if (!empty_directives_skip_splices(lexer, spaced_splices)) return false;
-    bool braced = prefix != 'U' && lexer->lookahead == '{';
     DirectiveUcn ucn;
-    if (!directive_ucn_start(&ucn, prefix, braced)) return false;
-    if (braced) lexer->advance(lexer, false);
+    if (!directive_ucn_start(&ucn, prefix)) return false;
+    lexer->advance(lexer, false);
     for (bool done = false;;) {
         if (!empty_directives_skip_splices(lexer, spaced_splices)) return false;
         if (!directive_ucn_feed(&ucn, lexer->lookahead, continuation, &done)) return false;
@@ -244,6 +244,16 @@ static inline bool empty_directives_at_line_end(const EmptyDirectives *state, TS
     return empty_directives_line_end_at(state, position.bytes);
 }
 
+// Sets `*end` to the byte after the newline that ends the directive whose line holds `byte`, if the facts record one.
+static bool empty_directives_directive_end_after(const EmptyDirectives *state, uint32_t byte, uint32_t *end) {
+    if (!state || state->failed) return false;
+    const DirectiveOffsets *offsets = &state->directive_line_ends;
+    uint32_t index = directive_offset_lower_bound(offsets, byte + 1);
+    if (index == offsets->count) return false;
+    *end = offsets->items[index];
+    return true;
+}
+
 static bool empty_directives_line_end_at(const EmptyDirectives *state, uint32_t byte) {
     const DirectiveSpans *spans = &state->line_ends;
     if (!spans->count || byte < spans->items[0].start || byte >= spans->items[spans->count - 1].end) return false;
@@ -259,16 +269,19 @@ static bool empty_directives_line_end_at(const EmptyDirectives *state, uint32_t 
 }
 
 static bool directive_offset_has(const DirectiveOffsets *offsets, uint32_t byte) {
-    if (!offsets->count || byte < offsets->items[0] || byte > offsets->items[offsets->count - 1]) return false;
+    uint32_t index = directive_offset_lower_bound(offsets, byte);
+    return index < offsets->count && offsets->items[index] == byte;
+}
+
+// The index of the first offset at or after `byte`.
+static uint32_t directive_offset_lower_bound(const DirectiveOffsets *offsets, uint32_t byte) {
     uint32_t low = 0, high = offsets->count;
     while (low < high) {
         uint32_t mid = low + (high - low) / 2;
-        uint32_t item = offsets->items[mid];
-        if (item == byte) return true;
-        if (item < byte) low = mid + 1;
+        if (offsets->items[mid] < byte) low = mid + 1;
         else high = mid;
     }
-    return false;
+    return low;
 }
 
 static void directive_offset_push(DirectiveOffsets *offsets, DirectiveBuffer *buffer, uint32_t byte) {
@@ -335,11 +348,15 @@ static void empty_directives_release(EmptyDirectives *state) {
     state->pages = 0;
     free(state->directive_starts.items);
     free(state->directive_ends.items);
+    free(state->directive_line_ends.items);
     free(state->barriers.items);
-    free(state->line_ends.items);
-    state->directive_starts = state->directive_ends = (DirectiveOffsets){0};
+    state->directive_starts = state->directive_ends = state->directive_line_ends = (DirectiveOffsets){0};
+    DirectiveSpans *spans[] = {&state->unclosed_raw, &state->raw_boundaries, &state->line_ends};
+    for (unsigned i = 0; i < sizeof spans / sizeof *spans; i++) {
+        free(spans[i]->items);
+        *spans[i] = (DirectiveSpans){0};
+    }
     state->barriers = (DirectiveBarriers){0};
-    state->line_ends = (DirectiveSpans){0};
 }
 
 static void directive_mark_spans(EmptyDirectives *state, DirectiveBuffer *buffer, const DirectiveSpans *spans, uint8_t ***facts) {
@@ -412,14 +429,14 @@ static bool directive_grow_directories(EmptyDirectives *state, uint32_t pages) {
 }
 
 static bool directive_word_continues(DirectiveInput *input, bool number, bool strict_identifier, bool *in_identifier, int32_t *previous) {
-    if (strict_identifier && *in_identifier && directive_consume_ucn(input)) {
+    if (strict_identifier && (*in_identifier || number) && directive_consume_ucn(input)) {
         *previous = 0x80;
         return true;
     }
     int32_t c = directive_peek(input);
     bool exponent_sign = number && (c == '+' || c == '-') &&
         (*previous == 'e' || *previous == 'E' || *previous == 'p' || *previous == 'P');
-    if (!preproc_word(c, true) && !(number && (c == '.' || c == '\'' || exponent_sign))) return false;
+    if (!preproc_word(c, true) && !(number && (c == '.' || exponent_sign || directive_number_separator(*input, c)))) return false;
     if (strict_identifier && !(c != '\\' && preproc_identifier_character(c, true))) *in_identifier = false;
     *previous = directive_next(input);
     return true;
@@ -441,11 +458,8 @@ static bool directive_ucn(DirectiveInput *input, bool continuation) {
     bool had_spaced = input->spaced_splice;
     DirectiveInput copy = *input;
     copy.spaced_splice = false;
-    int32_t prefix = directive_next(&copy);
-    bool braced = prefix != 'U' && (prefix == 'u' || prefix == 'N') && directive_peek(&copy) == '{';
     DirectiveUcn ucn;
-    if (!directive_ucn_start(&ucn, prefix, braced)) return false;
-    if (braced) directive_next(&copy);
+    if (!directive_ucn_start(&ucn, directive_next(&copy))) return false;
     for (bool done = false;;) {
         if (!directive_ucn_feed(&ucn, directive_next(&copy), continuation, &done)) return false;
         if (done) break;

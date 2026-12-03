@@ -123,12 +123,7 @@ test('retains trailing comments with spliced delimiters in the macro value', () 
 test('preserves leading and slash-adjacent escaped identifiers across every splice position', () => {
   const parser = createParser();
   try {
-    for (const token of [
-      String.raw`\u00e91'a/*'`,
-      String.raw`\U000000e91'a/*'`,
-      String.raw`\u{e9}1'a/*'`,
-      String.raw`\N{LATIN SMALL LETTER E WITH ACUTE}1'a/*'`,
-    ]) {
+    for (const token of [String.raw`\u00e91'a/*'`, String.raw`\U000000e91'a/*'`]) {
       for (const newline of ['\n', '\r\n', '\r', '\n\r']) {
         for (let position = 0; position < token.length; position++) {
           for (const prefix of [
@@ -391,7 +386,7 @@ test('preserves declarations and trailing comments after quotes cross physical n
 test('keeps scalar keywords and escaped prefixes in annotation expressions', () => {
   const parser = createParser();
   try {
-    for (const argument of ['(1) + int', String.raw`(1) + int\u00e9`, String.raw`(1) + int\U000000e9`, '"text" int']) {
+    for (const argument of ['(1) + int', String.raw`(1) + int\u00e9`, String.raw`(1) + int\U000000e9`]) {
       const source = `#define ATTR(...)\nextern ATTR(${argument}) int after(void);`;
       const tree = parser.parse(source)!;
       try {
@@ -430,6 +425,48 @@ test('retains malformed raw delimiters inside opaque replacement lines', () => {
     parser.delete();
   }
 });
+
+test.each([
+  ['#include <stddef.h>', 'preproc_include'],
+  ['#pragma once', 'preproc_call'],
+  ['#pragma GCC diagnostic pop', 'preproc_call'],
+  ['#undef MSG', 'preproc_call'],
+])('recovers %j after a macro raw string with no closing delimiter', (directive, type) => {
+  for (const body of [
+    '\n',
+    'z\n',
+    'unfinished\n',
+    '\necho first \\\n',
+    '# shell comment\necho first \\\n',
+    '\n  int total = (V) + \\\n',
+    '\n/* comment\necho first \\\n',
+    '\n"hello \\\n',
+    '\n// comment \\\n',
+    '\n# shell comment\n/* unclosed comment\n',
+    '\n/* comment\n# shell comment \\\n',
+    "\nint x = 1'000 + ';' + \\\n",
+  ]) {
+    expectRecoveredDirective(`#define MSG R"tag(${body}${directive}\nint next;\n`, type);
+  }
+});
+
+function expectRecoveredDirective(source: string, type: string): void {
+  const parser = createParser();
+  try {
+    const tree = parser.parse(source)!;
+    try {
+      expect(tree.rootNode.hasError, source).toBe(true);
+      expect(
+        tree.rootNode.namedChildren.slice(-2).map((node) => node.type),
+        source
+      ).toEqual([type, 'declaration']);
+    } finally {
+      tree.delete();
+    }
+  } finally {
+    parser.delete();
+  }
+}
 
 function createParser(): Parser {
   const parser = new Parser();

@@ -14,6 +14,16 @@ typedef struct {
     uint32_t index, byte, width;
 } DirectivePosition;
 
+typedef struct {
+    uint32_t first, next, last_quote;
+    char ch;
+} RawDelimiterNode;
+
+typedef struct {
+    RawDelimiterNode *nodes;
+    uint32_t count, capacity;
+} RawDelimiterIndex;
+
 // The characters of one directive segment, read from the lexer as the line-state pass needs them.
 typedef struct {
     uint16_t **characters;
@@ -23,6 +33,14 @@ typedef struct {
     // The lexer's byte position, which follows the last stored character.
     uint32_t fill_byte;
     uint32_t conditional_depth;
+    RawDelimiterIndex raw_closings;
+    DirectiveSpans *unclosed_raw, *raw_boundaries;
+    uint32_t quote_failure_start[2], quote_failure_end[2], last_comment_close;
+    const uint32_t *raw_directive_start;
+    // The range of the last raw-body scan that found no joined directive.
+    uint32_t raw_body_start, raw_body_end;
+    // The range of the last raw-body comment scan that ended without a stop.
+    uint32_t raw_comment_start, raw_comment_end;
     // The characters stored last, as `DirectiveScan` keeps those it reads.
     uint64_t recent;
     // Whether the current segment recorded a null directive or a line-end barrier, which the reverse pass carries, and
@@ -34,9 +52,11 @@ typedef struct {
 // A position in a `DirectiveBuffer`; copies share the buffer, so a lookahead copy reads what the original will.
 typedef struct {
     DirectiveBuffer *buffer;
-    uint32_t index, byte, position_index, previous_byte, before_previous_byte;
+    uint32_t index, byte, position_index, previous_byte, before_previous_byte, plain_retry;
     // Whether a line splice with spaces before its newline was read, which the lexer's tokens do not take as a splice.
     bool spaced_splice;
+    // Whether `directive_next` returns line splices as characters, as unclosed raw-string recovery reads physical lines.
+    bool physical;
 } DirectiveInput;
 
 typedef enum { DIRECTIVE_RUN_WORD, DIRECTIVE_RUN_SPACE, DIRECTIVE_RUN_LINE_COMMENT, DIRECTIVE_RUN_BLOCK_COMMENT } DirectiveRun;
@@ -44,7 +64,6 @@ typedef enum { DIRECTIVE_RUN_WORD, DIRECTIVE_RUN_SPACE, DIRECTIVE_RUN_LINE_COMME
 typedef struct {
     uint32_t value;
     unsigned digits, limit;
-    bool named, braced;
 } DirectiveUcn;
 
 static void directive_shift(DirectiveBuffer *buffer, uint32_t start);
@@ -75,7 +94,7 @@ static uint16_t directive_character(const DirectiveInput *input, uint32_t index)
 static void directive_store(DirectiveBuffer *buffer, uint16_t c);
 static void directive_release(DirectiveBuffer *buffer);
 static unsigned directive_utf8_width(uint32_t c);
-static bool directive_ucn_start(DirectiveUcn *ucn, int32_t prefix, bool braced);
+static bool directive_ucn_start(DirectiveUcn *ucn, int32_t prefix);
 static bool directive_ucn_feed(DirectiveUcn *ucn, int32_t c, bool continuation, bool *done);
 static int directive_hex_digit(int32_t c);
 static bool directive_valid_ucn_scalar(uint32_t value, bool continuation);
@@ -127,7 +146,7 @@ static int32_t directive_next(DirectiveInput *input) {
     }
     while (directive_has(input, input->index)) {
         int32_t c = directive_physical_next(input);
-        if (c == '\\' && directive_skip_splice(input)) continue;
+        if (c == '\\' && !input->physical && directive_skip_splice(input)) continue;
         if (directive_newline(c)) {
             if (directive_has(input, input->index) && directive_newline(directive_character(input, input->index)) &&
                 directive_character(input, input->index) != c) directive_physical_next(input);
@@ -430,6 +449,7 @@ static void directive_store(DirectiveBuffer *buffer, uint16_t c) {
 
 static void directive_release(DirectiveBuffer *buffer) {
     for (uint32_t i = 0; i < buffer->page_count; i++) free(buffer->characters[i]);
+    free(buffer->raw_closings.nodes);
     free(buffer->characters);
     free(buffer->positions);
 }
@@ -438,36 +458,18 @@ static unsigned directive_utf8_width(uint32_t c) {
     return c < 0x80 || c > 0x10ffff ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
 }
 
-static bool directive_ucn_start(DirectiveUcn *ucn, int32_t prefix, bool braced) {
-    if (prefix == 'N') {
-        if (!braced) return false;
-        *ucn = (DirectiveUcn){.named = true, .braced = true};
-        return true;
-    }
-    if ((prefix != 'u' && prefix != 'U') || (prefix == 'U' && braced)) return false;
-    *ucn = (DirectiveUcn){.limit = prefix == 'U' ? 8u : 4u, .braced = braced};
+static bool directive_ucn_start(DirectiveUcn *ucn, int32_t prefix) {
+    if (prefix != 'u' && prefix != 'U') return false;
+    *ucn = (DirectiveUcn){.limit = prefix == 'U' ? 8u : 4u};
     return true;
 }
 
 static bool directive_ucn_feed(DirectiveUcn *ucn, int32_t c, bool continuation, bool *done) {
-    *done = false;
-    if (ucn->braced && c == '}') {
-        *done = true;
-        return ucn->digits > 0 && (ucn->named || directive_valid_ucn_scalar(ucn->value, continuation));
-    }
-    if (ucn->named) {
-        if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' || c == '-')) return false;
-        ucn->digits++;
-        return true;
-    }
     int digit = directive_hex_digit(c);
     if (digit < 0) return false;
-    ucn->value = ucn->value <= 0x10ffff ? (ucn->value << 4) | (uint32_t)digit : 0x110000;
-    if (++ucn->digits == ucn->limit && !ucn->braced) {
-        *done = true;
-        return directive_valid_ucn_scalar(ucn->value, continuation);
-    }
-    return true;
+    ucn->value = ucn->value << 4 | (uint32_t)digit;
+    *done = ++ucn->digits == ucn->limit;
+    return !*done || directive_valid_ucn_scalar(ucn->value, continuation);
 }
 
 static int directive_hex_digit(int32_t c) {
@@ -478,6 +480,12 @@ static int directive_hex_digit(int32_t c) {
 
 static bool directive_valid_ucn_scalar(uint32_t value, bool continuation) {
     return value >= 0xa0 && value <= 0x10ffff && preproc_identifier_character((int32_t)value, continuation);
+}
+
+static bool directive_number_separator(DirectiveInput input, int32_t c) {
+    if (c != '\'') return false;
+    directive_next(&input);
+    return preproc_digit_separator_follower(directive_peek(&input));
 }
 
 #endif
