@@ -770,7 +770,7 @@
                   "name": "value",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "preproc_arg"
+                    "name": "_macro_replacement"
                   }
                 },
                 {
@@ -862,7 +862,7 @@
                   "name": "value",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "preproc_arg"
+                    "name": "_macro_replacement"
                   }
                 },
                 {
@@ -891,6 +891,44 @@
         {
           "type": "SYMBOL",
           "name": "_preproc_newline"
+        }
+      ]
+    },
+    "_invalid_raw_argument": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_unterminated_raw_arg"
+          },
+          "named": true,
+          "value": "preproc_arg"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_raw_argument_boundary"
+        },
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "STRING",
+            "value": "\""
+          }
+        }
+      ]
+    },
+    "_macro_replacement": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "preproc_arg"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_invalid_raw_argument"
         }
       ]
     },
@@ -4642,8 +4680,42 @@
           "content": {
             "type": "REPEAT1",
             "content": {
-              "type": "SYMBOL",
-              "name": "preproc_call"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "preproc_call"
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "preproc_include"
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": ","
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "preproc_def"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "preproc_function_def"
+                }
+              ]
             }
           }
         },
@@ -4673,6 +4745,18 @@
         {
           "type": "SYMBOL",
           "name": "preproc_call"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "preproc_include"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "preproc_def"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "preproc_function_def"
         },
         {
           "type": "ALIAS",
@@ -15043,14 +15127,35 @@
                 "type": "SEQ",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "preproc_call"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "preproc_call"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "preproc_include"
+                      }
+                    ]
                   },
                   {
                     "type": "STRING",
                     "value": ","
                   }
                 ]
+              },
+              {
+                "type": "SYMBOL",
+                "name": "preproc_def"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "preproc_function_def"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "preproc_include"
               },
               {
                 "type": "PREC",
@@ -15341,6 +15446,10 @@
         {
           "type": "SYMBOL",
           "name": "preproc_call"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "preproc_include"
         },
         {
           "type": "ALIAS",
@@ -23602,6 +23711,14 @@
     {
       "type": "SYMBOL",
       "name": "preproc_directive"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_unterminated_raw_arg"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_raw_argument_boundary"
     }
   ],
   "inline": [

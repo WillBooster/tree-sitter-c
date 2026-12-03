@@ -587,6 +587,8 @@ module.exports = Object.assign(
         sym('_preproc_endif'),
         sym('_preproc_pragma'),
         sym('preproc_directive'),
+        sym('_unterminated_raw_arg'),
+        sym('_raw_argument_boundary'),
       ],
 
       mergeableExternals: () => [
@@ -787,7 +789,7 @@ module.exports = Object.assign(
             preprocessor('define'),
             field('name', $.identifier),
             repeat(choice($.comment, $.pragma_operator)),
-            optional(seq(field('value', $.preproc_arg), repeat(choice($.comment, $.pragma_operator)))),
+            optional(seq(field('value', $._macro_replacement), repeat(choice($.comment, $.pragma_operator)))),
             sym('_preproc_newline')
           ),
 
@@ -797,9 +799,14 @@ module.exports = Object.assign(
             field('name', alias(sym('_preproc_function_name'), $.identifier)),
             field('parameters', $.preproc_params),
             repeat(choice($.comment, $.pragma_operator)),
-            optional(seq(field('value', $.preproc_arg), repeat(choice($.comment, $.pragma_operator)))),
+            optional(seq(field('value', $._macro_replacement), repeat(choice($.comment, $.pragma_operator)))),
             sym('_preproc_newline')
           ),
+
+        _invalid_raw_argument: ($) =>
+          seq(alias(sym('_unterminated_raw_arg'), $.preproc_arg), sym('_raw_argument_boundary'), token.immediate('"')),
+
+        _macro_replacement: ($) => choice($.preproc_arg, sym('_invalid_raw_argument')),
 
         preproc_params: ($) => seq(alias($._preproc_lparen, '('), commaSep(choice($.identifier, '...')), ')'),
 
@@ -843,7 +850,11 @@ module.exports = Object.assign(
           choice(
             seq($.enumerator, ','),
             $._enumerator_macro,
-            prec.right(repeat1($.preproc_call)),
+            prec.right(
+              repeat1(
+                choice($.preproc_call, seq($.preproc_include, optional(',')), $.preproc_def, $.preproc_function_def)
+              )
+            ),
             alias(sym('preproc_if_in_enumerator_list'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef'))
           ),
@@ -851,6 +862,9 @@ module.exports = Object.assign(
         _enumerator_directive: ($) =>
           choice(
             $.preproc_call,
+            $.preproc_include,
+            $.preproc_def,
+            $.preproc_function_def,
             alias(sym('preproc_if_in_enumerator_directives'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_enumerator_directives'), sym('preproc_ifdef'))
           ),
@@ -1808,7 +1822,10 @@ module.exports = Object.assign(
                 $._enumerator_macro,
                 alias(sym('preproc_if_in_enumerator_list'), sym('preproc_if')),
                 alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef')),
-                seq($.preproc_call, ','),
+                seq(choice($.preproc_call, $.preproc_include), ','),
+                $.preproc_def,
+                $.preproc_function_def,
+                $.preproc_include,
                 prec(1, $.preproc_call)
               )
             ),
@@ -1860,6 +1877,7 @@ module.exports = Object.assign(
             $.preproc_def,
             $.preproc_function_def,
             $.preproc_call,
+            $.preproc_include,
             alias(sym('preproc_if_in_field_declaration_list'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_field_declaration_list'), sym('preproc_ifdef'))
           ),
