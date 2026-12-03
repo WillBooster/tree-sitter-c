@@ -13,6 +13,22 @@ static bool scan_recorded_directive_argument(const EmptyDirectives *state, TSLex
                      scan_directive_argument_span(&state->pragma_labels, lexer, text, true));
 }
 
+// Error recovery reaches the end of a malformed directive without the closing quote. Ending the directive there lets the
+// parser insert that quote as a missing token instead of absorbing the following line into the directive.
+static bool scan_raw_boundary_end(const EmptyDirectives *state, TSLexer *lexer) {
+    if (!state || !state->raw_boundaries.count) return false;
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    uint32_t low = 0, high = state->raw_boundaries.count;
+    while (low < high) {
+        uint32_t mid = low + (high - low) / 2;
+        if (state->raw_boundaries.items[mid].end < position.bytes) low = mid + 1;
+        else high = mid;
+    }
+    if (low == state->raw_boundaries.count || state->raw_boundaries.items[low].end != position.bytes) return false;
+    return pragma_eof(lexer) || scan_preproc_newline(lexer, false);
+}
+
 static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *lexer, TSSymbol symbol, bool trim_start) {
     if (!symbol || !spans->count) return false;
     TSLexerPosition position;

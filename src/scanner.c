@@ -169,6 +169,11 @@ static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer
 
 static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols) {
     if (scan_recorded_directive_argument(state, lexer, UNTERMINATED_RAW_ARG, RAW_ARGUMENT_BOUNDARY, PREPROC_DIRECTIVE_ARG)) return true;
+    if (scan_raw_boundary_end(state, lexer)) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = PREPROC_NEWLINE;
+        return true;
+    }
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
     if (!consumed_backslash && lexer->lookahead == '#') return scan_hash_directive(state, lexer, valid_symbols, true);

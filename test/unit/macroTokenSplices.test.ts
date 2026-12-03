@@ -431,23 +431,39 @@ test('retains malformed raw delimiters inside opaque replacement lines', () => {
   }
 });
 
-test('recovers the next directive after a macro raw string with no closing delimiter', () => {
+test.each([
+  ['#include <stddef.h>', 'preproc_include'],
+  ['#pragma once', 'preproc_call'],
+  ['#pragma GCC diagnostic pop', 'preproc_call'],
+  ['#undef MSG', 'preproc_call'],
+])('recovers %j after a macro raw string with no closing delimiter', (directive, type) => {
+  for (const body of [
+    'unfinished\n',
+    'echo first \\\n',
+    '# shell comment\necho first \\\n',
+    '  int total = (V) + \\\n',
+  ]) {
+    expectRecoveredDirective(`#define MSG R"tag(${body}${directive}\nint next;\n`, type);
+  }
+});
+
+function expectRecoveredDirective(source: string, type: string): void {
   const parser = createParser();
   try {
-    const tree = parser.parse('#define MSG R"tag(unfinished\n#include <stddef.h>\nint next;\n')!;
+    const tree = parser.parse(source)!;
     try {
-      expect(tree.rootNode.hasError).toBe(true);
-      expect(tree.rootNode.namedChildren.slice(-2).map((node) => node.type)).toEqual([
-        'preproc_include',
-        'declaration',
-      ]);
+      expect(tree.rootNode.hasError, source).toBe(true);
+      expect(
+        tree.rootNode.namedChildren.slice(-2).map((node) => node.type),
+        source
+      ).toEqual([type, 'declaration']);
     } finally {
       tree.delete();
     }
   } finally {
     parser.delete();
   }
-});
+}
 
 function createParser(): Parser {
   const parser = new Parser();
