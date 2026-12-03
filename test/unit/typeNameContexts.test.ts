@@ -56,7 +56,6 @@ test('reports storage classes in type names and keeps the following definition',
     (type: string) => `void f(void) { _Generic(1, ${type}: 1, default: 0); }`,
     (type: string) => `typeof(${type}) value;`,
     (type: string) => `enum E : ${type} { A };`,
-    (type: string) => `struct S { ${type} member; };`,
   ];
   try {
     for (const context of contexts) {

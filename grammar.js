@@ -164,6 +164,7 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [sym('_field_post_type_marker'), sym('_type_name_specifier')],
         [sym('_parameter_declaration_specifiers')],
         [sym('_bare_post_type_markers'), $.type_specifier],
         [sym('_parameter_post_type_marker'), $.type_specifier],
@@ -363,7 +364,7 @@ module.exports = Object.assign(
         [$._string, $._raw_string_type_argument],
         [
           $._conditional_function_specifiers,
-          $._declaration_specifiers,
+          sym('_marked_declaration_specifiers'),
           $._empty_declaration,
           $._statement_empty_declaration,
         ],
@@ -381,7 +382,7 @@ module.exports = Object.assign(
           $._empty_declaration,
           $._statement_empty_declaration,
         ],
-        [$._conditional_function_specifiers, $._declaration_specifiers, $._statement_empty_declaration],
+        [$._conditional_function_specifiers, sym('_marked_declaration_specifiers'), $._statement_empty_declaration],
         [$._macro_declaration_specifiers, $._declaration_modifiers, $._statement_empty_declaration],
         [$.macro_specifier, $._type_name_specifier],
         [$._type_name_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
@@ -955,8 +956,8 @@ module.exports = Object.assign(
           ),
         _bare_initializer_type: ($) => $._type_identifier,
 
-        type_definition: ($) => typeDefinitionRule($, $._declaration_modifiers, true),
-        _statement_type_definition: ($) => typeDefinitionRule($, $._statement_declaration_modifiers, false),
+        type_definition: ($) => typeDefinitionRule($, true),
+        _statement_type_definition: ($) => typeDefinitionRule($, false),
 
         _macro_modified_declaration: ($) =>
           declarationRule(
@@ -1049,7 +1050,7 @@ module.exports = Object.assign(
         _type_definition_type: ($) =>
           seq(
             repeat(choice($.type_qualifier, $.macro_specifier, $._leading_conditional_macro_specifier)),
-            field('type', $.type_specifier),
+            choice(field('type', $.type_specifier), sym('_bare_post_type_markers')),
             repeat(choice($.type_qualifier, $.attribute_specifier, $.attribute_declaration))
           ),
         _type_definition_declarators: ($) => commaSep1(field('declarator', $._type_declarator)),
@@ -1068,14 +1069,25 @@ module.exports = Object.assign(
             $.ms_declspec_modifier
           ),
 
-        _declaration_specifiers: ($) => declarationSpecifiers($, false, true),
+        _declaration_specifiers: ($) => declarationSpecifiers($),
+        _marked_declaration_specifiers: ($) => declarationSpecifiers($, false, true),
         _parameter_declaration_specifiers: ($) => declarationSpecifiers($, false, 'parameter'),
-        // A macro-cased marker after a built-in parameter type, as `__unused` in `int __unused argc`; a lowercase name
-        // there is the declarator, so `int argc UNUSED` keeps its trailing annotation.
+        // A macro-cased marker after a built-in parameter or field type, as `__unused` in `int __unused argc`; a lowercase
+        // name there is the declarator, so `int argc UNUSED` keeps its trailing annotation.
         _parameter_post_type_marker: ($) =>
           seq(
             field('type', choice($.primitive_type, $.sized_type_specifier)),
             alias($._macro_case_macro_specifier, $.macro_specifier)
+          ),
+        // A marker after a built-in field type, as `__iomem` in `void __iomem *regs;`, ranks below a trailing annotation
+        // so that `int error DEPRECATED;` names `error`.
+        _field_post_type_marker: ($) =>
+          prec.dynamic(
+            -4,
+            seq(
+              field('type', choice($.primitive_type, alias($._sized_type_name, $.sized_type_specifier))),
+              $.macro_specifier
+            )
           ),
 
         _guarded_type_specifiers: ($) =>
@@ -1148,7 +1160,7 @@ module.exports = Object.assign(
         _field_declaration_specifiers: ($) =>
           seq(
             repeat($._declaration_modifiers),
-            field('type', alias($._type_name_specifier, $.type_specifier)),
+            choice(field('type', alias($._type_name_specifier, $.type_specifier)), sym('_field_post_type_marker')),
             repeat($._non_macro_declaration_modifiers)
           ),
 
@@ -1775,7 +1787,7 @@ module.exports = Object.assign(
         field_declaration: ($) =>
           seq(
             $._field_declaration_specifiers,
-            optional($._field_declaration_declarator),
+            optional(seq($._field_declaration_declarator, repeat($.macro_specifier))),
             optional($.attribute_specifier),
             ';'
           ),
@@ -2661,7 +2673,7 @@ function declarationSpecifiers($, braced = false, marked = false) {
       : field('type', $.type_specifier),
     repeat($._non_macro_declaration_modifiers)
   );
-  return braced ? choice($._declaration_specifiers, specifiers) : specifiers;
+  return braced ? choice(sym('_marked_declaration_specifiers'), specifiers) : specifiers;
 }
 
 /**
@@ -2859,11 +2871,10 @@ function initDeclaratorRule($, declarator) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | 'type_qualifier' | '_type_definition_type' | '_non_identifier_type_specifier' | '_type_definition_declarators' | 'attribute_specifier'>} $
- * @param {import('./types/treeSitterDsl').Rule} modifiers
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | 'type_qualifier' | '_type_definition_type' | '_type_definition_declarators' | 'attribute_specifier'>} $
  * @param {boolean} allowPrefixMarkers
  */
-function typeDefinitionRule($, modifiers, allowPrefixMarkers) {
+function typeDefinitionRule($, allowPrefixMarkers) {
   return seq(
     optional(prec.dynamic(1, '__extension__')),
     ...(allowPrefixMarkers ? [repeat(choice($.macro_specifier, $._leading_conditional_macro_specifier))] : []),

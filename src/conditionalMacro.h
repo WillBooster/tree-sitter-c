@@ -128,18 +128,14 @@ static bool conditional_macro_reserved_word(const ConditionalMacroSymbols *symbo
 }
 
 static bool conditional_macro_modifier_group(TSLexer *lexer, const ConditionalMacroSymbols *symbols, const char *word, bool *escaped) {
-    bool grouped = strcmp(word, pragma_word) == 0 || function_macro_word_in(word, function_macro_group_modifiers,
-        sizeof(function_macro_group_modifiers) / sizeof(function_macro_group_modifiers[0]));
-    if (!grouped || lexer->lookahead != '(') return true;
-    bool literal = false;
-    return function_macro_balanced(lexer, '(', ')', &literal, NULL, &(PragmaTrivia){symbols->skip_empty, symbols->empty_context}) && conditional_macro_skip_lines(lexer, symbols, escaped);
+    if (!function_macro_attribute_keyword(word, true) || lexer->lookahead != '(') return true;
+    return function_macro_balanced(lexer, '(', ')', NULL, NULL, &(PragmaTrivia){symbols->skip_empty, symbols->empty_context}) && conditional_macro_skip_lines(lexer, symbols, escaped);
 }
 
 static bool conditional_macro_attribute_declaration(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped) {
     lexer->advance(lexer, false);
     if (!conditional_macro_skip_lines(lexer, symbols, escaped) || lexer->lookahead != '[') return false;
-    bool literal = false;
-    if (!function_macro_balanced(lexer, '[', ']', &literal, NULL, &(PragmaTrivia){symbols->skip_empty, symbols->empty_context}) ||
+    if (!function_macro_balanced(lexer, '[', ']', NULL, NULL, &(PragmaTrivia){symbols->skip_empty, symbols->empty_context}) ||
         !conditional_macro_skip_lines(lexer, symbols, escaped) || lexer->lookahead != ']') return false;
     lexer->advance(lexer, false);
     return conditional_macro_skip_lines(lexer, symbols, escaped);

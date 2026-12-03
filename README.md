@@ -193,7 +193,7 @@ terminates that role without absorbing the next declaration or statement. Retain
 `_declarator` supertype alias in custom declaration-item and function-definition builders. Derived grammars with
 constructor syntax keep their ordinary constructor preference; use guarded macro-call initializer/body alternatives
 where that ordinary route cannot complete. The call ends at its argument group; a following identifier still needs
-the annotation alternative. Normal and old-style GNU nested
+the annotation alternative. GNU nested
 function definitions retain the same guarded/marked type and annotation alternatives as top-level definitions. Macro calls and
 marked function headers remain structural; they do not resolve preprocessing or name bindings.
 

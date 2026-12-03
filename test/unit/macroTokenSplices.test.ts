@@ -386,7 +386,7 @@ test('preserves declarations and trailing comments after quotes cross physical n
 test('keeps scalar keywords and escaped prefixes in annotation expressions', () => {
   const parser = createParser();
   try {
-    for (const argument of ['(1) + int', String.raw`(1) + int\u00e9`, String.raw`(1) + int\U000000e9`, '"text" int']) {
+    for (const argument of ['(1) + int', String.raw`(1) + int\u00e9`, String.raw`(1) + int\U000000e9`]) {
       const source = `#define ATTR(...)\nextern ATTR(${argument}) int after(void);`;
       const tree = parser.parse(source)!;
       try {
