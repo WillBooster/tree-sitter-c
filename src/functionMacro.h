@@ -523,7 +523,7 @@ static MacroTypeResult function_macro_inferred_group(TSLexer *lexer, const Macro
         return function_macro_modifier_balanced(lexer, '(', ')', &symbols->trivia) ? MACRO_TYPE_CONTINUE : MACRO_TYPE_REJECT;
     if (attribute_prefix_group_modifier(kind))
         return attribute_prefix_matches(lexer, depth, false, macro_proof_byte(lexer), symbols) ? MACRO_TYPE_ACCEPT : MACRO_TYPE_REJECT;
-    return kind == PREFIX_QUALIFIER ? MACRO_TYPE_CONTINUE : MACRO_TYPE_REJECT;
+    return kind == PREFIX_QUALIFIER || kind == PREFIX_KNOWN_ANNOTATION ? MACRO_TYPE_CONTINUE : MACRO_TYPE_REJECT;
 }
 
 static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool escaped) {

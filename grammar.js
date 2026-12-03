@@ -1113,8 +1113,15 @@ module.exports = Object.assign(
               PREC.ATTRIBUTED_INITIALIZER,
               seq(
                 alias('auto', $.storage_class_specifier),
-                field('type', $._type_identifier),
-                repeat1(knownMacroSpecifier($))
+                choice(
+                  seq(field('type', $._type_identifier), repeat1(knownMacroSpecifier($))),
+                  seq(
+                    repeat1(knownMacroSpecifier($)),
+                    field('type', $.type_specifier),
+                    repeat(knownMacroSpecifier($)),
+                    optional(sym('_bare_object_suffix_start'))
+                  )
+                )
               )
             )
           ),
@@ -3229,7 +3236,7 @@ function functionDefinitionRule($, specifiers, oldStyle) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'storage_class_specifier' | 'ms_call_modifier' | '_declaration_declarators' | '_declaration_declarator' | '_declarator' | 'gnu_asm_expression' | 'init_declarator' | 'type_qualifier' | 'identifier'>} $
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'storage_class_specifier' | 'ms_call_modifier' | '_declaration_declarators' | '_declaration_declarator' | '_declarator' | 'gnu_asm_expression' | 'init_declarator' | 'type_qualifier' | 'identifier' | 'macro_specifier'>} $
  * @param {import('./types/treeSitterDsl').Rule} specifiers
  * @param {import('./types/treeSitterDsl').Rule} modifiers
  * @param {boolean} allowInferredType
@@ -3268,7 +3275,7 @@ function declarationRule(
             ),
             sym('_proved_inferred_auto'),
             alias('auto', $.storage_class_specifier),
-            repeat(sym('_declaration_modifiers')),
+            repeat(choice(sym('_declaration_modifiers'), knownMacroSpecifier($))),
             field('declarator', alias(sym('_inferred_attributed_init_declarator'), $.init_declarator)),
             optional(seq(',', $._declaration_declarators)),
             ';'

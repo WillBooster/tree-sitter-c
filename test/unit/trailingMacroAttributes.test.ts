@@ -280,8 +280,9 @@ const auto inferred NOTE(ALIGNMENT) __attribute__((unused)) NOTE({0}) NOTE(0) = 
 #endif
 void f(void) {
   auto local NOTE({0}) __attribute__((unused)) = 2;
-  auto counter EMPTY FLAG __attribute__((unused)) = 19;
-  auto T EMPTY (marked_item) EMPTY __attribute__((unused)) = 20;
+  auto EMPTY counter EMPTY FLAG __attribute__((unused)) = 19;
+  auto FLAG (prefixed_counter) EMPTY __attribute__((unused)) = 22;
+  auto EMPTY T EMPTY (marked_item) EMPTY __attribute__((unused)) = 20;
   auto __attribute__((aligned(1\\\n'6))) spliced NOTE(ALIGNMENT) __attribute__((unused)) = 9;
   auto size_t NOTE(32) __attribute__((unused)) = 10;
   auto ptrdiff_t [[gnu::aligned(16)]] [[maybe_unused]] = 14;
@@ -319,6 +320,7 @@ void f(void) {
       [undefined, 'inferred', '3'],
       [undefined, 'local', '2'],
       [undefined, 'counter', '19'],
+      [undefined, '(prefixed_counter)', '22'],
       ['T', '(marked_item)', '20'],
       [undefined, 'spliced', '9'],
       [undefined, 'size_t', '10'],
