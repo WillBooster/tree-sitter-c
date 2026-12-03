@@ -124,14 +124,13 @@ static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, c
     if (symbols->structural_gnu_suffix && function_macro_starts_call(lexer, &name, &symbols->trivia)) return true;
     unsigned remaining = LOOKAHEAD_BUDGET;
     do {
-        if (name.ascii && function_macro_keyword(word)) return false;
-        if (!function_macro_suffix_element(lexer, &name, &remaining, symbols)) return false;
+        if (!function_macro_suffix_element(lexer, &name, &remaining, symbols)) break;
         name = (MacroName){.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
         if (!scan_macro_name_from(lexer, &name, false)) return false;
         word[name.length] = '\0';
         if (name.ascii && function_macro_word_in(word, anchors, sizeof(anchors) / sizeof(anchors[0]))) return true;
     } while (remaining);
-    return false;
+    return symbols->structural_gnu_suffix && remaining == 0 && !pragma_eof(lexer);
 }
 
 static bool function_macro_starts_call(TSLexer *lexer, const MacroName *name, const PragmaTrivia *trivia) {
@@ -141,7 +140,12 @@ static bool function_macro_starts_call(TSLexer *lexer, const MacroName *name, co
 
 static bool function_macro_suffix_element(TSLexer *lexer, const MacroName *name, unsigned *remaining, const MacroAttributeSymbols *symbols) {
     const PragmaTrivia *trivia = &symbols->trivia;
-    if (*remaining <= name->length + 1 || !scan_pragma_spacing_with(lexer, trivia)) return false;
+    if (name->ascii && function_macro_keyword(name->word)) return false;
+    if (*remaining <= name->length + 1) {
+        *remaining = 0;
+        return false;
+    }
+    if (!scan_pragma_spacing_with(lexer, trivia)) return false;
     *remaining -= name->length + 1;
     return lexer->lookahead == '(' ? function_macro_local_group(lexer, remaining, trivia) : symbols->structural_gnu_suffix || function_macro_bare_suffix(name);
 }
