@@ -47,6 +47,17 @@ typedef enum {
     MACRO_GROUP_INVALID, MACRO_GROUP_BALANCED, MACRO_GROUP_BRACED,
 } MacroGroup;
 
+typedef struct {
+    unsigned depth;
+    bool punctuation;
+    bool braced;
+} MacroSuffixGroup;
+
+typedef struct {
+    unsigned remaining;
+    bool handoff;
+} MacroSuffixProbe;
+
 static MacroArgumentToken function_macro_argument_token(TSLexer *lexer, MacroArgumentWord *word, bool *unterminated_raw);
 
 static bool function_macro_balanced(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, const PragmaTrivia *trivia);
@@ -70,8 +81,9 @@ static void function_macro_argument_word(MacroArgumentWord *word, int32_t c);
 
 static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols, bool *handled);
 static bool function_macro_starts_call(TSLexer *lexer, const MacroName *name, const PragmaTrivia *trivia);
-static bool function_macro_suffix_element(TSLexer *lexer, const MacroName *name, unsigned *remaining, const MacroAttributeSymbols *symbols);
-static bool function_macro_local_group(TSLexer *lexer, unsigned *remaining, const PragmaTrivia *trivia);
+static bool function_macro_suffix_element(TSLexer *lexer, const MacroName *name, MacroSuffixProbe *probe, const MacroAttributeSymbols *symbols);
+static bool function_macro_local_group(TSLexer *lexer, MacroSuffixProbe *probe, const PragmaTrivia *trivia);
+static void function_macro_suffix_group_char(MacroSuffixGroup *group, int32_t c);
 static bool function_macro_skip_word_or_space(TSLexer *lexer, MacroArgumentWord *word);
 static bool function_macro_bare_suffix(const MacroName *name);
 static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const PragmaTrivia *trivia);
@@ -122,15 +134,15 @@ static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, c
     bool accepted = function_macro_first_word(lexer, &name, symbols, &handled);
     if (handled) return accepted;
     if (symbols->structural_gnu_suffix && function_macro_starts_call(lexer, &name, &symbols->trivia)) return true;
-    unsigned remaining = LOOKAHEAD_BUDGET;
+    MacroSuffixProbe probe = {.remaining = LOOKAHEAD_BUDGET, .handoff = symbols->structural_gnu_suffix};
     do {
-        if (!function_macro_suffix_element(lexer, &name, &remaining, symbols)) break;
+        if (!function_macro_suffix_element(lexer, &name, &probe, symbols)) break;
         name = (MacroName){.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
         if (!scan_macro_name_from(lexer, &name, false)) return false;
         word[name.length] = '\0';
         if (name.ascii && function_macro_word_in(word, anchors, sizeof(anchors) / sizeof(anchors[0]))) return true;
-    } while (remaining);
-    return symbols->structural_gnu_suffix && remaining == 0 && !pragma_eof(lexer);
+    } while (probe.remaining);
+    return probe.handoff && probe.remaining == 0 && !pragma_eof(lexer);
 }
 
 static bool function_macro_starts_call(TSLexer *lexer, const MacroName *name, const PragmaTrivia *trivia) {
@@ -138,36 +150,50 @@ static bool function_macro_starts_call(TSLexer *lexer, const MacroName *name, co
     return scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(';
 }
 
-static bool function_macro_suffix_element(TSLexer *lexer, const MacroName *name, unsigned *remaining, const MacroAttributeSymbols *symbols) {
+static bool function_macro_suffix_element(TSLexer *lexer, const MacroName *name, MacroSuffixProbe *probe, const MacroAttributeSymbols *symbols) {
     const PragmaTrivia *trivia = &symbols->trivia;
     if (name->ascii && function_macro_keyword(name->word)) return false;
-    if (*remaining <= name->length + 1) {
-        *remaining = 0;
+    if (probe->remaining <= name->length + 1) {
+        probe->remaining = 0;
         return false;
     }
     if (!scan_pragma_spacing_with(lexer, trivia)) return false;
-    *remaining -= name->length + 1;
-    return lexer->lookahead == '(' ? function_macro_local_group(lexer, remaining, trivia) : symbols->structural_gnu_suffix || function_macro_bare_suffix(name);
+    probe->remaining -= name->length + 1;
+    return lexer->lookahead == '(' ? function_macro_local_group(lexer, probe, trivia) : symbols->structural_gnu_suffix || function_macro_bare_suffix(name);
 }
 
-static bool function_macro_local_group(TSLexer *lexer, unsigned *remaining, const PragmaTrivia *trivia) {
+static bool function_macro_local_group(TSLexer *lexer, MacroSuffixProbe *probe, const PragmaTrivia *trivia) {
     lexer->advance(lexer, false);
-    unsigned depth = 1;
+    MacroSuffixGroup group = {.depth = 1};
     MacroArgumentWord arg = {0};
     // A missing closing parenthesis can otherwise make each subsequent declaration scan to the end of the file.
-    while (*remaining && depth && !pragma_eof(lexer)) {
-        (*remaining)--;
+    while (probe->remaining && group.depth && !pragma_eof(lexer)) {
+        (probe->remaining)--;
         int32_t c = lexer->lookahead;
         if (function_macro_skip_word_or_space(lexer, &arg)) continue;
         MacroArgumentToken token = function_macro_argument_token(lexer, &arg, NULL);
         if (token == MACRO_ARGUMENT_INVALID && c != '\\') return false;
         if (token != MACRO_ARGUMENT_PLAIN) continue;
-        if (c == '(') depth++;
-        if (c == ')') depth--;
+        function_macro_suffix_group_char(&group, c);
         function_macro_argument_word(&arg, c);
         lexer->advance(lexer, false);
     }
-    return depth == 0 && scan_pragma_spacing_with(lexer, trivia);
+    // A long marker prefix can exhaust the budget in TYPE(struct { ... }), even before the opening brace.
+    if (group.depth && group.punctuation && !group.braced) probe->handoff = true;
+    return group.depth == 0 && scan_pragma_spacing_with(lexer, trivia);
+}
+
+static void function_macro_suffix_group_char(MacroSuffixGroup *group, int32_t c) {
+    switch (c) {
+        case '(':
+            group->depth++;
+            group->punctuation = true;
+            break;
+        case ')': group->depth--; break;
+        case '{': group->braced |= group->depth == 1; break;
+        case '}': break;
+        default: group->punctuation = true; break;
+    }
 }
 
 static bool function_macro_skip_word_or_space(TSLexer *lexer, MacroArgumentWord *word) {
