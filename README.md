@@ -77,6 +77,8 @@ Append `_preproc_include`, `_preproc_define`, `_preproc_if`, `_preproc_ifdef`, `
 `_preproc_elif`, `_preproc_elifdef`, `_preproc_elifndef`, `_preproc_endif`, `_preproc_pragma`, and `preproc_directive`
 in their inherited slots, and scan `#` directives with `empty_directives_scan_word`, `empty_directives_has_keyword_end`,
 and `empty_directives_select_symbol`, which check the logical-line start and keyword-end facts recorded in `EmptyDirectives`.
+The shared `unicodeName.h` and `unicodeNameData.h` tables decode C23 named escapes in source macro identifiers. The source-fact pass in `parameterAnnotations.h` records object-like macros with an empty replacement, attributes, a type keyword, or a run of size and type keywords. An empty or attribute-only macro can serve as a bare annotation after an object name. The index follows active branches whose integer or C23 Boolean guard is known locally. Port `_known_parameter_annotation`, `_known_type_word`, `_known_bit_int` and `_known_empty_object_annotation` together with their declaration scanner dispatch. An object-like alias for `_BitInt` takes its width from the source at the use site. For example, `int VALUE unused` retains `VALUE` as the parameter when `unused` expands to a GNU attribute, and `unsigned WORD x` retains `WORD` in the type when it expands to `int`.
+
 Port the scanner lifecycle functions together with `EmptyDirectives` from `directiveFacts.h` and `emptyDirectives.h`; the source-boundary
 facts belong to one full parse and are freed by `empty_directives_release` in scanner destruction. The entry fast path in
 `tree_sitter_c_external_scanner_scan` (together with `scan_c_token_spaced_fast`), `only_extras_valid`, `any_preproc_body_valid`,

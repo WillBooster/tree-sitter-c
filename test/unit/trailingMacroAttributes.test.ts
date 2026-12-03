@@ -253,6 +253,7 @@ test('keeps named objects before braced annotations in typedef and inferred decl
   const tree = parser.parse(`#define NOTE(...) __attribute__((aligned(32)))
 #define TAIL(...) __attribute__((unused))
 #define FLAG __attribute__((unused))
+#define EMPTY /* no tokens */ // marker
 typedef int T;
 int NOTE(int (*callback)(int) TAIL(3), {0}) prefixed = 8;
 T global NOTE({0}) __attribute__((used)) = 1;
@@ -270,6 +271,7 @@ void f(void) {
   auto ptrdiff_t [[gnu::aligned(16)]] [[maybe_unused]] = 14;
   typedef int uint32_t;
   auto uint32_t [[gnu::unused]] word NOTE(32) __attribute__((unused)) = 11;
+  auto uint32_t empty_marked ${'EMPTY '.repeat(8)}__attribute__((unused)) = 16;
   auto T named __attribute__((unused)) = 12;
   auto __attribute__((unused)) T grouped_type __attribute__((unused)) = 13;
   auto T __attribute__((unused)) marked FLAG NOTE(32) __attribute__((unused)) = 15;
@@ -300,6 +302,7 @@ void f(void) {
       [undefined, 'size_t', '10'],
       [undefined, 'ptrdiff_t', '14'],
       ['uint32_t', 'word', '11'],
+      ['uint32_t', 'empty_marked', '16'],
       ['T', 'named', '12'],
       ['T', 'grouped_type', '13'],
       ['T', 'marked', '15'],
