@@ -829,9 +829,9 @@ module.exports = Object.assign(
         ...preprocIf('_in_statement', () => sym('_block_item')),
         ...preprocIf(
           '_in_if_alternative',
-          () => choice(sym('else_clause'), sym('_block_item')),
+          () => seq(repeat(sym('_block_item')), optional(seq(sym('else_clause'), repeat(sym('_block_item'))))),
           0,
-          true,
+          false,
           (command) => alias(sym('_guarded_else_' + command), '#' + command)
         ),
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
