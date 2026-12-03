@@ -46,9 +46,6 @@ enum TokenType {
     GUARDED_ELSE_IF,
     GUARDED_ELSE_IFDEF,
     GUARDED_ELSE_IFNDEF,
-    LOGICAL_SUFFIX_IF,
-    LOGICAL_SUFFIX_IFDEF,
-    LOGICAL_SUFFIX_IFNDEF,
     TOKEN_COUNT
 };
 
@@ -91,10 +88,6 @@ static bool scan_conditional_lookahead(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_conditional_marker(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool ifdef);
 static bool scan_guarded_else_opener(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word);
 static bool guarded_else_follows(EmptyDirectives *state, TSLexer *lexer);
-static bool scan_logical_suffix_opener(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word);
-static bool logical_suffix_follows(EmptyDirectives *state, TSLexer *lexer);
-static bool logical_operator(TSLexer *lexer);
-static bool logical_suffix_skip_directive(EmptyDirectives *state, TSLexer *lexer, unsigned *depth);
 static bool skip_directive_line(EmptyDirectives *state, TSLexer *lexer);
 static bool guarded_else_keyword(TSLexer *lexer);
 static bool guarded_else_skip_directive(EmptyDirectives *state, TSLexer *lexer, unsigned *depth);
@@ -239,7 +232,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 41, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the caller checks _raw_argument_boundary");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 38, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the caller checks _raw_argument_boundary");
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -316,10 +309,7 @@ static bool scan_conditional_lookahead(EmptyDirectives *state, TSLexer *lexer, c
         valid_symbols[CONDITIONAL_MARKER_IFDEF] || valid_symbols[CONDITIONAL_MARKER_IFNDEF];
     // Both lookaheads consume the directive's line, so only one can run. Markers are not valid where a block item can
     // start, which is where an if statement in a block can take a guarded alternative.
-    if (!marker) {
-        return scan_guarded_else_opener(state, lexer, valid_symbols, word) ||
-            scan_logical_suffix_opener(state, lexer, valid_symbols, word);
-    }
+    if (!marker) return scan_guarded_else_opener(state, lexer, valid_symbols, word);
     bool ifdef = strcmp(word, "ifdef") == 0;
     return (ifdef || strcmp(word, "ifndef") == 0) && scan_conditional_marker(state, lexer, valid_symbols, ifdef);
 }
@@ -366,59 +356,6 @@ static bool guarded_else_follows(EmptyDirectives *state, TSLexer *lexer) {
         if (lexer->lookahead != '#') return depth == 0 && guarded_else_keyword(lexer);
         if (!guarded_else_skip_directive(state, lexer, &depth)) return false;
     }
-}
-
-// Emits the opener of a conditional group whose first C token is `&&` or `||`, which continues the logical expression
-// before the group.
-static bool scan_logical_suffix_opener(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word) {
-    TSSymbol symbol = strcmp(word, "if") == 0 ? LOGICAL_SUFFIX_IF
-        : strcmp(word, "ifdef") == 0 ? LOGICAL_SUFFIX_IFDEF
-        : strcmp(word, "ifndef") == 0 ? LOGICAL_SUFFIX_IFNDEF
-        : 0;
-    if (!symbol || !valid_symbols[symbol]) return false;
-    TSLexerCheckpoint end;
-    lexer->get_mark_end_checkpoint(lexer, &end);
-    bool found = logical_suffix_follows(state, lexer);
-    lexer->mark_end_at(lexer, &end);
-    lexer->result_symbol = symbol;
-    return found;
-}
-
-// Looks for the first C token of the group, entering nested conditional groups and passing branches that hold none.
-static bool logical_suffix_follows(EmptyDirectives *state, TSLexer *lexer) {
-    const PragmaTrivia trivia = {empty_directives_skip, state};
-    unsigned depth = 0;
-    for (;;) {
-        if (!skip_directive_line(state, lexer) || !scan_pragma_spacing_with(lexer, &trivia)) return false;
-        while (lexer->lookahead == '_') {
-            if (!scan_pragma_with(lexer, &trivia) || !scan_pragma_spacing_with(lexer, &trivia)) return false;
-        }
-        if (lexer->lookahead != '#') return logical_operator(lexer);
-        if (!logical_suffix_skip_directive(state, lexer, &depth)) return false;
-    }
-}
-
-// Fails at the `#endif` of the inspected group, which then holds no C token.
-static bool logical_suffix_skip_directive(EmptyDirectives *state, TSLexer *lexer, unsigned *depth) {
-    char word[10] = {0};
-    uint32_t keyword_end = 0;
-    if (!empty_directives_at_start(state, lexer) || !empty_directives_scan_word(lexer, word, sizeof word, &keyword_end) ||
-        !empty_directives_has_keyword_end(state, keyword_end)) return false;
-    if (strcmp(word, "if") == 0 || strcmp(word, "ifdef") == 0 || strcmp(word, "ifndef") == 0) {
-        (*depth)++;
-        return true;
-    }
-    if (strcmp(word, "endif") != 0) return true;
-    if (*depth == 0) return false;
-    (*depth)--;
-    return true;
-}
-
-static bool logical_operator(TSLexer *lexer) {
-    int32_t first = lexer->lookahead;
-    if (first != '&' && first != '|') return false;
-    lexer->advance(lexer, false);
-    return scan_preproc_splices(lexer) && lexer->lookahead == first;
 }
 
 static bool guarded_else_keyword(TSLexer *lexer) {

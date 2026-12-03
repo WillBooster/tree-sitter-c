@@ -590,9 +590,6 @@ module.exports = Object.assign(
         sym('_guarded_else_if'),
         sym('_guarded_else_ifdef'),
         sym('_guarded_else_ifndef'),
-        sym('_logical_suffix_if'),
-        sym('_logical_suffix_ifdef'),
-        sym('_logical_suffix_ifndef'),
       ],
 
       mergeableExternals: () => [
@@ -609,9 +606,6 @@ module.exports = Object.assign(
         sym('_guarded_else_if'),
         sym('_guarded_else_ifdef'),
         sym('_guarded_else_ifndef'),
-        sym('_logical_suffix_if'),
-        sym('_logical_suffix_ifdef'),
-        sym('_logical_suffix_ifndef'),
       ],
 
       extras: ($) => [
@@ -844,22 +838,9 @@ module.exports = Object.assign(
         ...preprocIf('_in_logical_prefix', () =>
           choice(seq(sym('expression'), field('operator', choice('&&', '||'))), logicalDirective('prefix'))
         ),
-        ...preprocIf(
-          '_in_logical_suffix',
-          () => sym('_logical_suffix_item'),
-          0,
-          true,
-          (command) => alias(sym('_logical_suffix_' + command), '#' + command)
+        ...preprocIf('_in_logical_suffix', () =>
+          choice(seq(field('operator', choice('&&', '||')), sym('expression')), logicalDirective('suffix'))
         ),
-        // A group opening a branch takes the ordinary opener: the opener of the enclosing group already proved that the
-        // branch continues the expression, and checking each nested opener again would rescan the nesting. A group after
-        // an operand takes the scanned opener, as it does after an operand of a binary expression.
-        ...preprocIf('_in_logical_nested_suffix', () => sym('_logical_suffix_item')),
-        _logical_suffix_item: ($) =>
-          choice(
-            seq(field('operator', choice('&&', '||')), $.expression, repeat(logicalDirective('suffix'))),
-            logicalDirective('nested_suffix')
-          ),
         ...preprocIf(
           '_in_if_alternative',
           () =>
@@ -2324,12 +2305,10 @@ module.exports = Object.assign(
         binary_expression: ($) => {
           return choice(
             ...BINARY_OPERATORS.map(([operator, precedence]) => {
-              const logical = operator === '&&' || operator === '||';
               const body = seq(
                 field('left', $.expression),
-                ...(logical ? [repeat(logicalDirective('suffix'))] : []),
                 field('operator', operator),
-                ...(logical ? [repeat(logicalDirective('prefix'))] : []),
+                ...(operator === '&&' || operator === '||' ? [repeat(logicalDirective('prefix'))] : []),
                 field('right', $.expression)
               );
               return prec.left(precedence, operator === '&&' ? prec.dynamic(1, body) : body);
@@ -3263,7 +3242,7 @@ function guardedLogicalEdges(condition) {
   return seq(repeat(logicalDirective('prefix')), condition, repeat(logicalDirective('suffix')));
 }
 
-/** @param {'prefix' | 'suffix' | 'nested_suffix'} edge */
+/** @param {'prefix' | 'suffix'} edge */
 function logicalDirective(edge) {
   return choice(
     alias(sym('preproc_if_in_logical_' + edge), sym('preproc_if')),
