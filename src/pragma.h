@@ -330,11 +330,7 @@ static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArg
 }
 
 static bool scan_preproc_raw_quote(TSLexer *lexer) {
-    if (scan_gnu_raw_string_body(lexer)) {
-        if (pragma_eof(lexer)) return false;
-        lexer->advance(lexer, false);
-        return true;
-    }
+    if (scan_gnu_raw_string_end(lexer)) return true;
     while (!pragma_eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r') lexer->advance(lexer, false);
     lexer->mark_end(lexer);
     return false;
