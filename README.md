@@ -122,7 +122,7 @@ The C scanner owns its `MacroProofMemo` instances for one full parse and frees t
 Pass the braced-type memo as `MacroAttributeSymbols.proof_memo` to reuse continuation proofs by physical byte position and lexical state.
 Its first-word dispatch stays uncached because it depends on the valid external tokens. The braced-type memo binds to one reserved-word table and trivia callback/context;
 a different table or trivia context disables reuse. Derived scanners can leave `proof_memo` unset, or own a memo with the same lifetime.
-For inferred objects, supply `suffix_memo` for suffixes after a name and `attribute_prefix_memo` for grouped modifiers and bracket attributes before the name. Both reuse evidence at physical opening bytes so enclosing declarations can share work with nested ones.
+Supply `suffix_memo` for trailing annotation evidence and `attribute_prefix_memo` for inferred object names, grouped modifiers and bracket attributes. Both reuse results at physical source positions so enclosing declarations can share work with nested ones.
 These source facts need no serialized bytes.
 
 When overriding declarations or function definitions, retain both guarded ordinary-type/declarator alternatives and

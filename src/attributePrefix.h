@@ -1,7 +1,7 @@
 #ifndef TREE_SITTER_C_ATTRIBUTE_PREFIX_H_
 #define TREE_SITTER_C_ATTRIBUTE_PREFIX_H_
 
-enum { PREFIX_OTHER = 1, PREFIX_NAME = 128, PREFIX_TYPEDEF_NAME, PREFIX_PRAGMA, PREFIX_TYPE, PREFIX_QUALIFIER, PREFIX_GROUP_MODIFIER, PREFIX_DUAL, PREFIX_GNU_ATTRIBUTE };
+enum { PREFIX_OTHER = 1, PREFIX_NAME = 128, PREFIX_PRAGMA, PREFIX_TYPE, PREFIX_QUALIFIER, PREFIX_GROUP_MODIFIER, PREFIX_DUAL, PREFIX_GNU_ATTRIBUTE };
 
 // Bracket keys use a different source byte from the parenthesis keys used by the ordinary suffix proof.
 // Zero is unknown, one is failure and higher values encode two plus the number of enclosing ')' tokens.
@@ -25,34 +25,31 @@ static int32_t attribute_prefix_token(TSLexer *lexer, MacroArgumentWord *word, c
 static int32_t attribute_prefix_word(TSLexer *lexer, MacroArgumentWord *word, bool escaped);
 static bool attribute_prefix_record(AttributePrefixIndex *index, int32_t kind, uint32_t byte);
 static bool attribute_prefix_add(AttributePrefixIndex *index, int32_t kind, uint32_t byte);
-static void attribute_prefix_resolve(AttributePrefixIndex *index, MacroProofMemo *memo, bool object);
+static void attribute_prefix_resolve(AttributePrefixIndex *index, MacroProofMemo *memo);
 static void attribute_prefix_bare_result(AttributePrefixToken *item, const AttributePrefixToken *next, MacroProofMemo *memo);
-static uint32_t attribute_prefix_typedef_result(const AttributePrefixToken *following);
+static uint32_t attribute_prefix_after_name(const AttributePrefixToken *following);
 static void attribute_prefix_name_result(AttributePrefixToken *item, AttributePrefixToken *tokens, uint32_t i, uint32_t length);
-static void attribute_prefix_parenthesis_result(AttributePrefixToken *tokens, uint32_t i, uint32_t length, MacroProofMemo *memo, bool object);
-static void attribute_prefix_bracket_result(AttributePrefixToken *item, AttributePrefixToken *tokens, uint32_t i, uint32_t length, MacroProofMemo *memo, bool object);
+static void attribute_prefix_parenthesis_result(AttributePrefixToken *tokens, uint32_t i, uint32_t length, MacroProofMemo *memo);
+static void attribute_prefix_bracket_result(AttributePrefixToken *item, AttributePrefixToken *tokens, uint32_t i, uint32_t length, MacroProofMemo *memo);
 static uint32_t attribute_prefix_modifier_result(const AttributePrefixToken *tokens, uint32_t i, uint32_t length);
 static bool attribute_prefix_double_bracket(const AttributePrefixToken *tokens, uint32_t i);
 static uint32_t *attribute_prefix_entry(MacroProofMemo *memo, uint32_t byte, bool create);
 
-enum { PREFIX_BEFORE_NAME, PREFIX_AFTER_NAME, PREFIX_AFTER_TYPEDEF };
-
-static bool attribute_prefix_matches(TSLexer *lexer, unsigned depth, unsigned context, uint32_t byte, const MacroAttributeSymbols *symbols) {
-    bool object = context == PREFIX_AFTER_NAME;
-    MacroProofMemo *memo = object ? symbols->suffix_memo : symbols->attribute_prefix_memo;
+static bool attribute_prefix_matches(TSLexer *lexer, unsigned depth, bool after_name, uint32_t byte, const MacroAttributeSymbols *symbols) {
+    MacroProofMemo *memo = symbols->attribute_prefix_memo;
     uint32_t *entry = attribute_prefix_entry(memo, byte, false);
     if (entry && *entry) return *entry == PREFIX_DIRECT + depth;
     AttributePrefixIndex index = {.open = SUFFIX_NO};
     attribute_prefix_index(lexer, &index, symbols);
     uint32_t result = PREFIX_NO;
     if (attribute_prefix_add(&index, PREFIX_OTHER, 0)) {
-        attribute_prefix_resolve(&index, memo, object);
-        if (context == PREFIX_AFTER_TYPEDEF) {
-            result = attribute_prefix_typedef_result(&index.tokens[0]);
+        attribute_prefix_resolve(&index, memo);
+        if (after_name) {
+            result = attribute_prefix_after_name(&index.tokens[0]);
             entry = attribute_prefix_entry(memo, byte, true);
             if (entry) *entry = result;
         } else if (index.tokens[0].kind == '(') result = attribute_prefix_modifier_result(index.tokens, 0, index.length);
-        else result = object ? index.tokens[0].prefix : index.tokens[0].before_name;
+        else result = index.tokens[0].before_name;
     }
     free(index.tokens);
     return result == PREFIX_DIRECT + depth;
@@ -102,15 +99,15 @@ static int32_t attribute_prefix_name_kind(const MacroName *name) {
     if (strcmp(name->word, "auto") == 0) return PREFIX_TYPE;
     if (function_macro_type_keyword(name->word)) {
         if (function_macro_tail_modifier(name->word, true)) return PREFIX_DUAL;
-        return function_macro_scalar_type_keyword(name->word) && !function_macro_object_prefix_keyword(name->word) ? PREFIX_TYPEDEF_NAME : PREFIX_TYPE;
+        return function_macro_scalar_type_keyword(name->word) && !function_macro_object_prefix_keyword(name->word) ? PREFIX_NAME : PREFIX_TYPE;
     }
     if (function_macro_gnu_attribute(name->word)) return PREFIX_GNU_ATTRIBUTE;
     if (function_macro_type_modifier_word(name)) return PREFIX_GROUP_MODIFIER;
     return function_macro_object_prefix_keyword(name->word) ? PREFIX_QUALIFIER : PREFIX_NAME;
 }
 
-static bool attribute_prefix_identifier(int32_t kind) {
-    return kind == PREFIX_NAME || kind == PREFIX_TYPEDEF_NAME;
+static bool attribute_prefix_bare_name(const MacroName *name) {
+    return attribute_prefix_name_kind(name) == PREFIX_NAME;
 }
 
 static bool attribute_prefix_group_modifier(int32_t kind) {
@@ -151,35 +148,30 @@ static bool attribute_prefix_add(AttributePrefixIndex *index, int32_t kind, uint
     return true;
 }
 
-static void attribute_prefix_resolve(AttributePrefixIndex *index, MacroProofMemo *memo, bool object) {
+static void attribute_prefix_resolve(AttributePrefixIndex *index, MacroProofMemo *memo) {
     AttributePrefixToken *tokens = index->tokens;
     for (uint32_t i = index->length - 1; i-- > 0;) {
         AttributePrefixToken *item = &tokens[i], *next = &tokens[i + 1];
         if (item->kind >= PREFIX_NAME && next->kind == '(') attribute_prefix_name_result(item, tokens, i, index->length);
-        else if (item->kind >= PREFIX_NAME) attribute_prefix_bare_result(item, next, object ? NULL : memo);
-        else if (item->kind == '[') attribute_prefix_bracket_result(item, tokens, i, index->length, memo, object);
+        else if (item->kind >= PREFIX_NAME) attribute_prefix_bare_result(item, next, memo);
+        else if (item->kind == '[') attribute_prefix_bracket_result(item, tokens, i, index->length, memo);
         else if (item->kind == '=') item->initializer = true;
         else if (item->kind == ')' && next->prefix >= PREFIX_DIRECT) item->prefix = next->prefix + 1;
-        else if (item->kind == '(') attribute_prefix_parenthesis_result(tokens, i, index->length, memo, object);
+        else if (item->kind == '(') attribute_prefix_parenthesis_result(tokens, i, index->length, memo);
     }
 }
 
 static void attribute_prefix_bare_result(AttributePrefixToken *item, const AttributePrefixToken *next, MacroProofMemo *memo) {
     if (item->kind == PREFIX_TYPE) return;
-    if (item->kind == PREFIX_TYPEDEF_NAME) {
-        item->before_name = attribute_prefix_typedef_result(next);
-        uint32_t *entry = attribute_prefix_entry(memo, item->byte, true);
-        if (entry) *entry = item->before_name;
-        item->initializer = next->initializer;
-        return;
-    }
     item->before_name = next->before_name;
     if (item->kind != PREFIX_NAME) return;
+    item->before_name = attribute_prefix_after_name(next);
+    uint32_t *entry = attribute_prefix_entry(memo, item->byte, true);
+    if (entry) *entry = item->before_name;
     item->initializer = next->initializer;
-    if (next->prefix >= PREFIX_DIRECT) item->before_name = next->prefix;
 }
 
-static uint32_t attribute_prefix_typedef_result(const AttributePrefixToken *following) {
+static uint32_t attribute_prefix_after_name(const AttributePrefixToken *following) {
     // A header can define the spelling as a type; keep that reading when another declarator follows.
     return following->before_name >= PREFIX_DIRECT ? PREFIX_NO : following->prefix;
 }
@@ -194,22 +186,22 @@ static void attribute_prefix_name_result(AttributePrefixToken *item, AttributePr
     if (item->kind == PREFIX_PRAGMA || attribute_prefix_group_modifier(item->kind)) item->before_name = after->before_name;
 }
 
-static void attribute_prefix_parenthesis_result(AttributePrefixToken *tokens, uint32_t i, uint32_t length, MacroProofMemo *memo, bool object) {
+static void attribute_prefix_parenthesis_result(AttributePrefixToken *tokens, uint32_t i, uint32_t length, MacroProofMemo *memo) {
     if (tokens[i + 1].before_name > PREFIX_DIRECT) tokens[i].before_name = tokens[i + 1].before_name - 1;
-    if (object || (i && !attribute_prefix_group_modifier(tokens[i - 1].kind))) return;
+    if (i && !attribute_prefix_group_modifier(tokens[i - 1].kind)) return;
     uint32_t *entry = attribute_prefix_entry(memo, tokens[i].byte, true);
     if (entry) *entry = attribute_prefix_modifier_result(tokens, i, length);
 }
 
-static void attribute_prefix_bracket_result(AttributePrefixToken *item, AttributePrefixToken *tokens, uint32_t i, uint32_t length, MacroProofMemo *memo, bool object) {
+static void attribute_prefix_bracket_result(AttributePrefixToken *item, AttributePrefixToken *tokens, uint32_t i, uint32_t length, MacroProofMemo *memo) {
     if (item->match < length - 1 && attribute_prefix_double_bracket(tokens, i)) {
         const AttributePrefixToken *after = &tokens[item->match + 1];
         item->initializer = after->initializer;
-        item->prefix = attribute_prefix_identifier(after->kind) && after->initializer ? PREFIX_DIRECT : after->prefix;
+        item->prefix = after->kind == PREFIX_NAME && after->initializer ? PREFIX_DIRECT : after->prefix;
         item->before_name = after->before_name;
     }
     uint32_t *entry = attribute_prefix_entry(memo, item->byte, true);
-    if (entry) *entry = object ? item->prefix : item->before_name;
+    if (entry) *entry = item->before_name;
 }
 
 static uint32_t attribute_prefix_modifier_result(const AttributePrefixToken *tokens, uint32_t i, uint32_t length) {
@@ -239,7 +231,7 @@ static bool bare_suffix_has_anchor(TSLexer *lexer, const MacroAttributeSymbols *
                 item->suffix_anchor = true;
             } else if (item->kind >= PREFIX_NAME && next->kind == '(' && next->match > i + 1 && next->match < index.length - 1) {
                 item->suffix_anchor = item->kind == PREFIX_GNU_ATTRIBUTE || index.tokens[next->match + 1].suffix_anchor;
-            } else if (attribute_prefix_identifier(item->kind) && next->kind != '(') {
+            } else if (item->kind == PREFIX_NAME && next->kind != '(') {
                 item->suffix_anchor = next->suffix_anchor;
                 macro_proof_store(symbols->suffix_memo, (MacroProofKey){item->byte, BARE_ATTRIBUTE_EVIDENCE}, item->suffix_anchor);
             }
@@ -251,7 +243,7 @@ static bool bare_suffix_has_anchor(TSLexer *lexer, const MacroAttributeSymbols *
 }
 
 static bool function_macro_bare_start(TSLexer *lexer, const MacroAttributeSymbols *symbols, const MacroName *name, uint32_t byte, const TSLexerCheckpoint *start, bool escaped) {
-    if (!attribute_prefix_identifier(attribute_prefix_name_kind(name))) return false;
+    if (!attribute_prefix_bare_name(name)) return false;
     int32_t next = lexer->lookahead;
     if (!escaped && next != '=' && next != '[' && !preproc_word(next, false)) return false;
     MacroProofKey key = {byte, BARE_ATTRIBUTE_EVIDENCE};

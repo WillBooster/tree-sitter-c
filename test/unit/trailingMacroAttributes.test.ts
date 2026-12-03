@@ -269,6 +269,8 @@ void f(void) {
   auto size_t NOTE(32) __attribute__((unused)) = 10;
   typedef int uint32_t;
   auto uint32_t [[gnu::unused]] word NOTE(32) __attribute__((unused)) = 11;
+  auto T named __attribute__((unused)) = 12;
+  auto __attribute__((unused)) T grouped_type __attribute__((unused)) = 13;
   auto T *ptr NOTE(32) __attribute__((unused)) = 0;
   auto T array[1] NOTE(32) __attribute__((unused)) = {0};
 }`)!;
@@ -295,6 +297,8 @@ void f(void) {
       [undefined, 'spliced', '9'],
       [undefined, 'size_t', '10'],
       ['uint32_t', 'word', '11'],
+      ['T', 'named', '12'],
+      ['T', 'grouped_type', '13'],
       ['T', '*ptr', '0'],
       ['T', 'array[1]', '{0}'],
     ]);
