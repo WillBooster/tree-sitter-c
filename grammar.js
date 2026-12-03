@@ -548,17 +548,9 @@ module.exports = Object.assign(
         [sym('_type_name_specifier'), sym('_sized_bit_int_specifier')],
         [sym('_type_name_specifier'), sym('_sized_bit_int_type_name'), sym('_sized_bit_int_specifier')],
         [sym('type_definition'), sym('_type_definition_type')],
-        [
-          sym('_old_style_pointer_declarator'),
-          sym('_trailing_macro_pointer_declarator'),
-          sym('pointer_declarator'),
-          sym('_initialized_pointer_declarator'),
-        ],
-        [sym('_old_style_pointer_declarator'), sym('_trailing_macro_pointer_declarator'), sym('pointer_declarator')],
         [sym('_declaration_modifiers'), sym('_named_parameter_declaration')],
         [sym('_declaration_modifiers'), sym('_named_parameter_declaration'), sym('type_descriptor')],
         [sym('_named_parameter_declaration')],
-        [sym('_old_style_pointer_declarator'), sym('pointer_declarator')],
         [sym('parameter_declaration')],
         [sym('_parameter_pointer_declarator'), sym('type_qualifier')],
         [sym('_declarator'), sym('_parameter_declarator')],
@@ -694,7 +686,7 @@ module.exports = Object.assign(
         sym('_known_parameter_annotation'),
         sym('_known_type_word'),
         sym('_known_bit_int'),
-        sym('_known_empty_object_annotation'),
+        sym('_known_empty_macro'),
       ],
 
       mergeableExternals: () => [
@@ -1070,28 +1062,7 @@ module.exports = Object.assign(
           ),
 
         _old_style_pointer_declarator: ($) =>
-          prec.dynamic(
-            1,
-            prec.right(
-              seq(
-                optional($.ms_based_modifier),
-                optional(prec.dynamic(2, $.ms_call_modifier)),
-                '*',
-                repeat($.attribute_declaration),
-                repeat($.ms_pointer_modifier),
-                repeat(
-                  choice(
-                    $.type_qualifier,
-                    $.attribute_specifier,
-                    prec(-1, $.ms_call_modifier),
-                    $.macro_specifier,
-                    $._conditional_macro_specifier
-                  )
-                ),
-                field('declarator', alias($._old_style_declarator, $._declarator))
-              )
-            )
-          ),
+          prec.dynamic(1, pointerDeclaratorRule($, alias($._old_style_declarator, $._declarator))),
 
         _conditional_function_definition: ($) =>
           functionDefinitionRule($, sym('_conditional_function_specifiers'), false),
@@ -1118,13 +1089,10 @@ module.exports = Object.assign(
         _bare_post_type_markers: ($) =>
           seq(
             field('type', sym('_bare_annotation_type')),
-            choice(
-              alias(choice(sym('_defined_parameter_annotation'), sym('_empty_object_annotation')), $.macro_specifier),
-              $.macro_specifier
-            ),
+            choice(knownMacroSpecifier($), $.macro_specifier),
             repeat(
               choice(
-                alias(choice(sym('_defined_parameter_annotation'), sym('_empty_object_annotation')), $.macro_specifier),
+                knownMacroSpecifier($),
                 $.macro_specifier,
                 $.type_qualifier,
                 $.attribute_specifier,
@@ -1554,14 +1522,14 @@ module.exports = Object.assign(
                 seq(
                   choice(
                     $.macro_specifier,
-                    alias(sym('_defined_parameter_annotation'), $.macro_specifier),
+                    knownMacroSpecifier($),
                     alias($._leading_macro_call_expression, $.call_expression)
                   ),
                   repeat(
                     choice(
                       modifier,
                       $.macro_specifier,
-                      alias(sym('_defined_parameter_annotation'), $.macro_specifier),
+                      knownMacroSpecifier($),
                       alias($._macro_case_macro_specifier, $.macro_specifier),
                       alias($._later_macro_call_expression, $.call_expression)
                     )
@@ -2936,7 +2904,7 @@ module.exports = Object.assign(
 
         _function_macro_specifier: ($) => field('name', reserved('marker', $.identifier)),
 
-        _empty_object_annotation: ($) => field('name', alias(sym('_known_empty_object_annotation'), $.identifier)),
+        _defined_empty_macro: ($) => field('name', alias(sym('_known_empty_macro'), $.identifier)),
         _defined_parameter_annotation: ($) =>
           prec.dynamic(8, field('name', alias(sym('_known_parameter_annotation'), $.identifier))),
         _trailing_macro_specifier: ($) =>
@@ -3211,9 +3179,7 @@ function pointerDeclaratorRule($, declarator) {
   return prec.right(
     seq(
       ...pointerDeclaratorHead($),
-      repeat(
-        pointerDeclaratorModifier($, $.macro_specifier, alias(sym('_defined_parameter_annotation'), $.macro_specifier))
-      ),
+      repeat(pointerDeclaratorModifier($, $.macro_specifier, knownMacroSpecifier($))),
       field('declarator', declarator)
     )
   );
@@ -3484,18 +3450,18 @@ function gnuObjectAttributes($, form) {
   if (form === 'bare') return prec.right(seq(sym('_bare_object_suffix_start'), afterBare, anchored));
   const tail = choice(seq(optional(afterBare), anchored), prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, afterBare));
   const afterCall = seq(macro, repeat(grouped), optional(tail));
-  const known = seq(repeat1(knownObjectAnnotation($)), optional(afterCall));
+  const known = seq(repeat1(knownMacroSpecifier($)), optional(afterCall));
   return prec.right(choice(anchored, known, afterCall, seq($.gnu_asm_expression, choice(tail, afterCall))));
 }
 
 /** @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier'>} $ */
 function bareObjectAnnotation($) {
-  return choice(alias(sym('_function_macro_specifier'), $.macro_specifier), knownObjectAnnotation($));
+  return choice(alias(sym('_function_macro_specifier'), $.macro_specifier), knownMacroSpecifier($));
 }
 
 /** @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier'>} $ */
-function knownObjectAnnotation($) {
-  return alias(choice(sym('_defined_parameter_annotation'), sym('_empty_object_annotation')), $.macro_specifier);
+function knownMacroSpecifier($) {
+  return alias(choice(sym('_defined_parameter_annotation'), sym('_defined_empty_macro')), $.macro_specifier);
 }
 
 /**

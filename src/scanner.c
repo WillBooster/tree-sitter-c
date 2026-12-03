@@ -56,7 +56,7 @@ enum TokenType {
     KNOWN_PARAMETER_ANNOTATION,
     KNOWN_TYPE_WORD,
     KNOWN_BIT_INT,
-    KNOWN_EMPTY_OBJECT_ANNOTATION,
+    KNOWN_EMPTY_MACRO,
     TOKEN_COUNT
 };
 
@@ -154,7 +154,7 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
 }
 
 static inline bool any_annotation_hint_valid(const bool *valid_symbols) {
-    return valid_symbols[KNOWN_PARAMETER_ANNOTATION] || valid_symbols[KNOWN_TYPE_WORD] || valid_symbols[KNOWN_BIT_INT] || valid_symbols[KNOWN_EMPTY_OBJECT_ANNOTATION];
+    return valid_symbols[KNOWN_PARAMETER_ANNOTATION] || valid_symbols[KNOWN_TYPE_WORD] || valid_symbols[KNOWN_BIT_INT] || valid_symbols[KNOWN_EMPTY_MACRO];
 }
 
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols) {
@@ -241,7 +241,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && BARE_OBJECT_SUFFIX_START == 36 && KNOWN_EMPTY_OBJECT_ANNOTATION == 41 && TOKEN_COUNT == 42, "check the external-token mask when scanner slots change");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && BARE_OBJECT_SUFFIX_START == 36 && KNOWN_EMPTY_MACRO == 41 && TOKEN_COUNT == 42, "check the external-token mask when scanner slots change");
     if (valid_symbols[BARE_OBJECT_SUFFIX_START] || valid_symbols[PREPROC_MACRO_PUNCTUATION] || any_annotation_hint_valid(valid_symbols)) return false;
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
@@ -458,7 +458,7 @@ static bool scan_annotation_role(CScanner *scanner, TSLexer *lexer, const bool *
     MacroRole role = annotation_scan(index, lexer, consumed_backslash);
     static const TSSymbol tokens[] = {
         [MACRO_ANNOTATION] = KNOWN_PARAMETER_ANNOTATION, [MACRO_TYPE_WORD] = KNOWN_TYPE_WORD,
-        [MACRO_BIT_INT] = KNOWN_BIT_INT, [MACRO_EMPTY] = KNOWN_EMPTY_OBJECT_ANNOTATION,
+        [MACRO_BIT_INT] = KNOWN_BIT_INT, [MACRO_EMPTY] = KNOWN_EMPTY_MACRO,
     };
     TSSymbol token = tokens[role];
     if (role != MACRO_OTHER && valid_symbols[token]) {

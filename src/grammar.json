@@ -7538,6 +7538,24 @@
                     "name": "macro_specifier"
                   },
                   {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_defined_parameter_annotation"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_defined_empty_macro"
+                        }
+                      ]
+                    },
+                    "named": true,
+                    "value": "macro_specifier"
+                  },
+                  {
                     "type": "SYMBOL",
                     "name": "_conditional_macro_specifier"
                   }
@@ -8160,7 +8178,7 @@
                   },
                   {
                     "type": "SYMBOL",
-                    "name": "_empty_object_annotation"
+                    "name": "_defined_empty_macro"
                   }
                 ]
               },
@@ -8189,7 +8207,7 @@
                     },
                     {
                       "type": "SYMBOL",
-                      "name": "_empty_object_annotation"
+                      "name": "_defined_empty_macro"
                     }
                   ]
                 },
@@ -10025,8 +10043,17 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_defined_parameter_annotation"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_defined_parameter_annotation"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_defined_empty_macro"
+                      }
+                    ]
                   },
                   "named": true,
                   "value": "macro_specifier"
@@ -13130,8 +13157,17 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_defined_parameter_annotation"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_defined_parameter_annotation"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_defined_empty_macro"
+                      }
+                    ]
                   },
                   "named": true,
                   "value": "macro_specifier"
@@ -13509,8 +13545,17 @@
                       {
                         "type": "ALIAS",
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "_defined_parameter_annotation"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_defined_parameter_annotation"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_defined_empty_macro"
+                            }
+                          ]
                         },
                         "named": true,
                         "value": "macro_specifier"
@@ -13563,8 +13608,17 @@
                         {
                           "type": "ALIAS",
                           "content": {
-                            "type": "SYMBOL",
-                            "name": "_defined_parameter_annotation"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "_defined_parameter_annotation"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "_defined_empty_macro"
+                              }
+                            ]
                           },
                           "named": true,
                           "value": "macro_specifier"
@@ -14680,7 +14734,7 @@
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "_empty_object_annotation"
+                        "name": "_defined_empty_macro"
                       }
                     ]
                   },
@@ -14762,7 +14816,7 @@
                                                     },
                                                     {
                                                       "type": "SYMBOL",
-                                                      "name": "_empty_object_annotation"
+                                                      "name": "_defined_empty_macro"
                                                     }
                                                   ]
                                                 },
@@ -14799,7 +14853,7 @@
                                                           },
                                                           {
                                                             "type": "SYMBOL",
-                                                            "name": "_empty_object_annotation"
+                                                            "name": "_defined_empty_macro"
                                                           }
                                                         ]
                                                       },
@@ -14892,7 +14946,7 @@
                                               },
                                               {
                                                 "type": "SYMBOL",
-                                                "name": "_empty_object_annotation"
+                                                "name": "_defined_empty_macro"
                                               }
                                             ]
                                           },
@@ -14929,7 +14983,7 @@
                                                     },
                                                     {
                                                       "type": "SYMBOL",
-                                                      "name": "_empty_object_annotation"
+                                                      "name": "_defined_empty_macro"
                                                     }
                                                   ]
                                                 },
@@ -15049,7 +15103,7 @@
                                             },
                                             {
                                               "type": "SYMBOL",
-                                              "name": "_empty_object_annotation"
+                                              "name": "_defined_empty_macro"
                                             }
                                           ]
                                         },
@@ -15086,7 +15140,7 @@
                                                   },
                                                   {
                                                     "type": "SYMBOL",
-                                                    "name": "_empty_object_annotation"
+                                                    "name": "_defined_empty_macro"
                                                   }
                                                 ]
                                               },
@@ -15179,7 +15233,7 @@
                                       },
                                       {
                                         "type": "SYMBOL",
-                                        "name": "_empty_object_annotation"
+                                        "name": "_defined_empty_macro"
                                       }
                                     ]
                                   },
@@ -15216,7 +15270,7 @@
                                             },
                                             {
                                               "type": "SYMBOL",
-                                              "name": "_empty_object_annotation"
+                                              "name": "_defined_empty_macro"
                                             }
                                           ]
                                         },
@@ -15303,7 +15357,7 @@
                                             },
                                             {
                                               "type": "SYMBOL",
-                                              "name": "_empty_object_annotation"
+                                              "name": "_defined_empty_macro"
                                             }
                                           ]
                                         },
@@ -15340,7 +15394,7 @@
                                                   },
                                                   {
                                                     "type": "SYMBOL",
-                                                    "name": "_empty_object_annotation"
+                                                    "name": "_defined_empty_macro"
                                                   }
                                                 ]
                                               },
@@ -15433,7 +15487,7 @@
                                       },
                                       {
                                         "type": "SYMBOL",
-                                        "name": "_empty_object_annotation"
+                                        "name": "_defined_empty_macro"
                                       }
                                     ]
                                   },
@@ -15470,7 +15524,7 @@
                                             },
                                             {
                                               "type": "SYMBOL",
-                                              "name": "_empty_object_annotation"
+                                              "name": "_defined_empty_macro"
                                             }
                                           ]
                                         },
@@ -15576,7 +15630,7 @@
                                                     },
                                                     {
                                                       "type": "SYMBOL",
-                                                      "name": "_empty_object_annotation"
+                                                      "name": "_defined_empty_macro"
                                                     }
                                                   ]
                                                 },
@@ -15613,7 +15667,7 @@
                                                           },
                                                           {
                                                             "type": "SYMBOL",
-                                                            "name": "_empty_object_annotation"
+                                                            "name": "_defined_empty_macro"
                                                           }
                                                         ]
                                                       },
@@ -15706,7 +15760,7 @@
                                               },
                                               {
                                                 "type": "SYMBOL",
-                                                "name": "_empty_object_annotation"
+                                                "name": "_defined_empty_macro"
                                               }
                                             ]
                                           },
@@ -15743,7 +15797,7 @@
                                                     },
                                                     {
                                                       "type": "SYMBOL",
-                                                      "name": "_empty_object_annotation"
+                                                      "name": "_defined_empty_macro"
                                                     }
                                                   ]
                                                 },
@@ -15828,7 +15882,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "_empty_object_annotation"
+                          "name": "_defined_empty_macro"
                         }
                       ]
                     },
@@ -15865,7 +15919,7 @@
                               },
                               {
                                 "type": "SYMBOL",
-                                "name": "_empty_object_annotation"
+                                "name": "_defined_empty_macro"
                               }
                             ]
                           },
@@ -16037,8 +16091,17 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_defined_parameter_annotation"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_defined_parameter_annotation"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_defined_empty_macro"
+                      }
+                    ]
                   },
                   "named": true,
                   "value": "macro_specifier"
@@ -17102,7 +17165,7 @@
                                 },
                                 {
                                   "type": "SYMBOL",
-                                  "name": "_empty_object_annotation"
+                                  "name": "_defined_empty_macro"
                                 }
                               ]
                             },
@@ -17139,7 +17202,7 @@
                                       },
                                       {
                                         "type": "SYMBOL",
-                                        "name": "_empty_object_annotation"
+                                        "name": "_defined_empty_macro"
                                       }
                                     ]
                                   },
@@ -17279,7 +17342,7 @@
                                     },
                                     {
                                       "type": "SYMBOL",
-                                      "name": "_empty_object_annotation"
+                                      "name": "_defined_empty_macro"
                                     }
                                   ]
                                 },
@@ -17316,7 +17379,7 @@
                                           },
                                           {
                                             "type": "SYMBOL",
-                                            "name": "_empty_object_annotation"
+                                            "name": "_defined_empty_macro"
                                           }
                                         ]
                                       },
@@ -17433,7 +17496,7 @@
                   },
                   {
                     "type": "SYMBOL",
-                    "name": "_empty_object_annotation"
+                    "name": "_defined_empty_macro"
                   }
                 ]
               },
@@ -17873,8 +17936,17 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_defined_parameter_annotation"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_defined_parameter_annotation"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_defined_empty_macro"
+                      }
+                    ]
                   },
                   "named": true,
                   "value": "macro_specifier"
@@ -47826,14 +47898,14 @@
         "context_name": "marker"
       }
     },
-    "_empty_object_annotation": {
+    "_defined_empty_macro": {
       "type": "FIELD",
       "name": "name",
       "content": {
         "type": "ALIAS",
         "content": {
           "type": "SYMBOL",
-          "name": "_known_empty_object_annotation"
+          "name": "_known_empty_macro"
         },
         "named": true,
         "value": "identifier"
@@ -49955,17 +50027,6 @@
       "_type_definition_type"
     ],
     [
-      "_old_style_pointer_declarator",
-      "_trailing_macro_pointer_declarator",
-      "pointer_declarator",
-      "_initialized_pointer_declarator"
-    ],
-    [
-      "_old_style_pointer_declarator",
-      "_trailing_macro_pointer_declarator",
-      "pointer_declarator"
-    ],
-    [
       "_declaration_modifiers",
       "_named_parameter_declaration"
     ],
@@ -49976,10 +50037,6 @@
     ],
     [
       "_named_parameter_declaration"
-    ],
-    [
-      "_old_style_pointer_declarator",
-      "pointer_declarator"
     ],
     [
       "parameter_declaration"
@@ -50479,7 +50536,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_known_empty_object_annotation"
+      "name": "_known_empty_macro"
     }
   ],
   "inline": [
