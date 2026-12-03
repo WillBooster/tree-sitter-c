@@ -197,7 +197,7 @@ static void attribute_prefix_bracket_result(AttributePrefixToken *item, Attribut
     if (item->match < length - 1 && attribute_prefix_double_bracket(tokens, i)) {
         const AttributePrefixToken *after = &tokens[item->match + 1];
         item->initializer = after->initializer;
-        item->prefix = after->kind == PREFIX_NAME && after->initializer ? PREFIX_DIRECT : after->prefix;
+        item->prefix = after->initializer ? PREFIX_DIRECT : after->prefix;
         item->before_name = after->before_name;
     }
     uint32_t *entry = attribute_prefix_entry(memo, item->byte, true);

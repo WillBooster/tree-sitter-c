@@ -267,6 +267,7 @@ void f(void) {
   auto local NOTE({0}) __attribute__((unused)) = 2;
   auto __attribute__((aligned(1\\\n'6))) spliced NOTE(ALIGNMENT) __attribute__((unused)) = 9;
   auto size_t NOTE(32) __attribute__((unused)) = 10;
+  auto ptrdiff_t [[gnu::aligned(16)]] [[maybe_unused]] = 14;
   typedef int uint32_t;
   auto uint32_t [[gnu::unused]] word NOTE(32) __attribute__((unused)) = 11;
   auto T named __attribute__((unused)) = 12;
@@ -296,6 +297,7 @@ void f(void) {
       [undefined, 'local', '2'],
       [undefined, 'spliced', '9'],
       [undefined, 'size_t', '10'],
+      [undefined, 'ptrdiff_t', '14'],
       ['uint32_t', 'word', '11'],
       ['T', 'named', '12'],
       ['T', 'grouped_type', '13'],
