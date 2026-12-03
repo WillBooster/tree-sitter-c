@@ -164,6 +164,7 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [sym('_bare_post_type_markers')],
         [sym('_macro_case_attributed_field_declarator')],
         [sym('_sized_type_name'), sym('field_declaration')],
         [sym('_macro_case_field_declarator'), sym('_macro_case_macro_specifier')],
@@ -923,7 +924,7 @@ module.exports = Object.assign(
         // A marker macro after a built-in type, as `CALLBACK` in `void CALLBACK f(void)`. A type named by an identifier is
         // left out, since `T M x` would otherwise read every two-word declaration two ways.
         _bare_post_type_markers: ($) =>
-          seq(field('type', choice($.primitive_type, $.sized_type_specifier)), $.macro_specifier),
+          seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
 
         declaration: ($) =>
           choice(

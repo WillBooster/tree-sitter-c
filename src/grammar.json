@@ -6632,8 +6632,11 @@
           }
         },
         {
-          "type": "SYMBOL",
-          "name": "macro_specifier"
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "macro_specifier"
+          }
         }
       ]
     },
@@ -22327,6 +22330,9 @@
     }
   ],
   "conflicts": [
+    [
+      "_bare_post_type_markers"
+    ],
     [
       "_macro_case_attributed_field_declarator"
     ],

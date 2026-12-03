@@ -648,6 +648,7 @@ Object-like markers after a built-in return type
 void NORETURN die(const char *message);
 static void CALLBACK on_wait(void *context, BOOLEAN timed_out) {}
 unsigned int WINAPI entry(void *data);
+extern void W32KAPI WINAPI notify(void);
 int plain(int count UNUSED);
 int leading(int __unused count);
 
@@ -694,6 +695,18 @@ int leading(int __unused count);
           (primitive_type)
           (pointer_declarator
             (identifier))))))
+  (declaration
+    (storage_class_specifier)
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)))))
   (declaration
     (primitive_type)
     (function_declarator
