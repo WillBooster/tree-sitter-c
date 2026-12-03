@@ -164,6 +164,7 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [$.pointer_declarator, $.abstract_pointer_declarator, sym('_initialized_pointer_declarator')],
         [sym('_gnu_suffix_body'), $.function_declarator],
         [sym('_braced_macro_function_declarator')],
         [$.preproc_argument_list, sym('_string')],
@@ -2521,19 +2522,22 @@ module.exports = Object.assign(
         extension_expression: ($) => seq('__extension__', $.expression),
 
         argument_list: ($) =>
-          seq(
-            '(',
-            optional(
-              seq(
-                commaSep1(
-                  choice($.expression, $.compound_statement, $.initializer_pair, prec.dynamic(-1, $.initializer_list))
-                ),
-                optional(',')
-              )
-            ),
-            ')'
+          macroAttributeArgumentList(
+            choice(
+              $.expression,
+              $.system_lib_string,
+              alias(sym('_explicit_macro_type_argument'), $.type_descriptor),
+              alias(sym('_macro_initialized_declaration'), $.declaration),
+              $.compound_statement,
+              $.initializer_pair,
+              prec.dynamic(-1, $.initializer_list)
+            )
           ),
 
+        _macro_initialized_declaration: ($) =>
+          seq(field('type', $.primitive_type), field('declarator', $.init_declarator)),
+        _explicit_macro_type_argument: ($) =>
+          seq(field('type', $._non_identifier_type_specifier), field('declarator', optional($._abstract_declarator))),
         field_expression: ($) =>
           seq(
             prec(PREC.FIELD, seq(field('argument', $.expression), field('operator', choice('.', '->')))),

@@ -69,6 +69,7 @@ static bool function_macro_tail_spacing(TSLexer *lexer, bool *escaped, const Pra
 static void function_macro_argument_word(MacroArgumentWord *word, int32_t c);
 
 static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols, bool *handled);
+static bool function_macro_starts_call(TSLexer *lexer, const MacroName *name, const PragmaTrivia *trivia);
 static bool function_macro_suffix_element(TSLexer *lexer, const MacroName *name, unsigned *remaining, const MacroAttributeSymbols *symbols);
 static bool function_macro_local_group(TSLexer *lexer, unsigned *remaining, const PragmaTrivia *trivia);
 static bool function_macro_skip_word_or_space(TSLexer *lexer, MacroArgumentWord *word);
@@ -120,6 +121,7 @@ static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, c
     bool handled;
     bool accepted = function_macro_first_word(lexer, &name, symbols, &handled);
     if (handled) return accepted;
+    if (symbols->structural_gnu_suffix && function_macro_starts_call(lexer, &name, &symbols->trivia)) return true;
     unsigned remaining = LOOKAHEAD_BUDGET;
     do {
         if (name.ascii && function_macro_keyword(word)) return false;
@@ -130,6 +132,11 @@ static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, c
         if (name.ascii && function_macro_word_in(word, anchors, sizeof(anchors) / sizeof(anchors[0]))) return true;
     } while (remaining);
     return false;
+}
+
+static bool function_macro_starts_call(TSLexer *lexer, const MacroName *name, const PragmaTrivia *trivia) {
+    if (name->ascii && function_macro_keyword(name->word)) return false;
+    return scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(';
 }
 
 static bool function_macro_suffix_element(TSLexer *lexer, const MacroName *name, unsigned *remaining, const MacroAttributeSymbols *symbols) {

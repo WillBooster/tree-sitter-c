@@ -543,6 +543,10 @@
           "named": true
         },
         {
+          "type": "declaration",
+          "named": true
+        },
+        {
           "type": "expression",
           "named": true
         },

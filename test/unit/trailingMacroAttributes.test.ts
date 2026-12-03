@@ -127,6 +127,29 @@ test('keeps parameter-list wrappers available instead of treating them as traili
   }
 });
 
+test('keeps a long annotation expression and initializer on a completed array declarator', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const flags = Array.from({ length: 32 }, (_, index) => `(mask & ${index})`).join(' || ');
+  const source = `#define ALIGN(n) __attribute__((aligned(n)))
+enum { mask = 1 };
+int values[2] ALIGN(8 << (${flags})) __attribute__((used)) = {1, 2};`;
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const item = tree.rootNode.descendantsOfType('init_declarator')[0]!;
+    const object = item.childForFieldName('declarator')!;
+    expect(object.descendantsOfType('array_declarator')[0]?.childForFieldName('declarator')?.text).toBe('values');
+    expect(object.descendantsOfType('call_expression')[0]?.childForFieldName('arguments')?.text).toBe(
+      `(8 << (${flags}))`
+    );
+    expect(item.childForFieldName('value')?.text).toBe('{1, 2}');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('retains the array name and its trailing bare marker', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));

@@ -49,7 +49,7 @@ GNU attributes stay with each object declarator
 static int kept __attribute__((used));
 static int initialized __attribute__((used)) = 1,
   *pointer __asm__("object_pointer") __attribute__((used)) ALIGN(sizeof(long double)) = 0,
-  (*callback)(void) __attribute__((used)) ALIGN_AS(int (*)(int)) HEADER(<stdint.h>) = 0,
+  (*callback)(void) __attribute__((used)) ALIGN_AS(int (*)(int)) HEADER(RESOLVE(<stdint.h>)) = 0,
   array[2] ProjectUnused ALIGN(8) ALIGN(MAX(PLATFORM_CACHE_LINE_ALIGNMENT_BYTES,
                               MAX(NETWORK_DMA_MINIMUM_ALIGNMENT_BYTES, PLATFORM_CACHE_LINE_ALIGNMENT_BYTES))) __attribute__((used)) __attribute__((aligned(8))) KEEP = {1, 2};
 int first ALIGN(8) __attribute__((used)) SECTION(.data.objects) ALIGN(BASE_ALIGN \
@@ -120,7 +120,10 @@ int NAME(named, {0}) __attribute__((used)) = 3;
         (call_expression
           (identifier)
           (argument_list
-            (system_lib_string))))
+            (call_expression
+              (identifier)
+              (argument_list
+                (system_lib_string))))))
       (number_literal))
     (init_declarator
       (attributed_declarator
