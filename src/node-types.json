@@ -2868,7 +2868,22 @@
     "fields": {}
   },
   {
+    "type": "ms_restrict_modifier",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "ms_signed_ptr_modifier",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "ms_unaligned_ptr_modifier",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "ms_unsigned_ptr_modifier",
     "named": true,
     "fields": {}
   },
@@ -5251,6 +5266,14 @@
     "named": false
   },
   {
+    "type": "__const",
+    "named": false
+  },
+  {
+    "type": "__const__",
+    "named": false
+  },
+  {
     "type": "__declspec",
     "named": false
   },
@@ -5295,7 +5318,15 @@
     "named": false
   },
   {
+    "type": "__restrict",
+    "named": false
+  },
+  {
     "type": "__restrict__",
+    "named": false
+  },
+  {
+    "type": "__sptr",
     "named": false
   },
   {
@@ -5335,7 +5366,15 @@
     "named": false
   },
   {
+    "type": "__uptr",
+    "named": false
+  },
+  {
     "type": "__vectorcall",
+    "named": false
+  },
+  {
+    "type": "__volatile",
     "named": false
   },
   {
@@ -5454,18 +5493,6 @@
   {
     "type": "long",
     "named": false
-  },
-  {
-    "type": "ms_restrict_modifier",
-    "named": true
-  },
-  {
-    "type": "ms_signed_ptr_modifier",
-    "named": true
-  },
-  {
-    "type": "ms_unsigned_ptr_modifier",
-    "named": true
   },
   {
     "type": "noreturn",

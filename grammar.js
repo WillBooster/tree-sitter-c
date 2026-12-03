@@ -15,7 +15,40 @@ const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved
 const { primitiveTypeKeywords } = require('./src/grammarKeywords.cjs');
 
 const MACRO_CALL_ARGUMENT_PRECEDENCE = 2;
-const C_TYPE_QUALIFIERS = ['const', 'volatile', 'restrict', '_Atomic', '__restrict__'];
+const TYPE_QUALIFIER_KEYWORDS = [
+  'const',
+  '__const',
+  '__const__',
+  'volatile',
+  '__volatile',
+  '__volatile__',
+  'restrict',
+  '__restrict__',
+  '_Atomic',
+  '__extension__',
+  '_Noreturn',
+  'noreturn',
+  '_Nonnull',
+  '_Nullable',
+  '_Null_unspecified',
+  '_Nullable_result',
+];
+
+const GNU_ATTRIBUTE_KEYWORDS = ['__attribute__', '__attribute'];
+const MS_CALL_MODIFIERS = ['__cdecl', '__clrcall', '__stdcall', '__fastcall', '__thiscall', '__vectorcall'];
+const MS_POINTER_MODIFIERS = {
+  restrict: '__restrict',
+  unsigned: '__uptr',
+  signed: '__sptr',
+  unaligned: ['_unaligned', '__unaligned'],
+  size: ['__ptr32', '__ptr64'],
+};
+const POINTER_MODIFIER_KEYWORDS = [
+  ...TYPE_QUALIFIER_KEYWORDS,
+  ...GNU_ATTRIBUTE_KEYWORDS,
+  ...MS_CALL_MODIFIERS,
+  ...Object.values(MS_POINTER_MODIFIERS).flat(),
+];
 
 const C17_IDENTIFIER_START =
   /[\u{A8}\u{AA}\u{AD}\u{AF}\u{B2}-\u{B5}\u{B7}-\u{BA}\u{BC}-\u{BE}\u{C0}-\u{D6}\u{D8}-\u{F6}\u{F8}-\u{FF}\u{100}-\u{2FF}\u{370}-\u{167F}\u{1681}-\u{180D}\u{180F}-\u{1DBF}\u{1E00}-\u{1FFF}\u{200B}-\u{200D}\u{202A}-\u{202E}\u{203F}-\u{2040}\u{2054}\u{2060}-\u{206F}\u{2070}-\u{20CF}\u{2100}-\u{218F}\u{2460}-\u{24FF}\u{2776}-\u{2793}\u{2C00}-\u{2DFF}\u{2E80}-\u{2FFF}\u{3004}-\u{3007}\u{3021}-\u{302F}\u{3031}-\u{303F}\u{3040}-\u{D7FF}\u{F900}-\u{FD3D}\u{FD40}-\u{FDCF}\u{FDF0}-\u{FE1F}\u{FE30}-\u{FE44}\u{FE47}-\u{FFFD}\u{10000}-\u{1FFFD}\u{20000}-\u{2FFFD}\u{30000}-\u{3FFFD}\u{40000}-\u{4FFFD}\u{50000}-\u{5FFFD}\u{60000}-\u{6FFFD}\u{70000}-\u{7FFFD}\u{80000}-\u{8FFFD}\u{90000}-\u{9FFFD}\u{A0000}-\u{AFFFD}\u{B0000}-\u{BFFFD}\u{C0000}-\u{CFFFD}\u{D0000}-\u{DFFFD}\u{E0000}-\u{EFFFD}]/u;
@@ -106,45 +139,29 @@ const VA_ARG_KEYWORDS = choice('va_arg', '__builtin_va_arg');
 // Every keyword of the grammar that `MACRO_CASE_IDENTIFIER` would otherwise spell.
 const MACRO_CASE_KEYWORDS = [
   ...primitiveTypeKeywords.filter((keyword) => keyword.startsWith('__')),
+  ...POINTER_MODIFIER_KEYWORDS.filter((keyword) => keyword.startsWith('__')),
   'NULL',
   '__alignof',
   '__alignof__',
   '__asm',
   '__asm__',
-  '__attribute',
-  '__attribute__',
   '__based',
   '__builtin_available',
   '__builtin_va_arg',
-  '__cdecl',
-  '__clrcall',
   '__complex__',
   '__declspec',
   '__except',
-  '__extension__',
-  '__fastcall',
   '__finally',
   '__forceinline',
   '__inline',
   '__inline__',
   '__leave',
-  '__ptr32',
-  '__ptr64',
-  '__restrict',
-  '__restrict__',
-  '__sptr',
-  '__stdcall',
-  '__thiscall',
   '__thread',
   '__try',
   '__typeof',
   '__typeof__',
   '__typeof_unqual',
   '__typeof_unqual__',
-  '__unaligned',
-  '__uptr',
-  '__vectorcall',
-  '__volatile__',
 ];
 const UPPER_CASE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const IDENTIFIER_CHARACTERS = `${UPPER_CASE}abcdefghijklmnopqrstuvwxyz0123456789_`;
@@ -167,6 +184,10 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [$.attribute_specifier, $.expression],
+        [$.ms_call_modifier, $.expression],
+        [$.type_qualifier, $.expression, $.extension_expression],
+        [$.expression, $.extension_expression],
         [$.expression, $.argument_list],
         [$.atomic_type_specifier, $.expression],
         [$.type_qualifier, $.atomic_type_specifier, $.expression],
@@ -700,7 +721,7 @@ module.exports = Object.assign(
         $._abstract_declarator,
       ],
 
-      reserved: { global: () => [], marker: ($) => [$.primitive_type], expression: () => C_TYPE_QUALIFIERS },
+      reserved: { global: () => [], marker: ($) => [$.primitive_type], expression: () => POINTER_MODIFIER_KEYWORDS },
 
       word: ($) => $.identifier,
 
@@ -1338,7 +1359,7 @@ module.exports = Object.assign(
           ),
 
         attribute_specifier: ($) =>
-          seq(choice('__attribute__', '__attribute'), '(', alias(sym('_gnu_attribute_list'), $.argument_list), ')'),
+          seq(choice(...GNU_ATTRIBUTE_KEYWORDS), '(', alias(sym('_gnu_attribute_list'), $.argument_list), ')'),
         _gnu_attribute_list: ($) => macroAttributeArgumentList($.expression),
 
         _macro_attribute_specifier: ($) => macroAttributeRule($, 'leading'),
@@ -1394,17 +1415,17 @@ module.exports = Object.assign(
 
         ms_based_modifier: ($) => seq('__based', $.argument_list),
 
-        ms_call_modifier: () => choice('__cdecl', '__clrcall', '__stdcall', '__fastcall', '__thiscall', '__vectorcall'),
+        ms_call_modifier: () => choice(...MS_CALL_MODIFIERS),
 
-        ms_restrict_modifier: () => '__restrict',
+        ms_restrict_modifier: () => MS_POINTER_MODIFIERS.restrict,
 
-        ms_unsigned_ptr_modifier: () => '__uptr',
+        ms_unsigned_ptr_modifier: () => MS_POINTER_MODIFIERS.unsigned,
 
-        ms_signed_ptr_modifier: () => '__sptr',
+        ms_signed_ptr_modifier: () => MS_POINTER_MODIFIERS.signed,
 
-        ms_unaligned_ptr_modifier: () => choice('_unaligned', '__unaligned'),
+        ms_unaligned_ptr_modifier: () => choice(...MS_POINTER_MODIFIERS.unaligned),
 
-        ms_pointer_size_modifier: () => choice('__ptr32', '__ptr64'),
+        ms_pointer_size_modifier: () => choice(...MS_POINTER_MODIFIERS.size),
 
         ms_pointer_modifier: ($) =>
           choice(
@@ -1862,18 +1883,7 @@ module.exports = Object.assign(
             '__thread'
           ),
 
-        type_qualifier: ($) =>
-          choice(
-            ...C_TYPE_QUALIFIERS,
-            '__extension__',
-            '_Noreturn',
-            'noreturn',
-            '_Nonnull',
-            '_Nullable',
-            '_Null_unspecified',
-            '_Nullable_result',
-            $.alignas_qualifier
-          ),
+        type_qualifier: ($) => choice(...TYPE_QUALIFIER_KEYWORDS, $.alignas_qualifier),
 
         alignas_qualifier: ($) => seq(choice('alignas', '_Alignas'), '(', choice($.expression, $.type_descriptor), ')'),
 
@@ -2370,7 +2380,10 @@ module.exports = Object.assign(
             $.compound_literal_expression,
             // A macro can stringize a qualifier as an identifier. Prefer its C meaning when the same tokens form a type.
             reserved('expression', $.identifier),
-            prec.dynamic(-MACRO_CALL_ARGUMENT_PRECEDENCE - 1, alias(choice(...C_TYPE_QUALIFIERS), $.identifier)),
+            prec.dynamic(
+              -MACRO_CALL_ARGUMENT_PRECEDENCE - 1,
+              alias(choice(...POINTER_MODIFIER_KEYWORDS), $.identifier)
+            ),
             alias('thread_local', $.identifier),
             alias(VA_ARG_KEYWORDS, $.identifier),
             $.number_literal,
