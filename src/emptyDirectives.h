@@ -1093,7 +1093,8 @@ static bool directive_body_command(DirectiveInput input) {
     do c = directive_next(&input); while (directive_horizontal(c));
     if (!preproc_word(c, false)) return false;
     DirectiveWord word = directive_word(&input, c, false, true, true);
-    return directive_word_kind(&word) != DIRECTIVE_ORDINARY || !strcmp(word.directive, "else") || !strcmp(word.directive, "endif");
+    return directive_word_kind(&word) != DIRECTIVE_ORDINARY || !strcmp(word.directive, "pragma") || !strcmp(word.directive, "else") ||
+        !strcmp(word.directive, "endif");
 }
 
 static DirectiveKind directive_word_kind(const DirectiveWord *word) {
