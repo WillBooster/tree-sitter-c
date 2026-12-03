@@ -67,7 +67,9 @@ static bool function_macro_argument_slash(TSLexer *lexer, bool allow_division);
 static bool function_macro_tail_spacing(TSLexer *lexer, bool *escaped, const PragmaTrivia *trivia);
 static void function_macro_argument_word(MacroArgumentWord *word, int32_t c);
 
-static bool function_macro_local_group(TSLexer *lexer, unsigned name_length, unsigned *remaining);
+static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols, bool *handled);
+static bool function_macro_local_group(TSLexer *lexer, unsigned name_length, unsigned *remaining, const PragmaTrivia *trivia);
+static bool function_macro_skip_word_or_space(TSLexer *lexer, MacroArgumentWord *word);
 static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool function_macro_object_prefix(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool escaped);
@@ -106,16 +108,19 @@ static inline bool scan_raw_macro_type_tail(TSLexer *lexer, const PragmaTrivia *
     return true;
 }
 
-static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, const PragmaTrivia *trivia) {
+static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols) {
+    const PragmaTrivia *trivia = &symbols->trivia;
     static const char *const anchors[] = {"__asm", "__asm__", "__attribute", "__attribute__", "asm"};
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true};
     if (!scan_macro_name_from(lexer, &name, consumed_backslash)) return false;
+    bool handled;
+    bool accepted = function_macro_first_word(lexer, &name, symbols, &handled);
+    if (handled) return accepted;
     unsigned remaining = 128;
     do {
         if (name.ascii && function_macro_keyword(word)) return false;
-        if (!scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(' || !function_macro_local_group(lexer, name.length, &remaining)) return false;
-        if (!scan_pragma_spacing_with(lexer, trivia)) return false;
+        if (!scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(' || !function_macro_local_group(lexer, name.length, &remaining, trivia)) return false;
         name = (MacroName){.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
         if (!scan_macro_name_from(lexer, &name, false)) return false;
         word[name.length] = '\0';
@@ -124,17 +129,17 @@ static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, c
     return false;
 }
 
-static bool function_macro_local_group(TSLexer *lexer, unsigned name_length, unsigned *remaining) {
+static bool function_macro_local_group(TSLexer *lexer, unsigned name_length, unsigned *remaining, const PragmaTrivia *trivia) {
     if (*remaining <= name_length + 1) return false;
     *remaining -= name_length + 1;
     lexer->advance(lexer, false);
     unsigned depth = 1;
     MacroArgumentWord arg = {0};
     // A missing closing parenthesis can otherwise make each subsequent declaration scan to the end of the file.
-    while (*remaining && depth) {
+    while (*remaining && depth && !pragma_eof(lexer)) {
         (*remaining)--;
-        if (pragma_eof(lexer)) return false;
         int32_t c = lexer->lookahead;
+        if (function_macro_skip_word_or_space(lexer, &arg)) continue;
         MacroArgumentToken token = function_macro_argument_token(lexer, &arg, NULL);
         if (token == MACRO_ARGUMENT_INVALID && c != '\\') return false;
         if (token != MACRO_ARGUMENT_PLAIN) continue;
@@ -143,7 +148,21 @@ static bool function_macro_local_group(TSLexer *lexer, unsigned name_length, uns
         function_macro_argument_word(&arg, c);
         lexer->advance(lexer, false);
     }
-    return depth == 0;
+    return depth == 0 && scan_pragma_spacing_with(lexer, trivia);
+}
+
+static bool function_macro_skip_word_or_space(TSLexer *lexer, MacroArgumentWord *word) {
+    if (pragma_space(lexer->lookahead)) {
+        do { lexer->advance(lexer, false); } while (pragma_space(lexer->lookahead));
+        *word = (MacroArgumentWord){0};
+        return true;
+    }
+    if (!preproc_word(lexer->lookahead, true)) return false;
+    do {
+        function_macro_argument_word(word, lexer->lookahead);
+        lexer->advance(lexer, false);
+    } while (preproc_word(lexer->lookahead, true));
+    return true;
 }
 
 static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols, bool *handled) {

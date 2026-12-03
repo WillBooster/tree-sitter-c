@@ -343,7 +343,7 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
     }
     if (valid_symbols[GNU_SUFFIX_CALL_START]) {
         lexer->result_symbol = GNU_SUFFIX_CALL_START;
-        return function_macro_before_gnu(lexer, consumed_backslash, &symbols.trivia);
+        return function_macro_before_gnu(lexer, consumed_backslash, &symbols);
     }
     if (consumed_backslash) return false;
     return scan_preproc_tokens(state, lexer, valid_symbols);

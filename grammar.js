@@ -164,11 +164,12 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [$.preproc_argument_list, sym('_string')],
         [$.preproc_argument_list, sym('_raw_string_type_argument')],
         [sym('_preproc_expression'), sym('_type_name_specifier')],
         [sym('_preproc_expression'), sym('_type_name_specifier'), $.expression],
         [sym('_preproc_expression'), $.expression],
-        [$.preproc_argument_list, $.argument_list],
+        [$.preproc_argument_list, $._macro_attribute_argument_list],
         [sym('_declarator'), sym('_gnu_attributed_declarator')],
         [$.macro_specifier, sym('_function_macro_specifier')],
         [sym('_gnu_declarator_suffix'), $.function_declarator],
@@ -1310,7 +1311,8 @@ module.exports = Object.assign(
             repeat($.attribute_specifier)
           ),
 
-        _macro_attribute_argument_list: ($) => macroAttributeArgumentList(macroAttributeArgument($)),
+        _macro_attribute_argument_list: ($) =>
+          macroAttributeArgumentList(choice(macroAttributeArgument($), $.system_lib_string)),
         // A list with a type ranks two below one without, once however many types it has, so a function declarator
         // reading of the same parentheses outranks a trailing annotation only with a type: `int *CC FOO(int)` declares a
         // function, while `char *buf __counted_by(len)` is annotated.
@@ -1550,7 +1552,13 @@ module.exports = Object.assign(
             PREC.CALL,
             seq(
               field('function', $.identifier),
-              field('arguments', choice($.argument_list, alias(sym('_annotation_pp_arguments'), $.argument_list)))
+              field(
+                'arguments',
+                choice(
+                  alias($._macro_attribute_argument_list, $.argument_list),
+                  alias(sym('_annotation_pp_arguments'), $.argument_list)
+                )
+              )
             )
           ),
         _annotation_pp_arguments: ($) =>

@@ -49,9 +49,10 @@ GNU attributes stay with each object declarator
 static int kept __attribute__((used));
 static int initialized __attribute__((used)) = 1,
   *pointer __asm__("object_pointer") __attribute__((used)) ALIGN(sizeof(long double)) = 0,
-  (*callback)(void) __attribute__((used)) ALIGN(N) = 0,
-  array[2] ALIGN(8) ALIGN(N) __attribute__((used)) __attribute__((aligned(8))) KEEP = {1, 2};
-int first ALIGN(8) __attribute__((used)) SECTION(.data.objects) = 1, second __attribute__((used));
+  (*callback)(void) __attribute__((used)) ALIGN_AS(int (*)(int)) HEADER(<stdint.h>) = 0,
+  array[2] ALIGN(8) ALIGN(MAX(PLATFORM_CACHE_LINE_ALIGNMENT_BYTES,
+                              MAX(NETWORK_DMA_MINIMUM_ALIGNMENT_BYTES, PLATFORM_CACHE_LINE_ALIGNMENT_BYTES))) __attribute__((used)) __attribute__((aligned(8))) KEEP = {1, 2};
+int first ALIGN(8) __attribute__((used)) SECTION(.data.objects) = 1, second _Pragma("GCC diagnostic push") __attribute__((used));
 
 ---
 
@@ -106,7 +107,18 @@ int first ALIGN(8) __attribute__((used)) SECTION(.data.objects) = 1, second __at
         (call_expression
           (identifier)
           (argument_list
-            (identifier))))
+            (type_descriptor
+              (primitive_type)
+              (abstract_function_declarator
+                (abstract_parenthesized_declarator
+                  (abstract_pointer_declarator))
+                (parameter_list
+                  (parameter_declaration
+                    (primitive_type)))))))
+        (call_expression
+          (identifier)
+          (argument_list
+            (system_lib_string))))
       (number_literal))
     (init_declarator
       (attributed_declarator
@@ -120,7 +132,15 @@ int first ALIGN(8) __attribute__((used)) SECTION(.data.objects) = 1, second __at
         (call_expression
           (identifier)
           (argument_list
-            (identifier)))
+            (call_expression
+              (identifier)
+              (argument_list
+                (identifier)
+                (call_expression
+                  (identifier)
+                  (argument_list
+                    (identifier)
+                    (identifier)))))))
         (attribute_specifier
           (argument_list
             (identifier)))
@@ -156,6 +176,7 @@ int first ALIGN(8) __attribute__((used)) SECTION(.data.objects) = 1, second __at
       (number_literal))
     (attributed_declarator
       (identifier)
+      (pragma_operator)
       (attribute_specifier
         (argument_list
           (identifier))))))
