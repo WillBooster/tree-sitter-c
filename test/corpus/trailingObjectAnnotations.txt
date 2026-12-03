@@ -50,9 +50,11 @@ static int kept __attribute__((used));
 static int initialized __attribute__((used)) = 1,
   *pointer __asm__("object_pointer") __attribute__((used)) ALIGN(sizeof(long double)) = 0,
   (*callback)(void) __attribute__((used)) ALIGN_AS(int (*)(int)) HEADER(<stdint.h>) = 0,
-  array[2] ALIGN(8) ALIGN(MAX(PLATFORM_CACHE_LINE_ALIGNMENT_BYTES,
+  array[2] KEEP ALIGN(8) ALIGN(MAX(PLATFORM_CACHE_LINE_ALIGNMENT_BYTES,
                               MAX(NETWORK_DMA_MINIMUM_ALIGNMENT_BYTES, PLATFORM_CACHE_LINE_ALIGNMENT_BYTES))) __attribute__((used)) __attribute__((aligned(8))) KEEP = {1, 2};
-int first ALIGN(8) __attribute__((used)) SECTION(.data.objects) = 1, second _Pragma("GCC diagnostic push") __attribute__((used));
+int first ALIGN(8) __attribute__((used)) SECTION(.data.objects) ALIGN(BASE_ALIGN \
+  << SHIFT) = 1, second _Pragma("GCC diagnostic push") __attribute__((used));
+int NAME(named, {0}) __attribute__((used)) = 3;
 
 ---
 
@@ -125,6 +127,8 @@ int first ALIGN(8) __attribute__((used)) SECTION(.data.objects) = 1, second _Pra
         (array_declarator
           (identifier)
           (number_literal))
+        (macro_specifier
+          (identifier))
         (call_expression
           (identifier)
           (argument_list
@@ -172,11 +176,30 @@ int first ALIGN(8) __attribute__((used)) SECTION(.data.objects) = 1, second _Pra
           (argument_list
             (field_designator
               (field_identifier))
-            (preproc_arg))))
+            (preproc_arg)))
+        (call_expression
+          (identifier)
+          (argument_list
+            (binary_expression
+              (identifier)
+              (identifier)))))
       (number_literal))
     (attributed_declarator
       (identifier)
       (pragma_operator)
       (attribute_specifier
         (argument_list
-          (identifier))))))
+          (identifier)))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (identifier)
+          (initializer_list
+            (number_literal)))
+        (attribute_specifier
+          (argument_list
+            (identifier))))
+      (number_literal))))

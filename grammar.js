@@ -164,6 +164,7 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [sym('_braced_macro_function_declarator')],
         [$.preproc_argument_list, sym('_string')],
         [$.preproc_argument_list, sym('_raw_string_type_argument')],
         [sym('_preproc_expression'), sym('_type_name_specifier')],
@@ -598,7 +599,7 @@ module.exports = Object.assign(
         sym('preproc_directive'),
         sym('_unterminated_raw_arg'),
         sym('_raw_argument_boundary'),
-        sym('_gnu_suffix_call_start'),
+        sym('_gnu_suffix_start'),
       ],
 
       mergeableExternals: () => [
@@ -618,7 +619,8 @@ module.exports = Object.assign(
         sym('_directive_context'),
         sym('preproc_empty'),
         $.pragma_operator,
-        /\s|\\(?:\r\n?|\n\r?)/,
+        /\s/,
+        token(prec(1, /\\(?:\r\n?|\n\r?)/)),
         $.comment,
       ],
 
@@ -1478,7 +1480,8 @@ module.exports = Object.assign(
         _braced_macro_function_declarator: ($) =>
           seq(
             field('declarator', $.identifier),
-            field('parameters', alias(sym('_braced_macro_attribute_argument_list'), $.parameter_list))
+            field('parameters', alias(sym('_braced_macro_attribute_argument_list'), $.parameter_list)),
+            optional(prec.dynamic(PREC.PAREN_DECLARATOR - 3, sym('_gnu_declarator_suffix')))
           ),
 
         _field_declarator: ($) =>
@@ -1541,7 +1544,7 @@ module.exports = Object.assign(
           return prec.right(
             1,
             seq(
-              optional(seq(sym('_gnu_suffix_call_start'), repeat1(macro))),
+              optional(seq(sym('_gnu_suffix_start'), repeat1(choice(macro, $.macro_specifier)))),
               gnu,
               repeat(choice(gnu, $.attribute_declaration, macro, prec.dynamic(2, $.macro_specifier)))
             )

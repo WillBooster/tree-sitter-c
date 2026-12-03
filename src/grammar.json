@@ -11230,6 +11230,22 @@
             "named": true,
             "value": "parameter_list"
           }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "PREC_DYNAMIC",
+              "value": -13,
+              "content": {
+                "type": "SYMBOL",
+                "name": "_gnu_declarator_suffix"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },
@@ -11848,18 +11864,27 @@
                 "members": [
                   {
                     "type": "SYMBOL",
-                    "name": "_gnu_suffix_call_start"
+                    "name": "_gnu_suffix_start"
                   },
                   {
                     "type": "REPEAT1",
                     "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_object_annotation_call"
-                      },
-                      "named": true,
-                      "value": "call_expression"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_object_annotation_call"
+                          },
+                          "named": true,
+                          "value": "call_expression"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "macro_specifier"
+                        }
+                      ]
                     }
                   }
                 ]
@@ -22861,7 +22886,18 @@
     },
     {
       "type": "PATTERN",
-      "value": "\\s|\\\\(?:\\r\\n?|\\n\\r?)"
+      "value": "\\s"
+    },
+    {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "PATTERN",
+          "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+        }
+      }
     },
     {
       "type": "SYMBOL",
@@ -22869,6 +22905,9 @@
     }
   ],
   "conflicts": [
+    [
+      "_braced_macro_function_declarator"
+    ],
     [
       "preproc_argument_list",
       "_string"
@@ -24102,7 +24141,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_gnu_suffix_call_start"
+      "name": "_gnu_suffix_start"
     }
   ],
   "inline": [

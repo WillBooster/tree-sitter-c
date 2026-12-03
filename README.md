@@ -142,9 +142,9 @@ unanchored macro types globally.
 Without these adapters, braced parameters, default arguments, or direct initializers can become annotations and lose
 their declaration boundaries. Copy the scanner headers from the same published C version
 as the grammar, update its external-token enum, then regenerate the derived parser.
-The `_gnu_suffix_call_start` guard recognizes consecutive calls before a literal GNU attribute or assembler label. All argument groups share a 128-step lookahead budget, which bounds the cost of a long chain or an unmatched parenthesis. Identifiers, whitespace runs, quoted strings and comments inside argument groups each count as one step. A call following a physical attribute uses the argument grammar directly.
+The `_gnu_suffix_start` guard recognizes a sequence of calls and macro-cased bare names before a literal GNU attribute or assembler label. ASCII bare names qualify when written in uppercase or when they begin with two underscores. The sequence shares a 128-step lookahead budget, which bounds the cost of a long chain or an unmatched parenthesis. Identifiers, whitespace runs, quoted strings and comments inside argument groups each count as one step. A call following a physical attribute uses the argument grammar directly.
 
-Scalar and array declarations can carry trailing GNU attributes in an `attributed_declarator`. An `init_declarator` holds the attributed declarator and its initializer, including in a comma-separated list. A call such as `ALIGN(8)` can precede or follow the GNU attribute. A bare marker after the attribute can also stay with the same object. A function declarator can own its attributes directly.
+Scalar and array declarations can carry trailing GNU attributes in an `attributed_declarator`. An `init_declarator` holds the attributed declarator and its initializer, including in a comma-separated list. A call such as `ALIGN(8)` can precede or follow the GNU attribute. A bare marker after the attribute can also stay with the same object. A braced macro used as the complete declarator can own a trailing attribute and initializer. A function declarator can own its attributes directly.
 
 The `_trailing_object_declaration_start` guard checks an object prefix before declaration parsing;
 `_trailing_macro_attribute_name` consumes only the annotation name and preserves its ordinary identifier leaf.
@@ -226,12 +226,7 @@ with its physical directive range. Tag-only declarations retain their top-level 
 declarator. The marker identifier has the ordinary `macro_specifier.name` field. A containing function or field starts at its first annotation.
 Other conditional forms, multiple-marker bodies, adjacent marker blocks and implicit-int prefixes need separate annotation support.
 
-Trailing object annotations support one complete `primitive_type` token, plain pointer stars and an identifier,
-for example `int *value ATTR((1));`. The first argument token after initial parentheses must be numeric,
-a string/character quote, a GNU raw-string encoding prefix or a comma. Comments and whitespace may separate the prefix tokens; the remaining
-arguments use the structural annotation-argument grammar. Sized-only starts such as `unsigned` or `long`,
-qualified/multiword/unknown-type prefixes,
-arrays, parenthesized/function declarators, initializers and multiple declarators need separate support.
+For trailing annotation calls without a literal GNU attribute or assembler label, the macro-only guard handles one uninitialized object with a single `primitive_type` token, optional plain pointer stars and an identifier, as in `int *value ATTR((1));`. Its argument must begin, after any opening parentheses, with a number, a quoted literal, a GNU raw-string prefix or a comma. The rest of the call uses the structural annotation-argument grammar. A literal GNU attribute or assembler label uses the ordinary declarator rules, including arrays, grouped declarators, initializers and comma-separated objects.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
