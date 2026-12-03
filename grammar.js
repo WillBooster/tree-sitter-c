@@ -164,6 +164,7 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [sym('_gnu_declarator_suffix'), $.function_declarator],
         [$._declarator, $._declaration_declarator],
         [$._declarator, $._macro_declaration_declarator],
         [sym('_bare_post_type_markers')],
@@ -1492,12 +1493,12 @@ module.exports = Object.assign(
         abstract_parenthesized_declarator: ($) => prec(1, parenthesizedDeclaratorRule($, $._abstract_declarator)),
 
         attributed_declarator: ($) => seq($._unattributed_declarator, repeat1($.attribute_declaration)),
-        _gnu_attributed_declarator: ($) => {
-          const gnuSuffix = choice($.attribute_specifier, $.gnu_asm_expression);
-          return prec.dynamic(
-            -1,
-            prec.right(seq($._declarator, gnuSuffix, repeat(choice(gnuSuffix, $.attribute_declaration))))
-          );
+        _gnu_attributed_declarator: ($) =>
+          prec.dynamic(-1, prec.right(seq($._declarator, sym('_gnu_declarator_suffix')))),
+        _gnu_declarator_suffix: ($) => {
+          const gnu = choice($.attribute_specifier, $.gnu_asm_expression);
+          const macro = alias($.preproc_call_expression, $.call_expression);
+          return prec.right(1, seq(gnu, repeat(choice(gnu, $.attribute_declaration, macro))));
         },
         attributed_field_declarator: ($) => seq($._unattributed_field_declarator, repeat1($.attribute_declaration)),
         attributed_type_declarator: ($) => seq($._unattributed_type_declarator, repeat1($.attribute_declaration)),
@@ -1587,8 +1588,7 @@ module.exports = Object.assign(
             seq(
               field('declarator', $._declarator),
               field('parameters', $.parameter_list),
-              optional($.gnu_asm_expression),
-              repeat($.attribute_specifier)
+              optional(sym('_gnu_declarator_suffix'))
             )
           ),
 
@@ -1668,6 +1668,7 @@ module.exports = Object.assign(
             $,
             choice(
               alias($._initialized_declarator, $._declarator),
+              alias($._function_declaration_declarator, $.function_declarator),
               alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)
             )
           ),
