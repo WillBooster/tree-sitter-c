@@ -13214,12 +13214,8 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "PREC_DYNAMIC",
-                    "value": 1,
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "type_qualifier"
-                    }
+                    "type": "SYMBOL",
+                    "name": "type_qualifier"
                   },
                   {
                     "type": "SYMBOL",
@@ -13305,12 +13301,8 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "PREC_DYNAMIC",
-                    "value": 1,
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "type_qualifier"
-                    }
+                    "type": "SYMBOL",
+                    "name": "type_qualifier"
                   },
                   {
                     "type": "SYMBOL",
@@ -14407,15 +14399,15 @@
         },
         {
           "type": "STRING",
+          "value": "_Atomic"
+        },
+        {
+          "type": "STRING",
           "value": "__restrict__"
         },
         {
           "type": "STRING",
           "value": "__extension__"
-        },
-        {
-          "type": "STRING",
-          "value": "_Atomic"
         },
         {
           "type": "STRING",
@@ -18967,8 +18959,46 @@
           "name": "compound_literal_expression"
         },
         {
-          "type": "SYMBOL",
-          "name": "identifier"
+          "type": "RESERVED",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          },
+          "context_name": "expression"
+        },
+        {
+          "type": "PREC_DYNAMIC",
+          "value": -3,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "const"
+                },
+                {
+                  "type": "STRING",
+                  "value": "volatile"
+                },
+                {
+                  "type": "STRING",
+                  "value": "restrict"
+                },
+                {
+                  "type": "STRING",
+                  "value": "_Atomic"
+                },
+                {
+                  "type": "STRING",
+                  "value": "__restrict__"
+                }
+              ]
+            },
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
           "type": "ALIAS",
@@ -21187,6 +21217,14 @@
               "type": "CHOICE",
               "members": [
                 {
+                  "type": "PREC_DYNAMIC",
+                  "value": 2,
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "call_expression"
+                  }
+                },
+                {
                   "type": "SYMBOL",
                   "name": "expression"
                 },
@@ -21250,6 +21288,14 @@
                   {
                     "type": "CHOICE",
                     "members": [
+                      {
+                        "type": "PREC_DYNAMIC",
+                        "value": 2,
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "call_expression"
+                        }
+                      },
                       {
                         "type": "SYMBOL",
                         "name": "expression"
@@ -24179,6 +24225,23 @@
   ],
   "conflicts": [
     [
+      "expression",
+      "argument_list"
+    ],
+    [
+      "atomic_type_specifier",
+      "expression"
+    ],
+    [
+      "type_qualifier",
+      "atomic_type_specifier",
+      "expression"
+    ],
+    [
+      "type_qualifier",
+      "expression"
+    ],
+    [
       "_macro_attribute_argument_list",
       "expression"
     ],
@@ -25557,6 +25620,28 @@
       {
         "type": "SYMBOL",
         "name": "primitive_type"
+      }
+    ],
+    "expression": [
+      {
+        "type": "STRING",
+        "value": "const"
+      },
+      {
+        "type": "STRING",
+        "value": "volatile"
+      },
+      {
+        "type": "STRING",
+        "value": "restrict"
+      },
+      {
+        "type": "STRING",
+        "value": "_Atomic"
+      },
+      {
+        "type": "STRING",
+        "value": "__restrict__"
       }
     ]
   }

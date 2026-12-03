@@ -145,15 +145,15 @@ int (CALLING_CONVENTION *slot)(int, storage_t *) __attribute__((used));
             (call_expression
               (identifier)
               (argument_list
-                (call_expression
-                  (call_expression
-                    (identifier)
-                    (argument_list
-                      (pointer_expression
-                        (identifier))))
-                  (argument_list
-                    (type_descriptor
-                      (primitive_type)))))))))
+                (type_descriptor
+                  (type_identifier)
+                  (abstract_function_declarator
+                    (abstract_parenthesized_declarator
+                      (abstract_pointer_declarator
+                        (type_qualifier)))
+                    (parameter_list
+                      (parameter_declaration
+                        (primitive_type))))))))))
       (number_literal))
     (init_declarator
       (attributed_declarator

@@ -14,6 +14,9 @@ const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved
 // oxlint-disable-next-line unicorn/prefer-module -- Tree-sitter loads this grammar as CommonJS.
 const { primitiveTypeKeywords } = require('./src/grammarKeywords.cjs');
 
+const MACRO_CALL_ARGUMENT_PRECEDENCE = 2;
+const C_TYPE_QUALIFIERS = ['const', 'volatile', 'restrict', '_Atomic', '__restrict__'];
+
 const C17_IDENTIFIER_START =
   /[\u{A8}\u{AA}\u{AD}\u{AF}\u{B2}-\u{B5}\u{B7}-\u{BA}\u{BC}-\u{BE}\u{C0}-\u{D6}\u{D8}-\u{F6}\u{F8}-\u{FF}\u{100}-\u{2FF}\u{370}-\u{167F}\u{1681}-\u{180D}\u{180F}-\u{1DBF}\u{1E00}-\u{1FFF}\u{200B}-\u{200D}\u{202A}-\u{202E}\u{203F}-\u{2040}\u{2054}\u{2060}-\u{206F}\u{2070}-\u{20CF}\u{2100}-\u{218F}\u{2460}-\u{24FF}\u{2776}-\u{2793}\u{2C00}-\u{2DFF}\u{2E80}-\u{2FFF}\u{3004}-\u{3007}\u{3021}-\u{302F}\u{3031}-\u{303F}\u{3040}-\u{D7FF}\u{F900}-\u{FD3D}\u{FD40}-\u{FDCF}\u{FDF0}-\u{FE1F}\u{FE30}-\u{FE44}\u{FE47}-\u{FFFD}\u{10000}-\u{1FFFD}\u{20000}-\u{2FFFD}\u{30000}-\u{3FFFD}\u{40000}-\u{4FFFD}\u{50000}-\u{5FFFD}\u{60000}-\u{6FFFD}\u{70000}-\u{7FFFD}\u{80000}-\u{8FFFD}\u{90000}-\u{9FFFD}\u{A0000}-\u{AFFFD}\u{B0000}-\u{BFFFD}\u{C0000}-\u{CFFFD}\u{D0000}-\u{DFFFD}\u{E0000}-\u{EFFFD}]/u;
 const C17_IDENTIFIER_CONTINUE =
@@ -164,6 +167,10 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [$.expression, $.argument_list],
+        [$.atomic_type_specifier, $.expression],
+        [$.type_qualifier, $.atomic_type_specifier, $.expression],
+        [$.type_qualifier, $.expression],
         [sym('_macro_attribute_argument_list'), $.expression],
         [$.abstract_pointer_declarator, sym('_macro_pointer_chain')],
         [$.expression, $.macro_type_specifier],
@@ -693,7 +700,7 @@ module.exports = Object.assign(
         $._abstract_declarator,
       ],
 
-      reserved: { global: () => [], marker: ($) => [$.primitive_type] },
+      reserved: { global: () => [], marker: ($) => [$.primitive_type], expression: () => C_TYPE_QUALIFIERS },
 
       word: ($) => $.identifier,
 
@@ -1355,7 +1362,11 @@ module.exports = Object.assign(
 
         _macro_attribute_argument_list: ($) =>
           macroAttributeArgumentList(
-            choice(prec.dynamic(2, $.call_expression), macroAttributeArgument($), $.system_lib_string)
+            choice(
+              prec.dynamic(MACRO_CALL_ARGUMENT_PRECEDENCE, $.call_expression),
+              macroAttributeArgument($),
+              $.system_lib_string
+            )
           ),
         // A list with a type ranks two below one without, once however many types it has, so a function declarator
         // reading of the same parentheses outranks a trailing annotation only with a type: `int *CC FOO(int)` declares a
@@ -1853,12 +1864,8 @@ module.exports = Object.assign(
 
         type_qualifier: ($) =>
           choice(
-            'const',
-            'volatile',
-            'restrict',
-            '__restrict__',
+            ...C_TYPE_QUALIFIERS,
             '__extension__',
-            '_Atomic',
             '_Noreturn',
             'noreturn',
             '_Nonnull',
@@ -2361,7 +2368,9 @@ module.exports = Object.assign(
             $.call_expression,
             $.field_expression,
             $.compound_literal_expression,
-            $.identifier,
+            // A macro can stringize a qualifier as an identifier. Prefer its C meaning when the same tokens form a type.
+            reserved('expression', $.identifier),
+            prec.dynamic(-MACRO_CALL_ARGUMENT_PRECEDENCE - 1, alias(choice(...C_TYPE_QUALIFIERS), $.identifier)),
             alias('thread_local', $.identifier),
             alias(VA_ARG_KEYWORDS, $.identifier),
             $.number_literal,
@@ -2571,6 +2580,7 @@ module.exports = Object.assign(
         argument_list: ($) =>
           macroAttributeArgumentList(
             choice(
+              prec.dynamic(MACRO_CALL_ARGUMENT_PRECEDENCE, $.call_expression),
               $.expression,
               $.system_lib_string,
               alias(sym('_explicit_macro_type_argument'), $.type_descriptor),
@@ -3038,7 +3048,7 @@ function abstractPointerDeclaratorRule($, declarator) {
         '*',
         repeat($.attribute_declaration),
         repeat($.ms_pointer_modifier),
-        repeat(choice(prec.dynamic(1, $.type_qualifier), $.attribute_specifier, prec(-1, $.ms_call_modifier))),
+        repeat(choice($.type_qualifier, $.attribute_specifier, prec(-1, $.ms_call_modifier))),
         field('declarator', optional(declarator))
       )
     )
