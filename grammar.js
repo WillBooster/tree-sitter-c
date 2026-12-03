@@ -2203,7 +2203,7 @@ module.exports = Object.assign(
               field('initializer', alias($._for_empty_declaration, $.declaration)),
               seq(field('initializer', optional(choice($.expression, $.comma_expression))), ';')
             ),
-            optional(guardedLogicalEdges(field('condition', choice($.expression, $.comma_expression)))),
+            optional(field('condition', guardedLogicalEdges(choice($.expression, $.comma_expression)))),
             ';',
             field('update', optional(choice($.expression, $.comma_expression)))
           ),
