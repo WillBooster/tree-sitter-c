@@ -861,6 +861,8 @@ module.exports = Object.assign(
           choice(
             $.preproc_call,
             $.preproc_include,
+            $.preproc_def,
+            $.preproc_function_def,
             alias(sym('preproc_if_in_enumerator_directives'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_enumerator_directives'), sym('preproc_ifdef'))
           ),

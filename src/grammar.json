@@ -4751,6 +4751,14 @@
           "name": "preproc_include"
         },
         {
+          "type": "SYMBOL",
+          "name": "preproc_def"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "preproc_function_def"
+        },
+        {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
