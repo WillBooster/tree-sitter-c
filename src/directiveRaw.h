@@ -409,12 +409,14 @@ static bool directive_body_comment_opener(DirectiveInput cursor, bool boundary) 
     return next == '*' || (boundary && next == '/');
 }
 
+static bool directive_body_command(DirectiveInput input);
+
 // code-gauge-allow functionNcss -- Physical line boundaries and lexical ownership are tracked together before resuming directive scanning.
 // code-gauge-allow functionCognitiveComplexity -- Recovery observes physical lines in raw text and preserves independently complete C tokens.
 static bool directive_raw_body_splice(DirectiveInput *input) {
     DirectiveInput cursor = *input, boundary = *input;
     directive_next(&cursor);
-    bool first = true, slash = false, joined = false, word = false, token_boundary = true;
+    bool first = true, slash = false, joined = false, word = false, token_boundary = true, declaration = false;
     while (directive_has(&cursor, cursor.index)) {
         DirectiveInput here = cursor;
         int32_t c = directive_physical_next(&cursor);
@@ -429,8 +431,12 @@ static bool directive_raw_body_splice(DirectiveInput *input) {
             slash = false;
             continue;
         }
-        if (first && c == '#') { if (joined) *input = boundary; return joined; }
-        if (first && preproc_word(c, false) && directive_body_declaration(cursor, c)) return false;
+        if (first && c == '#' && directive_body_command(cursor)) {
+            if (joined) *input = boundary;
+            return joined;
+        }
+        if (first && preproc_word(c, false)) declaration |= directive_body_declaration(cursor, c);
+        if (declaration && (c == ';' || c == '{')) return false;
         if (c == '/' && directive_body_comment_opener(cursor, token_boundary)) {
             bool line = false;
             if (!directive_comment(&cursor, &line)) return false;

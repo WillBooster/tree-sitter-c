@@ -1088,6 +1088,14 @@ static void directive_word_run(DirectiveInput *input, DirectiveWord *word, bool 
     for (uint32_t i = 0; i < length && i < significant; i++) directive_word_character(word, directive_character(input, start + i));
 }
 
+static bool directive_body_command(DirectiveInput input) {
+    int32_t c;
+    do c = directive_next(&input); while (directive_horizontal(c));
+    if (!preproc_word(c, false)) return false;
+    DirectiveWord word = directive_word(&input, c, false, true, true);
+    return directive_word_kind(&word) != DIRECTIVE_ORDINARY || !strcmp(word.directive, "else") || !strcmp(word.directive, "endif");
+}
+
 static DirectiveKind directive_word_kind(const DirectiveWord *word) {
     static const struct { const char *name; DirectiveKind kind; } words[sizeof word->directive][4] = {
         [2] = {{"if", DIRECTIVE_CONDITION}},
