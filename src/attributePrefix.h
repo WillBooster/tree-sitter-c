@@ -13,7 +13,7 @@ typedef struct {
 
 typedef struct {
     // An open group links to its parent until its matching closing token replaces that link.
-    uint32_t byte, match, prefix;
+    uint32_t byte, match, enclosing_parenthesis, prefix;
     AttributePrefixNames names;
     int32_t kind;
     bool initializer, suffix_anchor;
@@ -21,7 +21,7 @@ typedef struct {
 
 typedef struct {
     AttributePrefixToken *tokens;
-    uint32_t length, capacity, open;
+    uint32_t length, capacity, open, parenthesis;
     MacroArgumentWord word;
 } AttributePrefixIndex;
 
@@ -44,7 +44,7 @@ static bool attribute_prefix_matches(TSLexer *lexer, unsigned depth, bool after_
     MacroProofMemo *memo = symbols->attribute_prefix_memo;
     uint32_t *entry = attribute_prefix_entry(memo, byte, false);
     if (entry && *entry) return *entry == PREFIX_DIRECT + depth;
-    AttributePrefixIndex index = {.open = SUFFIX_NO};
+    AttributePrefixIndex index = {.open = SUFFIX_NO, .parenthesis = SUFFIX_NO};
     attribute_prefix_index(lexer, &index, symbols);
     uint32_t result = PREFIX_NO;
     if (attribute_prefix_add(&index, PREFIX_OTHER, 0)) {
@@ -123,19 +123,25 @@ static bool attribute_prefix_record(AttributePrefixIndex *index, int32_t kind, u
     uint32_t position = index->length;
     if (!attribute_prefix_add(index, kind, byte)) return false;
     AttributePrefixToken *tokens = index->tokens;
-    switch (kind) {
-        case '(': case '[': case '{':
-            tokens[position].match = index->open;
-            index->open = position;
-            break;
-        case ')': case ']': case '}': {
-            if (index->open == SUFFIX_NO) return kind == ')';
-            AttributePrefixToken *opening = &tokens[index->open];
-            if (kind != (opening->kind == '(' ? ')' : opening->kind + 2)) return false;
-            index->open = opening->match;
-            opening->match = position;
-            break;
+    if (kind == '(' || kind == '[' || kind == '{') {
+        tokens[position].match = index->open;
+        index->open = position;
+        if (kind == '(') {
+            tokens[position].enclosing_parenthesis = index->parenthesis;
+            index->parenthesis = position;
         }
+    } else if (kind == ')' || kind == ']' || kind == '}') {
+        if (kind == ')') {
+            if (index->parenthesis == SUFFIX_NO) return index->open == SUFFIX_NO;
+            // A preprocessing argument may contain unpaired braces or brackets before its closing parenthesis.
+            index->open = index->parenthesis;
+            index->parenthesis = tokens[index->open].enclosing_parenthesis;
+        } else if (index->open == SUFFIX_NO || tokens[index->open].kind + 2 != kind) {
+            return index->parenthesis != SUFFIX_NO;
+        }
+        AttributePrefixToken *opening = &tokens[index->open];
+        index->open = opening->match;
+        opening->match = position;
     }
     return true;
 }
@@ -224,7 +230,7 @@ static bool attribute_prefix_double_bracket(const AttributePrefixToken *tokens, 
 enum { BARE_ATTRIBUTE_EVIDENCE = 2 };
 
 static bool bare_suffix_has_anchor(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool escaped) {
-    AttributePrefixIndex index = {.open = SUFFIX_NO};
+    AttributePrefixIndex index = {.open = SUFFIX_NO, .parenthesis = SUFFIX_NO};
     if (escaped) {
         uint32_t byte = macro_proof_byte(lexer);
         int32_t kind = attribute_prefix_word(lexer, &index.word, true);

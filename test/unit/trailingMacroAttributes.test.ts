@@ -271,6 +271,7 @@ void f(void) {
   auto __attribute__((aligned(1\\\n'6))) spliced NOTE(ALIGNMENT) __attribute__((unused)) = 9;
   auto size_t NOTE(32) __attribute__((unused)) = 10;
   auto ptrdiff_t [[gnu::aligned(16)]] [[maybe_unused]] = 14;
+  auto bracketed NOTE(.data{[hot}]) [[gnu::unused]] = 18;
   typedef int uint32_t;
   auto uint32_t [[gnu::unused]] word NOTE(32) __attribute__((unused)) = 11;
   auto uint32_t empty_marked ${'EMPTY '.repeat(8)}__attribute__((unused)) = 16;
@@ -304,6 +305,7 @@ void f(void) {
       [undefined, 'spliced', '9'],
       [undefined, 'size_t', '10'],
       [undefined, 'ptrdiff_t', '14'],
+      [undefined, 'bracketed', '18'],
       ['uint32_t', 'word', '11'],
       ['uint32_t', 'empty_marked', '16'],
       ['T', 'named', '12'],

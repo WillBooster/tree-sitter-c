@@ -6,7 +6,6 @@ static const uint32_t SUFFIX_NO = UINT32_MAX, SUFFIX_YES = UINT32_MAX - 1;
 
 typedef struct {
     uint32_t byte, parent, successor;
-    int32_t close;
 } ObjectSuffixGroup;
 
 typedef struct {
@@ -20,20 +19,20 @@ static int32_t attribute_prefix_name_kind(const MacroName *name);
 static bool attribute_prefix_bare_name(const MacroName *name);
 static bool attribute_prefix_group_modifier(int32_t kind);
 static bool object_suffix_walk(TSLexer *lexer, ObjectSuffixScan *scan, const MacroAttributeSymbols *symbols);
-static bool object_suffix_start(TSLexer *lexer, ObjectSuffixScan *scan, int32_t close);
+static bool object_suffix_start(TSLexer *lexer, ObjectSuffixScan *scan);
 static bool object_suffix_close(TSLexer *lexer, ObjectSuffixScan *scan, const MacroAttributeSymbols *symbols);
 static uint32_t object_suffix_successor(TSLexer *lexer, ObjectSuffixScan *scan, const MacroAttributeSymbols *symbols);
-static uint32_t object_suffix_bracket(TSLexer *lexer, ObjectSuffixScan *scan, const PragmaTrivia *trivia);
+static uint32_t object_suffix_bracket(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool object_suffix_read_name(TSLexer *lexer, ObjectSuffixScan *scan, MacroName *name, bool escaped);
 static uint32_t object_suffix_link(TSLexer *lexer, ObjectSuffixScan *scan, MacroProofMemo *memo, const MacroName *name);
-static bool object_suffix_open(ObjectSuffixScan *scan, uint32_t byte, int32_t close);
+static bool object_suffix_open(ObjectSuffixScan *scan, uint32_t byte);
 static uint32_t object_suffix_resolve(ObjectSuffixScan *scan, MacroProofMemo *memo);
 
 static bool function_macro_object_suffix(TSLexer *lexer, uint32_t opening, unsigned depth, const MacroAttributeSymbols *symbols) {
     unsigned cached = macro_proof_lookup(symbols->suffix_memo, (MacroProofKey){opening, 0});
     if (cached) return cached == 2;
     ObjectSuffixScan scan = {.current = SUFFIX_NO, .leading_depth = depth};
-    if (!object_suffix_open(&scan, opening, ')')) return false;
+    if (!object_suffix_open(&scan, opening)) return false;
     while (scan.current != SUFFIX_NO && !pragma_eof(lexer) && object_suffix_walk(lexer, &scan, symbols)) {}
     bool accepted = object_suffix_resolve(&scan, symbols->suffix_memo) == SUFFIX_YES;
     free(scan.groups);
@@ -50,17 +49,15 @@ static bool object_suffix_walk(TSLexer *lexer, ObjectSuffixScan *scan, const Mac
     if (token != MACRO_ARGUMENT_PLAIN) return token == MACRO_ARGUMENT_CONSUMED;
     function_macro_argument_word(&scan->word, c);
     switch (c) {
-        case '(': return object_suffix_start(lexer, scan, ')');
-        case '[': return object_suffix_start(lexer, scan, ']');
-        case '{': return object_suffix_start(lexer, scan, '}');
-        case ')': case ']': case '}': return object_suffix_close(lexer, scan, symbols);
+        case '(': return object_suffix_start(lexer, scan);
+        case ')': return object_suffix_close(lexer, scan, symbols);
     }
     lexer->advance(lexer, false);
     return true;
 }
 
-static bool object_suffix_start(TSLexer *lexer, ObjectSuffixScan *scan, int32_t close) {
-    if (!object_suffix_open(scan, macro_proof_byte(lexer), close)) return false;
+static bool object_suffix_start(TSLexer *lexer, ObjectSuffixScan *scan) {
+    if (!object_suffix_open(scan, macro_proof_byte(lexer))) return false;
     lexer->advance(lexer, false);
     return true;
 }
@@ -68,18 +65,15 @@ static bool object_suffix_start(TSLexer *lexer, ObjectSuffixScan *scan, int32_t 
 static bool object_suffix_close(TSLexer *lexer, ObjectSuffixScan *scan, const MacroAttributeSymbols *symbols) {
     uint32_t closed = scan->current;
     ObjectSuffixGroup *group = &scan->groups[closed];
-    if (group->close != lexer->lookahead) return false;
     lexer->advance(lexer, false);
     if (closed == 0 && scan->leading_depth > 1) {
         scan->leading_depth--;
         return true;
     }
     scan->current = group->parent;
-    if (group->close == ')') {
-        // Reading a following macro call can grow the group array.
-        uint32_t successor = object_suffix_successor(lexer, scan, symbols);
-        scan->groups[closed].successor = successor;
-    }
+    // Reading a following macro call can grow the group array.
+    uint32_t successor = object_suffix_successor(lexer, scan, symbols);
+    scan->groups[closed].successor = successor;
     return true;
 }
 
@@ -91,7 +85,7 @@ static uint32_t object_suffix_successor(TSLexer *lexer, ObjectSuffixScan *scan, 
     do {
         switch (escaped ? 0 : lexer->lookahead) {
             case '=': return SUFFIX_YES;
-            case '[': return object_suffix_bracket(lexer, scan, trivia);
+            case '[': return object_suffix_bracket(lexer, trivia);
         }
         char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
         MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
@@ -104,9 +98,9 @@ static uint32_t object_suffix_successor(TSLexer *lexer, ObjectSuffixScan *scan, 
     return SUFFIX_NO;
 }
 
-static uint32_t object_suffix_bracket(TSLexer *lexer, ObjectSuffixScan *scan, const PragmaTrivia *trivia) {
-    if (!object_suffix_start(lexer, scan, ']') || !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '[') return SUFFIX_NO;
-    return SUFFIX_YES;
+static uint32_t object_suffix_bracket(TSLexer *lexer, const PragmaTrivia *trivia) {
+    lexer->advance(lexer, false);
+    return scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '[' ? SUFFIX_YES : SUFFIX_NO;
 }
 
 static bool object_suffix_read_name(TSLexer *lexer, ObjectSuffixScan *scan, MacroName *name, bool escaped) {
@@ -124,12 +118,12 @@ static uint32_t object_suffix_link(TSLexer *lexer, ObjectSuffixScan *scan, Macro
         unsigned cached = macro_proof_lookup(memo, (MacroProofKey){byte, 0});
         if (cached) return cached == 2 ? SUFFIX_YES : SUFFIX_NO;
     }
-    if (!object_suffix_open(scan, byte, ')')) return SUFFIX_NO;
+    if (!object_suffix_open(scan, byte)) return SUFFIX_NO;
     lexer->advance(lexer, false);
     return scan->current;
 }
 
-static bool object_suffix_open(ObjectSuffixScan *scan, uint32_t byte, int32_t close) {
+static bool object_suffix_open(ObjectSuffixScan *scan, uint32_t byte) {
     if (scan->length == scan->capacity) {
         uint32_t next = scan->capacity ? scan->capacity * 2 : 16;
         if (next <= scan->capacity || next >= SUFFIX_YES || (size_t)next > SIZE_MAX / sizeof(*scan->groups)) return false;
@@ -138,7 +132,7 @@ static bool object_suffix_open(ObjectSuffixScan *scan, uint32_t byte, int32_t cl
         scan->groups = groups;
         scan->capacity = next;
     }
-    scan->groups[scan->length] = (ObjectSuffixGroup){byte, scan->current, SUFFIX_NO, close};
+    scan->groups[scan->length] = (ObjectSuffixGroup){byte, scan->current, SUFFIX_NO};
     scan->current = scan->length++;
     return true;
 }
@@ -146,9 +140,8 @@ static bool object_suffix_open(ObjectSuffixScan *scan, uint32_t byte, int32_t cl
 static uint32_t object_suffix_resolve(ObjectSuffixScan *scan, MacroProofMemo *memo) {
     for (uint32_t i = scan->length; i-- > 0;) {
         ObjectSuffixGroup *group = &scan->groups[i];
-        if (group->close != ')') continue;
         if (group->successor < scan->length) group->successor = scan->groups[group->successor].successor;
-        if (group->close == ')') macro_proof_store(memo, (MacroProofKey){group->byte, 0}, group->successor == SUFFIX_YES);
+        macro_proof_store(memo, (MacroProofKey){group->byte, 0}, group->successor == SUFFIX_YES);
     }
     return scan->groups[0].successor;
 }
