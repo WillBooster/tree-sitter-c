@@ -1816,8 +1816,15 @@ module.exports = Object.assign(
             $._trailing_macro_object_declarator,
             choice($.gnu_asm_expression, gnuObjectAttributes($, 'before-initializer'))
           ),
-        _inferred_attributed_init_declarator: ($) =>
-          initDeclaratorRule($, alias(sym('_inferred_attributed_object_declarator'), $.attributed_declarator)),
+        _inferred_init_declarator: ($) =>
+          initDeclaratorRule(
+            $,
+            choice(
+              objectIdentifier($),
+              $.parenthesized_declarator,
+              alias(sym('_inferred_attributed_object_declarator'), $.attributed_declarator)
+            )
+          ),
         _inferred_attributed_object_declarator: ($) =>
           seq(
             $._trailing_macro_object_declarator,
@@ -3276,7 +3283,7 @@ function declarationRule(
             sym('_proved_inferred_auto'),
             alias('auto', $.storage_class_specifier),
             repeat(choice(sym('_declaration_modifiers'), knownMacroSpecifier($))),
-            field('declarator', alias(sym('_inferred_attributed_init_declarator'), $.init_declarator)),
+            field('declarator', alias(sym('_inferred_init_declarator'), $.init_declarator)),
             optional(seq(',', $._declaration_declarators)),
             ';'
           ),

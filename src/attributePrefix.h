@@ -214,6 +214,7 @@ static void attribute_prefix_bare_result(AttributePrefixToken *item, const Attri
 }
 
 static uint32_t attribute_prefix_after_name(const AttributePrefixToken *following) {
+    if (following->kind == ')' && following->names.possible > PREFIX_DIRECT) return following->names.possible;
     // A header can define the spelling as a type; keep that reading when another declarator follows.
     return following->names.possible >= PREFIX_DIRECT ? PREFIX_NO : following->prefix;
 }

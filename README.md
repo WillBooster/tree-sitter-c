@@ -145,7 +145,7 @@ unanchored macro types globally.
 Without these adapters, braced parameters, default arguments, or direct initializers can become annotations and lose
 their declaration boundaries. Copy the scanner headers from the same published C version
 as the grammar, update its external-token enum, then regenerate the derived parser.
-The `_proved_inferred_auto` guard selects an inferred declaration when a named object declarator and a sequence of calls or attributes reach its initializer. Parentheses and C23 bracket attributes can be part of the object declarator.
+The `_proved_inferred_auto` guard selects an inferred declaration when a named object declarator reaches its initializer, directly or through a sequence of calls and attributes. Parentheses and C23 bracket attributes can be part of the object declarator.
 The ordinary declaration rule accepts GNU attributes on each object. Common typedef spellings such as `size_t` can name arrays, pointers and function pointers in these declarations. The `_trailing_macro_attribute_name` token consumes only the annotation name and preserves its ordinary identifier leaf.
 Keep the shared first-word dispatch so a failed lookahead never falls back from an advanced lexer cursor.
 When both post-type guards are valid, prefer the continuation suffix so annotation chains remain on their existing path.

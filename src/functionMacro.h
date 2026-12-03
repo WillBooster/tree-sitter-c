@@ -510,7 +510,7 @@ static MacroTypeResult function_macro_read_inferred_word(TSLexer *lexer, const M
     if (kind == PREFIX_OTHER) return MACRO_TYPE_REJECT;
     *escaped = false;
     if (!function_macro_tail_spacing(lexer, escaped, &symbols->trivia)) return MACRO_TYPE_REJECT;
-    if (lexer->lookahead == '=') return MACRO_TYPE_REJECT;
+    if (lexer->lookahead == '=') return !*escaped && !depth && kind == PREFIX_NAME ? MACRO_TYPE_ACCEPT : MACRO_TYPE_REJECT;
     if (*escaped || lexer->lookahead != '(') {
         if (kind == PREFIX_NAME) return attribute_prefix_matches(lexer, depth, true, byte, symbols) ? MACRO_TYPE_ACCEPT : MACRO_TYPE_REJECT;
         return kind == PREFIX_TYPE ? MACRO_TYPE_REJECT : MACRO_TYPE_CONTINUE;

@@ -282,6 +282,8 @@ void f(void) {
   auto local NOTE({0}) __attribute__((unused)) = 2;
   auto EMPTY counter EMPTY FLAG __attribute__((unused)) = 19;
   auto FLAG (prefixed_counter) EMPTY __attribute__((unused)) = 22;
+  auto EMPTY bare = 23;
+  auto FLAG ((grouped_bare)) = 24;
   auto EMPTY T EMPTY (marked_item) EMPTY __attribute__((unused)) = 20;
   auto __attribute__((aligned(1\\\n'6))) spliced NOTE(ALIGNMENT) __attribute__((unused)) = 9;
   auto size_t NOTE(32) __attribute__((unused)) = 10;
@@ -321,6 +323,8 @@ void f(void) {
       [undefined, 'local', '2'],
       [undefined, 'counter', '19'],
       [undefined, '(prefixed_counter)', '22'],
+      [undefined, 'bare', '23'],
+      [undefined, '((grouped_bare))', '24'],
       ['T', '(marked_item)', '20'],
       [undefined, 'spliced', '9'],
       [undefined, 'size_t', '10'],
