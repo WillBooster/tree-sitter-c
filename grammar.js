@@ -2691,7 +2691,7 @@ function preprocCall($, directive, argument) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'identifier' | 'macro_specifier'>} $
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'identifier' | 'macro_specifier' | 'type_qualifier'>} $
  * @param {import('./types/treeSitterDsl').Rule} ifdef
  * @param {import('./types/treeSitterDsl').Rule} ifndef
  */
@@ -2699,7 +2699,7 @@ function conditionalMacroRule($, ifdef, ifndef) {
   return seq(
     choice(alias(ifdef, '#ifdef'), alias(ifndef, '#ifndef')),
     field('name', $.identifier),
-    $.macro_specifier,
+    choice($.type_qualifier, $.macro_specifier),
     preprocessor('endif')
   );
 }
@@ -2882,7 +2882,8 @@ function typeDefinitionRule($, allowPrefixMarkers) {
     'typedef',
     $._type_definition_type,
     $._type_definition_declarators,
-    repeat($.attribute_specifier),
+    // A marker after a built-in type outranks a trailing annotation, as `FAR` in `typedef char FAR charf;`.
+    repeat(choice($.attribute_specifier, prec.dynamic(-1, $.macro_specifier))),
     ';'
   );
 }

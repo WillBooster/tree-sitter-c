@@ -1348,7 +1348,7 @@ Typedef storage-class ordering
 ================================================================================
 
 const typedef int ConstInt;
-Function *callback;
+ConstInt *callback;
 
 --------------------------------------------------------------------------------
 

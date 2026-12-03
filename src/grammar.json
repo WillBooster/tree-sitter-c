@@ -7274,8 +7274,21 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "attribute_specifier"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "attribute_specifier"
+              },
+              {
+                "type": "PREC_DYNAMIC",
+                "value": -1,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "macro_specifier"
+                }
+              }
+            ]
           }
         },
         {
@@ -7325,8 +7338,21 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "attribute_specifier"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "attribute_specifier"
+              },
+              {
+                "type": "PREC_DYNAMIC",
+                "value": -1,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "macro_specifier"
+                }
+              }
+            ]
           }
         },
         {
@@ -21182,8 +21208,17 @@
           }
         },
         {
-          "type": "SYMBOL",
-          "name": "macro_specifier"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "type_qualifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "macro_specifier"
+            }
+          ]
         },
         {
           "type": "ALIAS",
@@ -21231,8 +21266,17 @@
           }
         },
         {
-          "type": "SYMBOL",
-          "name": "macro_specifier"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "type_qualifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "macro_specifier"
+            }
+          ]
         },
         {
           "type": "ALIAS",

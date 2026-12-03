@@ -220,3 +220,41 @@ int after(void) { return 0; }
     body: (compound_statement
       (return_statement
         (number_literal)))))
+
+================================================================================
+Conditional type qualifiers in declarations and pointers
+================================================================================
+
+static
+#ifndef UNITTESTS
+const
+#endif
+struct provider providers[] = { 0 };
+int *
+#ifdef __clang__
+_Nullable
+#endif
+pointer;
+
+---
+
+(translation_unit
+  (declaration
+    (storage_class_specifier)
+    (preproc_ifdef
+      (identifier)
+      (type_qualifier))
+    (struct_specifier
+      (type_identifier))
+    (init_declarator
+      (array_declarator
+        (identifier))
+      (initializer_list
+        (number_literal))))
+  (declaration
+    (primitive_type)
+    (pointer_declarator
+      (preproc_ifdef
+        (identifier)
+        (type_qualifier))
+      (identifier))))

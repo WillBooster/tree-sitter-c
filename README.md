@@ -206,7 +206,7 @@ The separate `_trailing_macro_modified_declaration` route uses public declaratio
 `_trailing_macro_object_declarator` / `_trailing_macro_pointer_declarator`; adapt these header rules when
 overriding declaration or declarator behavior.
 
-Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier,
+Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier or a single-word type qualifier,
 followed by `#endif` and a declaration prefix. Comments, blank lines and line splices in trivia are accepted.
 Leading markers require a builtin type, or a type alias followed by another identifier or `*`; declaration
 modifiers alone do not establish a type. Known grouped modifiers, pragma extras and bracket attributes are
