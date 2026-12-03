@@ -28,6 +28,7 @@
     "src/functionMacro.h",
     "src/macroProof.h",
     "src/objectSuffix.h",
+    "src/attributePrefix.h",
     "src/conditionalMacro.h",
     "src/directiveFacts.h",
     "src/emptyDirectives.h",

@@ -1701,7 +1701,7 @@ module.exports = Object.assign(
               choice($._bare_first_object_attributes, gnuObjectAttributes($, 'before-initializer'))
             ),
             seq(
-              $._trailing_macro_object_declarator,
+              choice($._trailing_macro_object_declarator, alias($.primitive_type, $.identifier)),
               choice(
                 $.attribute_specifier,
                 $.attribute_declaration,

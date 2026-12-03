@@ -266,6 +266,9 @@ const auto inferred NOTE(ALIGNMENT) __attribute__((unused)) NOTE({0}) NOTE(0) = 
 void f(void) {
   auto local NOTE({0}) __attribute__((unused)) = 2;
   auto __attribute__((aligned(1\\\n'6))) spliced NOTE(ALIGNMENT) __attribute__((unused)) = 9;
+  auto size_t NOTE(32) __attribute__((unused)) = 10;
+  typedef int uint32_t;
+  auto uint32_t [[gnu::unused]] word NOTE(32) __attribute__((unused)) = 11;
   auto T *ptr NOTE(32) __attribute__((unused)) = 0;
   auto T array[1] NOTE(32) __attribute__((unused)) = {0};
 }`)!;
@@ -290,6 +293,8 @@ void f(void) {
       [undefined, 'inferred', '3'],
       [undefined, 'local', '2'],
       [undefined, 'spliced', '9'],
+      [undefined, 'size_t', '10'],
+      ['uint32_t', 'word', '11'],
       ['T', '*ptr', '0'],
       ['T', 'array[1]', '{0}'],
     ]);

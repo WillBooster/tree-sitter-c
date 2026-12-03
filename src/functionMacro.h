@@ -492,7 +492,7 @@ static bool function_macro_encoded_literal(TSLexer *lexer) {
 #include "objectSuffix.h"
 
 static MacroTypeResult function_macro_read_inferred_word(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool *escaped, bool *object, unsigned depth);
-static MacroTypeResult function_macro_inferred_item(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols, bool escaped, bool *object, unsigned depth);
+static MacroTypeResult function_macro_inferred_item(TSLexer *lexer, int32_t kind, const MacroAttributeSymbols *symbols, bool escaped, bool *object, unsigned depth);
 static MacroTypeResult function_macro_inferred_step(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool *escaped, bool *object, unsigned *depth);
 
 static bool function_macro_inferred_prefix(TSLexer *lexer, const MacroAttributeSymbols *symbols) {
@@ -501,7 +501,7 @@ static bool function_macro_inferred_prefix(TSLexer *lexer, const MacroAttributeS
     if (!function_macro_tail_spacing(lexer, &escaped, &symbols->trivia)) return false;
     if (!escaped && lexer->lookahead == '(' && symbols->allow_trailing_name) return false;
     do {
-        if (!escaped && lexer->lookahead == '[') return object_suffix_after_prefix_group(lexer, depth, object, symbols);
+        if (!escaped && lexer->lookahead == '[') return attribute_prefix_matches(lexer, depth, object ? PREFIX_AFTER_NAME : PREFIX_BEFORE_NAME, macro_proof_byte(lexer), symbols);
         MacroTypeResult result = function_macro_inferred_step(lexer, symbols, &escaped, &object, &depth);
         if (result != MACRO_TYPE_CONTINUE) return result == MACRO_TYPE_ACCEPT;
     } while (function_macro_tail_spacing(lexer, &escaped, &symbols->trivia));
@@ -523,16 +523,19 @@ static MacroTypeResult function_macro_inferred_step(TSLexer *lexer, const MacroA
 }
 
 static MacroTypeResult function_macro_read_inferred_word(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool *escaped, bool *object, unsigned depth) {
+    uint32_t byte = macro_proof_byte(lexer);
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
     if (!function_macro_object_word(lexer, &name, *escaped)) return MACRO_TYPE_REJECT;
     *escaped = false;
     if (!function_macro_tail_spacing(lexer, escaped, &symbols->trivia)) return MACRO_TYPE_REJECT;
-    return function_macro_inferred_item(lexer, &name, symbols, *escaped, object, depth);
+    int32_t kind = attribute_prefix_name_kind(&name);
+    if (kind == PREFIX_TYPEDEF_NAME && (*escaped || lexer->lookahead != '('))
+        return attribute_prefix_matches(lexer, depth, PREFIX_AFTER_TYPEDEF, byte, symbols) ? MACRO_TYPE_ACCEPT : MACRO_TYPE_REJECT;
+    return function_macro_inferred_item(lexer, kind, symbols, *escaped, object, depth);
 }
 
-static MacroTypeResult function_macro_inferred_item(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols, bool escaped, bool *object, unsigned depth) {
-    int32_t kind = attribute_prefix_name_kind(name);
+static MacroTypeResult function_macro_inferred_item(TSLexer *lexer, int32_t kind, const MacroAttributeSymbols *symbols, bool escaped, bool *object, unsigned depth) {
     if (escaped || lexer->lookahead != '(') {
         if (kind == PREFIX_TYPE) return MACRO_TYPE_REJECT;
         *object = kind == PREFIX_NAME;
@@ -541,7 +544,7 @@ static MacroTypeResult function_macro_inferred_item(TSLexer *lexer, const MacroN
     if (kind == PREFIX_PRAGMA)
         return function_macro_modifier_balanced(lexer, '(', ')', &symbols->trivia) ? MACRO_TYPE_CONTINUE : MACRO_TYPE_REJECT;
     if (!*object && attribute_prefix_group_modifier(kind))
-        return object_suffix_after_prefix_group(lexer, depth, false, symbols) ? MACRO_TYPE_ACCEPT : MACRO_TYPE_REJECT;
+        return attribute_prefix_matches(lexer, depth, PREFIX_BEFORE_NAME, macro_proof_byte(lexer), symbols) ? MACRO_TYPE_ACCEPT : MACRO_TYPE_REJECT;
     if (!*object && kind == PREFIX_QUALIFIER) return MACRO_TYPE_CONTINUE;
     return *object && !depth && function_macro_suffix_from_open(lexer, symbols, true) ? MACRO_TYPE_ACCEPT : MACRO_TYPE_REJECT;
 }
