@@ -2858,6 +2858,7 @@ module.exports = Object.assign(
         _trailing_macro_specifier: ($) =>
           choice(
             sym('_defined_parameter_annotation'),
+            sym('_defined_empty_macro'),
             trailingAnnotationRule($, (name) => field('name', name))
           ),
 
@@ -3291,7 +3292,7 @@ function parameterDeclaration($, requireName) {
   const grouped = sym('_grouped_parameter_declarator');
   const namedGroup = prec.dynamic(2 - PREC.PAREN_DECLARATOR, field('declarator', grouped));
   const abstract = field('declarator', $._abstract_declarator);
-  const trailing = repeat(choice($.attribute_specifier, annotation));
+  const trailing = repeat(choice($.attribute_specifier, knownMacroSpecifier($)));
   const modifiers = repeat(choice($.type_qualifier, $.attribute_specifier, $.attribute_declaration, annotation));
   return choice(
     seq(

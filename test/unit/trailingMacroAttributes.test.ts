@@ -58,7 +58,8 @@ test('keeps ordinary function names and parameter types distinct from trailing a
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
   const source = `typedef int options_t;
-int *create(options_t *);
+#define EMPTY
+int *create(options_t *, const char **argv EMPTY);
 int *create_int(int);
 int *create_void(void);
 int *factory(int (*callback)(int));
@@ -72,6 +73,9 @@ int run(int value) { return callback(value); }
     expect(
       tree.rootNode.descendantsOfType('function_declarator').map((node) => node.childForFieldName('declarator')?.text)
     ).toEqual(['create', 'create_int', 'create_void', 'factory', '(*callback)', 'literal_type', 'run']);
+    expect(tree.rootNode.descendantsOfType('parameter_declaration')[1]?.childForFieldName('declarator')?.text).toBe(
+      '**argv'
+    );
     expect(tree.rootNode.descendantsOfType('type_identifier').some((node) => node.text === 'options_t')).toBe(true);
     expect(tree.rootNode.descendantsOfType('call_expression').map((node) => node.text)).toEqual(['callback(value)']);
   } finally {
