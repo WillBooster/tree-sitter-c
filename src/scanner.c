@@ -364,7 +364,7 @@ static bool guarded_else_keyword(TSLexer *lexer) {
         if (lexer->lookahead != *keyword) return false;
         lexer->advance(lexer, false);
     }
-    return lexer->lookahead != '\\' && !preproc_word(lexer->lookahead, true);
+    return scan_preproc_splices(lexer) && !preproc_word(lexer->lookahead, true);
 }
 
 // Reads the name of a directive that produces no C tokens, tracking the nesting of conditional groups; fails at a
