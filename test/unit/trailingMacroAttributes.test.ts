@@ -268,6 +268,7 @@ int NOTE(int (*callback)(int) TAIL(3), {0}) prefixed = 8;
 T global NOTE({0}) __attribute__((used)) = 1;
 static int counters SECTION(.data.metrics) __attribute__((used)) = 17;
 static int path SECTION(nested(old\\tools)) __attribute__((used)) = 18;
+int externalized FLAG EXTERNAL __attribute__((unused)) = 21;
 int size_t[2] __attribute__((unused)) = {0};
 int (*uint32_t)(void) __attribute__((unused)) = 0;
 unsigned long typed NOTE(int (*callback)(void) FLAG) __attribute__((used)) NOTE(int result(int arg)) = 7;
@@ -308,6 +309,7 @@ void f(void) {
       ['T', 'global', '1'],
       ['int', 'counters', '17'],
       ['int', 'path', '18'],
+      ['int', 'externalized', '21'],
       ['int', 'size_t[2]', '{0}'],
       ['int', '(*uint32_t)(void)', '0'],
       ['unsigned long', 'typed', '7'],
@@ -433,6 +435,7 @@ test('preserves GNU assembly labels and their fields beside trailing object anno
   const source = `#define LINK_NAME "renamed"
 #define LABEL(x) #x
 #define DECL_LABEL(name, ...) #name
+#define EMPTY
 #define ATTR(...) __attribute__((unused))
 int foo __asm__("bar");
 int *baz asm("qux");
@@ -440,7 +443,7 @@ int a2 __asm("x");
 auto value __asm__(LINK_NAME) __attribute__((used)) = 1;
 int second asm(LABEL(.L) DECL_LABEL(second, .L♥)) __attribute__((used)) = 2;
 static int head [[gnu::used]] = 4, (fourth [[gnu::used]]) __asm__(LABEL(fourth)) = 5;
-int third asm(DECL_LABEL(third, int (*callback)(int))) __attribute__((used)) = 3;
+int third EMPTY asm(DECL_LABEL(third, int (*callback)(int))) __attribute__((used)) = 3;
 int annotated ATTR(.5);
 int after(void) { return 0; }
 `;

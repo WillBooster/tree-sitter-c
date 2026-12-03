@@ -3421,14 +3421,23 @@ function gnuObjectAttributes($, form) {
   const grouped = choice(macro, $.gnu_asm_expression);
   const anchored = seq(choice($.attribute_specifier, $.attribute_declaration), repeat($._object_suffix_element));
   const afterBare = seq(bare, repeat(choice(bare, grouped)));
-  if (form === 'before-initializer')
-    return prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, seq(sym('_bare_object_suffix_start'), afterBare));
-  if (form === 'bare') return prec.right(seq(sym('_bare_object_suffix_start'), afterBare, anchored));
+  const guardedBare = seq(sym('_bare_object_suffix_start'), afterBare);
+  if (form === 'before-initializer') return prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, guardedBare);
+  if (form === 'bare') return prec.right(seq(guardedBare, anchored));
   const tail = choice(seq(optional(afterBare), anchored), prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, afterBare));
   const afterCall = seq(macro, repeat(grouped), optional(tail));
-  if (form === 'known') return prec.right(seq(repeat1(knownMacroSpecifier($)), optional(choice(anchored, afterCall))));
+  const afterAssembler = choice(tail, afterCall);
+  if (form === 'known') {
+    const continuation = choice(
+      anchored,
+      afterCall,
+      seq($.gnu_asm_expression, optional(afterAssembler)),
+      seq(guardedBare, optional(anchored))
+    );
+    return prec.right(seq(repeat1(knownMacroSpecifier($)), optional(continuation)));
+  }
   return prec.right(
-    choice(anchored, sym('_known_object_attributes'), afterCall, seq($.gnu_asm_expression, choice(tail, afterCall)))
+    choice(anchored, sym('_known_object_attributes'), afterCall, seq($.gnu_asm_expression, afterAssembler))
   );
 }
 
