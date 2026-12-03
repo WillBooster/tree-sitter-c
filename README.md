@@ -93,6 +93,9 @@ Keep preprocessor argument/newline handling ahead of annotation lookahead. Appen
 Append `_guarded_else_if`, `_guarded_else_ifdef`, and `_guarded_else_ifndef` after `_raw_argument_boundary`, keep them in
 `mergeableExternals`, and port `scan_guarded_else_opener` with its call in `scan_hash_directive`, which emits them for a
 conditional group whose first C token is `else` so that the group attaches to the preceding if statement.
+`_block_item` is now a choice of `_block_code_item` (declarations and statements) and `_block_directive_item` (directives and
+nested conditional groups), and only the latter may precede an `else_clause` in a guarded arm; filter or override those two
+lists instead of `_block_item`'s members.
 Port `preproc_argument_mode` selection together with `scan_preproc_arg` so tokenized pragmas retain raw bodies.
 Append `_gnu_raw_string_body` and `_raw_macro_type_tail` in their inherited enum slots and port their dispatch from `src/scanner.c`.
 A derived grammar overriding `raw_string_literal` can keep its own body scanner, but must retain the inherited enum slots.
