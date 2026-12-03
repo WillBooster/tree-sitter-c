@@ -89,6 +89,9 @@ static bool scan_conditional_marker(EmptyDirectives *state, TSLexer *lexer, cons
 static bool scan_guarded_else_opener(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word);
 static bool guarded_else_follows(EmptyDirectives *state, TSLexer *lexer);
 static bool skip_directive_line(TSLexer *lexer);
+static bool guarded_else_keyword(TSLexer *lexer);
+static bool guarded_else_skip_directive(EmptyDirectives *state, TSLexer *lexer, unsigned *depth);
+static void skip_directive_quote(TSLexer *lexer, int32_t quote);
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool is_c_space(int32_t c);
@@ -341,15 +344,45 @@ static bool scan_guarded_else_opener(EmptyDirectives *state, TSLexer *lexer, con
     return found;
 }
 
+// Looks for `else` as the first C token of the group, past pragma operators and directives that leave no C tokens:
+// non-conditional directives and nested conditional groups holding only such directives.
 static bool guarded_else_follows(EmptyDirectives *state, TSLexer *lexer) {
-    if (!skip_directive_line(lexer) || !scan_pragma_spacing_with(lexer, &(PragmaTrivia){empty_directives_skip, state})) {
-        return false;
+    const PragmaTrivia trivia = {empty_directives_skip, state};
+    unsigned depth = 0;
+    for (;;) {
+        if (!skip_directive_line(lexer) || !scan_pragma_spacing_with(lexer, &trivia)) return false;
+        while (lexer->lookahead == '_') {
+            if (!scan_pragma_with(lexer, &trivia) || !scan_pragma_spacing_with(lexer, &trivia)) return false;
+        }
+        if (lexer->lookahead != '#') return depth == 0 && guarded_else_keyword(lexer);
+        if (!guarded_else_skip_directive(state, lexer, &depth)) return false;
     }
+}
+
+static bool guarded_else_keyword(TSLexer *lexer) {
     for (const char *keyword = "else"; *keyword; keyword++) {
         if (lexer->lookahead != *keyword) return false;
         lexer->advance(lexer, false);
     }
     return lexer->lookahead != '\\' && !preproc_word(lexer->lookahead, true);
+}
+
+// Reads the name of a directive that produces no C tokens, tracking the nesting of conditional groups; fails at a
+// directive that ends or switches the arm being inspected.
+static bool guarded_else_skip_directive(EmptyDirectives *state, TSLexer *lexer, unsigned *depth) {
+    char word[10] = {0};
+    uint32_t keyword_end = 0;
+    if (!empty_directives_at_start(state, lexer) || !empty_directives_scan_word(lexer, word, sizeof word, &keyword_end) ||
+        !empty_directives_has_keyword_end(state, keyword_end)) return false;
+    if (strcmp(word, "if") == 0 || strcmp(word, "ifdef") == 0 || strcmp(word, "ifndef") == 0) {
+        (*depth)++;
+        return true;
+    }
+    bool ends = strcmp(word, "endif") == 0;
+    if (!ends && strcmp(word, "else") != 0 && strncmp(word, "elif", 4) != 0) return true;
+    if (*depth == 0) return false;
+    if (ends) (*depth)--;
+    return true;
 }
 
 static bool skip_directive_line(TSLexer *lexer) {
@@ -362,8 +395,18 @@ static bool skip_directive_line(TSLexer *lexer) {
         }
         lexer->advance(lexer, false);
         if (c == '\\') scan_preproc_newline(lexer, false);
+        else if (c == '"' || c == '\'') skip_directive_quote(lexer, c);
     }
     return true;
+}
+
+static void skip_directive_quote(TSLexer *lexer, int32_t quote) {
+    while (lexer->lookahead != quote && lexer->lookahead != '\n' && lexer->lookahead != '\r' && !pragma_eof(lexer)) {
+        bool escape = lexer->lookahead == '\\';
+        lexer->advance(lexer, false);
+        if (escape && !scan_preproc_newline(lexer, false) && !pragma_eof(lexer)) lexer->advance(lexer, false);
+    }
+    if (lexer->lookahead == quote) lexer->advance(lexer, false);
 }
 
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash) {

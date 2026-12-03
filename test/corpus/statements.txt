@@ -621,6 +621,14 @@ void f() {
   else if (d) w();
 #endif
   else v();
+  if (a) x();
+#ifdef A
+#define HELPER 1
+  _Pragma("GCC diagnostic push")
+#if B
+#endif
+  else y();
+#endif
 }
 
 ---
@@ -738,4 +746,24 @@ void f() {
           (expression_statement
             (call_expression
               (identifier)
-              (argument_list))))))))
+              (argument_list)))))
+      (if_statement
+        (parenthesized_expression
+          (identifier))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list)))
+        (preproc_ifdef
+          (identifier)
+          (preproc_def
+            (identifier)
+            (preproc_arg))
+          (pragma_operator)
+          (preproc_if
+            (identifier))
+          (else_clause
+            (expression_statement
+              (call_expression
+                (identifier)
+                (argument_list)))))))))

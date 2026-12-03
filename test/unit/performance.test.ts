@@ -185,7 +185,7 @@ test.each(
 
 test.each([
   ['alternatives of one if', 'if (a) x();\n', '#ifdef D\nelse if (b) x();\n#endif\n', ''],
-  ['conditional statements after ifs', '', 'if (a) x();\n#if A /* else */\ny();\n#endif\n', ''],
+  ['conditional statements after ifs', '', 'if (a) x();\n#if A /* else */\n#define Q "/*"\ny();\n#endif\n', ''],
   ['alternatives of nested ifs', '', 'if (a) ', 'x();\n'],
 ])('keeps guarded else clauses approximately linear: %s', { timeout: 60_000 }, (_name, prefix, unit, suffix) => {
   const nested = suffix !== '';
