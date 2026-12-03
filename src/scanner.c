@@ -88,11 +88,9 @@ static bool scan_conditional_lookahead(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_conditional_marker(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool ifdef);
 static bool scan_guarded_else_opener(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word);
 static bool guarded_else_follows(EmptyDirectives *state, TSLexer *lexer);
-static bool skip_directive_line(TSLexer *lexer);
+static bool skip_directive_line(EmptyDirectives *state, TSLexer *lexer);
 static bool guarded_else_keyword(TSLexer *lexer);
 static bool guarded_else_skip_directive(EmptyDirectives *state, TSLexer *lexer, unsigned *depth);
-static void skip_directive_character(TSLexer *lexer, MacroArgumentWord *word);
-static void skip_directive_quote(TSLexer *lexer, int32_t quote);
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool is_c_space(int32_t c);
@@ -351,7 +349,7 @@ static bool guarded_else_follows(EmptyDirectives *state, TSLexer *lexer) {
     const PragmaTrivia trivia = {empty_directives_skip, state};
     unsigned depth = 0;
     for (;;) {
-        if (!skip_directive_line(lexer) || !scan_pragma_spacing_with(lexer, &trivia)) return false;
+        if (!skip_directive_line(state, lexer) || !scan_pragma_spacing_with(lexer, &trivia)) return false;
         while (lexer->lookahead == '_') {
             if (!scan_pragma_with(lexer, &trivia) || !scan_pragma_spacing_with(lexer, &trivia)) return false;
         }
@@ -386,37 +384,19 @@ static bool guarded_else_skip_directive(EmptyDirectives *state, TSLexer *lexer, 
     return true;
 }
 
-static bool skip_directive_line(TSLexer *lexer) {
-    MacroArgumentWord word = {0};
-    while (lexer->lookahead != '\n' && lexer->lookahead != '\r') {
+// Advances past the newline that ends the current directive, as the directive facts record it, so that comments,
+// literals, and raw strings in the directive need no lexing here.
+static bool skip_directive_line(EmptyDirectives *state, TSLexer *lexer) {
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    uint32_t end = 0;
+    if (!empty_directives_directive_end_after(state, position.bytes, &end)) return false;
+    while (position.bytes < end) {
         if (pragma_eof(lexer)) return false;
-        if (lexer->lookahead != '/') {
-            skip_directive_character(lexer, &word);
-            continue;
-        }
-        word = (MacroArgumentWord){0};
-        if (!function_macro_argument_slash(lexer, true)) return false;
-    }
-    return true;
-}
-
-static void skip_directive_character(TSLexer *lexer, MacroArgumentWord *word) {
-    int32_t c = lexer->lookahead;
-    lexer->advance(lexer, false);
-    if (c == '\\' && scan_preproc_newline(lexer, false)) return;
-    // An apostrophe inside a preprocessing number is a digit separator, not a character constant.
-    bool quote = c == '"' || (c == '\'' && !word->number);
-    function_macro_argument_word(word, quote ? ' ' : c);
-    if (quote) skip_directive_quote(lexer, c);
-}
-
-static void skip_directive_quote(TSLexer *lexer, int32_t quote) {
-    while (lexer->lookahead != quote && lexer->lookahead != '\n' && lexer->lookahead != '\r' && !pragma_eof(lexer)) {
-        bool escape = lexer->lookahead == '\\';
         lexer->advance(lexer, false);
-        if (escape && !scan_preproc_newline(lexer, false) && !pragma_eof(lexer)) lexer->advance(lexer, false);
+        lexer->get_position(lexer, &position);
     }
-    if (lexer->lookahead == quote) lexer->advance(lexer, false);
+    return position.bytes == end;
 }
 
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash) {

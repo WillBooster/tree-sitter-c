@@ -629,6 +629,18 @@ void f() {
 #endif
   else y();
 #endif
+  if (a) x();
+#if K == '/*' && YES(R"(
+else {}
+)")
+  y();
+#endif
+  if (a) x();
+#ifdef A
+#include <a/*b.h>
+#define Q R"(" /* )"
+  else y();
+#endif
 }
 
 ---
@@ -762,6 +774,47 @@ void f() {
           (pragma_operator)
           (preproc_if
             (identifier))
+          (else_clause
+            (expression_statement
+              (call_expression
+                (identifier)
+                (argument_list))))))
+      (if_statement
+        (parenthesized_expression
+          (identifier))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list))))
+      (preproc_if
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (char_literal
+              (character)
+              (character)))
+          (call_expression
+            (identifier)
+            (argument_list
+              (raw_string_literal))))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list))))
+      (if_statement
+        (parenthesized_expression
+          (identifier))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list)))
+        (preproc_ifdef
+          (identifier)
+          (preproc_include
+            (system_lib_string))
+          (preproc_def
+            (identifier)
+            (preproc_arg))
           (else_clause
             (expression_statement
               (call_expression
