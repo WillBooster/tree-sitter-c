@@ -547,6 +547,10 @@
           "named": true
         },
         {
+          "type": "field_designator",
+          "named": true
+        },
+        {
           "type": "initializer_list",
           "named": true
         },
@@ -4875,6 +4879,10 @@
     "named": false
   },
   {
+    "type": "##",
+    "named": false
+  },
+  {
     "type": "#define",
     "named": false
   },
@@ -5080,6 +5088,10 @@
   },
   {
     "type": "[",
+    "named": false
+  },
+  {
+    "type": "\\",
     "named": false
   },
   {

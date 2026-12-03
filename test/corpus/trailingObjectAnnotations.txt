@@ -48,10 +48,10 @@ GNU attributes stay with each object declarator
 
 static int kept __attribute__((used));
 static int initialized __attribute__((used)) = 1,
-  *pointer __asm__("object_pointer") __attribute__((used)) ALIGN(8) = 0,
+  *pointer __asm__("object_pointer") __attribute__((used)) ALIGN(sizeof(long double)) = 0,
   (*callback)(void) __attribute__((used)) ALIGN(N) = 0,
   array[2] ALIGN(N) __attribute__((used)) __attribute__((aligned(8))) KEEP = {1, 2};
-int first ALIGN(8) __attribute__((used)) = 1, second __attribute__((used));
+int first ALIGN(8) __attribute__((used)) SECTION(.data.objects) = 1, second __attribute__((used));
 
 ---
 
@@ -87,7 +87,10 @@ int first ALIGN(8) __attribute__((used)) = 1, second __attribute__((used));
         (call_expression
           (identifier)
           (argument_list
-            (number_literal))))
+            (sizeof_expression
+              (type_descriptor
+                (sized_type_specifier
+                  (primitive_type)))))))
       (number_literal))
     (init_declarator
       (function_declarator
@@ -139,7 +142,13 @@ int first ALIGN(8) __attribute__((used)) = 1, second __attribute__((used));
             (number_literal)))
         (attribute_specifier
           (argument_list
-            (identifier))))
+            (identifier)))
+        (call_expression
+          (identifier)
+          (argument_list
+            (field_designator
+              (field_identifier))
+            (preproc_arg))))
       (number_literal))
     (attributed_declarator
       (identifier)

@@ -1,6 +1,7 @@
 // Generated from src/grammar.json by script/generateIdentifierRanges.js.
 export type GrammarRuleName =
   | '_abstract_declarator'
+  | '_annotation_pp_arguments'
   | '_annotation_type_specifier'
   | '_assignment_left_expression'
   | '_attributed_body_statement'
@@ -99,6 +100,7 @@ export type GrammarRuleName =
   | '_non_case_statement'
   | '_non_identifier_type_specifier'
   | '_non_macro_declaration_modifiers'
+  | '_object_annotation_call'
   | '_old_style_declarator'
   | '_old_style_function_declarator'
   | '_old_style_function_definition'

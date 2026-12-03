@@ -67,6 +67,7 @@ static bool function_macro_argument_slash(TSLexer *lexer, bool allow_division);
 static bool function_macro_tail_spacing(TSLexer *lexer, bool *escaped, const PragmaTrivia *trivia);
 static void function_macro_argument_word(MacroArgumentWord *word, int32_t c);
 
+static bool function_macro_local_group(TSLexer *lexer);
 static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool function_macro_object_prefix(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool escaped);
@@ -103,6 +104,38 @@ static inline bool scan_raw_macro_type_tail(TSLexer *lexer, const PragmaTrivia *
     }
     lexer->mark_end(lexer);
     return true;
+}
+
+static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, const PragmaTrivia *trivia) {
+    static const char *const anchors[] = {"__asm", "__asm__", "__attribute", "__attribute__", "asm"};
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true};
+    if (!scan_macro_name_from(lexer, &name, consumed_backslash) || (name.ascii && function_macro_keyword(word))) return false;
+    if (!scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(' || !function_macro_local_group(lexer)) return false;
+    if (!scan_pragma_spacing_with(lexer, trivia)) return false;
+    name = (MacroName){.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+    if (!scan_macro_name_from(lexer, &name, false) || !name.ascii) return false;
+    word[name.length] = '\0';
+    return function_macro_word_in(word, anchors, sizeof(anchors) / sizeof(anchors[0]));
+}
+
+static bool function_macro_local_group(TSLexer *lexer) {
+    lexer->advance(lexer, false);
+    unsigned depth = 1;
+    MacroArgumentWord arg = {0};
+    // A missing closing parenthesis can otherwise make each subsequent declaration scan to the end of the file.
+    for (unsigned remaining = 128; remaining && depth; --remaining) {
+        if (pragma_eof(lexer)) return false;
+        int32_t c = lexer->lookahead;
+        MacroArgumentToken token = function_macro_argument_token(lexer, &arg, NULL);
+        if (token == MACRO_ARGUMENT_INVALID && c != '\\') return false;
+        if (token != MACRO_ARGUMENT_PLAIN) continue;
+        if (c == '(') depth++;
+        if (c == ')') depth--;
+        function_macro_argument_word(&arg, c);
+        lexer->advance(lexer, false);
+    }
+    return depth == 0;
 }
 
 static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols, bool *handled) {

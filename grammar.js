@@ -164,6 +164,11 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [$.preproc_argument_list, sym('_raw_string_type_argument')],
+        [sym('_preproc_expression'), sym('_type_name_specifier')],
+        [sym('_preproc_expression'), sym('_type_name_specifier'), $.expression],
+        [sym('_preproc_expression'), $.expression],
+        [$.preproc_argument_list, $.argument_list],
         [sym('_declarator'), sym('_gnu_attributed_declarator')],
         [$.macro_specifier, sym('_function_macro_specifier')],
         [sym('_gnu_declarator_suffix'), $.function_declarator],
@@ -592,6 +597,7 @@ module.exports = Object.assign(
         sym('preproc_directive'),
         sym('_unterminated_raw_arg'),
         sym('_raw_argument_boundary'),
+        sym('_gnu_suffix_call_start'),
       ],
 
       mergeableExternals: () => [
@@ -1529,16 +1535,32 @@ module.exports = Object.assign(
           ),
         _gnu_declarator_suffix: ($) => {
           const gnu = choice($.attribute_specifier, $.gnu_asm_expression);
-          const macro = alias($.preproc_call_expression, $.call_expression);
+          const macro = alias(sym('_object_annotation_call'), $.call_expression);
           return prec.right(
             1,
             seq(
-              repeat(macro),
+              optional(seq(sym('_gnu_suffix_call_start'), repeat1(macro))),
               gnu,
               repeat(choice(gnu, $.attribute_declaration, macro, prec.dynamic(2, $.macro_specifier)))
             )
           );
         },
+        _object_annotation_call: ($) =>
+          prec(
+            PREC.CALL,
+            seq(
+              field('function', $.identifier),
+              field('arguments', choice($.argument_list, alias(sym('_annotation_pp_arguments'), $.argument_list)))
+            )
+          ),
+        _annotation_pp_arguments: ($) =>
+          seq(
+            '(',
+            choice($.field_designator, seq($.identifier, choice(';', '##', '\\'))),
+            repeat('{'),
+            optional(alias(sym('_raw_macro_type_tail'), $.preproc_arg)),
+            ')'
+          ),
         attributed_field_declarator: ($) => seq($._unattributed_field_declarator, repeat1($.attribute_declaration)),
         attributed_type_declarator: ($) => seq($._unattributed_type_declarator, repeat1($.attribute_declaration)),
 
