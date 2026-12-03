@@ -1079,12 +1079,29 @@ module.exports = Object.assign(
             field('type', choice($.primitive_type, $.sized_type_specifier)),
             alias($._macro_case_macro_specifier, $.macro_specifier)
           ),
-        // A marker after a built-in field type, as `__iomem` in `void __iomem *regs;`, leads a pointer declarator, so a
-        // field name followed by a comma or an annotation stays the declarator.
+        // A macro-cased marker after a built-in field type, as `__iomem` in `void __iomem *regs;`; a lowercase name there
+        // is the declarator, so `int error DEPRECATED;` keeps its trailing annotation.
         _field_post_type_marker: ($) =>
           seq(
             field('type', choice($.primitive_type, alias($._sized_type_name, $.sized_type_specifier))),
-            $.macro_specifier
+            alias($._macro_case_macro_specifier, $.macro_specifier)
+          ),
+        // A macro-cased field name after a built-in type, which lexes as a marker would, as `N` in `int N;`.
+        _macro_case_field_declarator: ($) =>
+          choice(
+            alias($._macro_case_identifier, sym('field_identifier')),
+            alias(
+              prec(
+                1,
+                seq(
+                  field('declarator', sym('_macro_case_field_declarator')),
+                  '[',
+                  field('size', optional(choice($.expression, '*'))),
+                  ']'
+                )
+              ),
+              $.array_declarator
+            )
           ),
 
         _guarded_type_specifiers: ($) =>
@@ -1157,7 +1174,7 @@ module.exports = Object.assign(
         _field_declaration_specifiers: ($) =>
           seq(
             repeat($._declaration_modifiers),
-            field('type', alias($._type_name_specifier, $.type_specifier)),
+            choice(field('type', alias($._type_name_specifier, $.type_specifier)), sym('_field_post_type_marker')),
             repeat($._non_macro_declaration_modifiers)
           ),
 
@@ -1783,21 +1800,22 @@ module.exports = Object.assign(
 
         field_declaration: ($) =>
           seq(
-            choice(
-              seq($._field_declaration_specifiers, optional($._field_declaration_declarator)),
-              seq(
-                repeat($._declaration_modifiers),
-                sym('_field_post_type_marker'),
-                field('declarator', alias($.pointer_field_declarator, $.pointer_declarator))
-              )
-            ),
-            repeat($.macro_specifier),
+            $._field_declaration_specifiers,
+            optional($._field_declaration_declarator),
+            // Ranks below a leading marker, so `int UNUSED x;` names `x`.
+            repeat(prec.dynamic(-3, $.macro_specifier)),
             optional($.attribute_specifier),
             ';'
           ),
         _field_declaration_declarator: ($) =>
           commaSep1(
-            choice(seq(field('declarator', $._field_declarator), optional($.bitfield_clause)), $.bitfield_clause)
+            choice(
+              seq(
+                field('declarator', choice($._field_declarator, sym('_macro_case_field_declarator'))),
+                optional($.bitfield_clause)
+              ),
+              $.bitfield_clause
+            )
           ),
 
         bitfield_clause: ($) => seq(':', $.expression),
