@@ -40,6 +40,7 @@ typedef struct {
     bool allow_object_start;
     TSSymbol braced_start;
     bool allow_braced_start;
+    bool structural_gnu_suffix;
 } MacroAttributeSymbols;
 
 typedef enum {
@@ -68,7 +69,7 @@ static bool function_macro_tail_spacing(TSLexer *lexer, bool *escaped, const Pra
 static void function_macro_argument_word(MacroArgumentWord *word, int32_t c);
 
 static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols, bool *handled);
-static bool function_macro_suffix_element(TSLexer *lexer, const MacroName *name, unsigned *remaining, const PragmaTrivia *trivia);
+static bool function_macro_suffix_element(TSLexer *lexer, const MacroName *name, unsigned *remaining, const MacroAttributeSymbols *symbols);
 static bool function_macro_local_group(TSLexer *lexer, unsigned *remaining, const PragmaTrivia *trivia);
 static bool function_macro_skip_word_or_space(TSLexer *lexer, MacroArgumentWord *word);
 static bool function_macro_bare_suffix(const MacroName *name);
@@ -111,7 +112,6 @@ static inline bool scan_raw_macro_type_tail(TSLexer *lexer, const PragmaTrivia *
 }
 
 static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols) {
-    const PragmaTrivia *trivia = &symbols->trivia;
     static const char *const anchors[] = {"__asm", "__asm__", "__attribute", "__attribute__", "asm"};
     enum { LOOKAHEAD_BUDGET = 128 };
     char word[LOOKAHEAD_BUDGET + 1] = {0};
@@ -123,7 +123,7 @@ static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, c
     unsigned remaining = LOOKAHEAD_BUDGET;
     do {
         if (name.ascii && function_macro_keyword(word)) return false;
-        if (!function_macro_suffix_element(lexer, &name, &remaining, trivia)) return false;
+        if (!function_macro_suffix_element(lexer, &name, &remaining, symbols)) return false;
         name = (MacroName){.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
         if (!scan_macro_name_from(lexer, &name, false)) return false;
         word[name.length] = '\0';
@@ -132,10 +132,11 @@ static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, c
     return false;
 }
 
-static bool function_macro_suffix_element(TSLexer *lexer, const MacroName *name, unsigned *remaining, const PragmaTrivia *trivia) {
+static bool function_macro_suffix_element(TSLexer *lexer, const MacroName *name, unsigned *remaining, const MacroAttributeSymbols *symbols) {
+    const PragmaTrivia *trivia = &symbols->trivia;
     if (*remaining <= name->length + 1 || !scan_pragma_spacing_with(lexer, trivia)) return false;
     *remaining -= name->length + 1;
-    return lexer->lookahead == '(' ? function_macro_local_group(lexer, remaining, trivia) : function_macro_bare_suffix(name);
+    return lexer->lookahead == '(' ? function_macro_local_group(lexer, remaining, trivia) : symbols->structural_gnu_suffix || function_macro_bare_suffix(name);
 }
 
 static bool function_macro_local_group(TSLexer *lexer, unsigned *remaining, const PragmaTrivia *trivia) {

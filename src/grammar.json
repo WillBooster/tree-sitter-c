@@ -11845,6 +11845,36 @@
                   }
                 }
               ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "array_declarator"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "parenthesized_declarator"
+                    }
+                  ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_structural_gnu_suffix_start"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_gnu_suffix_markers"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_gnu_suffix_body"
+                }
+              ]
             }
           ]
         }
@@ -11867,25 +11897,8 @@
                     "name": "_gnu_suffix_start"
                   },
                   {
-                    "type": "REPEAT1",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_object_annotation_call"
-                          },
-                          "named": true,
-                          "value": "call_expression"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "macro_specifier"
-                        }
-                      ]
-                    }
+                    "type": "SYMBOL",
+                    "name": "_gnu_suffix_markers"
                   }
                 ]
               },
@@ -11894,6 +11907,40 @@
               }
             ]
           },
+          {
+            "type": "SYMBOL",
+            "name": "_gnu_suffix_body"
+          }
+        ]
+      }
+    },
+    "_gnu_suffix_markers": {
+      "type": "REPEAT1",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_object_annotation_call"
+            },
+            "named": true,
+            "value": "call_expression"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "macro_specifier"
+          }
+        ]
+      }
+    },
+    "_gnu_suffix_body": {
+      "type": "PREC_RIGHT",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
           {
             "type": "CHOICE",
             "members": [
@@ -22906,6 +22953,10 @@
   ],
   "conflicts": [
     [
+      "_gnu_suffix_body",
+      "function_declarator"
+    ],
+    [
       "_braced_macro_function_declarator"
     ],
     [
@@ -22934,16 +22985,8 @@
       "_macro_attribute_argument_list"
     ],
     [
-      "_declarator",
-      "_gnu_attributed_declarator"
-    ],
-    [
       "macro_specifier",
       "_function_macro_specifier"
-    ],
-    [
-      "_gnu_declarator_suffix",
-      "function_declarator"
     ],
     [
       "_declarator",
@@ -24142,6 +24185,10 @@
     {
       "type": "SYMBOL",
       "name": "_gnu_suffix_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_structural_gnu_suffix_start"
     }
   ],
   "inline": [

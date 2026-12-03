@@ -164,6 +164,7 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
+        [sym('_gnu_suffix_body'), $.function_declarator],
         [sym('_braced_macro_function_declarator')],
         [$.preproc_argument_list, sym('_string')],
         [$.preproc_argument_list, sym('_raw_string_type_argument')],
@@ -171,9 +172,7 @@ module.exports = Object.assign(
         [sym('_preproc_expression'), sym('_type_name_specifier'), $.expression],
         [sym('_preproc_expression'), $.expression],
         [$.preproc_argument_list, $._macro_attribute_argument_list],
-        [sym('_declarator'), sym('_gnu_attributed_declarator')],
         [$.macro_specifier, sym('_function_macro_specifier')],
-        [sym('_gnu_declarator_suffix'), $.function_declarator],
         [$._declarator, $._declaration_declarator],
         [$._declarator, $._macro_declaration_declarator],
         [sym('_bare_post_type_markers')],
@@ -600,6 +599,7 @@ module.exports = Object.assign(
         sym('_unterminated_raw_arg'),
         sym('_raw_argument_boundary'),
         sym('_gnu_suffix_start'),
+        sym('_structural_gnu_suffix_start'),
       ],
 
       mergeableExternals: () => [
@@ -1534,19 +1534,37 @@ module.exports = Object.assign(
             prec.right(
               choice(
                 seq($._declarator, sym('_gnu_declarator_suffix')),
-                seq($.array_declarator, repeat1($.macro_specifier))
+                seq($.array_declarator, repeat1($.macro_specifier)),
+                seq(
+                  choice($.array_declarator, $.parenthesized_declarator),
+                  sym('_structural_gnu_suffix_start'),
+                  sym('_gnu_suffix_markers'),
+                  sym('_gnu_suffix_body')
+                )
               )
             )
           ),
-        _gnu_declarator_suffix: ($) => {
+        _gnu_declarator_suffix: () =>
+          prec.right(
+            1,
+            seq(optional(seq(sym('_gnu_suffix_start'), sym('_gnu_suffix_markers'))), sym('_gnu_suffix_body'))
+          ),
+        _gnu_suffix_markers: ($) =>
+          repeat1(choice(alias(sym('_object_annotation_call'), $.call_expression), $.macro_specifier)),
+        _gnu_suffix_body: ($) => {
           const gnu = choice($.attribute_specifier, $.gnu_asm_expression);
-          const macro = alias(sym('_object_annotation_call'), $.call_expression);
           return prec.right(
             1,
             seq(
-              optional(seq(sym('_gnu_suffix_start'), repeat1(choice(macro, $.macro_specifier)))),
               gnu,
-              repeat(choice(gnu, $.attribute_declaration, macro, prec.dynamic(2, $.macro_specifier)))
+              repeat(
+                choice(
+                  gnu,
+                  $.attribute_declaration,
+                  alias(sym('_object_annotation_call'), $.call_expression),
+                  prec.dynamic(2, $.macro_specifier)
+                )
+              )
             )
           );
         },

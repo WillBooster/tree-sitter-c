@@ -54,6 +54,8 @@ export type GrammarRuleName =
   | '_function_macro_specifier'
   | '_gnu_attributed_declarator'
   | '_gnu_declarator_suffix'
+  | '_gnu_suffix_body'
+  | '_gnu_suffix_markers'
   | '_guarded_init_declarator'
   | '_guarded_initialized_declarator'
   | '_guarded_macro_type_specifier'

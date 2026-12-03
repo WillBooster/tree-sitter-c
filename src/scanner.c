@@ -44,6 +44,7 @@ enum TokenType {
     UNTERMINATED_RAW_ARG,
     RAW_ARGUMENT_BOUNDARY,
     GNU_SUFFIX_START,
+    STRUCTURAL_GNU_SUFFIX_START,
     TOKEN_COUNT
 };
 
@@ -75,6 +76,7 @@ static EmptyDirectives *scanner_directives(CScanner *scanner);
 static bool in_error_recovery(const bool *valid_symbols);
 static inline bool any_preproc_body_valid(const bool *valid_symbols);
 static inline bool any_attribute_valid(const bool *valid_symbols);
+static inline bool gnu_suffix_valid(const bool *valid_symbols);
 static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_symbols);
 static bool scan_extras(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
@@ -207,7 +209,11 @@ static inline bool any_attribute_valid(const bool *valid_symbols) {
         "attribute tokens are contiguous");
     uint32_t bits = 0;
     memcpy(&bits, valid_symbols + FUNCTION_ATTRIBUTE_START, 4);
-    return bits != 0 || valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START] || valid_symbols[GNU_SUFFIX_START];
+    return bits != 0 || valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START] || gnu_suffix_valid(valid_symbols);
+}
+
+static inline bool gnu_suffix_valid(const bool *valid_symbols) {
+    return valid_symbols[GNU_SUFFIX_START] || valid_symbols[STRUCTURAL_GNU_SUFFIX_START];
 }
 
 static bool in_error_recovery(const bool *valid_symbols) {
@@ -223,8 +229,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 36, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and _raw_argument_boundary and _gnu_suffix_start are checked separately");
-    return !valid_symbols[GNU_SUFFIX_START] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 37, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the raw-argument boundary and GNU suffix guards are checked separately");
+    return !gnu_suffix_valid(valid_symbols) && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
 // Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since
@@ -328,6 +334,7 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
         .allow_object_start = valid_symbols[TRAILING_OBJECT_DECLARATION_START],
         .braced_start = BRACED_FUNCTION_ATTRIBUTE_START,
         .allow_braced_start = valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START],
+        .structural_gnu_suffix = valid_symbols[STRUCTURAL_GNU_SUFFIX_START],
     };
     if (can_start_braced) {
         lexer->result_symbol = BRACED_MACRO_TYPE_START;
@@ -341,8 +348,8 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
             token == FUNCTION_ATTRIBUTE_START || token == POST_TYPE_FUNCTION_ATTRIBUTE_START,
             token != FUNCTION_ATTRIBUTE_START, token == TRAILING_MACRO_ATTRIBUTE_NAME, consumed_backslash, &symbols);
     }
-    if (valid_symbols[GNU_SUFFIX_START]) {
-        lexer->result_symbol = GNU_SUFFIX_START;
+    if (gnu_suffix_valid(valid_symbols)) {
+        lexer->result_symbol = symbols.structural_gnu_suffix ? STRUCTURAL_GNU_SUFFIX_START : GNU_SUFFIX_START;
         return function_macro_before_gnu(lexer, consumed_backslash, &symbols);
     }
     if (consumed_backslash) return false;
