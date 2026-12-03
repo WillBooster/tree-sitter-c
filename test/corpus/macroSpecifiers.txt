@@ -640,3 +640,173 @@ int following(void) { return 0; }
     body: (compound_statement
       (return_statement
         (number_literal)))))
+
+================================================================================
+Object-like markers after a built-in return type
+================================================================================
+
+void NORETURN die(const char *message);
+static void CALLBACK on_wait(void *context, BOOLEAN timed_out) {}
+unsigned int WINAPI entry(void *data);
+extern void W32KAPI WINAPI notify(void);
+int plain(int count UNUSED);
+int leading(int __unused count);
+
+---
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          (primitive_type)
+          (pointer_declarator
+            (identifier))))))
+  (function_definition
+    (storage_class_specifier)
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))
+        (parameter_declaration
+          (type_identifier)
+          (identifier))))
+    (compound_statement))
+  (declaration
+    (sized_type_specifier
+      (primitive_type))
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (identifier))))))
+  (declaration
+    (storage_class_specifier)
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier)
+          (macro_specifier
+            (identifier))))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (macro_specifier
+            (identifier))
+          (identifier))))))
+
+================================================================================
+Object-like markers in typedefs, fields, and pointer parameters
+================================================================================
+
+typedef int __bitwise rwf_t;
+typedef char FAR charf;
+struct S { void __iomem *regs, *more; unsigned long __percpu *counts; int __bitwise flags; int error DEPRECATED_MEMBER; int N; char NAME[N]; int OLD [[deprecated]]; u8 __iomem *bytes; };
+long copy(const char __user *buf);
+
+---
+
+(translation_unit
+  (type_definition
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (type_identifier))
+  (type_definition
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (type_identifier))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (macro_specifier
+          (identifier))
+        (pointer_declarator
+          (field_identifier))
+        (pointer_declarator
+          (field_identifier)))
+      (field_declaration
+        (sized_type_specifier)
+        (macro_specifier
+          (identifier))
+        (pointer_declarator
+          (field_identifier)))
+      (field_declaration
+        (primitive_type)
+        (macro_specifier
+          (identifier))
+        (field_identifier))
+      (field_declaration
+        (primitive_type)
+        (field_identifier)
+        (macro_specifier
+          (identifier)))
+      (field_declaration
+        (primitive_type)
+        (field_identifier))
+      (field_declaration
+        (primitive_type)
+        (array_declarator
+          (field_identifier)
+          (identifier)))
+      (field_declaration
+        (primitive_type)
+        (attributed_declarator
+          (field_identifier)
+          (attribute_declaration
+            (attribute
+              (identifier)))))
+      (field_declaration
+        (macro_specifier
+          (identifier))
+        (type_identifier)
+        (pointer_declarator
+          (field_identifier)))))
+  (declaration
+    (sized_type_specifier)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          (primitive_type)
+          (macro_specifier
+            (identifier))
+          (pointer_declarator
+            (identifier)))))))

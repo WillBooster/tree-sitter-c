@@ -50,6 +50,16 @@ test.each([
   }
 );
 
+test.each(['#define M R"(\n', '# /* */ define M R"(\n'])(
+  'recovers an unclosed macro raw string on each line in linear time: %j',
+  { timeout: 60_000 },
+  (line) => {
+    for (const suffix of ['', '#include <stddef.h>\n']) {
+      expectAverageCpuTimeLinear(line.repeat(200) + suffix, line.repeat(2000) + suffix, true);
+    }
+  }
+);
+
 test('keeps the search for a leading comment approximately linear over slashes', { timeout: 60_000 }, () => {
   const small = `${'/ '.repeat(1000)}/**/\nint following;\n`;
   const large = `${'/ '.repeat(10_000)}/**/\nint following;\n`;

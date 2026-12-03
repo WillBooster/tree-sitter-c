@@ -1,6 +1,6 @@
 #include "conditionalMacro.h"
 #include "gnuRawString.h"
-#include "guardedElse.h"
+#include "emptyDirectives.h"
 
 typedef struct {
     EmptyDirectives directives;
@@ -41,18 +41,8 @@ enum TokenType {
     PREPROC_ENDIF,
     PREPROC_PRAGMA,
     PREPROC_DIRECTIVE,
-    FIELD_QUALIFIER_IFDEF,
-    FIELD_QUALIFIER_IFNDEF,
-    GUARDED_ELSE_IF,
-    GUARDED_ELSE_IFDEF,
-    GUARDED_ELSE_IFNDEF,
-    PAIRED_ELSE_IF,
-    PAIRED_ELSE_IFDEF,
-    PAIRED_ELSE_IFNDEF,
-    DIRECT_ELSE_IF,
-    DIRECT_ELSE_IFDEF,
-    DIRECT_ELSE_IFNDEF,
-    GUARDED_ELSE_PROBE,
+    UNTERMINATED_RAW_ARG,
+    RAW_ARGUMENT_BOUNDARY,
     TOKEN_COUNT
 };
 
@@ -109,12 +99,11 @@ void tree_sitter_c_external_scanner_destroy(void *payload) {
     free(scanner);
 }
 
-enum { SERIALIZED_READY = 1, SERIALIZED_ANCHORED = 2, SERIALIZED_GUARD_PROBE = 4 };
+enum { SERIALIZED_READY = 1, SERIALIZED_ANCHORED = 2 };
 
 unsigned tree_sitter_c_external_scanner_serialize(void *payload, char *buffer) {
     const EmptyDirectives *state = scanner_directives(payload);
-    buffer[0] = state ? (state->ready ? SERIALIZED_READY : 0) | (state->anchored ? SERIALIZED_ANCHORED : 0) |
-        (state->guarded_else_probe ? SERIALIZED_GUARD_PROBE : 0) : 0;
+    buffer[0] = state ? (state->ready ? SERIALIZED_READY : 0) | (state->anchored ? SERIALIZED_ANCHORED : 0) : 0;
     return 1;
 }
 
@@ -124,7 +113,6 @@ void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffe
     if (!state) return;
     state->ready = length && (buffer[0] & SERIALIZED_READY);
     state->anchored = length && (buffer[0] & SERIALIZED_ANCHORED);
-    state->guarded_else_probe = length && (buffer[0] & SERIALIZED_GUARD_PROBE);
 }
 
 bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
@@ -158,7 +146,7 @@ static SCANNER_NOINLINE bool scan_c_token_spaced_fast(CScanner *scanner, TSLexer
 
 static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     EmptyDirectives *state = scanner_directives(scanner);
-    if (only_extras_valid(state, valid_symbols)) return scan_extras(scanner, lexer, valid_symbols);
+    if (!valid_symbols[RAW_ARGUMENT_BOUNDARY] && only_extras_valid(state, valid_symbols)) return scan_extras(scanner, lexer, valid_symbols);
     if (state && !state->ready && valid_symbols[DIRECTIVE_CONTEXT]) return empty_directives_initialize(state, lexer, DIRECTIVE_CONTEXT);
     bool error_recovery = in_error_recovery(valid_symbols);
     if (scan_empty_directive_extra(state, lexer, valid_symbols, error_recovery)) return true;
@@ -168,6 +156,12 @@ static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer
 }
 
 static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols) {
+    if (scan_recorded_directive_argument(state, lexer, UNTERMINATED_RAW_ARG, RAW_ARGUMENT_BOUNDARY, PREPROC_DIRECTIVE_ARG)) return true;
+    if (scan_raw_boundary_end(state, lexer)) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = PREPROC_NEWLINE;
+        return true;
+    }
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
     if (!consumed_backslash && lexer->lookahead == '#') return scan_hash_directive(state, lexer, valid_symbols, true);
@@ -204,7 +198,7 @@ static inline bool any_preproc_body_valid(const bool *valid_symbols) {
     uint16_t raw = 0;
     memcpy(&head, valid_symbols + PREPROC_ARG, 5);
     memcpy(&raw, valid_symbols + GNU_RAW_STRING_BODY, 2);
-    return (head | raw) != 0;
+    return (head | raw) != 0 || valid_symbols[RAW_ARGUMENT_BOUNDARY];
 }
 
 static inline bool any_attribute_valid(const bool *valid_symbols) {
@@ -228,7 +222,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 45, "trailing tokens are all extras");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 35, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the caller checks _raw_argument_boundary");
     return state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -286,51 +280,9 @@ static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, 
     return scan_preproc_tokens(state, lexer, valid_symbols);
 }
 
-static bool scan_guarded_else(EmptyDirectives *state, TSLexer *lexer, uint32_t byte, const char *word, TSSymbol symbol, const bool *valid) {
-    TSLexerCheckpoint end;
-    lexer->get_mark_end_checkpoint(lexer, &end);
-    uint8_t alternative = guarded_else_lookup(state, lexer, byte, word);
-    lexer->mark_end_at(lexer, &end);
-    if (alternative < 2) return false;
-    TSSymbol paired = symbol == GUARDED_ELSE_IF ? PAIRED_ELSE_IF : symbol == GUARDED_ELSE_IFDEF ? PAIRED_ELSE_IFDEF : PAIRED_ELSE_IFNDEF;
-    TSSymbol direct = DIRECT_ELSE_IF + (symbol - GUARDED_ELSE_IF);
-    if (alternative == 4 && valid[direct]) symbol = direct;
-    else if (alternative == 3 && valid[paired]) symbol = paired;
-    if (!valid[symbol]) return false;
-    lexer->result_symbol = symbol;
-    return true;
-}
-
-static TSSymbol guarded_else_symbol(const char *word) {
-    if (strcmp(word, "if") == 0) return GUARDED_ELSE_IF;
-    if (strcmp(word, "ifdef") == 0) return GUARDED_ELSE_IFDEF;
-    return strcmp(word, "ifndef") == 0 ? GUARDED_ELSE_IFNDEF : 0;
-}
-
-static bool scan_marker_directive(EmptyDirectives *state, TSLexer *lexer, const char *word, const bool *valid_symbols) {
-    bool ifdef = strcmp(word, "ifdef") == 0;
-    if (!ifdef && strcmp(word, "ifndef") != 0) return false;
-    TSLexerCheckpoint end;
-    lexer->get_mark_end_checkpoint(lexer, &end);
-    const ConditionalMacroSymbols symbols = {
-        .ifdef = CONDITIONAL_MARKER_IFDEF, .ifndef = CONDITIONAL_MARKER_IFNDEF,
-        .leading_ifdef = LEADING_CONDITIONAL_MARKER_IFDEF, .leading_ifndef = LEADING_CONDITIONAL_MARKER_IFNDEF,
-        .qualifier_ifdef = FIELD_QUALIFIER_IFDEF, .qualifier_ifndef = FIELD_QUALIFIER_IFNDEF,
-        .skip_empty = empty_directives_skip, .empty_context = state,
-    };
-    if (scan_conditional_macro_after_keyword(lexer, ifdef, &symbols, valid_symbols)) return true;
-    lexer->mark_end_at(lexer, &end);
-    return false;
-}
-
-// code-gauge-allow functionCognitiveComplexity -- Recovery, alternative and marker tokens are chosen in priority order from the same directive prefix.
 static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery) {
     char word[10] = {0};
     uint32_t keyword_end = 0;
-    TSLexerCheckpoint origin;
-    lexer->get_checkpoint(lexer, &origin);
-    TSLexerPosition start;
-    lexer->get_position(lexer, &start);
     bool at_start = empty_directives_at_start(state, lexer);
     if ((!at_start && !error_recovery) || !empty_directives_scan_word(lexer, word, sizeof word, &keyword_end)) return false;
     if (!at_start || !empty_directives_has_keyword_end(state, keyword_end)) {
@@ -338,26 +290,22 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
         lexer->result_symbol = GNU_RAW_STRING_BODY;
         return true;
     }
+    bool ifdef = strcmp(word, "ifdef") == 0;
     bool conditional = !error_recovery && (valid_symbols[LEADING_CONDITIONAL_MARKER_IFDEF] ||
         valid_symbols[LEADING_CONDITIONAL_MARKER_IFNDEF] || valid_symbols[CONDITIONAL_MARKER_IFDEF] ||
-        valid_symbols[CONDITIONAL_MARKER_IFNDEF] || valid_symbols[FIELD_QUALIFIER_IFDEF] || valid_symbols[FIELD_QUALIFIER_IFNDEF]);
-    TSSymbol guarded = error_recovery ? 0 : guarded_else_symbol(word);
-    if (guarded && (valid_symbols[guarded] || valid_symbols[DIRECT_ELSE_IF + (guarded - GUARDED_ELSE_IF)] || valid_symbols[PAIRED_ELSE_IF] || valid_symbols[PAIRED_ELSE_IFDEF] || valid_symbols[PAIRED_ELSE_IFNDEF])) {
-        uint32_t i = guarded_else_index(&state->directive_starts, start.bytes);
-        bool cached = state->guarded_else && i < state->directive_starts.count && state->guarded_else[i];
-        if (scan_guarded_else(state, lexer, start.bytes, word, guarded, valid_symbols)) return true;
-        if (!cached) {
-            if (conditional && valid_symbols[GUARDED_ELSE_PROBE] && state->guarded_else && i < state->directive_starts.count && state->guarded_else[i]) {
-                lexer->mark_end_at(lexer, &origin);
-                state->guarded_else_probe = !state->guarded_else_probe;
-                lexer->result_symbol = GUARDED_ELSE_PROBE;
-                return true;
-            }
-            return empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
-        }
+        valid_symbols[CONDITIONAL_MARKER_IFNDEF]);
+    if (conditional && (ifdef || strcmp(word, "ifndef") == 0)) {
+        TSLexerCheckpoint end;
+        lexer->get_mark_end_checkpoint(lexer, &end);
+        const ConditionalMacroSymbols symbols = {
+            .ifdef = CONDITIONAL_MARKER_IFDEF, .ifndef = CONDITIONAL_MARKER_IFNDEF,
+            .leading_ifdef = LEADING_CONDITIONAL_MARKER_IFDEF, .leading_ifndef = LEADING_CONDITIONAL_MARKER_IFNDEF,
+            .skip_empty = empty_directives_skip, .empty_context = state,
+        };
+        if (scan_conditional_macro_after_keyword(lexer, ifdef, &symbols, valid_symbols)) return true;
+        lexer->mark_end_at(lexer, &end);
     }
-    return (conditional && scan_marker_directive(state, lexer, word, valid_symbols)) ||
-        empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
+    return empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
 }
 
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash) {
@@ -396,6 +344,19 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
     return scan_preproc_tokens(state, lexer, valid_symbols);
 }
 
+static bool scan_argument_bounds(const EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, TSSymbol argument, bool valid) {
+    // Recovery ends a malformed macro at its boundary. A parse branch that would continue the macro onto the next line
+    // instead receives the newline as an unexpected token, which leaves it to the branch with the missing quote.
+    if ((valid_symbols[PREPROC_NEWLINE] || valid) && scan_raw_boundary_end(state, lexer)) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = PREPROC_NEWLINE;
+        return true;
+    }
+    TSSymbol invalid = valid_symbols[UNTERMINATED_RAW_ARG] ? UNTERMINATED_RAW_ARG : 0;
+    TSSymbol boundary = valid_symbols[RAW_ARGUMENT_BOUNDARY] ? RAW_ARGUMENT_BOUNDARY : 0;
+    return scan_recorded_directive_argument(state, lexer, invalid, boundary, valid ? argument : 0);
+}
+
 // code-gauge-allow functionCognitiveComplexity -- External-token validity selects one preprocessor lexing mode and preserves its token range.
 // code-gauge-allow functionNcss -- External-token validity selects one preprocessor lexing mode and preserves its token range.
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols) {
@@ -404,6 +365,7 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
         valid_symbols[PREPROC_ARG], valid_symbols[PREPROC_DIRECTIVE_ARG], valid_symbols[PREPROC_LPAREN]);
     TSSymbol argument_symbol = directive_text ? PREPROC_DIRECTIVE_ARG : PREPROC_ARG;
     bool argument_valid = valid_symbols[PREPROC_ARG] || directive_text;
+    if (scan_argument_bounds(state, lexer, valid_symbols, argument_symbol, argument_valid)) return true;
     while (valid_symbols[PREPROC_LPAREN] && lexer->lookahead == '\\') {
         lexer->advance(lexer, true);
         if (!scan_preproc_newline(lexer, true)) return false;

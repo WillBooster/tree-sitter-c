@@ -40,6 +40,7 @@ examples/curl/lib/ftp.c
 examples/curl/lib/getinfo.c
 examples/curl/lib/hash.c
 examples/curl/lib/http.c
+examples/curl/lib/http_proxy.c
 examples/curl/lib/idn.c
 examples/curl/lib/if2ip.c
 examples/curl/lib/if2ip.h
@@ -56,6 +57,7 @@ examples/curl/lib/openldap.c
 examples/curl/lib/peer.c
 examples/curl/lib/pingpong.h
 examples/curl/lib/pop3.c
+examples/curl/lib/proxy.c
 examples/curl/lib/rand.c
 examples/curl/lib/rand.h
 examples/curl/lib/ratelimit.c
@@ -74,7 +76,10 @@ examples/curl/lib/url.c
 examples/curl/lib/vauth/digest.c
 examples/curl/lib/vauth/digest_sspi.c
 examples/curl/lib/vauth/gsasl.c
+examples/curl/lib/vdns/asyn-ares.c
+examples/curl/lib/vdns/cf-dns.c
 examples/curl/lib/vdns/dnscache.c
+examples/curl/lib/vdns/doh.c
 examples/curl/lib/vdns/hostip.c
 examples/curl/lib/vdns/hostip4.c
 examples/curl/lib/vquic/cf-ngtcp2-proxy.c
@@ -105,6 +110,7 @@ examples/curl/src/tool_main.c
 examples/curl/src/tool_msgs.c
 examples/curl/src/tool_msgs.h
 examples/curl/src/tool_operate.c
+examples/curl/src/tool_parsecfg.c
 examples/curl/src/tool_setopt.h
 examples/curl/tests/http/testenv/mod_curltest/mod_curltest.c
 examples/curl/tests/libtest/lib1156.c
@@ -114,6 +120,7 @@ examples/curl/tests/libtest/lib1451.c
 examples/curl/tests/libtest/lib1605.c
 examples/curl/tests/libtest/lib1989.c
 examples/curl/tests/libtest/lib2380.c
+examples/curl/tests/libtest/lib2405.c
 examples/curl/tests/libtest/lib3207.c
 examples/curl/tests/libtest/lib3595.c
 examples/curl/tests/libtest/lib3596.c
@@ -217,14 +224,12 @@ examples/curl/tests/unit/unit3306.c
 examples/curl/tests/unit/unit3400.c
 examples/git/add-interactive.c
 examples/git/advice.c
-examples/git/advice.h
 examples/git/apply.c
 examples/git/attr.c
 examples/git/bisect.c
 examples/git/blame.c
 examples/git/bloom.c
 examples/git/branch.c
-examples/git/builtin/am.c
 examples/git/builtin/bisect.c
 examples/git/builtin/blame.c
 examples/git/builtin/branch.c
@@ -254,7 +259,6 @@ examples/git/builtin/mv.c
 examples/git/builtin/name-rev.c
 examples/git/builtin/pack-objects.c
 examples/git/builtin/pack-redundant.c
-examples/git/builtin/pull.c
 examples/git/builtin/push.c
 examples/git/builtin/rebase.c
 examples/git/builtin/receive-pack.c
@@ -290,8 +294,6 @@ examples/git/compat/regex/regex_internal.h
 examples/git/compat/regex/regexec.c
 examples/git/compat/terminal.c
 examples/git/compat/win32/flush.c
-examples/git/compat/win32/headless.c
-examples/git/compat/win32/pthread.h
 examples/git/config.c
 examples/git/contrib/credential/wincred/git-credential-wincred.c
 examples/git/daemon.c
@@ -338,8 +340,7 @@ examples/git/pack-bitmap.c
 examples/git/pack-objects.c
 examples/git/pack-refs.c
 examples/git/packfile.c
-examples/git/parse-options.c
-examples/git/parse-options.h
+examples/git/pager.c
 examples/git/parse.c
 examples/git/patch-ids.c
 examples/git/path-walk.c
@@ -399,6 +400,7 @@ examples/git/t/helper/test-string-list.c
 examples/git/t/helper/test-trace2.c
 examples/git/t/t4051/appended1.c
 examples/git/t/t4051/appended2.c
+examples/git/t/unit-tests/clar/clar.c
 examples/git/t/unit-tests/clar/example/main.c
 examples/git/t/unit-tests/clar/test/main.c
 examples/git/t/unit-tests/clar/test/suites/main.c
@@ -410,8 +412,8 @@ examples/git/trace2.c
 examples/git/trace2/tr2_cfg.c
 examples/git/trailer.c
 examples/git/transport-helper.c
+examples/git/unpack-trees.c
 examples/git/upload-pack.c
-examples/git/usage.c
 examples/git/utf8.c
 examples/git/wt-status.c
 examples/git/xdiff/xdiff.h
@@ -440,19 +442,13 @@ examples/libuv/src/uv-data-getter-setters.c
 examples/libuv/src/win/async.c
 examples/libuv/src/win/fs-fd-hash-inl.h
 examples/libuv/src/win/fs.c
-examples/libuv/src/win/getaddrinfo.c
-examples/libuv/src/win/getnameinfo.c
 examples/libuv/src/win/internal.h
 examples/libuv/src/win/loop-watcher.c
-examples/libuv/src/win/pipe.c
-examples/libuv/src/win/process.c
 examples/libuv/src/win/signal.c
-examples/libuv/src/win/tcp.c
 examples/libuv/src/win/thread.c
 examples/libuv/src/win/tty.c
 examples/libuv/src/win/udp.c
 examples/libuv/src/win/winapi.h
-examples/libuv/src/win/winsock.c
 examples/libuv/test/appcontainer.c
 examples/libuv/test/benchmark-async-pummel.c
 examples/libuv/test/benchmark-async.c
@@ -467,7 +463,6 @@ examples/libuv/test/test-fs.c
 examples/libuv/test/test-ip6-addr.c
 examples/libuv/test/test-ipc-heavy-traffic-deadlock-bug.c
 examples/libuv/test/test-list.h
-examples/libuv/test/test-poll-close-doesnt-corrupt-stack.c
 examples/libuv/test/test-poll-oob.c
 examples/libuv/test/test-poll.c
 examples/libuv/test/test-queue-foreach-delete.c
