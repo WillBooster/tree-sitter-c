@@ -194,16 +194,12 @@ module.exports = Object.assign(
         [$.type_qualifier, $.expression],
         [sym('_macro_attribute_argument_list'), $.expression],
         [$.abstract_pointer_declarator, sym('_macro_pointer_chain')],
-        [$.expression, $.macro_type_specifier],
-        [$.expression, $.va_arg_expression, $.macro_type_specifier],
         [$.type_descriptor, sym('_explicit_macro_type_argument')],
-        [sym('_abstract_declarator'), sym('_explicit_macro_type_argument')],
         [$.type_specifier, $.expression, sym('_empty_type_macro'), $.macro_type_specifier],
         [sym('_type_name_specifier'), sym('_sized_bit_int_type_name'), sym('_sized_bit_int_specifier')],
         [sym('_type_name_specifier'), sym('_explicit_macro_type_argument')],
         [sym('_type_name_specifier'), sym('_sized_type_name'), $.sized_type_specifier],
         [sym('_type_name_specifier'), sym('_macro_initialized_declaration'), sym('_explicit_macro_type_argument')],
-        [$.sized_type_specifier, sym('_explicit_macro_type_argument')],
         [$.pointer_declarator, $.abstract_pointer_declarator, sym('_initialized_pointer_declarator')],
         [sym('_gnu_suffix_body'), $.function_declarator],
         [sym('_braced_macro_function_declarator')],
@@ -1754,8 +1750,6 @@ module.exports = Object.assign(
             )
           ),
 
-        // Outranks the shift into a `function_declarator` (precedence 1) that an identifier after `(*callback)(int)` would
-        // otherwise take, so a trailing marker belongs to the parameter whatever its spelling.
         _marked_parenthesized_pointer: ($) =>
           prec.dynamic(
             2,
@@ -1767,6 +1761,8 @@ module.exports = Object.assign(
             )
           ),
 
+        // Reduce `(*callback)(int)` here so the parameter keeps its trailing marker. The general function_declarator
+        // can shift that marker into the function's annotation list.
         _parameter_function_declarator: ($) =>
           prec.right(
             2,

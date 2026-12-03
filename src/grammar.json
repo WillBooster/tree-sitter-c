@@ -25864,20 +25864,7 @@
       "_macro_pointer_chain"
     ],
     [
-      "expression",
-      "macro_type_specifier"
-    ],
-    [
-      "expression",
-      "va_arg_expression",
-      "macro_type_specifier"
-    ],
-    [
       "type_descriptor",
-      "_explicit_macro_type_argument"
-    ],
-    [
-      "_abstract_declarator",
       "_explicit_macro_type_argument"
     ],
     [
@@ -25903,10 +25890,6 @@
     [
       "_type_name_specifier",
       "_macro_initialized_declaration",
-      "_explicit_macro_type_argument"
-    ],
-    [
-      "sized_type_specifier",
       "_explicit_macro_type_argument"
     ],
     [
