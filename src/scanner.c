@@ -361,6 +361,13 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
 }
 
 static bool scan_argument_bounds(const EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, TSSymbol argument, bool valid) {
+    // Recovery ends a malformed macro at its boundary. A parse branch that would continue the macro onto the next line
+    // instead receives the newline as an unexpected token, which leaves it to the branch with the missing quote.
+    if ((valid_symbols[PREPROC_NEWLINE] || valid) && scan_raw_boundary_end(state, lexer)) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = PREPROC_NEWLINE;
+        return true;
+    }
     TSSymbol invalid = valid_symbols[UNTERMINATED_RAW_ARG] ? UNTERMINATED_RAW_ARG : 0;
     TSSymbol boundary = valid_symbols[RAW_ARGUMENT_BOUNDARY] ? RAW_ARGUMENT_BOUNDARY : 0;
     return scan_recorded_directive_argument(state, lexer, invalid, boundary, valid ? argument : 0);

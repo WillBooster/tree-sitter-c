@@ -438,6 +438,8 @@ test.each([
   ['#undef MSG', 'preproc_call'],
 ])('recovers %j after a macro raw string with no closing delimiter', (directive, type) => {
   for (const body of [
+    '\n',
+    'z\n',
     'unfinished\n',
     'echo first \\\n',
     '# shell comment\necho first \\\n',
