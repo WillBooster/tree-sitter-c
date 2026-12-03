@@ -164,7 +164,10 @@ module.exports = Object.assign(
       name: 'c',
 
       conflicts: ($) => [
-        [sym('_field_post_type_marker'), sym('_type_name_specifier')],
+        [sym('_sized_type_name'), sym('field_declaration')],
+        [sym('_macro_case_field_declarator'), sym('_macro_case_macro_specifier')],
+        [sym('_type_name_specifier'), sym('_sized_type_name'), sym('field_declaration')],
+        [sym('_type_name_specifier'), sym('field_declaration')],
         [sym('_parameter_declaration_specifiers')],
         [sym('_bare_post_type_markers'), $.type_specifier],
         [sym('_parameter_post_type_marker'), $.type_specifier],
@@ -1173,7 +1176,7 @@ module.exports = Object.assign(
         _field_declaration_specifiers: ($) =>
           seq(
             repeat($._declaration_modifiers),
-            choice(field('type', alias($._type_name_specifier, $.type_specifier)), sym('_field_post_type_marker')),
+            field('type', alias($._type_name_specifier, $.type_specifier)),
             repeat($._non_macro_declaration_modifiers)
           ),
 
@@ -1799,8 +1802,23 @@ module.exports = Object.assign(
 
         field_declaration: ($) =>
           seq(
-            $._field_declaration_specifiers,
-            optional($._field_declaration_declarator),
+            choice(
+              seq($._field_declaration_specifiers, optional($._field_declaration_declarator)),
+              seq(
+                repeat($._declaration_modifiers),
+                sym('_field_post_type_marker'),
+                repeat($._non_macro_declaration_modifiers),
+                $._field_declaration_declarator
+              ),
+              seq(
+                repeat($._declaration_modifiers),
+                field('type', choice($.primitive_type, alias($._sized_type_name, $.sized_type_specifier))),
+                repeat($._non_macro_declaration_modifiers),
+                field('declarator', sym('_macro_case_field_declarator')),
+                optional($.bitfield_clause),
+                optional(seq(',', $._field_declaration_declarator))
+              )
+            ),
             // Ranks below a leading marker, so `int UNUSED x;` names `x`.
             repeat(prec.dynamic(-3, $.macro_specifier)),
             optional($.attribute_specifier),
@@ -1808,13 +1826,7 @@ module.exports = Object.assign(
           ),
         _field_declaration_declarator: ($) =>
           commaSep1(
-            choice(
-              seq(
-                field('declarator', choice($._field_declarator, sym('_macro_case_field_declarator'))),
-                optional($.bitfield_clause)
-              ),
-              $.bitfield_clause
-            )
+            choice(seq(field('declarator', $._field_declarator), optional($.bitfield_clause)), $.bitfield_clause)
           ),
 
         bitfield_clause: ($) => seq(':', $.expression),

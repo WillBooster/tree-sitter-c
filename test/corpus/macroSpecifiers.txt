@@ -721,7 +721,7 @@ Object-like markers in typedefs, fields, and pointer parameters
 
 typedef int __bitwise rwf_t;
 typedef char FAR charf;
-struct S { void __iomem *regs, *more; unsigned long __percpu *counts; int __bitwise flags; int error DEPRECATED_MEMBER; int N; char NAME[N]; };
+struct S { void __iomem *regs, *more; unsigned long __percpu *counts; int __bitwise flags; int error DEPRECATED_MEMBER; int N; char NAME[N]; u8 __iomem *bytes; };
 long copy(const char __user *buf);
 
 ---
@@ -771,7 +771,13 @@ long copy(const char __user *buf);
         (primitive_type)
         (array_declarator
           (field_identifier)
-          (identifier)))))
+          (identifier)))
+      (field_declaration
+        (macro_specifier
+          (identifier))
+        (type_identifier)
+        (pointer_declarator
+          (field_identifier)))))
   (declaration
     (sized_type_specifier)
     (function_declarator
