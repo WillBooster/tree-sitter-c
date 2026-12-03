@@ -159,8 +159,10 @@ enum E {
       (preproc_call
         (preproc_directive)
         (preproc_arg))
-      (preproc_call
-        (preproc_directive)
+      (preproc_function_def
+        (identifier)
+        (preproc_params
+          (identifier))
         (preproc_arg))
       (call_expression
         (identifier)

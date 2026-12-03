@@ -426,6 +426,48 @@ test('retains malformed raw delimiters inside opaque replacement lines', () => {
   }
 });
 
+test.each([
+  ['#include <stddef.h>', 'preproc_include'],
+  ['#pragma once', 'preproc_call'],
+  ['#pragma GCC diagnostic pop', 'preproc_call'],
+  ['#undef MSG', 'preproc_call'],
+])('recovers %j after a macro raw string with no closing delimiter', (directive, type) => {
+  for (const body of [
+    '\n',
+    'z\n',
+    'unfinished\n',
+    '\necho first \\\n',
+    '# shell comment\necho first \\\n',
+    '\n  int total = (V) + \\\n',
+    '\n/* comment\necho first \\\n',
+    '\n"hello \\\n',
+    '\n// comment \\\n',
+    '\n# shell comment\n/* unclosed comment\n',
+    '\n/* comment\n# shell comment \\\n',
+    "\nint x = 1'000 + ';' + \\\n",
+  ]) {
+    expectRecoveredDirective(`#define MSG R"tag(${body}${directive}\nint next;\n`, type);
+  }
+});
+
+function expectRecoveredDirective(source: string, type: string): void {
+  const parser = createParser();
+  try {
+    const tree = parser.parse(source)!;
+    try {
+      expect(tree.rootNode.hasError, source).toBe(true);
+      expect(
+        tree.rootNode.namedChildren.slice(-2).map((node) => node.type),
+        source
+      ).toEqual([type, 'declaration']);
+    } finally {
+      tree.delete();
+    }
+  } finally {
+    parser.delete();
+  }
+}
+
 function createParser(): Parser {
   const parser = new Parser();
   parser.setLanguage(language);

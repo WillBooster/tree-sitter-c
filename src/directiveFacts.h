@@ -29,6 +29,7 @@ typedef struct {
     uint8_t **starts, **ends, **comments;
     uint32_t pages;
     DirectiveOffsets directive_starts, directive_ends;
+    DirectiveSpans unclosed_raw, raw_boundaries;
     DirectiveBarriers barriers;
     DirectiveSpans line_ends;
     // `anchored` and `ready` belong to the scanner state: whether the token at the start of the input is out, and
@@ -332,10 +333,13 @@ static void empty_directives_release(EmptyDirectives *state) {
     free(state->directive_starts.items);
     free(state->directive_ends.items);
     free(state->barriers.items);
-    free(state->line_ends.items);
     state->directive_starts = state->directive_ends = (DirectiveOffsets){0};
+    DirectiveSpans *spans[] = {&state->unclosed_raw, &state->raw_boundaries, &state->line_ends};
+    for (unsigned i = 0; i < sizeof spans / sizeof *spans; i++) {
+        free(spans[i]->items);
+        *spans[i] = (DirectiveSpans){0};
+    }
     state->barriers = (DirectiveBarriers){0};
-    state->line_ends = (DirectiveSpans){0};
 }
 
 static void directive_mark_spans(EmptyDirectives *state, DirectiveBuffer *buffer, const DirectiveSpans *spans, uint8_t ***facts) {
@@ -408,14 +412,14 @@ static bool directive_grow_directories(EmptyDirectives *state, uint32_t pages) {
 }
 
 static bool directive_word_continues(DirectiveInput *input, bool number, bool strict_identifier, bool *in_identifier, int32_t *previous) {
-    if (strict_identifier && *in_identifier && directive_consume_ucn(input)) {
+    if (strict_identifier && (*in_identifier || number) && directive_consume_ucn(input)) {
         *previous = 0x80;
         return true;
     }
     int32_t c = directive_peek(input);
     bool exponent_sign = number && (c == '+' || c == '-') &&
         (*previous == 'e' || *previous == 'E' || *previous == 'p' || *previous == 'P');
-    if (!preproc_word(c, true) && !(number && (c == '.' || c == '\'' || exponent_sign))) return false;
+    if (!preproc_word(c, true) && !(number && (c == '.' || exponent_sign || directive_number_separator(*input, c)))) return false;
     if (strict_identifier && !(c != '\\' && preproc_identifier_character(c, true))) *in_identifier = false;
     *previous = directive_next(input);
     return true;
