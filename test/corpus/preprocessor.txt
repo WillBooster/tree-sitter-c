@@ -1508,6 +1508,12 @@ int choose(int a, int b, int c) {
 #endif
     c)
     return 1;
+  if (a
+#ifdef Y
+    || b
+#endif
+    || c)
+    return 2;
   return a ||
 #ifdef Y
     b ||
@@ -1538,6 +1544,16 @@ int choose(int a, int b, int c) {
           (binary_expression
             (identifier)
             (preproc_if
+              (identifier)
+              (identifier))
+            (identifier)))
+        (return_statement
+          (number_literal)))
+      (if_statement
+        (parenthesized_expression
+          (binary_expression
+            (identifier)
+            (preproc_ifdef
               (identifier)
               (identifier))
             (identifier)))
