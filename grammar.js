@@ -1259,7 +1259,7 @@ module.exports = Object.assign(
             repeat(sym('_typedef_annotation'))
           ),
 
-        _type_definition_declarators: ($) => commaSep1(field('declarator', $._type_declarator)),
+        _type_definition_declarators: ($) => commaSep1(declaratorWithKnownMarkers($, $._type_declarator)),
 
         _declaration_modifiers: ($) =>
           choice(
@@ -2108,7 +2108,10 @@ module.exports = Object.assign(
           ),
         _field_declaration_declarator: ($) =>
           commaSep1(
-            choice(seq(field('declarator', $._field_declarator), optional($.bitfield_clause)), $.bitfield_clause)
+            choice(
+              seq(declaratorWithKnownMarkers($, $._field_declarator), optional($.bitfield_clause)),
+              $.bitfield_clause
+            )
           ),
 
         bitfield_clause: ($) => seq(':', $.expression),
@@ -3335,21 +3338,38 @@ function initDeclaratorRule($, declarator) {
 }
 
 /**
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier'>} $
+ * @param {import('./types/treeSitterDsl').Rule} declarator
+ */
+function declaratorWithKnownMarkers($, declarator) {
+  return seq(field('declarator', declarator), repeat(knownMacroSpecifier($)));
+}
+
+/**
  * @param {import('./types/treeSitterDsl').GrammarSymbols<'_declaration_specifiers' | '_non_macro_declaration_modifiers' | 'macro_specifier' | 'type_qualifier' | 'attribute_specifier' | 'attribute_declaration' | 'array_declarator' | '_macro_case_macro_specifier' | '_abstract_declarator'>} $
  * @param {boolean} requireName
  */
 function parameterDeclaration($, requireName) {
   const annotation = alias(sym('_defined_parameter_annotation'), $.macro_specifier);
-  const annotated = sym('_annotated_parameter_declarator');
   const grouped = sym('_grouped_parameter_declarator');
   const namedGroup = prec.dynamic(2 - PREC.PAREN_DECLARATOR, field('declarator', grouped));
   const abstract = field('declarator', $._abstract_declarator);
   const trailing = repeat(choice($.attribute_specifier, knownMacroSpecifier($)));
-  const modifiers = repeat(choice($.type_qualifier, $.attribute_specifier, $.attribute_declaration, annotation));
+  const annotated = choice(
+    sym('_annotated_parameter_declarator'),
+    seq(
+      field('declarator', alias(sym('_grouped_parameter_name'), sym('parenthesized_declarator'))),
+      knownMacroSpecifier($),
+      trailing
+    )
+  );
+  const modifiers = repeat(
+    choice($.type_qualifier, $.attribute_specifier, $.attribute_declaration, knownMacroSpecifier($))
+  );
   return choice(
     seq(
       $._declaration_specifiers,
-      annotation,
+      knownMacroSpecifier($),
       modifiers,
       prec.dynamic(2 - PREC.PAREN_DECLARATOR, field('declarator', choice(grouped, $.array_declarator))),
       trailing
