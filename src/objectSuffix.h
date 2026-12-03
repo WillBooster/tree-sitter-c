@@ -46,6 +46,10 @@ static bool object_suffix_walk(TSLexer *lexer, ObjectSuffixScan *scan, const Mac
     }
     int32_t c = lexer->lookahead;
     MacroArgumentToken token = function_macro_argument_token(lexer, &scan->word, NULL);
+    if (token == MACRO_ARGUMENT_INVALID && c == '\\') {
+        scan->word = (MacroArgumentWord){0};
+        return true;
+    }
     if (token != MACRO_ARGUMENT_PLAIN) return token == MACRO_ARGUMENT_CONSUMED;
     function_macro_argument_word(&scan->word, c);
     switch (c) {

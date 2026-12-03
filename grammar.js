@@ -2568,10 +2568,13 @@ module.exports = Object.assign(
             alias($._asm_string_macro_call, $.call_expression)
           ),
         _asm_string_macro_call: ($) => macroCallArguments($, 'function', $.identifier, sym('_preproc_macro_name')),
-        _proved_preproc_macro_name: ($) =>
-          prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, alias(sym('_trailing_macro_attribute_name'), $.identifier)),
-        _preproc_macro_name: ($) => prec.dynamic(DECLARATOR_FALLBACK_PRECEDENCE, $.identifier),
-        _preproc_macro_arguments: ($) => macroAttributeArgumentList(alias($._preproc_macro_argument, $.preproc_arg)),
+        _proved_preproc_macro_name: ($) => alias(sym('_trailing_macro_attribute_name'), $.identifier),
+        _preproc_macro_name: ($) => $.identifier,
+        _preproc_macro_arguments: ($) =>
+          prec.dynamic(
+            DECLARATOR_FALLBACK_PRECEDENCE,
+            macroAttributeArgumentList(alias($._preproc_macro_argument, $.preproc_arg))
+          ),
         _preproc_macro_argument: ($) => repeat1($._preproc_macro_piece),
         _preproc_macro_piece: ($) =>
           choice(

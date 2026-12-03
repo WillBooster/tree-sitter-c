@@ -267,6 +267,7 @@ typedef int T;
 int NOTE(int (*callback)(int) TAIL(3), {0}) prefixed = 8;
 T global NOTE({0}) __attribute__((used)) = 1;
 static int counters SECTION(.data.metrics) __attribute__((used)) = 17;
+static int path SECTION(nested(old\\tools)) __attribute__((used)) = 18;
 int size_t[2] __attribute__((unused)) = {0};
 int (*uint32_t)(void) __attribute__((unused)) = 0;
 unsigned long typed NOTE(int (*callback)(void) FLAG) __attribute__((used)) NOTE(int result(int arg)) = 7;
@@ -304,6 +305,7 @@ void f(void) {
       ['int', 'prefixed', '8'],
       ['T', 'global', '1'],
       ['int', 'counters', '17'],
+      ['int', 'path', '18'],
       ['int', 'size_t[2]', '{0}'],
       ['int', '(*uint32_t)(void)', '0'],
       ['unsigned long', 'typed', '7'],
