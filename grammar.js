@@ -166,6 +166,7 @@ module.exports = Object.assign(
       conflicts: ($) => [
         [sym('_parameter_declaration_specifiers')],
         [sym('_bare_post_type_markers'), $.type_specifier],
+        [sym('_parameter_post_type_marker'), $.type_specifier],
         [$._declaration_modifiers, $._empty_declaration],
         [$.type_definition, $._declaration_modifiers, $._empty_declaration],
         [
@@ -1049,7 +1050,7 @@ module.exports = Object.assign(
           seq(
             repeat(choice($.type_qualifier, $.macro_specifier, $._leading_conditional_macro_specifier)),
             field('type', $.type_specifier),
-            repeat($.type_qualifier)
+            repeat(choice($.type_qualifier, $.attribute_specifier, $.attribute_declaration))
           ),
         _type_definition_declarators: ($) => commaSep1(field('declarator', $._type_declarator)),
 
@@ -1068,7 +1069,14 @@ module.exports = Object.assign(
           ),
 
         _declaration_specifiers: ($) => declarationSpecifiers($, false, true),
-        _parameter_declaration_specifiers: ($) => declarationSpecifiers($),
+        _parameter_declaration_specifiers: ($) => declarationSpecifiers($, false, 'parameter'),
+        // A macro-cased marker after a built-in parameter type, as `__unused` in `int __unused argc`; a lowercase name
+        // there is the declarator, so `int argc UNUSED` keeps its trailing annotation.
+        _parameter_post_type_marker: ($) =>
+          seq(
+            field('type', choice($.primitive_type, $.sized_type_specifier)),
+            alias($._macro_case_macro_specifier, $.macro_specifier)
+          ),
 
         _guarded_type_specifiers: ($) =>
           prec.dynamic(
@@ -1800,7 +1808,7 @@ module.exports = Object.assign(
             sym('_parameter_declaration_specifiers'),
             choice(
               seq(
-                field('declarator', $._parameter_declarator),
+                field('declarator', choice($._parameter_declarator, $._macro_case_parameter_declarator)),
                 repeat(
                   choice(
                     $.attribute_specifier,
@@ -2639,12 +2647,18 @@ function identifierExcept(words, first, rest) {
  * Build declaration specifiers, optionally retaining real types after a braced group guard.
  * @param {import('./types/treeSitterDsl').GrammarSymbols<'_declaration_specifiers' | '_declaration_modifiers' | 'type_specifier' | '_non_macro_declaration_modifiers'>} $
  * @param {boolean} [braced=false] Enable the guard for declaration owners; parameter and annotation readers keep it off.
+ * @param {boolean | 'parameter'} [marked=false] Accept a marker after a built-in type, macro-cased only in parameters.
  */
 function declarationSpecifiers($, braced = false, marked = false) {
   const specifiers = seq(
     repeat($._declaration_modifiers),
     ...(braced ? [sym('_braced_function_attribute_start')] : []),
-    marked ? choice(field('type', $.type_specifier), sym('_bare_post_type_markers')) : field('type', $.type_specifier),
+    marked
+      ? choice(
+          field('type', $.type_specifier),
+          sym(marked === 'parameter' ? '_parameter_post_type_marker' : '_bare_post_type_markers')
+        )
+      : field('type', $.type_specifier),
     repeat($._non_macro_declaration_modifiers)
   );
   return braced ? choice($._declaration_specifiers, specifiers) : specifiers;

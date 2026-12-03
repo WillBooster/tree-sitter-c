@@ -649,6 +649,7 @@ void NORETURN die(const char *message);
 static void CALLBACK on_wait(void *context, BOOLEAN timed_out) {}
 unsigned int WINAPI entry(void *data);
 int plain(int count UNUSED);
+int leading(int __unused count);
 
 ---
 
@@ -702,4 +703,14 @@ int plain(int count UNUSED);
           (primitive_type)
           (identifier)
           (macro_specifier
-            (identifier)))))))
+            (identifier))))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (macro_specifier
+            (identifier))
+          (identifier))))))

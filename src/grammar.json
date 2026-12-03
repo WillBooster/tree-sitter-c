@@ -8256,8 +8256,21 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "type_qualifier"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "type_qualifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "attribute_specifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "attribute_declaration"
+              }
+            ]
           }
         }
       ]
@@ -8388,12 +8401,21 @@
           }
         },
         {
-          "type": "FIELD",
-          "name": "type",
-          "content": {
-            "type": "SYMBOL",
-            "name": "type_specifier"
-          }
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "SYMBOL",
+                "name": "type_specifier"
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_post_type_marker"
+            }
+          ]
         },
         {
           "type": "REPEAT",
@@ -8401,6 +8423,37 @@
             "type": "SYMBOL",
             "name": "_non_macro_declaration_modifiers"
           }
+        }
+      ]
+    },
+    "_parameter_post_type_marker": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "primitive_type"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "sized_type_specifier"
+              }
+            ]
+          }
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_macro_case_macro_specifier"
+          },
+          "named": true,
+          "value": "macro_specifier"
         }
       ]
     },
@@ -15434,8 +15487,17 @@
                   "type": "FIELD",
                   "name": "declarator",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_parameter_declarator"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_parameter_declarator"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_macro_case_parameter_declarator"
+                      }
+                    ]
                   }
                 },
                 {
@@ -21926,6 +21988,10 @@
     ],
     [
       "_bare_post_type_markers",
+      "type_specifier"
+    ],
+    [
+      "_parameter_post_type_marker",
       "type_specifier"
     ],
     [
