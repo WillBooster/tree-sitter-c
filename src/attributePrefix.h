@@ -33,7 +33,6 @@ static int32_t attribute_prefix_plain_name(TSLexer *lexer, MacroName *name, bool
 static bool attribute_prefix_record(AttributePrefixIndex *index, int32_t kind, uint32_t byte);
 static bool attribute_prefix_add(AttributePrefixIndex *index, int32_t kind, uint32_t byte);
 static void attribute_prefix_resolve(AttributePrefixIndex *index, MacroProofMemo *memo);
-static void attribute_prefix_close(AttributePrefixToken *item, const AttributePrefixToken *next);
 static void attribute_prefix_bare_result(AttributePrefixToken *item, const AttributePrefixToken *next, MacroProofMemo *memo);
 static uint32_t attribute_prefix_after_name(const AttributePrefixToken *following);
 static void attribute_prefix_name_result(AttributePrefixToken *item, AttributePrefixToken *tokens, uint32_t i, uint32_t length);
@@ -184,16 +183,12 @@ static void attribute_prefix_resolve(AttributePrefixIndex *index, MacroProofMemo
         if (item->kind >= PREFIX_NAME && next->kind == '(') attribute_prefix_name_result(item, tokens, i, index->length);
         else if (item->kind >= PREFIX_NAME) attribute_prefix_bare_result(item, next, memo);
         else if (item->kind == '[') attribute_prefix_bracket_result(item, tokens, i, index->length, memo);
-        else if (item->kind == '=') item->initializer = true;
-        else if (item->kind == ')') attribute_prefix_close(item, next);
+        else if (item->kind == '=') {
+            item->initializer = true;
+            item->prefix = PREFIX_DIRECT;
+        } else if (item->kind == ')' && next->prefix >= PREFIX_DIRECT) item->prefix = next->prefix + 1;
         else if (item->kind == '(') attribute_prefix_parenthesis_result(tokens, i, index->length, memo);
     }
-}
-
-static void attribute_prefix_close(AttributePrefixToken *item, const AttributePrefixToken *next) {
-    if (next->prefix >= PREFIX_DIRECT) item->prefix = next->prefix + 1;
-    if (next->kind == '=') item->names.possible = PREFIX_DIRECT + 1;
-    else if (next->kind == ')' && next->names.possible >= PREFIX_DIRECT) item->names.possible = next->names.possible + 1;
 }
 
 static void attribute_prefix_bare_result(AttributePrefixToken *item, const AttributePrefixToken *next, MacroProofMemo *memo) {
@@ -206,15 +201,13 @@ static void attribute_prefix_bare_result(AttributePrefixToken *item, const Attri
     }
     if (item->kind != PREFIX_NAME) return;
     item->names.inferred = attribute_prefix_after_name(next);
-    uint32_t possible = next->kind == '=' ? PREFIX_DIRECT : next->prefix;
-    if (possible > item->names.possible) item->names.possible = possible;
+    if (next->prefix > item->names.possible) item->names.possible = next->prefix;
     uint32_t *entry = attribute_prefix_entry(memo, item->byte, true);
     if (entry) *entry = item->names.inferred;
     item->initializer = next->initializer;
 }
 
 static uint32_t attribute_prefix_after_name(const AttributePrefixToken *following) {
-    if (following->kind == ')' && following->names.possible > PREFIX_DIRECT) return following->names.possible;
     // A header can define the spelling as a type; keep that reading when another declarator follows.
     return following->names.possible >= PREFIX_DIRECT ? PREFIX_NO : following->prefix;
 }
