@@ -583,3 +583,159 @@ int classify(int x) {
           (case_statement
             (return_statement
               (number_literal))))))))
+
+================================================================================
+Conditional else clauses attach to their if statements
+================================================================================
+
+void f() {
+  if (a) if (b) first();
+#ifdef DEBUG
+  else second();
+#endif
+  if (c) first();
+#ifdef DEBUG
+  second();
+#endif
+  if (a) {
+  }
+#if defined(X) /* comment */
+  else if (b) {
+  }
+#endif
+  else {
+  }
+  if (a) x();
+#ifndef D
+  else y();
+#else
+  else z();
+#endif
+  if (a) x();
+#if A
+  else if (b) y();
+#elif B
+  else if (c) z();
+#endif
+#ifdef E
+  else if (d) w();
+#endif
+  else v();
+}
+
+---
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (if_statement
+        (parenthesized_expression
+          (identifier))
+        (if_statement
+          (parenthesized_expression
+            (identifier))
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list)))
+          (preproc_ifdef
+            (identifier)
+            (else_clause
+              (expression_statement
+                (call_expression
+                  (identifier)
+                  (argument_list)))))))
+      (if_statement
+        (parenthesized_expression
+          (identifier))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list))))
+      (preproc_ifdef
+        (identifier)
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list))))
+      (if_statement
+        (parenthesized_expression
+          (identifier))
+        (compound_statement)
+        (preproc_if
+          (preproc_defined
+            (identifier))
+          (comment)
+          (else_clause
+            (if_statement
+              (parenthesized_expression
+                (identifier))
+              (compound_statement))))
+        (else_clause
+          (compound_statement)))
+      (if_statement
+        (parenthesized_expression
+          (identifier))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list)))
+        (preproc_ifdef
+          (identifier)
+          (else_clause
+            (expression_statement
+              (call_expression
+                (identifier)
+                (argument_list))))
+          (preproc_else
+            (else_clause
+              (expression_statement
+                (call_expression
+                  (identifier)
+                  (argument_list)))))))
+      (if_statement
+        (parenthesized_expression
+          (identifier))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list)))
+        (preproc_if
+          (identifier)
+          (else_clause
+            (if_statement
+              (parenthesized_expression
+                (identifier))
+              (expression_statement
+                (call_expression
+                  (identifier)
+                  (argument_list)))))
+          (preproc_elif
+            (identifier)
+            (else_clause
+              (if_statement
+                (parenthesized_expression
+                  (identifier))
+                (expression_statement
+                  (call_expression
+                    (identifier)
+                    (argument_list)))))))
+        (preproc_ifdef
+          (identifier)
+          (else_clause
+            (if_statement
+              (parenthesized_expression
+                (identifier))
+              (expression_statement
+                (call_expression
+                  (identifier)
+                  (argument_list))))))
+        (else_clause
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list))))))))

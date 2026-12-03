@@ -183,6 +183,18 @@ test.each(
   expectAverageCpuTimeLinear(small, large, expectedError);
 });
 
+test.each([
+  ['alternatives of one if', 'if (a) x();\n', '#ifdef D\nelse if (b) x();\n#endif\n', ''],
+  ['conditional statements after ifs', '', 'if (a) x();\n#if A /* else */\ny();\n#endif\n', ''],
+  ['alternatives of nested ifs', '', 'if (a) ', 'x();\n'],
+])('keeps guarded else clauses approximately linear: %s', { timeout: 60_000 }, (_name, prefix, unit, suffix) => {
+  const nested = suffix !== '';
+  const alternatives = (count: number): string => (nested ? '#ifdef D\nelse x();\n#endif\n'.repeat(count) : '');
+  const source = (count: number): string =>
+    `void f(void) {\n${prefix}${unit.repeat(count)}${suffix}${alternatives(count)}}\n`;
+  expectAverageCpuTimeLinear(source(200), source(2000));
+});
+
 function attributedSwitchSource(count: number): string {
   return `void f(int x){switch(x){${Array.from({ length: count }, (_, index) => `case ${index}: [[a]] x++; break;`).join('')}}}`;
 }
