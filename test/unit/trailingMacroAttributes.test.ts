@@ -266,6 +266,7 @@ test('keeps named objects before braced annotations in typedef and inferred decl
 typedef int T;
 int NOTE(int (*callback)(int) TAIL(3), {0}) prefixed = 8;
 T global NOTE({0}) __attribute__((used)) = 1;
+T EMPTY FLAG typed_marker __attribute__((used)) = 26;
 static int counters SECTION(.data.metrics) __attribute__((used)) = 17;
 static int path SECTION(nested(old\\tools)) __attribute__((used)) = 18;
 int externalized FLAG EXTERNAL __attribute__((unused)) = 21;
@@ -311,6 +312,7 @@ void f(void) {
     ).toEqual([
       ['int', 'prefixed', '8'],
       ['T', 'global', '1'],
+      ['T', 'typed_marker', '26'],
       ['int', 'counters', '17'],
       ['int', 'path', '18'],
       ['int', 'externalized', '21'],

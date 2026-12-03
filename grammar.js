@@ -482,10 +482,9 @@ module.exports = Object.assign(
         [$.type_specifier, $.sized_type_specifier],
         [$.type_specifier, $._sized_bit_int_specifier],
         [sym('_bare_post_type_markers')],
+        [sym('_bare_post_type_markers'), $.type_specifier],
+        [sym('_bare_post_type_markers'), $.macro_specifier],
         [sym('_bare_post_type_markers'), sym('storage_class_specifier')],
-        [sym('_bare_post_type_markers'), sym('_statement_declaration'), sym('storage_class_specifier')],
-        [sym('_bare_post_type_markers'), sym('_trailing_macro_object_declarator')],
-        [sym('_bare_post_type_markers'), $.declaration, $.storage_class_specifier],
         [sym('_type_name_specifier'), sym('sized_type_specifier')],
         [sym('_type_name_specifier'), sym('_sized_type_name'), sym('sized_type_specifier')],
         [sym('_declaration_modifiers'), sym('field_declaration')],
@@ -1094,37 +1093,28 @@ module.exports = Object.assign(
             $.sized_type_specifier,
             alias($._sized_bit_int_specifier, $.sized_type_specifier)
           ),
-        _bare_post_type_markers: ($) =>
-          choice(
+        _bare_post_type_markers: ($) => {
+          const known = knownMacroSpecifier($);
+          const modifier = choice(known, $.type_qualifier, $.attribute_specifier, $.attribute_declaration);
+          return choice(
             seq(
               field('type', sym('_bare_annotation_type')),
-              choice(knownMacroSpecifier($), $.macro_specifier),
-              repeat(
-                choice(
-                  knownMacroSpecifier($),
-                  $.macro_specifier,
-                  $.type_qualifier,
-                  $.attribute_specifier,
-                  $.attribute_declaration
-                )
-              )
+              choice(known, $.macro_specifier),
+              repeat(choice(modifier, $.macro_specifier))
             ),
+            prec.dynamic(PREC.ATTRIBUTED_INITIALIZER, seq(field('type', $._type_identifier), known, repeat(modifier))),
             prec.dynamic(
               PREC.ATTRIBUTED_INITIALIZER,
               seq(
                 alias('auto', $.storage_class_specifier),
-                choice(
-                  seq(field('type', $._type_identifier), repeat1(knownMacroSpecifier($))),
-                  seq(
-                    repeat1(knownMacroSpecifier($)),
-                    field('type', $.type_specifier),
-                    repeat(knownMacroSpecifier($)),
-                    optional(sym('_bare_object_suffix_start'))
-                  )
-                )
+                repeat1(known),
+                field('type', $.type_specifier),
+                repeat(known),
+                optional(sym('_bare_object_suffix_start'))
               )
             )
-          ),
+          );
+        },
 
         declaration: ($) =>
           choice(
@@ -1272,7 +1262,12 @@ module.exports = Object.assign(
         _type_definition_declarators: ($) => commaSep1(field('declarator', $._type_declarator)),
 
         _declaration_modifiers: ($) =>
-          choice($._non_macro_declaration_modifiers, $.macro_specifier, $._leading_conditional_macro_specifier),
+          choice(
+            $._non_macro_declaration_modifiers,
+            $.macro_specifier,
+            prec.right(1, seq($.macro_specifier, repeat1(knownMacroSpecifier($)))),
+            $._leading_conditional_macro_specifier
+          ),
 
         _statement_declaration_modifiers: ($) => $._non_macro_declaration_modifiers,
 
