@@ -70422,8 +70422,13 @@ void tree_sitter_c_external_scanner_deserialize(void *, const char *, unsigned);
 
 static bool ts_external_scanner_scan(void *payload, TSLexer *lexer, const bool *states) {
   const uint8_t *bits = (const uint8_t *)states;
-  bool valid[EXTERNAL_TOKEN_COUNT];
-  for (unsigned i = 0; i < EXTERNAL_TOKEN_COUNT; i++) valid[i] = (bits[i / 8] >> (i % 8)) & 1;
+  bool valid[(EXTERNAL_TOKEN_COUNT + 7) / 8 * 8];
+  for (unsigned i = 0; i < (EXTERNAL_TOKEN_COUNT + 7) / 8; i++) {
+    uint8_t byte = bits[i];
+    bool *v = valid + 8 * i;
+    v[0] = byte & 1; v[1] = (byte >> 1) & 1; v[2] = (byte >> 2) & 1; v[3] = (byte >> 3) & 1;
+    v[4] = (byte >> 4) & 1; v[5] = (byte >> 5) & 1; v[6] = (byte >> 6) & 1; v[7] = (byte >> 7) & 1;
+  }
   return tree_sitter_c_external_scanner_scan(payload, lexer, valid);
 }
 #ifdef TREE_SITTER_HIDE_SYMBOLS
