@@ -36,6 +36,7 @@
     "src/directiveBuffer.h",
     "src/gnuRawString.h",
     "src/markedPointer.h",
+    "src/macroBodyBreak.h",
     "src/scanner.c"
   ],
   "publishConfig": {

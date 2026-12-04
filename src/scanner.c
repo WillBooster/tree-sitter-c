@@ -2,6 +2,7 @@
 #include "gnuRawString.h"
 #include "emptyDirectives.h"
 #include "markedPointer.h"
+#include "macroBodyBreak.h"
 
 typedef struct {
     EmptyDirectives directives;
@@ -75,10 +76,6 @@ static const PreprocDirectiveSymbols directive_symbols = {
 #define SCANNER_NOINLINE
 #endif
 
-static bool scan_macro_body_break(TSLexer *lexer);
-static bool spaces_reach_newline(const TSLexer *lexer);
-static uint16_t peeked_unit(const char *units, uint32_t size, uint32_t index);
-static bool starts_statement_after_line_break(uint16_t c, uint16_t next);
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols);
 static SCANNER_NOINLINE bool scan_c_token_spaced_fast(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
@@ -141,7 +138,7 @@ void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffe
 
 bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     CScanner *scanner = payload;
-    if (valid_symbols[MACRO_BODY_BREAK] && !in_error_recovery(valid_symbols) && scan_macro_body_break(lexer)) return true;
+    if (valid_symbols[MACRO_BODY_BREAK] && !in_error_recovery(valid_symbols) && scan_macro_body_break(lexer, MACRO_BODY_BREAK)) return true;
     EmptyDirectives *state = scanner_directives(scanner);
     int32_t look = lexer->lookahead;
     if (look > 0 && look < 0x80 && look != '\\' && state && state->ready && !state->starts && !state->failed &&
@@ -152,45 +149,6 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
         if (!can_start_spaced_c_token((uint32_t)look, state, valid_symbols)) return false;
     }
     return scan_c_token_slow(scanner, lexer, valid_symbols);
-}
-
-// Emits an empty token before the body of an unbraced macro block statement when the body starts on a later line.
-// Without a newline it consumes nothing, so the other external tokens of the state are scanned from the same position.
-static bool scan_macro_body_break(TSLexer *lexer) {
-    if (!spaces_reach_newline(lexer)) return false;
-    while (lexer->lookahead == ' ' || (uint32_t)(lexer->lookahead - '\t') < 5) lexer->advance(lexer, true);
-    lexer->mark_end(lexer);
-    lexer->result_symbol = MACRO_BODY_BREAK;
-    return true;
-}
-
-// Whether the spaces at the lookahead include a newline that a statement, rather than an expression continued from the
-// previous line such as `\n\t->field = value;`, follows. A run of spaces longer than the buffered input counts as one.
-static bool spaces_reach_newline(const TSLexer *lexer) {
-    int32_t look = lexer->lookahead;
-    if (look != ' ' && (uint32_t)(look - '\t') >= 5) return false;
-    uint32_t count, size;
-    const char *units = lexer->peek_units(lexer, &count, &size);
-    bool newline = false;
-    for (uint32_t i = 0; i < count; i++) {
-        uint16_t c = peeked_unit(units, size, i);
-        if (c != ' ' && (uint32_t)(c - '\t') >= 5) {
-            return newline && starts_statement_after_line_break(c, i + 1 < count ? peeked_unit(units, size, i + 1) : 0);
-        }
-        newline |= c == '\n';
-    }
-    return newline || count > 0;
-}
-
-static uint16_t peeked_unit(const char *units, uint32_t size, uint32_t index) {
-    uint16_t c = (uint8_t)units[index * size];
-    if (size == 2) memcpy(&c, units + 2 * (size_t)index, sizeof c);
-    return c;
-}
-
-static bool starts_statement_after_line_break(uint16_t c, uint16_t next) {
-    if (c == '/') return next == '/' || next == '*';
-    return !(c == '-' && next == '>') && !strchr(".[?|^%<>,;)]}:=!", c);
 }
 
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols) {
