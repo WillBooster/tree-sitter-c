@@ -75,7 +75,8 @@ Derived grammars must port the inherited external-token dispatch from `src/scann
 The headers call `peek_units` and `advance_units` of `TSLexer`, so generate the derived parser with the CLI of
 WillBooster/tree-sitter 23.1.0 or later, whose `src/tree_sitter/parser.h` declares them, and run it on that runtime.
 `grammar(C, options)` does not inherit the `nameRoles` option that chooses between declaration and call readings by
-visible typedefs and values. Copy it into the derived grammar's options, adapt the rule names it lists, and generate
+visible typedefs and values. Pass the inherited value, `C.grammar.name_roles`, as the derived grammar's `nameRoles`
+(adapting the rule names it lists where the derived grammar renames them), and generate
 with the CLI of WillBooster/tree-sitter 26.3.0 or later.
 Append `_directive_context` and `preproc_empty` in their inherited external-token slots and retain them as extras.
 Append `_preproc_include`, `_preproc_define`, `_preproc_if`, `_preproc_ifdef`, `_preproc_ifndef`, `_preproc_else`,
