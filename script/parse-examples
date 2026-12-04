@@ -14,16 +14,39 @@ fi
 # Moving a pin requires running this script without --check to update the list. The checkouts under
 # examples/ belong to this script: local changes there are discarded so that the pinned files are parsed.
 # The hosts occasionally answer with a server error, so each fetch is retried in place.
+# Paths after the commit limit the checkout to them, and their blobs alone are downloaded.
 clone() {
-  local dir=examples/$1
-  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$3" ]]; then
+  local dir=examples/$1 url=$2 commit=$3
+  shift 3
+  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$commit" ||
+    $(git -C "$dir" sparse-checkout list 2> /dev/null) != "$(printf '%s\n' "$@")" ]]; then
     if [[ ! -d $dir/.git ]]; then
       rm -rf "$dir"
       git init -q "$dir"
     fi
+    # Points origin at the URL, keeping an existing origin and its promisor settings, which fetch the blobs of new
+    # sparse paths.
+    set_origin() {
+      local current
+      if ! current=$(git -C "$dir" config --get remote.origin.url); then
+        git -C "$dir" remote add origin "$url"
+      elif [[ $current != "$url" ]]; then
+        git -C "$dir" remote set-url origin "$url"
+      fi
+    }
+    local fetch=(fetch -q --depth=1) sparse=(disable)
+    if [[ $# -gt 0 ]]; then
+      fetch+=(--filter=blob:none)
+      sparse=(set --no-cone "$@")
+    fi
+    # Overlapping runs may contend on Git's locks, and changing the sparse paths of a blob-less checkout fetches the
+    # blobs they add, so these steps are retried with the fetch.
     local attempt
     for attempt in 1 2 3 4; do
-      if git -C "$dir" fetch -q --depth=1 "$2" "$3"; then
+      if set_origin &&
+        git -C "$dir" sparse-checkout "${sparse[@]}" &&
+        git -C "$dir" "${fetch[@]}" origin "$commit" &&
+        git -C "$dir" checkout -q -f --detach "$commit"; then
         break
       fi
       if [[ $attempt == 4 ]]; then
@@ -31,7 +54,6 @@ clone() {
       fi
       sleep $((attempt * 15))
     done
-    git -C "$dir" checkout -q -f --detach "$3"
   fi
   git -C "$dir" reset -q --hard
   git -C "$dir" clean -q -ffdx
@@ -42,9 +64,36 @@ cd "$(dirname "$0")/.."
 # than the sources, so this checkout's parser is compiled into a cache of its own.
 export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
-clone curl https://github.com/curl/curl c345611dc9d7425fbb3d8e3a3e374d798b2ec53a
-clone git https://github.com/git/git 34f06850c16c7f7ac822b1adc71354f11b0f2ca3
-clone libuv https://github.com/libuv/libuv 2b4b918d3381100854250c89d5159d4206daafb7
+# Each line ends with the SPDX identifier of the repository's license. The repositories download in parallel because
+# each download waits mostly on the network.
+pids=()
+clone curl https://github.com/curl/curl c345611dc9d7425fbb3d8e3a3e374d798b2ec53a & # curl
+pids+=($!)
+clone git https://github.com/git/git 34f06850c16c7f7ac822b1adc71354f11b0f2ca3 & # GPL-2.0-only
+pids+=($!)
+clone libuv https://github.com/libuv/libuv 2b4b918d3381100854250c89d5159d4206daafb7 & # MIT
+pids+=($!)
+clone linux https://github.com/torvalds/linux 5dff0c81e94cd72d52bdfbb6044462c1be10f8d0 \
+  '/kernel/**/*.[ch]' '/mm/**/*.[ch]' & # GPL-2.0 WITH Linux-syscall-note
+pids+=($!)
+clone zephyr https://github.com/zephyrproject-rtos/zephyr 66471af5d4d0473546d5b4a70456ea6e5065a63f \
+  '/kernel/**/*.[ch]' '/drivers/gpio/**/*.[ch]' '/drivers/serial/**/*.[ch]' & # Apache-2.0
+pids+=($!)
+clone valkey https://github.com/valkey-io/valkey def339eb4ea1c95560f9791575f862691d067735 '/src/**/*.[ch]' & # BSD-3-Clause
+pids+=($!)
+clone nginx https://github.com/nginx/nginx e76b6746c92d8b1167f361977032d123f8f92393 '/src/**/*.[ch]' & # BSD-2-Clause
+pids+=($!)
+# The excluded directories hold C++ sources, so their headers are C++.
+clone windows-driver-samples https://github.com/microsoft/Windows-driver-samples bc620750290b6bd463a8168ade5e54255ab9cac7 \
+  '/general/**/*.[ch]' '/serial/**/*.[ch]' '/usb/**/*.[ch]' \
+  '!/general/DCHU/*/osrfx2_DCHU_usersvc/**' '!/general/DCHU/*/osrfx2_DCHU_componentsoftware/**' '!/general/PLX9x5x/test/**' \
+  '!/general/SimpleMediaSource/MediaSource/**' '!/general/echo/*/exe/**' '!/general/obcallback/control/**' \
+  '!/general/toaster/toastDrv/exe/wmi/**' '!/general/tracing/SystemTraceControl/**' '!/usb/UcmCxUcsi/**' \
+  '!/usb/UcmTcpciCxClientSample/**' '!/usb/UcmUcsiAcpiSample/UcmUcsiAcpiSample/**' & # MS-PL
+pids+=($!)
+for pid in "${pids[@]}"; do
+  wait "$pid"
+done
 
 files=$(mktemp)
 output=$(mktemp)

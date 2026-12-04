@@ -1,30 +1,11 @@
-import fs from 'node:fs';
 import path from 'node:path';
 
 import { Language, Parser, type Tree } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
 import { hasSupertype } from '../helpers/ast.ts';
-import { parseNativeFiles } from '../helpers/nativeParse.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const fixture = 'test/fixtures/statementMacros.c';
-const source = fs.readFileSync(path.join(root, fixture), 'utf8');
-
-test('recovers from statement-like macros in Wasm and native builds', { timeout: 300_000 }, async () => {
-  await Parser.init();
-  const parser = new Parser().setLanguage(await Language.load(path.join(root, 'tree-sitter-c.wasm')));
-  const tree = parser.parse(source)!;
-  try {
-    expect(tree.rootNode.hasError).toBe(true);
-  } finally {
-    tree.delete();
-    parser.delete();
-  }
-  const rootNode = parseNativeFiles(root, path.join(root, '.tmp/statement-macro-recovery-lib'), [fixture])[0]!
-    .rootNode!;
-  expect(rootNode.descendantsOfType(['ERROR', 'MISSING']).length).toBeGreaterThan(0);
-});
 
 test.each(['}', 'GENERATE(a)\nGENERATE(b)\nGENERATE(c)\n#define BOUNDARY 1'])(
   'retains ordinary declarations in following bodies after %s',

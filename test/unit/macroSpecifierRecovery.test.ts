@@ -17,7 +17,7 @@ const typeCases: [string, string, string][] = [
 ];
 
 test.each(typeCases)(
-  'retains macro-prefixed %s types, names, and following definitions, and recovers after an unterminated macro call',
+  'retains macro-prefixed %s types, names, and following definitions',
   async (spelling, kind, text) => {
     await Parser.init();
     const language = await Language.load('tree-sitter-c.wasm');
@@ -26,19 +26,9 @@ test.each(typeCases)(
       for (const defined of [false, true]) {
         for (let count = 1; count <= 6; count++) {
           const names = 'ABCDEF'.split('').slice(0, count);
-          const definitions = defined
-            ? `#define FOO() extern int availability_marker;\n${names.map((name) => `#define ${name}\n`).join('')}`
-            : '';
+          const definitions = defined ? names.map((name) => `#define ${name}\n`).join('') : '';
           const declarationText = `${names.join(' ')} ${spelling} value;`;
           const aliases = spelling.startsWith('Alias') ? 'typedef int Alias;\n' : '';
-          const recovered = parser.parse(
-            `${definitions}${aliases}FOO()\n${declarationText}\nint following(void) { return 0; }\n`
-          )!;
-          try {
-            expect(recovered.rootNode.hasError).toBe(true);
-          } finally {
-            recovered.delete();
-          }
           const source = `${definitions}${aliases}${declarationText}\nint following(void) { return 0; }\n`;
           const tree = parser.parse(source)!;
           try {

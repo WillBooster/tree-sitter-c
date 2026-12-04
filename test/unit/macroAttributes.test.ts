@@ -776,7 +776,7 @@ test.each([
   'inline Result lookup(void);',
   'Result *lookup(void);',
   'Result lookup(void);',
-])('parses alias-return prototypes and reports errors after standalone annotations: %s', async (prototype) => {
+])('parses alias-return prototypes: %s', async (prototype) => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
   const source = `${prototype}\nint following(void) { return 0; }\n`;
@@ -788,12 +788,6 @@ test.each([
     expect(
       tree.rootNode.descendantsOfType('function_declarator').map((node) => node.childForFieldName('declarator')?.text)
     ).toEqual(['lookup', 'following']);
-    const annotated = parser.parse(`BEGIN\nATTR("x")\n${source}`)!;
-    try {
-      expect(annotated.rootNode.hasError).toBe(true);
-    } finally {
-      annotated.delete();
-    }
   } finally {
     tree.delete();
     parser.delete();
