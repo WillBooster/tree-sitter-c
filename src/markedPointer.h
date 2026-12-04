@@ -25,7 +25,9 @@ static bool marked_pointer_follows(TSLexer *lexer, const PragmaTrivia *trivia) {
     MarkerWord word;
     if (!scan_marker_word(lexer, trivia, &word) || !marker_spelling(&word)) return false;
     if (!scan_marker_word(lexer, trivia, &word)) return false;
-    if (word.length && (!marker_call_modifier(&word) || !scan_pragma_spacing_with(lexer, trivia))) return false;
+    if (word.length && (!marker_call_modifier(&word) || !scan_marker_word(lexer, trivia, &word) || word.length)) {
+        return false;
+    }
     return lexer->lookahead == '*';
 }
 
