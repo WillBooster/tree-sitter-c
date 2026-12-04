@@ -194,7 +194,12 @@ module.exports = Object.assign(
         bindings: [
           { rule: '_role_typedef_item', role: 'type', field: 'declarator*' },
           // Recovery can read an unknown header type as a declarator before its comma or semicolon is reached.
-          { rule: '_declaration_declarator', role: 'value', field: 'declarator*', onlyWhenBound: true },
+          ...['_declaration_declarator', '_statement_declaration_declarator'].map((rule) => ({
+            rule,
+            role: 'value',
+            field: 'declarator*',
+            onlyWhenBound: true,
+          })),
           ...[
             'function_definition',
             '_conditional_function_definition',
@@ -210,13 +215,18 @@ module.exports = Object.assign(
           { rule: 'enumerator', role: 'value', field: 'name' },
           { rule: 'preproc_def', field: 'name' },
           { rule: 'preproc_function_def', field: 'name' },
-          { rule: '_value_initializer_name', role: 'value', field: 'declarator*' },
+          ...['_value_initializer_name', '_statement_value_initializer_name'].map((rule) => ({
+            rule,
+            role: 'value',
+            field: 'declarator*',
+          })),
           ...['parameter_declaration', '_macro_attribute_parameter'].map((rule) => ({
             rule,
             role: 'value',
             field: 'declarator*',
           })),
           { rule: '_ordinary_item', role: 'value', field: 'declarator*' },
+          { rule: '_statement_ordinary_item', role: 'value', field: 'declarator*' },
           { rule: '_macro_declaration_declarator', role: 'value', field: 'declarator*' },
         ],
         scopes: [
@@ -249,6 +259,8 @@ module.exports = Object.assign(
 
       conflicts: ($) => [
         [sym('_declarator'), sym('_suffix_pointer_group')],
+        [sym('_marked_parenthesized_pointer'), sym('_statement_marked_parenthesized_pointer')],
+        [sym('_declarator'), sym('_statement_declaration_declarator')],
         [sym('_marked_declaration_specifiers'), sym('_statement_empty_declaration')],
         [$.type_definition, sym('_declaration_modifiers'), sym('_statement_empty_declaration')],
         [sym('_declaration_modifiers'), sym('_statement_empty_declaration')],
@@ -1130,6 +1142,18 @@ module.exports = Object.assign(
 
         _declaration_declarators: () => commaSep1(sym('_ordinary_item')),
         _ordinary_item: ($) => field('declarator', declarationItems($).item),
+        _statement_declaration_declarators: () => commaSep1(sym('_statement_ordinary_item')),
+        _statement_ordinary_item: ($) =>
+          field(
+            'declarator',
+            declarationItems(
+              $,
+              $._statement_declaration_declarator,
+              undefined,
+              false,
+              alias(sym('_statement_init_declarator'), $.init_declarator)
+            ).item
+          ),
 
         // A marker macro after a built-in type, as `CALLBACK` in `void CALLBACK f(void)`. A type named by an identifier is
         // left out, since `T M x` would otherwise read every two-word declaration two ways.
@@ -1150,7 +1174,10 @@ module.exports = Object.assign(
             declarationRule(
               $,
               choice($._statement_declaration_specifiers, $._guarded_type_specifiers, $._marked_macro_type_specifiers),
-              $._statement_declaration_modifiers
+              $._statement_declaration_modifiers,
+              true,
+              undefined,
+              { statement: true }
             ),
             sym('_bare_marker_initializer_declaration'),
             $._macro_modified_declaration,
@@ -1532,6 +1559,11 @@ module.exports = Object.assign(
             'declarator',
             declarationDeclaratorRule($, alias($._function_declaration_declarator, $.function_declarator))
           ),
+        _statement_declaration_declarator: ($) =>
+          field(
+            'declarator',
+            declarationDeclaratorRule($, alias($._statement_function_declaration_declarator, $.function_declarator))
+          ),
 
         _macro_declaration_declarator: ($) => field('declarator', declarationDeclaratorRule($, $.function_declarator)),
 
@@ -1831,44 +1863,19 @@ module.exports = Object.assign(
             )
           ),
 
-        _function_declaration_declarator: ($) => {
-          const parameters = field('parameters', $.parameter_list);
-          return prec.right(
-            1,
-            choice(
-              seq(
-                field(
-                  'declarator',
-                  choice($._declarator, alias(sym('_marked_parenthesized_pointer'), $.parenthesized_declarator))
-                ),
-                parameters,
-                optional(sym('_gnu_declarator_suffix'))
-              ),
-              seq(
-                field('declarator', alias(sym('_suffix_pointer_group'), $.parenthesized_declarator)),
-                parameters,
-                sym('_structural_gnu_suffix')
-              )
-            )
-          );
-        },
+        _function_declaration_declarator: ($) =>
+          functionDeclarationDeclaratorRule($, sym('_marked_parenthesized_pointer')),
+        // A block statement can also be a call such as `f(M * p)(x);`, so its marked group does not outrank that call.
+        _statement_function_declaration_declarator: ($) =>
+          functionDeclarationDeclaratorRule($, sym('_statement_marked_parenthesized_pointer')),
         _suffix_pointer_group: ($) =>
           seq('(', optional($.ms_call_modifier), field('declarator', $.pointer_declarator), ')'),
 
         // Only the marker can follow `_marked_pointer_start`, so it is an ordinary identifier.
         _parenthesized_marker: ($) => prec.dynamic(-2, field('name', $.identifier)),
 
-        _marked_parenthesized_pointer: ($) =>
-          prec.dynamic(
-            2,
-            seq(
-              '(',
-              sym('_marked_pointer_start'),
-              alias($._parenthesized_marker, $.macro_specifier),
-              field('declarator', $.pointer_declarator),
-              ')'
-            )
-          ),
+        _marked_parenthesized_pointer: ($) => prec.dynamic(2, markedParenthesizedPointerRule($)),
+        _statement_marked_parenthesized_pointer: ($) => markedParenthesizedPointerRule($),
 
         // Reduce `(*callback)(int)` here so the parameter keeps its trailing marker. The general function_declarator
         // can shift that marker into the function's annotation list.
@@ -1942,15 +1949,10 @@ module.exports = Object.assign(
           ),
 
         init_declarator: ($) => initDeclaratorRule($, sym('_value_initializer_name')),
-        _value_initializer_name: ($) =>
-          field(
-            'declarator',
-            choice(
-              alias($._initialized_declarator, $._declarator),
-              alias($._function_declaration_declarator, $.function_declarator),
-              alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)
-            )
-          ),
+        _value_initializer_name: ($) => valueInitializerNameRule($, $._function_declaration_declarator),
+        _statement_init_declarator: ($) => initDeclaratorRule($, sym('_statement_value_initializer_name')),
+        _statement_value_initializer_name: ($) =>
+          valueInitializerNameRule($, $._statement_function_declaration_declarator),
         _guarded_init_declarator: ($) =>
           initDeclaratorRule($, field('declarator', alias(sym('_guarded_initialized_declarator'), $._declarator))),
         _guarded_initialized_declarator: ($) => field('declarator', $._declaration_declarator),
@@ -3233,12 +3235,12 @@ function functionDefinitionRule($, specifiers, oldStyle) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'storage_class_specifier' | 'ms_call_modifier' | '_declaration_declarators' | '_declaration_declarator' | '_declarator' | 'gnu_asm_expression' | 'init_declarator' | 'type_qualifier' | 'identifier'>} $
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'storage_class_specifier' | 'ms_call_modifier' | '_declaration_declarators' | '_statement_declaration_declarators' | '_declaration_declarator' | '_declarator' | 'gnu_asm_expression' | 'init_declarator' | 'type_qualifier' | 'identifier'>} $
  * @param {import('./types/treeSitterDsl').Rule} specifiers
  * @param {import('./types/treeSitterDsl').Rule} modifiers
  * @param {boolean} allowInferredType
  * @param {import('./types/treeSitterDsl').Rule} [declarator]
- * @param {{guard?: import('./types/treeSitterDsl').Rule, bareMarkerInitializer?: boolean}} options
+ * @param {{guard?: import('./types/treeSitterDsl').Rule, bareMarkerInitializer?: boolean, statement?: boolean}} options
  */
 function declarationRule(
   $,
@@ -3246,12 +3248,13 @@ function declarationRule(
   modifiers,
   allowInferredType = true,
   declarator,
-  { guard, bareMarkerInitializer = false } = {}
+  { guard, bareMarkerInitializer = false, statement = false } = {}
 ) {
-  // The default declarator list is one shared rule so that each declaration form reuses its parse states.
+  // The default declarator lists are shared rules so that each declaration form reuses its parse states.
+  const defaultItems = statement ? $._statement_declaration_declarators : $._declaration_declarators;
   const items =
     declarator === undefined && guard === undefined && !bareMarkerInitializer
-      ? $._declaration_declarators
+      ? defaultItems
       : declarationItems($, declarator, guard, bareMarkerInitializer).list;
   return choice(
     seq(
@@ -3281,17 +3284,19 @@ function declarationRule(
  * @param {import('./types/treeSitterDsl').Rule} [declarator]
  * @param {import('./types/treeSitterDsl').Rule} [guard]
  * @param {boolean} [bareMarkerInitializer]
+ * @param {import('./types/treeSitterDsl').Rule} [initDeclarator]
  */
 function declarationItems(
   $,
   declarator = $._declaration_declarator,
   guard = choice(sym('_post_type_function_attribute_start'), sym('_braced_function_attribute_start')),
-  bareMarkerInitializer = false
+  bareMarkerInitializer = false,
+  initDeclarator = $.init_declarator
 ) {
   const initialized = choice(
     bareMarkerInitializer
-      ? seq(optional(guard), $.init_declarator)
-      : choice($.init_declarator, seq(guard, alias(sym('_guarded_init_declarator'), $.init_declarator))),
+      ? seq(optional(guard), initDeclarator)
+      : choice(initDeclarator, seq(guard, alias(sym('_guarded_init_declarator'), $.init_declarator))),
     seq(sym('_braced_function_attribute_start'), alias(sym('_braced_macro_init_declarator'), $.init_declarator))
   );
   const item = choice(
@@ -3329,6 +3334,57 @@ function typeDefinitionRule($, allowPrefixMarkers) {
     // A marker after a built-in type outranks a trailing annotation, as `FAR` in `typedef char FAR charf;`.
     repeat(choice($.attribute_specifier, prec.dynamic(-1, $.macro_specifier))),
     ';'
+  );
+}
+
+/**
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'_initialized_declarator' | '_declarator' | 'function_declarator' | 'attributed_declarator'>} $
+ * @param {import('./types/treeSitterDsl').Rule} functionDeclarator
+ */
+function valueInitializerNameRule($, functionDeclarator) {
+  return field(
+    'declarator',
+    choice(
+      alias($._initialized_declarator, $._declarator),
+      alias(functionDeclarator, $.function_declarator),
+      alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)
+    )
+  );
+}
+
+/**
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier' | '_parenthesized_marker' | 'pointer_declarator'>} $
+ */
+function markedParenthesizedPointerRule($) {
+  return seq(
+    '(',
+    sym('_marked_pointer_start'),
+    alias($._parenthesized_marker, $.macro_specifier),
+    field('declarator', $.pointer_declarator),
+    ')'
+  );
+}
+
+/**
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'parameter_list' | '_declarator' | 'parenthesized_declarator'>} $
+ * @param {import('./types/treeSitterDsl').Rule} marked
+ */
+function functionDeclarationDeclaratorRule($, marked) {
+  const parameters = field('parameters', $.parameter_list);
+  return prec.right(
+    1,
+    choice(
+      seq(
+        field('declarator', choice($._declarator, alias(marked, $.parenthesized_declarator))),
+        parameters,
+        optional(sym('_gnu_declarator_suffix'))
+      ),
+      seq(
+        field('declarator', alias(sym('_suffix_pointer_group'), $.parenthesized_declarator)),
+        parameters,
+        sym('_structural_gnu_suffix')
+      )
+    )
   );
 }
 
