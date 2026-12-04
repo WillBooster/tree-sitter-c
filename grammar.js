@@ -254,7 +254,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
-        [sym('_macro_block_call_body'), sym('expression')],
+        [sym('expression_statement'), sym('_macro_block_call_body')],
         [
           sym('_statement_type_definition'),
           sym('_statement_declaration_modifiers'),
@@ -2393,7 +2393,8 @@ module.exports = Object.assign(
             $.defer_statement,
             $.while_statement,
             $.do_statement,
-            $.for_statement
+            $.for_statement,
+            $.macro_block_statement
           ),
 
         _single_case_statement: ($) =>

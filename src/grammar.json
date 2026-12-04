@@ -19842,6 +19842,10 @@
         {
           "type": "SYMBOL",
           "name": "for_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "macro_block_statement"
         }
       ]
     },
@@ -26692,8 +26696,8 @@
   ],
   "conflicts": [
     [
-      "_macro_block_call_body",
-      "expression"
+      "expression_statement",
+      "_macro_block_call_body"
     ],
     [
       "_statement_type_definition",

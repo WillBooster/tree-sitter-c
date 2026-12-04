@@ -38,8 +38,6 @@ examples/curl/lib/if2ip.c
 examples/curl/lib/if2ip.h
 examples/curl/lib/imap.c
 examples/curl/lib/ldap.c
-examples/curl/lib/md4.c
-examples/curl/lib/md5.c
 examples/curl/lib/multi.c
 examples/curl/lib/multiif.h
 examples/curl/lib/netrc.c
@@ -196,7 +194,6 @@ examples/curl/tests/unit/unit3306.c
 examples/curl/tests/unit/unit3400.c
 examples/git/attr.c
 examples/git/bisect.c
-examples/git/branch.c
 examples/git/builtin/bisect.c
 examples/git/builtin/branch.c
 examples/git/builtin/rebase.c
@@ -227,16 +224,13 @@ examples/git/path.c
 examples/git/read-cache.c
 examples/git/rerere.c
 examples/git/run-command.c
-examples/git/send-pack.c
 examples/git/sequencer.c
 examples/git/sha1dc/sha1.c
 examples/git/sha1dc/sha1.h
 examples/git/sha1dc/ubc_check.h
 examples/git/sideband.c
 examples/git/t/helper/test-example-tap.c
-examples/git/t/helper/test-proc-receive.c
 examples/git/t/helper/test-sigchain.c
-examples/git/t/helper/test-trace2.c
 examples/git/t/t4051/appended1.c
 examples/git/t/t4051/appended2.c
 examples/git/t/unit-tests/clar/example/main.c
@@ -387,7 +381,6 @@ examples/linux/kernel/kheaders.c
 examples/linux/kernel/kprobes.c
 examples/linux/kernel/kthread.c
 examples/linux/kernel/livepatch/patch.c
-examples/linux/kernel/livepatch/transition.c
 examples/linux/kernel/liveupdate/luo_core.c
 examples/linux/kernel/liveupdate/luo_session.c
 examples/linux/kernel/locking/lock_events_list.h
@@ -408,7 +401,6 @@ examples/linux/kernel/panic.c
 examples/linux/kernel/params.c
 examples/linux/kernel/pid.c
 examples/linux/kernel/power/em_netlink_autogen.c
-examples/linux/kernel/power/energy_model.c
 examples/linux/kernel/power/suspend.c
 examples/linux/kernel/power/user.c
 examples/linux/kernel/printk/index.c
@@ -421,9 +413,7 @@ examples/linux/kernel/rcu/rcutorture.c
 examples/linux/kernel/rcu/refscale.c
 examples/linux/kernel/rcu/srcutree.c
 examples/linux/kernel/rcu/tasks.h
-examples/linux/kernel/rcu/tree.c
 examples/linux/kernel/reboot.c
-examples/linux/kernel/relay.c
 examples/linux/kernel/rseq.c
 examples/linux/kernel/scftorture.c
 examples/linux/kernel/sched/core.c
@@ -526,7 +516,6 @@ examples/linux/mm/bpf_memcontrol.c
 examples/linux/mm/char-mem.c
 examples/linux/mm/collapse.h
 examples/linux/mm/compaction.c
-examples/linux/mm/damon/core.c
 examples/linux/mm/debug.c
 examples/linux/mm/early_ioremap.c
 examples/linux/mm/execmem.c
@@ -581,7 +570,6 @@ examples/linux/mm/page_alloc.c
 examples/linux/mm/page_ext.c
 examples/linux/mm/page_owner.c
 examples/linux/mm/page_reporting.c
-examples/linux/mm/percpu-stats.c
 examples/linux/mm/percpu.c
 examples/linux/mm/process_vm_access.c
 examples/linux/mm/readahead.c
@@ -600,7 +588,6 @@ examples/linux/mm/swapfile.c
 examples/linux/mm/usercopy.c
 examples/linux/mm/userfaultfd.c
 examples/linux/mm/util.c
-examples/linux/mm/vma.c
 examples/linux/mm/vmalloc.c
 examples/linux/mm/vmscan.c
 examples/linux/mm/vmstat.c
