@@ -254,6 +254,11 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('preproc_elif_in_header'), sym('preproc_elif_before_semicolon')],
+        [sym('preproc_elifdef_in_header'), sym('preproc_elifdef_before_semicolon')],
+        [sym('preproc_if_in_header'), sym('preproc_if_before_semicolon')],
+        [sym('preproc_ifdef_in_header'), sym('preproc_ifdef_before_semicolon')],
+        [sym('preproc_else_in_header'), sym('preproc_else_before_semicolon')],
         [sym('_wrapped_parameter_declaration'), sym('type_specifier')],
         [sym('header_macro_invocation'), sym('_header_preproc_item'), sym('type_specifier'), sym('macro_specifier')],
         [sym('_header_preproc_item'), sym('concatenated_string')],
@@ -873,6 +878,7 @@ module.exports = Object.assign(
         _top_level_item: ($) =>
           choice(
             $.header_macro_invocation,
+            $.conditional_declaration,
             alias(sym('_wrapped_parameter_declaration'), $.declaration),
             $.function_definition,
             alias($._old_style_function_definition, $.function_definition),
@@ -921,6 +927,7 @@ module.exports = Object.assign(
           choice(
             prec.dynamic(-10, $.identifier),
             $.header_macro_invocation,
+            $.conditional_declaration,
             alias(sym('_wrapped_parameter_declaration'), $.declaration),
             $.function_definition,
             alias($._old_style_function_definition, $.function_definition),
@@ -1201,6 +1208,17 @@ module.exports = Object.assign(
             )
           ),
 
+        conditional_declaration: () =>
+          seq(
+            choice(
+              alias(sym('preproc_if_before_semicolon'), sym('preproc_if')),
+              alias(sym('preproc_ifdef_before_semicolon'), sym('preproc_ifdef'))
+            ),
+            ';'
+          ),
+        ...preprocIf('_before_semicolon', () => alias(sym('_unterminated_declaration'), sym('declaration')), 0, false),
+        _unterminated_declaration: ($) => seq(declarationSpecifiers($, true), $._declaration_declarators),
+
         _typed_ifdef: ($) =>
           seq(choice(preprocessor('ifdef'), preprocessor('ifndef')), field('name', $.identifier), $._typed_branches),
         _typed_if: ($) =>
@@ -1249,7 +1267,10 @@ module.exports = Object.assign(
         // A marker macro after a built-in type, as `CALLBACK` in `void CALLBACK f(void)`. A type named by an identifier is
         // left out, since `T M x` would otherwise read every two-word declaration two ways.
         _bare_post_type_markers: ($) =>
-          seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
+          seq(
+            field('type', choice($.primitive_type, $.sized_type_specifier, $._conditional_type)),
+            repeat1($.macro_specifier)
+          ),
 
         declaration: ($) =>
           choice(
