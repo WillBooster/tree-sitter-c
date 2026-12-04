@@ -255,6 +255,13 @@ module.exports = Object.assign(
 
       conflicts: ($) => [
         [sym('_declarator'), sym('_suffix_pointer_group')],
+        [sym('_ordinary_item'), sym('_statement_declaration_declarators')],
+        [sym('_function_declaration_declarator'), sym('_statement_function_declaration_declarator')],
+        [sym('_ordinary_item'), sym('_statement_ordinary_item')],
+        [sym('_statement_declaration_declarators'), sym('_statement_ordinary_item')],
+        [sym('_ordinary_item'), sym('_statement_declaration_declarators'), sym('_statement_ordinary_item')],
+        [sym('_declarator'), sym('_declaration_declarator'), sym('_statement_declaration_declarator')],
+        [sym('_declaration_declarator'), sym('_statement_declaration_declarator')],
         [sym('_marked_parenthesized_pointer'), sym('_statement_marked_parenthesized_pointer')],
         [sym('_declarator'), sym('_statement_declaration_declarator')],
         [sym('_marked_declaration_specifiers'), sym('_statement_empty_declaration')],
@@ -1138,13 +1145,18 @@ module.exports = Object.assign(
 
         _declaration_declarators: () => commaSep1(sym('_ordinary_item')),
         _ordinary_item: ($) => field('declarator', declarationItems($).item),
-        _statement_declaration_declarators: () => commaSep1(sym('_statement_ordinary_item')),
-        _statement_ordinary_item: ($) =>
-          field(
-            'declarator',
-            // An initialized item cannot be a call, so it keeps the shared initializer and its marked group.
-            declarationItems($, $._statement_declaration_declarator).item
+        // A list with an initialized item cannot be a call, so every item of it keeps the marked group's precedence.
+        _statement_declaration_declarators: ($) =>
+          choice(
+            commaSep1(sym('_statement_ordinary_item')),
+            seq(
+              repeat(seq(sym('_ordinary_item'), ',')),
+              field('declarator', $.init_declarator),
+              repeat(seq(',', sym('_ordinary_item')))
+            )
           ),
+        _statement_ordinary_item: ($) =>
+          field('declarator', declarationItems($, $._statement_declaration_declarator).item),
 
         // A marker macro after a built-in type, as `CALLBACK` in `void CALLBACK f(void)`. A type named by an identifier is
         // left out, since `T M x` would otherwise read every two-word declaration two ways.
