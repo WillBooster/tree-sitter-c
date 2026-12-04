@@ -57,9 +57,11 @@ A macro return type keeps its attributed callback definition after declaration m
 typedef int T;
 #define DECL(x) int x;
 #define WRAP(x) x
+#define LIMIT 2
+#define SCALE 3
 DECL(first)
 DECL(second)
-_Static_assert(1, "ok");
+_Static_assert(LIMIT * SCALE > 0, "ok");
 WRAP(T)
 f(T (*cb)(int))
 [[gnu::cold]]
@@ -81,6 +83,12 @@ f(T (*cb)(int))
     (preproc_params
       (identifier))
     (preproc_arg))
+  (preproc_def
+    (identifier)
+    (preproc_arg))
+  (preproc_def
+    (identifier)
+    (preproc_arg))
   (header_macro_invocation
     (identifier)
     (argument_list
@@ -93,7 +101,11 @@ f(T (*cb)(int))
     (call_expression
       (identifier)
       (argument_list
-        (number_literal)
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (number_literal))
         (string_literal
           (string_content)))))
   (function_definition
