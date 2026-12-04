@@ -3056,6 +3056,10 @@
           "named": true
         },
         {
+          "type": "preproc_parameter_group",
+          "named": true
+        },
+        {
           "type": "type_descriptor",
           "named": true
         },
@@ -4252,6 +4256,61 @@
         },
         {
           "type": "system_lib_string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "preproc_parameter_group",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "call_expression",
+          "named": true
+        },
+        {
+          "type": "char_literal",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "number_literal",
+          "named": true
+        },
+        {
+          "type": "parameter_declaration",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "preproc_defined",
+          "named": true
+        },
+        {
+          "type": "preproc_parameter_group",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        },
+        {
+          "type": "variadic_parameter",
           "named": true
         }
       ]

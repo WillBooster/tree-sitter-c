@@ -8,7 +8,7 @@
 // @ts-check
 
 // Tree-sitter injects its DSL before loading this CommonJS grammar.
-const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, sym, token } =
+const { grammar, alias, choice, conditionalList, field, optional, prec, repeat, repeat1, reserved, seq, sym, token } =
   /** @type {typeof globalThis & typeof import('./types/treeSitterDsl')} */ (globalThis);
 
 // oxlint-disable-next-line unicorn/prefer-module -- Tree-sitter loads this grammar as CommonJS.
@@ -2208,8 +2208,35 @@ module.exports = Object.assign(
 
         variadic_parameter: () => '...',
 
-        parameter_list: ($) =>
-          seq('(', choice(commaSep(choice($.parameter_declaration, $.variadic_parameter)), $.compound_statement), ')'),
+        ...conditionalList('_conditional_parameters', {
+          item: sym('parameter_declaration'),
+          finalItem: sym('variadic_parameter'),
+          separator: ',',
+          open: sym('_parameter_if'),
+          elif: sym('_parameter_elif'),
+          else: preprocessor('else'),
+          close: preprocessor('endif'),
+          allowEmpty: true,
+          branchName: 'preproc_parameter_group',
+          conflictOwner: 'parameter_list',
+        }),
+        _parameter_if: ($) =>
+          seq(
+            choice(
+              seq(preprocessor('if'), $._preproc_expression),
+              seq(choice(preprocessor('ifdef'), preprocessor('ifndef')), $.identifier)
+            ),
+            alias(token(/\r\n?|\n\r?/), '\n')
+          ),
+        _parameter_elif: ($) =>
+          seq(
+            choice(
+              seq(preprocessor('elif'), $._preproc_expression),
+              seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), $.identifier)
+            ),
+            alias(token(/\r\n?|\n\r?/), '\n')
+          ),
+        parameter_list: ($) => seq('(', choice(optional($._conditional_parameters), $.compound_statement), ')'),
         _old_style_parameter_list: ($) =>
           seq('(', commaSep1(choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier), $.variadic_parameter)), ')'),
 

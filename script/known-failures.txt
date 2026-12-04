@@ -39,7 +39,6 @@ examples/curl/lib/hash.c
 examples/curl/lib/http.c
 examples/curl/lib/idn.c
 examples/curl/lib/if2ip.c
-examples/curl/lib/if2ip.h
 examples/curl/lib/imap.c
 examples/curl/lib/ldap.c
 examples/curl/lib/md4.c
@@ -52,8 +51,6 @@ examples/curl/lib/netrc.c
 examples/curl/lib/peer.c
 examples/curl/lib/pingpong.h
 examples/curl/lib/pop3.c
-examples/curl/lib/rand.c
-examples/curl/lib/rand.h
 examples/curl/lib/ratelimit.c
 examples/curl/lib/select.h
 examples/curl/lib/sendf.c

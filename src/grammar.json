@@ -18923,6 +18923,2784 @@
       "type": "STRING",
       "value": "..."
     },
+    "_conditional_parameters": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "__conditional_parameters_path_5_5"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "__conditional_parameters_path_5_6"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "__conditional_parameters_path_5_4"
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_path_5_5": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_5_5"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_5_5_5": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_preproc_endif"
+          },
+          "named": false,
+          "value": "#endif"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_5_5"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_branch_5_5": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_5_5"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_path_5_6": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "parameter_declaration"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_5_6"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_6"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_6_6"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_1"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "parameter_declaration"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_1"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_1_6"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_5_6_6": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_6"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_6"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_6_6"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_branch_5_6": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_6"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_6_6"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_path_5_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "variadic_parameter"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_5_4"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_6"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_6_4"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_4"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_4_4"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_1"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "variadic_parameter"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_1"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_1_4"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_5_5_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_5_4"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_6"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_6"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_4_4"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_4"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_4"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_4_4"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_5_6_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_preproc_endif"
+          },
+          "named": false,
+          "value": "#endif"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_4_4"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_6"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_6_4"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_4"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_4"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_4_4"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_5_4_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_preproc_endif"
+          },
+          "named": false,
+          "value": "#endif"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_4_4"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_6"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_6"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_4_4"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_4"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_4"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_4_4"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_branch_5_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_5_4"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_6"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_6_4"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_4"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_4_4"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_path_5_1": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_5_1"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_6"
+            },
+            {
+              "type": "STRING",
+              "value": ","
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_6"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_6_1"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_1"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_1_1"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_5_5_1": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_5_1"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_1"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_1"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_1_1"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_5_1_1": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_preproc_endif"
+          },
+          "named": false,
+          "value": "#endif"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_1_1"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_1"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_1"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_1_1"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_branch_5_1": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_5_5"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_5_1"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_5_1"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_5_1_1"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_path_6_6": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_6_6"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_6_6"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_6_1"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "parameter_declaration"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_6_1"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_1_6"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_6_6_6": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_preproc_endif"
+          },
+          "named": false,
+          "value": "#endif"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_6_6"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_6_6"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_6_6_6"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_branch_6_6": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_6_6"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_6_6_6"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_path_6_1": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_6_6"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "STRING",
+              "value": ","
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_6_6"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_6_1"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_6_1"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_1_1"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_6_1_1": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_6_1"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_6_1"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_6_1_1"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_branch_6_1": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_6_1"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_6_1_1"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_path_6_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_6_6"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_6_4"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_6_1"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "variadic_parameter"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_6_1"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_1_4"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_6_4"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_4_4"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_6_6_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_6_6"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_6_6_4"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_6_4"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_6_4"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_6_4_4"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_6_4_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_preproc_endif"
+          },
+          "named": false,
+          "value": "#endif"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_6_6"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_6_6"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_6_4_4"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_6_4"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_6_4"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_6_4_4"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_branch_6_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_6_6"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_6_6_4"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_6_4"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_6_4_4"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_path_4_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_4_4"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_4_4"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_4_4_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_preproc_endif"
+          },
+          "named": false,
+          "value": "#endif"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_4_4"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_4_4"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_4_4_4"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_branch_4_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_4_4"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_4_4_4"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_path_1_1": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_1_1"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_1_1"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_6"
+            },
+            {
+              "type": "STRING",
+              "value": ","
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_6"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_6_1"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_1_1_1": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_preproc_endif"
+          },
+          "named": false,
+          "value": "#endif"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_1_1"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_1_1"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_1_1_1"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_branch_1_1": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_1_1"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_1_1_1"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_path_1_6": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_1_1"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "parameter_declaration"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_1_1"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_1_6"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_6"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_6_6"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_1_6_6": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_6"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_6"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_1_6_6"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_branch_1_6": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_6"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_1_6_6"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_path_1_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_1_1"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "variadic_parameter"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "__conditional_parameters_path_1_1"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_1_4"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_6"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_6_4"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_4"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "__conditional_parameters_branch_4_4"
+              },
+              "named": true,
+              "value": "preproc_parameter_group"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_1_6_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_6"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_1_6_4"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_4"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_4"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_1_4_4"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_arms_1_4_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_6"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_6"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_1_4_4"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_else"
+              },
+              "named": false,
+              "value": "#else"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_4"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_preproc_endif"
+              },
+              "named": false,
+              "value": "#endif"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_elif"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_4"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_1_4_4"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "__conditional_parameters_branch_1_4": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_6"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_1_6_4"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_parameter_if"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_path_1_4"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "__conditional_parameters_arms_1_4_4"
+            }
+          ]
+        }
+      ],
+      "conflict_owner": "parameter_list"
+    },
+    "_parameter_if": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_preproc_if"
+                  },
+                  "named": false,
+                  "value": "#if"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_preproc_expression"
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_preproc_ifdef"
+                      },
+                      "named": false,
+                      "value": "#ifdef"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_preproc_ifndef"
+                      },
+                      "named": false,
+                      "value": "#ifndef"
+                    }
+                  ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "TOKEN",
+            "content": {
+              "type": "PATTERN",
+              "value": "\\r\\n?|\\n\\r?"
+            }
+          },
+          "named": false,
+          "value": "\n"
+        }
+      ]
+    },
+    "_parameter_elif": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_preproc_elif"
+                  },
+                  "named": false,
+                  "value": "#elif"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_preproc_expression"
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_preproc_elifdef"
+                      },
+                      "named": false,
+                      "value": "#elifdef"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_preproc_elifndef"
+                      },
+                      "named": false,
+                      "value": "#elifndef"
+                    }
+                  ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "TOKEN",
+            "content": {
+              "type": "PATTERN",
+              "value": "\\r\\n?|\\n\\r?"
+            }
+          },
+          "named": false,
+          "value": "\n"
+        }
+      ]
+    },
     "parameter_list": {
       "type": "SEQ",
       "members": [
@@ -18937,47 +21715,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "parameter_declaration"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "variadic_parameter"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": ","
-                          },
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "SYMBOL",
-                                "name": "parameter_declaration"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "variadic_parameter"
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_conditional_parameters"
                 },
                 {
                   "type": "BLANK"
