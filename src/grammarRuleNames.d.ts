@@ -101,6 +101,7 @@ export type GrammarRuleName =
   | '_macro_declaration_specifiers'
   | '_macro_initialized_declaration'
   | '_macro_modified_declaration'
+  | '_macro_object_declaration'
   | '_macro_only_declaration'
   | '_macro_pointer_chain'
   | '_macro_replacement'
