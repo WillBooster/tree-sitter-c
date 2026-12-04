@@ -19,6 +19,20 @@ const FUNCTION_DEFINITION_DECLARATORS = [
   '_old_style_function_declarator',
   '_braced_macro_function_declarator',
 ];
+const STORAGE_CLASS_KEYWORDS = [
+  'extern',
+  'static',
+  'auto',
+  'register',
+  'constexpr',
+  'inline',
+  '__inline',
+  '__inline__',
+  '__forceinline',
+  'thread_local',
+  '_Thread_local',
+  '__thread',
+];
 const TYPE_QUALIFIER_KEYWORDS = [
   'const',
   '__const',
@@ -799,7 +813,7 @@ module.exports = Object.assign(
         $._abstract_declarator,
       ],
 
-      reserved: { global: () => [], marker: ($) => [$.primitive_type] },
+      reserved: { global: () => [], marker: ($) => [$.primitive_type, ...STORAGE_CLASS_KEYWORDS] },
 
       word: ($) => $.identifier,
 
@@ -1997,21 +2011,7 @@ module.exports = Object.assign(
 
         compound_statement: ($) => seq('{', repeat($._block_item), '}'),
 
-        storage_class_specifier: () =>
-          choice(
-            'extern',
-            'static',
-            'auto',
-            'register',
-            'constexpr',
-            'inline',
-            '__inline',
-            '__inline__',
-            '__forceinline',
-            'thread_local',
-            '_Thread_local',
-            '__thread'
-          ),
+        storage_class_specifier: () => choice(...STORAGE_CLASS_KEYWORDS),
 
         type_qualifier: ($) => choice(...TYPE_QUALIFIER_KEYWORDS, $.alignas_qualifier),
 

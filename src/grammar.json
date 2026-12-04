@@ -30723,6 +30723,54 @@
       {
         "type": "SYMBOL",
         "name": "primitive_type"
+      },
+      {
+        "type": "STRING",
+        "value": "extern"
+      },
+      {
+        "type": "STRING",
+        "value": "static"
+      },
+      {
+        "type": "STRING",
+        "value": "auto"
+      },
+      {
+        "type": "STRING",
+        "value": "register"
+      },
+      {
+        "type": "STRING",
+        "value": "constexpr"
+      },
+      {
+        "type": "STRING",
+        "value": "inline"
+      },
+      {
+        "type": "STRING",
+        "value": "__inline"
+      },
+      {
+        "type": "STRING",
+        "value": "__inline__"
+      },
+      {
+        "type": "STRING",
+        "value": "__forceinline"
+      },
+      {
+        "type": "STRING",
+        "value": "thread_local"
+      },
+      {
+        "type": "STRING",
+        "value": "_Thread_local"
+      },
+      {
+        "type": "STRING",
+        "value": "__thread"
       }
     ]
   }
