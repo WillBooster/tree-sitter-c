@@ -249,6 +249,7 @@ module.exports = Object.assign(
 
       conflicts: ($) => [
         [sym('_declarator'), sym('_suffix_pointer_group')],
+        [sym('_parenthesized_marker'), $.type_specifier],
         [sym('_marked_declaration_specifiers'), sym('_statement_empty_declaration')],
         [$.type_definition, sym('_declaration_modifiers'), sym('_statement_empty_declaration')],
         [sym('_declaration_modifiers'), sym('_statement_empty_declaration')],
@@ -1854,15 +1855,13 @@ module.exports = Object.assign(
         _suffix_pointer_group: ($) =>
           seq('(', optional($.ms_call_modifier), field('declarator', $.pointer_declarator), ')'),
 
+        // A plain identifier, since a macro-cased token here would also take the name of `int (T);`.
+        _parenthesized_marker: ($) => prec.dynamic(-2, field('name', $.identifier)),
+
         _marked_parenthesized_pointer: ($) =>
           prec.dynamic(
             2,
-            seq(
-              '(',
-              alias($._macro_case_macro_specifier, $.macro_specifier),
-              field('declarator', $.pointer_declarator),
-              ')'
-            )
+            seq('(', alias($._parenthesized_marker, $.macro_specifier), field('declarator', $.pointer_declarator), ')')
           ),
 
         // Reduce `(*callback)(int)` here so the parameter keeps its trailing marker. The general function_declarator
