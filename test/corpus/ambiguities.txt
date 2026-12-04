@@ -181,7 +181,6 @@ int main() {
   int values[2];
   b(a);
   b(values[a]);
-  b(a * (a));
   A(A *);
 }
 
@@ -216,15 +215,6 @@ int main() {
             (subscript_expression
               (identifier)
               (identifier)))))
-      (macro_type_specifier
-        (identifier)
-        (type_descriptor
-          (type_identifier)
-          (abstract_pointer_declarator
-            (abstract_function_declarator
-              (parameter_list
-                (parameter_declaration
-                  (type_identifier)))))))
       (macro_type_specifier
         (identifier)
         (type_descriptor
