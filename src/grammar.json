@@ -10573,22 +10573,33 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "REPEAT1",
+          "type": "ALIAS",
           "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_leading_call_annotation"
-            },
-            "named": true,
-            "value": "attribute_specifier"
-          }
+            "type": "SYMBOL",
+            "name": "_leading_call_annotation"
+          },
+          "named": true,
+          "value": "attribute_specifier"
         },
         {
           "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "_non_macro_declaration_modifiers"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_non_macro_declaration_modifiers"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_leading_call_annotation"
+                },
+                "named": true,
+                "value": "attribute_specifier"
+              }
+            ]
           }
         },
         {

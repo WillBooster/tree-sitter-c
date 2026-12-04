@@ -82,7 +82,7 @@ DECL(sixth)
 _Pragma("GCC diagnostic pop") ;
 DECL(seventh) _Pragma("GCC diagnostic push") int independent(void);
 #define ATTR(x) __attribute__((visibility("default")))
-ATTR(tag) int annotated(T (*cb)(int));
+ATTR(tag) extern ATTR(exported) int annotated(T (*cb)(int));
 ATTR(tag) T *annotated_body(void) { return 0; }
 
 --------------------------------------------------------------------------------
@@ -221,6 +221,11 @@ ATTR(tag) T *annotated_body(void) { return 0; }
       (identifier))
     (preproc_arg))
   (declaration
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (identifier)))
+    (storage_class_specifier)
     (attribute_specifier
       (identifier)
       (argument_list

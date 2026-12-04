@@ -1343,8 +1343,10 @@ module.exports = Object.assign(
 
         _header_annotated_specifiers: ($) =>
           seq(
-            repeat1(alias($._leading_call_annotation, $.attribute_specifier)),
-            repeat($._non_macro_declaration_modifiers),
+            alias($._leading_call_annotation, $.attribute_specifier),
+            repeat(
+              choice($._non_macro_declaration_modifiers, alias($._leading_call_annotation, $.attribute_specifier))
+            ),
             field('type', alias(sym('_annotation_type_specifier'), $.type_specifier)),
             repeat($._non_macro_declaration_modifiers)
           ),
