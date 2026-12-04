@@ -24,7 +24,7 @@ the trees that error recovery produces may change; such changes are released as 
 ## Usage
 
 The npm package ships `tree-sitter-c.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 26.0.6 or later within 26.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x5742000e`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 26.3.0 or later within 26.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x5742000e`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -148,7 +148,9 @@ unanchored macro types globally.
 Without these adapters, braced parameters, default arguments, or direct initializers can become annotations and lose
 their declaration boundaries. Copy the scanner headers from the same published C version
 as the grammar, update its external-token enum, then regenerate the derived parser.
-The `_gnu_suffix_start` guard recognizes a sequence of calls and macro-cased bare names before a literal GNU attribute or assembler label. ASCII bare names qualify when written in uppercase or when they begin with two underscores. An array, a parenthesized declarator or a declarator ending in a bracket attribute has a separate guard, `_structural_gnu_suffix_start`. It accepts any marker spelling because the brackets or parentheses establish the object boundary. Both guards use the same scanner and suffix grammar. When a call immediately follows the completed array or parenthesized declarator, the parser reads the argument list and checks the following GNU suffix directly. Other sequences use at most 128 speculative steps. When the scanner reaches that bound inside a call containing expression punctuation, the parser can read its arguments and require the following GNU suffix. A braced type in the outer argument group still needs a visible suffix after an ambiguous declarator. After a structural declarator, the parser can also take over a sequence of bare markers. After a plain name, a long bare identifier can still be the object itself. Identifiers, whitespace runs, quoted strings and comments inside argument groups each count as one step. A call following a physical attribute uses the argument grammar directly. Nested helper calls retain explicit C type operands, header names and empty argument slots. Qualifiers and a chain of pointer stars can establish a typedef operand. When an unqualified name and the following tokens also form a complete expression, subscripts, multiplication and nested calls keep their expression reading.
+The `_gnu_suffix_start` guard recognizes a sequence of calls and macro-cased bare names before a literal GNU attribute or assembler label. ASCII bare names qualify when written in uppercase or when they begin with two underscores. An array, a parenthesized declarator or a declarator ending in a bracket attribute has a separate guard, `_structural_gnu_suffix_start`. It accepts any marker spelling because the brackets or parentheses establish the object boundary. Both guards use the same scanner and suffix grammar. A grouped function-pointer declarator also accepts mixed-case markers between its parameter list and a GNU attribute. When a call immediately follows the completed array or parenthesized declarator, the parser reads the argument list and checks the following GNU suffix directly. Other sequences use at most 128 speculative steps. When the scanner reaches that bound inside a call containing expression punctuation, the parser can read its arguments and require the following GNU suffix. A braced type in the outer argument group still needs a visible suffix after an ambiguous declarator. After a structural declarator, the parser can also take over a sequence of bare markers. After a plain name, a long bare identifier can still be the object itself. Identifiers, whitespace runs, quoted strings and comments inside argument groups each count as one step. A call following a physical attribute uses the argument grammar directly. Nested helper calls retain explicit C type operands, header names and empty argument slots. Qualifiers and a chain of pointer stars can establish a typedef operand. When an unqualified name and the following tokens also form a complete expression, subscripts, multiplication and nested calls keep their expression reading.
+
+The same block statement, `T(*p)(x);`, can declare a function pointer or call a returned function. Visible typedefs, variables, parameters and functions help the parser choose the reading for that scope. The GNU `__extension__` prefix preserves that distinction. A nested GNU C function can call itself when its name shadows an outer typedef. An object name shadows a typedef once its declarator is complete, including in its initializer. Names supplied by an unavailable header or changed by preprocessing can remain ambiguous.
 
 Scalar and array declarations can carry trailing GNU attributes in an `attributed_declarator`. An `init_declarator` holds the attributed declarator and its initializer, including in a comma-separated list. A call such as `ALIGN(8)` can precede or follow the GNU attribute. A bare marker after the attribute can also stay with the same object. A braced macro used as the complete declarator can own a trailing attribute and initializer. A function declarator can own its attributes directly.
 
@@ -236,10 +238,10 @@ For trailing annotation calls without a literal GNU attribute or assembler label
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with, at 26.0.6 or later within 26.x (`Cargo.lock` records the exact version):
+fuzzed with, at 26.3.0 or later within 26.x (`Cargo.lock` records the exact version):
 
 ```sh
-cargo add willbooster-tree-sitter@26.0.6 --rename tree-sitter
+cargo add willbooster-tree-sitter@26.3.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-c --rename tree-sitter-c
 ```
 

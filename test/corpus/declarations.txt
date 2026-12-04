@@ -783,7 +783,6 @@ noreturn void b() {}
       (parameter_list))
     (compound_statement))
   (declaration
-    (type_qualifier)
     (storage_class_specifier)
     (primitive_type)
     (function_declarator

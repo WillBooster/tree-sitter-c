@@ -46,6 +46,83 @@ test.each([
   }
 );
 
+test('keeps list separators out of the declarator field', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const source = 'static int first __attribute__((used)), second __attribute__((unused)) = 2, *third;\nint next;';
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const declarations = tree.rootNode.descendantsOfType('declaration');
+    expect(declarations.flatMap((node) => node.childrenForFieldName('declarator').map((child) => child.text))).toEqual([
+      'first __attribute__((used))',
+      'second __attribute__((unused)) = 2',
+      '*third',
+      'next',
+    ]);
+    for (const node of declarations) {
+      for (const [index, child] of node.children.entries()) {
+        if (child.type === ',' || child.type === ';') expect(node.fieldNameForChild(index)).toBeNull();
+      }
+    }
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test('keeps parameters visible inside a grouped function definition', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const source = `typedef char T[7];
+int ((grouped(int T))) { return sizeof(T); }
+int outside(void) { return sizeof(T); }`;
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const sizes = tree.rootNode.descendantsOfType('sizeof_expression');
+    expect(sizes.map((node) => [node.childForFieldName('value')?.text, node.childForFieldName('type')?.text])).toEqual([
+      ['(T)', undefined],
+      [undefined, 'T'],
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test.each(['', '__extension__ '])('resolves recursive GNU C calls with prefix %j', async (prefix) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const source = `typedef int F;
+typedef int (*Fn)(int);
+void outer(void) {
+  {
+    Fn F(int x) {
+      int *p = &x;
+      ${prefix}F(*p)(x);
+      return (Fn)0;
+    }
+    int x = 1, *p = &x;
+    ${prefix}F(*p)(x);
+  }
+  { typedef int x; ${prefix}F(*p)(x); }
+}`;
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const uses = tree.rootNode.descendantsOfType(['expression_statement', 'declaration']);
+    expect(uses.filter((node) => node.text === `${prefix}F(*p)(x);`).map((node) => node.type)).toEqual([
+      'expression_statement',
+      'expression_statement',
+      'declaration',
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('keeps ordinary function names and parameter types distinct from trailing annotations', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
