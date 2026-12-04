@@ -12,7 +12,7 @@
 
 typedef enum { COMMENT_NONE, COMMENT_SKIPPED, COMMENT_TOO_LONG } CommentSkip;
 
-static CommentSkip skip_comment(TSLexer *lexer, uint32_t *budget);
+static CommentSkip skip_comment(TSLexer *lexer, uint32_t *budget, bool *newline);
 static bool starts_statement_after_line_break(TSLexer *lexer);
 
 // Emits an empty token before the body of an unbraced macro block statement when the body starts on a later line and is
@@ -38,7 +38,7 @@ static bool scan_macro_body_break(TSLexer *lexer, TSSymbol symbol, bool *consume
             if (!marked) lexer->mark_end(lexer);
             marked = true;
             *consumed = true;
-            CommentSkip skipped = ++comments > MACRO_BODY_BREAK_MAX_COMMENTS ? COMMENT_TOO_LONG : skip_comment(lexer, &budget);
+            CommentSkip skipped = ++comments > MACRO_BODY_BREAK_MAX_COMMENTS ? COMMENT_TOO_LONG : skip_comment(lexer, &budget, &newline);
             if (skipped == COMMENT_NONE) return false;
             if (skipped == COMMENT_TOO_LONG) {
                 comments = MACRO_BODY_BREAK_MAX_COMMENTS + 1;
@@ -56,27 +56,30 @@ static bool scan_macro_body_break(TSLexer *lexer, TSSymbol symbol, bool *consume
     return true;
 }
 
-// Skips a comment from its `/`, leaving a line comment's newline. Fails at a `/` that starts no comment, and stops
+// Skips a comment from its `/`, including a line comment's newline, which it notes. Fails at a `/` that starts no comment, and stops
 // once it has read `*budget` characters in all, so a scan that reruns after each comment stays linear.
-static CommentSkip skip_comment(TSLexer *lexer, uint32_t *budget) {
+static CommentSkip skip_comment(TSLexer *lexer, uint32_t *budget, bool *newline) {
     lexer->advance(lexer, true);
     bool line = lexer->lookahead == '/';
     if (!line && lexer->lookahead != '*') return COMMENT_NONE;
     lexer->advance(lexer, true);
-    for (int32_t previous = 0; !lexer->eof(lexer); lexer->advance(lexer, true)) {
+    int32_t previous = 0;
+    while (!lexer->eof(lexer)) {
         if (*budget == 0) return COMMENT_TOO_LONG;
         (*budget)--;
         int32_t c = lexer->lookahead;
-        if (c == '\\') {
-            lexer->advance(lexer, true);
+        lexer->advance(lexer, true);
+        if (c == '\\' && (lexer->lookahead == '\n' || lexer->lookahead == '\r')) {
+            // A line splice joins the lines without changing the comment's last character.
             if (lexer->lookahead == '\r') lexer->advance(lexer, true);
-            if (lexer->lookahead == '\n') continue;
-            c = lexer->lookahead;
+            if (lexer->lookahead == '\n') lexer->advance(lexer, true);
+            continue;
         }
-        if (line ? c == '\n' : previous == '*' && c == '/') {
-            if (!line) lexer->advance(lexer, true);
+        if (line && c == '\n') {
+            *newline = true;
             return COMMENT_SKIPPED;
         }
+        if (!line && previous == '*' && c == '/') return COMMENT_SKIPPED;
         previous = c;
     }
     return COMMENT_SKIPPED;
