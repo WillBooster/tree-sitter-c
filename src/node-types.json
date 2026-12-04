@@ -2201,6 +2201,14 @@
         "required": true,
         "types": [
           {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -4048,6 +4056,10 @@
           "named": true
         },
         {
+          "type": "preproc_defined",
+          "named": true
+        },
+        {
           "type": "preproc_function_def",
           "named": true
         },
@@ -4191,6 +4203,10 @@
         },
         {
           "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_defined",
           "named": true
         },
         {

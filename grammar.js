@@ -254,6 +254,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_header_preproc_item'), sym('_conditional_function_definition')],
+        [sym('_top_level_item'), sym('_conditional_function_definition')],
         [sym('_declarator'), sym('_suffix_pointer_group')],
         [sym('_ordinary_item'), sym('_statement_declaration_declarators')],
         [sym('_function_declaration_declarator'), sym('_statement_function_declaration_declarator')],
@@ -827,6 +829,7 @@ module.exports = Object.assign(
 
         _top_level_item: ($) =>
           choice(
+            prec.dynamic(-1, $._conditional_type),
             $.function_definition,
             alias($._old_style_function_definition, $.function_definition),
             alias(sym('_conditional_function_definition'), $.function_definition),
@@ -872,6 +875,7 @@ module.exports = Object.assign(
 
         _header_preproc_item: ($) =>
           choice(
+            prec.dynamic(-1, $._conditional_type),
             $.header_macro_invocation,
             $.function_definition,
             alias($._old_style_function_definition, $.function_definition),
@@ -1152,8 +1156,31 @@ module.exports = Object.assign(
             )
           ),
 
+        _typed_ifdef: ($) =>
+          seq(choice(preprocessor('ifdef'), preprocessor('ifndef')), field('name', $.identifier), $._typed_branches),
+        _typed_if: ($) =>
+          seq(
+            preprocessor('if'),
+            field('condition', $._preproc_expression),
+            alias(token(/\r\n?|\n\r?/), '\n'),
+            $._typed_branches
+          ),
+        _typed_branches: ($) =>
+          seq(
+            $.type_specifier,
+            repeat(seq($._conditional_elif_line, $.type_specifier)),
+            optional(seq(preprocessor('else'), $.type_specifier)),
+            preprocessor('endif')
+          ),
+        _conditional_type: ($) =>
+          choice(alias($._typed_if, sym('preproc_if')), alias($._typed_ifdef, sym('preproc_ifdef'))),
+
         _conditional_function_definition: ($) =>
-          functionDefinitionRule($, sym('_conditional_function_specifiers'), false),
+          functionDefinitionRule(
+            $,
+            choice(sym('_conditional_function_specifiers'), field('type', $._conditional_type)),
+            false
+          ),
         _conditional_function_specifiers: ($) =>
           seq(
             repeat($._declaration_modifiers),
@@ -2231,15 +2258,15 @@ module.exports = Object.assign(
         ...conditionalList('_conditional_parameters', {
           item: choice(sym('parameter_declaration'), sym('variadic_parameter')),
           separator: ',',
-          open: sym('_parameter_if'),
-          elif: sym('_parameter_elif'),
+          open: sym('_conditional_if_line'),
+          elif: sym('_conditional_elif_line'),
           else: preprocessor('else'),
           close: preprocessor('endif'),
           allowEmpty: true,
           branchName: 'preproc_parameter_group',
           conflictOwner: 'parameter_list',
         }),
-        _parameter_if: ($) =>
+        _conditional_if_line: ($) =>
           seq(
             choice(
               seq(preprocessor('if'), $._preproc_expression),
@@ -2247,7 +2274,7 @@ module.exports = Object.assign(
             ),
             alias(token(/\r\n?|\n\r?/), '\n')
           ),
-        _parameter_elif: ($) =>
+        _conditional_elif_line: ($) =>
           seq(
             choice(
               seq(preprocessor('elif'), $._preproc_expression),
