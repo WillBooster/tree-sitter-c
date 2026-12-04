@@ -63,7 +63,7 @@ DECL(first)
 DECL(second)
 _Static_assert(sizeof LIMIT * SCALE > 0, "ok");
 WRAP(T)
-f(T (*cb)(int))
+F(T (*cb)(int))
 [[gnu::cold]]
 { return 0; }
 
@@ -142,9 +142,9 @@ Declaration macros remain separate before assertion operands and callback signat
 typedef int T;
 extern int (*p)(int);
 #define DECL(x) int x;
-#define REGISTER(x) void reg(x)
+#define register_callback(x) void reg(x)
 DECL(first)
-REGISTER(T (*cb)(int));
+register_callback(T (*cb)(int));
 DECL(second)
 _Static_assert(sizeof(*p)(0), "ok");
 

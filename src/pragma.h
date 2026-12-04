@@ -22,7 +22,6 @@ typedef struct {
     unsigned capacity;
     unsigned length;
     bool ascii;
-    bool macro_case;
     bool lookahead_only;
     bool preserve_end;
 } MacroName;
@@ -202,7 +201,8 @@ static bool preproc_digit_separator_follower(int32_t c) {
     return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
 }
 
-static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode) {
+static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode, TSSymbol statement_body) {
+    const TSSymbol argument = lexer->result_symbol;
     bool directive_text = mode != PREPROC_ARGUMENT_TOKENS;
     bool raw_allowed = mode != PREPROC_ARGUMENT_TEXT;
     bool has_content = consumed_backslash;
@@ -275,6 +275,7 @@ static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArg
                 if (split_delimiter) lexer->mark_end(lexer);
                 continue;
             }
+            lexer->result_symbol = argument;
             if (!delimiter) in_identifier = scan_preproc_ucn(lexer, &in_number);
             has_content = true;
             after_comment = false;
@@ -284,6 +285,7 @@ static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArg
                 if (!after_comment && has_content) lexer->mark_end(lexer);
                 continue;
             }
+            lexer->result_symbol = argument;
             gnu_raw_string_prefix_invalidate(&raw_prefix);
             if (scan_preproc_ucn(lexer, &in_number)) {
                 if (!in_number) in_identifier = true;
@@ -295,6 +297,7 @@ static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArg
             has_content = true;
             after_comment = false;
         } else if (lexer->lookahead == '"' || (raw_allowed && lexer->lookahead == '\'')) {
+            lexer->result_symbol = argument;
             int32_t quote = lexer->lookahead;
             bool raw = raw_allowed && quote == '"' && gnu_raw_string_prefix(&raw_prefix);
             lexer->advance(lexer, false);
@@ -320,6 +323,7 @@ static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArg
             after_comment = false;
         } else {
             if (!pragma_space(lexer->lookahead)) {
+                lexer->result_symbol = statement_body && c == ';' ? statement_body : argument;
                 has_content = true;
                 after_comment = false;
             }
@@ -593,7 +597,6 @@ static bool scan_macro_name_ascii(TSLexer *lexer, MacroName *name) {
     int32_t c = lexer->lookahead;
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
     do {
-        if (c >= 'a' && c <= 'z') name->macro_case = false;
         if (name->ascii) {
             if (name->length < name->capacity) name->word[name->length++] = (char)c;
             else name->ascii = false;
@@ -616,11 +619,9 @@ static MacroNameCharacter scan_macro_name_character(TSLexer *lexer, bool continu
         lexer->advance(lexer, false);
         if (scan_preproc_newline(lexer, !continuation && !name->preserve_end)) return MACRO_NAME_SPLICE;
         name->ascii = false;
-        name->macro_case = false;
         return scan_macro_name_ucn(lexer) ? MACRO_NAME_CHARACTER : MACRO_NAME_INVALID;
     }
     if (!preproc_identifier_character(c, continuation)) return MACRO_NAME_END;
-    if (c >= 128 || (c >= 'a' && c <= 'z')) name->macro_case = false;
     if (name->ascii) {
         if (c < 128 && name->length < name->capacity) name->word[name->length++] = (char)c;
         else name->ascii = false;
