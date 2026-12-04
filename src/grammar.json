@@ -14814,6 +14814,18 @@
         }
       ]
     },
+    "_parenthesized_marker": {
+      "type": "PREC_DYNAMIC",
+      "value": -2,
+      "content": {
+        "type": "FIELD",
+        "name": "name",
+        "content": {
+          "type": "SYMBOL",
+          "name": "identifier"
+        }
+      }
+    },
     "_marked_parenthesized_pointer": {
       "type": "PREC_DYNAMIC",
       "value": 2,
@@ -14832,7 +14844,7 @@
             "type": "ALIAS",
             "content": {
               "type": "SYMBOL",
-              "name": "_macro_case_macro_specifier"
+              "name": "_parenthesized_marker"
             },
             "named": true,
             "value": "macro_specifier"

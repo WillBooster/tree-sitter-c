@@ -1,6 +1,7 @@
 #include "conditionalMacro.h"
 #include "gnuRawString.h"
 #include "emptyDirectives.h"
+#include "markedPointer.h"
 
 typedef struct {
     EmptyDirectives directives;
@@ -102,7 +103,7 @@ static bool is_c_space(int32_t c);
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
 static inline bool starts_marked_pointer(int32_t c, const bool *valid_symbols);
 static inline bool only_marked_pointer_starts(int32_t c, const bool *valid_symbols);
-static bool scan_marked_pointer_start(TSLexer *lexer);
+static bool scan_marked_pointer_start(EmptyDirectives *state, TSLexer *lexer);
 
 void *tree_sitter_c_external_scanner_create(void) {
     return calloc(1, sizeof(CScanner));
@@ -193,7 +194,7 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
     if (!valid_symbols[PREPROC_NEWLINE] && empty_directives_at_line_end(state, lexer)) return false;
     if (any_preproc_body_valid(valid_symbols)) return scan_non_declaration_tokens(state, lexer, valid_symbols);
     int32_t peeked = peek_after_ascii_spaces(lexer);
-    if (only_marked_pointer_starts(peeked, valid_symbols)) return scan_marked_pointer_start(lexer);
+    if (only_marked_pointer_starts(peeked, valid_symbols)) return scan_marked_pointer_start(state, lexer);
     if (peeked >= 0 && !active_token_can_start(state, peeked, valid_symbols)) return false;
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
@@ -529,7 +530,8 @@ static EmptyDirectives *scanner_directives(CScanner *scanner) {
 }
 
 static inline bool starts_marked_pointer(int32_t c, const bool *valid_symbols) {
-    return valid_symbols[MARKED_POINTER_START] && (c == '_' || (uint32_t)(c - 'A') < 26);
+    // A negative peek stops at a line splice or a non-ASCII unit.
+    return valid_symbols[MARKED_POINTER_START] && (c < 0 || c == '_' || c == '/' || c == '\\' || (uint32_t)(c - 'A') < 26);
 }
 
 // The scan consumes the name, so it runs only where no other external token can start with one.
@@ -538,23 +540,10 @@ static inline bool only_marked_pointer_starts(int32_t c, const bool *valid_symbo
         !valid_symbols[BRACED_MACRO_TYPE_START] && !valid_symbols[TRAILING_OBJECT_DECLARATION_START];
 }
 
-// Emits an empty token before a macro-cased name followed by `*`, as `CALLBACK` in `T (CALLBACK *f)(int)`, so the
-// name lexes as an ordinary identifier wherever it is not such a marker. The check mirrors MACRO_CASE_IDENTIFIER in
-// grammar.js; `__` names stay out since every keyword they could spell has a lowercase letter.
-static bool scan_marked_pointer_start(TSLexer *lexer) {
+// Emits an empty token before a marker followed by `*`, as `CALLBACK` in `T (CALLBACK *f)(int)`, so a name after `(`
+// lexes as an ordinary identifier wherever it is not such a marker.
+static bool scan_marked_pointer_start(EmptyDirectives *state, TSLexer *lexer) {
     lexer->mark_end(lexer);
     lexer->result_symbol = MARKED_POINTER_START;
-    while (is_c_space(lexer->lookahead)) lexer->advance(lexer, true);
-    char name[5] = {0};
-    unsigned length = 0;
-    for (int32_t c = lexer->lookahead; c == '_' || (uint32_t)(c - 'A') < 26 || (uint32_t)(c - '0') < 10; c = lexer->lookahead) {
-        if (length == 0 && (uint32_t)(c - '0') < 10) return false;
-        if (length < sizeof name - 1) name[length] = (char)c;
-        length++;
-        lexer->advance(lexer, false);
-    }
-    if (length == 0 || (length == 4 && strcmp(name, "NULL") == 0)) return false;
-    if ((uint32_t)(lexer->lookahead - 'a') < 26) return false;
-    while (is_c_space(lexer->lookahead)) lexer->advance(lexer, false);
-    return lexer->lookahead == '*';
+    return marked_pointer_follows(lexer, &(PragmaTrivia){empty_directives_skip, state});
 }

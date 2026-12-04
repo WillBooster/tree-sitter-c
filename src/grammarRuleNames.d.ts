@@ -124,6 +124,7 @@ export type GrammarRuleName =
   | '_parameter_macro_argument_list'
   | '_parameter_pointer_declarator'
   | '_parameter_post_type_marker'
+  | '_parenthesized_marker'
   | '_parenthesized_raw_string_type_argument'
   | '_post_type_macro_attribute_specifier'
   | '_post_type_macro_attribute_suffix'

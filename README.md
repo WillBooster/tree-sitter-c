@@ -69,7 +69,7 @@ The package also ships `grammar.js`, scanner sources under `src/`,
 and the node types in `src/node-types.json` for grammars extending C (such as C++).
 The scanner sources include `scanner.c`, `pragma.h`, `identifier.h`, `keywords.h`, `functionMacro.h`,
 `conditionalMacro.h`, `emptyDirectives.h`, `directiveFacts.h`, `directiveBuffer.h`, `directiveScan.h`,
-`directiveUnits.h`, `macroProof.h`, `directiveRaw.h`, and `gnuRawString.h`.
+`directiveUnits.h`, `macroProof.h`, `directiveRaw.h`, `gnuRawString.h`, and `markedPointer.h`.
 
 Derived grammars must port the inherited external-token dispatch from `src/scanner.c`.
 The headers call `peek_units` and `advance_units` of `TSLexer`, so generate the derived parser with the CLI of

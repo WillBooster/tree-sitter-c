@@ -1855,13 +1855,16 @@ module.exports = Object.assign(
         _suffix_pointer_group: ($) =>
           seq('(', optional($.ms_call_modifier), field('declarator', $.pointer_declarator), ')'),
 
+        // Only the marker can follow `_marked_pointer_start`, so it is an ordinary identifier.
+        _parenthesized_marker: ($) => prec.dynamic(-2, field('name', $.identifier)),
+
         _marked_parenthesized_pointer: ($) =>
           prec.dynamic(
             2,
             seq(
               '(',
               sym('_marked_pointer_start'),
-              alias($._macro_case_macro_specifier, $.macro_specifier),
+              alias($._parenthesized_marker, $.macro_specifier),
               field('declarator', $.pointer_declarator),
               ')'
             )
