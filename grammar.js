@@ -254,9 +254,9 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_header_preproc_item'), sym('_conditional_function_specifiers')],
+        [sym('_top_level_item'), sym('_conditional_function_specifiers')],
         [sym('argument_list'), sym('_empty_type_macro')],
-        [sym('_header_preproc_item'), sym('_conditional_function_definition')],
-        [sym('_top_level_item'), sym('_conditional_function_definition')],
         [sym('_declarator'), sym('_suffix_pointer_group')],
         [sym('_ordinary_item'), sym('_statement_declaration_declarators')],
         [sym('_function_declaration_declarator'), sym('_statement_function_declaration_declarator')],
@@ -831,7 +831,7 @@ module.exports = Object.assign(
         _top_level_item: ($) =>
           choice(
             $.header_macro_invocation,
-            prec.dynamic(-1, $._conditional_type),
+            prec.dynamic(-10, $._conditional_type),
             $.function_definition,
             alias($._old_style_function_definition, $.function_definition),
             alias(sym('_conditional_function_definition'), $.function_definition),
@@ -877,7 +877,7 @@ module.exports = Object.assign(
 
         _header_preproc_item: ($) =>
           choice(
-            prec.dynamic(-1, $._conditional_type),
+            prec.dynamic(-10, $._conditional_type),
             $.header_macro_invocation,
             $.function_definition,
             alias($._old_style_function_definition, $.function_definition),
@@ -1178,18 +1178,17 @@ module.exports = Object.assign(
           choice(alias($._typed_if, sym('preproc_if')), alias($._typed_ifdef, sym('preproc_ifdef'))),
 
         _conditional_function_definition: ($) =>
-          functionDefinitionRule(
-            $,
-            choice(sym('_conditional_function_specifiers'), field('type', $._conditional_type)),
-            false
-          ),
+          functionDefinitionRule($, sym('_conditional_function_specifiers'), false),
         _conditional_function_specifiers: ($) =>
-          seq(
-            repeat($._declaration_modifiers),
-            field('type', $.type_specifier),
-            repeat($._non_macro_declaration_modifiers),
-            $._conditional_macro_specifier,
-            repeat(choice($._non_macro_declaration_modifiers, $._conditional_macro_specifier))
+          choice(
+            field('type', $._conditional_type),
+            seq(
+              repeat($._declaration_modifiers),
+              field('type', $.type_specifier),
+              repeat($._non_macro_declaration_modifiers),
+              $._conditional_macro_specifier,
+              repeat(choice($._non_macro_declaration_modifiers, $._conditional_macro_specifier))
+            )
           ),
 
         _declaration_declarators: () => commaSep1(sym('_ordinary_item')),
