@@ -17,7 +17,7 @@ const typeCases: [string, string, string][] = [
 ];
 
 test.each(typeCases)(
-  'retains macro-prefixed %s types, names, and following definitions, and recovers after an unterminated macro call',
+  'retains macro-prefixed %s types, names, and following definitions, after a standalone macro call',
   async (spelling, kind, text) => {
     await Parser.init();
     const language = await Language.load('tree-sitter-c.wasm');
@@ -31,17 +31,12 @@ test.each(typeCases)(
             : '';
           const declarationText = `${names.join(' ')} ${spelling} value;`;
           const aliases = spelling.startsWith('Alias') ? 'typedef int Alias;\n' : '';
-          const recovered = parser.parse(
-            `${definitions}${aliases}FOO()\n${declarationText}\nint following(void) { return 0; }\n`
-          )!;
-          try {
-            expect(recovered.rootNode.hasError).toBe(true);
-          } finally {
-            recovered.delete();
-          }
-          const source = `${definitions}${aliases}${declarationText}\nint following(void) { return 0; }\n`;
+          const source = `${definitions}${aliases}FOO()\n${declarationText}\nint following(void) { return 0; }\n`;
           const tree = parser.parse(source)!;
           try {
+            expect(tree.rootNode.hasError).toBe(false);
+            const call = tree.rootNode.descendantsOfType('header_macro_invocation')[0];
+            expect(call?.childForFieldName('name')?.text).toBe('FOO');
             const declaration = tree.rootNode
               .descendantsOfType('declaration')
               .find((node) => node.text === declarationText);

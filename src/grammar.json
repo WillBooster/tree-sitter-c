@@ -10,6 +10,98 @@
         "name": "_top_level_item"
       }
     },
+    "_wrapped_parameter_declaration": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "macro_type_specifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_wrapped_function_declarator"
+            },
+            "named": true,
+            "value": "function_declarator"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
+    },
+    "_wrapped_function_declarator": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "parameters",
+          "content": {
+            "type": "SYMBOL",
+            "name": "macro_parameter_list"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "preproc_call_expression"
+            },
+            "named": true,
+            "value": "call_expression"
+          }
+        }
+      ]
+    },
+    "macro_parameter_list": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "FIELD",
+          "name": "parameters",
+          "content": {
+            "type": "SYMBOL",
+            "name": "parameter_list"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
     "header_macro_invocation": {
       "type": "PREC_DYNAMIC",
       "value": -10,
@@ -71,12 +163,13 @@
           "name": "header_macro_invocation"
         },
         {
-          "type": "PREC_DYNAMIC",
-          "value": -10,
+          "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_conditional_type"
-          }
+            "name": "_wrapped_parameter_declaration"
+          },
+          "named": true,
+          "value": "declaration"
         },
         {
           "type": "SYMBOL",
@@ -300,12 +393,21 @@
           "value": -10,
           "content": {
             "type": "SYMBOL",
-            "name": "_conditional_type"
+            "name": "identifier"
           }
         },
         {
           "type": "SYMBOL",
           "name": "header_macro_invocation"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_wrapped_parameter_declaration"
+          },
+          "named": true,
+          "value": "declaration"
         },
         {
           "type": "SYMBOL",
@@ -28715,6 +28817,64 @@
     }
   ],
   "conflicts": [
+    [
+      "_wrapped_parameter_declaration",
+      "type_specifier"
+    ],
+    [
+      "header_macro_invocation",
+      "_header_preproc_item",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_header_preproc_item",
+      "concatenated_string"
+    ],
+    [
+      "_header_preproc_item",
+      "_sized_type_identifier",
+      "macro_specifier"
+    ],
+    [
+      "_header_preproc_item",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_header_preproc_item",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "expression",
+      "macro_specifier"
+    ],
+    [
+      "_header_preproc_item",
+      "macro_specifier"
+    ],
+    [
+      "_header_preproc_item",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "header_macro_invocation",
+      "_header_preproc_item",
+      "type_specifier",
+      "expression",
+      "_empty_type_macro",
+      "macro_type_specifier"
+    ],
+    [
+      "_header_preproc_item",
+      "type_specifier",
+      "expression"
+    ],
+    [
+      "_header_preproc_item",
+      "expression"
+    ],
     [
       "_typed_if",
       "_conditional_if_line"

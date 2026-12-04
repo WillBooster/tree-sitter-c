@@ -2135,6 +2135,10 @@
         "required": true,
         "types": [
           {
+            "type": "macro_parameter_list",
+            "named": true
+          },
+          {
             "type": "parameter_list",
             "named": true
           }
@@ -2781,6 +2785,32 @@
           },
           {
             "type": "string_literal",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "macro_parameter_list",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "parameters": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "parameter_list",
             "named": true
           }
         ]

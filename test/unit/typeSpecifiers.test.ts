@@ -107,7 +107,7 @@ test('keeps assignments following malformed macro arguments', async () => {
   }
 });
 
-test('keeps macro-decorated declaration names during recovery', async () => {
+test('parses a macro-wrapped parameter list and the following declarations', async () => {
   await Parser.init();
   const language = await Language.load('tree-sitter-c.wasm');
   const parser = new Parser().setLanguage(language);
@@ -119,21 +119,14 @@ int after;
 void other(void);`;
   const tree = parser.parse(source)!;
   try {
-    expect(tree.rootNode.hasError).toBe(true);
-    const captures = collectCaptures(tree.rootNode, (node, emit) => {
-      if (node.type !== 'declaration') return;
-      const type = node.childForFieldName('type');
-      const macroName = type?.type === 'macro_type_specifier' ? type.childForFieldName('name') : undefined;
-      const declarator = node.childForFieldName('declarator');
-      if (macroName?.type === 'identifier' && declarator?.type === 'identifier') {
-        emit('macro', macroName);
-        emit('name', declarator);
-      }
-    });
-    expect(captures.map(({ name, node }) => [name, node.text])).toEqual([
-      ['macro', 'API_TYPE'],
-      ['name', 'read_value'],
-    ]);
+    expect(tree.rootNode.hasError).toBe(false);
+    const declaration = tree.rootNode.firstNamedChild!;
+    expect(declaration.childForFieldName('type')?.childForFieldName('name')?.text).toBe('API_TYPE');
+    const fn = declaration.childForFieldName('declarator')!;
+    expect(fn.childForFieldName('declarator')?.text).toBe('read_value');
+    const parameters = fn.childForFieldName('parameters')!;
+    expect(parameters.childForFieldName('name')?.text).toBe('PARAMS');
+    expect(parameters.descendantsOfType('pointer_declarator').map((node) => node.text)).toEqual(['*r', '*v']);
     expect(
       tree.rootNode.namedChildren
         .filter((node) => node.type === 'declaration')

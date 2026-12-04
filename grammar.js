@@ -254,6 +254,30 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_wrapped_parameter_declaration'), sym('type_specifier')],
+        [sym('header_macro_invocation'), sym('_header_preproc_item'), sym('type_specifier'), sym('macro_specifier')],
+        [sym('_header_preproc_item'), sym('concatenated_string')],
+        [sym('_header_preproc_item'), sym('_sized_type_identifier'), sym('macro_specifier')],
+        [sym('_header_preproc_item'), sym('type_specifier'), sym('macro_specifier')],
+        [
+          sym('_header_preproc_item'),
+          sym('_annotation_type_specifier'),
+          sym('type_specifier'),
+          sym('expression'),
+          sym('macro_specifier'),
+        ],
+        [sym('_header_preproc_item'), sym('macro_specifier')],
+        [sym('_header_preproc_item'), sym('_annotation_type_specifier'), sym('type_specifier'), sym('macro_specifier')],
+        [
+          sym('header_macro_invocation'),
+          sym('_header_preproc_item'),
+          sym('type_specifier'),
+          sym('expression'),
+          sym('_empty_type_macro'),
+          sym('macro_type_specifier'),
+        ],
+        [sym('_header_preproc_item'), sym('type_specifier'), sym('expression')],
+        [sym('_header_preproc_item'), sym('expression')],
         [sym('_typed_if'), sym('_conditional_if_line')],
         [sym('_header_preproc_item'), sym('type_specifier')],
         [sym('_declaration_modifiers'), sym('_empty_declaration'), sym('_statement_empty_declaration')],
@@ -821,6 +845,20 @@ module.exports = Object.assign(
       rules: {
         translation_unit: ($) => repeat($._top_level_item),
 
+        _wrapped_parameter_declaration: ($) =>
+          seq(
+            field('type', $.macro_type_specifier),
+            field('declarator', alias(sym('_wrapped_function_declarator'), $.function_declarator)),
+            ';'
+          ),
+        _wrapped_function_declarator: ($) =>
+          seq(
+            field('declarator', $.identifier),
+            field('parameters', sym('macro_parameter_list')),
+            repeat(alias($.preproc_call_expression, $.call_expression))
+          ),
+        macro_parameter_list: ($) => seq(field('name', $.identifier), '(', field('parameters', $.parameter_list), ')'),
+
         header_macro_invocation: ($) =>
           prec.dynamic(
             -10,
@@ -835,7 +873,7 @@ module.exports = Object.assign(
         _top_level_item: ($) =>
           choice(
             $.header_macro_invocation,
-            prec.dynamic(-10, $._conditional_type),
+            alias(sym('_wrapped_parameter_declaration'), $.declaration),
             $.function_definition,
             alias($._old_style_function_definition, $.function_definition),
             alias(sym('_conditional_function_definition'), $.function_definition),
@@ -881,8 +919,9 @@ module.exports = Object.assign(
 
         _header_preproc_item: ($) =>
           choice(
-            prec.dynamic(-10, $._conditional_type),
+            prec.dynamic(-10, $.identifier),
             $.header_macro_invocation,
+            alias(sym('_wrapped_parameter_declaration'), $.declaration),
             $.function_definition,
             alias($._old_style_function_definition, $.function_definition),
             alias(sym('_conditional_function_definition'), $.function_definition),
