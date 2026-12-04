@@ -11,7 +11,8 @@ static bool skip_comment(TSLexer *lexer);
 static bool starts_statement_after_line_break(TSLexer *lexer);
 
 // Emits an empty token before the body of an unbraced macro block statement when the body starts on a later line and is
-// not an expression continued from the previous line, such as `\n\t->field = value;`. It reads past spaces and
+// not an expression continued from the previous line, such as `\n\t->field = value;`. A `(` starts a body, as in a
+// cast `\n\t(void)f();`, rather than a call of the returned function. It reads past spaces and
 // comments with `advance`, so the decision does not depend on how the input is split into chunks; `*consumed` reports
 // whether it read anything when it emits nothing.
 static bool scan_macro_body_break(TSLexer *lexer, TSSymbol symbol, bool *consumed) {
@@ -62,7 +63,7 @@ static bool starts_statement_after_line_break(TSLexer *lexer) {
         lexer->advance(lexer, false);
         return lexer->lookahead == c;
     }
-    return c >= 0x80 || !strchr(".[?|^%<>,;)]}:=!&(/", c);
+    return c >= 0x80 || !strchr(".[?|^%<>,;)]}:=!&/", c);
 }
 
 #endif
