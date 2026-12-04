@@ -81,6 +81,9 @@ DECL(fifth)
 DECL(sixth)
 _Pragma("GCC diagnostic pop") ;
 DECL(seventh) _Pragma("GCC diagnostic push") int independent(void);
+#define ATTR(x) __attribute__((visibility("default")))
+ATTR(tag) int annotated(T (*cb)(int));
+ATTR(tag) T *annotated_body(void) { return 0; }
 
 --------------------------------------------------------------------------------
 
@@ -211,7 +214,45 @@ DECL(seventh) _Pragma("GCC diagnostic push") int independent(void);
       (identifier)
       (parameter_list
         (parameter_declaration
-          (primitive_type))))))
+          (primitive_type)))))
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier))
+    (preproc_arg))
+  (declaration
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (identifier)))
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (function_declarator
+            (parenthesized_declarator
+              (pointer_declarator
+                (identifier)))
+            (parameter_list
+              (parameter_declaration
+                (primitive_type))))))))
+  (function_definition
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (identifier)))
+    (type_identifier)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type)))))
+    (compound_statement
+      (return_statement
+        (number_literal)))))
 
 ================================================================================
 Declaration macros remain separate before assertion operands and callback signatures

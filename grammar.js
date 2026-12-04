@@ -260,6 +260,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_return_macro_name'), sym('_annotation_type_specifier')],
         [sym('_statement_function_definition'), sym('_statement_ordinary_item')],
         [sym('function_definition'), sym('_ordinary_item')],
         [sym('_conditional_function_definition'), sym('_ordinary_item')],
@@ -1152,11 +1153,25 @@ module.exports = Object.assign(
         },
 
         function_definition: ($) =>
-          functionDefinitionRule($, functionDefinitionSpecifiers($, declarationSpecifiers($, true)), false),
+          functionDefinitionRule(
+            $,
+            functionDefinitionSpecifiers(
+              $,
+              choice(declarationSpecifiers($, true), sym('_header_annotated_specifiers'))
+            ),
+            false
+          ),
         _statement_function_definition: ($) =>
           functionDefinitionRule($, functionDefinitionSpecifiers($, $._statement_declaration_specifiers), false),
         _old_style_function_definition: ($) =>
-          functionDefinitionRule($, functionDefinitionSpecifiers($, declarationSpecifiers($, true)), true),
+          functionDefinitionRule(
+            $,
+            functionDefinitionSpecifiers(
+              $,
+              choice(declarationSpecifiers($, true), sym('_header_annotated_specifiers'))
+            ),
+            true
+          ),
 
         _old_style_declarator: ($) =>
           field(
@@ -1226,7 +1241,12 @@ module.exports = Object.assign(
           choice(
             declarationRule(
               $,
-              choice(declarationSpecifiers($, true), $._guarded_type_specifiers, $._marked_macro_type_specifiers),
+              choice(
+                declarationSpecifiers($, true),
+                sym('_header_annotated_specifiers'),
+                $._guarded_type_specifiers,
+                $._marked_macro_type_specifiers
+              ),
               $._declaration_modifiers
             ),
             sym('_bare_marker_initializer_declaration')
@@ -1320,6 +1340,16 @@ module.exports = Object.assign(
           choice($.identifier, alias($._trailing_macro_pointer_declarator, $.pointer_declarator)),
 
         _trailing_macro_pointer_declarator: ($) => pointerDeclaratorRule($, $._trailing_macro_object_declarator),
+
+        _header_annotated_specifiers: ($) =>
+          seq(
+            repeat1(alias($._leading_call_annotation, $.attribute_specifier)),
+            repeat($._non_macro_declaration_modifiers),
+            field('type', alias(sym('_annotation_type_specifier'), $.type_specifier)),
+            repeat($._non_macro_declaration_modifiers)
+          ),
+
+        _leading_call_annotation: ($) => seq(field('name', $._return_macro_name), field('arguments', $.argument_list)),
 
         _macro_declaration_specifiers: ($) => {
           const modifier = choice(
