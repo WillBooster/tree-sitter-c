@@ -254,6 +254,12 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('preproc_argument_list'), sym('_raw_string_type_argument')],
+        [sym('_preproc_expression'), sym('_type_name_specifier')],
+        [sym('preproc_argument_list'), sym('_string')],
+        [sym('_preproc_expression'), sym('_type_name_specifier'), sym('expression')],
+        [sym('_preproc_expression'), sym('expression')],
+        [sym('preproc_argument_list'), sym('_macro_attribute_argument_list')],
         [
           sym('_macro_declaration_specifiers'),
           sym('_declaration_modifiers'),
@@ -744,7 +750,6 @@ module.exports = Object.assign(
         sym('_gnu_suffix_start'),
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
-        sym('_macro_body_break'),
       ],
 
       mergeableExternals: () => [
@@ -1884,7 +1889,7 @@ module.exports = Object.assign(
                 choice(
                   $.attribute_specifier,
                   alias($._function_macro_specifier, $.macro_specifier),
-                  prec.dynamic(2 * TYPE_ARGUMENT_PRECEDENCE, alias(sym('_object_annotation_call'), $.call_expression))
+                  alias($.preproc_call_expression, $.call_expression)
                 )
               )
             )
@@ -2464,24 +2469,9 @@ module.exports = Object.assign(
           seq(field('label', $._statement_identifier), ':', alias($._case_label_statement, $.statement)),
         _case_label_statement: ($) => choice($.case_statement, alias($._case_label_tail, $.statement)),
 
-        // Iteration and scope macros such as `list_for_each_entry(pos, head, member) { ... }`. An unbraced body starts on a
-        // later line, since `LIST_HEAD(name, type) head;` on one line declares a variable with a macro type; such a body
-        // outranks that declaration. A call is also a body on the same line, as in `run_with_period(100) cron();`. The
-        // statement ranks below an expression, so `f(x) - y;` stays a subtraction.
-        macro_block_statement: ($) =>
-          prec(
-            -1,
-            seq(
-              field('macro', $.call_expression),
-              choice(
-                field('body', $.compound_statement),
-                prec.dynamic(1, seq(sym('_macro_body_break'), field('body', $._single_statement))),
-                field('body', alias($._macro_block_call_body, $.expression_statement))
-              )
-            )
-          ),
-        // Outranks a declaration with a macro type and a function declarator, such as `STACK_OF(X509) fetch_certs();`.
-        _macro_block_call_body: ($) => prec.dynamic(3, seq($.call_expression, ';')),
+        // Iteration and scope macros with a braced body, such as `list_for_each_entry(pos, head, member) { ... }`, where
+        // no declaration or expression reading competes.
+        macro_block_statement: ($) => seq(field('macro', $.call_expression), field('body', $.compound_statement)),
 
         while_statement: ($) =>
           seq('while', field('condition', $.parenthesized_expression), field('body', $._single_statement)),
@@ -3434,7 +3424,7 @@ function markedParenthesizedPointerRule($) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'parameter_list' | '_declarator' | 'parenthesized_declarator' | 'call_expression'>} $
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'parameter_list' | '_declarator' | 'parenthesized_declarator'>} $
  * @param {import('./types/treeSitterDsl').Rule} marked
  */
 function functionDeclarationDeclaratorRule($, marked) {
@@ -3445,13 +3435,7 @@ function functionDeclarationDeclaratorRule($, marked) {
       seq(
         field('declarator', choice($._declarator, alias(marked, $.parenthesized_declarator))),
         parameters,
-        optional(
-          choice(
-            sym('_gnu_declarator_suffix'),
-            // Annotation macros such as `__printf(1, 2)` or `__releases(&lock)` on a prototype.
-            prec.dynamic(2 * TYPE_ARGUMENT_PRECEDENCE, alias(sym('_object_annotation_call'), $.call_expression))
-          )
-        )
+        optional(sym('_gnu_declarator_suffix'))
       ),
       seq(
         field('declarator', alias(sym('_suffix_pointer_group'), $.parenthesized_declarator)),

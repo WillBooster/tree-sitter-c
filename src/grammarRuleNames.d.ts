@@ -90,7 +90,6 @@ export type GrammarRuleName =
   | '_macro_attribute_parameter'
   | '_macro_attribute_specifier'
   | '_macro_attribute_suffix'
-  | '_macro_block_call_body'
   | '_macro_case_array_declarator'
   | '_macro_case_array_field_declarator'
   | '_macro_case_attributed_declarator'

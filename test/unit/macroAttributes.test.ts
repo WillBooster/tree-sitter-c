@@ -415,9 +415,8 @@ END_HEADER
     const guard = tree.rootNode.namedChildren[0];
     expect(guard?.type).toBe('preproc_ifdef');
     expect(guard?.text).toBe(source.trimEnd());
-    // Error recovery may leave `extern` with the unterminated annotations before it.
     expect(guard?.descendantsOfType('declaration').map((node) => node.text)).toEqual([
-      expect.stringMatching(/void first\(const T \*arg\);$/),
+      'extern void first(const T *arg);',
       'int second(void);',
     ]);
   } finally {

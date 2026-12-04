@@ -2,7 +2,6 @@
 #include "gnuRawString.h"
 #include "emptyDirectives.h"
 #include "markedPointer.h"
-#include "macroBodyBreak.h"
 
 typedef struct {
     EmptyDirectives directives;
@@ -51,7 +50,6 @@ enum TokenType {
     GNU_SUFFIX_START,
     STRUCTURAL_GNU_SUFFIX_START,
     MARKED_POINTER_START,
-    MACRO_BODY_BREAK,
     TOKEN_COUNT
 };
 
@@ -138,12 +136,6 @@ void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffe
 
 bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     CScanner *scanner = payload;
-    if (valid_symbols[MACRO_BODY_BREAK] && !in_error_recovery(valid_symbols)) {
-        bool consumed = false;
-        if (scan_macro_body_break(lexer, MACRO_BODY_BREAK, &consumed)) return true;
-        // Only spaces, comments, and an expression continuation follow, which no other external token starts.
-        if (consumed) return false;
-    }
     EmptyDirectives *state = scanner_directives(scanner);
     int32_t look = lexer->lookahead;
     if (look > 0 && look < 0x80 && look != '\\' && state && state->ready && !state->starts && !state->failed &&
@@ -254,7 +246,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 42, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the raw-argument boundary, GNU suffix guards and marked-pointer start are checked separately");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 41, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the raw-argument boundary, GNU suffix guards and marked-pointer start are checked separately");
     return !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 

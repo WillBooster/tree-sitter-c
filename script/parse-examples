@@ -83,14 +83,13 @@ clone valkey https://github.com/valkey-io/valkey def339eb4ea1c95560f9791575f8626
 pids+=($!)
 clone nginx https://github.com/nginx/nginx e76b6746c92d8b1167f361977032d123f8f92393 '/src/**/*.[ch]' & # BSD-2-Clause
 pids+=($!)
-# The excluded directories hold C++ sources, so their headers are C++, and usbview's codeanalysis.h holds C++/CLI attributes.
+# The excluded directories hold C++ sources, so their headers are C++.
 clone windows-driver-samples https://github.com/microsoft/Windows-driver-samples bc620750290b6bd463a8168ade5e54255ab9cac7 \
   '/general/**/*.[ch]' '/serial/**/*.[ch]' '/usb/**/*.[ch]' \
   '!/general/DCHU/*/osrfx2_DCHU_usersvc/**' '!/general/DCHU/*/osrfx2_DCHU_componentsoftware/**' '!/general/PLX9x5x/test/**' \
   '!/general/SimpleMediaSource/MediaSource/**' '!/general/echo/*/exe/**' '!/general/obcallback/control/**' \
   '!/general/toaster/toastDrv/exe/wmi/**' '!/general/tracing/SystemTraceControl/**' '!/usb/UcmCxUcsi/**' \
-  '!/usb/UcmTcpciCxClientSample/**' '!/usb/UcmUcsiAcpiSample/UcmUcsiAcpiSample/**' \
-  '!/usb/usbview/codeanalysis.h' & # MS-PL
+  '!/usb/UcmTcpciCxClientSample/**' '!/usb/UcmUcsiAcpiSample/UcmUcsiAcpiSample/**' & # MS-PL
 pids+=($!)
 for pid in "${pids[@]}"; do
   wait "$pid"

@@ -14979,17 +14979,13 @@
                   "value": "macro_specifier"
                 },
                 {
-                  "type": "PREC_DYNAMIC",
-                  "value": -20,
+                  "type": "ALIAS",
                   "content": {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_object_annotation_call"
-                    },
-                    "named": true,
-                    "value": "call_expression"
-                  }
+                    "type": "SYMBOL",
+                    "name": "preproc_call_expression"
+                  },
+                  "named": true,
+                  "value": "call_expression"
                 }
               ]
             }
@@ -15040,26 +15036,8 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "_gnu_declarator_suffix"
-                      },
-                      {
-                        "type": "PREC_DYNAMIC",
-                        "value": -20,
-                        "content": {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_object_annotation_call"
-                          },
-                          "named": true,
-                          "value": "call_expression"
-                        }
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "_gnu_declarator_suffix"
                   },
                   {
                     "type": "BLANK"
@@ -15144,26 +15122,8 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "_gnu_declarator_suffix"
-                      },
-                      {
-                        "type": "PREC_DYNAMIC",
-                        "value": -20,
-                        "content": {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_object_annotation_call"
-                          },
-                          "named": true,
-                          "value": "call_expression"
-                        }
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "_gnu_declarator_suffix"
                   },
                   {
                     "type": "BLANK"
@@ -20424,85 +20384,25 @@
       ]
     },
     "macro_block_statement": {
-      "type": "PREC",
-      "value": -1,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "FIELD",
-            "name": "macro",
-            "content": {
-              "type": "SYMBOL",
-              "name": "call_expression"
-            }
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "FIELD",
-                "name": "body",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "compound_statement"
-                }
-              },
-              {
-                "type": "PREC_DYNAMIC",
-                "value": 1,
-                "content": {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_macro_body_break"
-                    },
-                    {
-                      "type": "FIELD",
-                      "name": "body",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_single_statement"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "type": "FIELD",
-                "name": "body",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_macro_block_call_body"
-                  },
-                  "named": true,
-                  "value": "expression_statement"
-                }
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "_macro_block_call_body": {
-      "type": "PREC_DYNAMIC",
-      "value": 3,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "macro",
+          "content": {
             "type": "SYMBOL",
             "name": "call_expression"
-          },
-          {
-            "type": "STRING",
-            "value": ";"
           }
-        ]
-      }
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "SYMBOL",
+            "name": "compound_statement"
+          }
+        }
+      ]
     },
     "while_statement": {
       "type": "SEQ",
@@ -26773,6 +26673,31 @@
   ],
   "conflicts": [
     [
+      "preproc_argument_list",
+      "_raw_string_type_argument"
+    ],
+    [
+      "_preproc_expression",
+      "_type_name_specifier"
+    ],
+    [
+      "preproc_argument_list",
+      "_string"
+    ],
+    [
+      "_preproc_expression",
+      "_type_name_specifier",
+      "expression"
+    ],
+    [
+      "_preproc_expression",
+      "expression"
+    ],
+    [
+      "preproc_argument_list",
+      "_macro_attribute_argument_list"
+    ],
+    [
       "_macro_declaration_specifiers",
       "_declaration_modifiers",
       "_guarded_type_specifiers",
@@ -28118,10 +28043,6 @@
     {
       "type": "SYMBOL",
       "name": "_marked_pointer_start"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_macro_body_break"
     }
   ],
   "inline": [
