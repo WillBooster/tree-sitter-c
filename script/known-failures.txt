@@ -332,7 +332,6 @@ examples/git/t/helper/test-lazy-init-name-hash.c
 examples/git/t/helper/test-pack-mtimes.c
 examples/git/t/helper/test-proc-receive.c
 examples/git/t/helper/test-rot13-filter.c
-examples/git/t/helper/test-sigchain.c
 examples/git/t/helper/test-string-list.c
 examples/git/t/helper/test-trace2.c
 examples/git/t/t4051/appended1.c

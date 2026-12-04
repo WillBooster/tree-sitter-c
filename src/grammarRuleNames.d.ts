@@ -133,6 +133,7 @@ export type GrammarRuleName =
   | '_macro_initialized_declaration'
   | '_macro_modified_declaration'
   | '_macro_only_declaration'
+  | '_macro_operator_arguments'
   | '_macro_pointer_chain'
   | '_macro_replacement'
   | '_marked_declaration_specifiers'

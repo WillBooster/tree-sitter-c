@@ -815,15 +815,14 @@ module.exports = Object.assign(
         translation_unit: ($) => repeat($._top_level_item),
 
         header_macro_invocation: ($) =>
-          prec.dynamic(
-            -10,
-            seq(
-              optional(field('prefix', $.identifier)),
-              field('name', $.identifier),
-              field('arguments', $.argument_list),
-              alias(token(/\r\n?|\n\r?/), '\n')
-            )
+          seq(
+            optional(prec.dynamic(-1, field('prefix', $.identifier))),
+            field('name', $.identifier),
+            field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list))),
+            alias(token(/\r\n?|\n\r?/), '\n')
           ),
+
+        _macro_operator_arguments: ($) => seq('(', alias('sizeof', $.identifier), ')'),
 
         _top_level_item: ($) =>
           choice(
