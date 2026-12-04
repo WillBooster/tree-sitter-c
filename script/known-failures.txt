@@ -8,7 +8,6 @@ examples/curl/include/curl/header.h
 examples/curl/include/curl/mprintf.h
 examples/curl/include/curl/multi.h
 examples/curl/include/curl/options.h
-examples/curl/include/curl/typecheck-gcc.h
 examples/curl/include/curl/urlapi.h
 examples/curl/include/curl/websockets.h
 examples/curl/lib/altsvc.c
@@ -254,11 +253,9 @@ examples/git/chdir-notify.c
 examples/git/commit-reach.c
 examples/git/compat/fsmonitor/fsm-ipc-unix.c
 examples/git/compat/fsmonitor/fsm-listen-linux.c
-examples/git/compat/obstack.c
 examples/git/compat/obstack.h
 examples/git/compat/poll/poll.c
 examples/git/compat/regex/regcomp.c
-examples/git/compat/regex/regex.c
 examples/git/compat/regex/regex.h
 examples/git/compat/regex/regex_internal.c
 examples/git/compat/regex/regex_internal.h
@@ -277,13 +274,11 @@ examples/git/environment.c
 examples/git/fmt-merge-msg.c
 examples/git/fsck.c
 examples/git/gettext.h
-examples/git/git-compat-util.h
 examples/git/hook.c
 examples/git/http-backend.c
 examples/git/http-walker.c
 examples/git/http.c
 examples/git/imap-send.c
-examples/git/khash.h
 examples/git/line-log.c
 examples/git/log-tree.c
 examples/git/merge-ort.c

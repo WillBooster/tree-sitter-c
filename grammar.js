@@ -19,20 +19,6 @@ const FUNCTION_DEFINITION_DECLARATORS = [
   '_old_style_function_declarator',
   '_braced_macro_function_declarator',
 ];
-const STORAGE_CLASS_KEYWORDS = [
-  'extern',
-  'static',
-  'auto',
-  'register',
-  'constexpr',
-  'inline',
-  '__inline',
-  '__inline__',
-  '__forceinline',
-  'thread_local',
-  '_Thread_local',
-  '__thread',
-];
 const TYPE_QUALIFIER_KEYWORDS = [
   'const',
   '__const',
@@ -309,6 +295,14 @@ module.exports = Object.assign(
         [sym('_preproc_expression'), sym('_type_name_specifier'), $.expression],
         [sym('_preproc_expression'), $.expression],
         [$.preproc_argument_list, $._macro_attribute_argument_list],
+        [
+          sym('header_macro_invocation'),
+          sym('type_specifier'),
+          sym('expression'),
+          sym('_empty_type_macro'),
+          sym('macro_type_specifier'),
+        ],
+        [sym('header_macro_invocation'), sym('type_specifier'), sym('macro_specifier')],
         [$.macro_specifier, sym('_function_macro_specifier')],
         [$._declarator, $._declaration_declarator],
         [$._declarator, $._macro_declaration_declarator],
@@ -813,12 +807,23 @@ module.exports = Object.assign(
         $._abstract_declarator,
       ],
 
-      reserved: { global: () => [], marker: ($) => [$.primitive_type, ...STORAGE_CLASS_KEYWORDS] },
+      reserved: { global: () => [], marker: ($) => [$.primitive_type] },
 
       word: ($) => $.identifier,
 
       rules: {
         translation_unit: ($) => repeat($._top_level_item),
+
+        header_macro_invocation: ($) =>
+          prec.dynamic(
+            -1,
+            seq(
+              optional(field('prefix', $.identifier)),
+              field('name', $.identifier),
+              field('arguments', $.argument_list),
+              sym('_preproc_newline')
+            )
+          ),
 
         _top_level_item: ($) =>
           choice(
@@ -867,6 +872,7 @@ module.exports = Object.assign(
 
         _header_preproc_item: ($) =>
           choice(
+            $.header_macro_invocation,
             $.function_definition,
             alias($._old_style_function_definition, $.function_definition),
             alias(sym('_conditional_function_definition'), $.function_definition),
@@ -2011,7 +2017,21 @@ module.exports = Object.assign(
 
         compound_statement: ($) => seq('{', repeat($._block_item), '}'),
 
-        storage_class_specifier: () => choice(...STORAGE_CLASS_KEYWORDS),
+        storage_class_specifier: () =>
+          choice(
+            'extern',
+            'static',
+            'auto',
+            'register',
+            'constexpr',
+            'inline',
+            '__inline',
+            '__inline__',
+            '__forceinline',
+            'thread_local',
+            '_Thread_local',
+            '__thread'
+          ),
 
         type_qualifier: ($) => choice(...TYPE_QUALIFIER_KEYWORDS, $.alignas_qualifier),
 

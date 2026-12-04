@@ -2525,6 +2525,42 @@
     }
   },
   {
+    "type": "header_macro_invocation",
+    "named": true,
+    "fields": {
+      "arguments": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "argument_list",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "prefix": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "if_statement",
     "named": true,
     "fields": {
@@ -3488,6 +3524,10 @@
           "named": true
         },
         {
+          "type": "header_macro_invocation",
+          "named": true
+        },
+        {
           "type": "initializer_list",
           "named": true
         },
@@ -3630,6 +3670,10 @@
           "named": true
         },
         {
+          "type": "header_macro_invocation",
+          "named": true
+        },
+        {
           "type": "initializer_list",
           "named": true
         },
@@ -3741,6 +3785,10 @@
         },
         {
           "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "header_macro_invocation",
           "named": true
         },
         {
@@ -3968,6 +4016,10 @@
           "named": true
         },
         {
+          "type": "header_macro_invocation",
+          "named": true
+        },
+        {
           "type": "initializer_list",
           "named": true
         },
@@ -4107,6 +4159,10 @@
         },
         {
           "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "header_macro_invocation",
           "named": true
         },
         {

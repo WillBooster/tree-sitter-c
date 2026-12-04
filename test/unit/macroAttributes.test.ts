@@ -406,7 +406,9 @@ test('keeps fresh declarations after standalone header annotations inside their 
 BEGIN_HEADER
 SCOPE_NOTE("old", version(10.0, 13.0))
 extern void first(const T *arg);
-int second(void);
+unsigned int second(void);
+T
+third;
 END_HEADER
 #endif
 `;
@@ -417,7 +419,8 @@ END_HEADER
     expect(guard?.text).toBe(source.trimEnd());
     expect(guard?.descendantsOfType('declaration').map((node) => node.text)).toEqual([
       'extern void first(const T *arg);',
-      'int second(void);',
+      'unsigned int second(void);',
+      'T\nthird;',
     ]);
   } finally {
     tree.delete();
