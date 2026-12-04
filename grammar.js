@@ -217,6 +217,7 @@ module.exports = Object.assign(
             field: 'declarator*',
           })),
           { rule: '_ordinary_item', role: 'value', field: 'declarator*' },
+          { rule: '_macro_declaration_declarator', role: 'value', field: 'declarator*' },
         ],
         scopes: [
           // C declares the enumerators of an enum defined in a member type in the enclosing scope.

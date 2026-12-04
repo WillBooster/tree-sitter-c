@@ -27405,6 +27405,11 @@
         "rule": "_ordinary_item",
         "role": "value",
         "field": "declarator*"
+      },
+      {
+        "rule": "_macro_declaration_declarator",
+        "role": "value",
+        "field": "declarator*"
       }
     ],
     "scopes": [
