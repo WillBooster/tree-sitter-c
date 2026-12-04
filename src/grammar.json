@@ -8634,13 +8634,8 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_statement_init_declarator"
-                    },
-                    "named": true,
-                    "value": "init_declarator"
+                    "type": "SYMBOL",
+                    "name": "init_declarator"
                   },
                   {
                     "type": "SEQ",
@@ -15694,72 +15689,6 @@
             "content": {
               "type": "SYMBOL",
               "name": "_function_declaration_declarator"
-            },
-            "named": true,
-            "value": "function_declarator"
-          },
-          {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_gnu_attributed_declarator"
-            },
-            "named": true,
-            "value": "attributed_declarator"
-          }
-        ]
-      }
-    },
-    "_statement_init_declarator": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_statement_value_initializer_name"
-        },
-        {
-          "type": "STRING",
-          "value": "="
-        },
-        {
-          "type": "FIELD",
-          "name": "value",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "initializer_list"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "expression"
-              }
-            ]
-          }
-        }
-      ]
-    },
-    "_statement_value_initializer_name": {
-      "type": "FIELD",
-      "name": "declarator",
-      "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_initialized_declarator"
-            },
-            "named": true,
-            "value": "_declarator"
-          },
-          {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_statement_function_declaration_declarator"
             },
             "named": true,
             "value": "function_declarator"
@@ -27843,11 +27772,6 @@
       },
       {
         "rule": "_value_initializer_name",
-        "role": "value",
-        "field": "declarator*"
-      },
-      {
-        "rule": "_statement_value_initializer_name",
         "role": "value",
         "field": "declarator*"
       },

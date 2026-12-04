@@ -215,11 +215,7 @@ module.exports = Object.assign(
           { rule: 'enumerator', role: 'value', field: 'name' },
           { rule: 'preproc_def', field: 'name' },
           { rule: 'preproc_function_def', field: 'name' },
-          ...['_value_initializer_name', '_statement_value_initializer_name'].map((rule) => ({
-            rule,
-            role: 'value',
-            field: 'declarator*',
-          })),
+          { rule: '_value_initializer_name', role: 'value', field: 'declarator*' },
           ...['parameter_declaration', '_macro_attribute_parameter'].map((rule) => ({
             rule,
             role: 'value',
@@ -1146,13 +1142,8 @@ module.exports = Object.assign(
         _statement_ordinary_item: ($) =>
           field(
             'declarator',
-            declarationItems(
-              $,
-              $._statement_declaration_declarator,
-              undefined,
-              false,
-              alias(sym('_statement_init_declarator'), $.init_declarator)
-            ).item
+            // An initialized item cannot be a call, so it keeps the shared initializer and its marked group.
+            declarationItems($, $._statement_declaration_declarator).item
           ),
 
         // A marker macro after a built-in type, as `CALLBACK` in `void CALLBACK f(void)`. A type named by an identifier is
@@ -1949,10 +1940,16 @@ module.exports = Object.assign(
           ),
 
         init_declarator: ($) => initDeclaratorRule($, sym('_value_initializer_name')),
-        _value_initializer_name: ($) => valueInitializerNameRule($, $._function_declaration_declarator),
-        _statement_init_declarator: ($) => initDeclaratorRule($, sym('_statement_value_initializer_name')),
-        _statement_value_initializer_name: ($) =>
-          valueInitializerNameRule($, $._statement_function_declaration_declarator),
+        _value_initializer_name: ($) =>
+          field(
+            'declarator',
+            choice(
+              alias($._initialized_declarator, $._declarator),
+              alias($._function_declaration_declarator, $.function_declarator),
+              alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)
+            )
+          ),
+
         _guarded_init_declarator: ($) =>
           initDeclaratorRule($, field('declarator', alias(sym('_guarded_initialized_declarator'), $._declarator))),
         _guarded_initialized_declarator: ($) => field('declarator', $._declaration_declarator),
@@ -3284,19 +3281,17 @@ function declarationRule(
  * @param {import('./types/treeSitterDsl').Rule} [declarator]
  * @param {import('./types/treeSitterDsl').Rule} [guard]
  * @param {boolean} [bareMarkerInitializer]
- * @param {import('./types/treeSitterDsl').Rule} [initDeclarator]
  */
 function declarationItems(
   $,
   declarator = $._declaration_declarator,
   guard = choice(sym('_post_type_function_attribute_start'), sym('_braced_function_attribute_start')),
-  bareMarkerInitializer = false,
-  initDeclarator = $.init_declarator
+  bareMarkerInitializer = false
 ) {
   const initialized = choice(
     bareMarkerInitializer
-      ? seq(optional(guard), initDeclarator)
-      : choice(initDeclarator, seq(guard, alias(sym('_guarded_init_declarator'), $.init_declarator))),
+      ? seq(optional(guard), $.init_declarator)
+      : choice($.init_declarator, seq(guard, alias(sym('_guarded_init_declarator'), $.init_declarator))),
     seq(sym('_braced_function_attribute_start'), alias(sym('_braced_macro_init_declarator'), $.init_declarator))
   );
   const item = choice(
@@ -3334,21 +3329,6 @@ function typeDefinitionRule($, allowPrefixMarkers) {
     // A marker after a built-in type outranks a trailing annotation, as `FAR` in `typedef char FAR charf;`.
     repeat(choice($.attribute_specifier, prec.dynamic(-1, $.macro_specifier))),
     ';'
-  );
-}
-
-/**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'_initialized_declarator' | '_declarator' | 'function_declarator' | 'attributed_declarator'>} $
- * @param {import('./types/treeSitterDsl').Rule} functionDeclarator
- */
-function valueInitializerNameRule($, functionDeclarator) {
-  return field(
-    'declarator',
-    choice(
-      alias($._initialized_declarator, $._declarator),
-      alias(functionDeclarator, $.function_declarator),
-      alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)
-    )
   );
 }
 
