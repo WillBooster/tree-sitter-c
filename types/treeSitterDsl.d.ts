@@ -477,7 +477,7 @@ export declare function grammar<
   options: Grammar<RuleName, BaseGrammarRuleName>,
 ): GrammarSchema<RuleName | BaseGrammarRuleName>;
 
-export declare function conditionalList<Name extends string>(this: void, name: Name, options: {
+export declare function conditionalList<Name extends string, Owner extends string = Name>(this: void, name: Name, options: {
     item: RuleOrLiteral;
     /** An item that must end the list in every arm where it appears. */
     finalItem?: RuleOrLiteral;
@@ -490,5 +490,5 @@ export declare function conditionalList<Name extends string>(this: void, name: N
     trailingSeparator?: boolean;
     branchName?: string;
     /** Rule used for conflict declarations and rule-based precedence. Defaults to the list name. */
-    conflictOwner?: string;
-  }): Record<Name, () => Rule>;
+    conflictOwner?: Owner;
+  }): Record<Name, ($: Record<Owner, SymbolRule<Owner>>) => Rule>;
