@@ -22,6 +22,7 @@ typedef struct {
     unsigned capacity;
     unsigned length;
     bool ascii;
+    bool macro_case;
     bool lookahead_only;
     bool preserve_end;
 } MacroName;
@@ -592,6 +593,7 @@ static bool scan_macro_name_ascii(TSLexer *lexer, MacroName *name) {
     int32_t c = lexer->lookahead;
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
     do {
+        if (c >= 'a' && c <= 'z') name->macro_case = false;
         if (name->ascii) {
             if (name->length < name->capacity) name->word[name->length++] = (char)c;
             else name->ascii = false;
@@ -614,9 +616,11 @@ static MacroNameCharacter scan_macro_name_character(TSLexer *lexer, bool continu
         lexer->advance(lexer, false);
         if (scan_preproc_newline(lexer, !continuation && !name->preserve_end)) return MACRO_NAME_SPLICE;
         name->ascii = false;
+        name->macro_case = false;
         return scan_macro_name_ucn(lexer) ? MACRO_NAME_CHARACTER : MACRO_NAME_INVALID;
     }
     if (!preproc_identifier_character(c, continuation)) return MACRO_NAME_END;
+    if (c >= 128 || (c >= 'a' && c <= 'z')) name->macro_case = false;
     if (name->ascii) {
         if (c < 128 && name->length < name->capacity) name->word[name->length++] = (char)c;
         else name->ascii = false;

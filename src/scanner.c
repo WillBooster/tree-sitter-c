@@ -155,10 +155,10 @@ static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state) {
     lexer->mark_end(lexer);
     lexer->result_symbol = HEADER_MACRO_END;
     if (!scan_pragma_spacing(lexer) || lexer->lookahead == '{') return false;
-    MacroName name = {.lookahead_only = true, .preserve_end = true};
+    MacroName name = {.macro_case = true, .lookahead_only = true, .preserve_end = true};
     if (!scan_macro_name(lexer, &name) || !scan_pragma_spacing(lexer) || lexer->lookahead != '(') return true;
     PragmaTrivia trivia = {empty_directives_skip, state};
-    return !scan_header_declarator(lexer, &trivia);
+    return !scan_header_declarator(lexer, &trivia, name.macro_case);
 }
 
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols) {

@@ -641,12 +641,15 @@ static bool function_macro_balanced(TSLexer *lexer, int32_t open, int32_t close,
 
 static bool scan_header_parameter_group(TSLexer *lexer, const PragmaTrivia *trivia, bool *callback);
 
-static bool scan_header_declarator(TSLexer *lexer, const PragmaTrivia *trivia) {
+static bool scan_header_declarator(TSLexer *lexer, const PragmaTrivia *trivia, bool macro_case) {
     lexer->advance(lexer, false);
     if (!scan_pragma_spacing_with(lexer, trivia)) return false;
-    MacroName type = {.lookahead_only = true, .preserve_end = true};
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    MacroName type = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     bool callback = false;
-    if (scan_macro_name(lexer, &type) && scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(' &&
+    if (scan_macro_name(lexer, &type) && (!type.ascii || !function_macro_keyword(word) ||
+        function_macro_word_in(word, function_macro_type_keywords, sizeof(function_macro_type_keywords) / sizeof(*function_macro_type_keywords))) &&
+        scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(' &&
         !scan_header_parameter_group(lexer, trivia, &callback)) return false;
     if (function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, false, trivia) != MACRO_GROUP_BALANCED) return false;
     if (!scan_pragma_spacing_with(lexer, trivia)) return false;
@@ -654,7 +657,7 @@ static bool scan_header_declarator(TSLexer *lexer, const PragmaTrivia *trivia) {
     while (lexer->lookahead == '[') {
         if (!function_macro_bracket_attribute(lexer, trivia)) return callback;
     }
-    return callback || lexer->lookahead == '{' || (attributed && lexer->lookahead == ';');
+    return lexer->lookahead == '{' || (lexer->lookahead == ';' && (attributed || (callback && !macro_case)));
 }
 
 static bool scan_header_parameter_group(TSLexer *lexer, const PragmaTrivia *trivia, bool *callback) {
