@@ -336,6 +336,14 @@
         "named": true
       },
       {
+        "type": "preproc_if",
+        "named": true
+      },
+      {
+        "type": "preproc_ifdef",
+        "named": true
+      },
+      {
         "type": "primitive_type",
         "named": true
       },
@@ -1323,14 +1331,6 @@
           "named": true
         },
         {
-          "type": "preproc_if",
-          "named": true
-        },
-        {
-          "type": "preproc_ifdef",
-          "named": true
-        },
-        {
           "type": "preproc_include",
           "named": true
         },
@@ -1482,14 +1482,6 @@
         "required": false,
         "types": [
           {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
-            "named": true
-          },
-          {
             "type": "type_specifier",
             "named": true
           }
@@ -1621,14 +1613,6 @@
         },
         {
           "type": "preproc_function_def",
-          "named": true
-        },
-        {
-          "type": "preproc_if",
-          "named": true
-        },
-        {
-          "type": "preproc_ifdef",
           "named": true
         },
         {
@@ -2212,14 +2196,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
-            "named": true
-          },
           {
             "type": "type_specifier",
             "named": true
@@ -3580,14 +3556,6 @@
           "named": true
         },
         {
-          "type": "preproc_if",
-          "named": true
-        },
-        {
-          "type": "preproc_ifdef",
-          "named": true
-        },
-        {
           "type": "preproc_include",
           "named": true
         },
@@ -3726,14 +3694,6 @@
           "named": true
         },
         {
-          "type": "preproc_if",
-          "named": true
-        },
-        {
-          "type": "preproc_ifdef",
-          "named": true
-        },
-        {
           "type": "preproc_include",
           "named": true
         },
@@ -3841,14 +3801,6 @@
         },
         {
           "type": "preproc_function_def",
-          "named": true
-        },
-        {
-          "type": "preproc_if",
-          "named": true
-        },
-        {
-          "type": "preproc_ifdef",
           "named": true
         },
         {
@@ -4076,14 +4028,6 @@
           "named": true
         },
         {
-          "type": "preproc_if",
-          "named": true
-        },
-        {
-          "type": "preproc_ifdef",
-          "named": true
-        },
-        {
           "type": "preproc_include",
           "named": true
         },
@@ -4223,14 +4167,6 @@
         },
         {
           "type": "preproc_function_def",
-          "named": true
-        },
-        {
-          "type": "preproc_if",
-          "named": true
-        },
-        {
-          "type": "preproc_ifdef",
           "named": true
         },
         {
@@ -4832,14 +4768,6 @@
         },
         {
           "type": "preproc_function_def",
-          "named": true
-        },
-        {
-          "type": "preproc_if",
-          "named": true
-        },
-        {
-          "type": "preproc_ifdef",
           "named": true
         },
         {

@@ -8551,62 +8551,49 @@
       ]
     },
     "_conditional_function_specifiers": {
-      "type": "CHOICE",
+      "type": "SEQ",
       "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_declaration_modifiers"
+          }
+        },
         {
           "type": "FIELD",
           "name": "type",
           "content": {
             "type": "SYMBOL",
-            "name": "_conditional_type"
+            "name": "type_specifier"
           }
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_declaration_modifiers"
-              }
-            },
-            {
-              "type": "FIELD",
-              "name": "type",
-              "content": {
-                "type": "SYMBOL",
-                "name": "type_specifier"
-              }
-            },
-            {
-              "type": "REPEAT",
-              "content": {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_non_macro_declaration_modifiers"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_conditional_macro_specifier"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
                 "type": "SYMBOL",
                 "name": "_non_macro_declaration_modifiers"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_conditional_macro_specifier"
               }
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_conditional_macro_specifier"
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_non_macro_declaration_modifiers"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "_conditional_macro_specifier"
-                  }
-                ]
-              }
-            }
-          ]
+            ]
+          }
         }
       ]
     },
@@ -16546,76 +16533,85 @@
       "type": "CHOICE",
       "members": [
         {
+          "type": "SYMBOL",
+          "name": "_conditional_type"
+        },
+        {
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "struct_specifier"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "struct_specifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "union_specifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "enum_specifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "typeof_specifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "bit_int_specifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "atomic_type_specifier"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "sized_type_specifier"
+                  },
+                  "named": true,
+                  "value": "sized_type_specifier"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_sized_bit_int_specifier"
+                  },
+                  "named": true,
+                  "value": "sized_type_specifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "primitive_type"
+                }
+              ]
             },
             {
               "type": "SYMBOL",
-              "name": "union_specifier"
+              "name": "macro_type_specifier"
             },
             {
               "type": "SYMBOL",
-              "name": "enum_specifier"
+              "name": "_type_identifier"
             },
             {
-              "type": "SYMBOL",
-              "name": "typeof_specifier"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "bit_int_specifier"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "atomic_type_specifier"
-            },
-            {
-              "type": "ALIAS",
+              "type": "PREC_DYNAMIC",
+              "value": -1,
               "content": {
-                "type": "SYMBOL",
-                "name": "sized_type_specifier"
-              },
-              "named": true,
-              "value": "sized_type_specifier"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_sized_bit_int_specifier"
-              },
-              "named": true,
-              "value": "sized_type_specifier"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "primitive_type"
+                "type": "ALIAS",
+                "content": {
+                  "type": "STRING",
+                  "value": "thread_local"
+                },
+                "named": true,
+                "value": "type_identifier"
+              }
             }
           ]
-        },
-        {
-          "type": "SYMBOL",
-          "name": "macro_type_specifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_type_identifier"
-        },
-        {
-          "type": "PREC_DYNAMIC",
-          "value": -1,
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "STRING",
-              "value": "thread_local"
-            },
-            "named": true,
-            "value": "type_identifier"
-          }
         }
       ]
     },
@@ -28719,6 +28715,23 @@
     }
   ],
   "conflicts": [
+    [
+      "_typed_if",
+      "_conditional_if_line"
+    ],
+    [
+      "_header_preproc_item",
+      "type_specifier"
+    ],
+    [
+      "_declaration_modifiers",
+      "_empty_declaration",
+      "_statement_empty_declaration"
+    ],
+    [
+      "_top_level_item",
+      "type_specifier"
+    ],
     [
       "_header_preproc_item",
       "_conditional_function_specifiers"

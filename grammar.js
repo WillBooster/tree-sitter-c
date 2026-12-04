@@ -254,6 +254,10 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_typed_if'), sym('_conditional_if_line')],
+        [sym('_header_preproc_item'), sym('type_specifier')],
+        [sym('_declaration_modifiers'), sym('_empty_declaration'), sym('_statement_empty_declaration')],
+        [sym('_top_level_item'), sym('type_specifier')],
         [sym('_header_preproc_item'), sym('_conditional_function_specifiers')],
         [sym('_top_level_item'), sym('_conditional_function_specifiers')],
         [sym('argument_list'), sym('_empty_type_macro')],
@@ -1180,15 +1184,12 @@ module.exports = Object.assign(
         _conditional_function_definition: ($) =>
           functionDefinitionRule($, sym('_conditional_function_specifiers'), false),
         _conditional_function_specifiers: ($) =>
-          choice(
-            field('type', $._conditional_type),
-            seq(
-              repeat($._declaration_modifiers),
-              field('type', $.type_specifier),
-              repeat($._non_macro_declaration_modifiers),
-              $._conditional_macro_specifier,
-              repeat(choice($._non_macro_declaration_modifiers, $._conditional_macro_specifier))
-            )
+          seq(
+            repeat($._declaration_modifiers),
+            field('type', $.type_specifier),
+            repeat($._non_macro_declaration_modifiers),
+            $._conditional_macro_specifier,
+            repeat(choice($._non_macro_declaration_modifiers, $._conditional_macro_specifier))
           ),
 
         _declaration_declarators: () => commaSep1(sym('_ordinary_item')),
@@ -2065,7 +2066,8 @@ module.exports = Object.assign(
 
         alignas_qualifier: ($) => seq(choice('alignas', '_Alignas'), '(', choice($.expression, $.type_descriptor), ')'),
 
-        type_specifier: ($) => typeSpecifier($, $.sized_type_specifier, $._sized_bit_int_specifier),
+        type_specifier: ($) =>
+          choice($._conditional_type, typeSpecifier($, $.sized_type_specifier, $._sized_bit_int_specifier)),
 
         _type_name_specifier: ($) => typeSpecifier($, $._sized_type_name, $._sized_bit_int_type_name),
 
