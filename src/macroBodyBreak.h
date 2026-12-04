@@ -7,6 +7,8 @@
 
 #include "tree_sitter/parser.h"
 
+#define MACRO_BODY_BREAK_MAX_COMMENTS 8
+
 static bool skip_comment(TSLexer *lexer);
 static bool starts_statement_after_line_break(TSLexer *lexer);
 
@@ -18,6 +20,7 @@ static bool starts_statement_after_line_break(TSLexer *lexer);
 static bool scan_macro_body_break(TSLexer *lexer, TSSymbol symbol, bool *consumed) {
     bool newline = false;
     bool marked = false;
+    unsigned comments = 0;
     *consumed = false;
     for (;;) {
         int32_t c = lexer->lookahead;
@@ -25,10 +28,13 @@ static bool scan_macro_body_break(TSLexer *lexer, TSSymbol symbol, bool *consume
             newline |= c == '\n';
             lexer->advance(lexer, true);
         } else if (c == '/') {
-            // The token ends before the first comment so that the comment stays a `comment` extra.
+            // The token ends before the first comment so that the comment stays a `comment` extra. The scan reruns after
+            // each comment that the parser consumes, so it reads a bounded number of them to stay linear, and a body is
+            // assumed beyond them.
             if (!marked) lexer->mark_end(lexer);
             marked = true;
             *consumed = true;
+            if (++comments > MACRO_BODY_BREAK_MAX_COMMENTS) break;
             if (!skip_comment(lexer)) return false;
         } else {
             break;
@@ -37,7 +43,7 @@ static bool scan_macro_body_break(TSLexer *lexer, TSSymbol symbol, bool *consume
     }
     if (!newline) return false;
     if (!marked) lexer->mark_end(lexer);
-    if (!starts_statement_after_line_break(lexer)) return false;
+    if (comments <= MACRO_BODY_BREAK_MAX_COMMENTS && !starts_statement_after_line_break(lexer)) return false;
     lexer->result_symbol = symbol;
     return true;
 }
