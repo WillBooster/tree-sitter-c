@@ -332,13 +332,6 @@ module.exports = Object.assign(
         [sym('_preproc_expression'), sym('_type_name_specifier'), $.expression],
         [sym('_preproc_expression'), $.expression],
         [$.preproc_argument_list, $._macro_attribute_argument_list],
-        [
-          sym('header_macro_invocation'),
-          sym('type_specifier'),
-          sym('expression'),
-          sym('_empty_type_macro'),
-          sym('macro_type_specifier'),
-        ],
         [sym('header_macro_invocation'), sym('type_specifier'), sym('macro_specifier')],
         [$.macro_specifier, sym('_function_macro_specifier')],
         [$._declarator, $._declaration_declarator],

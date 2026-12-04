@@ -29260,13 +29260,6 @@
     [
       "header_macro_invocation",
       "type_specifier",
-      "expression",
-      "_empty_type_macro",
-      "macro_type_specifier"
-    ],
-    [
-      "header_macro_invocation",
-      "type_specifier",
       "macro_specifier"
     ],
     [
