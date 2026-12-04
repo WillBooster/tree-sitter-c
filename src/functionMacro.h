@@ -639,6 +639,35 @@ static bool function_macro_balanced(TSLexer *lexer, int32_t open, int32_t close,
     return function_macro_group_prefix(lexer, open, close, literal, unterminated_raw, false, trivia) == MACRO_GROUP_BALANCED;
 }
 
+static bool scan_header_parameter_group(TSLexer *lexer, const PragmaTrivia *trivia, bool *callback);
+
+static bool scan_header_declarator(TSLexer *lexer, const PragmaTrivia *trivia) {
+    lexer->advance(lexer, false);
+    if (!scan_pragma_spacing_with(lexer, trivia)) return false;
+    MacroName type = {.lookahead_only = true, .preserve_end = true};
+    bool callback = false;
+    if (scan_macro_name(lexer, &type) && scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(' &&
+        !scan_header_parameter_group(lexer, trivia, &callback)) return false;
+    if (function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, false, trivia) != MACRO_GROUP_BALANCED) return false;
+    if (!scan_pragma_spacing_with(lexer, trivia)) return false;
+    return callback || lexer->lookahead == '{';
+}
+
+static bool scan_header_parameter_group(TSLexer *lexer, const PragmaTrivia *trivia, bool *callback) {
+    lexer->advance(lexer, false);
+    if (!scan_pragma_spacing_with(lexer, trivia)) return false;
+    bool named_pointer = false;
+    if (lexer->lookahead == '*') {
+        lexer->advance(lexer, false);
+        named_pointer = scan_pragma_spacing_with(lexer, trivia) && preproc_word(lexer->lookahead, false);
+    }
+    if (function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, false, trivia) != MACRO_GROUP_BALANCED) return false;
+    if (!named_pointer || !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return true;
+    if (!function_macro_modifier_balanced(lexer, '(', ')', trivia) || !scan_pragma_spacing_with(lexer, trivia)) return false;
+    *callback = lexer->lookahead == ')' || lexer->lookahead == ',';
+    return true;
+}
+
 static bool function_macro_modifier_balanced(TSLexer *lexer, int32_t open, int32_t close, const PragmaTrivia *trivia) {
     lexer->advance(lexer, false);
     return function_macro_group_contents(lexer, open, close, NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;

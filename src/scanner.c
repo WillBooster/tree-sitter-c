@@ -81,7 +81,6 @@ static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer
 static EmptyDirectives *scanner_directives(CScanner *scanner);
 static bool in_error_recovery(const bool *valid_symbols);
 static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state);
-static bool scan_header_parameter_list(TSLexer *lexer, const PragmaTrivia *trivia);
 static inline bool any_preproc_body_valid(const bool *valid_symbols);
 static inline bool any_attribute_valid(const bool *valid_symbols);
 static inline bool gnu_suffix_valid(const bool *valid_symbols);
@@ -159,25 +158,7 @@ static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state) {
     MacroName name = {.lookahead_only = true, .preserve_end = true};
     if (!scan_macro_name(lexer, &name) || !scan_pragma_spacing(lexer) || lexer->lookahead != '(') return true;
     PragmaTrivia trivia = {empty_directives_skip, state};
-    return !scan_header_parameter_list(lexer, &trivia);
-}
-
-static bool scan_header_parameter_list(TSLexer *lexer, const PragmaTrivia *trivia) {
-    lexer->advance(lexer, false);
-    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
-    MacroName parameter = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
-    if (!scan_pragma_spacing_with(lexer, trivia) || !scan_macro_name(lexer, &parameter) || !scan_pragma_spacing_with(lexer, trivia)) return false;
-    bool keyword = parameter.ascii && function_macro_word_in(word, function_macro_type_keywords,
-        sizeof(function_macro_type_keywords) / sizeof(*function_macro_type_keywords));
-    if (preproc_word(lexer->lookahead, false)) return true;
-    if (lexer->lookahead == '(') {
-        lexer->advance(lexer, false);
-        return scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '*';
-    }
-    if (lexer->lookahead != '*' && !keyword) return false;
-    if (keyword && lexer->lookahead == '*') return true;
-    if (function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, false, trivia) != MACRO_GROUP_BALANCED) return false;
-    return scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '{';
+    return !scan_header_declarator(lexer, &trivia);
 }
 
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols) {

@@ -61,7 +61,7 @@ typedef int T;
 #define SCALE 3
 DECL(first)
 DECL(second)
-_Static_assert(LIMIT * SCALE > 0, "ok");
+_Static_assert(sizeof LIMIT * SCALE > 0, "ok");
 WRAP(T)
 f(T (*cb)(int))
 [[gnu::cold]]
@@ -103,7 +103,8 @@ f(T (*cb)(int))
       (argument_list
         (binary_expression
           (binary_expression
-            (identifier)
+            (sizeof_expression
+              (identifier))
             (identifier))
           (number_literal))
         (string_literal
