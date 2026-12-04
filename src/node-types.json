@@ -543,7 +543,15 @@
           "named": true
         },
         {
+          "type": "declaration",
+          "named": true
+        },
+        {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "field_designator",
           "named": true
         },
         {
@@ -827,7 +835,30 @@
   {
     "type": "attributed_declarator",
     "named": true,
-    "fields": {},
+    "fields": {
+      "declarator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_declarator",
+            "named": true
+          },
+          {
+            "type": "field_identifier",
+            "named": true
+          },
+          {
+            "type": "primitive_type",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": true,
@@ -841,7 +872,15 @@
           "named": true
         },
         {
+          "type": "attribute_specifier",
+          "named": true
+        },
+        {
           "type": "attributed_declarator",
+          "named": true
+        },
+        {
+          "type": "call_expression",
           "named": true
         },
         {
@@ -849,27 +888,11 @@
           "named": true
         },
         {
-          "type": "function_declarator",
+          "type": "gnu_asm_expression",
           "named": true
         },
         {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "parenthesized_declarator",
-          "named": true
-        },
-        {
-          "type": "pointer_declarator",
-          "named": true
-        },
-        {
-          "type": "primitive_type",
-          "named": true
-        },
-        {
-          "type": "type_identifier",
+          "type": "macro_specifier",
           "named": true
         }
       ]
@@ -2127,6 +2150,10 @@
       "required": false,
       "types": [
         {
+          "type": "attribute_declaration",
+          "named": true
+        },
+        {
           "type": "attribute_specifier",
           "named": true
         },
@@ -2882,7 +2909,22 @@
     "fields": {}
   },
   {
+    "type": "ms_restrict_modifier",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "ms_signed_ptr_modifier",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "ms_unaligned_ptr_modifier",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "ms_unsigned_ptr_modifier",
     "named": true,
     "fields": {}
   },
@@ -3051,6 +3093,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "macro_specifier",
+          "named": true
+        },
         {
           "type": "ms_call_modifier",
           "named": true
@@ -5004,6 +5050,10 @@
     "named": false
   },
   {
+    "type": "##",
+    "named": false
+  },
+  {
     "type": "#define",
     "named": false
   },
@@ -5212,6 +5262,10 @@
     "named": false
   },
   {
+    "type": "\\",
+    "named": false
+  },
+  {
     "type": "]",
     "named": false
   },
@@ -5332,6 +5386,14 @@
     "named": false
   },
   {
+    "type": "__const",
+    "named": false
+  },
+  {
+    "type": "__const__",
+    "named": false
+  },
+  {
     "type": "__declspec",
     "named": false
   },
@@ -5376,7 +5438,15 @@
     "named": false
   },
   {
+    "type": "__restrict",
+    "named": false
+  },
+  {
     "type": "__restrict__",
+    "named": false
+  },
+  {
+    "type": "__sptr",
     "named": false
   },
   {
@@ -5416,7 +5486,15 @@
     "named": false
   },
   {
+    "type": "__uptr",
+    "named": false
+  },
+  {
     "type": "__vectorcall",
+    "named": false
+  },
+  {
+    "type": "__volatile",
     "named": false
   },
   {
@@ -5535,18 +5613,6 @@
   {
     "type": "long",
     "named": false
-  },
-  {
-    "type": "ms_restrict_modifier",
-    "named": true
-  },
-  {
-    "type": "ms_signed_ptr_modifier",
-    "named": true
-  },
-  {
-    "type": "ms_unsigned_ptr_modifier",
-    "named": true
   },
   {
     "type": "noreturn",

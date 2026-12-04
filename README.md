@@ -26,7 +26,7 @@ that error recovery produces may change; such changes are released as new major 
 ## Usage
 
 The npm package ships `tree-sitter-c.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 26.0.6 or later within 26.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x5742000e`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 26.3.0 or later within 26.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420014`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -69,11 +69,15 @@ The package also ships `grammar.js`, scanner sources under `src/`,
 and the node types in `src/node-types.json` for grammars extending C (such as C++).
 The scanner sources include `scanner.c`, `pragma.h`, `identifier.h`, `keywords.h`, `functionMacro.h`,
 `conditionalMacro.h`, `emptyDirectives.h`, `directiveFacts.h`, `directiveBuffer.h`, `directiveScan.h`,
-`directiveUnits.h`, `macroProof.h`, `directiveRaw.h`, and `gnuRawString.h`.
+`directiveUnits.h`, `macroProof.h`, `directiveRaw.h`, `gnuRawString.h`, and `markedPointer.h`.
 
 Derived grammars must port the inherited external-token dispatch from `src/scanner.c`.
 The headers call `peek_units` and `advance_units` of `TSLexer`, so generate the derived parser with the CLI of
 WillBooster/tree-sitter 23.1.0 or later, whose `src/tree_sitter/parser.h` declares them, and run it on that runtime.
+`grammar(C, options)` does not inherit the `nameRoles` option that chooses between declaration and call readings by
+visible typedefs and values. Pass the inherited value, `C.grammar.name_roles`, as the derived grammar's `nameRoles`
+(adapting the rule names it lists where the derived grammar renames them), and generate
+with the CLI of WillBooster/tree-sitter 26.3.0 or later.
 Append `_directive_context` and `preproc_empty` in their inherited external-token slots and retain them as extras.
 Append `_preproc_include`, `_preproc_define`, `_preproc_if`, `_preproc_ifdef`, `_preproc_ifndef`, `_preproc_else`,
 `_preproc_elif`, `_preproc_elifdef`, `_preproc_elifndef`, `_preproc_endif`, `_preproc_pragma`, and `preproc_directive`
@@ -150,6 +154,12 @@ unanchored macro types globally.
 Without these adapters, braced parameters, default arguments, or direct initializers can become annotations and lose
 their declaration boundaries. Copy the scanner headers from the same published C version
 as the grammar, update its external-token enum, then regenerate the derived parser.
+The `_gnu_suffix_start` guard recognizes a sequence of calls and macro-cased bare names before a literal GNU attribute or assembler label. ASCII bare names qualify when written in uppercase or when they begin with two underscores. An array, a parenthesized declarator or a declarator ending in a bracket attribute has a separate guard, `_structural_gnu_suffix_start`. It accepts any marker spelling because the brackets or parentheses establish the object boundary. Both guards use the same scanner and suffix grammar. A grouped function-pointer declarator without a marker inside its parentheses also accepts mixed-case bare markers between its parameter list and a GNU attribute; after a marked group such as `(CALLBACK *p)(void)`, a bare marker there must be macro-cased, while a call such as `markUsed(1)` keeps any spelling. When a call immediately follows the completed array or parenthesized declarator, the parser reads the argument list and checks the following GNU suffix directly. Other sequences use at most 128 speculative steps. When the scanner reaches that bound inside a call containing expression punctuation, the parser can read its arguments and require the following GNU suffix. A braced type in the outer argument group still needs a visible suffix after an ambiguous declarator. After a structural declarator, the parser can also take over a sequence of bare markers. After a plain name, a long bare identifier can still be the object itself. Identifiers, whitespace runs, quoted strings and comments inside argument groups each count as one step. A call following a physical attribute uses the argument grammar directly. Nested helper calls retain explicit C type operands, header names and empty argument slots. Qualifiers and a chain of pointer stars can establish a typedef operand. When an unqualified name and the following tokens also form a complete expression, subscripts, multiplication and nested calls keep their expression reading.
+
+The same block statement, `T(*p)(x);`, can declare a function pointer or call a returned function. Visible typedefs, variables, parameters and functions help the parser choose the reading for that scope. The GNU `__extension__` prefix preserves that distinction. A nested GNU C function can call itself when its name shadows an outer typedef. An object name shadows a typedef once its declarator is complete, including in its initializer. Names supplied by an unavailable header or changed by preprocessing can remain ambiguous.
+
+Scalar and array declarations can carry trailing GNU attributes in an `attributed_declarator`. An `init_declarator` holds the attributed declarator and its initializer, including in a comma-separated list. A call such as `ALIGN(8)` can precede or follow the GNU attribute. A bare marker after the attribute can also stay with the same object. A braced macro used as the complete declarator can own a trailing attribute and initializer. A function declarator can own its attributes directly.
+
 The `_trailing_object_declaration_start` guard checks an object prefix before declaration parsing;
 `_trailing_macro_attribute_name` consumes only the annotation name and preserves its ordinary identifier leaf.
 Keep the shared first-word dispatch so a failed lookahead never falls back from an advanced lexer cursor.
@@ -230,19 +240,14 @@ with its physical directive range. Tag-only declarations retain their top-level 
 declarator. The marker identifier has the ordinary `macro_specifier.name` field. A containing function or field starts at its first annotation.
 Other conditional forms, multiple-marker bodies, adjacent marker blocks and implicit-int prefixes need separate annotation support.
 
-Trailing object annotations support one complete `primitive_type` token, plain pointer stars and an identifier,
-for example `int *value ATTR((1));`. The first argument token after initial parentheses must be numeric,
-a string/character quote, a GNU raw-string encoding prefix or a comma. Comments and whitespace may separate the prefix tokens; the remaining
-arguments use the structural annotation-argument grammar. Sized-only starts such as `unsigned` or `long`,
-qualified/multiword/unknown-type prefixes,
-arrays, parenthesized/function declarators, initializers and multiple declarators need separate support.
+For trailing annotation calls without a literal GNU attribute or assembler label, the macro-only guard handles one uninitialized object with a single `primitive_type` token, optional plain pointer stars and an identifier, as in `int *value ATTR((1));`. Its argument must begin, after any opening parentheses, with a number, a quoted literal, a GNU raw-string prefix or a comma. The rest of the call uses the structural annotation-argument grammar. A literal GNU attribute or assembler label uses the ordinary declarator rules, including arrays, grouped declarators, initializers and comma-separated objects.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with, at 26.0.6 or later within 26.x (`Cargo.lock` records the exact version):
+fuzzed with, at 26.3.0 or later within 26.x (`Cargo.lock` records the exact version):
 
 ```sh
-cargo add willbooster-tree-sitter@26.0.6 --rename tree-sitter
+cargo add willbooster-tree-sitter@26.3.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-c --rename tree-sitter-c
 ```
 

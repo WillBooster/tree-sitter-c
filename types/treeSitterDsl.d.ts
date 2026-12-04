@@ -153,6 +153,27 @@ export interface Grammar<
     previous: SymbolRule<string>[],
   ) => SymbolRule<string>[];
 
+  nameRoles?: {
+    identifiers: string[];
+    uses: Record<string, string | string[]>;
+    bindings: {
+      rule: string;
+      role?: string;
+      field: string;
+      nextScope?: string;
+      onlyWhenBound?: boolean;
+    }[];
+    scopes?: ({
+      open: string | string[];
+      transparentIn?: string[];
+      reset?: string[];
+      otherwise?: string[];
+      nextScope?: string;
+      nextScopeIn?: string[];
+      nextScopeAt?: { rule: string | string[]; scopeField: string; innerField: string };
+    } & ({ close: string; owner?: never } | { owner: string; close?: never }))[];
+  };
+
   /**
    * A list of hidden rule names that should be considered supertypes in the
    * generated node types file.
