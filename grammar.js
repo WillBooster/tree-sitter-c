@@ -254,6 +254,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_statement_empty_declaration')],
         [sym('_declarator'), sym('_suffix_pointer_group')],
         [sym('_ordinary_item'), sym('_statement_declaration_declarators')],
         [sym('_function_declaration_declarator'), sym('_statement_function_declaration_declarator')],
@@ -289,12 +290,6 @@ module.exports = Object.assign(
         [$.pointer_declarator, $.abstract_pointer_declarator, sym('_initialized_pointer_declarator')],
         [sym('_gnu_suffix_body'), $.function_declarator],
         [sym('_braced_macro_function_declarator')],
-        [$.preproc_argument_list, sym('_string')],
-        [$.preproc_argument_list, sym('_raw_string_type_argument')],
-        [sym('_preproc_expression'), sym('_type_name_specifier')],
-        [sym('_preproc_expression'), sym('_type_name_specifier'), $.expression],
-        [sym('_preproc_expression'), $.expression],
-        [$.preproc_argument_list, $._macro_attribute_argument_list],
         [$.macro_specifier, sym('_function_macro_specifier')],
         [$._declarator, $._declaration_declarator],
         [$._declarator, $._macro_declaration_declarator],
@@ -1861,7 +1856,7 @@ module.exports = Object.assign(
                 choice(
                   $.attribute_specifier,
                   alias($._function_macro_specifier, $.macro_specifier),
-                  alias($.preproc_call_expression, $.call_expression)
+                  prec.dynamic(2 * TYPE_ARGUMENT_PRECEDENCE, alias(sym('_object_annotation_call'), $.call_expression))
                 )
               )
             )
@@ -2252,6 +2247,7 @@ module.exports = Object.assign(
             $.do_statement,
             $.while_statement,
             $.for_statement,
+            $.macro_block_statement,
             $.return_statement,
             $.break_statement,
             $.continue_statement,
@@ -2440,6 +2436,11 @@ module.exports = Object.assign(
         _case_label_chain: ($) =>
           seq(field('label', $._statement_identifier), ':', alias($._case_label_statement, $.statement)),
         _case_label_statement: ($) => choice($.case_statement, alias($._case_label_tail, $.statement)),
+
+        // Iteration and scope macros such as `list_for_each_entry(pos, head, member) { ... }`. It ranks below an expression,
+        // so `f(x) - y;` stays a subtraction.
+        macro_block_statement: ($) =>
+          prec(-1, seq(field('macro', $.call_expression), field('body', $._single_statement))),
 
         while_statement: ($) =>
           seq('while', field('condition', $.parenthesized_expression), field('body', $._single_statement)),
@@ -2640,7 +2641,15 @@ module.exports = Object.assign(
         offsetof_expression: ($) =>
           prec(
             PREC.OFFSETOF,
-            seq('offsetof', seq('(', field('type', $.type_descriptor), ',', field('member', $._field_identifier), ')'))
+            seq(
+              'offsetof',
+              '(',
+              field('type', $.type_descriptor),
+              ',',
+              field('member', $._field_identifier),
+              repeat(field('designator', choice($.field_designator, $.subscript_designator))),
+              ')'
+            )
           ),
 
         va_arg_expression: ($) =>
@@ -2905,8 +2914,16 @@ module.exports = Object.assign(
                   prec.dynamic(-1, $.type_qualifier)
                 )
               ),
-              $.type_specifier,
-              repeat(choice($.type_qualifier, prec.dynamic(-1, $.storage_class_specifier))),
+              choice(
+                seq($.type_specifier, repeat(choice($.type_qualifier, prec.dynamic(-1, $.storage_class_specifier)))),
+                // A macro that declares an object, such as `static DEFINE_PER_CPU(struct task_struct *, idle);`. The
+                // leading storage class or qualifier keeps an ordinary call statement from also reading as one.
+                seq(
+                  choice($.storage_class_specifier, $.type_qualifier),
+                  alias($._variadic_macro_type_specifier, $.macro_type_specifier),
+                  optional(seq('=', choice($.initializer_list, $.expression)))
+                )
+              ),
               ';'
             )
           ),
@@ -3359,7 +3376,7 @@ function markedParenthesizedPointerRule($) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'parameter_list' | '_declarator' | 'parenthesized_declarator'>} $
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'parameter_list' | '_declarator' | 'parenthesized_declarator' | 'call_expression'>} $
  * @param {import('./types/treeSitterDsl').Rule} marked
  */
 function functionDeclarationDeclaratorRule($, marked) {
@@ -3370,7 +3387,13 @@ function functionDeclarationDeclaratorRule($, marked) {
       seq(
         field('declarator', choice($._declarator, alias(marked, $.parenthesized_declarator))),
         parameters,
-        optional(sym('_gnu_declarator_suffix'))
+        optional(
+          choice(
+            sym('_gnu_declarator_suffix'),
+            // Annotation macros such as `__printf(1, 2)` or `__releases(&lock)` on a prototype.
+            prec.dynamic(2 * TYPE_ARGUMENT_PRECEDENCE, alias(sym('_object_annotation_call'), $.call_expression))
+          )
+        )
       ),
       seq(
         field('declarator', alias(sym('_suffix_pointer_group'), $.parenthesized_declarator)),

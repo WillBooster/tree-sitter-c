@@ -267,6 +267,7 @@ export type GrammarRuleName =
   | 'initializer_pair'
   | 'labeled_statement'
   | 'linkage_specification'
+  | 'macro_block_statement'
   | 'macro_specifier'
   | 'macro_type_specifier'
   | 'ms_based_modifier'

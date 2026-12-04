@@ -294,6 +294,10 @@
         "named": true
       },
       {
+        "type": "macro_block_statement",
+        "named": true
+      },
+      {
         "type": "return_statement",
         "named": true
       },
@@ -1299,7 +1303,15 @@
           "named": true
         },
         {
+          "type": "expression",
+          "named": true
+        },
+        {
           "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "initializer_list",
           "named": true
         },
         {
@@ -1564,6 +1576,10 @@
           "named": true
         },
         {
+          "type": "expression",
+          "named": true
+        },
+        {
           "type": "expression_statement",
           "named": true
         },
@@ -1581,6 +1597,10 @@
         },
         {
           "type": "if_statement",
+          "named": true
+        },
+        {
+          "type": "initializer_list",
           "named": true
         },
         {
@@ -2756,6 +2776,32 @@
     }
   },
   {
+    "type": "macro_block_statement",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "statement",
+            "named": true
+          }
+        ]
+      },
+      "macro": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "call_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "macro_specifier",
     "named": true,
     "fields": {
@@ -2937,6 +2983,20 @@
     "type": "offsetof_expression",
     "named": true,
     "fields": {
+      "designator": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "field_designator",
+            "named": true
+          },
+          {
+            "type": "subscript_designator",
+            "named": true
+          }
+        ]
+      },
       "member": {
         "multiple": false,
         "required": true,
@@ -4640,6 +4700,10 @@
           "named": true
         },
         {
+          "type": "expression",
+          "named": true
+        },
+        {
           "type": "expression_statement",
           "named": true
         },
@@ -4657,6 +4721,10 @@
         },
         {
           "type": "if_statement",
+          "named": true
+        },
+        {
+          "type": "initializer_list",
           "named": true
         },
         {
