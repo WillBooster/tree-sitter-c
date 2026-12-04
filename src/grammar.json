@@ -85,10 +85,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "attributed_statement"
-        },
-        {
-          "type": "SYMBOL",
           "name": "type_definition"
         },
         {
@@ -19369,8 +19365,13 @@
           "name": "case_statement"
         },
         {
-          "type": "SYMBOL",
-          "name": "attributed_statement"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_file_attributed_statement"
+          },
+          "named": true,
+          "value": "attributed_statement"
         },
         {
           "type": "SYMBOL",
@@ -19434,6 +19435,31 @@
         }
       ]
     },
+    "_file_attributed_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute_declaration"
+          }
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_attributed_empty_statement"
+          },
+          "named": true,
+          "value": "expression_statement"
+        }
+      ]
+    },
+    "_attributed_empty_statement": {
+      "type": "STRING",
+      "value": ";"
+    },
     "_top_level_statement": {
       "type": "CHOICE",
       "members": [
@@ -19442,8 +19468,13 @@
           "name": "case_statement"
         },
         {
-          "type": "SYMBOL",
-          "name": "attributed_statement"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_file_attributed_statement"
+          },
+          "named": true,
+          "value": "attributed_statement"
         },
         {
           "type": "SYMBOL",
@@ -26717,6 +26748,13 @@
   ],
   "conflicts": [
     [
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_file_attributed_statement",
+      "case_statement"
+    ],
+    [
       "_statement_type_definition",
       "_statement_declaration_modifiers",
       "_statement_empty_declaration",
@@ -27040,13 +27078,6 @@
     [
       "_declarator",
       "_braced_macro_function_declarator"
-    ],
-    [
-      "_macro_declaration_specifiers",
-      "_declaration_modifiers",
-      "_guarded_type_specifiers",
-      "attributed_statement",
-      "case_statement"
     ],
     [
       "_sized_bit_int_type_name",
@@ -27439,12 +27470,6 @@
       "_declaration_modifiers"
     ],
     [
-      "_macro_declaration_specifiers",
-      "_declaration_modifiers",
-      "attributed_statement",
-      "case_statement"
-    ],
-    [
       "macro_specifier",
       "_type_declarator"
     ],
@@ -27707,10 +27732,6 @@
     ],
     [
       "abstract_pointer_declarator"
-    ],
-    [
-      "_top_level_item",
-      "_top_level_statement"
     ],
     [
       "type_specifier",

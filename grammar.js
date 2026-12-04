@@ -255,6 +255,13 @@ module.exports = Object.assign(
 
       conflicts: ($) => [
         [
+          sym('_macro_declaration_specifiers'),
+          sym('_declaration_modifiers'),
+          sym('_guarded_type_specifiers'),
+          sym('_file_attributed_statement'),
+          sym('case_statement'),
+        ],
+        [
           sym('_statement_type_definition'),
           sym('_statement_declaration_modifiers'),
           sym('_statement_empty_declaration'),
@@ -432,13 +439,6 @@ module.exports = Object.assign(
         ],
         [$._macro_declaration_specifiers, $._statement_declaration_modifiers, $._guarded_type_specifiers],
         [$._declarator, sym('_braced_macro_function_declarator')],
-        [
-          $._macro_declaration_specifiers,
-          $._declaration_modifiers,
-          $._guarded_type_specifiers,
-          $.attributed_statement,
-          $.case_statement,
-        ],
         [$._sized_bit_int_type_name, $._sized_bit_int_specifier],
         [$.type_specifier, $._type_name_specifier, $._sized_bit_int_type_name, $._sized_bit_int_specifier],
         [$._declaration_modifiers, $.type_descriptor],
@@ -565,7 +565,6 @@ module.exports = Object.assign(
         [$.type_specifier, $._sized_type_identifier],
         [$._sized_type_identifier, $.macro_specifier],
         [$.declaration, $._declaration_modifiers],
-        [$._macro_declaration_specifiers, $._declaration_modifiers, $.attributed_statement, $.case_statement],
         [$.macro_specifier, $._type_declarator],
         [$.macro_specifier, $._field_declarator],
         [$.macro_specifier, $._declarator],
@@ -632,7 +631,6 @@ module.exports = Object.assign(
         [$.pointer_field_declarator],
         [$.pointer_type_declarator],
         [$.abstract_pointer_declarator],
-        [$._top_level_item, $._top_level_statement],
         [$.type_specifier, $._top_level_expression_statement],
         [$.storage_class_specifier, $.type_specifier],
         [$.storage_class_specifier, $.type_specifier, $.expression],
@@ -844,7 +842,6 @@ module.exports = Object.assign(
             alias(sym('_trailing_macro_modified_declaration'), $.declaration),
             alias(sym('_conditional_declaration'), $.declaration),
             $._top_level_statement,
-            $.attributed_statement,
             $.type_definition,
             $._empty_declaration,
             alias(sym('preproc_if_in_header'), sym('preproc_if')),
@@ -2292,7 +2289,7 @@ module.exports = Object.assign(
         _header_statement: ($) =>
           choice(
             $.case_statement,
-            $.attributed_statement,
+            alias($._file_attributed_statement, $.attributed_statement),
             $.labeled_statement,
             $.compound_statement,
             $.expression_statement,
@@ -2309,11 +2306,16 @@ module.exports = Object.assign(
             $.seh_try_statement,
             $.seh_leave_statement
           ),
+        // File scope admits only an attribute declaration such as `[[fallthrough]];` as an attributed statement, so
+        // `[[deprecated]] DEF(f) { ... }` stays a macro-generated function definition.
+        _file_attributed_statement: ($) =>
+          seq(repeat1($.attribute_declaration), alias($._attributed_empty_statement, $.expression_statement)),
+        _attributed_empty_statement: () => ';',
 
         _top_level_statement: ($) =>
           choice(
             $.case_statement,
-            $.attributed_statement,
+            alias($._file_attributed_statement, $.attributed_statement),
             $.labeled_statement,
             $.compound_statement,
             alias($._top_level_expression_statement, $.expression_statement),
