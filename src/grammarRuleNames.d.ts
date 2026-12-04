@@ -64,6 +64,7 @@ export type GrammarRuleName =
   | '_conditional_parameters'
   | '_declaration_declarator'
   | '_declaration_declarators'
+  | '_declaration_directive'
   | '_declaration_modifiers'
   | '_declaration_specifiers'
   | '_declarator'

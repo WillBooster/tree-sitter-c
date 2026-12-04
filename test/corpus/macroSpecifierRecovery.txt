@@ -71,8 +71,9 @@ _Pragma("GCC diagnostic push")
 WRAP(T)
 prototype(T (*cb)(int))
 #pragma once
+#define LATE(x) int x;
 ;
-DECL(third)
+LATE(third)
 #line 20
 ;
 
@@ -166,6 +167,11 @@ DECL(third)
                 (primitive_type)))))))
     (preproc_call
       (preproc_directive)
+      (preproc_arg))
+    (preproc_function_def
+      (identifier)
+      (preproc_params
+        (identifier))
       (preproc_arg)))
   (header_macro_invocation
     (identifier)

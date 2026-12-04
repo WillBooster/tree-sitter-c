@@ -900,6 +900,27 @@
         }
       ]
     },
+    "_declaration_directive": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "preproc_include"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "preproc_def"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "preproc_function_def"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "preproc_call"
+        }
+      ]
+    },
     "preproc_def": {
       "type": "SEQ",
       "members": [
@@ -8060,7 +8081,7 @@
           "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
-            "name": "preproc_call"
+            "name": "_declaration_directive"
           }
         },
         {
@@ -8186,7 +8207,7 @@
           "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
-            "name": "preproc_call"
+            "name": "_declaration_directive"
           }
         },
         {
@@ -8348,7 +8369,7 @@
           "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
-            "name": "preproc_call"
+            "name": "_declaration_directive"
           }
         },
         {
@@ -8588,7 +8609,7 @@
           "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
-            "name": "preproc_call"
+            "name": "_declaration_directive"
           }
         },
         {
@@ -9168,7 +9189,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "preproc_call"
+                    "name": "_declaration_directive"
                   }
                 },
                 {
@@ -9327,7 +9348,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "preproc_call"
+                    "name": "_declaration_directive"
                   }
                 },
                 {
@@ -9643,7 +9664,7 @@
               "type": "REPEAT",
               "content": {
                 "type": "SYMBOL",
-                "name": "preproc_call"
+                "name": "_declaration_directive"
               }
             },
             {
@@ -10109,7 +10130,7 @@
               "type": "REPEAT",
               "content": {
                 "type": "SYMBOL",
-                "name": "preproc_call"
+                "name": "_declaration_directive"
               }
             },
             {
@@ -10205,7 +10226,7 @@
               "type": "REPEAT",
               "content": {
                 "type": "SYMBOL",
-                "name": "preproc_call"
+                "name": "_declaration_directive"
               }
             },
             {

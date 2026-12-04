@@ -1000,6 +1000,8 @@ module.exports = Object.assign(
             token(prec(-3, /\S/))
           ),
 
+        _declaration_directive: ($) => choice($.preproc_include, $.preproc_def, $.preproc_function_def, $.preproc_call),
+
         preproc_def: ($) =>
           seq(
             preprocessor('define'),
@@ -3350,7 +3352,7 @@ function functionDefinitionRule($, specifiers, oldStyle) {
       )
     ),
     ...(oldStyle ? [repeat1($.declaration)] : []),
-    repeat(sym('preproc_call')),
+    repeat(sym('_declaration_directive')),
     field('body', $.compound_statement)
   );
 }
@@ -3392,7 +3394,7 @@ function declarationRule(
           : specifiers
       ),
       items,
-      repeat(sym('preproc_call')),
+      repeat(sym('_declaration_directive')),
       ';'
     ),
     ...(allowInferredType
