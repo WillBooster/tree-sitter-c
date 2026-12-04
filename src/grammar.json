@@ -11652,7 +11652,7 @@
               "members": [
                 {
                   "type": "PREC_DYNAMIC",
-                  "value": 2,
+                  "value": 12,
                   "content": {
                     "type": "SYMBOL",
                     "name": "call_expression"
@@ -11728,7 +11728,7 @@
                     "members": [
                       {
                         "type": "PREC_DYNAMIC",
-                        "value": 2,
+                        "value": 12,
                         "content": {
                           "type": "SYMBOL",
                           "name": "call_expression"
@@ -20410,7 +20410,7 @@
         },
         {
           "type": "PREC_DYNAMIC",
-          "value": -3,
+          "value": -13,
           "content": {
             "type": "ALIAS",
             "content": {
@@ -22846,7 +22846,7 @@
                 },
                 {
                   "type": "PREC_DYNAMIC",
-                  "value": 2,
+                  "value": 12,
                   "content": {
                     "type": "SYMBOL",
                     "name": "call_expression"
@@ -22861,13 +22861,17 @@
                   "name": "system_lib_string"
                 },
                 {
-                  "type": "ALIAS",
+                  "type": "PREC_DYNAMIC",
+                  "value": -10,
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_explicit_macro_type_argument"
-                  },
-                  "named": true,
-                  "value": "type_descriptor"
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_explicit_macro_type_argument"
+                    },
+                    "named": true,
+                    "value": "type_descriptor"
+                  }
                 },
                 {
                   "type": "ALIAS",
@@ -22927,7 +22931,7 @@
                       },
                       {
                         "type": "PREC_DYNAMIC",
-                        "value": 2,
+                        "value": 12,
                         "content": {
                           "type": "SYMBOL",
                           "name": "call_expression"
@@ -22942,13 +22946,17 @@
                         "name": "system_lib_string"
                       },
                       {
-                        "type": "ALIAS",
+                        "type": "PREC_DYNAMIC",
+                        "value": -10,
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "_explicit_macro_type_argument"
-                        },
-                        "named": true,
-                        "value": "type_descriptor"
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_explicit_macro_type_argument"
+                          },
+                          "named": true,
+                          "value": "type_descriptor"
+                        }
                       },
                       {
                         "type": "ALIAS",
@@ -24710,6 +24718,23 @@
               }
             ]
           }
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_extension_prefix"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "type_specifier"
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
         },
         {
           "type": "SEQ",

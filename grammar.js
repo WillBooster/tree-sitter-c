@@ -14,7 +14,6 @@ const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved
 // oxlint-disable-next-line unicorn/prefer-module -- Tree-sitter loads this grammar as CommonJS.
 const { primitiveTypeKeywords } = require('./src/grammarKeywords.cjs');
 
-const MACRO_CALL_ARGUMENT_PRECEDENCE = 2;
 const FUNCTION_DEFINITION_DECLARATORS = [
   'function_declarator',
   '_old_style_function_declarator',
@@ -82,6 +81,8 @@ const PREC = {
   FIELD: 16,
   SUBSCRIPT: 17,
 };
+const TYPE_ARGUMENT_PRECEDENCE = PREC.PAREN_DECLARATOR;
+const MACRO_CALL_ARGUMENT_PRECEDENCE = 2 - TYPE_ARGUMENT_PRECEDENCE;
 
 /** @type {[string, number][]} */
 const BINARY_OPERATORS = [
@@ -2707,7 +2708,10 @@ module.exports = Object.assign(
               prec.dynamic(MACRO_CALL_ARGUMENT_PRECEDENCE, $.call_expression),
               $.expression,
               $.system_lib_string,
-              alias(sym('_explicit_macro_type_argument'), $.type_descriptor),
+              // Ranks below a parenthesized pointer declarator, so `T (*cb)(const char *)` with `T` from an unparsed
+              // header declares a callback instead of chaining calls. A call used as an argument recovers that cost,
+              // so a helper call keeps its type operand.
+              prec.dynamic(TYPE_ARGUMENT_PRECEDENCE, alias(sym('_explicit_macro_type_argument'), $.type_descriptor)),
               alias(sym('_macro_initialized_declaration'), $.declaration),
               $.compound_statement,
               $.initializer_pair,
@@ -2866,6 +2870,7 @@ module.exports = Object.assign(
         _statement_empty_declaration: ($) =>
           choice(
             prec.dynamic(1, seq(alias(sym('_empty_type_macro'), $.macro_type_specifier), ';')),
+            seq($._extension_prefix, $.type_specifier, ';'),
             seq(
               repeat(
                 choice(

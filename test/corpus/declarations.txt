@@ -1410,3 +1410,64 @@ typedef unsigned long __attribute__((aligned(4))) packed_ulong;
           (argument_list
             (number_literal)))))
     (type_identifier)))
+
+================================================================================
+Callback declarations with a return type from an unparsed header
+================================================================================
+
+void f(void) {
+  CURLcode (*fn)(struct Curl_easy *);
+  result (*callbacks[2])(const char *);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement
+      (declaration
+        (type_identifier)
+        (function_declarator
+          (parenthesized_declarator
+            (pointer_declarator
+              (identifier)))
+          (parameter_list
+            (parameter_declaration
+              (struct_specifier
+                (type_identifier))
+              (abstract_pointer_declarator)))))
+      (declaration
+        (type_identifier)
+        (function_declarator
+          (parenthesized_declarator
+            (pointer_declarator
+              (array_declarator
+                (identifier)
+                (number_literal))))
+          (parameter_list
+            (parameter_declaration
+              (type_qualifier)
+              (primitive_type)
+              (abstract_pointer_declarator))))))))
+
+================================================================================
+GNU extension prefix on a tag-only declaration
+================================================================================
+
+__extension__ struct S { int x; };
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (field_identifier)))))
