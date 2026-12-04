@@ -1468,6 +1468,10 @@
             "named": true
           },
           {
+            "type": "call_expression",
+            "named": true
+          },
+          {
             "type": "gnu_asm_expression",
             "named": true
           },
