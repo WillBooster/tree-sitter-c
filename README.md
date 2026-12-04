@@ -77,7 +77,7 @@ WillBooster/tree-sitter 26.1.0 or later and run them on the matching runtime.
 `grammar(C, options)` does not inherit the `nameRoles` option that chooses between declaration and call readings by
 visible typedefs and values. Pass the inherited value, `C.grammar.name_roles`, as the derived grammar's `nameRoles`
 (adapting the rule names it lists where the derived grammar renames them), and generate
-with the CLI of WillBooster/tree-sitter 26.3.0 or later.
+with the CLI and matching runtime from WillBooster/tree-sitter 27.0.0 or later so parameters declared in every conditional branch remain visible in the function body.
 Append `_directive_context` and `preproc_empty` in their inherited external-token slots and retain them as extras.
 Append `_preproc_include`, `_preproc_define`, `_preproc_if`, `_preproc_ifdef`, `_preproc_ifndef`, `_preproc_else`,
 `_preproc_elif`, `_preproc_elifdef`, `_preproc_elifndef`, `_preproc_endif`, `_preproc_pragma`, and `preproc_directive`

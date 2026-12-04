@@ -264,7 +264,6 @@ examples/git/compat/win32/flush.c
 examples/git/config.c
 examples/git/contrib/credential/wincred/git-credential-wincred.c
 examples/git/daemon.c
-examples/git/delta-islands.c
 examples/git/diff-no-index.c
 examples/git/diff.c
 examples/git/diffcore-rename.c
@@ -290,7 +289,6 @@ examples/git/pack-objects.c
 examples/git/pack-refs.c
 examples/git/packfile.c
 examples/git/path-walk.c
-examples/git/path.c
 examples/git/pathspec.c
 examples/git/pretty.c
 examples/git/promisor-remote.c
@@ -365,7 +363,6 @@ examples/libuv/src/unix/fsevents.c
 examples/libuv/src/unix/internal.h
 examples/libuv/src/unix/kqueue.c
 examples/libuv/src/unix/linux.c
-examples/libuv/src/unix/loop-watcher.c
 examples/libuv/src/unix/os390-syscalls.c
 examples/libuv/src/unix/process.c
 examples/libuv/src/unix/signal.c
@@ -377,15 +374,10 @@ examples/libuv/src/win/async.c
 examples/libuv/src/win/fs-fd-hash-inl.h
 examples/libuv/src/win/fs.c
 examples/libuv/src/win/internal.h
-examples/libuv/src/win/loop-watcher.c
-examples/libuv/src/win/signal.c
 examples/libuv/src/win/tty.c
-examples/libuv/src/win/udp.c
 examples/libuv/src/win/winapi.h
 examples/libuv/test/appcontainer.c
 examples/libuv/test/benchmark-list.h
-examples/libuv/test/benchmark-ping-udp.c
-examples/libuv/test/benchmark-udp-pummel.c
 examples/libuv/test/run-tests.c
 examples/libuv/test/runner-unix.c
 examples/libuv/test/test-fs.c

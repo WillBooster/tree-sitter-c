@@ -1,5 +1,5 @@
 ================================================================================
-Macro prefixes retain explicit primitive types during call recovery
+Macro prefixes retain explicit primitive types after standalone invocations
 ================================================================================
 
 FOO()
@@ -9,10 +9,9 @@ int after;
 --------------------------------------------------------------------------------
 
 (translation_unit
-  (ERROR
-    (call_expression
-      function: (identifier)
-      arguments: (argument_list)))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list))
   (declaration
     (macro_specifier
       name: (identifier))
@@ -28,7 +27,7 @@ int after;
     declarator: (identifier)))
 
 ================================================================================
-Macro prefixes retain implicit sized types during call recovery
+Macro prefixes retain implicit sized types after standalone invocations
 ================================================================================
 
 FOO()
@@ -38,10 +37,9 @@ int after;
 --------------------------------------------------------------------------------
 
 (translation_unit
-  (ERROR
-    (call_expression
-      function: (identifier)
-      arguments: (argument_list)))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list))
   (declaration
     (macro_specifier
       name: (identifier))

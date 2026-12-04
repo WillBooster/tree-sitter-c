@@ -1580,6 +1580,10 @@
           "named": true
         },
         {
+          "type": "header_macro_invocation",
+          "named": true
+        },
+        {
           "type": "if_statement",
           "named": true
         },
@@ -4784,6 +4788,10 @@
         },
         {
           "type": "goto_statement",
+          "named": true
+        },
+        {
+          "type": "header_macro_invocation",
           "named": true
         },
         {

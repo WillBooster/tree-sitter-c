@@ -254,6 +254,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('argument_list'), sym('_empty_type_macro')],
         [sym('_header_preproc_item'), sym('_conditional_function_definition')],
         [sym('_top_level_item'), sym('_conditional_function_definition')],
         [sym('_declarator'), sym('_suffix_pointer_group')],
@@ -818,17 +819,18 @@ module.exports = Object.assign(
 
         header_macro_invocation: ($) =>
           prec.dynamic(
-            -1,
+            -10,
             seq(
               optional(field('prefix', $.identifier)),
               field('name', $.identifier),
               field('arguments', $.argument_list),
-              sym('_preproc_newline')
+              alias(token(/\r\n?|\n\r?/), '\n')
             )
           ),
 
         _top_level_item: ($) =>
           choice(
+            $.header_macro_invocation,
             prec.dynamic(-1, $._conditional_type),
             $.function_definition,
             alias($._old_style_function_definition, $.function_definition),

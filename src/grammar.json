@@ -12,7 +12,7 @@
     },
     "header_macro_invocation": {
       "type": "PREC_DYNAMIC",
-      "value": -1,
+      "value": -10,
       "content": {
         "type": "SEQ",
         "members": [
@@ -49,8 +49,16 @@
             }
           },
           {
-            "type": "SYMBOL",
-            "name": "_preproc_newline"
+            "type": "ALIAS",
+            "content": {
+              "type": "TOKEN",
+              "content": {
+                "type": "PATTERN",
+                "value": "\\r\\n?|\\n\\r?"
+              }
+            },
+            "named": false,
+            "value": "\n"
           }
         ]
       }
@@ -58,6 +66,10 @@
     "_top_level_item": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "SYMBOL",
+          "name": "header_macro_invocation"
+        },
         {
           "type": "PREC_DYNAMIC",
           "value": -1,
@@ -28707,6 +28719,10 @@
     }
   ],
   "conflicts": [
+    [
+      "argument_list",
+      "_empty_type_macro"
+    ],
     [
       "_header_preproc_item",
       "_conditional_function_definition"
