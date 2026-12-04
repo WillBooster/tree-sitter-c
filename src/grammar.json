@@ -67,16 +67,25 @@
               }
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "TOKEN",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "\\r\\n?|\\n\\r?"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "\\r\\n?|\\n\\r?"
+                    }
+                  },
+                  "named": false,
+                  "value": "\n"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "preproc_empty"
                 }
-              },
-              "named": false,
-              "value": "\n"
+              ]
             },
             {
               "type": "PREC_DYNAMIC",
@@ -111,16 +120,25 @@
                 }
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "TOKEN",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "\\r\\n?|\\n\\r?"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "TOKEN",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "\\r\\n?|\\n\\r?"
+                      }
+                    },
+                    "named": false,
+                    "value": "\n"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "preproc_empty"
                   }
-                },
-                "named": false,
-                "value": "\n"
+                ]
               },
               {
                 "type": "SYMBOL",

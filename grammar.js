@@ -858,7 +858,7 @@ module.exports = Object.assign(
               optional(prec.dynamic(-1, field('prefix', $.identifier))),
               field('name', $.identifier),
               field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list))),
-              alias(token(/\r\n?|\n\r?/), '\n'),
+              choice(alias(token(/\r\n?|\n\r?/), '\n'), sym('preproc_empty')),
               prec.dynamic(1, sym('_header_type_macro_end'))
             ),
             prec.dynamic(
@@ -866,7 +866,7 @@ module.exports = Object.assign(
               seq(
                 field('name', $._header_statement_name),
                 field('arguments', $.argument_list),
-                alias(token(/\r\n?|\n\r?/), '\n'),
+                choice(alias(token(/\r\n?|\n\r?/), '\n'), sym('preproc_empty')),
                 sym('_header_macro_end')
               )
             )

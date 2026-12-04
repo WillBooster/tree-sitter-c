@@ -159,7 +159,8 @@ static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state, const 
     lexer->mark_end(lexer);
     lexer->result_symbol = valid[HEADER_MACRO_END] ? HEADER_MACRO_END : HEADER_TYPE_MACRO_END;
     if (!scan_pragma_spacing(lexer)) return false;
-    if (lexer->lookahead == '{' || lexer->lookahead == ';') return false;
+    if (lexer->lookahead == '{') return false;
+    if (lexer->lookahead == ';') return lexer->result_symbol == HEADER_MACRO_END;
     MacroName name = {.lookahead_only = true, .preserve_end = true};
     if (!scan_macro_name(lexer, &name) || !scan_pragma_spacing(lexer) || lexer->lookahead != '(') return true;
     return !scan_header_declarator(lexer, state, lexer->result_symbol == HEADER_TYPE_MACRO_END);

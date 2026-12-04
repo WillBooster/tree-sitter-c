@@ -76,6 +76,12 @@ prototype(T (*cb)(int))
 LATE(third)
 #line 20
 ;
+DECL(fourth)
+DECL(fifth)
+DECL(sixth)
+_Pragma("GCC diagnostic pop")
+#
+;
 
 --------------------------------------------------------------------------------
 
@@ -180,6 +186,21 @@ LATE(third)
   (preproc_call
     (preproc_directive)
     (preproc_arg))
+  (expression_statement)
+  (header_macro_invocation
+    (identifier)
+    (argument_list
+      (identifier)))
+  (header_macro_invocation
+    (identifier)
+    (argument_list
+      (identifier)))
+  (header_macro_invocation
+    (identifier)
+    (argument_list
+      (identifier))
+    (pragma_operator)
+    (preproc_empty))
   (expression_statement))
 
 ================================================================================
