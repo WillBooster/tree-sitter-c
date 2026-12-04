@@ -2209,8 +2209,7 @@ module.exports = Object.assign(
         variadic_parameter: () => '...',
 
         ...conditionalList('_conditional_parameters', {
-          item: sym('parameter_declaration'),
-          finalItem: sym('variadic_parameter'),
+          item: choice(sym('parameter_declaration'), sym('variadic_parameter')),
           separator: ',',
           open: sym('_parameter_if'),
           elif: sym('_parameter_elif'),

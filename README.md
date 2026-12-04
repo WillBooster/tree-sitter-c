@@ -72,8 +72,8 @@ The scanner sources include `scanner.c`, `pragma.h`, `identifier.h`, `keywords.h
 `directiveUnits.h`, `macroProof.h`, `directiveRaw.h`, `gnuRawString.h`, and `markedPointer.h`.
 
 Derived grammars must port the inherited external-token dispatch from `src/scanner.c`.
-The headers call `peek_units` and `advance_units` of `TSLexer`, so generate the derived parser with the CLI of
-WillBooster/tree-sitter 23.1.0 or later, whose `src/tree_sitter/parser.h` declares them, and run it on that runtime.
+The grammar uses `conditionalList` for parameter lists. Generate derived parsers with the CLI from
+WillBooster/tree-sitter 26.1.0 or later and run them on the matching runtime.
 `grammar(C, options)` does not inherit the `nameRoles` option that chooses between declaration and call readings by
 visible typedefs and values. Pass the inherited value, `C.grammar.name_roles`, as the derived grammar's `nameRoles`
 (adapting the rule names it lists where the derived grammar renames them), and generate
