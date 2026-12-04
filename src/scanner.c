@@ -77,6 +77,8 @@ static const PreprocDirectiveSymbols directive_symbols = {
 
 static bool scan_macro_body_break(TSLexer *lexer);
 static bool spaces_reach_newline(const TSLexer *lexer);
+static uint16_t peeked_unit(const char *units, uint32_t size, uint32_t index);
+static bool starts_statement_after_line_break(uint16_t c, uint16_t next);
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols);
 static SCANNER_NOINLINE bool scan_c_token_spaced_fast(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
@@ -171,22 +173,24 @@ static bool spaces_reach_newline(const TSLexer *lexer) {
     const char *units = lexer->peek_units(lexer, &count, &size);
     bool newline = false;
     for (uint32_t i = 0; i < count; i++) {
-        uint16_t c = (uint8_t)units[i * size];
-        if (size == 2) memcpy(&c, units + 2 * (size_t)i, sizeof c);
-        if (c == '\n') {
-            newline = true;
-        } else if (c != ' ' && (uint32_t)(c - '\t') >= 5) {
-            if (!newline) return false;
-            uint16_t next = 0;
-            if (i + 1 < count) {
-                next = (uint8_t)units[(i + 1) * size];
-                if (size == 2) memcpy(&next, units + 2 * (size_t)(i + 1), sizeof next);
-            }
-            if (c == '/') return next == '/' || next == '*';
-            return !(c == '-' && next == '>') && !strchr(".[?|^%<>,;)]}:=!", c);
+        uint16_t c = peeked_unit(units, size, i);
+        if (c != ' ' && (uint32_t)(c - '\t') >= 5) {
+            return newline && starts_statement_after_line_break(c, i + 1 < count ? peeked_unit(units, size, i + 1) : 0);
         }
+        newline |= c == '\n';
     }
     return newline || count > 0;
+}
+
+static uint16_t peeked_unit(const char *units, uint32_t size, uint32_t index) {
+    uint16_t c = (uint8_t)units[index * size];
+    if (size == 2) memcpy(&c, units + 2 * (size_t)index, sizeof c);
+    return c;
+}
+
+static bool starts_statement_after_line_break(uint16_t c, uint16_t next) {
+    if (c == '/') return next == '/' || next == '*';
+    return !(c == '-' && next == '>') && !strchr(".[?|^%<>,;)]}:=!", c);
 }
 
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols) {

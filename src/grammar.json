@@ -19329,10 +19329,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "macro_block_statement"
-        },
-        {
-          "type": "SYMBOL",
           "name": "return_statement"
         },
         {
@@ -19354,6 +19350,10 @@
         {
           "type": "SYMBOL",
           "name": "seh_leave_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "macro_block_statement"
         }
       ]
     },

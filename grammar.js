@@ -2265,24 +2265,7 @@ module.exports = Object.assign(
 
         _unattributed_non_case_statement: ($) => choice($.labeled_statement, $._unlabeled_non_case_statement),
 
-        _unlabeled_non_case_statement: ($) =>
-          choice(
-            $.compound_statement,
-            $.expression_statement,
-            $.if_statement,
-            $.defer_statement,
-            $.switch_statement,
-            $.do_statement,
-            $.while_statement,
-            $.for_statement,
-            $.macro_block_statement,
-            $.return_statement,
-            $.break_statement,
-            $.continue_statement,
-            $.goto_statement,
-            $.seh_try_statement,
-            $.seh_leave_statement
-          ),
+        _unlabeled_non_case_statement: ($) => choice(...unlabeledStatements($), $.macro_block_statement),
 
         // A statement in a file-scope conditional, where a macro followed by a body defines a function, as in
         // `SYSCALL_DEFINE2(...) { ... }`, rather than iterating.
@@ -2291,22 +2274,9 @@ module.exports = Object.assign(
             $.case_statement,
             alias($._file_attributed_statement, $.attributed_statement),
             $.labeled_statement,
-            $.compound_statement,
-            $.expression_statement,
-            $.if_statement,
-            $.defer_statement,
-            $.switch_statement,
-            $.do_statement,
-            $.while_statement,
-            $.for_statement,
-            $.return_statement,
-            $.break_statement,
-            $.continue_statement,
-            $.goto_statement,
-            $.seh_try_statement,
-            $.seh_leave_statement
+            ...unlabeledStatements($)
           ),
-        // File scope admits only an attribute declaration such as `[[fallthrough]];` as an attributed statement, so
+        // File scope admits only an attribute declaration (`[[...]];`) as an attributed statement, so
         // `[[deprecated]] DEF(f) { ... }` stays a macro-generated function definition.
         _file_attributed_statement: ($) =>
           seq(repeat1($.attribute_declaration), alias($._attributed_empty_statement, $.expression_statement)),
@@ -3534,6 +3504,29 @@ function macroAttributeRule($, context) {
           ordinary
         );
   return prec.dynamic(-2, choice(guarded, braced));
+}
+
+/**
+ * The statement kinds that start without a label, other than `macro_block_statement`, which file scope leaves out.
+ * @param {import('./types/treeSitterDsl').GrammarSymbols<'compound_statement' | 'expression_statement' | 'if_statement' | 'defer_statement' | 'switch_statement' | 'do_statement' | 'while_statement' | 'for_statement' | 'return_statement' | 'break_statement' | 'continue_statement' | 'goto_statement' | 'seh_try_statement' | 'seh_leave_statement'>} $
+ */
+function unlabeledStatements($) {
+  return [
+    $.compound_statement,
+    $.expression_statement,
+    $.if_statement,
+    $.defer_statement,
+    $.switch_statement,
+    $.do_statement,
+    $.while_statement,
+    $.for_statement,
+    $.return_statement,
+    $.break_statement,
+    $.continue_statement,
+    $.goto_statement,
+    $.seh_try_statement,
+    $.seh_leave_statement,
+  ];
 }
 
 /** @param {import('./types/treeSitterDsl').Rule} argument */
