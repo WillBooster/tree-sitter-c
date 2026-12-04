@@ -83,6 +83,7 @@ static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer
 static EmptyDirectives *scanner_directives(CScanner *scanner);
 static bool in_error_recovery(const bool *valid_symbols);
 static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state, const bool *valid);
+static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state, bool default_boundary);
 static inline bool any_preproc_body_valid(const bool *valid_symbols);
 static inline bool any_attribute_valid(const bool *valid_symbols);
 static inline bool gnu_suffix_valid(const bool *valid_symbols);
@@ -159,8 +160,36 @@ static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state, const 
     if (!scan_pragma_spacing(lexer) || lexer->lookahead == '{' || lexer->lookahead == ';') return false;
     MacroName name = {.lookahead_only = true, .preserve_end = true};
     if (!scan_macro_name(lexer, &name) || !scan_pragma_spacing(lexer) || lexer->lookahead != '(') return true;
+    return !scan_header_declarator(lexer, state, lexer->result_symbol == HEADER_TYPE_MACRO_END);
+}
+
+static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state, bool default_boundary) {
     PragmaTrivia trivia = {empty_directives_skip, state};
-    return !scan_header_declarator(lexer, &trivia, lexer->result_symbol == HEADER_TYPE_MACRO_END);
+    if (!function_macro_balanced(lexer, '(', ')', NULL, NULL, &trivia)) return false;
+    bool attributed = false;
+    while (scan_pragma_spacing_with(lexer, &trivia)) {
+        switch (lexer->lookahead) {
+            case '[':
+                if (!function_macro_bracket_attribute(lexer, &trivia)) return false;
+                attributed = true;
+                break;
+            case '_':
+                if (!scan_pragma_word(lexer) || !scan_pragma_suffix_end_with(lexer, false, &trivia)) return false;
+                break;
+            case '#': {
+                lexer->advance(lexer, false);
+                char word[7] = {0};
+                MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+                if (!scan_pragma_spacing_with(lexer, &trivia) || !scan_macro_name(lexer, &name) ||
+                    !name.ascii || (strcmp(word, "line") != 0 && strcmp(word, "pragma") != 0) ||
+                    !skip_directive_line(state, lexer)) return false;
+                break;
+            }
+            default:
+                return lexer->lookahead == '{' || (lexer->lookahead == ';' && (default_boundary || attributed));
+        }
+    }
+    return false;
 }
 
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols) {

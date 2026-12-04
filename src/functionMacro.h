@@ -639,15 +639,6 @@ static bool function_macro_balanced(TSLexer *lexer, int32_t open, int32_t close,
     return function_macro_group_prefix(lexer, open, close, literal, unterminated_raw, false, trivia) == MACRO_GROUP_BALANCED;
 }
 
-static bool scan_header_declarator(TSLexer *lexer, const PragmaTrivia *trivia, bool type_argument) {
-    if (!function_macro_balanced(lexer, '(', ')', NULL, NULL, trivia) || !scan_pragma_spacing_with(lexer, trivia)) return false;
-    bool attributed = lexer->lookahead == '[';
-    while (lexer->lookahead == '[') {
-        if (!function_macro_bracket_attribute(lexer, trivia)) return false;
-    }
-    return lexer->lookahead == '{' || ((type_argument || attributed) && lexer->lookahead == ';');
-}
-
 static bool function_macro_modifier_balanced(TSLexer *lexer, int32_t open, int32_t close, const PragmaTrivia *trivia) {
     lexer->advance(lexer, false);
     return function_macro_group_contents(lexer, open, close, NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
