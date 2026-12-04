@@ -892,19 +892,7 @@
           "named": true
         },
         {
-          "type": "identifier",
-          "named": true
-        },
-        {
           "type": "macro_specifier",
-          "named": true
-        },
-        {
-          "type": "parenthesized_declarator",
-          "named": true
-        },
-        {
-          "type": "pointer_declarator",
           "named": true
         }
       ]

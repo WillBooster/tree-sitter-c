@@ -9817,8 +9817,12 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_trailing_macro_object_declarator"
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_trailing_macro_object_declarator"
+          }
         },
         {
           "type": "REPEAT1",
@@ -13810,8 +13814,12 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "array_declarator"
+                  "type": "FIELD",
+                  "name": "declarator",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "array_declarator"
+                  }
                 },
                 {
                   "type": "REPEAT1",
@@ -13826,21 +13834,25 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_declarator"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "parenthesized_declarator"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "attributed_declarator"
-                    }
-                  ]
+                  "type": "FIELD",
+                  "name": "declarator",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "array_declarator"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "parenthesized_declarator"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attributed_declarator"
+                      }
+                    ]
+                  }
                 },
                 {
                   "type": "SYMBOL",

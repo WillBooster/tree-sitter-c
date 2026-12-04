@@ -1209,7 +1209,7 @@ module.exports = Object.assign(
           ),
         _trailing_gnu_object: ($) =>
           seq(
-            $._trailing_macro_object_declarator,
+            field('declarator', $._trailing_macro_object_declarator),
             repeat1(alias($._trailing_macro_attribute_specifier, $.attribute_specifier)),
             sym('_gnu_declarator_suffix')
           ),
@@ -1691,9 +1691,9 @@ module.exports = Object.assign(
             prec.right(
               choice(
                 seq(field('declarator', $._declarator), sym('_gnu_declarator_suffix')),
-                seq($.array_declarator, repeat1($.macro_specifier)),
+                seq(field('declarator', $.array_declarator), repeat1($.macro_specifier)),
                 seq(
-                  choice($.array_declarator, $.parenthesized_declarator, $.attributed_declarator),
+                  field('declarator', choice($.array_declarator, $.parenthesized_declarator, $.attributed_declarator)),
                   sym('_structural_gnu_suffix')
                 )
               )
