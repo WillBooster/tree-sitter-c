@@ -72,6 +72,7 @@ The scanner sources include `scanner.c`, `pragma.h`, `identifier.h`, `keywords.h
 `directiveUnits.h`, `macroProof.h`, `directiveRaw.h`, `gnuRawString.h`, and `markedPointer.h`.
 
 Derived grammars must port the inherited external-token dispatch from `src/scanner.c`.
+Grammars retaining standalone header invocations must append `_header_macro_end` after `_marked_pointer_start` and port `scan_header_macro_end` so a following function declarator keeps its return type.
 The grammar uses `conditionalList` for parameter lists. Generate derived parsers with the CLI from
 WillBooster/tree-sitter 26.1.0 or later and run them on the matching runtime.
 `grammar(C, options)` does not inherit the `nameRoles` option that chooses between declaration and call readings by

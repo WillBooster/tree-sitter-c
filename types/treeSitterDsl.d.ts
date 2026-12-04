@@ -476,19 +476,3 @@ export declare function grammar<
   baseGrammar: GrammarSchema<BaseGrammarRuleName>,
   options: Grammar<RuleName, BaseGrammarRuleName>,
 ): GrammarSchema<RuleName | BaseGrammarRuleName>;
-
-export declare function conditionalList<Name extends string>(this: void, name: Name, options: {
-    item: RuleOrLiteral;
-    /** An item that must end the list in every arm where it appears. */
-    finalItem?: RuleOrLiteral;
-    separator: RuleOrLiteral;
-    open: RuleOrLiteral;
-    elif?: RuleOrLiteral;
-    else: RuleOrLiteral;
-    close: RuleOrLiteral;
-    allowEmpty?: boolean;
-    trailingSeparator?: boolean;
-    branchName?: string;
-    /** Rule used for conflict declarations and rule-based precedence. Defaults to the list name. */
-    conflictOwner?: string;
-  }): Record<Name, ($: Record<string, SymbolRule<string>>) => Rule>;

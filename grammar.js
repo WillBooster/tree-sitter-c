@@ -9,7 +9,7 @@
 
 // Tree-sitter injects its DSL before loading this CommonJS grammar.
 const { grammar, alias, choice, conditionalList, field, optional, prec, repeat, repeat1, reserved, seq, sym, token } =
-  /** @type {typeof globalThis & typeof import('./types/treeSitterDsl')} */ (globalThis);
+  /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
 // oxlint-disable-next-line unicorn/prefer-module -- Tree-sitter loads this grammar as CommonJS.
 const { primitiveTypeKeywords } = require('./src/grammarKeywords.cjs');
@@ -730,6 +730,7 @@ module.exports = Object.assign(
         sym('_gnu_suffix_start'),
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
+        sym('_header_macro_end'),
       ],
 
       mergeableExternals: () => [
@@ -819,7 +820,8 @@ module.exports = Object.assign(
             optional(prec.dynamic(-1, field('prefix', $.identifier))),
             field('name', $.identifier),
             field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list))),
-            alias(token(/\r\n?|\n\r?/), '\n')
+            alias(token(/\r\n?|\n\r?/), '\n'),
+            sym('_header_macro_end')
           ),
 
         _macro_operator_arguments: ($) => seq('(', alias('sizeof', $.identifier), ')'),
@@ -3083,8 +3085,8 @@ function* keywordStrings(node) {
  * Ranks a trailing parameter annotation against a leading marker (-2) that reads `int *A B` the other way: an
  * annotation named like a macro (`char **argv UNUSED`) outranks it, and any other name ranks below it
  * (`int *CC pointer`), since macro definitions are unknown.
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'identifier' | '_macro_case_identifier'>} $
- * @param {(name: import('./types/treeSitterDsl').Rule) => import('./types/treeSitterDsl').Rule} annotation
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | '_macro_case_identifier'>} $
+ * @param {(name: import('@willbooster/web-tree-sitter/dsl').Rule) => import('@willbooster/web-tree-sitter/dsl').Rule} annotation
  */
 function trailingAnnotationRule($, annotation) {
   return choice(
@@ -3095,9 +3097,9 @@ function trailingAnnotationRule($, annotation) {
 
 /**
  * A leading marker with arguments in a parameter's pointer declarator.
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'_parameter_macro_argument_list' | 'argument_list'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_macro_argument_list' | 'argument_list'>} $
  * @param {number} precedence
- * @param {import('./types/treeSitterDsl').Rule} name
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} name
  */
 function leadingMacroCallRule($, precedence, name) {
   return prec.dynamic(
@@ -3137,7 +3139,7 @@ function identifierExcept(words, first, rest) {
 
 /**
  * Build declaration specifiers, optionally retaining real types after a braced group guard.
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'_declaration_specifiers' | '_declaration_modifiers' | 'type_specifier' | '_non_macro_declaration_modifiers'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_declaration_specifiers' | '_declaration_modifiers' | 'type_specifier' | '_non_macro_declaration_modifiers'>} $
  * @param {boolean} [braced=false] Enable the guard for declaration owners; parameter and annotation readers keep it off.
  * @param {boolean | 'parameter'} [marked=false] Accept a marker after a built-in type, macro-cased only in parameters.
  */
@@ -3157,9 +3159,9 @@ function declarationSpecifiers($, braced = false, marked = false) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'comment' | 'pragma_operator' | 'preproc_arg'>} $
- * @param {import('./types/treeSitterDsl').Rule} directive
- * @param {import('./types/treeSitterDsl').Rule} argument
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'comment' | 'pragma_operator' | 'preproc_arg'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} directive
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} argument
  */
 function preprocCall($, directive, argument) {
   return seq(
@@ -3171,9 +3173,9 @@ function preprocCall($, directive, argument) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'identifier' | 'macro_specifier' | 'type_qualifier'>} $
- * @param {import('./types/treeSitterDsl').Rule} ifdef
- * @param {import('./types/treeSitterDsl').Rule} ifndef
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | 'macro_specifier' | 'type_qualifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} ifdef
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} ifndef
  */
 function conditionalMacroRule($, ifdef, ifndef) {
   return seq(
@@ -3185,8 +3187,8 @@ function conditionalMacroRule($, ifdef, ifndef) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'ms_call_modifier'>} $
- * @param {import('./types/treeSitterDsl').Rule} declarator
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
  */
 function parenthesizedDeclaratorRule($, declarator) {
   const parenthesized = seq('(', optional($.ms_call_modifier), field('declarator', declarator), ')');
@@ -3194,8 +3196,8 @@ function parenthesizedDeclaratorRule($, declarator) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'ms_based_modifier' | 'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier' | 'macro_specifier' | '_conditional_macro_specifier'>} $
- * @param {import('./types/treeSitterDsl').Rule} declarator
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_based_modifier' | 'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier' | 'macro_specifier' | '_conditional_macro_specifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
  */
 function pointerDeclaratorRule($, declarator) {
   return prec.right(
@@ -3209,7 +3211,7 @@ function pointerDeclaratorRule($, declarator) {
 
 /**
  * The tokens of a pointer declarator up to its `*` and the modifiers that only follow it.
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'ms_based_modifier' | 'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_based_modifier' | 'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier'>} $
  */
 function pointerDeclaratorHead($) {
   return [
@@ -3224,8 +3226,8 @@ function pointerDeclaratorHead($) {
 /**
  * A pointer declarator's modifier between its `*` and its declarator: a qualifier, attribute, calling convention or
  * conditional marker, or one of `markers`.
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'type_qualifier' | 'attribute_specifier' | 'ms_call_modifier' | '_conditional_macro_specifier'>} $
- * @param {...import('./types/treeSitterDsl').Rule} markers
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'type_qualifier' | 'attribute_specifier' | 'ms_call_modifier' | '_conditional_macro_specifier'>} $
+ * @param {...import('@willbooster/web-tree-sitter/dsl').Rule} markers
  */
 function pointerDeclaratorModifier($, ...markers) {
   return choice(
@@ -3238,8 +3240,8 @@ function pointerDeclaratorModifier($, ...markers) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier'>} $
- * @param {import('./types/treeSitterDsl').Rule} declarator
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
  */
 function abstractPointerDeclaratorRule($, declarator) {
   return prec.dynamic(
@@ -3258,16 +3260,16 @@ function abstractPointerDeclaratorRule($, declarator) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'_guarded_type_specifiers' | '_marked_macro_type_specifiers' | '_macro_declaration_specifiers'>} $
- * @param {import('./types/treeSitterDsl').Rule} ordinary
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_guarded_type_specifiers' | '_marked_macro_type_specifiers' | '_macro_declaration_specifiers'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} ordinary
  */
 function functionDefinitionSpecifiers($, ordinary) {
   return choice(ordinary, $._guarded_type_specifiers, $._marked_macro_type_specifiers, $._macro_declaration_specifiers);
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'ms_call_modifier' | '_old_style_declarator' | '_declarator' | 'declaration' | 'compound_statement'>} $
- * @param {import('./types/treeSitterDsl').Rule} specifiers
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier' | '_old_style_declarator' | '_declarator' | 'declaration' | 'compound_statement'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} specifiers
  * @param {boolean} oldStyle
  */
 function functionDefinitionRule($, specifiers, oldStyle) {
@@ -3291,12 +3293,12 @@ function functionDefinitionRule($, specifiers, oldStyle) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'storage_class_specifier' | 'ms_call_modifier' | '_declaration_declarators' | '_statement_declaration_declarators' | '_declaration_declarator' | '_declarator' | 'gnu_asm_expression' | 'init_declarator' | 'type_qualifier' | 'identifier'>} $
- * @param {import('./types/treeSitterDsl').Rule} specifiers
- * @param {import('./types/treeSitterDsl').Rule} modifiers
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'storage_class_specifier' | 'ms_call_modifier' | '_declaration_declarators' | '_statement_declaration_declarators' | '_declaration_declarator' | '_declarator' | 'gnu_asm_expression' | 'init_declarator' | 'type_qualifier' | 'identifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} specifiers
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} modifiers
  * @param {boolean} allowInferredType
- * @param {import('./types/treeSitterDsl').Rule} [declarator]
- * @param {{guard?: import('./types/treeSitterDsl').Rule, bareMarkerInitializer?: boolean, statement?: boolean}} options
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} [declarator]
+ * @param {{guard?: import('@willbooster/web-tree-sitter/dsl').Rule, bareMarkerInitializer?: boolean, statement?: boolean}} options
  */
 function declarationRule(
   $,
@@ -3336,9 +3338,9 @@ function declarationRule(
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'ms_call_modifier' | '_declaration_declarator' | '_declarator' | 'gnu_asm_expression' | 'init_declarator'>} $
- * @param {import('./types/treeSitterDsl').Rule} [declarator]
- * @param {import('./types/treeSitterDsl').Rule} [guard]
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier' | '_declaration_declarator' | '_declarator' | 'gnu_asm_expression' | 'init_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} [declarator]
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} [guard]
  * @param {boolean} [bareMarkerInitializer]
  */
 function declarationItems(
@@ -3366,15 +3368,15 @@ function declarationItems(
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'initializer_list' | 'expression'>} $
- * @param {import('./types/treeSitterDsl').Rule} declaratorField
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'initializer_list' | 'expression'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declaratorField
  */
 function initDeclaratorRule($, declaratorField) {
   return seq(declaratorField, '=', field('value', choice($.initializer_list, $.expression)));
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | 'type_qualifier' | '_type_definition_type' | '_type_definition_declarators' | 'attribute_specifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | 'type_qualifier' | '_type_definition_type' | '_type_definition_declarators' | 'attribute_specifier'>} $
  * @param {boolean} allowPrefixMarkers
  */
 function typeDefinitionRule($, allowPrefixMarkers) {
@@ -3392,7 +3394,7 @@ function typeDefinitionRule($, allowPrefixMarkers) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier' | '_parenthesized_marker' | 'pointer_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_parenthesized_marker' | 'pointer_declarator'>} $
  */
 function markedParenthesizedPointerRule($) {
   return seq(
@@ -3405,8 +3407,8 @@ function markedParenthesizedPointerRule($) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'parameter_list' | '_declarator' | 'parenthesized_declarator'>} $
- * @param {import('./types/treeSitterDsl').Rule} marked
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'parameter_list' | '_declarator' | 'parenthesized_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} marked
  */
 function functionDeclarationDeclaratorRule($, marked) {
   const parameters = field('parameters', $.parameter_list);
@@ -3428,8 +3430,8 @@ function functionDeclarationDeclaratorRule($, marked) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'attributed_declarator' | 'pointer_declarator' | 'array_declarator' | 'parenthesized_declarator' | 'identifier'>} $
- * @param {import('./types/treeSitterDsl').Rule} functionDeclarator
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'attributed_declarator' | 'pointer_declarator' | 'array_declarator' | 'parenthesized_declarator' | 'identifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} functionDeclarator
  */
 function declarationDeclaratorRule($, functionDeclarator) {
   return choice(
@@ -3445,7 +3447,7 @@ function declarationDeclaratorRule($, functionDeclarator) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'identifier' | 'argument_list' | '_macro_attribute_argument_list'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | 'argument_list' | '_macro_attribute_argument_list'>} $
  * @param {'leading' | 'braced-leading' | 'post-type' | 'continuation' | 'post-type-continuation' | 'trailing'} context
  */
 function macroAttributeRule($, context) {
@@ -3477,14 +3479,14 @@ function macroAttributeRule($, context) {
   return prec.dynamic(-2, choice(guarded, braced));
 }
 
-/** @param {import('./types/treeSitterDsl').Rule} argument */
+/** @param {import('@willbooster/web-tree-sitter/dsl').Rule} argument */
 function macroAttributeArgumentList(argument) {
   return seq('(', optional(argument), repeat(seq(',', optional(argument))), ')');
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'expression' | 'parameter_declaration' | 'type_descriptor' | '_preproc_number' | 'number_literal' | 'compound_statement' | 'initializer_pair' | 'initializer_list'>} $
- * @param {import('./types/treeSitterDsl').Rule | false} [type] The type argument form, or `false` for none.
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'expression' | 'parameter_declaration' | 'type_descriptor' | '_preproc_number' | 'number_literal' | 'compound_statement' | 'initializer_pair' | 'initializer_list'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule | false} [type] The type argument form, or `false` for none.
  */
 function macroAttributeArgument($, type = prec.dynamic(-1, $.type_descriptor)) {
   return choice(
@@ -3498,8 +3500,8 @@ function macroAttributeArgument($, type = prec.dynamic(-1, $.type_descriptor)) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'type_qualifier' | 'attribute_specifier' | '_abstract_declarator' | '_type_name_specifier' | 'type_specifier' | 'abstract_pointer_declarator' | 'abstract_array_declarator' | 'abstract_parenthesized_declarator'>} $
- * @param {import('./types/treeSitterDsl').Rule} [unambiguousType]
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'type_qualifier' | 'attribute_specifier' | '_abstract_declarator' | '_type_name_specifier' | 'type_specifier' | 'abstract_pointer_declarator' | 'abstract_array_declarator' | 'abstract_parenthesized_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} [unambiguousType]
  */
 function typeDescriptorRule($, unambiguousType) {
   const type = field('type', alias($._type_name_specifier, $.type_specifier));
@@ -3516,9 +3518,9 @@ function typeDescriptorRule($, unambiguousType) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'struct_specifier' | 'union_specifier' | 'enum_specifier' | 'typeof_specifier' | 'bit_int_specifier' | 'atomic_type_specifier' | 'primitive_type' | 'macro_type_specifier' | '_type_identifier'>} $
- * @param {import('./types/treeSitterDsl').RuleOrLiteral} sized
- * @param {import('./types/treeSitterDsl').RuleOrLiteral} bitInt
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'struct_specifier' | 'union_specifier' | 'enum_specifier' | 'typeof_specifier' | 'bit_int_specifier' | 'atomic_type_specifier' | 'primitive_type' | 'macro_type_specifier' | '_type_identifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} sized
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} bitInt
  */
 function typeSpecifier($, sized, bitInt) {
   return choice(
@@ -3530,9 +3532,9 @@ function typeSpecifier($, sized, bitInt) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'struct_specifier' | 'union_specifier' | 'enum_specifier' | 'typeof_specifier' | 'bit_int_specifier' | 'atomic_type_specifier' | 'primitive_type'>} $
- * @param {import('./types/treeSitterDsl').RuleOrLiteral} sized
- * @param {import('./types/treeSitterDsl').RuleOrLiteral} bitInt
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'struct_specifier' | 'union_specifier' | 'enum_specifier' | 'typeof_specifier' | 'bit_int_specifier' | 'atomic_type_specifier' | 'primitive_type'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} sized
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} bitInt
  */
 function nonIdentifierTypeSpecifier($, sized, bitInt) {
   return choice(
@@ -3549,9 +3551,9 @@ function nonIdentifierTypeSpecifier($, sized, bitInt) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').RuleOrLiteral} knownType
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} knownType
  * @param {boolean} allowImplicitType
- * @param {import('./types/treeSitterDsl').RuleOrLiteral} [opaqueType]
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [opaqueType]
  * @param {boolean} allowStorage
  */
 function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, allowStorage = true) {
@@ -3573,15 +3575,15 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
  *
  * @param {string} suffix
  *
- * @param {import('./types/treeSitterDsl').RuleBuilder<string>} content
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleBuilder<string>} content
  *
  * @param {number} precedence
  * @param {boolean} repeatContent
- * @param {(command: string) => import('./types/treeSitterDsl').AliasRule} opener Creates the `#if`, `#ifdef`, and
+ * @param {(command: string) => import('@willbooster/web-tree-sitter/dsl').AliasRule} opener Creates the `#if`, `#ifdef`, and
  *   `#ifndef` tokens; the scanner emits a distinct opener for a conditional group that a grammar context recognizes
  *   before it reaches the group's content.
  *
- * @returns {import('./types/treeSitterDsl').RuleBuilders<string, string>}
+ * @returns {import('@willbooster/web-tree-sitter/dsl').RuleBuilders<string, string>}
  */
 function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener = preprocessor) {
   function alternativeBlock() {
@@ -3647,9 +3649,9 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
 }
 
 /**
- * @param {import('./types/treeSitterDsl').Rule} condition
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} condition
  *
- * @returns {import('./types/treeSitterDsl').SeqRule}
+ * @returns {import('@willbooster/web-tree-sitter/dsl').SeqRule}
  */
 function guardedLogicalEdges(condition) {
   return seq(repeat(logicalDirective('prefix')), condition, repeat(logicalDirective('suffix')));
@@ -3668,7 +3670,7 @@ function logicalDirective(edge) {
  *
  * @param {string} command
  *
- * @returns {import('./types/treeSitterDsl').AliasRule}
+ * @returns {import('@willbooster/web-tree-sitter/dsl').AliasRule}
  */
 function preprocessor(command) {
   return alias(sym('_preproc_' + command), '#' + command);
@@ -3677,9 +3679,9 @@ function preprocessor(command) {
 /**
  * Creates a rule to optionally match one or more of the rules separated by a comma
  *
- * @param {import('./types/treeSitterDsl').Rule} rule
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} rule
  *
- * @returns {import('./types/treeSitterDsl').ChoiceRule}
+ * @returns {import('@willbooster/web-tree-sitter/dsl').ChoiceRule}
  */
 function commaSep(rule) {
   return optional(commaSep1(rule));
@@ -3688,18 +3690,18 @@ function commaSep(rule) {
 /**
  * Creates a rule to match one or more of the rules separated by a comma
  *
- * @param {import('./types/treeSitterDsl').Rule} rule
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} rule
  *
- * @returns {import('./types/treeSitterDsl').SeqRule}
+ * @returns {import('@willbooster/web-tree-sitter/dsl').SeqRule}
  */
 function commaSep1(rule) {
   return seq(rule, repeat(seq(',', rule)));
 }
 
 /**
- * @template {import('./types/treeSitterDsl').GrammarSchema<string>} Schema
+ * @template {import('@willbooster/web-tree-sitter/dsl').GrammarSchema<string>} Schema
  * @param {Schema} schema
- * @returns {Schema & import('./types/treeSitterDsl').GrammarSchema<import('./src/grammarRuleNames').GrammarRuleName>}
+ * @returns {Schema & import('@willbooster/web-tree-sitter/dsl').GrammarSchema<import('./src/grammarRuleNames').GrammarRuleName>}
  */
 function prepareCGrammar(schema) {
   return assertMacroCaseIdentifierSpellsNoKeyword(schema);

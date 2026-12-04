@@ -74,6 +74,10 @@
           },
           "named": false,
           "value": "\n"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_header_macro_end"
         }
       ]
     },
@@ -29936,6 +29940,10 @@
     {
       "type": "SYMBOL",
       "name": "_marked_pointer_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_header_macro_end"
     }
   ],
   "inline": [
