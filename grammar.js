@@ -254,7 +254,6 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
-        [sym('expression_statement'), sym('_macro_block_call_body')],
         [
           sym('_statement_type_definition'),
           sym('_statement_declaration_modifiers'),
@@ -747,6 +746,7 @@ module.exports = Object.assign(
         sym('_gnu_suffix_start'),
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
+        sym('_macro_body_break'),
       ],
 
       mergeableExternals: () => [
@@ -2492,21 +2492,23 @@ module.exports = Object.assign(
           seq(field('label', $._statement_identifier), ':', alias($._case_label_statement, $.statement)),
         _case_label_statement: ($) => choice($.case_statement, alias($._case_label_tail, $.statement)),
 
-        // Iteration and scope macros such as `list_for_each_entry(pos, head, member) { ... }`. It ranks below an expression,
-        // so `f(x) - y;` stays a subtraction.
+        // Iteration and scope macros such as `list_for_each_entry(pos, head, member) { ... }`. An unbraced body starts on a
+        // later line, since `LIST_HEAD(name, type) head;` on one line declares a variable with a macro type; such a body
+        // outranks that declaration. A call is also a body on the same line, as in `run_with_period(100) cron();`. The
+        // statement ranks below an expression, so `f(x) - y;` stays a subtraction.
         macro_block_statement: ($) =>
-          prec.dynamic(
-            -3,
-            prec(
-              -1,
-              seq(
-                field('macro', $.call_expression),
-                field('body', choice($._single_statement, alias($._macro_block_call_body, $.expression_statement)))
+          prec(
+            -1,
+            seq(
+              field('macro', $.call_expression),
+              choice(
+                field('body', $.compound_statement),
+                prec.dynamic(1, seq(sym('_macro_body_break'), field('body', $._single_statement))),
+                field('body', alias($._macro_block_call_body, $.expression_statement))
               )
             )
           ),
-        // A body that is a call, as in `list_for_each_entry(p, head, node)\n\tkfree(p);`, outranks a declaration with a
-        // macro type and a function declarator; other bodies rank below declarations such as `STACK_OF(X509) certs;`.
+        // Outranks a declaration with a macro type and a function declarator, such as `STACK_OF(X509) fetch_certs();`.
         _macro_block_call_body: ($) => prec.dynamic(3, seq($.call_expression, ';')),
 
         while_statement: ($) =>

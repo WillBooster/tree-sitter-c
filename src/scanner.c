@@ -50,6 +50,7 @@ enum TokenType {
     GNU_SUFFIX_START,
     STRUCTURAL_GNU_SUFFIX_START,
     MARKED_POINTER_START,
+    MACRO_BODY_BREAK,
     TOKEN_COUNT
 };
 
@@ -74,6 +75,8 @@ static const PreprocDirectiveSymbols directive_symbols = {
 #define SCANNER_NOINLINE
 #endif
 
+static bool scan_macro_body_break(TSLexer *lexer);
+static bool spaces_reach_newline(const TSLexer *lexer);
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols);
 static SCANNER_NOINLINE bool scan_c_token_spaced_fast(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
@@ -136,6 +139,7 @@ void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffe
 
 bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     CScanner *scanner = payload;
+    if (valid_symbols[MACRO_BODY_BREAK] && !in_error_recovery(valid_symbols) && scan_macro_body_break(lexer)) return true;
     EmptyDirectives *state = scanner_directives(scanner);
     int32_t look = lexer->lookahead;
     if (look > 0 && look < 0x80 && look != '\\' && state && state->ready && !state->starts && !state->failed &&
@@ -146,6 +150,43 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
         if (!can_start_spaced_c_token((uint32_t)look, state, valid_symbols)) return false;
     }
     return scan_c_token_slow(scanner, lexer, valid_symbols);
+}
+
+// Emits an empty token before the body of an unbraced macro block statement when the body starts on a later line.
+// Without a newline it consumes nothing, so the other external tokens of the state are scanned from the same position.
+static bool scan_macro_body_break(TSLexer *lexer) {
+    if (!spaces_reach_newline(lexer)) return false;
+    while (lexer->lookahead == ' ' || (uint32_t)(lexer->lookahead - '\t') < 5) lexer->advance(lexer, true);
+    lexer->mark_end(lexer);
+    lexer->result_symbol = MACRO_BODY_BREAK;
+    return true;
+}
+
+// Whether the spaces at the lookahead include a newline that a statement, rather than an expression continued from the
+// previous line such as `\n\t->field = value;`, follows. A run of spaces longer than the buffered input counts as one.
+static bool spaces_reach_newline(const TSLexer *lexer) {
+    int32_t look = lexer->lookahead;
+    if (look != ' ' && (uint32_t)(look - '\t') >= 5) return false;
+    uint32_t count, size;
+    const char *units = lexer->peek_units(lexer, &count, &size);
+    bool newline = false;
+    for (uint32_t i = 0; i < count; i++) {
+        uint16_t c = (uint8_t)units[i * size];
+        if (size == 2) memcpy(&c, units + 2 * (size_t)i, sizeof c);
+        if (c == '\n') {
+            newline = true;
+        } else if (c != ' ' && (uint32_t)(c - '\t') >= 5) {
+            if (!newline) return false;
+            uint16_t next = 0;
+            if (i + 1 < count) {
+                next = (uint8_t)units[(i + 1) * size];
+                if (size == 2) memcpy(&next, units + 2 * (size_t)(i + 1), sizeof next);
+            }
+            if (c == '/') return next == '/' || next == '*';
+            return !(c == '-' && next == '>') && !strchr(".[?|^%<>,;)]}:=!", c);
+        }
+    }
+    return newline || count > 0;
 }
 
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols) {
@@ -246,7 +287,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 41, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the raw-argument boundary, GNU suffix guards and marked-pointer start are checked separately");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 42, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the raw-argument boundary, GNU suffix guards and marked-pointer start are checked separately");
     return !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 

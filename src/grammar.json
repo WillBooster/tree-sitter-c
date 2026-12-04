@@ -20393,46 +20393,67 @@
       ]
     },
     "macro_block_statement": {
-      "type": "PREC_DYNAMIC",
-      "value": -3,
+      "type": "PREC",
+      "value": -1,
       "content": {
-        "type": "PREC",
-        "value": -1,
-        "content": {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "FIELD",
-              "name": "macro",
-              "content": {
-                "type": "SYMBOL",
-                "name": "call_expression"
-              }
-            },
-            {
-              "type": "FIELD",
-              "name": "body",
-              "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_single_statement"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_macro_block_call_body"
-                    },
-                    "named": true,
-                    "value": "expression_statement"
-                  }
-                ]
-              }
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "macro",
+            "content": {
+              "type": "SYMBOL",
+              "name": "call_expression"
             }
-          ]
-        }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "body",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "compound_statement"
+                }
+              },
+              {
+                "type": "PREC_DYNAMIC",
+                "value": 1,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_macro_body_break"
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "body",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_single_statement"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "body",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_macro_block_call_body"
+                  },
+                  "named": true,
+                  "value": "expression_statement"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "_macro_block_call_body": {
@@ -26696,10 +26717,6 @@
   ],
   "conflicts": [
     [
-      "expression_statement",
-      "_macro_block_call_body"
-    ],
-    [
       "_statement_type_definition",
       "_statement_declaration_modifiers",
       "_statement_empty_declaration",
@@ -28055,6 +28072,10 @@
     {
       "type": "SYMBOL",
       "name": "_marked_pointer_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_macro_body_break"
     }
   ],
   "inline": [
