@@ -260,6 +260,9 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_statement_function_definition'), sym('_statement_ordinary_item')],
+        [sym('function_definition'), sym('_ordinary_item')],
+        [sym('_conditional_function_definition'), sym('_ordinary_item')],
         [sym('_return_macro_name'), sym('_declarator'), sym('type_specifier')],
         [sym('_return_macro_name'), sym('type_specifier'), sym('_type_name_specifier'), sym('expression')],
         [sym('_return_macro_name'), sym('_annotation_type_specifier'), sym('_macro_attribute_suffix')],
@@ -3347,6 +3350,7 @@ function functionDefinitionRule($, specifiers, oldStyle) {
       )
     ),
     ...(oldStyle ? [repeat1($.declaration)] : []),
+    repeat(sym('preproc_call')),
     field('body', $.compound_statement)
   );
 }
@@ -3388,6 +3392,7 @@ function declarationRule(
           : specifiers
       ),
       items,
+      repeat(sym('preproc_call')),
       ';'
     ),
     ...(allowInferredType

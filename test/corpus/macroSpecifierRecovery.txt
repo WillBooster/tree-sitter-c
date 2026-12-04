@@ -66,7 +66,15 @@ WRAP(T)
 F(T (*cb)(int))
 [[gnu::cold]]
 _Pragma("GCC diagnostic push")
+# /* source */ line 12
 { return 0; }
+WRAP(T)
+prototype(T (*cb)(int))
+#pragma once
+;
+DECL(third)
+#line 20
+;
 
 --------------------------------------------------------------------------------
 
@@ -133,9 +141,40 @@ _Pragma("GCC diagnostic push")
           (identifier)
           (identifier))))
     (pragma_operator)
+    (preproc_call
+      (preproc_directive)
+      (preproc_arg))
     (compound_statement
       (return_statement
-        (number_literal)))))
+        (number_literal))))
+  (declaration
+    (macro_type_specifier
+      (identifier)
+      (type_descriptor
+        (type_identifier)))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (function_declarator
+            (parenthesized_declarator
+              (pointer_declarator
+                (identifier)))
+            (parameter_list
+              (parameter_declaration
+                (primitive_type)))))))
+    (preproc_call
+      (preproc_directive)
+      (preproc_arg)))
+  (header_macro_invocation
+    (identifier)
+    (argument_list
+      (identifier)))
+  (preproc_call
+    (preproc_directive)
+    (preproc_arg))
+  (expression_statement))
 
 ================================================================================
 Declaration macros remain separate before assertion operands and callback signatures

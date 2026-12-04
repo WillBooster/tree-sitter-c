@@ -8057,6 +8057,13 @@
           ]
         },
         {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "preproc_call"
+          }
+        },
+        {
           "type": "FIELD",
           "name": "body",
           "content": {
@@ -8174,6 +8181,13 @@
               ]
             }
           ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "preproc_call"
+          }
         },
         {
           "type": "FIELD",
@@ -8328,6 +8342,13 @@
           "content": {
             "type": "SYMBOL",
             "name": "declaration"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "preproc_call"
           }
         },
         {
@@ -8562,6 +8583,13 @@
               ]
             }
           ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "preproc_call"
+          }
         },
         {
           "type": "FIELD",
@@ -9137,6 +9165,13 @@
                   "name": "_declaration_declarators"
                 },
                 {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "preproc_call"
+                  }
+                },
+                {
                   "type": "STRING",
                   "value": ";"
                 }
@@ -9287,6 +9322,13 @@
                 {
                   "type": "SYMBOL",
                   "name": "_statement_declaration_declarators"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "preproc_call"
+                  }
                 },
                 {
                   "type": "STRING",
@@ -9596,6 +9638,13 @@
                   }
                 }
               ]
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_call"
+              }
             },
             {
               "type": "STRING",
@@ -10057,6 +10106,13 @@
               ]
             },
             {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_call"
+              }
+            },
+            {
               "type": "STRING",
               "value": ";"
             }
@@ -10144,6 +10200,13 @@
             {
               "type": "SYMBOL",
               "name": "_declaration_declarators"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_call"
+              }
             },
             {
               "type": "STRING",
@@ -28729,6 +28792,18 @@
     }
   ],
   "conflicts": [
+    [
+      "_statement_function_definition",
+      "_statement_ordinary_item"
+    ],
+    [
+      "function_definition",
+      "_ordinary_item"
+    ],
+    [
+      "_conditional_function_definition",
+      "_ordinary_item"
+    ],
     [
       "_return_macro_name",
       "_declarator",

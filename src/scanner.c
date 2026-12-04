@@ -159,10 +159,6 @@ static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state, const 
     lexer->mark_end(lexer);
     lexer->result_symbol = valid[HEADER_MACRO_END] ? HEADER_MACRO_END : HEADER_TYPE_MACRO_END;
     if (!scan_pragma_spacing(lexer)) return false;
-    while (lexer->lookahead == '#') {
-        if (!skip_header_line_directive(state, lexer)) return true;
-        if (!scan_pragma_spacing(lexer)) return false;
-    }
     if (lexer->lookahead == '{' || lexer->lookahead == ';') return false;
     MacroName name = {.lookahead_only = true, .preserve_end = true};
     if (!scan_macro_name(lexer, &name) || !scan_pragma_spacing(lexer) || lexer->lookahead != '(') return true;
@@ -184,7 +180,6 @@ static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state, bool 
                 break;
             case '#':
                 if (!skip_header_line_directive(state, lexer)) return false;
-                requires_declarator = true;
                 break;
             default:
                 return lexer->lookahead == '{' || (lexer->lookahead == ';' && requires_declarator);
@@ -195,7 +190,7 @@ static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state, bool 
 
 static bool skip_header_line_directive(EmptyDirectives *state, TSLexer *lexer) {
     lexer->advance(lexer, false);
-    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
+    if (!empty_directives_skip_prefix(lexer)) return false;
     if (lexer->lookahead < '0' || lexer->lookahead > '9') {
         char word[7] = {0};
         MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
