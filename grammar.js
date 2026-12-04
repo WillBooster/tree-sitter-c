@@ -254,6 +254,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_macro_block_call_body'), sym('expression')],
         [
           sym('_statement_type_definition'),
           sym('_statement_declaration_modifiers'),
@@ -797,6 +798,7 @@ module.exports = Object.assign(
         $.statement,
         $._single_noncompound_statement,
         $._non_case_statement,
+        $._header_statement,
         $._attributed_body_statement,
         $._single_non_case_statement,
         $._single_attributed_body_statement,
@@ -886,7 +888,7 @@ module.exports = Object.assign(
             alias(sym('_macro_only_declaration'), $.declaration),
             alias(sym('_trailing_macro_modified_declaration'), $.declaration),
             alias(sym('_conditional_declaration'), $.declaration),
-            $.statement,
+            alias($._header_statement, $.statement),
             $.type_definition,
             $._empty_declaration,
             alias(sym('preproc_if_in_header'), sym('preproc_if')),
@@ -2285,6 +2287,29 @@ module.exports = Object.assign(
             $.seh_leave_statement
           ),
 
+        // A statement in a file-scope conditional, where a macro followed by a body defines a function, as in
+        // `SYSCALL_DEFINE2(...) { ... }`, rather than iterating.
+        _header_statement: ($) =>
+          choice(
+            $.case_statement,
+            $.attributed_statement,
+            $.labeled_statement,
+            $.compound_statement,
+            $.expression_statement,
+            $.if_statement,
+            $.defer_statement,
+            $.switch_statement,
+            $.do_statement,
+            $.while_statement,
+            $.for_statement,
+            $.return_statement,
+            $.break_statement,
+            $.continue_statement,
+            $.goto_statement,
+            $.seh_try_statement,
+            $.seh_leave_statement
+          ),
+
         _top_level_statement: ($) =>
           choice(
             $.case_statement,
@@ -2469,7 +2494,19 @@ module.exports = Object.assign(
         // Iteration and scope macros such as `list_for_each_entry(pos, head, member) { ... }`. It ranks below an expression,
         // so `f(x) - y;` stays a subtraction.
         macro_block_statement: ($) =>
-          prec(-1, seq(field('macro', $.call_expression), field('body', $._single_statement))),
+          prec.dynamic(
+            -3,
+            prec(
+              -1,
+              seq(
+                field('macro', $.call_expression),
+                field('body', choice($._single_statement, alias($._macro_block_call_body, $.expression_statement)))
+              )
+            )
+          ),
+        // A body that is a call, as in `list_for_each_entry(p, head, node)\n\tkfree(p);`, outranks a declaration with a
+        // macro type and a function declarator; other bodies rank below declarations such as `STACK_OF(X509) certs;`.
+        _macro_block_call_body: ($) => prec.dynamic(3, seq($.call_expression, ';')),
 
         while_statement: ($) =>
           seq('while', field('condition', $.parenthesized_expression), field('body', $._single_statement)),

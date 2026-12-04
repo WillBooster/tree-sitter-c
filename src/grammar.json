@@ -297,8 +297,13 @@
           "value": "declaration"
         },
         {
-          "type": "SYMBOL",
-          "name": "statement"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_header_statement"
+          },
+          "named": true,
+          "value": "statement"
         },
         {
           "type": "SYMBOL",
@@ -19356,6 +19361,79 @@
         }
       ]
     },
+    "_header_statement": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "case_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "attributed_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "labeled_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "compound_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "expression_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "if_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "defer_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "switch_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "do_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "while_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "for_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "return_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "break_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "continue_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "goto_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "seh_try_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "seh_leave_statement"
+        }
+      ]
+    },
     "_top_level_statement": {
       "type": "CHOICE",
       "members": [
@@ -20311,26 +20389,61 @@
       ]
     },
     "macro_block_statement": {
-      "type": "PREC",
-      "value": -1,
+      "type": "PREC_DYNAMIC",
+      "value": -3,
+      "content": {
+        "type": "PREC",
+        "value": -1,
+        "content": {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "macro",
+              "content": {
+                "type": "SYMBOL",
+                "name": "call_expression"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "body",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_single_statement"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_macro_block_call_body"
+                    },
+                    "named": true,
+                    "value": "expression_statement"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "_macro_block_call_body": {
+      "type": "PREC_DYNAMIC",
+      "value": 3,
       "content": {
         "type": "SEQ",
         "members": [
           {
-            "type": "FIELD",
-            "name": "macro",
-            "content": {
-              "type": "SYMBOL",
-              "name": "call_expression"
-            }
+            "type": "SYMBOL",
+            "name": "call_expression"
           },
           {
-            "type": "FIELD",
-            "name": "body",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_single_statement"
-            }
+            "type": "STRING",
+            "value": ";"
           }
         ]
       }
@@ -26579,6 +26692,10 @@
   ],
   "conflicts": [
     [
+      "_macro_block_call_body",
+      "expression"
+    ],
+    [
       "_statement_type_definition",
       "_statement_declaration_modifiers",
       "_statement_empty_declaration",
@@ -27959,6 +28076,7 @@
     "statement",
     "_single_noncompound_statement",
     "_non_case_statement",
+    "_header_statement",
     "_attributed_body_statement",
     "_single_non_case_statement",
     "_single_attributed_body_statement",

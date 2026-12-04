@@ -344,6 +344,7 @@ examples/linux/kernel/bpf/task_iter.c
 examples/linux/kernel/bpf/tcx.c
 examples/linux/kernel/bpf/token.c
 examples/linux/kernel/bpf/verifier.c
+examples/linux/kernel/capability.c
 examples/linux/kernel/cgroup/cgroup-v1.c
 examples/linux/kernel/cgroup/cgroup.c
 examples/linux/kernel/compat.c
@@ -529,6 +530,7 @@ examples/linux/mm/damon/core.c
 examples/linux/mm/debug.c
 examples/linux/mm/early_ioremap.c
 examples/linux/mm/execmem.c
+examples/linux/mm/fadvise.c
 examples/linux/mm/filemap.c
 examples/linux/mm/folio.c
 examples/linux/mm/gup.c
