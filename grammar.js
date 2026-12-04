@@ -248,6 +248,13 @@ module.exports = Object.assign(
 
       conflicts: ($) => [
         [sym('_declarator'), sym('_suffix_pointer_group')],
+        [sym('_marked_declaration_specifiers'), sym('_statement_empty_declaration')],
+        [
+          sym('_statement_type_definition'),
+          sym('_statement_declaration_modifiers'),
+          sym('_statement_empty_declaration'),
+        ],
+        [$.type_definition, sym('_declaration_modifiers'), sym('_statement_empty_declaration')],
         [$.attribute_specifier, $.expression],
         [$.ms_call_modifier, $.expression],
         [$.expression, $.argument_list],
@@ -2870,7 +2877,7 @@ module.exports = Object.assign(
         _statement_empty_declaration: ($) =>
           choice(
             prec.dynamic(1, seq(alias(sym('_empty_type_macro'), $.macro_type_specifier), ';')),
-            seq($._extension_prefix, $.type_specifier, ';'),
+            seq($._extension_prefix, repeat($.type_qualifier), $.type_specifier, repeat($.type_qualifier), ';'),
             seq(
               repeat(
                 choice(

@@ -24727,8 +24727,22 @@
               "name": "_extension_prefix"
             },
             {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "type_qualifier"
+              }
+            },
+            {
               "type": "SYMBOL",
               "name": "type_specifier"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "type_qualifier"
+              }
             },
             {
               "type": "STRING",
@@ -25951,6 +25965,20 @@
     [
       "_declarator",
       "_suffix_pointer_group"
+    ],
+    [
+      "_marked_declaration_specifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "_statement_type_definition",
+      "_statement_declaration_modifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "type_definition",
+      "_declaration_modifiers",
+      "_statement_empty_declaration"
     ],
     [
       "attribute_specifier",
