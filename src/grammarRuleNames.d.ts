@@ -96,8 +96,6 @@ export type GrammarRuleName =
   | '_macro_case_identifier'
   | '_macro_case_macro_specifier'
   | '_macro_case_parameter_declarator'
-  | '_macro_case_parenthesized_array'
-  | '_macro_case_parenthesized_name'
   | '_macro_case_unattributed_declarator'
   | '_macro_declaration_declarator'
   | '_macro_declaration_specifiers'

@@ -706,6 +706,7 @@ module.exports = Object.assign(
         sym('_guarded_else_ifndef'),
         sym('_gnu_suffix_start'),
         sym('_structural_gnu_suffix_start'),
+        sym('_marked_pointer_start'),
       ],
 
       mergeableExternals: () => [
@@ -1838,11 +1839,7 @@ module.exports = Object.assign(
               seq(
                 field(
                   'declarator',
-                  choice(
-                    $._declarator,
-                    alias(sym('_marked_parenthesized_pointer'), $.parenthesized_declarator),
-                    alias(sym('_macro_case_parenthesized_name'), $.parenthesized_declarator)
-                  )
+                  choice($._declarator, alias(sym('_marked_parenthesized_pointer'), $.parenthesized_declarator))
                 ),
                 parameters,
                 optional(sym('_gnu_declarator_suffix'))
@@ -1858,37 +1855,12 @@ module.exports = Object.assign(
         _suffix_pointer_group: ($) =>
           seq('(', optional($.ms_call_modifier), field('declarator', $.pointer_declarator), ')'),
 
-        // After `(`, a macro-cased name lexes as the marker of `_marked_parenthesized_pointer`, so the declarations that
-        // offer that marker also take the token as the parenthesized name, as in `int (T);`.
-        _macro_case_parenthesized_name: ($) =>
-          prec.dynamic(
-            PREC.PAREN_DECLARATOR,
-            seq('(', field('declarator', alias($._macro_case_identifier, $.identifier)), ')')
-          ),
-
-        _macro_case_parenthesized_array: ($) =>
-          prec(
-            1,
-            seq(
-              field(
-                'declarator',
-                choice(
-                  alias(sym('_macro_case_parenthesized_name'), $.parenthesized_declarator),
-                  alias(sym('_macro_case_parenthesized_array'), $.array_declarator)
-                )
-              ),
-              '[',
-              repeat(choice($.type_qualifier, 'static')),
-              field('size', optional(choice($.expression, '*'))),
-              ']'
-            )
-          ),
-
         _marked_parenthesized_pointer: ($) =>
           prec.dynamic(
             2,
             seq(
               '(',
+              sym('_marked_pointer_start'),
               alias($._macro_case_macro_specifier, $.macro_specifier),
               field('declarator', $.pointer_declarator),
               ')'
@@ -3369,8 +3341,6 @@ function declarationDeclaratorRule($, functionDeclarator) {
     functionDeclarator,
     $.array_declarator,
     $.parenthesized_declarator,
-    alias(sym('_macro_case_parenthesized_name'), $.parenthesized_declarator),
-    alias(sym('_macro_case_parenthesized_array'), $.array_declarator),
     $.identifier,
     alias(VA_ARG_KEYWORDS, $.identifier)
   );

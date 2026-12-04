@@ -48,6 +48,7 @@ enum TokenType {
     GUARDED_ELSE_IFNDEF,
     GNU_SUFFIX_START,
     STRUCTURAL_GNU_SUFFIX_START,
+    MARKED_POINTER_START,
     TOKEN_COUNT
 };
 
@@ -85,6 +86,7 @@ static bool scan_extras(CScanner *scanner, TSLexer *lexer, const bool *valid_sym
 static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
 static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool active_token_can_start(EmptyDirectives *state, int32_t peeked, const bool *valid_symbols);
 static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
 static bool scan_conditional_lookahead(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word);
@@ -98,6 +100,9 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool is_c_space(int32_t c);
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
+static inline bool starts_marked_pointer(int32_t c, const bool *valid_symbols);
+static inline bool only_marked_pointer_starts(int32_t c, const bool *valid_symbols);
+static bool scan_marked_pointer_start(TSLexer *lexer);
 
 void *tree_sitter_c_external_scanner_create(void) {
     return calloc(1, sizeof(CScanner));
@@ -148,7 +153,7 @@ static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *s
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
     return any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)c)) ||
-        (c == '_' && valid_symbols[PRAGMA_OPERATOR] && state->pragmas);
+        (c == '_' && valid_symbols[PRAGMA_OPERATOR] && state->pragmas) || starts_marked_pointer((int32_t)c, valid_symbols);
 }
 
 static SCANNER_NOINLINE bool scan_c_token_spaced_fast(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
@@ -188,20 +193,21 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
     if (!valid_symbols[PREPROC_NEWLINE] && empty_directives_at_line_end(state, lexer)) return false;
     if (any_preproc_body_valid(valid_symbols)) return scan_non_declaration_tokens(state, lexer, valid_symbols);
     int32_t peeked = peek_after_ascii_spaces(lexer);
-    if (peeked >= 0) {
-        bool ident = starts_macro_scan(peeked, false) &&
-            (any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
-             (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
-             (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state)));
-        if (!ident && !(peeked == '#' && empty_directives_has_directives(state)) &&
-            !(peeked == '[' && valid_symbols[BRACED_MACRO_TYPE_START])) {
-            return false;
-        }
-    }
+    if (only_marked_pointer_starts(peeked, valid_symbols)) return scan_marked_pointer_start(lexer);
+    if (peeked >= 0 && !active_token_can_start(state, peeked, valid_symbols)) return false;
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
     if (!consumed_backslash && lexer->lookahead == '#') return scan_hash_directive(state, lexer, valid_symbols, false);
     return scan_declaration_tokens(scanner, lexer, valid_symbols, consumed_backslash);
+}
+
+static bool active_token_can_start(EmptyDirectives *state, int32_t peeked, const bool *valid_symbols) {
+    bool ident = starts_macro_scan(peeked, false) &&
+        (any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
+         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
+         (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state)));
+    return ident || (peeked == '#' && empty_directives_has_directives(state)) ||
+        (peeked == '[' && valid_symbols[BRACED_MACRO_TYPE_START]);
 }
 
 static inline bool any_preproc_body_valid(const bool *valid_symbols) {
@@ -239,8 +245,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 40, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the raw-argument boundary and GNU suffix guards are checked separately");
-    return !gnu_suffix_valid(valid_symbols) && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 41, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the raw-argument boundary, GNU suffix guards and marked-pointer start are checked separately");
+    return !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
 // Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since
@@ -520,4 +526,35 @@ static bool starts_macro_scan(int32_t c, bool consumed_backslash) {
 
 static EmptyDirectives *scanner_directives(CScanner *scanner) {
     return scanner ? &scanner->directives : NULL;
+}
+
+static inline bool starts_marked_pointer(int32_t c, const bool *valid_symbols) {
+    return valid_symbols[MARKED_POINTER_START] && (c == '_' || (uint32_t)(c - 'A') < 26);
+}
+
+// The scan consumes the name, so it runs only where no other external token can start with one.
+static inline bool only_marked_pointer_starts(int32_t c, const bool *valid_symbols) {
+    return starts_marked_pointer(c, valid_symbols) && !any_attribute_valid(valid_symbols) &&
+        !valid_symbols[BRACED_MACRO_TYPE_START] && !valid_symbols[TRAILING_OBJECT_DECLARATION_START];
+}
+
+// Emits an empty token before a macro-cased name followed by `*`, as `CALLBACK` in `T (CALLBACK *f)(int)`, so the
+// name lexes as an ordinary identifier wherever it is not such a marker. The check mirrors MACRO_CASE_IDENTIFIER in
+// grammar.js; `__` names stay out since every keyword they could spell has a lowercase letter.
+static bool scan_marked_pointer_start(TSLexer *lexer) {
+    lexer->mark_end(lexer);
+    lexer->result_symbol = MARKED_POINTER_START;
+    while (is_c_space(lexer->lookahead)) lexer->advance(lexer, true);
+    char name[5] = {0};
+    unsigned length = 0;
+    for (int32_t c = lexer->lookahead; c == '_' || (uint32_t)(c - 'A') < 26 || (uint32_t)(c - '0') < 10; c = lexer->lookahead) {
+        if (length == 0 && (uint32_t)(c - '0') < 10) return false;
+        if (length < sizeof name - 1) name[length] = (char)c;
+        length++;
+        lexer->advance(lexer, false);
+    }
+    if (length == 0 || (length == 4 && strcmp(name, "NULL") == 0)) return false;
+    if ((uint32_t)(lexer->lookahead - 'a') < 26) return false;
+    while (is_c_space(lexer->lookahead)) lexer->advance(lexer, false);
+    return lexer->lookahead == '*';
 }
