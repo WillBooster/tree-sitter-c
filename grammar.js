@@ -2964,22 +2964,26 @@ module.exports = Object.assign(
 
         // A macro that declares an object, such as `static DEFINE_PER_CPU(struct task_struct *, idle);`. The leading
         // storage class or qualifier keeps an ordinary call statement from also reading as one.
-        // Its arguments stay ordinary macro arguments, since they name the object as often as its type.
+        // Its arguments stay ordinary macro arguments, since they name the object as often as its type. An ordinary
+        // declaration such as `auto T (x) = 1;` with a visible typedef `T` outranks it.
         _macro_object_call: ($) => seq(field('function', $.identifier), field('arguments', $.argument_list)),
         _macro_object_declaration: ($) =>
-          seq(
-            optional($._extension_prefix),
-            repeat(
-              choice(
-                $.ms_declspec_modifier,
-                prec.dynamic(-1, $.storage_class_specifier),
-                prec.dynamic(-1, $.type_qualifier)
-              )
-            ),
-            choice($.storage_class_specifier, $.type_qualifier),
-            field('declarator', alias($._macro_object_call, $.call_expression)),
-            optional(seq('=', field('value', choice($.initializer_list, $.expression)))),
-            ';'
+          prec.dynamic(
+            2 * TYPE_ARGUMENT_PRECEDENCE,
+            seq(
+              optional($._extension_prefix),
+              repeat(
+                choice(
+                  $.ms_declspec_modifier,
+                  prec.dynamic(-1, $.storage_class_specifier),
+                  prec.dynamic(-1, $.type_qualifier)
+                )
+              ),
+              choice($.storage_class_specifier, $.type_qualifier),
+              field('declarator', alias($._macro_object_call, $.call_expression)),
+              optional(seq('=', field('value', choice($.initializer_list, $.expression)))),
+              ';'
+            )
           ),
 
         _empty_type_macro: ($) =>
