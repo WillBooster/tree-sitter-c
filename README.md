@@ -74,6 +74,9 @@ The scanner sources include `scanner.c`, `pragma.h`, `identifier.h`, `keywords.h
 Derived grammars must port the inherited external-token dispatch from `src/scanner.c`.
 The headers call `peek_units` and `advance_units` of `TSLexer`, so generate the derived parser with the CLI of
 WillBooster/tree-sitter 23.1.0 or later, whose `src/tree_sitter/parser.h` declares them, and run it on that runtime.
+`grammar(C, options)` does not inherit the `nameRoles` option that chooses between declaration and call readings by
+visible typedefs and values. Copy it into the derived grammar's options, adapt the rule names it lists, and generate
+with the CLI of WillBooster/tree-sitter 26.3.0 or later.
 Append `_directive_context` and `preproc_empty` in their inherited external-token slots and retain them as extras.
 Append `_preproc_include`, `_preproc_define`, `_preproc_if`, `_preproc_ifdef`, `_preproc_ifndef`, `_preproc_else`,
 `_preproc_elif`, `_preproc_elifdef`, `_preproc_elifndef`, `_preproc_endif`, `_preproc_pragma`, and `preproc_directive`
