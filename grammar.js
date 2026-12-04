@@ -219,7 +219,8 @@ module.exports = Object.assign(
           { rule: '_ordinary_item', role: 'value', field: 'declarator*' },
         ],
         scopes: [
-          { open: '{', close: '}', transparentIn: ['enumerator_list'] },
+          // C declares the enumerators of an enum defined in a member type in the enclosing scope.
+          { open: '{', close: '}', transparentIn: ['enumerator_list', 'field_declaration_list'] },
           { open: 'for', owner: 'for_statement' },
           { open: 'if', owner: 'if_statement' },
           { open: 'while', owner: 'while_statement' },
@@ -563,7 +564,6 @@ module.exports = Object.assign(
         [sym('preproc_elifdef_in_enumerator_list'), sym('preproc_elifdef_in_enumerator_list_no_comma')],
         [$.type_specifier, $._old_style_parameter_list],
         [$.parameter_list, $._old_style_parameter_list],
-        [$.function_declarator, $._function_declaration_declarator],
         [$.function_declarator, $._parameter_function_declarator],
         [$._parameter_macro_argument_list],
         [$._later_macro_call_expression, $.macro_specifier],

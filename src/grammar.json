@@ -26812,10 +26812,6 @@
     ],
     [
       "function_declarator",
-      "_function_declaration_declarator"
-    ],
-    [
-      "function_declarator",
       "_parameter_function_declarator"
     ],
     [
@@ -27403,7 +27399,8 @@
         "open": "{",
         "close": "}",
         "transparentIn": [
-          "enumerator_list"
+          "enumerator_list",
+          "field_declaration_list"
         ]
       },
       {
