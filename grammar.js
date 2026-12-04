@@ -1333,7 +1333,8 @@ module.exports = Object.assign(
             $.storage_class_specifier,
             $.type_qualifier,
             $.attribute_specifier,
-            $.attribute_declaration,
+            // GNU code can put `__extension__` after a leading C23 attribute, as in `[[maybe_unused]] __extension__ int x;`.
+            seq($.attribute_declaration, optional($._extension_prefix)),
             $.ms_declspec_modifier
           ),
 
