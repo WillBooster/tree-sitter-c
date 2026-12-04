@@ -8,8 +8,11 @@
 #include "tree_sitter/parser.h"
 
 #define MACRO_BODY_BREAK_MAX_COMMENTS 8
+#define MACRO_BODY_BREAK_MAX_COMMENT_UNITS 4096
 
-static bool skip_comment(TSLexer *lexer);
+typedef enum { COMMENT_NONE, COMMENT_SKIPPED, COMMENT_TOO_LONG } CommentSkip;
+
+static CommentSkip skip_comment(TSLexer *lexer, uint32_t *budget);
 static bool starts_statement_after_line_break(TSLexer *lexer);
 
 // Emits an empty token before the body of an unbraced macro block statement when the body starts on a later line and is
@@ -21,6 +24,7 @@ static bool scan_macro_body_break(TSLexer *lexer, TSSymbol symbol, bool *consume
     bool newline = false;
     bool marked = false;
     unsigned comments = 0;
+    uint32_t budget = MACRO_BODY_BREAK_MAX_COMMENT_UNITS;
     *consumed = false;
     for (;;) {
         int32_t c = lexer->lookahead;
@@ -29,13 +33,17 @@ static bool scan_macro_body_break(TSLexer *lexer, TSSymbol symbol, bool *consume
             lexer->advance(lexer, true);
         } else if (c == '/') {
             // The token ends before the first comment so that the comment stays a `comment` extra. The scan reruns after
-            // each comment that the parser consumes, so it reads a bounded number of them to stay linear, and a body is
-            // assumed beyond them.
+            // each comment that the parser consumes, so it reads a bounded number and length of them to stay linear,
+            // and a body is assumed beyond them.
             if (!marked) lexer->mark_end(lexer);
             marked = true;
             *consumed = true;
-            if (++comments > MACRO_BODY_BREAK_MAX_COMMENTS) break;
-            if (!skip_comment(lexer)) return false;
+            CommentSkip skipped = ++comments > MACRO_BODY_BREAK_MAX_COMMENTS ? COMMENT_TOO_LONG : skip_comment(lexer, &budget);
+            if (skipped == COMMENT_NONE) return false;
+            if (skipped == COMMENT_TOO_LONG) {
+                comments = MACRO_BODY_BREAK_MAX_COMMENTS + 1;
+                break;
+            }
         } else {
             break;
         }
@@ -48,23 +56,30 @@ static bool scan_macro_body_break(TSLexer *lexer, TSSymbol symbol, bool *consume
     return true;
 }
 
-// Skips a comment from its `/`, leaving a line comment's newline. Fails at a `/` that starts no comment.
-static bool skip_comment(TSLexer *lexer) {
+// Skips a comment from its `/`, leaving a line comment's newline. Fails at a `/` that starts no comment, and stops
+// once it has read `*budget` characters in all, so a scan that reruns after each comment stays linear.
+static CommentSkip skip_comment(TSLexer *lexer, uint32_t *budget) {
     lexer->advance(lexer, true);
-    if (lexer->lookahead == '/') {
-        while (!lexer->eof(lexer) && lexer->lookahead != '\n') lexer->advance(lexer, true);
-        return true;
-    }
-    if (lexer->lookahead != '*') return false;
+    bool line = lexer->lookahead == '/';
+    if (!line && lexer->lookahead != '*') return COMMENT_NONE;
     lexer->advance(lexer, true);
     for (int32_t previous = 0; !lexer->eof(lexer); lexer->advance(lexer, true)) {
-        if (previous == '*' && lexer->lookahead == '/') {
+        if (*budget == 0) return COMMENT_TOO_LONG;
+        (*budget)--;
+        int32_t c = lexer->lookahead;
+        if (c == '\\') {
             lexer->advance(lexer, true);
-            return true;
+            if (lexer->lookahead == '\r') lexer->advance(lexer, true);
+            if (lexer->lookahead == '\n') continue;
+            c = lexer->lookahead;
         }
-        previous = lexer->lookahead;
+        if (line ? c == '\n' : previous == '*' && c == '/') {
+            if (!line) lexer->advance(lexer, true);
+            return COMMENT_SKIPPED;
+        }
+        previous = c;
     }
-    return true;
+    return COMMENT_SKIPPED;
 }
 
 static bool starts_statement_after_line_break(TSLexer *lexer) {
