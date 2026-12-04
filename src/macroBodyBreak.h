@@ -17,6 +17,7 @@ static bool starts_statement_after_line_break(TSLexer *lexer);
 // whether it read anything when it emits nothing.
 static bool scan_macro_body_break(TSLexer *lexer, TSSymbol symbol, bool *consumed) {
     bool newline = false;
+    bool marked = false;
     *consumed = false;
     for (;;) {
         int32_t c = lexer->lookahead;
@@ -24,6 +25,9 @@ static bool scan_macro_body_break(TSLexer *lexer, TSSymbol symbol, bool *consume
             newline |= c == '\n';
             lexer->advance(lexer, true);
         } else if (c == '/') {
+            // The token ends before the first comment so that the comment stays a `comment` extra.
+            if (!marked) lexer->mark_end(lexer);
+            marked = true;
             *consumed = true;
             if (!skip_comment(lexer)) return false;
         } else {
@@ -32,7 +36,7 @@ static bool scan_macro_body_break(TSLexer *lexer, TSSymbol symbol, bool *consume
         *consumed = true;
     }
     if (!newline) return false;
-    lexer->mark_end(lexer);
+    if (!marked) lexer->mark_end(lexer);
     if (!starts_statement_after_line_break(lexer)) return false;
     lexer->result_symbol = symbol;
     return true;
