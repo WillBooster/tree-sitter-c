@@ -118,31 +118,6 @@
                   "type": "SYMBOL",
                   "name": "argument_list"
                 }
-              },
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "\\r\\n?|\\n\\r?"
-                      }
-                    },
-                    "named": false,
-                    "value": "\n"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "preproc_empty"
-                  }
-                ]
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_header_macro_end"
               }
             ]
           }
@@ -30284,10 +30259,6 @@
     {
       "type": "SYMBOL",
       "name": "_marked_pointer_start"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_header_macro_end"
     },
     {
       "type": "SYMBOL",

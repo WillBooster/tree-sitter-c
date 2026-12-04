@@ -79,9 +79,8 @@ LATE(third)
 DECL(fourth)
 DECL(fifth)
 DECL(sixth)
-_Pragma("GCC diagnostic pop")
-#
-;
+_Pragma("GCC diagnostic pop") ;
+DECL(seventh) _Pragma("GCC diagnostic push") int independent(void);
 
 --------------------------------------------------------------------------------
 
@@ -198,10 +197,21 @@ _Pragma("GCC diagnostic pop")
   (header_macro_invocation
     (identifier)
     (argument_list
-      (identifier))
-    (pragma_operator)
-    (preproc_empty))
-  (expression_statement))
+      (identifier)))
+  (pragma_operator)
+  (expression_statement)
+  (header_macro_invocation
+    (identifier)
+    (argument_list
+      (identifier)))
+  (pragma_operator)
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))))
 
 ================================================================================
 Declaration macros remain separate before assertion operands and callback signatures

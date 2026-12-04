@@ -50,7 +50,6 @@ enum TokenType {
     GNU_SUFFIX_START,
     STRUCTURAL_GNU_SUFFIX_START,
     MARKED_POINTER_START,
-    HEADER_MACRO_END,
     HEADER_TYPE_MACRO_END,
     STATEMENT_MACRO_BODY,
     TOKEN_COUNT
@@ -82,8 +81,8 @@ static SCANNER_NOINLINE bool scan_c_token_spaced_fast(CScanner *scanner, TSLexer
 static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static EmptyDirectives *scanner_directives(CScanner *scanner);
 static bool in_error_recovery(const bool *valid_symbols);
-static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state, const bool *valid);
-static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state, bool default_boundary);
+static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state);
+static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state);
 static bool skip_header_line_directive(EmptyDirectives *state, TSLexer *lexer);
 static inline bool any_preproc_body_valid(const bool *valid_symbols);
 static inline bool any_attribute_valid(const bool *valid_symbols);
@@ -143,7 +142,7 @@ void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffe
 bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     CScanner *scanner = payload;
     EmptyDirectives *state = scanner_directives(scanner);
-    if ((valid_symbols[HEADER_MACRO_END] || valid_symbols[HEADER_TYPE_MACRO_END]) && !in_error_recovery(valid_symbols)) return scan_header_macro_end(lexer, state, valid_symbols);
+    if (valid_symbols[HEADER_TYPE_MACRO_END] && !in_error_recovery(valid_symbols)) return scan_header_macro_end(lexer, state);
     int32_t look = lexer->lookahead;
     if (look > 0 && look < 0x80 && look != '\\' && state && state->ready && !state->starts && !state->failed &&
         !any_preproc_body_valid(valid_symbols)) {
@@ -155,26 +154,23 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
     return scan_c_token_slow(scanner, lexer, valid_symbols);
 }
 
-static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state, const bool *valid) {
+static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state) {
     lexer->mark_end(lexer);
-    lexer->result_symbol = valid[HEADER_MACRO_END] ? HEADER_MACRO_END : HEADER_TYPE_MACRO_END;
+    lexer->result_symbol = HEADER_TYPE_MACRO_END;
     if (!scan_pragma_spacing(lexer)) return false;
-    if (lexer->lookahead == '{') return false;
-    if (lexer->lookahead == ';') return lexer->result_symbol == HEADER_MACRO_END;
+    if (lexer->lookahead == '{' || lexer->lookahead == ';') return false;
     MacroName name = {.lookahead_only = true, .preserve_end = true};
     if (!scan_macro_name(lexer, &name) || !scan_pragma_spacing(lexer) || lexer->lookahead != '(') return true;
-    return !scan_header_declarator(lexer, state, lexer->result_symbol == HEADER_TYPE_MACRO_END);
+    return !scan_header_declarator(lexer, state);
 }
 
-static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state, bool default_boundary) {
+static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state) {
     PragmaTrivia trivia = {empty_directives_skip, state};
     if (!function_macro_balanced(lexer, '(', ')', NULL, NULL, &trivia)) return false;
-    bool requires_declarator = default_boundary;
     while (scan_pragma_spacing_with(lexer, &trivia)) {
         switch (lexer->lookahead) {
             case '[':
                 if (!function_macro_bracket_attribute(lexer, &trivia)) return false;
-                requires_declarator = true;
                 break;
             case '_':
                 if (!scan_pragma_word(lexer) || !scan_pragma_suffix_end_with(lexer, false, &trivia)) return false;
@@ -183,7 +179,7 @@ static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state, bool 
                 if (!skip_header_line_directive(state, lexer)) return false;
                 break;
             default:
-                return lexer->lookahead == '{' || (lexer->lookahead == ';' && requires_declarator);
+                return lexer->lookahead == '{' || lexer->lookahead == ';';
         }
     }
     return false;
@@ -299,7 +295,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 44, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the raw-argument boundary, GNU suffix guards and marked-pointer start are checked separately");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 43, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the raw-argument boundary, GNU suffix guards and marked-pointer start are checked separately");
     return !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
