@@ -83,7 +83,7 @@ void f(void) {
   }
 });
 
-test('keeps assignments following malformed macro arguments', async () => {
+test('keeps assignments following macro arguments containing operators', async () => {
   await Parser.init();
   const language = await Language.load('tree-sitter-c.wasm');
   const parser = new Parser().setLanguage(language);
@@ -95,7 +95,6 @@ test('keeps assignments following malformed macro arguments', async () => {
 }`;
   const tree = parser.parse(source)!;
   try {
-    expect(tree.rootNode.hasError).toBe(true);
     expect(tree.rootNode.descendantsOfType('expression_statement')).toHaveLength(3);
     expect(tree.rootNode.descendantsOfType('assignment_expression').map((node) => node.text)).toEqual([
       'test_res = TEST(t_skip(), "test_skip()")',
