@@ -81,6 +81,8 @@ static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer
 static EmptyDirectives *scanner_directives(CScanner *scanner);
 static bool in_error_recovery(const bool *valid_symbols);
 static bool scan_header_macro_end(TSLexer *lexer);
+static bool scan_header_parameter_list(TSLexer *lexer);
+static bool scan_header_parameter_declarator(TSLexer *lexer);
 static inline bool any_preproc_body_valid(const bool *valid_symbols);
 static inline bool any_attribute_valid(const bool *valid_symbols);
 static inline bool gnu_suffix_valid(const bool *valid_symbols);
@@ -154,12 +156,31 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
 static bool scan_header_macro_end(TSLexer *lexer) {
     lexer->mark_end(lexer);
     lexer->result_symbol = HEADER_MACRO_END;
-    if (!scan_pragma_spacing(lexer) || lexer->lookahead == '{' || lexer->lookahead == ';') return false;
+    if (!scan_pragma_spacing(lexer) || lexer->lookahead == '{') return false;
     if (!preproc_word(lexer->lookahead, false)) return true;
     do { lexer->advance(lexer, false); } while (preproc_word(lexer->lookahead, true));
     if (!scan_pragma_spacing(lexer) || lexer->lookahead != '(') return true;
-    if (!function_macro_balanced(lexer, '(', ')', NULL, NULL, NULL)) return true;
-    return !scan_pragma_spacing(lexer) || (lexer->lookahead != '{' && lexer->lookahead != ';');
+    if (!scan_header_parameter_list(lexer) || !scan_pragma_spacing(lexer)) return true;
+    return lexer->lookahead != '{' && lexer->lookahead != ';';
+}
+
+static bool scan_header_parameter_list(TSLexer *lexer) {
+    lexer->advance(lexer, false);
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    MacroName parameter = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+    if (!scan_pragma_spacing(lexer) || !scan_macro_name(lexer, &parameter) || !scan_pragma_spacing(lexer)) return false;
+    bool known_type = parameter.ascii && function_macro_word_in(word, function_macro_type_keywords,
+        sizeof(function_macro_type_keywords) / sizeof(*function_macro_type_keywords));
+    if (!known_type && !scan_header_parameter_declarator(lexer)) return false;
+    bool literal = false;
+    return function_macro_group_contents(lexer, '(', ')', &literal, NULL, false, false, NULL) == MACRO_GROUP_BALANCED && !literal;
+}
+
+static bool scan_header_parameter_declarator(TSLexer *lexer) {
+    if (lexer->lookahead != '(') return preproc_word(lexer->lookahead, false) || lexer->lookahead == '*';
+    lexer->advance(lexer, false);
+    if (!scan_pragma_spacing(lexer) || lexer->lookahead != '*') return false;
+    return function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, false, NULL) == MACRO_GROUP_BALANCED;
 }
 
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols) {

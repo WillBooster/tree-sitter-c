@@ -76,8 +76,12 @@
           "value": "\n"
         },
         {
-          "type": "SYMBOL",
-          "name": "_header_macro_end"
+          "type": "PREC_DYNAMIC",
+          "value": 1,
+          "content": {
+            "type": "SYMBOL",
+            "name": "_header_macro_end"
+          }
         }
       ]
     },

@@ -821,7 +821,7 @@ module.exports = Object.assign(
             field('name', $.identifier),
             field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list))),
             alias(token(/\r\n?|\n\r?/), '\n'),
-            sym('_header_macro_end')
+            prec.dynamic(1, sym('_header_macro_end'))
           ),
 
         _macro_operator_arguments: ($) => seq('(', alias('sizeof', $.identifier), ')'),
