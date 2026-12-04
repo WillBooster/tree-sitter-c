@@ -260,6 +260,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_header_annotated_specifiers')],
         [sym('_return_macro_name'), sym('_annotation_type_specifier')],
         [sym('_statement_function_definition'), sym('_statement_ordinary_item')],
         [sym('function_definition'), sym('_ordinary_item')],
@@ -1347,9 +1348,28 @@ module.exports = Object.assign(
             repeat(
               choice($._non_macro_declaration_modifiers, alias($._leading_call_annotation, $.attribute_specifier))
             ),
-            field('type', alias(sym('_annotation_type_specifier'), $.type_specifier)),
-            repeat($._non_macro_declaration_modifiers)
+            field(
+              'type',
+              choice(
+                alias(sym('_annotation_type_specifier'), $.type_specifier),
+                alias($._guarded_macro_type_specifier, $.type_specifier)
+              )
+            ),
+            repeat(
+              choice(
+                $._non_macro_declaration_modifiers,
+                alias($._post_type_macro_attribute_suffix, $.attribute_specifier),
+                prec.dynamic(2, alias(sym('_post_type_name_annotation'), $.attribute_specifier))
+              )
+            )
           ),
+
+        _post_type_name_annotation: ($) =>
+          seq(
+            field('name', $._return_macro_name),
+            field('arguments', alias(sym('_annotation_names'), $.argument_list))
+          ),
+        _annotation_names: ($) => seq('(', commaSep1($.identifier), ')'),
 
         _leading_call_annotation: ($) => seq(field('name', $._return_macro_name), field('arguments', $.argument_list)),
 
