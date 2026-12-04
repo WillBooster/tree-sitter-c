@@ -650,7 +650,11 @@ static bool scan_header_declarator(TSLexer *lexer, const PragmaTrivia *trivia) {
         !scan_header_parameter_group(lexer, trivia, &callback)) return false;
     if (function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, false, trivia) != MACRO_GROUP_BALANCED) return false;
     if (!scan_pragma_spacing_with(lexer, trivia)) return false;
-    return callback || lexer->lookahead == '{';
+    bool attributed = lexer->lookahead == '[';
+    while (lexer->lookahead == '[') {
+        if (!function_macro_bracket_attribute(lexer, trivia)) return callback;
+    }
+    return callback || lexer->lookahead == '{' || (attributed && lexer->lookahead == ';');
 }
 
 static bool scan_header_parameter_group(TSLexer *lexer, const PragmaTrivia *trivia, bool *callback) {
