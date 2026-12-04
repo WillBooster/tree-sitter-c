@@ -1007,25 +1007,9 @@ module.exports = Object.assign(
           ),
 
         preproc_function_def: ($) => choice($._ordinary_macro_definition, $._statement_macro_definition),
-        _ordinary_macro_definition: ($) =>
-          seq(
-            preprocessor('define'),
-            field('name', alias(sym('_preproc_function_name'), $.identifier)),
-            field('parameters', $.preproc_params),
-            repeat(choice($.comment, $.pragma_operator)),
-            optional(seq(field('value', $._macro_replacement), repeat(choice($.comment, $.pragma_operator)))),
-            sym('_preproc_newline')
-          ),
-
+        _ordinary_macro_definition: ($) => functionMacroDefinition($, $._macro_replacement, true),
         _statement_macro_definition: ($) =>
-          seq(
-            preprocessor('define'),
-            field('name', alias(sym('_preproc_function_name'), $.identifier)),
-            field('parameters', $.preproc_params),
-            repeat(choice($.comment, $.pragma_operator)),
-            field('value', alias(sym('_statement_macro_body'), $.preproc_arg)),
-            sym('_preproc_newline')
-          ),
+          functionMacroDefinition($, alias(sym('_statement_macro_body'), $.preproc_arg), false),
 
         _invalid_raw_argument: ($) =>
           seq(alias(sym('_unterminated_raw_arg'), $.preproc_arg), sym('_raw_argument_boundary'), token.immediate('"')),
@@ -3225,6 +3209,24 @@ function preprocCall($, directive, argument) {
     field('directive', directive),
     repeat(choice($.comment, $.pragma_operator)),
     optional(seq(field('argument', alias(argument, $.preproc_arg)), repeat(choice($.comment, $.pragma_operator)))),
+    sym('_preproc_newline')
+  );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | 'preproc_params' | 'comment' | 'pragma_operator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} replacement
+ * @param {boolean} mayBeEmpty
+ */
+function functionMacroDefinition($, replacement, mayBeEmpty) {
+  const trivia = repeat(choice($.comment, $.pragma_operator));
+  const body = seq(field('value', replacement), trivia);
+  return seq(
+    preprocessor('define'),
+    field('name', alias(sym('_preproc_function_name'), $.identifier)),
+    field('parameters', $.preproc_params),
+    trivia,
+    mayBeEmpty ? optional(body) : body,
     sym('_preproc_newline')
   );
 }
