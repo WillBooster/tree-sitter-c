@@ -14788,8 +14788,20 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "_declaration_modifiers"
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_declaration_modifiers"
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_nonconditional_directive"
+                }
+              }
+            ]
           }
         },
         {
@@ -14812,8 +14824,20 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "_non_macro_declaration_modifiers"
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_nonconditional_directive"
+                }
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_non_macro_declaration_modifiers"
+              }
+            ]
           }
         }
       ]
@@ -35218,6 +35242,23 @@
     }
   ],
   "conflicts": [
+    [
+      "_declarator",
+      "_parameter_declarator",
+      "_parameter_suffix_plain",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "type_specifier",
+      "_sized_bit_int_type_name",
+      "_sized_bit_int_specifier"
+    ],
+    [
+      "type_specifier",
+      "_sized_type_name",
+      "sized_type_specifier"
+    ],
     [
       "_header_token_group",
       "_header_token_call",

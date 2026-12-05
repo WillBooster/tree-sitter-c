@@ -1284,3 +1284,25 @@ test('preserves typedef interpretation across grouped parameter directives', asy
     parser.delete();
   }
 });
+
+test('retains parameter qualifiers across directives', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const specifiers of ['char\n#line 8\nconst', 'const\n#line 8\nchar']) {
+      const tree = parser.parse(`int f(\n#if A\n${specifiers} value\n#else\nint value\n#endif\n);`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const parameter = group.descendantsOfType('parameter_declaration')[0]!;
+        expect(parameter.childForFieldName('declarator')?.text).toBe('value');
+        expect(parameter.descendantsOfType('type_qualifier')[0]?.text).toBe('const');
+        expect(parameter.descendantsOfType('preproc_call')[0]?.text).toBe('#line 8\n');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

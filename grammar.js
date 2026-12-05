@@ -283,6 +283,9 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._declarator, $._parameter_declarator, $._parameter_suffix_plain, $.type_specifier, $.macro_specifier],
+        [$.type_specifier, $._sized_bit_int_type_name, $._sized_bit_int_specifier],
+        [$.type_specifier, $._sized_type_name, $.sized_type_specifier],
         [$._header_token_group, $._header_token_call, $._type_name_specifier, $._macro_type_name],
         [$._header_bracket_base, $._header_token_call],
         [$._header_bracket_base, $._header_other_group, $._header_token_call],
@@ -4145,8 +4148,9 @@ function identifierExcept(words, first, rest) {
  * @param {boolean | 'parameter'} [marked=false] Accept a marker after a built-in type, macro-cased only in parameters.
  */
 function declarationSpecifiers($, braced = false, marked = false) {
+  const directiveGap = repeat(sym('_nonconditional_directive'));
   const specifiers = seq(
-    repeat($._declaration_modifiers),
+    repeat(marked === 'parameter' ? seq($._declaration_modifiers, directiveGap) : $._declaration_modifiers),
     ...(braced ? [sym('_braced_function_attribute_start')] : []),
     marked
       ? choice(
@@ -4154,7 +4158,11 @@ function declarationSpecifiers($, braced = false, marked = false) {
           sym(marked === 'parameter' ? '_parameter_post_type_marker' : '_bare_post_type_markers')
         )
       : field('type', $.type_specifier),
-    repeat($._non_macro_declaration_modifiers)
+    repeat(
+      marked === 'parameter'
+        ? seq(directiveGap, $._non_macro_declaration_modifiers)
+        : $._non_macro_declaration_modifiers
+    )
   );
   return braced ? choice(sym('_marked_declaration_specifiers'), specifiers) : specifiers;
 }
