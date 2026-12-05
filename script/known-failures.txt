@@ -464,6 +464,7 @@ examples/linux/kernel/jump_label.c
 examples/linux/kernel/kallsyms.c
 examples/linux/kernel/kcmp.c
 examples/linux/kernel/kcov.c
+examples/linux/kernel/kcsan/core.c
 examples/linux/kernel/kcsan/report.c
 examples/linux/kernel/kexec.c
 examples/linux/kernel/kexec_core.c
@@ -500,6 +501,7 @@ examples/linux/kernel/module/kdb.c
 examples/linux/kernel/module/main.c
 examples/linux/kernel/module/procfs.c
 examples/linux/kernel/module/sysfs.c
+examples/linux/kernel/module/version.c
 examples/linux/kernel/nsproxy.c
 examples/linux/kernel/nstree.c
 examples/linux/kernel/padata.c
@@ -532,6 +534,7 @@ examples/linux/kernel/resource.c
 examples/linux/kernel/rseq.c
 examples/linux/kernel/scftorture.c
 examples/linux/kernel/sched/autogroup.c
+examples/linux/kernel/sched/clock.c
 examples/linux/kernel/sched/core.c
 examples/linux/kernel/sched/core_sched.c
 examples/linux/kernel/sched/cpuacct.c
@@ -581,6 +584,7 @@ examples/linux/kernel/time/timekeeping_debug.c
 examples/linux/kernel/time/timer.c
 examples/linux/kernel/time/timer_list.c
 examples/linux/kernel/time/timer_migration.c
+examples/linux/kernel/torture.c
 examples/linux/kernel/trace/blktrace.c
 examples/linux/kernel/trace/bpf_trace.c
 examples/linux/kernel/trace/bpf_trace.h
@@ -656,6 +660,7 @@ examples/linux/kernel/watch_queue.c
 examples/linux/kernel/watchdog.c
 examples/linux/kernel/workqueue.c
 examples/linux/mm/alloc_tag.c
+examples/linux/mm/arch_numa.c
 examples/linux/mm/backing-dev.c
 examples/linux/mm/bpf_memcontrol.c
 examples/linux/mm/char-mem.c
@@ -694,6 +699,7 @@ examples/linux/mm/kasan/hw_tags.c
 examples/linux/mm/kasan/kasan.h
 examples/linux/mm/kasan/kasan_test_c.c
 examples/linux/mm/kasan/report.c
+examples/linux/mm/kasan/sw_tags.c
 examples/linux/mm/kasan/tags.c
 examples/linux/mm/kfence/core.c
 examples/linux/mm/kfence/kfence.h
