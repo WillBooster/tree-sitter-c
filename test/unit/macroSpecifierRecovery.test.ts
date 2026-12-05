@@ -866,3 +866,24 @@ test('retains nested keyword tokens in successor macro calls', async () => {
     parser.delete();
   }
 });
+
+test('keeps a function header after a call and conditional group', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    const tree = parser.parse('FIRST(a)\n#ifdef X\n#endif\nTEST_IMPL(x) { return 0; }')!;
+    try {
+      expect(tree.rootNode.hasError).toBe(false);
+      const definition = tree.rootNode.descendantsOfType('function_definition').at(-1)!;
+      const declarator = definition.childForFieldName('declarator')!;
+      expect(declarator.type).toBe('function_declarator');
+      expect(declarator.childForFieldName('declarator')?.text).toBe('TEST_IMPL');
+      expect(declarator.childForFieldName('parameters')?.text).toBe('(x)');
+      expect(definition.childForFieldName('body')?.text).toBe('{ return 0; }');
+    } finally {
+      tree.delete();
+    }
+  } finally {
+    parser.delete();
+  }
+});

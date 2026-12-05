@@ -281,6 +281,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_following_raw_call, $._implicit_function_name],
         [$._header_other_group, $._header_raw_piece],
         [$._header_following_piece, $._header_raw_piece],
         [$._header_token_group, $._header_raw_piece],
@@ -1215,7 +1216,7 @@ module.exports = Object.assign(
               ),
               choice(
                 $.declaration,
-                alias($._header_explicit_function_definition, $.function_definition),
+                $.function_definition,
                 alias($._old_style_function_definition, $.function_definition),
                 alias($._conditional_function_definition, $.function_definition),
                 $.type_definition,

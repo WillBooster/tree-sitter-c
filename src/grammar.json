@@ -200,13 +200,8 @@
                 "name": "declaration"
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_header_explicit_function_definition"
-                },
-                "named": true,
-                "value": "function_definition"
+                "type": "SYMBOL",
+                "name": "function_definition"
               },
               {
                 "type": "ALIAS",
@@ -34234,6 +34229,10 @@
     }
   ],
   "conflicts": [
+    [
+      "_header_following_raw_call",
+      "_implicit_function_name"
+    ],
     [
       "_header_other_group",
       "_header_raw_piece"
