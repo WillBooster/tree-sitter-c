@@ -15,7 +15,6 @@
   },
   "files": [
     "grammar.js",
-    "types/*",
     "src/node-types.json",
     "tree-sitter.json",
     "*.wasm",
