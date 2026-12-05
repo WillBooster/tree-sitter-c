@@ -803,3 +803,37 @@ test('composes directives and attributes in direct parameter declarators', async
     parser.delete();
   }
 });
+
+test('keeps successor call ranges across complete conditional groups', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    const groups = [
+      '#if WIDE\n#endif',
+      '#if WIDE\n#pragma once\n#endif',
+      '#if WIDE\n#define U 1\n#elif OTHER\n#line 2\n#else\n#define U 2\n#endif',
+      '#if WIDE\nint branch(void);\n#else\nint fallback(void);\n#endif',
+    ];
+    for (const group of groups) {
+      for (const argument of ['sizeof', '_Generic', 'int', 'void', '_Alignas', 'typeof', '__asm__']) {
+        const source = `#define F(n) extern int n;\n#define G(...) extern int result\nF(name)\n${group}\nG(${argument});\nint following(void);`;
+        const tree = parser.parse(source)!;
+        try {
+          expect(tree.rootNode.hasError).toBe(false);
+          expect(tree.rootNode.namedChildren.some((node) => node.type === 'preproc_if' && node.text === group)).toBe(
+            true
+          );
+          const call = tree.rootNode
+            .descendantsOfType('call_expression')
+            .find((node) => node.text === `G(${argument})`);
+          expect(call?.childForFieldName('arguments')?.text).toBe(`(${argument})`);
+          expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+        } finally {
+          tree.delete();
+        }
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

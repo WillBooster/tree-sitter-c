@@ -1199,7 +1199,13 @@ module.exports = Object.assign(
             seq(
               alias($._header_split_invocation, $.header_macro_invocation),
               optional(alias(token(/\r\n?|\n\r?/), '\n')),
-              repeat($._nonconditional_directive),
+              repeat(
+                choice(
+                  $._nonconditional_directive,
+                  alias(sym('preproc_if_in_header'), sym('preproc_if')),
+                  alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef'))
+                )
+              ),
               choice(
                 $.declaration,
                 alias($._header_explicit_function_definition, $.function_definition),
