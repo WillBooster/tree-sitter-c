@@ -53,6 +53,32 @@ test('keeps a parenthesized declaration after a standalone macro call', async ()
   }
 });
 
+test('keeps consecutive macro calls with arithmetic arguments', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const operator of ['+', '-', '%', '&']) {
+      const source = `#define F(n) extern int n;
+#define G(v) extern int result[sizeof(v)]
+extern int a, b;
+F(name)
+G(a ${operator} b);
+int following(void);`;
+      const tree = parser.parse(source)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.descendantsOfType('header_macro_invocation')[0]?.text.trim()).toBe('F(name)');
+        expect(tree.rootNode.descendantsOfType('call_expression')[0]?.text).toBe(`G(a ${operator} b)`);
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('keeps contextual type spellings as function names after a return macro', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

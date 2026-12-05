@@ -251,7 +251,7 @@ static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state) {
         (lexer->lookahead >= '0' && lexer->lookahead <= '9')) return false;
     MacroName first = {.lookahead_only = true, .preserve_end = true};
     if (scan_macro_name(lexer, &first) && scan_pragma_spacing_with(lexer, &trivia) &&
-        lexer->lookahead > 0 && lexer->lookahead < 128 && strchr("<>=!+/?|^", lexer->lookahead)) return false;
+        lexer->lookahead > 0 && lexer->lookahead < 128 && strchr("<>=!+/?|^-%&.", lexer->lookahead)) return false;
     if (function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, false, &trivia) != MACRO_GROUP_BALANCED) return false;
     while (scan_pragma_spacing_with(lexer, &trivia)) {
         switch (lexer->lookahead) {
