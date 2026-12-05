@@ -503,3 +503,32 @@ test('retains pointer qualifiers around directives in parameter declarators', as
     parser.delete();
   }
 });
+
+test('composes directive-bearing parameter declarators with surrounding groups and suffixes', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const parameter of [
+      '((\n#line 50\nx))',
+      '(\n#line 50\nx)[2]',
+      '(**\n#line 50\nx)(void)',
+      '(\n#line 50\nx)\n#line 60\n[2]',
+      'x\n#line 50\n[2]\n#line 60\n[3]',
+    ]) {
+      const tree = parser.parse(`int f(\n#if WIDE\nlong ${parameter}\n#else\nint x\n#endif\n) { return x != 0; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const declaration = group.descendantsOfType('parameter_declaration')[0]!;
+        const declarator = declaration.childForFieldName('declarator')!;
+        expect(declarator.text).toBe(parameter);
+        expect(declarator.descendantsOfType('identifier').map((node) => node.text)).toContain('x');
+        expect(declarator.descendantsOfType('preproc_call').length).toBe(parameter.includes('#line 60') ? 2 : 1);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

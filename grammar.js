@@ -274,6 +274,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._parameter_declarator, $._parameter_array_with_directive],
         [$._parameter_pointer_with_directive],
         [$._parameter_pointer_with_directive, $._parameter_pointer_declarator],
         [$._block_item, $._nonconditional_directive],
@@ -2067,8 +2068,19 @@ module.exports = Object.assign(
           prec.dynamic(
             3,
             seq(
-              field('declarator', $._declarator),
-              repeat1($._nonconditional_directive),
+              choice(
+                seq(field('declarator', $._declarator), repeat1($._nonconditional_directive)),
+                seq(
+                  field(
+                    'declarator',
+                    choice(
+                      alias($._parameter_parenthesized_declarator, $.parenthesized_declarator),
+                      alias($._parameter_array_with_directive, $.array_declarator)
+                    )
+                  ),
+                  repeat($._nonconditional_directive)
+                )
+              ),
               '[',
               repeat(choice($.type_qualifier, 'static')),
               field('size', optional(choice($.expression, '*'))),
@@ -2095,15 +2107,25 @@ module.exports = Object.assign(
                 repeat1($._nonconditional_directive),
                 ')'
               ),
-              seq('(', field('declarator', alias($._parameter_pointer_with_directive, $.pointer_declarator)), ')')
+              seq('(', field('declarator', alias($._parameter_pointer_with_directive, $.pointer_declarator)), ')'),
+              seq(
+                '(',
+                field('declarator', alias($._parameter_parenthesized_declarator, $.parenthesized_declarator)),
+                ')'
+              )
             )
           ),
         _parameter_pointer_with_directive: ($) =>
           seq(
             ...pointerDeclaratorHead($),
             repeat(pointerDeclaratorModifier($)),
-            repeat1(seq($._nonconditional_directive, repeat(pointerDeclaratorModifier($)))),
-            field('declarator', $._parameter_declarator)
+            choice(
+              seq(
+                repeat1(seq($._nonconditional_directive, repeat(pointerDeclaratorModifier($)))),
+                field('declarator', $._parameter_declarator)
+              ),
+              field('declarator', alias($._parameter_pointer_with_directive, $.pointer_declarator))
+            )
           ),
 
         // After a first leading marker, a macro-cased name lexes as `_macro_case_identifier`, since the marker may also
