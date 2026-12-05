@@ -556,9 +556,7 @@ module.exports = Object.assign(
         ],
         [$.declaration, $._declaration_modifiers, $._guarded_type_specifiers],
         [$._declaration_modifiers, $._guarded_type_specifiers],
-        // Required by derived C++ declarations although unnecessary in C alone.
         [$._macro_declaration_specifiers, $._declaration_modifiers, $._guarded_type_specifiers],
-        // Required by derived C++ declarations although unnecessary in C alone.
         [$._string, $._raw_string_type_argument],
         [
           $._conditional_function_specifiers,
