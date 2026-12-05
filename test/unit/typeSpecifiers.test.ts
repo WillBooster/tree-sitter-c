@@ -62,6 +62,36 @@ int g(void);`;
   }
 });
 
+test('keeps directive-separated declarators and initializers together', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const source = `int f(void)
+#pragma boundary
+__attribute__((unused)), g(void);
+int h(void);
+void test(void) {
+  int x
+#pragma boundary
+  __attribute__((unused)) = 1, y = 2;
+}`;
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.namedChildren.map((node) => node.type)).toEqual([
+      'declaration',
+      'declaration',
+      'function_definition',
+    ]);
+    expect(tree.rootNode.descendantsOfType('init_declarator').map((node) => node.text)).toEqual([
+      'x\n#pragma boundary\n  __attribute__((unused)) = 1',
+      'y = 2',
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('keeps implicit-int function definitions together', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

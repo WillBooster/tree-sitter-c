@@ -271,6 +271,16 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._statement_declaration_declarator, $._value_initializer_name],
+        [$._statement_function_definition, $._initialized_declarator],
+        [$._declaration_declarator, $._statement_declaration_declarator, $._value_initializer_name],
+        [$._declarator, $._declaration_declarator, $._macro_declaration_declarator],
+        [$._declaration_declarator, $._macro_declaration_declarator],
+        [$._ordinary_item, $._guarded_initialized_declarator],
+        [$._macro_declaration_declarator, $._value_initializer_name],
+        [$.function_definition, $._initialized_declarator],
+        [$._conditional_function_definition, $._initialized_declarator],
+        [$._declaration_declarator, $._value_initializer_name],
         [$.function_definition, $._old_style_function_definition, $._ordinary_item],
         [$._old_style_pointer_declarator],
         [sym('_function_declarator_with_directives'), sym('_ordinary_item')],
@@ -1241,6 +1251,7 @@ module.exports = Object.assign(
             seq(
               repeat(seq(sym('_ordinary_item'), ',')),
               field('declarator', $.init_declarator),
+              repeat(declarationDirectiveTail()),
               repeat(seq(',', sym('_ordinary_item')))
             )
           ),
@@ -3515,7 +3526,6 @@ function declarationRule(
           : specifiers
       ),
       items,
-      repeat(declarationDirectiveTail()),
       ';'
     ),
     ...(allowInferredType
@@ -3542,14 +3552,17 @@ function declarationItems(
       : choice($.init_declarator, seq(guard, alias(sym('_guarded_init_declarator'), $.init_declarator))),
     seq(sym('_braced_function_attribute_start'), alias(sym('_braced_macro_init_declarator'), $.init_declarator))
   );
-  const item = choice(
-    seq(optional($.ms_call_modifier), optional(guard), declarator, optional($.gnu_asm_expression)),
-    seq(sym('_braced_function_attribute_start'), alias(sym('_braced_macro_declarator'), $._declarator)),
-    initialized
+  const item = seq(
+    choice(
+      seq(optional($.ms_call_modifier), optional(guard), declarator, optional($.gnu_asm_expression)),
+      seq(sym('_braced_function_attribute_start'), alias(sym('_braced_macro_declarator'), $._declarator)),
+      initialized
+    ),
+    repeat(declarationDirectiveTail())
   );
   const declaratorItem = field('declarator', item);
   const list = bareMarkerInitializer
-    ? seq(field('declarator', initialized), repeat(seq(',', declaratorItem)))
+    ? seq(field('declarator', initialized), repeat(declarationDirectiveTail()), repeat(seq(',', declaratorItem)))
     : commaSep1(declaratorItem);
   return { item, list };
 }
@@ -3559,7 +3572,12 @@ function declarationItems(
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declaratorField
  */
 function initDeclaratorRule($, declaratorField) {
-  return seq(declaratorField, '=', field('value', choice($.initializer_list, $.expression)));
+  return seq(
+    declaratorField,
+    repeat(declarationDirectiveTail()),
+    '=',
+    field('value', choice($.initializer_list, $.expression))
+  );
 }
 
 /**
