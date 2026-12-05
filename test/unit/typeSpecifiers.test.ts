@@ -62,6 +62,7 @@ test('recognizes grouped old-style definitions after typedef return types', asyn
     for (const [parameters, declarations] of [
       ['x', 'int x;'],
       ['x, y', 'int x, y;'],
+      ['x, y', 'int x;\n#line 7\nint y;'],
     ]) {
       const tree = parser.parse(`typedef int T;\nT (f(${parameters}))\n${declarations}\n{ return x; }`)!;
       try {

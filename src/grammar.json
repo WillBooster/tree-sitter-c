@@ -8371,8 +8371,20 @@
         {
           "type": "REPEAT1",
           "content": {
-            "type": "SYMBOL",
-            "name": "declaration"
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_declaration_directive"
+                }
+              },
+              {
+                "type": "SYMBOL",
+                "name": "declaration"
+              }
+            ]
           }
         },
         {
@@ -28911,6 +28923,11 @@
     }
   ],
   "conflicts": [
+    [
+      "function_definition",
+      "_old_style_function_definition",
+      "_ordinary_item"
+    ],
     [
       "_old_style_pointer_declarator"
     ],

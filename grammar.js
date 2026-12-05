@@ -268,6 +268,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$.function_definition, $._old_style_function_definition, $._ordinary_item],
         [$._old_style_pointer_declarator],
         [sym('_function_declarator_with_directives'), sym('_ordinary_item')],
         [sym('_statement_function_declarator_with_directives'), sym('_statement_ordinary_item')],
@@ -3342,7 +3343,7 @@ function functionDefinitionRule($, specifiers, oldStyle) {
         field('declarator', alias(sym('_braced_macro_declarator'), $._declarator))
       )
     ),
-    ...(oldStyle ? [repeat1($.declaration)] : []),
+    ...(oldStyle ? [repeat1(seq(repeat(sym('_declaration_directive')), $.declaration))] : []),
     repeat(sym('_declaration_directive')),
     field('body', $.compound_statement)
   );
