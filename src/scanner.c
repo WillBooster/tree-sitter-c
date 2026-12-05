@@ -169,7 +169,9 @@ static bool scan_old_style_declarations_start(TSLexer *lexer) {
     char word[16] = {0};
     MacroName first = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     if (!scan_macro_name(lexer, &first)) return false;
-    if (first.ascii && !strcmp(word, "register")) return true;
+    if (first.ascii && (!strcmp(word, "register") ||
+        function_macro_word_in(word, function_macro_tagged_type_keywords,
+                               sizeof(function_macro_tagged_type_keywords) / sizeof(*function_macro_tagged_type_keywords)))) return true;
     if (first.ascii && (!strcmp(word, "extern") || !strcmp(word, "typedef"))) return false;
     if (!scan_pragma_spacing(lexer)) return true;
     char modifier[32] = {0};
