@@ -52,6 +52,7 @@ enum TokenType {
     STRUCTURAL_GNU_SUFFIX_START,
     MARKED_POINTER_START,
     HEADER_TYPE_MACRO_END,
+    HEADER_TYPE_KEYWORD_END,
     OLD_STYLE_DECLARATIONS_START,
     OLD_STYLE_BODY_SEMICOLON,
     TOKEN_COUNT
@@ -85,7 +86,7 @@ static EmptyDirectives *scanner_directives(CScanner *scanner);
 static bool in_error_recovery(const bool *valid_symbols);
 static bool scan_old_style_declarations_start(TSLexer *lexer);
 static bool scan_old_style_body_semicolon(TSLexer *lexer, EmptyDirectives *state);
-static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state);
+static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state, const bool *valid_symbols);
 static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state);
 static bool skip_header_line_directive(EmptyDirectives *state, TSLexer *lexer);
 static inline bool any_preproc_body_valid(const bool *valid_symbols);
@@ -149,7 +150,8 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
     if (!in_error_recovery(valid_symbols)) {
         if (valid_symbols[OLD_STYLE_BODY_SEMICOLON]) return scan_old_style_body_semicolon(lexer, state);
         if (valid_symbols[OLD_STYLE_DECLARATIONS_START]) return scan_old_style_declarations_start(lexer);
-        if (valid_symbols[HEADER_TYPE_MACRO_END]) return scan_header_macro_end(lexer, state);
+        if (valid_symbols[HEADER_TYPE_MACRO_END] || valid_symbols[HEADER_TYPE_KEYWORD_END])
+            return scan_header_macro_end(lexer, state, valid_symbols);
     }
     int32_t look = lexer->lookahead;
     if (look > 0 && look < 0x80 && look != '\\' && state && state->ready && !state->starts && !state->failed &&
@@ -207,17 +209,21 @@ static bool scan_old_style_body_semicolon(TSLexer *lexer, EmptyDirectives *state
     return false;
 }
 
-static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state) {
+static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state, const bool *valid_symbols) {
     lexer->mark_end(lexer);
-    lexer->result_symbol = HEADER_TYPE_MACRO_END;
-    if (!scan_pragma_spacing(lexer)) return false;
-    if (lexer->lookahead == ';') return false;
+    if (!scan_pragma_spacing(lexer) || lexer->lookahead == ';') return false;
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
-    if (!scan_macro_name(lexer, &name) || !scan_pragma_spacing(lexer) || lexer->lookahead != '(') return true;
-    if (name.ascii && (!strcmp(word, "_Static_assert") || !strcmp(word, "static_assert") ||
-        function_macro_word_in(word, function_macro_type_keywords,
-                               sizeof(function_macro_type_keywords) / sizeof(*function_macro_type_keywords)))) return true;
+    bool followed_by_group = scan_macro_name(lexer, &name) && scan_pragma_spacing(lexer) && lexer->lookahead == '(';
+    bool type = followed_by_group && name.ascii && function_macro_word_in(word, function_macro_type_keywords,
+        sizeof(function_macro_type_keywords) / sizeof(*function_macro_type_keywords));
+    if (type && valid_symbols[HEADER_TYPE_KEYWORD_END]) {
+        lexer->result_symbol = HEADER_TYPE_KEYWORD_END;
+        return true;
+    }
+    if (!valid_symbols[HEADER_TYPE_MACRO_END]) return false;
+    lexer->result_symbol = HEADER_TYPE_MACRO_END;
+    if (!followed_by_group || type || (name.ascii && (!strcmp(word, "_Static_assert") || !strcmp(word, "static_assert")))) return true;
     return !scan_header_declarator(lexer, state);
 }
 
@@ -359,7 +365,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 44, "update the extras mask and scanner dispatch when changing external tokens");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 45, "update the extras mask and scanner dispatch when changing external tokens");
     return !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 

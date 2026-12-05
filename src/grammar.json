@@ -115,6 +115,49 @@
               }
             }
           ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_header_macro_name"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "arguments",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "argument_list"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_macro_operator_arguments"
+                    },
+                    "named": true,
+                    "value": "argument_list"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "PREC_DYNAMIC",
+              "value": 11,
+              "content": {
+                "type": "SYMBOL",
+                "name": "_header_type_keyword_end"
+              }
+            }
+          ]
         }
       ]
     },
@@ -32230,6 +32273,10 @@
     {
       "type": "SYMBOL",
       "name": "_header_type_macro_end"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_header_type_keyword_end"
     },
     {
       "type": "SYMBOL",

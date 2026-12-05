@@ -740,6 +740,7 @@ module.exports = Object.assign(
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
         sym('_header_type_macro_end'),
+        sym('_header_type_keyword_end'),
         sym('_old_style_declarations_start'),
         sym('_old_style_body_semicolon'),
       ],
@@ -841,6 +842,11 @@ module.exports = Object.assign(
               field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list))),
               choice(alias(token(/\r\n?|\n\r?/), '\n'), sym('preproc_empty')),
               prec.dynamic(1 - PREC.PAREN_DECLARATOR, sym('_header_type_macro_end'))
+            ),
+            seq(
+              field('name', $._header_macro_name),
+              field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list))),
+              prec.dynamic(1 - PREC.PAREN_DECLARATOR, sym('_header_type_keyword_end'))
             )
           ),
         _header_macro_name: ($) => $.identifier,
