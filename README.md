@@ -27,7 +27,7 @@ field names, and the trees that error recovery produces may change; such changes
 ## Usage
 
 The npm package ships `tree-sitter-c.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 26.3.0 or later within 26.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420014`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 26.3.0 through 28.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420014`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -245,10 +245,10 @@ For trailing annotation calls without a literal GNU attribute or assembler label
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with, at 26.3.0 or later within 26.x (`Cargo.lock` records the exact version):
+fuzzed with, at 28.0.1 (`Cargo.lock` records the exact version):
 
 ```sh
-cargo add willbooster-tree-sitter@26.3.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@28.0.1 --rename tree-sitter
 cargo add willbooster-tree-sitter-c --rename tree-sitter-c
 ```
 
@@ -287,7 +287,9 @@ and the release build regenerate the parsers before compiling them.
 - the corpus in `test/corpus`, with the native build and with the Wasm build (the first run downloads the WASI SDK);
 - a check that the real-world C files in `examples/`, the checked-in ones and those of the cloned repositories, fail to
   parse exactly as listed in `script/known-failures.txt`. Many of the listed files use preprocessor conditionals or
-  macros that tree-sitter parses without expanding them. The first run clones the repositories. The example
+  macros that tree-sitter parses without expanding them. `script/known-misparses.txt` adds the files that parse without
+  errors but need a preprocessing form the grammar does not support; after a grammar change that supports the form,
+  or a pin change that moves or deletes a listed file, edit that list by hand before regenerating. The first run clones the repositories. The example
   repositories are pinned to commits in `script/parse-examples`. After a grammar change or a moved pin alters that
   list, `script/parse-examples` rewrites it; review its diff before committing;
 - a performance check (`test/unit/performance.test.ts`) that recovering from an error on each line takes linear
