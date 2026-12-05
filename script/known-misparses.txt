@@ -1,8 +1,5 @@
 # Files that parse without ERROR or MISSING but need a preprocessing form the grammar does not support, so their tree
 # is wrong where that form occurs. script/parse-examples lists them in known-failures.txt as well.
-# Macros wrapping function signatures read as implicit-int function definitions named after the macro.
-examples/libuv/src/unix/internal.h
-examples/linux/mm/memfd.c
 # An iterator macro with an unbraced body on the next line reads as a declaration with a macro type.
 examples/linux/kernel/irq/debugfs.c
 examples/linux/kernel/kcsan/core.c

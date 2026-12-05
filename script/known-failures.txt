@@ -302,7 +302,6 @@ examples/libuv/src/threadpool.c
 examples/libuv/src/unix/async.c
 examples/libuv/src/unix/core.c
 examples/libuv/src/unix/fs.c
-examples/libuv/src/unix/internal.h
 examples/libuv/src/unix/kqueue.c
 examples/libuv/src/unix/linux.c
 examples/libuv/src/unix/process.c
@@ -747,7 +746,6 @@ examples/linux/mm/madvise.c
 examples/linux/mm/memblock.c
 examples/linux/mm/memcontrol-v1.c
 examples/linux/mm/memcontrol.c
-examples/linux/mm/memfd.c
 examples/linux/mm/memory-failure.c
 examples/linux/mm/memory-tiers.c
 examples/linux/mm/memory.c
