@@ -2409,6 +2409,7 @@ module.exports = Object.assign(
                 'declarator',
                 choice($._declarator, alias($._parameter_parenthesized_declarator, $.parenthesized_declarator))
               ),
+              repeat($._nonconditional_directive),
               field('parameters', $.parameter_list),
               optional($.gnu_asm_expression),
               repeat($.attribute_specifier)

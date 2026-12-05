@@ -448,3 +448,29 @@ test('keeps directives and their boundaries inside braced macro arguments', asyn
     parser.delete();
   }
 });
+
+test('retains parameter function suffixes across directives', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const name of ['x', '(*x)']) {
+      const tree = parser.parse(
+        `int f(\n#if WIDE\nlong ${name}\n#line 50\n(void)\n#else\nint x\n#endif\n) { return x != 0; }`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const declaration = group.descendantsOfType('parameter_declaration')[0]!;
+        const declarator = declaration.childForFieldName('declarator')!;
+        expect(declarator.type).toBe('function_declarator');
+        expect(declarator.childForFieldName('declarator')?.text).toBe(name);
+        expect(declarator.childForFieldName('parameters')?.text).toBe('(void)');
+        expect(declarator.descendantsOfType('preproc_call')[0]?.text).toBe('#line 50\n');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

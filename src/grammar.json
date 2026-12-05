@@ -19008,6 +19008,13 @@
             }
           },
           {
+            "type": "REPEAT",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_nonconditional_directive"
+            }
+          },
+          {
             "type": "FIELD",
             "name": "parameters",
             "content": {
