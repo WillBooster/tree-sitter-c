@@ -109,6 +109,7 @@ export type GrammarRuleName =
   | '_implicit_function_name'
   | '_implicit_old_style_body'
   | '_implicit_parameter_list'
+  | '_implicit_parenthesized_name'
   | '_initialized_declarator'
   | '_initialized_parenthesized_content'
   | '_initialized_parenthesized_declarator'
