@@ -2274,20 +2274,14 @@ module.exports = Object.assign(
           conflictOwner: 'parameter_list',
         }),
         _parameter_if: ($) =>
-          seq(
-            choice(
-              seq(preprocessor('if'), $._preproc_expression),
-              seq(choice(preprocessor('ifdef'), preprocessor('ifndef')), $.identifier)
-            ),
-            alias(token(/\r\n?|\n\r?/), '\n')
+          choice(
+            seq(preprocessor('if'), $._preproc_expression, alias(token(/\r\n?|\n\r?/), '\n')),
+            seq(choice(preprocessor('ifdef'), preprocessor('ifndef')), $.identifier)
           ),
         _parameter_elif: ($) =>
-          seq(
-            choice(
-              seq(preprocessor('elif'), $._preproc_expression),
-              seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), $.identifier)
-            ),
-            alias(token(/\r\n?|\n\r?/), '\n')
+          choice(
+            seq(preprocessor('elif'), $._preproc_expression, alias(token(/\r\n?|\n\r?/), '\n')),
+            seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), $.identifier)
           ),
         parameter_list: ($) => seq('(', choice(optional($._conditional_parameters), $.compound_statement), ')'),
         _old_style_parameter_list: ($) =>

@@ -243,6 +243,19 @@ test.each(['ifdef', 'ifndef', 'elifdef', 'elifndef'])(
   }
 );
 
+test.each(['ifdef', 'ifndef', 'elifdef', 'elifndef'])(
+  'keeps a null directive after a named %s parameter branch',
+  (keyword) => {
+    const opening = keyword.startsWith('elif') ? '#if 0\n' : '';
+    checkSource(`int f(int base\n${opening}#${keyword} ENABLED\n#\n, int extra\n#endif\n);`, 1, (tree) => {
+      expect(tree.rootNode.descendantsOfType('parameter_declaration').map((node) => node.text)).toEqual([
+        'int base',
+        'int extra',
+      ]);
+    });
+  }
+);
+
 test('keeps a complete macro definition before a null directive', () => {
   checkSource('#define VALUE 1\n#\nint value = VALUE;\n', 1, (tree) => {
     expect(tree.rootNode.descendantsOfType('preproc_def')[0]?.childForFieldName('name')?.text).toBe('VALUE');
