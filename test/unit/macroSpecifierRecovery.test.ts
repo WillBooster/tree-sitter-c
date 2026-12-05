@@ -1419,6 +1419,30 @@ test('keeps conditional pointer qualifiers inside parameters', async () => {
   }
 });
 
+test('keeps line directives after abstract callback parameters', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const declarator of ['(*)(void)', '(*[2])(void)', '[2]']) {
+      const tree = parser.parse(
+        `void f(\n#if A\nint ${declarator}\n#line 10\n#else\nint other\n#endif\n);\nint following;`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.descendantsOfType('preproc_call').map((node) => node.text.trim())).toContain('#line 10');
+        expect(tree.rootNode.descendantsOfType('parameter_declaration').map((node) => node.text)).toEqual(
+          expect.arrayContaining([expect.stringContaining(declarator), 'int other'])
+        );
+        expect(tree.rootNode.descendantsOfType('declaration').at(-1)?.text).toBe('int following;');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('retains variadic macro arguments after a header invocation', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

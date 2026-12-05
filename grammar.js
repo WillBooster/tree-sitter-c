@@ -292,6 +292,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$.abstract_function_declarator, $.parameter_declaration],
         [$._parameter_annotation_marker, $._parameter_post_type_marker],
         [$._parameter_declaration_specifiers, $._parameter_post_type_marker],
         [$._declarator, $._leading_macro_call_expression, $.type_specifier, $._macro_type_name],
@@ -3305,7 +3306,8 @@ module.exports = Object.assign(
               sym('_parameter_declaration_specifiers'),
               gap,
               optional(field('declarator', $._abstract_declarator)),
-              repeat($.attribute_specifier)
+              repeat($.attribute_specifier),
+              gap
             )
           );
         },
