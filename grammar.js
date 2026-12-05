@@ -910,28 +910,7 @@ module.exports = Object.assign(
         _header_macro_name: ($) => $.identifier,
         _macro_operator_arguments: ($) => seq('(', alias('sizeof', $.identifier), ')'),
 
-        _top_level_item: ($) =>
-          choice(
-            $.header_macro_invocation,
-            $.function_definition,
-            alias($._old_style_function_definition, $.function_definition),
-            alias(sym('_conditional_function_definition'), $.function_definition),
-            $.linkage_specification,
-            $.declaration,
-            alias(sym('_macro_modified_declaration'), $.declaration),
-            alias(sym('_macro_only_declaration'), $.declaration),
-            alias(sym('_trailing_macro_modified_declaration'), $.declaration),
-            alias(sym('_conditional_declaration'), $.declaration),
-            $._top_level_statement,
-            $.type_definition,
-            $._empty_declaration,
-            alias(sym('preproc_if_in_header'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef')),
-            $.preproc_include,
-            $.preproc_def,
-            $.preproc_function_def,
-            $.preproc_call
-          ),
+        _top_level_item: ($) => headerItem($, $._top_level_statement),
 
         _block_item: ($) => choice($._block_code_item, $._block_directive_item),
 
@@ -955,28 +934,7 @@ module.exports = Object.assign(
             $.preproc_call
           ),
 
-        _header_preproc_item: ($) =>
-          choice(
-            $.header_macro_invocation,
-            $.function_definition,
-            alias($._old_style_function_definition, $.function_definition),
-            alias(sym('_conditional_function_definition'), $.function_definition),
-            $.linkage_specification,
-            $.declaration,
-            alias(sym('_macro_modified_declaration'), $.declaration),
-            alias(sym('_macro_only_declaration'), $.declaration),
-            alias(sym('_trailing_macro_modified_declaration'), $.declaration),
-            alias(sym('_conditional_declaration'), $.declaration),
-            alias($._header_statement, $.statement),
-            $.type_definition,
-            $._empty_declaration,
-            alias(sym('preproc_if_in_header'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef')),
-            $.preproc_include,
-            $.preproc_def,
-            $.preproc_function_def,
-            $.preproc_call
-          ),
+        _header_preproc_item: ($) => headerItem($, alias($._header_statement, $.statement)),
 
         // Derived grammars that replace externals still need this lexical fallback. Comment-rich spacing makes the
         // lexer too large for the pinned Node Wasm optimizer; the external scanner handles those forms.
@@ -3319,6 +3277,34 @@ function* keywordStrings(node) {
   if (record.type === 'TOKEN' || record.type === 'IMMEDIATE_TOKEN') return;
   if (record.type === 'STRING' && typeof record.value === 'string') yield record.value;
   for (const child of Object.values(record)) yield* keywordStrings(child);
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'header_macro_invocation' | '_empty_declaration' | '_old_style_function_definition' | 'declaration' | 'function_definition' | 'linkage_specification' | 'preproc_call' | 'preproc_def' | 'preproc_function_def' | 'preproc_include' | 'type_definition'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} statement
+ */
+function headerItem($, statement) {
+  return choice(
+    $.header_macro_invocation,
+    $.function_definition,
+    alias($._old_style_function_definition, $.function_definition),
+    alias(sym('_conditional_function_definition'), $.function_definition),
+    $.linkage_specification,
+    $.declaration,
+    alias(sym('_macro_modified_declaration'), $.declaration),
+    alias(sym('_macro_only_declaration'), $.declaration),
+    alias(sym('_trailing_macro_modified_declaration'), $.declaration),
+    alias(sym('_conditional_declaration'), $.declaration),
+    statement,
+    $.type_definition,
+    $._empty_declaration,
+    alias(sym('preproc_if_in_header'), sym('preproc_if')),
+    alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef')),
+    $.preproc_include,
+    $.preproc_def,
+    $.preproc_function_def,
+    $.preproc_call
+  );
 }
 
 /**
