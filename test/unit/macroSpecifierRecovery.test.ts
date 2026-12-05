@@ -1631,11 +1631,17 @@ test('retains an unnamed annotated parameter from an included header', async () 
   }
 });
 
-test.each(['int', 'long', 'struct S'])('keeps a named parameter after a guarded %s qualifier', async (type) => {
+test.each([
+  ['int', ''],
+  ['int', 'const '],
+  ['long', ''],
+  ['struct S', 'const '],
+  ['WORD', 'const '],
+])('keeps a named parameter after a guarded %s qualifier with prefix %j', async (type, prefix) => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   const tree = parser.parse(
-    `struct S { int member; };\n#define IN\n#define OUT\nvoid f(${type}\n#if FLAG\nconst\n#else\nvolatile\n#endif\nIN OUT value);`
+    `typedef long WORD;\nstruct S { int member; };\n#define IN\n#define OUT\nvoid f(${prefix}${type}\n#if FLAG\nconst\n#else\nvolatile\n#endif\nIN OUT value);`
   )!;
   try {
     expect(tree.rootNode.hasError).toBe(false);

@@ -16406,6 +16406,13 @@
           "type": "SEQ",
           "members": [
             {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_non_macro_declaration_modifiers"
+              }
+            },
+            {
               "type": "FIELD",
               "name": "type",
               "content": {
@@ -16542,6 +16549,13 @@
         {
           "type": "SEQ",
           "members": [
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_non_macro_declaration_modifiers"
+              }
+            },
             {
               "type": "FIELD",
               "name": "type",
@@ -17012,6 +17026,13 @@
         {
           "type": "SEQ",
           "members": [
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_non_macro_declaration_modifiers"
+              }
+            },
             {
               "type": "FIELD",
               "name": "type",
@@ -38167,6 +38188,12 @@
     }
   ],
   "conflicts": [
+    [
+      "_declaration_modifiers",
+      "_marked_parameter_specifiers",
+      "_marked_parameter_abstract_specifiers",
+      "_parameter_modifier_group"
+    ],
     [
       "_parameter_annotation_type",
       "_later_macro_call_expression"

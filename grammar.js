@@ -310,6 +310,12 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [
+          $._declaration_modifiers,
+          $._marked_parameter_specifiers,
+          $._marked_parameter_abstract_specifiers,
+          $._parameter_modifier_group,
+        ],
         [$._parameter_annotation_type, $._later_macro_call_expression],
         [$._parameter_macro_case_type, $._later_macro_call_expression],
         [$._confirmed_type, $._later_macro_call_expression],
@@ -4565,6 +4571,7 @@ function markedParameterSpecifiers($, allowCall) {
     ...(allowCall
       ? [
           seq(
+            repeat($._non_macro_declaration_modifiers),
             field('type', $._non_identifier_type_specifier),
             repeat(seq(gap, $._non_macro_declaration_modifiers)),
             gap,
@@ -4600,6 +4607,7 @@ function markedParameterSpecifiers($, allowCall) {
         ]
       : []),
     seq(
+      repeat($._non_macro_declaration_modifiers),
       field('type', $._parameter_annotation_type),
       repeat(seq(gap, choice($._non_macro_declaration_modifiers, group))),
       repeat1(seq(gap, marker)),
