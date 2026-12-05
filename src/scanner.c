@@ -481,6 +481,7 @@ static bool skip_directive_line(EmptyDirectives *state, TSLexer *lexer) {
     return position.bytes == end;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- This dispatch checks which declaration guards are valid.
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash) {
     EmptyDirectives *state = scanner_directives(scanner);
     int32_t c = lexer->lookahead;
