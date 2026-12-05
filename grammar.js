@@ -273,6 +273,20 @@ module.exports = Object.assign(
 
       conflicts: ($) => [
         [
+          $._parameter_pointer_with_directive,
+          $._parameter_pointer_declarator,
+          $.pointer_declarator,
+          $.abstract_pointer_declarator,
+        ],
+        [$._parameter_pointer_with_directive, $._parameter_pointer_declarator, $.pointer_declarator],
+        [$._parameter_pointer_declarator],
+        [$._declarator, $._parameter_declarator, $._later_macro_call_expression, $.macro_specifier],
+        [$._parameter_declarator, $.type_specifier],
+        [$._declarator, $._parameter_declarator, $.type_specifier],
+        [$._declarator, $._parameter_declarator, $.type_specifier, $.macro_type_specifier],
+        [$._declarator, $._parameter_declarator, $._leading_macro_call_expression, $.macro_specifier],
+        [$._declarator, $._parameter_declarator],
+        [
           $.function_definition,
           $._macro_only_declaration,
           $._macro_declaration_specifiers,
@@ -1729,9 +1743,40 @@ module.exports = Object.assign(
               alias($._parameter_function_declarator, $.function_declarator),
               $.array_declarator,
               $.parenthesized_declarator,
+              alias($._parameter_parenthesized_declarator, $.parenthesized_declarator),
               $.identifier,
               alias(VA_ARG_KEYWORDS, $.identifier)
             )
+          ),
+
+        _parameter_parenthesized_declarator: ($) =>
+          prec.dynamic(
+            3,
+            choice(
+              seq(
+                '(',
+                optional($.ms_call_modifier),
+                repeat1($._parameter_directive),
+                field('declarator', $._parameter_declarator),
+                repeat($._parameter_directive),
+                ')'
+              ),
+              seq(
+                '(',
+                optional($.ms_call_modifier),
+                field('declarator', $._parameter_declarator),
+                repeat1($._parameter_directive),
+                ')'
+              ),
+              seq('(', field('declarator', alias($._parameter_pointer_with_directive, $.pointer_declarator)), ')')
+            )
+          ),
+        _parameter_pointer_with_directive: ($) =>
+          seq(
+            ...pointerDeclaratorHead($),
+            repeat(pointerDeclaratorModifier($)),
+            repeat1($._parameter_directive),
+            field('declarator', $._parameter_declarator)
           ),
 
         // After a first leading marker, a macro-cased name lexes as `_macro_case_identifier`, since the marker may also
@@ -2035,7 +2080,10 @@ module.exports = Object.assign(
           prec.right(
             2,
             seq(
-              field('declarator', $._declarator),
+              field(
+                'declarator',
+                choice($._declarator, alias($._parameter_parenthesized_declarator, $.parenthesized_declarator))
+              ),
               field('parameters', $.parameter_list),
               optional($.gnu_asm_expression),
               repeat($.attribute_specifier)
