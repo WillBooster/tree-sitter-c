@@ -15331,8 +15331,22 @@
             "type": "SEQ",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "_declaration_modifiers"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_declaration_modifiers"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_parameter_modifier_group"
+                    },
+                    "named": true,
+                    "value": "preproc_parameter_group"
+                  }
+                ]
               },
               {
                 "type": "REPEAT",
@@ -15374,8 +15388,22 @@
                 }
               },
               {
-                "type": "SYMBOL",
-                "name": "_non_macro_declaration_modifiers"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_non_macro_declaration_modifiers"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_parameter_modifier_group"
+                    },
+                    "named": true,
+                    "value": "preproc_parameter_group"
+                  }
+                ]
               }
             ]
           }
@@ -27920,6 +27948,133 @@
         }
       ]
     },
+    "_parameter_modifier_group": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_parameter_if"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_non_macro_declaration_modifiers"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_nonconditional_directive"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_parameter_modifier_group"
+                },
+                "named": true,
+                "value": "preproc_parameter_group"
+              }
+            ]
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_parameter_elif"
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_non_macro_declaration_modifiers"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_nonconditional_directive"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_parameter_modifier_group"
+                      },
+                      "named": true,
+                      "value": "preproc_parameter_group"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_preproc_else"
+                  },
+                  "named": false,
+                  "value": "#else"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_non_macro_declaration_modifiers"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_nonconditional_directive"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_parameter_modifier_group"
+                        },
+                        "named": true,
+                        "value": "preproc_parameter_group"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_preproc_endif"
+          },
+          "named": false,
+          "value": "#endif"
+        }
+      ]
+    },
     "_parameter_if": {
       "type": "CHOICE",
       "members": [
@@ -35782,6 +35937,26 @@
     }
   ],
   "conflicts": [
+    [
+      "preproc_if_in_enumerator_directives",
+      "_parameter_if"
+    ],
+    [
+      "_parameter_declaration_specifiers",
+      "_parameter_modifier_group"
+    ],
+    [
+      "_declaration_modifiers",
+      "_parameter_modifier_group"
+    ],
+    [
+      "_parameter_modifier_group",
+      "parameter_list"
+    ],
+    [
+      "preproc_ifdef_in_enumerator_directives",
+      "_parameter_if"
+    ],
     [
       "_declaration_directive",
       "_nonconditional_directive"

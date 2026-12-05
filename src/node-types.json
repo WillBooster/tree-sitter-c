@@ -1711,6 +1711,10 @@
           "named": true
         },
         {
+          "type": "preproc_parameter_group",
+          "named": true
+        },
+        {
           "type": "storage_class_specifier",
           "named": true
         },
@@ -3397,6 +3401,10 @@
           "named": true
         },
         {
+          "type": "preproc_parameter_group",
+          "named": true
+        },
+        {
           "type": "storage_class_specifier",
           "named": true
         },
@@ -4786,6 +4794,14 @@
       "required": true,
       "types": [
         {
+          "type": "attribute_declaration",
+          "named": true
+        },
+        {
+          "type": "attribute_specifier",
+          "named": true
+        },
+        {
           "type": "binary_expression",
           "named": true
         },
@@ -4799,6 +4815,10 @@
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "ms_declspec_modifier",
           "named": true
         },
         {
@@ -4835,6 +4855,14 @@
         },
         {
           "type": "preproc_parameter_group",
+          "named": true
+        },
+        {
+          "type": "storage_class_specifier",
+          "named": true
+        },
+        {
+          "type": "type_qualifier",
           "named": true
         },
         {

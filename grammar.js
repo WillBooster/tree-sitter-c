@@ -283,6 +283,11 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('preproc_if_in_enumerator_directives'), $._parameter_if],
+        [$._parameter_declaration_specifiers, $._parameter_modifier_group],
+        [$._declaration_modifiers, $._parameter_modifier_group],
+        [$._parameter_modifier_group, $.parameter_list],
+        [sym('preproc_ifdef_in_enumerator_directives'), $._parameter_if],
         [$._declaration_directive, $._nonconditional_directive],
         [$._declarator, $._parameter_declarator, $._parameter_suffix_plain, $.type_specifier, $.macro_specifier],
         [$.type_specifier, $._sized_bit_int_type_name, $._sized_bit_int_specifier],
@@ -3166,6 +3171,22 @@ module.exports = Object.assign(
         }),
         _nonconditional_directive: ($) =>
           choice($.preproc_call, $.preproc_include, $.preproc_def, $.preproc_function_def),
+        _parameter_modifier_group: ($) => {
+          const contents = repeat(
+            choice(
+              $._non_macro_declaration_modifiers,
+              $._nonconditional_directive,
+              alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'))
+            )
+          );
+          return seq(
+            $._parameter_if,
+            contents,
+            repeat(seq($._parameter_elif, contents)),
+            optional(seq(preprocessor('else'), contents)),
+            preprocessor('endif')
+          );
+        },
         _parameter_if: ($) =>
           choice(
             seq(preprocessor('if'), $._preproc_expression, alias(token(/\r\n?|\n\r?/), '\n')),
@@ -4162,7 +4183,14 @@ function identifierExcept(words, first, rest) {
 function declarationSpecifiers($, braced = false, marked = false) {
   const directiveGap = repeat(sym('_nonconditional_directive'));
   const specifiers = seq(
-    repeat(marked === 'parameter' ? seq($._declaration_modifiers, directiveGap) : $._declaration_modifiers),
+    repeat(
+      marked === 'parameter'
+        ? seq(
+            choice($._declaration_modifiers, alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'))),
+            directiveGap
+          )
+        : $._declaration_modifiers
+    ),
     ...(braced ? [sym('_braced_function_attribute_start')] : []),
     marked
       ? choice(
@@ -4172,7 +4200,13 @@ function declarationSpecifiers($, braced = false, marked = false) {
       : field('type', $.type_specifier),
     repeat(
       marked === 'parameter'
-        ? seq(directiveGap, $._non_macro_declaration_modifiers)
+        ? seq(
+            directiveGap,
+            choice(
+              $._non_macro_declaration_modifiers,
+              alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'))
+            )
+          )
         : $._non_macro_declaration_modifiers
     )
   );

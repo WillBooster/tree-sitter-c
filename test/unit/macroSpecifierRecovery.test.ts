@@ -1328,3 +1328,26 @@ test('retains a shared function body after conditional suffix attributes', async
     parser.delete();
   }
 });
+
+test('keeps conditional qualifiers with their shared parameter', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    const tree = parser.parse(
+      'int count(\n#if ENABLE\nconst\n#else\nvolatile\n#endif\nint *value, int offset) { return value[offset]; }'
+    )!;
+    try {
+      expect(tree.rootNode.hasError).toBe(false);
+      const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0]!;
+      const group = parameter.descendantsOfType('preproc_parameter_group')[0]!;
+      expect(group.text).toContain('const');
+      expect(group.text).toContain('volatile');
+      expect(parameter.childForFieldName('declarator')?.text).toBe('*value');
+      expect(tree.rootNode.descendantsOfType('parameter_declaration')[1]?.text).toBe('int offset');
+    } finally {
+      tree.delete();
+    }
+  } finally {
+    parser.delete();
+  }
+});
