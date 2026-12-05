@@ -183,6 +183,8 @@ test('keeps storage classes on implicit-int function definitions', async () => {
       ['static', 'x', 'int x;'],
       ['static __inline__', 'int x', ''],
       ['static __attribute__((unused))', 'int x', ''],
+      ['__attribute__((unused))', 'int x', ''],
+      ['__attribute__((unused)) static', 'int x', ''],
     ]) {
       const tree = parser.parse(`${prefix} f(${parameters})
 #pragma boundary
@@ -191,7 +193,8 @@ ${declarations}
       try {
         expect(tree.rootNode.hasError).toBe(false);
         const definition = tree.rootNode.descendantsOfType('function_definition')[0];
-        expect(definition?.descendantsOfType('storage_class_specifier')[0]?.text).toBe('static');
+        if (prefix?.includes('static'))
+          expect(definition?.descendantsOfType('storage_class_specifier')[0]?.text).toBe('static');
         expect(definition?.childForFieldName('declarator')?.text).toBe(`f(${parameters})`);
         expect(definition?.childForFieldName('body')?.text).toBe('{ return x; }');
       } finally {

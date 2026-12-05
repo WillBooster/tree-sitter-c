@@ -8070,20 +8070,55 @@
             "type": "SEQ",
             "members": [
               {
-                "type": "REPEAT",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "storage_class_specifier"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "attribute_specifier"
-                    }
-                  ]
-                }
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "storage_class_specifier"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "storage_class_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_specifier"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "storage_class_specifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "attribute_specifier"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "type": "CHOICE",
@@ -31482,6 +31517,16 @@
     }
   ],
   "conflicts": [
+    [
+      "function_definition",
+      "_guarded_type_specifiers"
+    ],
+    [
+      "function_definition",
+      "_macro_only_declaration",
+      "_macro_declaration_specifiers",
+      "_guarded_type_specifiers"
+    ],
     [
       "function_definition",
       "_macro_only_declaration",
