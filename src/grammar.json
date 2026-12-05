@@ -30479,7 +30479,10 @@
             "_old_style_function_declarator",
             "_braced_macro_function_declarator",
             "parenthesized_declarator",
-            "array_declarator"
+            "array_declarator",
+            "pointer_declarator",
+            "attributed_declarator",
+            "_gnu_attributed_declarator"
           ],
           "scopeField": "parameters",
           "innerField": "declarator"

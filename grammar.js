@@ -252,7 +252,14 @@ module.exports = Object.assign(
             nextScope: '{',
             nextScopeIn: ['parameter_list', '_old_style_parameter_list'],
             nextScopeAt: {
-              rule: [...FUNCTION_DEFINITION_DECLARATORS, 'parenthesized_declarator', 'array_declarator'],
+              rule: [
+                ...FUNCTION_DEFINITION_DECLARATORS,
+                'parenthesized_declarator',
+                'array_declarator',
+                'pointer_declarator',
+                'attributed_declarator',
+                '_gnu_attributed_declarator',
+              ],
               scopeField: 'parameters',
               innerField: 'declarator',
             },
