@@ -2442,10 +2442,7 @@ module.exports = Object.assign(
                   repeat($._nonconditional_directive)
                 )
               ),
-              '[',
-              repeat(choice($.type_qualifier, 'static')),
-              field('size', optional(choice($.expression, '*'))),
-              ']'
+              arraySuffix($)
             )
           ),
 
@@ -2556,16 +2553,7 @@ module.exports = Object.assign(
           seq(field('declarator', $._macro_case_unattributed_declarator), repeat1($.attribute_declaration)),
 
         _macro_case_array_declarator: ($) =>
-          prec(
-            1,
-            seq(
-              field('declarator', $._macro_case_parameter_declarator),
-              '[',
-              repeat(choice($.type_qualifier, 'static')),
-              field('size', optional(choice($.expression, '*'))),
-              ']'
-            )
-          ),
+          prec(1, seq(field('declarator', $._macro_case_parameter_declarator), arraySuffix($))),
 
         _macro_case_function_declarator: ($) =>
           prec.right(
@@ -2821,50 +2809,11 @@ module.exports = Object.assign(
             field('parameters', alias($._old_style_parameter_list, $.parameter_list))
           ),
 
-        array_declarator: ($) =>
-          prec(
-            1,
-            seq(
-              field('declarator', $._declarator),
-              '[',
-              repeat(choice($.type_qualifier, 'static')),
-              field('size', optional(choice($.expression, '*'))),
-              ']'
-            )
-          ),
-        array_field_declarator: ($) =>
-          prec(
-            1,
-            seq(
-              field('declarator', $._field_declarator),
-              '[',
-              repeat(choice($.type_qualifier, 'static')),
-              field('size', optional(choice($.expression, '*'))),
-              ']'
-            )
-          ),
-        array_type_declarator: ($) =>
-          prec(
-            1,
-            seq(
-              field('declarator', $._type_declarator),
-              '[',
-              repeat(choice($.type_qualifier, 'static')),
-              field('size', optional(choice($.expression, '*'))),
-              ']'
-            )
-          ),
+        array_declarator: ($) => prec(1, seq(field('declarator', $._declarator), arraySuffix($))),
+        array_field_declarator: ($) => prec(1, seq(field('declarator', $._field_declarator), arraySuffix($))),
+        array_type_declarator: ($) => prec(1, seq(field('declarator', $._type_declarator), arraySuffix($))),
         abstract_array_declarator: ($) =>
-          prec(
-            1,
-            seq(
-              field('declarator', optional($._abstract_declarator)),
-              '[',
-              repeat(choice($.type_qualifier, 'static')),
-              field('size', optional(choice($.expression, '*'))),
-              ']'
-            )
-          ),
+          prec(1, seq(field('declarator', optional($._abstract_declarator)), arraySuffix($))),
 
         init_declarator: ($) => initDeclaratorRule($, sym('_value_initializer_name')),
         _value_initializer_name: ($) =>
@@ -4839,4 +4788,14 @@ function prepareCGrammar(schema) {
   );
   schema.grammar.rules._header_extra_token_keyword = choice(...words);
   return assertMacroCaseIdentifierSpellsNoKeyword(schema);
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_nonconditional_directive' | 'type_qualifier' | 'expression'>} $ */
+function arraySuffix($) {
+  return seq(
+    '[',
+    repeat(choice($.type_qualifier, 'static', $._nonconditional_directive)),
+    optional(seq(field('size', choice($.expression, '*')), repeat($._nonconditional_directive))),
+    ']'
+  );
 }

@@ -1158,3 +1158,25 @@ test('retains grouped function declarators after a typedef return type', async (
     parser.delete();
   }
 });
+
+test('keeps directives inside conditional array parameter bounds', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const bound of ['\n#line 5\n4', '4\n#line 5\n']) {
+      const tree = parser.parse(`void f(\n#if A\nint a[${bound}]\n#else\nint a[8]\n#endif\n);`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const array = group.descendantsOfType('array_declarator')[0]!;
+        expect(array.childForFieldName('declarator')?.text).toBe('a');
+        expect(array.childForFieldName('size')?.text).toBe('4');
+        expect(array.descendantsOfType('preproc_call')[0]?.text).toBe('#line 5\n');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
