@@ -1,11 +1,13 @@
 # Files that parse without ERROR or MISSING but need a preprocessing form the grammar does not support, so their tree
 # is wrong where that form occurs. script/parse-examples lists them in known-failures.txt as well.
 # An iterator macro with an unbraced body on the next line reads as a declaration with a macro type.
+examples/linux/kernel/irq/debugfs.c
 examples/linux/kernel/kcsan/core.c
 examples/linux/kernel/module/version.c
 examples/linux/kernel/sched/clock.c
 examples/linux/kernel/torture.c
 examples/linux/mm/arch_numa.c
+examples/linux/mm/hugetlb_sysfs.c
 examples/linux/mm/kasan/sw_tags.c
 # A declaration macro with a single argument, such as `static LIST_HEAD(name);`, reads as a macro type without a
 # declarator.

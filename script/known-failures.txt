@@ -457,6 +457,7 @@ examples/linux/kernel/iomem.c
 examples/linux/kernel/irq/autoprobe.c
 examples/linux/kernel/irq/chip.c
 examples/linux/kernel/irq/cpuhotplug.c
+examples/linux/kernel/irq/debugfs.c
 examples/linux/kernel/irq/generic-chip.c
 examples/linux/kernel/irq/handle.c
 examples/linux/kernel/irq/internals.h
@@ -731,6 +732,7 @@ examples/linux/mm/hugetlb.c
 examples/linux/mm/hugetlb_cgroup.c
 examples/linux/mm/hugetlb_cma.c
 examples/linux/mm/hugetlb_internal.h
+examples/linux/mm/hugetlb_sysfs.c
 examples/linux/mm/hugetlb_vmemmap.c
 examples/linux/mm/internal.h
 examples/linux/mm/interval_tree.c
