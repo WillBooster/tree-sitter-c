@@ -195,21 +195,27 @@ module.exports = Object.assign(
     grammar({
       name: 'c',
       nameRoles: {
-        identifiers: ['identifier', 'type_identifier'],
+        identifiers: ['identifier', 'type_identifier', 'preproc_arg'],
+        fileRoles: ['functionMacro', 'terminatedMacro'],
+        requiredUses: ['_confirmed_return_type', '_known_header_macro_name', '_terminated_header_macro_name'],
         uses: {
           type: [
+            '_confirmed_return_type',
             '_parameter_annotation_type',
             '_parameter_macro_case_type',
             'type_specifier',
             '_type_name_specifier',
             '_annotation_type_specifier',
           ],
+          functionMacro: ['_known_header_macro_name'],
+          terminatedMacro: ['_terminated_header_macro_name'],
           value: [
             'expression',
             'macro_specifier',
             '_header_macro_name',
             '_header_split_name',
             '_header_raw_name',
+            '_header_run_name',
             '_implicit_function_name',
             '_declarator',
             '_macro_case_unattributed_declarator',
@@ -242,8 +248,10 @@ module.exports = Object.assign(
             nextScope: '{',
           })),
           { rule: 'enumerator', role: 'value', field: 'name' },
-          { rule: 'preproc_def', field: 'name' },
-          { rule: 'preproc_function_def', field: 'name' },
+          { rule: 'preproc_def', field: 'name', fileScope: true },
+          { rule: '_preproc_undef_directive', field: 'argument', fileScope: true },
+          { rule: '_ordinary_preproc_function_def', role: 'functionMacro', field: 'name' },
+          { rule: '_terminated_preproc_function_def', role: 'terminatedMacro', field: 'name' },
           { rule: '_value_initializer_name', role: 'value', field: 'declarator*' },
           ...['parameter_declaration', '_macro_attribute_parameter'].map((rule) => ({
             rule,
@@ -292,6 +300,79 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_terminated_invocation, $._header_known_raw_call],
+        [$._header_run_name, $._header_terminated_invocation, $._header_known_raw_call],
+        [$._header_run_name, $._header_known_raw_call],
+        [$._header_run_name, $._header_terminated_invocation],
+        [$._known_header_macro_name, $._terminated_header_macro_name, $._header_run_name],
+        [$._confirmed_return_type, $._type_name_specifier],
+        [
+          $._known_header_macro_name,
+          $._terminated_header_macro_name,
+          $._header_run_name,
+          $._header_raw_name,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._macro_type_name,
+        ],
+        [
+          $._known_header_macro_name,
+          $._terminated_header_macro_name,
+          $._header_run_name,
+          $._header_raw_name,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $._macro_type_name,
+        ],
+        [
+          $._header_run_name,
+          $._header_raw_name,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._macro_type_name,
+        ],
+        [
+          $._header_run_name,
+          $._header_raw_name,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $._macro_type_name,
+        ],
+        [$._gnu_suffix_body, $.function_declarator, $._parameter_function_declarator],
+        [$._parameter_pointer_declarator, $.pointer_declarator, $._initialized_pointer_declarator],
+        [
+          $._parameter_pointer_with_directive,
+          $._parameter_pointer_declarator,
+          $.pointer_declarator,
+          $.abstract_pointer_declarator,
+          $._initialized_pointer_declarator,
+        ],
+        [
+          $._parameter_pointer_with_directive,
+          $._parameter_pointer_declarator,
+          $.pointer_declarator,
+          $._initialized_pointer_declarator,
+        ],
+        [$._declarator, $._parameter_suffix_plain, $.macro_specifier],
+        [
+          $._header_named_parameter,
+          $._type_name_specifier,
+          $._macro_initialized_declaration,
+          $._explicit_macro_type_argument,
+        ],
+        [$._header_variadic_arguments, $._header_following_keyword_arguments],
+        [$._header_variadic_arguments, $._header_following_keyword_arguments, $.argument_list],
+        [$._header_split_invocation, $._header_following_raw_call],
         [$._header_named_parameter, $.sized_type_specifier],
         [$._header_named_parameter, $._sized_type_name, $.sized_type_specifier],
         [$._header_named_parameter, $._type_name_specifier, $._sized_bit_int_type_name, $._sized_bit_int_specifier],
@@ -301,7 +382,6 @@ module.exports = Object.assign(
         [$._header_named_parameter, $._type_name_specifier, $._explicit_macro_type_argument],
         [$._header_variadic_arguments, $._header_keyword_evidence],
         [$._header_raw_name, $._header_split_name],
-        [$._header_variadic_successor, $._header_invocation_successor],
         [$.abstract_function_declarator, $.parameter_declaration],
         [$._parameter_annotation_marker, $._parameter_post_type_marker],
         [$._parameter_declaration_specifiers, $._parameter_post_type_marker],
@@ -1335,9 +1415,12 @@ module.exports = Object.assign(
         sym('_old_style_declarations_start'),
         sym('_typed_old_style_declarations_start'),
         sym('_old_style_body_semicolon'),
+        sym('_terminated_preproc_arg'),
+        sym('_preproc_undef'),
       ],
 
       mergeableExternals: () => [
+        sym('_preproc_undef'),
         sym('_preproc_if'),
         sym('_preproc_ifdef'),
         sym('_preproc_ifndef'),
@@ -1423,20 +1506,13 @@ module.exports = Object.assign(
         header_macro_invocation: ($) => headerInvocation($, $._header_macro_name, -10),
         _header_line_invocation: ($) => seq($.header_macro_invocation, alias(token(/\r\n?|\n\r?/), '\n')),
         _header_split_invocation: ($) => headerInvocation($, $._header_split_name, 1),
-        _header_variadic_successor: ($) =>
-          prec.dynamic(
-            30,
-            seq(
-              repeat1(
-                seq(
-                  alias($._header_split_invocation, $.header_macro_invocation),
-                  optional(alias(token(/\r\n?|\n\r?/), '\n'))
-                )
-              ),
-              alias($._header_variadic_statement, $.expression_statement)
-            )
-          ),
+        _known_header_macro_name: ($) => $.identifier,
+        _terminated_header_macro_name: ($) => $.identifier,
+        _header_run_name: ($) => choice($._known_header_macro_name, $._terminated_header_macro_name, $.identifier),
+        _header_run_invocation: ($) => headerInvocation($, $._header_run_name, 1),
+        _header_terminated_invocation: ($) => headerInvocation($, $._terminated_header_macro_name, 1),
         _header_variadic_statement: ($) => seq(alias($._header_variadic_call, $.call_expression), ';'),
+        _header_empty_statement: () => prec.dynamic(35, ';'),
         _header_variadic_call: ($) =>
           seq(
             field('function', $._header_raw_name),
@@ -1459,21 +1535,22 @@ module.exports = Object.assign(
             ')'
           );
         },
-        _header_invocation_successor: ($) =>
-          choice(
-            $._header_variadic_successor,
-            prec.dynamic(
-              30,
+        _header_invocation_successor: ($) => {
+          const between = repeat(
+            choice(
+              $._nonconditional_directive,
+              alias(sym('preproc_if_in_header'), sym('preproc_if')),
+              alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef'))
+            )
+          );
+          /** @param {import('@willbooster/web-tree-sitter/dsl').Rule} invocation */
+          const item = (invocation) =>
+            seq(alias(invocation, $.header_macro_invocation), optional(alias(token(/\r\n?|\n\r?/), '\n')), between);
+          return prec.dynamic(
+            30,
+            choice(
               seq(
-                alias($._header_split_invocation, $.header_macro_invocation),
-                optional(alias(token(/\r\n?|\n\r?/), '\n')),
-                repeat(
-                  choice(
-                    $._nonconditional_directive,
-                    alias(sym('preproc_if_in_header'), sym('preproc_if')),
-                    alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef'))
-                  )
-                ),
+                repeat1(item($._header_run_invocation)),
                 choice(
                   $.declaration,
                   $.function_definition,
@@ -1482,17 +1559,34 @@ module.exports = Object.assign(
                   $.type_definition,
                   alias($._macro_modified_declaration, $.declaration),
                   alias($._conditional_declaration, $.declaration),
-                  alias($._header_following_call_statement, $.expression_statement)
+                  alias($._header_following_call_statement, $.expression_statement),
+                  alias($._header_variadic_statement, $.expression_statement)
                 )
+              ),
+              seq(
+                repeat(item($._header_run_invocation)),
+                item($._header_terminated_invocation),
+                alias($._header_empty_statement, $.expression_statement)
               )
             )
-          ),
+          );
+        },
+        _confirmed_return_type: ($) => $._type_identifier,
+        _confirmed_return_descriptor: ($) => field('type', $._confirmed_return_type),
         _macro_return_type: ($) =>
           prec.dynamic(
             4,
             seq(
               field('name', choice($._macro_type_name, alias(VA_ARG_KEYWORDS, $.identifier))),
               choice(
+                prec.dynamic(
+                  58,
+                  seq('(', field('type', alias($._confirmed_return_descriptor, $.type_descriptor)), ')')
+                ),
+                prec.dynamic(
+                  58,
+                  seq('(', field('type', alias($._explicit_macro_type_argument, $.type_descriptor)), ')')
+                ),
                 seq('(', field('type', $.type_descriptor), ')'),
                 field('arguments', alias($._raw_string_macro_type_arguments, $.argument_list))
               )
@@ -1520,8 +1614,20 @@ module.exports = Object.assign(
         _header_raw_name: ($) => prec.dynamic(8, $.identifier),
         _header_raw_statement: ($) =>
           prec.dynamic(12, seq(alias($._header_following_raw_call, $.call_expression), ';')),
+        _header_known_raw_call: ($) =>
+          seq(
+            field('function', prec.dynamic(20, choice($._known_header_macro_name, $._terminated_header_macro_name))),
+            field('arguments', alias($._header_token_arguments, $.argument_list))
+          ),
         _header_following_call_statement: ($) =>
-          seq(choice($.call_expression, alias($._header_following_raw_call, $.call_expression)), ';'),
+          seq(
+            choice(
+              $.call_expression,
+              alias($._header_following_raw_call, $.call_expression),
+              alias($._header_known_raw_call, $.call_expression)
+            ),
+            ';'
+          ),
         _header_following_keyword_arguments: ($) =>
           seq(
             '(',
@@ -1786,15 +1892,10 @@ module.exports = Object.assign(
             sym('_preproc_newline')
           ),
 
-        preproc_function_def: ($) =>
-          seq(
-            preprocessor('define'),
-            field('name', alias(sym('_preproc_function_name'), $.identifier)),
-            field('parameters', $.preproc_params),
-            repeat(choice($.comment, $.pragma_operator)),
-            optional(seq(field('value', $._macro_replacement), repeat(choice($.comment, $.pragma_operator)))),
-            sym('_preproc_newline')
-          ),
+        preproc_function_def: ($) => choice($._terminated_preproc_function_def, $._ordinary_preproc_function_def),
+        _ordinary_preproc_function_def: ($) => preprocFunctionDefinition($, $._macro_replacement),
+        _terminated_preproc_function_def: ($) =>
+          preprocFunctionDefinition($, alias(sym('_terminated_preproc_arg'), $.preproc_arg), true),
 
         _invalid_raw_argument: ($) =>
           seq(alias(sym('_unterminated_raw_arg'), $.preproc_arg), sym('_raw_argument_boundary'), token.immediate('"')),
@@ -1803,8 +1904,17 @@ module.exports = Object.assign(
 
         preproc_params: ($) => seq(alias($._preproc_lparen, '('), commaSep(choice($.identifier, '...')), ')'),
 
+        _preproc_undef_directive: ($) =>
+          seq(
+            field('directive', alias(sym('_preproc_undef'), sym('preproc_directive'))),
+            repeat(choice($.comment, $.pragma_operator)),
+            field('argument', alias($.identifier, $.preproc_arg)),
+            repeat(choice($.comment, $.pragma_operator)),
+            sym('_preproc_newline')
+          ),
         preproc_call: ($) =>
           choice(
+            $._preproc_undef_directive,
             preprocCall(
               $,
               alias(sym('_preproc_pragma'), sym('preproc_directive')),
@@ -4378,6 +4488,23 @@ function parameterDirectivesBeforeGroups(rule) {
     return { ...rule, members: rule.members.map(parameterDirectivesBeforeGroups) };
   }
   return rule;
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'comment' | 'pragma_operator' | 'identifier' | 'preproc_params'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} replacement
+ * @param {boolean} required
+ */
+function preprocFunctionDefinition($, replacement, required = false) {
+  const value = seq(field('value', replacement), repeat(choice($.comment, $.pragma_operator)));
+  return seq(
+    preprocessor('define'),
+    field('name', alias(sym('_preproc_function_name'), $.identifier)),
+    field('parameters', $.preproc_params),
+    repeat(choice($.comment, $.pragma_operator)),
+    required ? value : optional(value),
+    sym('_preproc_newline')
+  );
 }
 
 /**

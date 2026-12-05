@@ -32,9 +32,9 @@ checksum = "d0af592be68c579aa78a16846bd19422978c3c52e438523d45ff5d1bff1f9d4a"
 
 [[package]]
 name = "willbooster-tree-sitter"
-version = "31.0.0"
+version = "31.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c5540457c5f5fe264272c77417523acb5fa0be1a64fcf17e08791f98cd574159"
+checksum = "b28b2aa86f2e9a66a8f3e4a663a55c8bed28ace5a9026ffefdfb73f292c78d32"
 dependencies = [
  "cc",
  "tree-sitter-language",

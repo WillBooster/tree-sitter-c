@@ -145,7 +145,13 @@ test('keeps earlier calls before later arithmetic arguments', async () => {
         expect(first?.childForFieldName('name')?.text).toBe('F');
         expect(first?.childForFieldName('arguments')?.text).toBe('(name)');
         expect(
-          tree.rootNode.descendantsOfType('call_expression').some((node) => node.text === `G(${argumentsText})`)
+          tree.rootNode
+            .descendantsOfType(['call_expression', 'header_macro_invocation'])
+            .some(
+              (node) =>
+                node.text === `G(${argumentsText})` &&
+                node.childForFieldName('arguments')?.text === `(${argumentsText})`
+            )
         ).toBe(true);
         expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
       } finally {
@@ -1070,7 +1076,7 @@ test('preserves raw keyword arguments and separators at each header call site', 
               tree.rootNode.descendantsOfType('header_macro_invocation').some((node) => node.text === 'F(name)')
             ).toBe(true);
           const parsed = tree.rootNode
-            .descendantsOfType('call_expression')
+            .descendantsOfType(['call_expression', 'header_macro_invocation'])
             .find((node) => node.text === `G(${argument})`);
           expect(parsed?.childForFieldName('arguments')?.text).toBe(`(${argument})`);
           expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
@@ -1467,6 +1473,41 @@ test('retains variadic macro arguments after a header invocation', async () => {
       }
     }
   } finally {
+    parser.delete();
+  }
+});
+
+test('keeps macro call boundaries and typedefs across directives', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(`typedef int T;
+#define T(x) int x;
+#define DECL(x) int x;
+DECL(first)
+DECL(second)
+DECL(third)
+#line 99
+;
+#undef T
+T (value);
+`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('header_macro_invocation').map((node) => node.text)).toEqual([
+      'DECL(first)',
+      'DECL(second)',
+      'DECL(third)',
+    ]);
+    expect(tree.rootNode.descendantsOfType('preproc_call').map((node) => node.text.trim())).toEqual([
+      '#line 99',
+      '#undef T',
+    ]);
+    expect(tree.rootNode.descendantsOfType('expression_statement').map((node) => node.text)).toContain(';');
+    const declaration = tree.rootNode.namedChildren.at(-1);
+    expect(declaration?.childForFieldName('type')?.text).toBe('T');
+    expect(declaration?.childForFieldName('declarator')?.text).toBe('(value)');
+  } finally {
+    tree.delete();
     parser.delete();
   }
 });

@@ -1,3 +1,4 @@
+// code-gauge-allow-file fileNcss -- Directive facts and token dispatch share the same reader and state.
 #ifndef TREE_SITTER_C_DIRECTIVE_FACTS_H_
 #define TREE_SITTER_C_DIRECTIVE_FACTS_H_
 
@@ -41,7 +42,7 @@ typedef struct {
 } EmptyDirectives;
 
 typedef struct {
-    TSSymbol include, define, preproc_if, ifdef, ifndef, preproc_else, elif, elifdef, elifndef, endif, pragma, directive;
+    TSSymbol include, define, preproc_if, ifdef, ifndef, preproc_else, elif, elifdef, elifndef, endif, pragma, undefine, directive;
 } PreprocDirectiveSymbols;
 
 static bool empty_directives_skip_prefix(TSLexer *lexer);
@@ -177,7 +178,7 @@ static bool empty_directives_select_symbol(const char *word, const PreprocDirect
         return true;
     }
     bool can_fallback = specific == symbols->directive || specific == symbols->define ||
-        specific == symbols->include || specific == symbols->pragma;
+        specific == symbols->include || specific == symbols->pragma || specific == symbols->undefine;
     if (can_fallback && valid_symbols[symbols->directive]) {
         *result = symbols->directive;
         return true;
@@ -186,6 +187,7 @@ static bool empty_directives_select_symbol(const char *word, const PreprocDirect
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Maps each fixed directive keyword spelling to its external token slot.
+// code-gauge-allow functionNcss -- Directive keywords share one spelling-to-token dispatch.
 static TSSymbol empty_directives_keyword_symbol(const char *word, const PreprocDirectiveSymbols *symbols) {
     switch (word[0]) {
         case 'd':
@@ -203,6 +205,8 @@ static TSSymbol empty_directives_keyword_symbol(const char *word, const PreprocD
             if (strcmp(word, "ifndef") == 0) return symbols->ifndef;
             if (strcmp(word, "include") == 0) return symbols->include;
             return symbols->directive;
+        case 'u':
+            return strcmp(word, "undef") == 0 ? symbols->undefine : symbols->directive;
         case 'p':
             return strcmp(word, "pragma") == 0 ? symbols->pragma : symbols->directive;
         default:

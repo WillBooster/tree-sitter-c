@@ -55,6 +55,8 @@ enum TokenType {
     OLD_STYLE_DECLARATIONS_START,
     TYPED_OLD_STYLE_DECLARATIONS_START,
     OLD_STYLE_BODY_SEMICOLON,
+    TERMINATED_PREPROC_ARG,
+    PREPROC_UNDEF,
     TOKEN_COUNT
 };
 
@@ -70,6 +72,7 @@ static const PreprocDirectiveSymbols directive_symbols = {
     .elifndef = PREPROC_ELIFNDEF,
     .endif = PREPROC_ENDIF,
     .pragma = PREPROC_PRAGMA,
+    .undefine = PREPROC_UNDEF,
     .directive = PREPROC_DIRECTIVE,
 };
 
@@ -286,7 +289,7 @@ static inline bool any_preproc_body_valid(const bool *valid_symbols) {
     uint16_t raw = 0;
     memcpy(&head, valid_symbols + PREPROC_ARG, 5);
     memcpy(&raw, valid_symbols + GNU_RAW_STRING_BODY, 2);
-    return (head | raw) != 0 || valid_symbols[RAW_ARGUMENT_BOUNDARY];
+    return (head | raw) != 0 || valid_symbols[RAW_ARGUMENT_BOUNDARY] || valid_symbols[TERMINATED_PREPROC_ARG];
 }
 
 static inline bool any_attribute_valid(const bool *valid_symbols) {
@@ -314,8 +317,9 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 44, "update the extras mask and scanner dispatch when changing external tokens");
-    return !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 46, "update the extras mask and scanner dispatch when changing external tokens");
+    return !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] &&
+        !valid_symbols[PREPROC_UNDEF] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
 // Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since
@@ -537,6 +541,16 @@ static bool scan_argument_bounds(const EmptyDirectives *state, TSLexer *lexer, c
     return scan_recorded_directive_argument(state, lexer, invalid, boundary, valid ? argument : 0);
 }
 
+static bool scan_preproc_argument(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode,
+                                  TSSymbol fallback, bool allow_fallback, bool allow_terminated) {
+    bool ends_semicolon = false;
+    if (!scan_preproc_arg(lexer, consumed_backslash, mode, &ends_semicolon)) return false;
+    if (ends_semicolon && allow_terminated) lexer->result_symbol = TERMINATED_PREPROC_ARG;
+    else if (allow_fallback) lexer->result_symbol = fallback;
+    else return false;
+    return true;
+}
+
 // code-gauge-allow functionCognitiveComplexity -- External-token validity selects one preprocessor lexing mode and preserves its token range.
 // code-gauge-allow functionNcss -- External-token validity selects one preprocessor lexing mode and preserves its token range.
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols) {
@@ -545,6 +559,8 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
         valid_symbols[PREPROC_ARG], valid_symbols[PREPROC_DIRECTIVE_ARG], valid_symbols[PREPROC_LPAREN]);
     TSSymbol argument_symbol = directive_text ? PREPROC_DIRECTIVE_ARG : PREPROC_ARG;
     bool argument_valid = valid_symbols[PREPROC_ARG] || directive_text;
+    bool terminated_valid = valid_symbols[TERMINATED_PREPROC_ARG];
+    bool any_argument_valid = argument_valid || terminated_valid;
     if (scan_argument_bounds(state, lexer, valid_symbols, argument_symbol, argument_valid)) return true;
     while (valid_symbols[PREPROC_LPAREN] && lexer->lookahead == '\\') {
         lexer->advance(lexer, true);
@@ -565,8 +581,8 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
             lexer->advance(lexer, false);
             lexer->mark_end(lexer);
             if (!scan_preproc_newline(lexer, true)) {
-                lexer->result_symbol = argument_symbol;
-                return argument_valid && scan_preproc_arg(lexer, true, argument_mode);
+                return any_argument_valid && scan_preproc_argument(
+                    lexer, true, argument_mode, argument_symbol, argument_valid, terminated_valid);
             }
         }
         if (pragma_eof(lexer) || scan_preproc_newline(lexer, false)) {
@@ -575,9 +591,8 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
             return true;
         }
     }
-    if (argument_valid) {
-        lexer->result_symbol = argument_symbol;
-        return scan_preproc_arg(lexer, false, argument_mode);
+    if (any_argument_valid) {
+        return scan_preproc_argument(lexer, false, argument_mode, argument_symbol, argument_valid, terminated_valid);
     }
     lexer->result_symbol = PRAGMA_OPERATOR;
     return valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state) &&
