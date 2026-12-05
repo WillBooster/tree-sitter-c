@@ -166,9 +166,10 @@ static bool scan_old_style_declarations_start(TSLexer *lexer) {
     lexer->mark_end(lexer);
     lexer->result_symbol = OLD_STYLE_DECLARATIONS_START;
     if (!scan_pragma_spacing(lexer)) return false;
-    char word[8] = {0};
+    char word[16] = {0};
     MacroName first = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     if (!scan_macro_name(lexer, &first)) return false;
+    if (first.ascii && !strcmp(word, "register")) return true;
     if (first.ascii && (!strcmp(word, "extern") || !strcmp(word, "typedef"))) return false;
     if (!scan_pragma_spacing(lexer)) return true;
     char modifier[32] = {0};
@@ -176,7 +177,9 @@ static bool scan_old_style_declarations_start(TSLexer *lexer) {
     if (!scan_macro_name(lexer, &second) || !scan_pragma_spacing(lexer) || lexer->lookahead != '(') return true;
     if (second.ascii && (!strcmp(modifier, "__attribute__") || !strcmp(modifier, "__attribute") || !strcmp(modifier, "register") ||
         function_macro_word_in(modifier, conditional_macro_type_qualifiers,
-                               sizeof(conditional_macro_type_qualifiers) / sizeof(*conditional_macro_type_qualifiers)))) return true;
+                               sizeof(conditional_macro_type_qualifiers) / sizeof(*conditional_macro_type_qualifiers)) ||
+        function_macro_word_in(modifier, function_macro_type_keywords,
+                               sizeof(function_macro_type_keywords) / sizeof(*function_macro_type_keywords)))) return true;
     lexer->advance(lexer, false);
     return !scan_pragma_spacing(lexer) || lexer->lookahead != '(';
 }
