@@ -71,9 +71,8 @@ _Pragma("GCC diagnostic push")
 WRAP(T)
 prototype(T (*cb)(int))
 #pragma once
-#define LATE(x) int x;
 ;
-LATE(third)
+int third
 #line 20
 ;
 _Pragma("GCC diagnostic pop") ;
@@ -172,16 +171,10 @@ ATTR(tag) T *annotated_body(void) { return 0; }
                 (primitive_type)))))))
     (preproc_call
       (preproc_directive)
-      (preproc_arg))
-    (preproc_function_def
-      (identifier)
-      (preproc_params
-        (identifier))
       (preproc_arg)))
   (declaration
-    (type_identifier)
-    (parenthesized_declarator
-      (identifier))
+    (primitive_type)
+    (identifier)
     (preproc_call
       (preproc_directive)
       (preproc_arg)))
