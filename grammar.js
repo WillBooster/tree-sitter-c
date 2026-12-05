@@ -3603,7 +3603,6 @@ function macroAttributeRule($, context) {
 }
 
 /**
- * The statement kinds that start without a label, other than `macro_block_statement`, which file scope leaves out.
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'compound_statement' | 'expression_statement' | 'if_statement' | 'defer_statement' | 'switch_statement' | 'do_statement' | 'while_statement' | 'for_statement' | 'return_statement' | 'break_statement' | 'continue_statement' | 'goto_statement' | 'seh_try_statement' | 'seh_leave_statement'>} $
  * @param {boolean} includeCompound
  */
