@@ -87,11 +87,9 @@ examples/linux/kernel/time/tick-broadcast.c
 examples/linux/kernel/time/tick-internal.h
 examples/linux/kernel/trace/trace_snapshot.c
 examples/linux/kernel/watchdog_perf.c
-examples/linux/mm/cma.c
 examples/linux/mm/damon/lru_sort.c
 examples/linux/mm/debug_page_alloc.c
 examples/linux/mm/kmsan/core.c
 examples/linux/mm/kmsan/report.c
 examples/linux/mm/memtest.c
 examples/linux/mm/page_table_check.c
-examples/zephyr/kernel/init.c

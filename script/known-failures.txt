@@ -732,7 +732,6 @@ examples/linux/mm/backing-dev.c
 examples/linux/mm/balloon.c
 examples/linux/mm/bpf_memcontrol.c
 examples/linux/mm/char-mem.c
-examples/linux/mm/cma.c
 examples/linux/mm/cma_debug.c
 examples/linux/mm/collapse.h
 examples/linux/mm/compaction.c
@@ -1304,7 +1303,6 @@ examples/zephyr/kernel/include/ksched.h
 examples/zephyr/kernel/include/timeout_q.h
 examples/zephyr/kernel/include/usage.h
 examples/zephyr/kernel/include/wait_q.h
-examples/zephyr/kernel/init.c
 examples/zephyr/kernel/mailbox.c
 examples/zephyr/kernel/mmu.c
 examples/zephyr/kernel/msg_q.c
