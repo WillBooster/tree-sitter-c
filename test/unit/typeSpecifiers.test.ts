@@ -67,12 +67,18 @@ test('keeps directive-separated declarators and initializers together', async ()
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   const source = `int f(void)
 #pragma boundary
-__attribute__((unused)), g(void);
+__attribute__((unused)),
+#pragma other
+g(void);
 int h(void);
 void test(void) {
   int x
 #pragma boundary
-  __attribute__((unused)) = 1, y = 2;
+  __attribute__((unused)) =
+#pragma value
+  1,
+#pragma next
+  y = 2;
 }`;
   const tree = parser.parse(source)!;
   try {
@@ -87,7 +93,7 @@ void test(void) {
       'function_declarator',
     ]);
     expect(tree.rootNode.descendantsOfType('init_declarator').map((node) => node.text)).toEqual([
-      'x\n#pragma boundary\n  __attribute__((unused)) = 1',
+      'x\n#pragma boundary\n  __attribute__((unused)) =\n#pragma value\n  1',
       'y = 2',
     ]);
   } finally {

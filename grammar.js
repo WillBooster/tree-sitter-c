@@ -1242,17 +1242,17 @@ module.exports = Object.assign(
             repeat(choice($._non_macro_declaration_modifiers, $._conditional_macro_specifier))
           ),
 
-        _declaration_declarators: () => commaSep1(sym('_ordinary_item')),
+        _declaration_declarators: () => declaratorList(sym('_ordinary_item')),
         _ordinary_item: ($) => seq(field('declarator', declarationItems($).item), repeat(declarationDirectiveTail())),
         // A list with an initialized item cannot be a call, so every item of it keeps the marked group's precedence.
         _statement_declaration_declarators: ($) =>
           choice(
-            commaSep1(sym('_statement_ordinary_item')),
+            declaratorList(sym('_statement_ordinary_item')),
             seq(
-              repeat(seq(sym('_ordinary_item'), ',')),
+              repeat(seq(sym('_ordinary_item'), ',', repeat(sym('_declaration_directive')))),
               field('declarator', $.init_declarator),
               repeat(declarationDirectiveTail()),
-              repeat(seq(',', sym('_ordinary_item')))
+              repeat(seq(',', repeat(sym('_declaration_directive')), sym('_ordinary_item')))
             )
           ),
         _statement_ordinary_item: ($) =>
@@ -3448,6 +3448,11 @@ function declaratorWithDirectives(declarator) {
   return seq(field('declarator', declarator), repeat1(declarationDirectiveTail()));
 }
 
+/** @param {import('@willbooster/web-tree-sitter/dsl').Rule} item */
+function declaratorList(item) {
+  return seq(item, repeat(seq(',', repeat(sym('_declaration_directive')), item)));
+}
+
 function declarationDirectiveTail() {
   return prec.right(
     1,
@@ -3562,8 +3567,12 @@ function declarationItems(
   );
   const declaratorItem = seq(field('declarator', item), repeat(declarationDirectiveTail()));
   const list = bareMarkerInitializer
-    ? seq(field('declarator', initialized), repeat(declarationDirectiveTail()), repeat(seq(',', declaratorItem)))
-    : commaSep1(declaratorItem);
+    ? seq(
+        field('declarator', initialized),
+        repeat(declarationDirectiveTail()),
+        repeat(seq(',', repeat(sym('_declaration_directive')), declaratorItem))
+      )
+    : declaratorList(declaratorItem);
   return { item, list };
 }
 
@@ -3576,6 +3585,7 @@ function initDeclaratorRule($, declaratorField) {
     declaratorField,
     repeat(declarationDirectiveTail()),
     '=',
+    repeat(sym('_declaration_directive')),
     field('value', choice($.initializer_list, $.expression))
   );
 }
