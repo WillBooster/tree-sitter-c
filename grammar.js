@@ -3356,13 +3356,13 @@ function ordinaryFunctionDefinition($, specifiers, declarator) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_declaration_specifiers' | '_parameter_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_declaration_specifiers' | '_parameter_declarator' | 'attribute_specifier'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule | string} terminator
  */
 function oldStyleParameterDeclaration($, terminator) {
   return seq(
     prec.dynamic(1, $._parameter_declaration_specifiers),
-    commaSep1(field('declarator', $._parameter_declarator)),
+    commaSep1(seq(field('declarator', $._parameter_declarator), repeat($.attribute_specifier))),
     repeat(sym('_declaration_directive')),
     terminator
   );
