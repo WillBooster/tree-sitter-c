@@ -1034,3 +1034,52 @@ test('keeps ungrouped pointers outside attributed array suffixes', async () => {
     parser.delete();
   }
 });
+
+test('preserves raw keyword arguments and separators at each header call site', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const argument of [
+      '(int)',
+      '(struct)',
+      '(void)',
+      '(size_t)',
+      '(x[static 2])',
+      '((x[const 2]))',
+      'sizeof, _test',
+      'sizeof,\t_test',
+      'sizeof, /* note */ _test',
+      '_test, _Generic',
+      '__asm__ volatile, _test',
+    ]) {
+      for (const context of ['adjacent', 'branch', 'independent']) {
+        const call = `G(${argument});`;
+        const items =
+          context === 'adjacent'
+            ? `F(name)\n${call}`
+            : context === 'branch'
+              ? `F(name)\n#if WIDE\n${call}\n#endif`
+              : call;
+        const tree = parser.parse(
+          `#define F(n) extern int n;\n#define G(...) extern int result;\n${items}\nint following(void);`
+        )!;
+        try {
+          expect(tree.rootNode.hasError).toBe(false);
+          if (context !== 'independent')
+            expect(
+              tree.rootNode.descendantsOfType('header_macro_invocation').some((node) => node.text === 'F(name)')
+            ).toBe(true);
+          const parsed = tree.rootNode
+            .descendantsOfType('call_expression')
+            .find((node) => node.text === `G(${argument})`);
+          expect(parsed?.childForFieldName('arguments')?.text).toBe(`(${argument})`);
+          expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+        } finally {
+          tree.delete();
+        }
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

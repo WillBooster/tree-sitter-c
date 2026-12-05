@@ -714,12 +714,132 @@
           "value": "("
         },
         {
-          "type": "SYMBOL",
-          "name": "_header_keyword_content"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "primitive_type"
+              },
+              "named": true,
+              "value": "identifier"
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "_header_call_operand"
+                          },
+                          {
+                            "type": "BLANK"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "STRING",
+                        "value": ","
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_header_keyword_operand"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": ","
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "_header_call_operand"
+                          },
+                          {
+                            "type": "BLANK"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "STRING",
           "value": ")"
+        }
+      ]
+    },
+    "_header_call_operand": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "expression"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_explicit_macro_type_argument"
+          },
+          "named": true,
+          "value": "type_descriptor"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_header_keyword_operand"
+        }
+      ]
+    },
+    "_header_keyword_operand": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "struct"
+              },
+              {
+                "type": "STRING",
+                "value": "union"
+              },
+              {
+                "type": "STRING",
+                "value": "enum"
+              }
+            ]
+          },
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_header_keyword_content"
         }
       ]
     },
@@ -789,6 +909,18 @@
           "type": "SEQ",
           "members": [
             {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
               "type": "STRING",
               "value": "["
             },
@@ -840,41 +972,76 @@
       ]
     },
     "_header_following_raw_call": {
-      "type": "SEQ",
+      "type": "CHOICE",
       "members": [
         {
-          "type": "FIELD",
-          "name": "function",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_header_raw_name"
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "arguments",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "function",
+              "content": {
                 "type": "SYMBOL",
-                "name": "argument_list"
-              },
-              {
+                "name": "_header_split_name"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "arguments",
+              "content": {
                 "type": "ALIAS",
                 "content": {
-                  "type": "PREC_DYNAMIC",
-                  "value": -2,
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_header_following_keyword_arguments"
-                  }
+                  "type": "SYMBOL",
+                  "name": "_header_token_arguments"
                 },
                 "named": true,
                 "value": "argument_list"
               }
-            ]
-          }
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "function",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_header_raw_name"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "arguments",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "PREC_DYNAMIC",
+                    "value": 24,
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "argument_list"
+                    }
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PREC_DYNAMIC",
+                      "value": -2,
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_header_following_keyword_arguments"
+                      }
+                    },
+                    "named": true,
+                    "value": "argument_list"
+                  }
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -34524,6 +34691,99 @@
     }
   ],
   "conflicts": [
+    [
+      "_header_raw_name",
+      "_header_macro_name",
+      "_header_split_name",
+      "type_specifier",
+      "expression",
+      "_macro_type_name"
+    ],
+    [
+      "_header_following_piece",
+      "_header_other_group"
+    ],
+    [
+      "_header_keyword_evidence",
+      "_header_other_group",
+      "expression"
+    ],
+    [
+      "_header_following_keyword_arguments",
+      "_header_token_group",
+      "_type_name_specifier"
+    ],
+    [
+      "_header_following_piece",
+      "_header_token_group"
+    ],
+    [
+      "_header_keyword_evidence",
+      "_header_token_group",
+      "_type_name_specifier",
+      "expression"
+    ],
+    [
+      "_header_following_keyword_arguments",
+      "_header_token_group",
+      "_explicit_macro_type_argument"
+    ],
+    [
+      "_header_keyword_operand",
+      "_header_token_keyword"
+    ],
+    [
+      "_header_following_keyword_arguments",
+      "_header_token_group",
+      "argument_list"
+    ],
+    [
+      "_header_call_operand",
+      "comma_expression"
+    ],
+    [
+      "_header_keyword_operand",
+      "_type_name_specifier"
+    ],
+    [
+      "_header_call_operand",
+      "argument_list"
+    ],
+    [
+      "_header_following_keyword_arguments",
+      "_header_call_operand"
+    ],
+    [
+      "_header_keyword_operand",
+      "_explicit_macro_type_argument"
+    ],
+    [
+      "_header_following_keyword_arguments",
+      "argument_list"
+    ],
+    [
+      "_header_keyword_evidence",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "expression"
+    ],
+    [
+      "_header_keyword_evidence",
+      "expression"
+    ],
+    [
+      "_header_keyword_evidence",
+      "_type_name_specifier",
+      "expression"
+    ],
+    [
+      "_header_following_keyword_arguments",
+      "_type_name_specifier"
+    ],
+    [
+      "_header_following_keyword_arguments",
+      "_explicit_macro_type_argument"
+    ],
     [
       "_parameter_declarator",
       "_parameter_suffix_with_directive",

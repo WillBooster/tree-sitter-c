@@ -282,6 +282,33 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [
+          $._header_raw_name,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._macro_type_name,
+        ],
+        [$._header_following_piece, $._header_other_group],
+        [$._header_keyword_evidence, $._header_other_group, $.expression],
+        [$._header_following_keyword_arguments, $._header_token_group, $._type_name_specifier],
+        [$._header_following_piece, $._header_token_group],
+        [$._header_keyword_evidence, $._header_token_group, $._type_name_specifier, $.expression],
+        [$._header_following_keyword_arguments, $._header_token_group, $._explicit_macro_type_argument],
+        [$._header_keyword_operand, $._header_token_keyword],
+        [$._header_following_keyword_arguments, $._header_token_group, $.argument_list],
+        [$._header_call_operand, $.comma_expression],
+        [$._header_keyword_operand, $._type_name_specifier],
+        [$._header_call_operand, $.argument_list],
+        [$._header_following_keyword_arguments, $._header_call_operand],
+        [$._header_keyword_operand, $._explicit_macro_type_argument],
+        [$._header_following_keyword_arguments, $.argument_list],
+        [$._header_keyword_evidence, $._annotation_type_specifier, $.type_specifier, $.expression],
+        [$._header_keyword_evidence, $.expression],
+        [$._header_keyword_evidence, $._type_name_specifier, $.expression],
+        [$._header_following_keyword_arguments, $._type_name_specifier],
+        [$._header_following_keyword_arguments, $._explicit_macro_type_argument],
         [$._parameter_declarator, $._parameter_suffix_with_directive, $._parameter_array_with_directive],
         [$._parameter_suffix_with_directive, $._parameter_array_with_directive],
         [$._parameter_suffix_plain, $.macro_specifier],
@@ -1344,7 +1371,23 @@ module.exports = Object.assign(
           prec.dynamic(12, seq(alias($._header_following_raw_call, $.call_expression), ';')),
         _header_following_call_statement: ($) =>
           seq(choice($.call_expression, alias($._header_following_raw_call, $.call_expression)), ';'),
-        _header_following_keyword_arguments: ($) => seq('(', $._header_keyword_content, ')'),
+        _header_following_keyword_arguments: ($) =>
+          seq(
+            '(',
+            choice(
+              alias($.primitive_type, $.identifier),
+              seq(
+                repeat(seq(optional($._header_call_operand), ',')),
+                $._header_keyword_operand,
+                repeat(seq(',', optional($._header_call_operand)))
+              )
+            ),
+            ')'
+          ),
+        _header_call_operand: ($) =>
+          choice($.expression, alias($._explicit_macro_type_argument, $.type_descriptor), $._header_keyword_operand),
+        _header_keyword_operand: ($) =>
+          choice(alias(choice('struct', 'union', 'enum'), $.identifier), $._header_keyword_content),
         _header_keyword_content: ($) =>
           seq(repeat($._header_following_piece), $._header_keyword_evidence, repeat($._header_following_piece)),
         _header_keyword_evidence: ($) =>
@@ -1352,16 +1395,25 @@ module.exports = Object.assign(
             alias(choice('sizeof', '_Generic'), $.identifier),
             alias($._header_extra_token_keyword, $.identifier),
             alias($._header_following_keyword_arguments, $.argument_list),
-            seq('[', $._header_keyword_content, ']'),
+            seq(optional($.identifier), '[', $._header_keyword_content, ']'),
             seq('{', $._header_keyword_content, '}')
           ),
         _header_following_piece: ($) => choice($._header_raw_piece, alias($._header_extra_token_keyword, $.identifier)),
         _header_following_raw_call: ($) =>
-          seq(
-            field('function', $._header_raw_name),
-            field(
-              'arguments',
-              choice($.argument_list, alias(prec.dynamic(-2, $._header_following_keyword_arguments), $.argument_list))
+          choice(
+            seq(
+              field('function', $._header_split_name),
+              field('arguments', alias($._header_token_arguments, $.argument_list))
+            ),
+            seq(
+              field('function', $._header_raw_name),
+              field(
+                'arguments',
+                choice(
+                  prec.dynamic(24, $.argument_list),
+                  alias(prec.dynamic(-2, $._header_following_keyword_arguments), $.argument_list)
+                )
+              )
             )
           ),
         _header_macro_name: ($) => $.identifier,
