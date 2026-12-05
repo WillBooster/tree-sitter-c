@@ -281,6 +281,13 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_other_group, $._header_raw_piece],
+        [$._header_following_piece, $._header_raw_piece],
+        [$._header_token_group, $._header_raw_piece],
+        [$._header_keyword_evidence, $._header_following_piece],
+        [$._header_keyword_evidence, $._header_token_group],
+        [$._header_keyword_evidence, $._header_following_piece, $._header_token_group],
+        [$._header_other_group, $._header_loose_delimiter, $._header_raw_piece],
         [$._parameter_attributed_with_directive],
         [$._parameter_attributed_with_directive, $._parameter_pointer_with_directive],
         [$._header_macro_name, $.type_specifier, $.expression, $._macro_type_name],
@@ -1251,7 +1258,19 @@ module.exports = Object.assign(
         _header_following_call_statement: ($) =>
           seq(choice($.call_expression, alias($._header_following_raw_call, $.call_expression)), ';'),
         _header_following_keyword_arguments: ($) =>
-          prec.dynamic(-2, seq('(', alias($._header_extra_token_keyword, $.identifier), ')')),
+          seq(
+            '(',
+            repeat($._header_following_piece),
+            $._header_keyword_evidence,
+            repeat($._header_following_piece),
+            ')'
+          ),
+        _header_keyword_evidence: ($) =>
+          choice(
+            alias($._header_extra_token_keyword, $.identifier),
+            alias($._header_following_keyword_arguments, $.argument_list)
+          ),
+        _header_following_piece: ($) => choice($._header_raw_piece, alias($._header_extra_token_keyword, $.identifier)),
         _header_following_raw_call: ($) =>
           seq(
             field('function', $._header_macro_name),
@@ -1259,7 +1278,7 @@ module.exports = Object.assign(
               'arguments',
               choice(
                 alias($._header_token_arguments, $.argument_list),
-                alias($._header_following_keyword_arguments, $.argument_list)
+                alias(prec.dynamic(-2, $._header_following_keyword_arguments), $.argument_list)
               )
             )
           ),
