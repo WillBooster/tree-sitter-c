@@ -37,13 +37,15 @@ test('keeps a parenthesized declaration after a standalone macro call', async ()
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   try {
     for (const gap of [' ', '\n']) {
-      const tree = parser.parse(`#define F(x) extern int item_##x;\nF(name)${gap}int (next)(void);`)!;
-      try {
-        expect(tree.rootNode.hasError).toBe(false);
-        expect(tree.rootNode.descendantsOfType('header_macro_invocation')[0]?.text.trim()).toBe('F(name)');
-        expect(tree.rootNode.descendantsOfType('declaration')[0]?.text).toBe('int (next)(void);');
-      } finally {
-        tree.delete();
+      for (const prefix of ['int', 'const int', 'static int']) {
+        const tree = parser.parse(`#define F(x) extern int item_##x;\nF(name)${gap}${prefix} (next)(void);`)!;
+        try {
+          expect(tree.rootNode.hasError).toBe(false);
+          expect(tree.rootNode.descendantsOfType('header_macro_invocation')[0]?.text.trim()).toBe('F(name)');
+          expect(tree.rootNode.descendantsOfType('declaration')[0]?.text).toBe(`${prefix} (next)(void);`);
+        } finally {
+          tree.delete();
+        }
       }
     }
   } finally {

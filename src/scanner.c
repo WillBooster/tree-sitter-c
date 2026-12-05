@@ -218,8 +218,12 @@ static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state, const 
     static const char *const type_keywords[] = {
         "char", "double", "enum", "float", "int", "long", "short", "signed", "struct", "union", "unsigned", "void",
     };
-    bool type = followed_by_group && name.ascii && function_macro_word_in(word, type_keywords,
-        sizeof(type_keywords) / sizeof(*type_keywords));
+    static const char *const declaration_prefixes[] = {
+        "auto", "const", "extern", "register", "static", "typedef", "volatile",
+    };
+    bool type = name.ascii && ((followed_by_group && function_macro_word_in(word, type_keywords,
+        sizeof(type_keywords) / sizeof(*type_keywords))) || function_macro_word_in(word, declaration_prefixes,
+        sizeof(declaration_prefixes) / sizeof(*declaration_prefixes)));
     if (type && valid_symbols[HEADER_TYPE_KEYWORD_END]) {
         lexer->result_symbol = HEADER_TYPE_KEYWORD_END;
         return true;
