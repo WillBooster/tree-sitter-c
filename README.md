@@ -72,7 +72,7 @@ The scanner sources include `scanner.c`, `pragma.h`, `identifier.h`, `keywords.h
 `conditionalMacro.h`, `emptyDirectives.h`, `directiveFacts.h`, `directiveBuffer.h`, `directiveScan.h`,
 `directiveUnits.h`, `macroProof.h`, `directiveRaw.h`, `gnuRawString.h`, and `markedPointer.h`.
 
-A derived grammar that replaces the C scanner must implement each inherited external token in the order its grammar declares.
+A derived grammar that replaces the C scanner must implement each inherited external token in the order its grammar declares. The C scanner dispatches `_header_type_macro_end` for the generic header invocation boundary.
 Retain `_old_style_declarations_start` and `_old_style_body_semicolon` in the inherited order and port their scanner dispatch for implicit-int old-style function definitions.
 The grammar uses `conditionalList` for parameter lists. Generate derived parsers with the CLI from
 WillBooster/tree-sitter 26.1.0 or later and run them on the matching runtime.

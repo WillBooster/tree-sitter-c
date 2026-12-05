@@ -3,7 +3,18 @@ import fs from 'node:fs';
 import { Language, type Node, Parser } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
-import { collectCaptures } from '../helpers/ast.ts';
+import { collectCaptures, hasSupertype } from '../helpers/ast.ts';
+
+const typeCases: [string, string, string][] = [
+  ['char', 'primitive_type', 'char'],
+  ['const char', 'primitive_type', 'char'],
+  ['volatile char', 'primitive_type', 'char'],
+  ['unsigned const int', 'sized_type_specifier', 'unsigned const int'],
+  ['int static long', 'sized_type_specifier', 'int static long'],
+  ['long const', 'sized_type_specifier', 'long'],
+  ['Alias', 'type_identifier', 'Alias'],
+  ['Alias const', 'type_identifier', 'Alias'],
+];
 
 test('recognizes typedef return types before parenthesized function declarators', async () => {
   await Parser.init();
@@ -25,6 +36,78 @@ test('recognizes typedef return types before parenthesized function declarators'
     parser.delete();
   }
 });
+
+test.each(typeCases)(
+  'retains macro-prefixed %s types, names, and following definitions, after a standalone macro call',
+  async (spelling, kind, text) => {
+    await Parser.init();
+    const language = await Language.load('tree-sitter-c.wasm');
+    const parser = new Parser().setLanguage(language);
+    try {
+      for (const defined of [false, true]) {
+        for (let count = 1; count <= 6; count++) {
+          const names = 'ABCDEF'.split('').slice(0, count);
+          const definitions = defined
+            ? `#define FOO() extern int availability_marker;\n${names.map((name) => `#define ${name}\n`).join('')}`
+            : '';
+          const declarationText = `${names.join(' ')} ${spelling} value;`;
+          const aliases = spelling.startsWith('Alias') ? 'typedef int Alias;\n' : '';
+          const source = `${definitions}${aliases}FOO()\n${declarationText}\nint following(void) { return 0; }\n`;
+          const tree = parser.parse(source)!;
+          try {
+            expect(tree.rootNode.hasError).toBe(false);
+            const call = tree.rootNode.descendantsOfType('header_macro_invocation')[0];
+            expect(call?.childForFieldName('name')?.text).toBe('FOO');
+            const declaration = tree.rootNode
+              .descendantsOfType('declaration')
+              .find((node) => node.text === declarationText);
+            expect(declaration, `${defined ? 'defined' : 'unknown'} macros: ${declarationText}`).toBeDefined();
+            expect(declaration!.hasError).toBe(false);
+            const type = declaration!.childForFieldName('type')!;
+            expect([type.type, type.text, type.startIndex, type.endIndex]).toEqual([
+              kind,
+              text,
+              source.indexOf(text, source.indexOf(declarationText)),
+              source.indexOf(text, source.indexOf(declarationText)) + text.length,
+            ]);
+            const name = declaration!.childForFieldName('declarator')!;
+            expect([name.type, name.text, name.startIndex, name.endIndex]).toEqual([
+              'identifier',
+              'value',
+              source.indexOf(' value;') + 1,
+              source.indexOf(' value;') + 6,
+            ]);
+            expect(
+              declaration!
+                .descendantsOfType('macro_specifier')
+                .map((node) => [node.childForFieldName('name')?.text, node.startIndex, node.endIndex])
+            ).toEqual(
+              names.map((marker, index) => [
+                marker,
+                declaration!.startIndex + index * 2,
+                declaration!.startIndex + index * 2 + 1,
+              ])
+            );
+            const capturedTypes = declaration!
+              .descendantsOfType('declaration')
+              .map((node) => node.childForFieldName('type'))
+              .filter((candidate) => hasSupertype(language, candidate, 'type_specifier'))
+              .map((candidate) => [candidate.type, candidate.text]);
+            expect(capturedTypes).toEqual([[kind, text]]);
+            const following = tree.rootNode.descendantsOfType('function_definition').at(-1)!;
+            expect([following.childForFieldName('declarator')?.text, following.startIndex, following.endIndex]).toEqual(
+              ['following(void)', source.indexOf('int following'), source.length - 1]
+            );
+          } finally {
+            tree.delete();
+          }
+        }
+      }
+    } finally {
+      parser.delete();
+    }
+  }
+);
 
 test('preserves typedef, opaque, enum, field, cast, and sizeof roles after annotation macros', async () => {
   await Parser.init();

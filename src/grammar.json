@@ -10,9 +10,133 @@
         "name": "_top_level_item"
       }
     },
+    "header_macro_invocation": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PREC_DYNAMIC",
+          "value": -10,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "name",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_header_macro_name"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "arguments",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "argument_list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_header_macro_name"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "arguments",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "argument_list"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_macro_operator_arguments"
+                    },
+                    "named": true,
+                    "value": "argument_list"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "\\r\\n?|\\n\\r?"
+                    }
+                  },
+                  "named": false,
+                  "value": "\n"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "preproc_empty"
+                }
+              ]
+            },
+            {
+              "type": "PREC_DYNAMIC",
+              "value": 1,
+              "content": {
+                "type": "SYMBOL",
+                "name": "_header_type_macro_end"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "_header_macro_name": {
+      "type": "SYMBOL",
+      "name": "identifier"
+    },
+    "_macro_operator_arguments": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "sizeof"
+          },
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
     "_top_level_item": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "SYMBOL",
+          "name": "header_macro_invocation"
+        },
         {
           "type": "SYMBOL",
           "name": "function_definition"
@@ -226,6 +350,10 @@
     "_header_preproc_item": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "SYMBOL",
+          "name": "header_macro_invocation"
+        },
         {
           "type": "SYMBOL",
           "name": "function_definition"
@@ -30305,6 +30433,7 @@
       "macro_type_specifier"
     ],
     [
+      "_header_macro_name",
       "_implicit_function_name",
       "type_specifier",
       "expression",
@@ -30786,6 +30915,10 @@
     },
     {
       "type": "SYMBOL",
+      "name": "_header_type_macro_end"
+    },
+    {
+      "type": "SYMBOL",
       "name": "_old_style_declarations_start"
     },
     {
@@ -30855,6 +30988,7 @@
       ],
       "value": [
         "expression",
+        "_header_macro_name",
         "_implicit_function_name"
       ]
     },
