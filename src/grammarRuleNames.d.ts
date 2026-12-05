@@ -104,6 +104,8 @@ export type GrammarRuleName =
   | '_header_macro_name'
   | '_header_preproc_item'
   | '_header_statement'
+  | '_implicit_function_declarator'
+  | '_implicit_parameter_list'
   | '_initialized_declarator'
   | '_initialized_parenthesized_content'
   | '_initialized_parenthesized_declarator'

@@ -3,6 +3,32 @@ import { expect, test } from 'vitest';
 
 import { collectCaptures, hasSupertype } from '../helpers/ast.ts';
 
+test('keeps implicit-int function definitions together', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const [name, parameters, declarations] of [
+      ['main', '', ''],
+      ['f', 'x', 'char *x;'],
+      ['main', 'argc, argv', 'int argc;\nchar **argv;'],
+    ]) {
+      const source = `${name}(${parameters})\n${declarations}\n{ return 0; }`;
+      const tree = parser.parse(source)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const definition = tree.rootNode.namedChildren[0];
+        expect(definition?.type).toBe('function_definition');
+        expect(definition?.childForFieldName('declarator')?.text).toBe(`${name}(${parameters})`);
+        expect(definition?.childForFieldName('body')?.text).toBe('{ return 0; }');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('preserves sized declaration and enum base types', async () => {
   await Parser.init();
   const language = await Language.load('tree-sitter-c.wasm');

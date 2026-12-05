@@ -606,6 +606,16 @@ module.exports = Object.assign(
         [sym('preproc_elif_in_statement'), sym('preproc_elif_in_initializer_list')],
         [sym('preproc_elifdef_in_statement'), sym('preproc_elifdef_in_initializer_list')],
         [$.type_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
+        [
+          $._header_macro_name,
+          $._implicit_function_declarator,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $.macro_type_specifier,
+        ],
+        [$._implicit_function_declarator, $.type_specifier, $.macro_type_specifier],
+        [$._implicit_parameter_list, $._type_name_specifier],
         [$.va_arg_expression, $.expression],
         [$.type_definition, $._declaration_modifiers],
         [$._statement_declaration_modifiers, $._statement_empty_declaration],
@@ -1119,7 +1129,24 @@ module.exports = Object.assign(
         },
 
         function_definition: ($) =>
-          ordinaryFunctionDefinition($, declarationSpecifiers($, true), sym('_function_declarator_with_directives')),
+          choice(
+            ordinaryFunctionDefinition($, declarationSpecifiers($, true), sym('_function_declarator_with_directives')),
+            prec.dynamic(
+              3,
+              seq(
+                field('declarator', alias($._implicit_function_declarator, $.function_declarator)),
+                repeat(seq(repeat(sym('_declaration_directive')), $.declaration)),
+                repeat(sym('_declaration_directive')),
+                field('body', $.compound_statement)
+              )
+            )
+          ),
+        _implicit_function_declarator: ($) =>
+          seq(
+            field('declarator', $.identifier),
+            field('parameters', alias($._implicit_parameter_list, $.parameter_list))
+          ),
+        _implicit_parameter_list: ($) => seq('(', commaSep($.identifier), ')'),
         _statement_function_definition: ($) =>
           ordinaryFunctionDefinition(
             $,
