@@ -3420,10 +3420,6 @@
           "named": true
         },
         {
-          "type": "pragma_operator",
-          "named": true
-        },
-        {
           "type": "preproc_call",
           "named": true
         },

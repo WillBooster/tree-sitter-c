@@ -660,3 +660,39 @@ test('keeps macro call ranges when arguments split braces or brackets', async ()
     parser.delete();
   }
 });
+
+test('keeps grouped parameter names with complete types and suffixes', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const parameter of [
+      'Alias (x)',
+      'struct S (x)',
+      'enum E (x)',
+      'union U (x)',
+      'typeof(1) (x)',
+      '_Atomic(int) (x)',
+      '_BitInt(17) (x)',
+      'unsigned _BitInt(17) (x)',
+      'long (x)[2][3]',
+      'long ((x))[2][3]',
+      'const long (x) __attribute__((unused))',
+      'long ((x)) __attribute__((unused))',
+    ]) {
+      const tree = parser.parse(
+        `typedef int Alias; int f(\n#if WIDE\n${parameter}\n#else\nint x\n#endif\n) { return x != 0; }`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const declarator = group.descendantsOfType('parameter_declaration')[0]!.childForFieldName('declarator')!;
+        expect(declarator.descendantsOfType('identifier').map((node) => node.text)).toContain('x');
+        expect(declarator.type.startsWith('abstract_')).toBe(false);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

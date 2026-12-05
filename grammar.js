@@ -203,7 +203,8 @@ module.exports = Object.assign(
             '_header_macro_name',
             '_header_split_name',
             '_implicit_function_name',
-            '_parameter_plain_name',
+            '_declarator',
+            '_macro_type_name',
           ],
         },
         bindings: [
@@ -280,6 +281,44 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._declarator, $.type_specifier, $._macro_type_name],
+        [$.type_specifier, $._type_name_specifier, $.expression, $._macro_type_name],
+        [$._header_token_group, $._header_token_call, $._type_name_specifier, $.expression, $._macro_type_name],
+        [$._annotation_type_specifier, $._macro_attribute_suffix, $._macro_type_name],
+        [
+          $._macro_attribute_specifier,
+          $._braced_leading_macro_attribute_specifier,
+          $.type_specifier,
+          $._macro_type_name,
+          $._variadic_macro_type_specifier,
+        ],
+        [$._macro_attribute_specifier, $.type_specifier, $._macro_type_name],
+        [$.type_specifier, $._macro_type_name, $._variadic_macro_type_specifier],
+        [
+          $._header_token_group,
+          $._header_token_call,
+          $.type_specifier,
+          $._type_name_specifier,
+          $.expression,
+          $._macro_type_name,
+        ],
+        [$._header_macro_name, $.type_specifier, $._macro_type_name],
+        [$._type_name_specifier, $._macro_type_name],
+        [$.type_specifier, $.expression, $._empty_type_macro, $._macro_type_name],
+        [$.type_specifier, $.expression, $._macro_type_name],
+        [$._header_following_raw_call, $.type_specifier, $.expression, $._macro_type_name],
+        [$._type_name_specifier, $.expression, $._macro_type_name],
+        [$._bare_initializer_type, $.type_specifier, $._macro_type_name],
+        [$.type_specifier, $._macro_type_name],
+        [
+          $._macro_return_type,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $._macro_type_name,
+        ],
         [$._header_other_group],
         [$._header_loose_delimiter, $._header_brace_group, $.compound_statement],
         [$._header_loose_delimiter, $._header_brace_group],
@@ -298,10 +337,6 @@ module.exports = Object.assign(
         [$._parameter_array_with_directive, $._parameter_pointer_with_directive],
         [$._parameter_declarator, $._parameter_declarator_with_directive],
         [$._parameter_declarator, $._parameter_array_with_directive],
-        [$.sized_type_specifier, $.parameter_declaration],
-        [$._declaration_modifiers, $.parameter_declaration],
-        [$.type_specifier, $.sized_type_specifier, $.parameter_declaration],
-        [$.type_specifier, $.parameter_declaration],
         [$._parameter_pointer_with_directive],
         [$._parameter_pointer_with_directive, $._parameter_pointer_declarator],
         [$._block_item, $._nonconditional_directive],
@@ -2321,7 +2356,8 @@ module.exports = Object.assign(
           prec.dynamic(PREC.PAREN_DECLARATOR, parenthesizedDeclaratorRule($, $._field_declarator)),
         parenthesized_type_declarator: ($) =>
           prec.dynamic(PREC.PAREN_DECLARATOR, parenthesizedDeclaratorRule($, $._type_declarator)),
-        abstract_parenthesized_declarator: ($) => prec(1, parenthesizedDeclaratorRule($, $._abstract_declarator)),
+        abstract_parenthesized_declarator: ($) =>
+          prec.dynamic(PREC.PAREN_DECLARATOR, prec(1, parenthesizedDeclaratorRule($, $._abstract_declarator))),
 
         attributed_declarator: ($) =>
           seq(field('declarator', $._unattributed_declarator), repeat1($.attribute_declaration)),
@@ -2496,7 +2532,13 @@ module.exports = Object.assign(
         function_type_declarator: ($) =>
           prec(1, seq(field('declarator', $._type_declarator), field('parameters', $.parameter_list))),
         abstract_function_declarator: ($) =>
-          prec(1, seq(field('declarator', optional($._abstract_declarator)), field('parameters', $.parameter_list))),
+          prec(
+            1,
+            choice(
+              seq(field('declarator', $._abstract_declarator), field('parameters', $.parameter_list)),
+              prec.dynamic(PREC.PAREN_DECLARATOR - 1, field('parameters', $.parameter_list))
+            )
+          ),
 
         _old_style_function_declarator: ($) =>
           seq(
@@ -2840,59 +2882,22 @@ module.exports = Object.assign(
         _old_style_parameter_list: ($) =>
           seq('(', commaSep1(choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier), $.variadic_parameter)), ')'),
 
-        _parameter_plain_name: ($) => $.identifier,
-        _parameter_plain_group: ($) =>
-          seq(
-            '(',
-            repeat($.pragma_operator),
-            field(
-              'declarator',
-              choice($._parameter_plain_name, alias($._parameter_plain_group, $.parenthesized_declarator))
-            ),
-            ')'
-          ),
-        _parameter_plain_array: ($) =>
-          seq(
-            field('declarator', alias($._parameter_plain_group, $.parenthesized_declarator)),
-            '[',
-            repeat(choice($.type_qualifier, 'static')),
-            field('size', optional(choice($.expression, '*'))),
-            ']'
-          ),
-
         parameter_declaration: ($) =>
-          choice(
-            prec.dynamic(
-              0,
+          seq(
+            sym('_parameter_declaration_specifiers'),
+            repeat(sym('_nonconditional_directive')),
+            choice(
               seq(
-                repeat($._non_macro_declaration_modifiers),
-                field('type', choice($.primitive_type, $.sized_type_specifier)),
-                repeat($._non_macro_declaration_modifiers),
-                field(
-                  'declarator',
+                field('declarator', choice($._parameter_declarator, $._macro_case_parameter_declarator)),
+                repeat(
                   choice(
-                    alias($._parameter_plain_group, $.parenthesized_declarator),
-                    alias($._parameter_plain_array, $.array_declarator)
+                    $.attribute_specifier,
+                    alias($._trailing_macro_specifier, $.macro_specifier),
+                    alias($._trailing_macro_call_expression, $.call_expression)
                   )
                 )
-              )
-            ),
-            seq(
-              sym('_parameter_declaration_specifiers'),
-              repeat(sym('_nonconditional_directive')),
-              choice(
-                seq(
-                  field('declarator', choice($._parameter_declarator, $._macro_case_parameter_declarator)),
-                  repeat(
-                    choice(
-                      $.attribute_specifier,
-                      alias($._trailing_macro_specifier, $.macro_specifier),
-                      alias($._trailing_macro_call_expression, $.call_expression)
-                    )
-                  )
-                ),
-                seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
-              )
+              ),
+              seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
             )
           ),
 
@@ -3053,18 +3058,15 @@ module.exports = Object.assign(
         _single_attributed_body_statement: ($) => $._single_unattributed_non_case_statement,
 
         case_statement: ($) =>
-          prec.dynamic(
-            1,
-            seq(
-              repeat($.attribute_declaration),
-              choice(
-                seq('case', field('value', $.expression), optional(seq('...', field('end_value', $.expression)))),
-                'default'
-              ),
-              ':',
-              repeat($._case_statement_item),
-              optional(alias($._case_label_tail, $.statement))
-            )
+          seq(
+            repeat($.attribute_declaration),
+            choice(
+              seq('case', field('value', $.expression), optional(seq('...', field('end_value', $.expression)))),
+              'default'
+            ),
+            ':',
+            repeat($._case_statement_item),
+            optional(alias($._case_label_tail, $.statement))
           ),
 
         _case_statement_item: ($) =>
@@ -3641,11 +3643,12 @@ module.exports = Object.assign(
         _leading_marker_preproc_ifdef: ($) =>
           conditionalMacroRule($, sym('_leading_conditional_marker_ifdef'), sym('_leading_conditional_marker_ifndef')),
 
+        _macro_type_name: ($) => $.identifier,
         macro_type_specifier: ($) =>
           prec.dynamic(
             -1,
             seq(
-              field('name', choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier))),
+              field('name', choice($._macro_type_name, alias(VA_ARG_KEYWORDS, $.identifier))),
               choice(
                 seq('(', field('type', $.type_descriptor), ')'),
                 field('arguments', alias($._raw_string_macro_type_arguments, $.argument_list))
