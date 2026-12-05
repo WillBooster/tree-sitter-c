@@ -1,9 +1,7 @@
-#define FOO() extern int availability_marker;
 #define A
 #define B
 #define C
 #define D
-FOO()
 A B C const char x;
 typedef int Word;
 typedef Word Alias;

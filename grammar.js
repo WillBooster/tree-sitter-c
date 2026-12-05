@@ -198,7 +198,7 @@ module.exports = Object.assign(
         identifiers: ['identifier', 'type_identifier'],
         uses: {
           type: ['type_specifier', '_type_name_specifier', '_annotation_type_specifier'],
-          value: ['expression', '_header_macro_name', '_implicit_function_name'],
+          value: ['expression', '_implicit_function_name'],
         },
         bindings: [
           { rule: '_role_typedef_item', role: 'type', field: 'declarator*' },
@@ -600,14 +600,7 @@ module.exports = Object.assign(
         [sym('preproc_elif_in_statement'), sym('preproc_elif_in_initializer_list')],
         [sym('preproc_elifdef_in_statement'), sym('preproc_elifdef_in_initializer_list')],
         [$.type_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
-        [
-          $._header_macro_name,
-          $._implicit_function_name,
-          $.type_specifier,
-          $.expression,
-          $._empty_type_macro,
-          $.macro_type_specifier,
-        ],
+        [$._implicit_function_name, $.type_specifier, $.expression, $._empty_type_macro, $.macro_type_specifier],
         [$._implicit_function_name, $.type_specifier, $.macro_type_specifier],
         [$._implicit_parameter_list, $.parameter_list],
         [$._implicit_parameter_list, $.type_specifier],
@@ -737,7 +730,6 @@ module.exports = Object.assign(
         sym('_gnu_suffix_start'),
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
-        sym('_header_type_macro_end'),
         sym('_old_style_declarations_start'),
         sym('_old_style_body_semicolon'),
       ],
@@ -825,22 +817,8 @@ module.exports = Object.assign(
       rules: {
         translation_unit: ($) => repeat($._top_level_item),
 
-        header_macro_invocation: ($) =>
-          choice(
-            prec.dynamic(-10, seq(field('name', $._header_macro_name), field('arguments', $.argument_list))),
-            seq(
-              field('name', $._header_macro_name),
-              field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list))),
-              choice(alias(token(/\r\n?|\n\r?/), '\n'), sym('preproc_empty')),
-              prec.dynamic(1, sym('_header_type_macro_end'))
-            )
-          ),
-        _header_macro_name: ($) => $.identifier,
-        _macro_operator_arguments: ($) => seq('(', alias('sizeof', $.identifier), ')'),
-
         _top_level_item: ($) =>
           choice(
-            $.header_macro_invocation,
             $.function_definition,
             alias($._old_style_function_definition, $.function_definition),
             alias(sym('_conditional_function_definition'), $.function_definition),
@@ -885,7 +863,6 @@ module.exports = Object.assign(
 
         _header_preproc_item: ($) =>
           choice(
-            $.header_macro_invocation,
             $.function_definition,
             alias($._old_style_function_definition, $.function_definition),
             alias(sym('_conditional_function_definition'), $.function_definition),
