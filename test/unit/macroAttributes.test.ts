@@ -102,6 +102,7 @@ void run(int a, int b, int c, int d) {
     expect(tree.rootNode.descendantsOfType('macro_type_specifier').map((node) => node.text)).toEqual([
       'TYPE(int)',
       'TYPE(int)',
+      'TYPE(int)',
       'TYPE(struct { int member; })',
       'TYPE(struct { int member; })',
       'TYPE(struct { int member; })',
