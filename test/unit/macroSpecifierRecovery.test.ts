@@ -1453,7 +1453,12 @@ test('retains variadic macro arguments after a header invocation', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   try {
-    for (const argument of ['const char *, ...', 'name, const char *, ...', 'name, const char *fmt, int count, ...']) {
+    for (const argument of [
+      'const char *, ...',
+      'name, const char *, ...',
+      'name, const char *fmt, int count, ...',
+      'name, register int count, ...',
+    ]) {
       const tree = parser.parse(
         `#define BEFORE(x) extern int x;\n#define DECLARE(...) extern int marker\nBEFORE(tag)\nBEFORE(tag2)\nDECLARE(${argument});\nint following(void);`
       )!;

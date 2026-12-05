@@ -300,6 +300,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_named_parameter, $._header_extra_token_keyword],
         [$._header_terminated_invocation, $._header_known_raw_call],
         [$._header_run_name, $._header_terminated_invocation, $._header_known_raw_call],
         [$._header_run_name, $._header_known_raw_call],
@@ -1520,7 +1521,7 @@ module.exports = Object.assign(
           ),
         _header_named_parameter: ($) =>
           seq(
-            repeat(choice($.type_qualifier, $.attribute_declaration)),
+            repeat(choice($.type_qualifier, $.attribute_declaration, alias('register', $.storage_class_specifier))),
             field('type', $._non_identifier_type_specifier),
             repeat($.type_qualifier),
             field('declarator', $._parameter_declarator)

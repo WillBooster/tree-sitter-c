@@ -315,6 +315,15 @@
               {
                 "type": "SYMBOL",
                 "name": "attribute_declaration"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "STRING",
+                  "value": "register"
+                },
+                "named": true,
+                "value": "storage_class_specifier"
               }
             ]
           }
@@ -1878,6 +1887,10 @@
       "members": [
         {
           "type": "STRING",
+          "value": "register"
+        },
+        {
+          "type": "STRING",
           "value": "va_arg"
         },
         {
@@ -1979,10 +1992,6 @@
         {
           "type": "STRING",
           "value": "thread_local"
-        },
-        {
-          "type": "STRING",
-          "value": "register"
         },
         {
           "type": "STRING",
@@ -37111,6 +37120,10 @@
     }
   ],
   "conflicts": [
+    [
+      "_header_named_parameter",
+      "_header_extra_token_keyword"
+    ],
     [
       "_header_terminated_invocation",
       "_header_known_raw_call"
