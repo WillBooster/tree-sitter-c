@@ -7,6 +7,7 @@ test('keeps directives and parameters separate in conditional lists', async () =
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   const source = `void f(
+#pragma once
 #if FEATURE
 #pragma GCC diagnostic push
 int x
@@ -20,8 +21,11 @@ long x
     expect(tree.rootNode.hasError).toBe(false);
     const parameters = tree.rootNode.descendantsOfType('parameter_declaration');
     expect(parameters.map((parameter) => parameter.text)).toEqual(['int x', 'long x']);
+    const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+    expect(group.text.startsWith('#if FEATURE')).toBe(true);
     const directives = tree.rootNode.descendantsOfType(['preproc_call', 'preproc_def']);
     expect(directives.map((directive) => directive.text.trim())).toEqual([
+      '#pragma once',
       '#pragma GCC diagnostic push',
       '#define MARK 1',
     ]);

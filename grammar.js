@@ -2291,13 +2291,13 @@ module.exports = Object.assign(
 
         variadic_parameter: () => '...',
 
-        ...conditionalList('_conditional_parameters', {
+        ...conditionalParameters({
           item: seq(
             repeat(sym('_parameter_directive')),
             choice(sym('parameter_declaration'), sym('variadic_parameter'))
           ),
           separator: seq(repeat(sym('_parameter_directive')), ','),
-          open: seq(repeat(sym('_parameter_directive')), sym('_parameter_if')),
+          open: sym('_parameter_if'),
           elif: seq(repeat(sym('_parameter_directive')), sym('_parameter_elif')),
           else: seq(repeat(sym('_parameter_directive')), preprocessor('else')),
           close: seq(repeat(sym('_parameter_directive')), preprocessor('endif')),
@@ -3258,6 +3258,38 @@ function declarationSpecifiers($, braced = false, marked = false) {
     repeat($._non_macro_declaration_modifiers)
   );
   return braced ? choice(sym('_marked_declaration_specifiers'), specifiers) : specifiers;
+}
+
+/** @param {Parameters<typeof conditionalList>[1]} options */
+function conditionalParameters(options) {
+  const rules = conditionalList('_conditional_parameters', options);
+  return {
+    ...Object.fromEntries(Object.entries(rules).map(([name, build]) => [name, wrapConditionalParameterRule(build)])),
+    _conditional_parameters: wrapConditionalParameterRule(rules._conditional_parameters),
+  };
+}
+
+/**
+ * @param {($: Record<string, import('@willbooster/web-tree-sitter/dsl').SymbolRule<string>>) => import('@willbooster/web-tree-sitter/dsl').Rule} build
+ * @returns {($: Record<string, import('@willbooster/web-tree-sitter/dsl').SymbolRule<string>>) => import('@willbooster/web-tree-sitter/dsl').Rule}
+ */
+function wrapConditionalParameterRule(build) {
+  return ($) => parameterDirectivesBeforeGroups(build($));
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} rule
+ * @returns {import('@willbooster/web-tree-sitter/dsl').Rule}
+ */
+function parameterDirectivesBeforeGroups(rule) {
+  // Keep directives preceding an aliased branch outside the branch's source range.
+  if (rule.type === 'ALIAS' && rule.value === 'preproc_parameter_group') {
+    return seq(repeat(sym('_parameter_directive')), rule);
+  }
+  if (rule.type === 'SEQ' || rule.type === 'CHOICE') {
+    return { ...rule, members: rule.members.map(parameterDirectivesBeforeGroups) };
+  }
+  return rule;
 }
 
 /**
