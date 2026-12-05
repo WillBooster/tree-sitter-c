@@ -1565,3 +1565,33 @@ test('keeps nested macro argument ranges after a header invocation', async () =>
     parser.delete();
   }
 });
+
+test.each([
+  ['in', 'out'],
+  ['MarkIn', 'MarkOut'],
+])('keeps locally defined annotation names %s and %s separate from a parameter', async (first, second) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const [parameter, name] of [
+      [`${first} ${second} WORD ((value))`, '((value))'],
+      [`WORD ${first} ${second}`, undefined],
+      [`WORD ${first}\n#if FLAG\nconst\n#endif\n${second}`, undefined],
+    ] as const) {
+      const tree = parser.parse(`typedef int WORD;\n#define ${first}\n#define ${second}\nvoid f(${parameter});`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parsed = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+        expect(parsed?.childForFieldName('type')?.text).toBe('WORD');
+        expect(parsed?.childForFieldName('declarator')?.text).toBe(name);
+        if (parameter.includes('#if FLAG')) {
+          expect(parsed?.descendantsOfType('preproc_parameter_group')[0]?.text).toBe('#if FLAG\nconst\n#endif');
+        }
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

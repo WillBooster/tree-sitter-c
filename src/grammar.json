@@ -16319,6 +16319,15 @@
           },
           "named": true,
           "value": "macro_specifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_known_parameter_initial"
+          },
+          "named": true,
+          "value": "macro_specifier"
         }
       ]
     },
@@ -37590,6 +37599,11 @@
     }
   ],
   "conflicts": [
+    [
+      "_parameter_annotation_type",
+      "_known_parameter_initial",
+      "macro_specifier"
+    ],
     [
       "_parameter_annotation_type",
       "_known_parameter_initial",

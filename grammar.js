@@ -308,6 +308,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._parameter_annotation_type, $._known_parameter_initial, $.macro_specifier],
         [
           $._parameter_annotation_type,
           $._known_parameter_initial,
@@ -2466,7 +2467,8 @@ module.exports = Object.assign(
           choice(
             $.macro_specifier,
             prec.dynamic(1, alias($._macro_case_macro_specifier, $.macro_specifier)),
-            alias($._known_parameter_marker, $.macro_specifier)
+            alias($._known_parameter_marker, $.macro_specifier),
+            alias($._known_parameter_initial, $.macro_specifier)
           ),
         _marked_parameter_specifiers: ($) => markedParameterSpecifiers($, true),
         _marked_parameter_abstract_specifiers: ($) => markedParameterSpecifiers($, false),
