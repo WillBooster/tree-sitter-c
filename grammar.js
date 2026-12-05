@@ -274,6 +274,110 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_extra_token_keyword, $.atomic_type_specifier],
+        [$._header_extra_token_keyword, $.attribute_specifier],
+        [$._header_extra_token_keyword, $._type_name_specifier, $.macro_type_specifier],
+        [$._header_extra_token_keyword, $.expression, $.va_arg_expression],
+        [$._header_token_group, $._type_name_specifier, $._sized_type_name, $.sized_type_specifier],
+        [$._header_token_group, $.sized_type_specifier],
+        [$._header_token_group, $._sized_type_identifier],
+        [$._header_token_group, $._type_name_specifier, $._sized_type_name],
+        [$._header_extra_token_keyword, $._sized_bit_int_type_name],
+        [$._header_extra_token_keyword, $._sized_type_name, $._sized_bit_int_type_name],
+        [$._header_extra_token_keyword, $._sized_type_name],
+        [$._header_extra_token_keyword, $._type_name_specifier, $._compound_literal_storage_class_specifier],
+        [$._header_extra_token_keyword, $._compound_literal_storage_class_specifier],
+        [$._header_extra_token_keyword, $._type_name_specifier],
+        [$._header_extra_token_keyword, $._type_name_specifier, $.expression],
+        [
+          $._header_extra_token_keyword,
+          $._type_name_specifier,
+          $.expression,
+          $.va_arg_expression,
+          $.macro_type_specifier,
+        ],
+        [$._header_token_group, $._sized_type_identifier, $.macro_specifier],
+        [$._header_token_group, $.type_specifier, $._type_name_specifier],
+        [$._header_token_group, $.type_specifier],
+        [
+          $._header_token_group,
+          $._annotation_type_specifier,
+          $.type_specifier,
+          $._type_name_specifier,
+          $.macro_specifier,
+        ],
+        [$._header_token_group, $._annotation_type_specifier, $.type_specifier, $.macro_specifier],
+        [
+          $._header_token_group,
+          $._annotation_type_specifier,
+          $.type_specifier,
+          $._type_name_specifier,
+          $._sized_type_name,
+          $.sized_type_specifier,
+        ],
+        [$._header_token_group, $._annotation_type_specifier, $.type_specifier],
+        [$._header_token_group, $._annotation_type_specifier, $.type_specifier, $._type_name_specifier],
+        [$._header_token_group, $._annotation_type_specifier, $.type_specifier, $.sized_type_specifier],
+        [$._header_token_group, $.type_specifier, $._macro_initialized_declaration],
+        [$._header_extra_token_keyword, $.null],
+        [$._header_extra_token_keyword, $.false],
+        [$._header_extra_token_keyword, $.true],
+        [$._header_extra_token_keyword, $.argument_list],
+        [$._header_extra_token_keyword, $._extension_prefix],
+        [$._header_extra_token_keyword, $.builtin_available_expression],
+        [$._header_extra_token_keyword, $.bit_int_specifier],
+        [$._header_extra_token_keyword, $.typeof_specifier],
+        [$._header_extra_token_keyword, $.alignas_qualifier],
+        [$._header_extra_token_keyword, $.atomic_type_specifier, $.expression],
+        [$._header_extra_token_keyword, $.type_qualifier, $.expression],
+        [$._header_extra_token_keyword, $.type_qualifier],
+        [$._header_extra_token_keyword, $._sized_bit_int_type_name, $._sized_bit_int_specifier],
+        [
+          $._header_extra_token_keyword,
+          $._sized_type_name,
+          $._sized_bit_int_type_name,
+          $.sized_type_specifier,
+          $._sized_bit_int_specifier,
+        ],
+        [$._header_extra_token_keyword, $.sized_type_specifier, $._sized_bit_int_specifier],
+        [$._header_extra_token_keyword, $.sized_type_specifier],
+        [$._header_extra_token_keyword, $._sized_type_name, $.sized_type_specifier],
+        [
+          $._header_extra_token_keyword,
+          $.storage_class_specifier,
+          $.type_specifier,
+          $._type_name_specifier,
+          $.expression,
+        ],
+        [$._header_extra_token_keyword, $.storage_class_specifier, $.type_specifier, $._type_name_specifier],
+        [$._header_extra_token_keyword, $.type_specifier, $._type_name_specifier, $.expression],
+        [$._header_extra_token_keyword, $.storage_class_specifier, $.type_specifier],
+        [$._header_extra_token_keyword, $.ms_call_modifier, $.expression],
+        [$._header_extra_token_keyword, $.ms_call_modifier],
+        [$._header_extra_token_keyword, $.ms_declspec_modifier],
+        [$._header_extra_token_keyword, $.attribute_specifier, $.expression],
+        [$._header_extra_token_keyword, $.storage_class_specifier],
+        [
+          $._header_extra_token_keyword,
+          $._annotation_type_specifier,
+          $.type_specifier,
+          $._type_name_specifier,
+          $.expression,
+        ],
+        [$._header_extra_token_keyword, $._sized_type_identifier],
+        [$._header_extra_token_keyword, $.type_specifier, $._type_name_specifier],
+        [$._header_extra_token_keyword, $._annotation_type_specifier, $.type_specifier, $._type_name_specifier],
+        [$._header_extra_token_keyword, $._annotation_type_specifier, $.type_specifier],
+        [$._header_extra_token_keyword, $.expression],
+        [
+          $._header_extra_token_keyword,
+          $.type_specifier,
+          $._type_name_specifier,
+          $.expression,
+          $.va_arg_expression,
+          $.macro_type_specifier,
+        ],
+        [$._header_extra_token_keyword, $.type_specifier],
         [$._header_other_group, $.attribute],
         [$._header_other_group, $._header_token_call, $.attribute],
         [$._guarded_macro_type_specifier, $.type_specifier, $._type_name_specifier],
@@ -1143,6 +1247,8 @@ module.exports = Object.assign(
               'enum'
             )
           ),
+        // Filled from the completed grammar in prepareCGrammar.
+        _header_extra_token_keyword: () => 'case',
         _header_token_group: ($) =>
           seq('(', optional($._header_token_argument), repeat(seq(',', optional($._header_token_argument))), ')'),
         _header_other_group: ($) =>
@@ -1166,6 +1272,7 @@ module.exports = Object.assign(
               $.raw_string_literal,
               alias($.primitive_type, $.identifier),
               alias($._header_token_keyword, $.identifier),
+              alias($._header_extra_token_keyword, $.identifier),
               alias(choice('sizeof', '_Generic'), $.identifier),
               // oxlint-disable-next-line no-useless-escape -- The generator uses Rust regex character classes.
               alias(token(prec(-2, /[!%&*+\-./:;<=>?\[\]^|~]+/)), $.preproc_arg),
@@ -4335,5 +4442,15 @@ function commaSep1(rule) {
  * @returns {Schema & import('@willbooster/web-tree-sitter/dsl').GrammarSchema<import('./src/grammarRuleNames').GrammarRuleName>}
  */
 function prepareCGrammar(schema) {
+  const handled = new Set([
+    ...keywordStrings(schema.grammar.rules._header_token_keyword),
+    ...primitiveTypeKeywords,
+    'sizeof',
+    '_Generic',
+  ]);
+  const words = [...new Set(keywordStrings(schema))].filter(
+    (word) => /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(word) && !handled.has(word)
+  );
+  schema.grammar.rules._header_extra_token_keyword = prec.dynamic(-20, choice(...words));
   return assertMacroCaseIdentifierSpellsNoKeyword(schema);
 }

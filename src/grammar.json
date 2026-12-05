@@ -847,6 +847,363 @@
         ]
       }
     },
+    "_header_extra_token_keyword": {
+      "type": "PREC_DYNAMIC",
+      "value": -20,
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "va_arg"
+          },
+          {
+            "type": "STRING",
+            "value": "__builtin_va_arg"
+          },
+          {
+            "type": "STRING",
+            "value": "case"
+          },
+          {
+            "type": "STRING",
+            "value": "defined"
+          },
+          {
+            "type": "STRING",
+            "value": "auto"
+          },
+          {
+            "type": "STRING",
+            "value": "typedef"
+          },
+          {
+            "type": "STRING",
+            "value": "extern"
+          },
+          {
+            "type": "STRING",
+            "value": "__attribute__"
+          },
+          {
+            "type": "STRING",
+            "value": "__attribute"
+          },
+          {
+            "type": "STRING",
+            "value": "__declspec"
+          },
+          {
+            "type": "STRING",
+            "value": "__based"
+          },
+          {
+            "type": "STRING",
+            "value": "__cdecl"
+          },
+          {
+            "type": "STRING",
+            "value": "__clrcall"
+          },
+          {
+            "type": "STRING",
+            "value": "__stdcall"
+          },
+          {
+            "type": "STRING",
+            "value": "__fastcall"
+          },
+          {
+            "type": "STRING",
+            "value": "__thiscall"
+          },
+          {
+            "type": "STRING",
+            "value": "__vectorcall"
+          },
+          {
+            "type": "STRING",
+            "value": "__restrict"
+          },
+          {
+            "type": "STRING",
+            "value": "__uptr"
+          },
+          {
+            "type": "STRING",
+            "value": "__sptr"
+          },
+          {
+            "type": "STRING",
+            "value": "_unaligned"
+          },
+          {
+            "type": "STRING",
+            "value": "__unaligned"
+          },
+          {
+            "type": "STRING",
+            "value": "__ptr32"
+          },
+          {
+            "type": "STRING",
+            "value": "__ptr64"
+          },
+          {
+            "type": "STRING",
+            "value": "static"
+          },
+          {
+            "type": "STRING",
+            "value": "thread_local"
+          },
+          {
+            "type": "STRING",
+            "value": "signed"
+          },
+          {
+            "type": "STRING",
+            "value": "unsigned"
+          },
+          {
+            "type": "STRING",
+            "value": "long"
+          },
+          {
+            "type": "STRING",
+            "value": "short"
+          },
+          {
+            "type": "STRING",
+            "value": "register"
+          },
+          {
+            "type": "STRING",
+            "value": "constexpr"
+          },
+          {
+            "type": "STRING",
+            "value": "inline"
+          },
+          {
+            "type": "STRING",
+            "value": "__inline"
+          },
+          {
+            "type": "STRING",
+            "value": "__inline__"
+          },
+          {
+            "type": "STRING",
+            "value": "__forceinline"
+          },
+          {
+            "type": "STRING",
+            "value": "_Thread_local"
+          },
+          {
+            "type": "STRING",
+            "value": "__thread"
+          },
+          {
+            "type": "STRING",
+            "value": "const"
+          },
+          {
+            "type": "STRING",
+            "value": "__const"
+          },
+          {
+            "type": "STRING",
+            "value": "__const__"
+          },
+          {
+            "type": "STRING",
+            "value": "volatile"
+          },
+          {
+            "type": "STRING",
+            "value": "__volatile"
+          },
+          {
+            "type": "STRING",
+            "value": "__volatile__"
+          },
+          {
+            "type": "STRING",
+            "value": "restrict"
+          },
+          {
+            "type": "STRING",
+            "value": "__restrict__"
+          },
+          {
+            "type": "STRING",
+            "value": "_Atomic"
+          },
+          {
+            "type": "STRING",
+            "value": "_Noreturn"
+          },
+          {
+            "type": "STRING",
+            "value": "noreturn"
+          },
+          {
+            "type": "STRING",
+            "value": "_Nonnull"
+          },
+          {
+            "type": "STRING",
+            "value": "_Nullable"
+          },
+          {
+            "type": "STRING",
+            "value": "_Null_unspecified"
+          },
+          {
+            "type": "STRING",
+            "value": "_Nullable_result"
+          },
+          {
+            "type": "STRING",
+            "value": "alignas"
+          },
+          {
+            "type": "STRING",
+            "value": "_Alignas"
+          },
+          {
+            "type": "STRING",
+            "value": "_Complex"
+          },
+          {
+            "type": "STRING",
+            "value": "_Imaginary"
+          },
+          {
+            "type": "STRING",
+            "value": "__complex__"
+          },
+          {
+            "type": "STRING",
+            "value": "typeof"
+          },
+          {
+            "type": "STRING",
+            "value": "typeof_unqual"
+          },
+          {
+            "type": "STRING",
+            "value": "__typeof__"
+          },
+          {
+            "type": "STRING",
+            "value": "__typeof"
+          },
+          {
+            "type": "STRING",
+            "value": "__typeof_unqual"
+          },
+          {
+            "type": "STRING",
+            "value": "__typeof_unqual__"
+          },
+          {
+            "type": "STRING",
+            "value": "_BitInt"
+          },
+          {
+            "type": "STRING",
+            "value": "_Defer"
+          },
+          {
+            "type": "STRING",
+            "value": "default"
+          },
+          {
+            "type": "STRING",
+            "value": "__try"
+          },
+          {
+            "type": "STRING",
+            "value": "__except"
+          },
+          {
+            "type": "STRING",
+            "value": "__finally"
+          },
+          {
+            "type": "STRING",
+            "value": "__leave"
+          },
+          {
+            "type": "STRING",
+            "value": "_Countof"
+          },
+          {
+            "type": "STRING",
+            "value": "__alignof__"
+          },
+          {
+            "type": "STRING",
+            "value": "__alignof"
+          },
+          {
+            "type": "STRING",
+            "value": "_alignof"
+          },
+          {
+            "type": "STRING",
+            "value": "alignof"
+          },
+          {
+            "type": "STRING",
+            "value": "_Alignof"
+          },
+          {
+            "type": "STRING",
+            "value": "offsetof"
+          },
+          {
+            "type": "STRING",
+            "value": "__builtin_available"
+          },
+          {
+            "type": "STRING",
+            "value": "asm"
+          },
+          {
+            "type": "STRING",
+            "value": "__asm__"
+          },
+          {
+            "type": "STRING",
+            "value": "__asm"
+          },
+          {
+            "type": "STRING",
+            "value": "__extension__"
+          },
+          {
+            "type": "STRING",
+            "value": "true"
+          },
+          {
+            "type": "STRING",
+            "value": "false"
+          },
+          {
+            "type": "STRING",
+            "value": "NULL"
+          },
+          {
+            "type": "STRING",
+            "value": "nullptr"
+          }
+        ]
+      }
+    },
     "_header_token_group": {
       "type": "SEQ",
       "members": [
@@ -1070,6 +1427,15 @@
             "content": {
               "type": "SYMBOL",
               "name": "_header_token_keyword"
+            },
+            "named": true,
+            "value": "identifier"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_header_extra_token_keyword"
             },
             "named": true,
             "value": "identifier"
@@ -32938,6 +33304,303 @@
     }
   ],
   "conflicts": [
+    [
+      "_header_extra_token_keyword",
+      "atomic_type_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "attribute_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_type_name_specifier",
+      "macro_type_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "expression",
+      "va_arg_expression"
+    ],
+    [
+      "_header_token_group",
+      "_type_name_specifier",
+      "_sized_type_name",
+      "sized_type_specifier"
+    ],
+    [
+      "_header_token_group",
+      "sized_type_specifier"
+    ],
+    [
+      "_header_token_group",
+      "_sized_type_identifier"
+    ],
+    [
+      "_header_token_group",
+      "_type_name_specifier",
+      "_sized_type_name"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_sized_bit_int_type_name"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_sized_type_name",
+      "_sized_bit_int_type_name"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_sized_type_name"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_type_name_specifier",
+      "_compound_literal_storage_class_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_compound_literal_storage_class_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_type_name_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_type_name_specifier",
+      "expression"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_type_name_specifier",
+      "expression",
+      "va_arg_expression",
+      "macro_type_specifier"
+    ],
+    [
+      "_header_token_group",
+      "_sized_type_identifier",
+      "macro_specifier"
+    ],
+    [
+      "_header_token_group",
+      "type_specifier",
+      "_type_name_specifier"
+    ],
+    [
+      "_header_token_group",
+      "type_specifier"
+    ],
+    [
+      "_header_token_group",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "_type_name_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_header_token_group",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_header_token_group",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "_type_name_specifier",
+      "_sized_type_name",
+      "sized_type_specifier"
+    ],
+    [
+      "_header_token_group",
+      "_annotation_type_specifier",
+      "type_specifier"
+    ],
+    [
+      "_header_token_group",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "_type_name_specifier"
+    ],
+    [
+      "_header_token_group",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "sized_type_specifier"
+    ],
+    [
+      "_header_token_group",
+      "type_specifier",
+      "_macro_initialized_declaration"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "null"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "false"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "true"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "argument_list"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_extension_prefix"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "builtin_available_expression"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "bit_int_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "typeof_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "alignas_qualifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "atomic_type_specifier",
+      "expression"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "type_qualifier",
+      "expression"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "type_qualifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_sized_bit_int_type_name",
+      "_sized_bit_int_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_sized_type_name",
+      "_sized_bit_int_type_name",
+      "sized_type_specifier",
+      "_sized_bit_int_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "sized_type_specifier",
+      "_sized_bit_int_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "sized_type_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_sized_type_name",
+      "sized_type_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "storage_class_specifier",
+      "type_specifier",
+      "_type_name_specifier",
+      "expression"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "storage_class_specifier",
+      "type_specifier",
+      "_type_name_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "type_specifier",
+      "_type_name_specifier",
+      "expression"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "storage_class_specifier",
+      "type_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "ms_call_modifier",
+      "expression"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "ms_call_modifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "ms_declspec_modifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "attribute_specifier",
+      "expression"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "storage_class_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "_type_name_specifier",
+      "expression"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_sized_type_identifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "type_specifier",
+      "_type_name_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "_type_name_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_annotation_type_specifier",
+      "type_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "expression"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "type_specifier",
+      "_type_name_specifier",
+      "expression",
+      "va_arg_expression",
+      "macro_type_specifier"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "type_specifier"
+    ],
     [
       "_header_other_group",
       "attribute"
