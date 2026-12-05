@@ -377,3 +377,24 @@ test('keeps wrapped definitions and their conditional parameters', async () => {
     parser.delete();
   }
 });
+
+test('keeps a null directive outside a preceding header call', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const directive of ['#\n', '# /* empty */\n']) {
+      const tree = parser.parse(`#define F(n) extern int n;\nF(name)\n${directive}extern int following(void);`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const children = tree.rootNode.namedChildren;
+        expect(children.find((node) => node.type === 'header_macro_invocation')?.text).toBe('F(name)');
+        expect(children.some((node) => node.type === 'preproc_empty' && node.text.startsWith('#'))).toBe(true);
+        expect(children.at(-1)?.text).toBe('extern int following(void);');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

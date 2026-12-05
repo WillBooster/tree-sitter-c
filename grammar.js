@@ -1112,75 +1112,15 @@ module.exports = Object.assign(
       rules: {
         translation_unit: ($) => repeat($._top_level_item),
 
-        header_macro_invocation: ($) =>
-          choice(
-            prec.dynamic(
-              -10,
-              seq(
-                field('name', $._header_macro_name),
-                field(
-                  'arguments',
-                  choice(
-                    $.argument_list,
-                    alias($._header_token_arguments, $.argument_list),
-                    alias($._header_wrapped_definition, $.argument_list)
-                  )
-                )
-              )
-            ),
-            prec.dynamic(
-              -10,
-              seq(
-                field('name', $._header_macro_name),
-                field(
-                  'arguments',
-                  choice(
-                    $.argument_list,
-                    alias($._header_token_arguments, $.argument_list),
-                    alias($._header_wrapped_definition, $.argument_list)
-                  )
-                ),
-                choice(alias(token(/\r\n?|\n\r?/), '\n'), sym('preproc_empty'))
-              )
-            )
-          ),
-        _header_split_invocation: ($) =>
-          choice(
-            prec.dynamic(
-              1,
-              seq(
-                field('name', $._header_split_name),
-                field(
-                  'arguments',
-                  choice(
-                    $.argument_list,
-                    alias($._header_token_arguments, $.argument_list),
-                    alias($._header_wrapped_definition, $.argument_list)
-                  )
-                )
-              )
-            ),
-            prec.dynamic(
-              1,
-              seq(
-                field('name', $._header_split_name),
-                field(
-                  'arguments',
-                  choice(
-                    $.argument_list,
-                    alias($._header_token_arguments, $.argument_list),
-                    alias($._header_wrapped_definition, $.argument_list)
-                  )
-                ),
-                choice(alias(token(/\r\n?|\n\r?/), '\n'), sym('preproc_empty'))
-              )
-            )
-          ),
+        header_macro_invocation: ($) => headerInvocation($, $._header_macro_name, -10),
+        _header_line_invocation: ($) => seq($.header_macro_invocation, alias(token(/\r\n?|\n\r?/), '\n')),
+        _header_split_invocation: ($) => headerInvocation($, $._header_split_name, 1),
         _header_invocation_successor: ($) =>
           prec.dynamic(
             30,
             seq(
               alias($._header_split_invocation, $.header_macro_invocation),
+              optional(alias(token(/\r\n?|\n\r?/), '\n')),
               choice(
                 $.declaration,
                 alias($._header_explicit_function_definition, $.function_definition),
@@ -3657,6 +3597,28 @@ function* keywordStrings(node) {
 }
 
 /**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'argument_list' | '_header_token_arguments' | '_header_wrapped_definition'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} name
+ * @param {number} precedence
+ */
+function headerInvocation($, name, precedence) {
+  return prec.dynamic(
+    precedence,
+    seq(
+      field('name', name),
+      field(
+        'arguments',
+        choice(
+          $.argument_list,
+          alias($._header_token_arguments, $.argument_list),
+          alias($._header_wrapped_definition, $.argument_list)
+        )
+      )
+    )
+  );
+}
+
+/**
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'header_macro_invocation' | '_empty_declaration' | '_old_style_function_definition' | 'declaration' | 'function_definition' | 'linkage_specification' | 'preproc_call' | 'preproc_def' | 'preproc_function_def' | 'preproc_include' | 'type_definition'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} statement
  */
@@ -3665,6 +3627,7 @@ function headerItem($, statement) {
     alias(sym('_macro_return_definition'), $.function_definition),
     alias(sym('_macro_return_declaration'), $.declaration),
     sym('_header_invocation_successor'),
+    sym('_header_line_invocation'),
     $.header_macro_invocation,
     $.function_definition,
     alias($._old_style_function_definition, $.function_definition),

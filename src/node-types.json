@@ -2689,16 +2689,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "preproc_empty",
-          "named": true
-        }
-      ]
     }
   },
   {
