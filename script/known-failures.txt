@@ -866,7 +866,6 @@ examples/windows-driver-samples/general/pcidrv/kmdf/HW/routines.c
 examples/windows-driver-samples/general/pcidrv/test/myping.c
 examples/windows-driver-samples/general/registry/regfltr/sys/capture.c
 examples/windows-driver-samples/general/toaster/toastDrv/kmdf/filter/sideband/filter.h
-examples/windows-driver-samples/general/toaster/toastDrv/kmdf/func/featured/wmi.c
 examples/windows-driver-samples/general/toaster/toastpkg/toastva/util.c
 examples/windows-driver-samples/serial/serenum/pnp.c
 examples/windows-driver-samples/serial/serial/isr.c
@@ -888,8 +887,6 @@ examples/windows-driver-samples/usb/ufxclientsample/ufxendpoint.c
 examples/windows-driver-samples/usb/ufxclientsample/ufxendpoint.h
 examples/windows-driver-samples/usb/umdf2_fx2/exe/testapp.c
 examples/windows-driver-samples/usb/usbsamp/exe/testapp.c
-examples/windows-driver-samples/usb/usbsamp/sys/private.h
-examples/windows-driver-samples/usb/usbsamp/sys/stream.c
 examples/windows-driver-samples/usb/usbview/codeanalysis.h
 examples/windows-driver-samples/usb/usbview/display.c
 examples/windows-driver-samples/usb/usbview/dispvid.c
