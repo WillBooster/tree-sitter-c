@@ -76,6 +76,29 @@ int g(void) { return sizeof(T)+sizeof(U); }`)!;
   }
 });
 
+test('keeps separately declared old-style parameters with their function', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const count of [3, 8]) {
+      const names = Array.from({ length: count }, (_, index) => `a${index}`);
+      const source = `typedef int T;\nf(${names.join(', ')})\n${names.map((name) => `int ${name};`).join('\n')}\n{ return 0; }\nT v;`;
+      const tree = parser.parse(source)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.descendantsOfType('function_definition')[0]?.childForFieldName('declarator')?.text).toBe(
+          `f(${names.join(', ')})`
+        );
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('T v;');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('preserves sized declaration and enum base types', async () => {
   await Parser.init();
   const language = await Language.load('tree-sitter-c.wasm');

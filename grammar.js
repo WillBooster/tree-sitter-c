@@ -3360,7 +3360,11 @@ function ordinaryFunctionDefinition($, specifiers, declarator) {
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule | string} terminator
  */
 function oldStyleParameterDeclaration($, terminator) {
-  return seq($._parameter_declaration_specifiers, commaSep1(field('declarator', $._parameter_declarator)), terminator);
+  return seq(
+    prec.dynamic(1, $._parameter_declaration_specifiers),
+    commaSep1(field('declarator', $._parameter_declarator)),
+    terminator
+  );
 }
 
 /**

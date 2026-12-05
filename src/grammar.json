@@ -8124,8 +8124,12 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_parameter_declaration_specifiers"
+          "type": "PREC_DYNAMIC",
+          "value": 1,
+          "content": {
+            "type": "SYMBOL",
+            "name": "_parameter_declaration_specifiers"
+          }
         },
         {
           "type": "SEQ",
@@ -8170,8 +8174,12 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_parameter_declaration_specifiers"
+          "type": "PREC_DYNAMIC",
+          "value": 1,
+          "content": {
+            "type": "SYMBOL",
+            "name": "_parameter_declaration_specifiers"
+          }
         },
         {
           "type": "SEQ",
