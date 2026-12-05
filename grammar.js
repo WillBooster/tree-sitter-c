@@ -312,6 +312,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers, $._sized_bit_int_specifier],
         [$._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers, $.sized_type_specifier],
         [
           $._marked_parameter_specifiers,
@@ -4589,30 +4590,26 @@ function markedParameterSpecifiers($, allowCall) {
       repeat1(seq(gap, marker)),
       repeat(seq(gap, item))
     ),
-    ...(!allowCall
-      ? [
-          seq(
-            repeat($._declaration_modifiers),
-            choice(
-              alias($._leading_macro_call_expression, $.call_expression),
-              seq(
-                choice($.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)),
-                gap,
-                repeat(seq(item, gap)),
-                alias($._later_macro_call_expression, $.call_expression)
-              )
-            ),
+    seq(
+      repeat($._declaration_modifiers),
+      choice(
+        alias($._leading_macro_call_expression, $.call_expression),
+        seq(
+          choice($.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)),
+          gap,
+          repeat(seq(item, gap)),
+          alias($._later_macro_call_expression, $.call_expression)
+        )
+      ),
 
-            gap,
-            repeat(seq(choice(item, alias($._later_macro_call_expression, $.call_expression)), gap)),
-            field(
-              'type',
-              choice($._non_identifier_type_specifier, $._confirmed_type, $._confirmed_parameter_macro_case_type)
-            ),
-            repeat(seq(gap, item))
-          ),
-        ]
-      : []),
+      gap,
+      repeat(seq(choice(item, alias($._later_macro_call_expression, $.call_expression)), gap)),
+      field(
+        'type',
+        choice($._non_identifier_type_specifier, $._confirmed_type, $._confirmed_parameter_macro_case_type)
+      ),
+      repeat(seq(gap, item))
+    ),
     seq(
       repeat($._non_macro_declaration_modifiers),
       field('type', $._parameter_annotation_type),

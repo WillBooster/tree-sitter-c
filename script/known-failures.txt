@@ -886,7 +886,6 @@ examples/windows-driver-samples/usb/ufxclientsample/ufxdevice.h
 examples/windows-driver-samples/usb/ufxclientsample/ufxendpoint.c
 examples/windows-driver-samples/usb/ufxclientsample/ufxendpoint.h
 examples/windows-driver-samples/usb/umdf2_fx2/exe/testapp.c
-examples/windows-driver-samples/usb/usbsamp/exe/testapp.c
 examples/windows-driver-samples/usb/usbview/codeanalysis.h
 examples/windows-driver-samples/usb/usbview/display.c
 examples/windows-driver-samples/usb/usbview/dispvid.c
