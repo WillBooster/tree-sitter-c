@@ -1709,6 +1709,32 @@ test('retains an unnamed function parameter after annotations', async () => {
   }
 });
 
+test('keeps guarded annotations on unnamed parameters', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const type of ['int', 'struct S', 'WORD']) {
+      for (const tail of ['', ' *', ' (*)(int)']) {
+        const tree = parser.parse(
+          `typedef long WORD; struct S { int member; };\n#define OUT\n#define OPT\nvoid f(${type}\n#if FLAG\nvolatile\n#else\nconst\n#endif\nOUT OPT${tail});`
+        )!;
+        try {
+          expect(tree.rootNode.hasError).toBe(false);
+          const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+          expect(parameter?.childForFieldName('type')?.text).toBe(type);
+          const declarator = parameter?.childForFieldName('declarator');
+          expect(declarator?.text).toBe(tail.trim() || undefined);
+          if (declarator) expect(declarator.type.startsWith('abstract_')).toBe(true);
+        } finally {
+          tree.delete();
+        }
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test.each([
   ['int', ''],
   ['int', ' *'],

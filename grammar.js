@@ -312,6 +312,20 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers, $.sized_type_specifier],
+        [
+          $._marked_parameter_specifiers,
+          $._marked_parameter_abstract_specifiers,
+          $.type_specifier,
+          $._sized_bit_int_specifier,
+        ],
+        [$._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers, $.type_specifier],
+        [
+          $._marked_parameter_specifiers,
+          $._marked_parameter_abstract_specifiers,
+          $.type_specifier,
+          $.sized_type_specifier,
+        ],
         [
           $._declaration_modifiers,
           $._marked_parameter_specifiers,
@@ -4565,20 +4579,16 @@ function markedParameterSpecifiers($, allowCall) {
   if (allowCall) first.push(alias($._leading_macro_call_expression, $.call_expression));
   else first.push(alias($._known_parameter_call, $.call_expression));
   return choice(
-    ...(allowCall
-      ? [
-          seq(
-            repeat($._non_macro_declaration_modifiers),
-            field('type', $._non_identifier_type_specifier),
-            repeat(seq(gap, $._non_macro_declaration_modifiers)),
-            gap,
-            group,
-            repeat(seq(gap, choice($._non_macro_declaration_modifiers, group))),
-            repeat1(seq(gap, marker)),
-            repeat(seq(gap, item))
-          ),
-        ]
-      : []),
+    seq(
+      repeat($._non_macro_declaration_modifiers),
+      field('type', $._non_identifier_type_specifier),
+      repeat(seq(gap, $._non_macro_declaration_modifiers)),
+      gap,
+      group,
+      repeat(seq(gap, choice($._non_macro_declaration_modifiers, group))),
+      repeat1(seq(gap, marker)),
+      repeat(seq(gap, item))
+    ),
     ...(!allowCall
       ? [
           seq(
