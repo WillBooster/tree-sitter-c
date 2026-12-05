@@ -1243,7 +1243,7 @@ module.exports = Object.assign(
           ),
 
         _declaration_declarators: () => commaSep1(sym('_ordinary_item')),
-        _ordinary_item: ($) => field('declarator', declarationItems($).item),
+        _ordinary_item: ($) => seq(field('declarator', declarationItems($).item), repeat(declarationDirectiveTail())),
         // A list with an initialized item cannot be a call, so every item of it keeps the marked group's precedence.
         _statement_declaration_declarators: ($) =>
           choice(
@@ -1256,7 +1256,10 @@ module.exports = Object.assign(
             )
           ),
         _statement_ordinary_item: ($) =>
-          field('declarator', declarationItems($, $._statement_declaration_declarator).item),
+          seq(
+            field('declarator', declarationItems($, $._statement_declaration_declarator).item),
+            repeat(declarationDirectiveTail())
+          ),
 
         // A marker macro after a built-in type, as `CALLBACK` in `void CALLBACK f(void)`. A type named by an identifier is
         // left out, since `T M x` would otherwise read every two-word declaration two ways.
@@ -3552,15 +3555,12 @@ function declarationItems(
       : choice($.init_declarator, seq(guard, alias(sym('_guarded_init_declarator'), $.init_declarator))),
     seq(sym('_braced_function_attribute_start'), alias(sym('_braced_macro_init_declarator'), $.init_declarator))
   );
-  const item = seq(
-    choice(
-      seq(optional($.ms_call_modifier), optional(guard), declarator, optional($.gnu_asm_expression)),
-      seq(sym('_braced_function_attribute_start'), alias(sym('_braced_macro_declarator'), $._declarator)),
-      initialized
-    ),
-    repeat(declarationDirectiveTail())
+  const item = choice(
+    seq(optional($.ms_call_modifier), optional(guard), declarator, optional($.gnu_asm_expression)),
+    seq(sym('_braced_function_attribute_start'), alias(sym('_braced_macro_declarator'), $._declarator)),
+    initialized
   );
-  const declaratorItem = field('declarator', item);
+  const declaratorItem = seq(field('declarator', item), repeat(declarationDirectiveTail()));
   const list = bareMarkerInitializer
     ? seq(field('declarator', initialized), repeat(declarationDirectiveTail()), repeat(seq(',', declaratorItem)))
     : commaSep1(declaratorItem);

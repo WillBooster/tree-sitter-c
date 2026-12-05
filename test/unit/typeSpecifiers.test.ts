@@ -82,6 +82,10 @@ void test(void) {
       'declaration',
       'function_definition',
     ]);
+    expect(tree.rootNode.namedChildren[0]!.childrenForFieldName('declarator').map((node) => node.type)).toEqual([
+      'function_declarator',
+      'function_declarator',
+    ]);
     expect(tree.rootNode.descendantsOfType('init_declarator').map((node) => node.text)).toEqual([
       'x\n#pragma boundary\n  __attribute__((unused)) = 1',
       'y = 2',
