@@ -272,6 +272,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$.function_definition, $._guarded_type_specifiers],
+        [$.function_definition, $._macro_only_declaration, $._macro_declaration_specifiers, $._guarded_type_specifiers],
         [
           $._parameter_pointer_with_directive,
           $._parameter_pointer_declarator,
@@ -1200,7 +1202,13 @@ module.exports = Object.assign(
             prec.dynamic(
               4,
               seq(
-                repeat(choice($.storage_class_specifier, $.attribute_specifier)),
+                choice(
+                  optional($.storage_class_specifier),
+                  seq(
+                    choice($.storage_class_specifier, $.attribute_specifier),
+                    repeat(choice($.storage_class_specifier, $.attribute_specifier))
+                  )
+                ),
                 choice(
                   field('declarator', alias($._implicit_function_declarator, $.function_declarator)),
                   $._implicit_function_declarator_with_directives
