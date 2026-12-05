@@ -2155,7 +2155,12 @@ module.exports = Object.assign(
             repeat(pointerDeclaratorModifier($)),
             choice(
               seq(
-                repeat1(seq($._nonconditional_directive, repeat(pointerDeclaratorModifier($)))),
+                repeat1(
+                  seq(
+                    $._nonconditional_directive,
+                    repeat(choice($.attribute_declaration, $.ms_pointer_modifier, pointerDeclaratorModifier($)))
+                  )
+                ),
                 field('declarator', $._parameter_declarator)
               ),
               field('declarator', $._parameter_declarator_with_directive)

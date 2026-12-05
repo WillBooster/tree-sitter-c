@@ -609,3 +609,26 @@ test('retains parameter names when directives occur inside nested declarator suf
     parser.delete();
   }
 });
+
+test('keeps attributes after directives in parameter pointers', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const attribute of ['[[clang::annotate_type("cb")]]', '[[gnu::unused]]', '[[gnu::aligned(8)]]']) {
+      const parameter = `(*\n#line 50\n${attribute} x)(void)`;
+      const tree = parser.parse(`int f(\n#if WIDE\nlong ${parameter}\n#else\nint x\n#endif\n) { return x != 0; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const declarator = group.descendantsOfType('parameter_declaration')[0]!.childForFieldName('declarator')!;
+        expect(declarator.text).toBe(parameter);
+        expect(declarator.descendantsOfType('attribute_declaration')[0]?.text).toBe(attribute);
+        expect(declarator.descendantsOfType('preproc_call')[0]?.text).toBe('#line 50\n');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
