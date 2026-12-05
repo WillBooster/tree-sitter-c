@@ -271,6 +271,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._implicit_function_name, $._type_name_specifier, $.expression],
         [$._statement_declaration_declarator, $._value_initializer_name],
         [$._statement_function_definition, $._initialized_declarator],
         [$._declaration_declarator, $._statement_declaration_declarator, $._value_initializer_name],
@@ -1181,7 +1182,9 @@ module.exports = Object.assign(
             field('declarator', $._implicit_function_name),
             field('parameters', choice(alias($._implicit_parameter_list, $.parameter_list), $.parameter_list))
           ),
-        _implicit_function_name: ($) => $.identifier,
+        _implicit_function_name: ($) =>
+          choice($.identifier, alias($._implicit_parenthesized_name, $.parenthesized_declarator)),
+        _implicit_parenthesized_name: ($) => seq('(', field('declarator', $._implicit_function_name), ')'),
         _implicit_parameter_list: ($) => seq('(', commaSep($.identifier), ')'),
         _statement_function_definition: ($) =>
           ordinaryFunctionDefinition(

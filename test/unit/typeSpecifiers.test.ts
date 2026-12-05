@@ -109,6 +109,8 @@ test('keeps implicit-int function definitions together', async () => {
     for (const [name, parameters, declarations] of [
       ['main', '', ''],
       ['main', 'void', ''],
+      ['(f)', 'void', '#pragma GCC diagnostic push'],
+      ['((f))', 'int x', '#pragma GCC diagnostic push'],
       ['f', 'int x', ''],
       ['f', 'x', 'char *x;'],
       ['f', 'x', 'int x \\\n;'],
