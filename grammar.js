@@ -2550,19 +2550,31 @@ module.exports = Object.assign(
                 repeat1($._nonconditional_directive),
                 ')'
               ),
-              seq('(', field('declarator', $._parameter_declarator_with_directive), ')')
+              seq('(', field('declarator', $._parameter_declarator_with_directive), ')'),
+              seq('(', field('declarator', alias($._parameter_pointer_declarator, $.pointer_declarator)), ')')
             )
           ),
         _parameter_pointer_with_directive: ($) =>
           seq(
             ...pointerDeclaratorHead($),
-            repeat(pointerDeclaratorModifier($)),
+            repeat(
+              pointerDeclaratorModifier($, alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group')))
+            ),
             choice(
               seq(
                 repeat1(
                   seq(
                     $._nonconditional_directive,
-                    repeat(choice($.attribute_declaration, $.ms_pointer_modifier, pointerDeclaratorModifier($)))
+                    repeat(
+                      choice(
+                        $.attribute_declaration,
+                        $.ms_pointer_modifier,
+                        pointerDeclaratorModifier(
+                          $,
+                          alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'))
+                        )
+                      )
+                    )
                   )
                 ),
                 field('declarator', $._parameter_declarator)
@@ -2576,7 +2588,10 @@ module.exports = Object.assign(
         // as `FOO` in `int *CC FOO[3]`. It is not valid right after `*`, where it would take the operand of an
         // expression reading such as `foo(width * HEIGHT)`.
         _parameter_pointer_declarator: ($) => {
-          const modifier = pointerDeclaratorModifier($);
+          const modifier = pointerDeclaratorModifier(
+            $,
+            alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'))
+          );
           return prec.right(
             seq(
               ...pointerDeclaratorHead($),
@@ -4369,7 +4384,13 @@ function abstractPointerDeclaratorRule($, declarator) {
         repeat($.attribute_declaration),
         repeat($.ms_pointer_modifier),
         repeat(
-          choice($.type_qualifier, $.attribute_specifier, prec(-1, $.ms_call_modifier), $._nonconditional_directive)
+          choice(
+            $.type_qualifier,
+            $.attribute_specifier,
+            prec(-1, $.ms_call_modifier),
+            $._nonconditional_directive,
+            alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'))
+          )
         ),
         field('declarator', optional(declarator)),
         repeat($._nonconditional_directive)

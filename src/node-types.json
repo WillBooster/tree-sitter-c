@@ -577,6 +577,10 @@
           "named": true
         },
         {
+          "type": "preproc_parameter_group",
+          "named": true
+        },
+        {
           "type": "type_qualifier",
           "named": true
         }
@@ -3682,6 +3686,10 @@
         },
         {
           "type": "preproc_include",
+          "named": true
+        },
+        {
+          "type": "preproc_parameter_group",
           "named": true
         },
         {

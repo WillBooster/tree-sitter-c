@@ -18344,6 +18344,32 @@
                 "value": ")"
               }
             ]
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "("
+              },
+              {
+                "type": "FIELD",
+                "name": "declarator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_parameter_pointer_declarator"
+                  },
+                  "named": true,
+                  "value": "pointer_declarator"
+                }
+              },
+              {
+                "type": "STRING",
+                "value": ")"
+              }
+            ]
           }
         ]
       }
@@ -18419,6 +18445,15 @@
                 }
               },
               {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_parameter_modifier_group"
+                },
+                "named": true,
+                "value": "preproc_parameter_group"
+              },
+              {
                 "type": "SYMBOL",
                 "name": "_conditional_macro_specifier"
               }
@@ -18471,6 +18506,15 @@
                                     "type": "SYMBOL",
                                     "name": "ms_call_modifier"
                                   }
+                                },
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "_parameter_modifier_group"
+                                  },
+                                  "named": true,
+                                  "value": "preproc_parameter_group"
                                 },
                                 {
                                   "type": "SYMBOL",
@@ -18580,6 +18624,15 @@
                   }
                 },
                 {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_parameter_modifier_group"
+                  },
+                  "named": true,
+                  "value": "preproc_parameter_group"
+                },
+                {
                   "type": "SYMBOL",
                   "name": "_conditional_macro_specifier"
                 }
@@ -18648,6 +18701,15 @@
                                 "type": "SYMBOL",
                                 "name": "ms_call_modifier"
                               }
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_parameter_modifier_group"
+                              },
+                              "named": true,
+                              "value": "preproc_parameter_group"
                             },
                             {
                               "type": "SYMBOL",
@@ -20462,6 +20524,15 @@
                   {
                     "type": "SYMBOL",
                     "name": "_nonconditional_directive"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_parameter_modifier_group"
+                    },
+                    "named": true,
+                    "value": "preproc_parameter_group"
                   }
                 ]
               }
@@ -20560,6 +20631,15 @@
                   {
                     "type": "SYMBOL",
                     "name": "_nonconditional_directive"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_parameter_modifier_group"
+                    },
+                    "named": true,
+                    "value": "preproc_parameter_group"
                   }
                 ]
               }

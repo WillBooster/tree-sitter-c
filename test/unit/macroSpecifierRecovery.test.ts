@@ -1380,3 +1380,27 @@ test('retains named fields after macro-annotated parameters', async () => {
     parser.delete();
   }
 });
+
+test('keeps conditional pointer qualifiers inside parameters', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    const group = '\n#if A\nconst\n#else\nvolatile\n#endif\n';
+    for (const pointer of [`*${group}x`, `*${group}`, `(*${group}x)(void)`]) {
+      const tree = parser.parse(`void f(int ${pointer}, int y);`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0]!;
+        const declarator = parameter.childForFieldName('declarator')!;
+        expect(declarator.descendantsOfType('preproc_parameter_group')[0]?.text).toContain('const');
+        if (pointer.includes('x'))
+          expect(declarator.descendantsOfType('identifier').map((node) => node.text)).toContain('x');
+        expect(tree.rootNode.descendantsOfType('parameter_declaration').at(-1)?.text).toBe('int y');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
