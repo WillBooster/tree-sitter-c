@@ -181,28 +181,28 @@ ATTR(tag) T *annotated_body(void) { return 0; }
       (preproc_params
         (identifier))
       (preproc_arg)))
+  (declaration
+    (type_identifier)
+    (parenthesized_declarator
+      (identifier))
+    (preproc_call
+      (preproc_directive)
+      (preproc_arg)))
   (header_macro_invocation
     (identifier)
     (argument_list
       (identifier)))
-  (preproc_call
-    (preproc_directive)
-    (preproc_arg))
-  (expression_statement)
-  (header_macro_invocation
-    (identifier)
-    (argument_list
-      (identifier)))
-  (header_macro_invocation
-    (identifier)
-    (argument_list
-      (identifier)))
-  (header_macro_invocation
-    (identifier)
-    (argument_list
-      (identifier)))
-  (pragma_operator)
-  (expression_statement)
+  (declaration
+    (macro_type_specifier
+      (identifier)
+      (type_descriptor
+        (type_identifier)))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier))))
+    (pragma_operator))
   (header_macro_invocation
     (identifier)
     (argument_list
@@ -220,11 +220,11 @@ ATTR(tag) T *annotated_body(void) { return 0; }
     (preproc_params
       (identifier))
     (preproc_arg))
+  (header_macro_invocation
+    (identifier)
+    (argument_list
+      (identifier)))
   (declaration
-    (attribute_specifier
-      (identifier)
-      (argument_list
-        (identifier)))
     (storage_class_specifier)
     (attribute_specifier
       (identifier)
@@ -243,11 +243,11 @@ ATTR(tag) T *annotated_body(void) { return 0; }
             (parameter_list
               (parameter_declaration
                 (primitive_type))))))))
+  (header_macro_invocation
+    (identifier)
+    (argument_list
+      (identifier)))
   (function_definition
-    (attribute_specifier
-      (identifier)
-      (argument_list
-        (identifier)))
     (type_identifier)
     (pointer_declarator
       (function_declarator
@@ -260,7 +260,7 @@ ATTR(tag) T *annotated_body(void) { return 0; }
         (number_literal)))))
 
 ================================================================================
-Declaration macros remain separate before assertion operands and callback signatures
+Static assertions and callback parameters following macro invocations
 ================================================================================
 
 typedef int T;
@@ -298,23 +298,23 @@ _Static_assert(sizeof(*p)(0), "ok");
     (preproc_params
       (identifier))
     (preproc_arg))
-  (header_macro_invocation
-    (identifier)
-    (argument_list
-      (identifier)))
-  (expression_statement
-    (call_expression
+  (declaration
+    (macro_type_specifier
       (identifier)
-      (argument_list
-        (call_expression
-          (call_expression
-            (identifier)
-            (argument_list
-              (pointer_expression
-                (identifier))))
-          (argument_list
-            (type_descriptor
-              (primitive_type)))))))
+      (type_descriptor
+        (type_identifier)))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (function_declarator
+            (parenthesized_declarator
+              (pointer_declarator
+                (identifier)))
+            (parameter_list
+              (parameter_declaration
+                (primitive_type))))))))
   (header_macro_invocation
     (identifier)
     (argument_list

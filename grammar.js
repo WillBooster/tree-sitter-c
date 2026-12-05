@@ -193,8 +193,6 @@ module.exports = Object.assign(
         uses: {
           type: ['type_specifier', '_type_name_specifier', '_annotation_type_specifier'],
           value: 'expression',
-          statementMacro: '_header_statement_name',
-          returnMacro: '_return_macro_name',
         },
         bindings: [
           { rule: '_role_typedef_item', role: 'type', field: 'declarator*' },
@@ -219,8 +217,7 @@ module.exports = Object.assign(
           })),
           { rule: 'enumerator', role: 'value', field: 'name' },
           { rule: 'preproc_def', field: 'name' },
-          { rule: '_ordinary_macro_definition', field: 'name' },
-          { rule: '_statement_macro_definition', role: 'statementMacro', field: 'name' },
+          { rule: 'preproc_function_def', field: 'name' },
           { rule: '_value_initializer_name', role: 'value', field: 'declarator*' },
           ...['parameter_declaration', '_macro_attribute_parameter'].map((rule) => ({
             rule,
@@ -260,37 +257,10 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
-        [sym('_header_annotated_specifiers')],
-        [sym('_return_macro_name'), sym('_annotation_type_specifier')],
+        [sym('argument_list'), sym('_empty_type_macro')],
         [sym('_statement_function_definition'), sym('_statement_ordinary_item')],
         [sym('function_definition'), sym('_ordinary_item')],
         [sym('_conditional_function_definition'), sym('_ordinary_item')],
-        [sym('_return_macro_name'), sym('_declarator'), sym('type_specifier')],
-        [sym('_return_macro_name'), sym('type_specifier'), sym('_type_name_specifier'), sym('expression')],
-        [sym('_return_macro_name'), sym('_annotation_type_specifier'), sym('_macro_attribute_suffix')],
-        [
-          sym('_return_macro_name'),
-          sym('_macro_attribute_specifier'),
-          sym('_braced_leading_macro_attribute_specifier'),
-          sym('type_specifier'),
-          sym('_variadic_macro_type_specifier'),
-        ],
-        [sym('_return_macro_name'), sym('_macro_attribute_specifier'), sym('type_specifier')],
-        [sym('_return_macro_name'), sym('type_specifier'), sym('_variadic_macro_type_specifier')],
-        [sym('_return_macro_name'), sym('_type_name_specifier')],
-        [sym('_return_macro_name'), sym('type_specifier'), sym('expression')],
-        [sym('_return_macro_name'), sym('type_specifier'), sym('expression'), sym('_empty_type_macro')],
-        [sym('_return_macro_name'), sym('_type_name_specifier'), sym('expression')],
-        [sym('_return_macro_name'), sym('_bare_initializer_type'), sym('type_specifier')],
-        [sym('_return_macro_name'), sym('type_specifier')],
-        [
-          sym('header_macro_invocation'),
-          sym('_header_statement_name'),
-          sym('_return_macro_name'),
-          sym('type_specifier'),
-          sym('expression'),
-          sym('_empty_type_macro'),
-        ],
         [sym('_declarator'), sym('_suffix_pointer_group')],
         [sym('_ordinary_item'), sym('_statement_declaration_declarators')],
         [sym('_function_declaration_declarator'), sym('_statement_function_declaration_declarator')],
@@ -332,6 +302,13 @@ module.exports = Object.assign(
         [sym('_preproc_expression'), sym('_type_name_specifier'), $.expression],
         [sym('_preproc_expression'), $.expression],
         [$.preproc_argument_list, $._macro_attribute_argument_list],
+        [
+          sym('header_macro_invocation'),
+          sym('type_specifier'),
+          sym('expression'),
+          sym('_empty_type_macro'),
+          sym('macro_type_specifier'),
+        ],
         [sym('header_macro_invocation'), sym('type_specifier'), sym('macro_specifier')],
         [$.macro_specifier, sym('_function_macro_specifier')],
         [$._declarator, $._declaration_declarator],
@@ -761,7 +738,6 @@ module.exports = Object.assign(
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
         sym('_header_type_macro_end'),
-        sym('_statement_macro_body'),
       ],
 
       mergeableExternals: () => [
@@ -848,17 +824,15 @@ module.exports = Object.assign(
 
         header_macro_invocation: ($) =>
           choice(
+            prec.dynamic(-10, seq(field('name', $.identifier), field('arguments', $.argument_list))),
             seq(
               optional(prec.dynamic(-1, field('prefix', $.identifier))),
               field('name', $.identifier),
               field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list))),
               choice(alias(token(/\r\n?|\n\r?/), '\n'), sym('preproc_empty')),
               prec.dynamic(1, sym('_header_type_macro_end'))
-            ),
-            prec.dynamic(-10, seq(field('name', $._header_statement_name), field('arguments', $.argument_list)))
+            )
           ),
-        _header_statement_name: ($) => $.identifier,
-        _return_macro_name: ($) => $.identifier,
         _macro_operator_arguments: ($) => seq('(', alias('sizeof', $.identifier), ')'),
 
         _top_level_item: ($) =>
@@ -997,10 +971,15 @@ module.exports = Object.assign(
             sym('_preproc_newline')
           ),
 
-        preproc_function_def: ($) => choice($._ordinary_macro_definition, $._statement_macro_definition),
-        _ordinary_macro_definition: ($) => functionMacroDefinition($, $._macro_replacement, true),
-        _statement_macro_definition: ($) =>
-          functionMacroDefinition($, alias(sym('_statement_macro_body'), $.preproc_arg), false),
+        preproc_function_def: ($) =>
+          seq(
+            preprocessor('define'),
+            field('name', alias(sym('_preproc_function_name'), $.identifier)),
+            field('parameters', $.preproc_params),
+            repeat(choice($.comment, $.pragma_operator)),
+            optional(seq(field('value', $._macro_replacement), repeat(choice($.comment, $.pragma_operator)))),
+            sym('_preproc_newline')
+          ),
 
         _invalid_raw_argument: ($) =>
           seq(alias(sym('_unterminated_raw_arg'), $.preproc_arg), sym('_raw_argument_boundary'), token.immediate('"')),
@@ -1147,25 +1126,11 @@ module.exports = Object.assign(
         },
 
         function_definition: ($) =>
-          functionDefinitionRule(
-            $,
-            functionDefinitionSpecifiers(
-              $,
-              choice(declarationSpecifiers($, true), sym('_header_annotated_specifiers'))
-            ),
-            false
-          ),
+          functionDefinitionRule($, functionDefinitionSpecifiers($, declarationSpecifiers($, true)), false),
         _statement_function_definition: ($) =>
           functionDefinitionRule($, functionDefinitionSpecifiers($, $._statement_declaration_specifiers), false),
         _old_style_function_definition: ($) =>
-          functionDefinitionRule(
-            $,
-            functionDefinitionSpecifiers(
-              $,
-              choice(declarationSpecifiers($, true), sym('_header_annotated_specifiers'))
-            ),
-            true
-          ),
+          functionDefinitionRule($, functionDefinitionSpecifiers($, declarationSpecifiers($, true)), true),
 
         _old_style_declarator: ($) =>
           field(
@@ -1235,12 +1200,7 @@ module.exports = Object.assign(
           choice(
             declarationRule(
               $,
-              choice(
-                declarationSpecifiers($, true),
-                sym('_header_annotated_specifiers'),
-                $._guarded_type_specifiers,
-                $._marked_macro_type_specifiers
-              ),
+              choice(declarationSpecifiers($, true), $._guarded_type_specifiers, $._marked_macro_type_specifiers),
               $._declaration_modifiers
             ),
             sym('_bare_marker_initializer_declaration')
@@ -1334,37 +1294,6 @@ module.exports = Object.assign(
           choice($.identifier, alias($._trailing_macro_pointer_declarator, $.pointer_declarator)),
 
         _trailing_macro_pointer_declarator: ($) => pointerDeclaratorRule($, $._trailing_macro_object_declarator),
-
-        _header_annotated_specifiers: ($) =>
-          seq(
-            alias($._leading_call_annotation, $.attribute_specifier),
-            repeat(
-              choice($._non_macro_declaration_modifiers, alias($._leading_call_annotation, $.attribute_specifier))
-            ),
-            field(
-              'type',
-              choice(
-                alias(sym('_annotation_type_specifier'), $.type_specifier),
-                alias($._guarded_macro_type_specifier, $.type_specifier)
-              )
-            ),
-            repeat(
-              choice(
-                $._non_macro_declaration_modifiers,
-                alias($._post_type_macro_attribute_suffix, $.attribute_specifier),
-                prec.dynamic(2, alias(sym('_post_type_name_annotation'), $.attribute_specifier))
-              )
-            )
-          ),
-
-        _post_type_name_annotation: ($) =>
-          seq(
-            field('name', $._return_macro_name),
-            field('arguments', alias(sym('_annotation_names'), $.argument_list))
-          ),
-        _annotation_names: ($) => seq('(', commaSep1($.identifier), ')'),
-
-        _leading_call_annotation: ($) => seq(field('name', $._return_macro_name), field('arguments', $.argument_list)),
 
         _macro_declaration_specifiers: ($) => {
           const modifier = choice(
@@ -3072,7 +3001,7 @@ module.exports = Object.assign(
           prec.dynamic(
             -1,
             seq(
-              field('name', choice($._return_macro_name, alias(VA_ARG_KEYWORDS, $.identifier))),
+              field('name', choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier))),
               choice(
                 seq('(', field('type', $.type_descriptor), ')'),
                 field('arguments', alias($._raw_string_macro_type_arguments, $.argument_list))
@@ -3250,24 +3179,6 @@ function preprocCall($, directive, argument) {
     field('directive', directive),
     repeat(choice($.comment, $.pragma_operator)),
     optional(seq(field('argument', alias(argument, $.preproc_arg)), repeat(choice($.comment, $.pragma_operator)))),
-    sym('_preproc_newline')
-  );
-}
-
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | 'preproc_params' | 'comment' | 'pragma_operator'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').Rule} replacement
- * @param {boolean} mayBeEmpty
- */
-function functionMacroDefinition($, replacement, mayBeEmpty) {
-  const trivia = repeat(choice($.comment, $.pragma_operator));
-  const body = seq(field('value', replacement), trivia);
-  return seq(
-    preprocessor('define'),
-    field('name', alias(sym('_preproc_function_name'), $.identifier)),
-    field('parameters', $.preproc_params),
-    trivia,
-    mayBeEmpty ? optional(body) : body,
     sym('_preproc_newline')
   );
 }

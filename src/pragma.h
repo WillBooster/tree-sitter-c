@@ -201,7 +201,7 @@ static bool preproc_digit_separator_follower(int32_t c) {
     return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
 }
 
-static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode, TSSymbol statement_body) {
+static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode) {
     const TSSymbol argument = lexer->result_symbol;
     bool directive_text = mode != PREPROC_ARGUMENT_TOKENS;
     bool raw_allowed = mode != PREPROC_ARGUMENT_TEXT;
@@ -323,7 +323,7 @@ static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArg
             after_comment = false;
         } else {
             if (!pragma_space(lexer->lookahead)) {
-                lexer->result_symbol = statement_body && c == ';' ? statement_body : argument;
+                lexer->result_symbol = argument;
                 has_content = true;
                 after_comment = false;
             }
