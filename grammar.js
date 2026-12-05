@@ -281,6 +281,9 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_macro_name, $.type_specifier, $.expression, $._macro_type_name],
+        [$._header_macro_name, $.type_specifier, $.expression, $.macro_type_specifier],
+        [$._header_following_keyword_arguments, $._header_token_group],
         [$._declarator, $.type_specifier, $._macro_type_name],
         [$.type_specifier, $._type_name_specifier, $.expression, $._macro_type_name],
         [$._header_token_group, $._header_token_call, $._type_name_specifier, $.expression, $._macro_type_name],
@@ -1239,8 +1242,19 @@ module.exports = Object.assign(
           ordinaryFunctionDefinition($, declarationSpecifiers($, true), sym('_function_declarator_with_directives')),
         _header_following_call_statement: ($) =>
           seq(choice($.call_expression, alias($._header_following_raw_call, $.call_expression)), ';'),
+        _header_following_keyword_arguments: ($) =>
+          prec.dynamic(-2, seq('(', alias($._header_extra_token_keyword, $.identifier), ')')),
         _header_following_raw_call: ($) =>
-          seq(field('function', $.identifier), field('arguments', alias($._header_token_arguments, $.argument_list))),
+          seq(
+            field('function', $._header_macro_name),
+            field(
+              'arguments',
+              choice(
+                alias($._header_token_arguments, $.argument_list),
+                alias($._header_following_keyword_arguments, $.argument_list)
+              )
+            )
+          ),
         _header_macro_name: ($) => $.identifier,
         _header_split_name: ($) => prec.dynamic(-8, $.identifier),
         _header_wrapped_definition: ($) =>
@@ -1309,7 +1323,7 @@ module.exports = Object.assign(
               $.raw_string_literal,
               alias($.primitive_type, $.identifier),
               alias($._header_token_keyword, $.identifier),
-              alias($._header_extra_token_keyword, $.identifier),
+              prec.dynamic(-20, alias($._header_extra_token_keyword, $.identifier)),
               alias(choice('sizeof', '_Generic'), $.identifier),
               // oxlint-disable-next-line no-useless-escape -- The generator uses Rust regex character classes.
               alias(token(prec(-2, /[!%&*+\-./:;<=>?\[\]^|~]+/)), $.preproc_arg),
@@ -4562,6 +4576,6 @@ function prepareCGrammar(schema) {
   const words = [...new Set(keywordStrings(schema))].filter(
     (word) => /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(word) && !handled.has(word)
   );
-  schema.grammar.rules._header_extra_token_keyword = prec.dynamic(-20, choice(...words));
+  schema.grammar.rules._header_extra_token_keyword = choice(...words);
   return assertMacroCaseIdentifierSpellsNoKeyword(schema);
 }

@@ -726,3 +726,45 @@ test('retains raw successor calls across intervening directives', async () => {
     parser.delete();
   }
 });
+
+test('keeps keyword macro arguments and visible typedef declarations distinct', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const argument of [
+      '_Alignas',
+      'alignas',
+      '_BitInt',
+      'typeof',
+      'typeof_unqual',
+      '__typeof',
+      '__typeof__',
+      '_Alignof',
+      'alignof',
+      '__asm__',
+    ]) {
+      const source = `#define F(n) extern int n;\n#define G(...) extern int result\nF(name)\nG(${argument});\nint following(void);`;
+      const tree = parser.parse(source)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const call = tree.rootNode.descendantsOfType('call_expression').find((node) => node.text === `G(${argument})`);
+        expect(call?.childForFieldName('arguments')?.text).toBe(`(${argument})`);
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+      } finally {
+        tree.delete();
+      }
+    }
+    for (const name of ['x', 'va_arg']) {
+      const tree = parser.parse(`typedef int G; F(name)\nG(${name});`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.namedChildren.at(-1)?.type).toBe('declaration');
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe(`G(${name});`);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
