@@ -51,6 +51,8 @@ enum TokenType {
     GNU_SUFFIX_START,
     STRUCTURAL_GNU_SUFFIX_START,
     MARKED_POINTER_START,
+    HEADER_TYPE_MACRO_END,
+    HEADER_TYPE_KEYWORD_END,
     OLD_STYLE_DECLARATIONS_START,
     TYPED_OLD_STYLE_DECLARATIONS_START,
     OLD_STYLE_BODY_SEMICOLON,
@@ -85,6 +87,9 @@ static EmptyDirectives *scanner_directives(CScanner *scanner);
 static bool in_error_recovery(const bool *valid_symbols);
 static bool scan_old_style_declarations_start(TSLexer *lexer, EmptyDirectives *state, const bool *valid_symbols);
 static bool scan_old_style_body_semicolon(TSLexer *lexer, EmptyDirectives *state);
+static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state, const bool *valid_symbols);
+static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state);
+static bool skip_header_line_directive(EmptyDirectives *state, TSLexer *lexer);
 static inline bool any_preproc_body_valid(const bool *valid_symbols);
 static inline bool any_attribute_valid(const bool *valid_symbols);
 static inline bool gnu_suffix_valid(const bool *valid_symbols);
@@ -140,6 +145,7 @@ void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffe
     state->anchored = length && (buffer[0] & SERIALIZED_ANCHORED);
 }
 
+// code-gauge-allow functionCognitiveComplexity -- The dispatch tests which scanner tokens are valid at one cursor.
 bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     CScanner *scanner = payload;
     EmptyDirectives *state = scanner_directives(scanner);
@@ -147,6 +153,8 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
         if (valid_symbols[OLD_STYLE_BODY_SEMICOLON]) return scan_old_style_body_semicolon(lexer, state);
         if (valid_symbols[OLD_STYLE_DECLARATIONS_START] || valid_symbols[TYPED_OLD_STYLE_DECLARATIONS_START])
             return scan_old_style_declarations_start(lexer, state, valid_symbols);
+        if (valid_symbols[HEADER_TYPE_MACRO_END] || valid_symbols[HEADER_TYPE_KEYWORD_END])
+            return scan_header_macro_end(lexer, state, valid_symbols);
     }
     int32_t look = lexer->lookahead;
     if (look > 0 && look < 0x80 && look != '\\' && state && state->ready && !state->starts && !state->failed &&
@@ -211,6 +219,71 @@ static bool scan_old_style_body_semicolon(TSLexer *lexer, EmptyDirectives *state
         if (!skip_directive_line(state, lexer)) return false;
     }
     return false;
+}
+
+static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state, const bool *valid_symbols) {
+    lexer->mark_end(lexer);
+    if (!scan_pragma_spacing(lexer) || lexer->lookahead == ';') return false;
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+    bool followed_by_group = scan_macro_name(lexer, &name) && scan_pragma_spacing(lexer) && lexer->lookahead == '(';
+    static const char *const type_keywords[] = {
+        "char", "double", "enum", "float", "int", "long", "short", "signed", "struct", "union", "unsigned", "void",
+    };
+    static const char *const declaration_prefixes[] = {
+        "auto", "const", "extern", "register", "static", "typedef", "volatile",
+    };
+    bool type = name.ascii && ((followed_by_group && function_macro_word_in(word, type_keywords,
+        sizeof(type_keywords) / sizeof(*type_keywords))) || function_macro_word_in(word, declaration_prefixes,
+        sizeof(declaration_prefixes) / sizeof(*declaration_prefixes)));
+    if (type && valid_symbols[HEADER_TYPE_KEYWORD_END]) {
+        lexer->result_symbol = HEADER_TYPE_KEYWORD_END;
+        return true;
+    }
+    if (!valid_symbols[HEADER_TYPE_MACRO_END]) return false;
+    lexer->result_symbol = HEADER_TYPE_MACRO_END;
+    if (!followed_by_group || type || (name.ascii && (!strcmp(word, "_Static_assert") || !strcmp(word, "static_assert")))) return true;
+    return !scan_header_declarator(lexer, state);
+}
+
+// code-gauge-allow functionCognitiveComplexity -- The declaration suffix forms share one lookahead cursor.
+static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state) {
+    PragmaTrivia trivia = {empty_directives_skip, state};
+    lexer->advance(lexer, false);
+    if (!scan_pragma_spacing_with(lexer, &trivia) || lexer->lookahead == '"' || lexer->lookahead == '\'' ||
+        (lexer->lookahead >= '0' && lexer->lookahead <= '9')) return false;
+    MacroName first = {.lookahead_only = true, .preserve_end = true};
+    if (scan_macro_name(lexer, &first) && scan_pragma_spacing_with(lexer, &trivia) &&
+        lexer->lookahead > 0 && lexer->lookahead < 128 && strchr("<>=!+/?|^-%&.", lexer->lookahead)) return false;
+    if (function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, false, &trivia) != MACRO_GROUP_BALANCED) return false;
+    while (scan_pragma_spacing_with(lexer, &trivia)) {
+        switch (lexer->lookahead) {
+            case '[':
+                if (!function_macro_bracket_attribute(lexer, &trivia)) return false;
+                break;
+            case '_':
+                if (!scan_pragma_word(lexer) || !scan_pragma_suffix_end_with(lexer, false, &trivia)) return false;
+                break;
+            case '#':
+                if (!skip_header_line_directive(state, lexer)) return false;
+                break;
+            default:
+                return lexer->lookahead == '{' || lexer->lookahead == ';';
+        }
+    }
+    return false;
+}
+
+static bool skip_header_line_directive(EmptyDirectives *state, TSLexer *lexer) {
+    lexer->advance(lexer, false);
+    if (!empty_directives_skip_prefix(lexer)) return false;
+    if (lexer->lookahead < '0' || lexer->lookahead > '9') {
+        char word[7] = {0};
+        MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+        if (!scan_macro_name(lexer, &name) || !name.ascii ||
+            (strcmp(word, "line") != 0 && strcmp(word, "pragma") != 0 && strcmp(word, "define") != 0 && strcmp(word, "undef") != 0)) return false;
+    }
+    return skip_directive_line(state, lexer);
 }
 
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols) {
@@ -311,7 +384,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 44, "update the extras mask and scanner dispatch when changing external tokens");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 46, "update the extras mask and scanner dispatch when changing external tokens");
     return !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 

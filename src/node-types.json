@@ -561,10 +561,6 @@
       "required": false,
       "types": [
         {
-          "type": "argument_list",
-          "named": true
-        },
-        {
           "type": "compound_statement",
           "named": true
         },
@@ -2659,11 +2655,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "identifier",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "if_statement",
@@ -5977,15 +5968,15 @@
     "named": false
   },
   {
+    "type": "identifier",
+    "named": true
+  },
+  {
     "type": "if",
     "named": false
   },
   {
     "type": "inline",
-    "named": false
-  },
-  {
-    "type": "int",
     "named": false
   },
   {
@@ -6133,10 +6124,6 @@
   {
     "type": "version_number",
     "named": true
-  },
-  {
-    "type": "void",
-    "named": false
   },
   {
     "type": "volatile",

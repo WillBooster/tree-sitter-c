@@ -35,6 +35,15 @@ test.each(['\n', '\r', '\r\n', '\n\r'])('keeps consecutive splices inside a prag
   }
 });
 
+test.each([String.raw`/\* ignored */`, String.raw`/\x* ignored */`, '/\\\n* unfinished', '/\\\n/ ignored'])(
+  'reports an error for malformed or unfinished pragma spacing %j',
+  (comment) => {
+    withTree(`_Pragma(${comment}"once")\nint following;\n`, (tree) => {
+      expect(tree.rootNode.hasError).toBe(true);
+    });
+  }
+);
+
 function withTree(source: string, check: (tree: NonNullable<ReturnType<Parser['parse']>>) => void): void {
   const parser = new Parser().setLanguage(language);
   const tree = parser.parse(source)!;
