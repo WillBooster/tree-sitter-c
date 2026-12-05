@@ -16191,6 +16191,15 @@
         }
       ]
     },
+    "_confirmed_parameter_macro_case_type": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_macro_case_identifier"
+      },
+      "named": true,
+      "value": "type_identifier"
+    },
     "_parameter_annotation_type": {
       "type": "PREC_DYNAMIC",
       "value": -3,
@@ -16364,6 +16373,36 @@
           "value": "macro_specifier"
         }
       ]
+    },
+    "_known_parameter_call": {
+      "type": "PREC_DYNAMIC",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "function",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_known_header_macro_name"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "arguments",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_parameter_macro_argument_list"
+              },
+              "named": true,
+              "value": "argument_list"
+            }
+          }
+        ]
+      }
     },
     "_marked_parameter_specifiers": {
       "type": "CHOICE",
@@ -16624,6 +16663,125 @@
           "type": "SEQ",
           "members": [
             {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_declaration_modifiers"
+              }
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_leading_macro_call_expression"
+              },
+              "named": true,
+              "value": "call_expression"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_nonconditional_directive"
+              }
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_parameter_annotation_marker"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_non_macro_declaration_modifiers"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_parameter_modifier_group"
+                        },
+                        "named": true,
+                        "value": "preproc_parameter_group"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_nonconditional_directive"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_confirmed_type"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_confirmed_parameter_macro_case_type"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_nonconditional_directive"
+                    }
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_parameter_annotation_marker"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_non_macro_declaration_modifiers"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_parameter_modifier_group"
+                        },
+                        "named": true,
+                        "value": "preproc_parameter_group"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
               "type": "FIELD",
               "name": "type",
               "content": {
@@ -16750,6 +16908,15 @@
                     },
                     "named": true,
                     "value": "macro_specifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_known_parameter_call"
+                    },
+                    "named": true,
+                    "value": "call_expression"
                   }
                 ]
               },
@@ -37634,6 +37801,56 @@
   ],
   "conflicts": [
     [
+      "_confirmed_type",
+      "_known_parameter_initial",
+      "macro_specifier"
+    ],
+    [
+      "_confirmed_parameter_macro_case_type",
+      "_known_parameter_marker",
+      "_macro_case_macro_specifier"
+    ],
+    [
+      "_confirmed_type",
+      "_parameter_annotation_type",
+      "_known_parameter_initial",
+      "macro_specifier"
+    ],
+    [
+      "_confirmed_parameter_macro_case_type",
+      "_parameter_macro_case_type"
+    ],
+    [
+      "_confirmed_parameter_macro_case_type",
+      "_parameter_macro_case_type",
+      "_known_parameter_marker",
+      "_macro_case_macro_specifier"
+    ],
+    [
+      "_confirmed_type",
+      "_parameter_annotation_type"
+    ],
+    [
+      "_known_header_macro_name",
+      "_declarator",
+      "_leading_macro_call_expression",
+      "type_specifier",
+      "_macro_type_name"
+    ],
+    [
+      "_known_header_macro_name",
+      "_leading_macro_call_expression"
+    ],
+    [
+      "_marked_parameter_abstract_specifiers"
+    ],
+    [
+      "_known_header_macro_name",
+      "_leading_macro_call_expression",
+      "type_specifier",
+      "_macro_type_name"
+    ],
+    [
       "_declarator",
       "_parameter_declarator",
       "_parameter_suffix_plain",
@@ -41052,12 +41269,14 @@
       "_known_parameter_marker",
       "_known_parameter_initial",
       "_confirmed_type",
+      "_confirmed_parameter_macro_case_type",
       "_known_header_macro_name",
       "_terminated_header_macro_name"
     ],
     "uses": {
       "type": [
         "_confirmed_type",
+        "_confirmed_parameter_macro_case_type",
         "_parameter_annotation_type",
         "_parameter_macro_case_type",
         "type_specifier",

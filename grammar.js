@@ -201,12 +201,14 @@ module.exports = Object.assign(
           '_known_parameter_marker',
           '_known_parameter_initial',
           '_confirmed_type',
+          '_confirmed_parameter_macro_case_type',
           '_known_header_macro_name',
           '_terminated_header_macro_name',
         ],
         uses: {
           type: [
             '_confirmed_type',
+            '_confirmed_parameter_macro_case_type',
             '_parameter_annotation_type',
             '_parameter_macro_case_type',
             'type_specifier',
@@ -308,6 +310,27 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._confirmed_type, $._known_parameter_initial, $.macro_specifier],
+        [$._confirmed_parameter_macro_case_type, $._known_parameter_marker, $._macro_case_macro_specifier],
+        [$._confirmed_type, $._parameter_annotation_type, $._known_parameter_initial, $.macro_specifier],
+        [$._confirmed_parameter_macro_case_type, $._parameter_macro_case_type],
+        [
+          $._confirmed_parameter_macro_case_type,
+          $._parameter_macro_case_type,
+          $._known_parameter_marker,
+          $._macro_case_macro_specifier,
+        ],
+        [$._confirmed_type, $._parameter_annotation_type],
+        [
+          $._known_header_macro_name,
+          $._declarator,
+          $._leading_macro_call_expression,
+          $.type_specifier,
+          $._macro_type_name,
+        ],
+        [$._known_header_macro_name, $._leading_macro_call_expression],
+        [$._marked_parameter_abstract_specifiers],
+        [$._known_header_macro_name, $._leading_macro_call_expression, $.type_specifier, $._macro_type_name],
         [$._declarator, $._parameter_declarator, $._parameter_suffix_plain, $.attributed_declarator],
         [$._header_named_parameter, $.storage_class_specifier],
         [$._confirmed_type, $._header_bracket_base, $._type_name_specifier, $.expression],
@@ -2488,6 +2511,7 @@ module.exports = Object.assign(
         _declaration_specifiers: ($) => declarationSpecifiers($),
         _marked_declaration_specifiers: ($) =>
           seq(optional($._extension_prefix), declarationSpecifiers($, false, true)),
+        _confirmed_parameter_macro_case_type: ($) => alias($._macro_case_identifier, sym('type_identifier')),
         _parameter_annotation_type: ($) => prec.dynamic(-3, $._type_identifier),
         _parameter_macro_case_type: ($) => alias($._macro_case_identifier, sym('type_identifier')),
         _parameter_declaration_specifiers: ($) => declarationSpecifiers($, false, 'parameter'),
@@ -2500,6 +2524,7 @@ module.exports = Object.assign(
             alias($._known_parameter_marker, $.macro_specifier),
             alias($._known_parameter_initial, $.macro_specifier)
           ),
+        _known_parameter_call: ($) => leadingMacroCallRule($, 0, $._known_header_macro_name),
         _marked_parameter_specifiers: ($) => markedParameterSpecifiers($, true),
         _marked_parameter_abstract_specifiers: ($) => markedParameterSpecifiers($, false),
         _parameter_post_type_marker: ($) => {
@@ -4529,7 +4554,7 @@ function identifierExcept(words, first, rest) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_annotation_marker' | '_nonconditional_directive' | '_non_macro_declaration_modifiers' | '_parameter_annotation_type' | '_parameter_macro_case_type' | '_declaration_modifiers' | 'macro_specifier' | '_known_parameter_initial' | '_leading_macro_call_expression' | 'call_expression'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_annotation_marker' | '_nonconditional_directive' | '_non_macro_declaration_modifiers' | '_parameter_annotation_type' | '_parameter_macro_case_type' | '_declaration_modifiers' | 'macro_specifier' | '_known_parameter_initial' | '_leading_macro_call_expression' | '_known_parameter_call' | '_confirmed_type' | '_confirmed_parameter_macro_case_type' | 'call_expression'>} $
  * @param {boolean} allowCall
  */
 function markedParameterSpecifiers($, allowCall) {
@@ -4539,7 +4564,20 @@ function markedParameterSpecifiers($, allowCall) {
   const item = choice(marker, $._non_macro_declaration_modifiers, group);
   const first = [$.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)];
   if (allowCall) first.push(alias($._leading_macro_call_expression, $.call_expression));
+  else first.push(alias($._known_parameter_call, $.call_expression));
   return choice(
+    ...(!allowCall
+      ? [
+          seq(
+            repeat($._declaration_modifiers),
+            alias($._leading_macro_call_expression, $.call_expression),
+            gap,
+            repeat(seq(item, gap)),
+            field('type', choice($._confirmed_type, $._confirmed_parameter_macro_case_type)),
+            repeat(seq(gap, item))
+          ),
+        ]
+      : []),
     seq(
       field('type', $._parameter_annotation_type),
       repeat(seq(gap, choice($._non_macro_declaration_modifiers, group))),

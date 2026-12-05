@@ -1598,3 +1598,40 @@ test.each([
     parser.delete();
   }
 });
+
+test.each(['', ' *', ' (*)[2]', ' value'])('retains an annotated parameter with declarator %j', async (tail) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(
+    `typedef int WORD;\n#define IN(n)\n#define OUT\nvoid f(IN(1) OUT WORD${tail});\nint following;`
+  )!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const parsed = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+    const declarator = parsed?.childForFieldName('declarator');
+    expect(parsed?.childForFieldName('type')?.text).toBe('WORD');
+    expect(declarator?.text).toBe(tail.trim() || undefined);
+    expect(parsed?.descendantsOfType('call_expression').some((node) => node.text === 'IN(1)')).toBe(true);
+    expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following;');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test('retains an unnamed annotated parameter from an included header', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse('typedef int WORD;\n#include "annotations.h"\nvoid f(IN(1) OUT WORD);\nint following;')!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const parsed = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+    expect(parsed?.childForFieldName('type')?.text).toBe('WORD');
+    expect(parsed?.childForFieldName('declarator')).toBeNull();
+    expect(parsed?.descendantsOfType('call_expression').some((node) => node.text === 'IN(1)')).toBe(true);
+    expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following;');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
