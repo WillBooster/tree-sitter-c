@@ -172,6 +172,33 @@ test('keeps implicit-int function definitions together', async () => {
   }
 });
 
+test('keeps storage classes on implicit-int function definitions', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const [parameters, declarations] of [
+      ['int x', ''],
+      ['x', 'int x;'],
+    ]) {
+      const tree = parser.parse(`static f(${parameters})
+#pragma boundary
+${declarations}
+{ return x; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const definition = tree.rootNode.descendantsOfType('function_definition')[0];
+        expect(definition?.descendantsOfType('storage_class_specifier')[0]?.text).toBe('static');
+        expect(definition?.childForFieldName('declarator')?.text).toBe(`f(${parameters})`);
+        expect(definition?.childForFieldName('body')?.text).toBe('{ return x; }');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test.each([
   'f(int T)',
   'f(int T)\n#pragma x\n',

@@ -8073,6 +8073,18 @@
                 "type": "CHOICE",
                 "members": [
                   {
+                    "type": "SYMBOL",
+                    "name": "storage_class_specifier"
+                  },
+                  {
+                    "type": "BLANK"
+                  }
+                ]
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
                     "type": "FIELD",
                     "name": "declarator",
                     "content": {
@@ -31452,6 +31464,22 @@
     }
   ],
   "conflicts": [
+    [
+      "function_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers"
+    ],
+    [
+      "_implicit_function_name",
+      "_macro_object_call"
+    ],
+    [
+      "function_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_statement_empty_declaration",
+      "_macro_object_declaration"
+    ],
     [
       "_parameter_pointer_declarator",
       "abstract_pointer_declarator"
