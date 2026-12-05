@@ -2423,26 +2423,35 @@ module.exports = Object.assign(
         },
 
         _parameter_suffix_plain: ($) =>
-          choice(
-            $.identifier,
-            alias(VA_ARG_KEYWORDS, $.identifier),
-            $.parenthesized_declarator,
-            $.array_declarator,
-            $.function_declarator,
-            alias($._parameter_function_declarator, $.function_declarator),
-            alias($._parameter_plain_attributed_suffix, $.attributed_declarator)
+          field(
+            'declarator',
+            choice(
+              $.identifier,
+              alias(VA_ARG_KEYWORDS, $.identifier),
+              $.parenthesized_declarator,
+              $.array_declarator,
+              $.function_declarator,
+              alias($._parameter_function_declarator, $.function_declarator),
+              alias($._parameter_plain_attributed_suffix, $.attributed_declarator)
+            )
           ),
         _parameter_plain_attributed_suffix: ($) =>
           seq(field('declarator', $._parameter_suffix_plain), repeat1($.attribute_declaration)),
         _parameter_suffix_with_directive: ($) =>
-          choice(
-            alias($._parameter_attributed_with_directive, $.attributed_declarator),
-            alias($._parameter_parenthesized_declarator, $.parenthesized_declarator),
-            alias($._parameter_array_with_directive, $.array_declarator),
-            alias($._parameter_function_with_directive, $.function_declarator)
+          field(
+            'declarator',
+            choice(
+              alias($._parameter_attributed_with_directive, $.attributed_declarator),
+              alias($._parameter_parenthesized_declarator, $.parenthesized_declarator),
+              alias($._parameter_array_with_directive, $.array_declarator),
+              alias($._parameter_function_with_directive, $.function_declarator)
+            )
           ),
         _parameter_declarator_with_directive: ($) =>
-          choice($._parameter_suffix_with_directive, alias($._parameter_pointer_with_directive, $.pointer_declarator)),
+          field(
+            'declarator',
+            choice($._parameter_suffix_with_directive, alias($._parameter_pointer_with_directive, $.pointer_declarator))
+          ),
         _parameter_function_with_directive: ($) =>
           prec.right(
             2,

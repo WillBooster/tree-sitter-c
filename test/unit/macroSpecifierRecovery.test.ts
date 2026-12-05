@@ -1222,3 +1222,22 @@ test('retains unnamed callback parameters across directives', async () => {
     parser.delete();
   }
 });
+
+test('binds directive-bearing callback parameters in every conditional arm', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    const tree = parser.parse(
+      'typedef char T[12];\nint f(\n#if A\nint (*\n#line 5\nT)(void)\n#else\nlong (*\n#line 9\nT)(void)\n#endif\n) { return sizeof(T); }'
+    )!;
+    try {
+      expect(tree.rootNode.hasError).toBe(false);
+      const size = tree.rootNode.descendantsOfType('sizeof_expression')[0]!;
+      expect(size.childForFieldName('value')?.descendantsOfType('identifier')[0]?.text).toBe('T');
+    } finally {
+      tree.delete();
+    }
+  } finally {
+    parser.delete();
+  }
+});
