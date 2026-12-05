@@ -1516,3 +1516,45 @@ T (value);
     parser.delete();
   }
 });
+
+test.each([
+  ['IN OUT WORD (value)', '(value)'],
+  ['WORD IN OUT (value)', '(value)'],
+  ['IN OUT WORD', undefined],
+  ['WORD IN OUT', undefined],
+  ['IN\n#if FLAG\nconst\n#endif\nOUT WORD value', 'value'],
+])('keeps the type and optional name in annotated parameter %j', async (parameter, name) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(`typedef unsigned long WORD;
+#define IN
+#define OUT
+void f(${parameter});
+int following;
+`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const parsed = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+    expect(parsed?.childForFieldName('type')?.text).toBe('WORD');
+    expect(parsed?.childForFieldName('declarator')?.text).toBe(name);
+    expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following;');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test('keeps nested macro argument ranges after a header invocation', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse('EVENT((""))\nEVENT(FORM(FIELD(int, size) FIELD(char text)));')!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('argument_list').map((node) => node.text)).toContain(
+      '(FIELD(int, size) FIELD(char text))'
+    );
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});

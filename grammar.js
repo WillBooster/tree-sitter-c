@@ -196,8 +196,14 @@ module.exports = Object.assign(
       name: 'c',
       nameRoles: {
         identifiers: ['identifier', 'type_identifier', 'preproc_arg'],
-        fileRoles: ['functionMacro', 'terminatedMacro'],
-        requiredUses: ['_confirmed_return_type', '_known_header_macro_name', '_terminated_header_macro_name'],
+        fileRoles: ['objectMacro', 'functionMacro', 'terminatedMacro'],
+        requiredUses: [
+          '_known_parameter_marker',
+          '_known_parameter_initial',
+          '_confirmed_return_type',
+          '_known_header_macro_name',
+          '_terminated_header_macro_name',
+        ],
         uses: {
           type: [
             '_confirmed_return_type',
@@ -207,6 +213,7 @@ module.exports = Object.assign(
             '_type_name_specifier',
             '_annotation_type_specifier',
           ],
+          objectMacro: ['_known_parameter_marker', '_known_parameter_initial'],
           functionMacro: ['_known_header_macro_name'],
           terminatedMacro: ['_terminated_header_macro_name'],
           value: [
@@ -248,7 +255,8 @@ module.exports = Object.assign(
             nextScope: '{',
           })),
           { rule: 'enumerator', role: 'value', field: 'name' },
-          { rule: 'preproc_def', field: 'name', fileScope: true },
+          { rule: '_empty_preproc_def', field: 'name', role: 'objectMacro' },
+          { rule: '_valued_preproc_def', field: 'name', fileScope: true },
           { rule: '_preproc_undef_directive', field: 'argument', fileScope: true },
           { rule: '_ordinary_preproc_function_def', role: 'functionMacro', field: 'name' },
           { rule: '_terminated_preproc_function_def', role: 'terminatedMacro', field: 'name' },
@@ -300,6 +308,49 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers],
+        [$._declaration_modifiers, $._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers],
+        [$._parameter_declaration_specifiers, $._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers],
+        [
+          $._parameter_annotation_type,
+          $._known_parameter_initial,
+          $._parameter_post_type_marker,
+          $._declarator,
+          $._parameter_declarator,
+          $._parameter_suffix_plain,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [$._known_parameter_initial, $._parameter_suffix_plain, $.type_specifier, $.macro_specifier],
+        [
+          $._known_parameter_initial,
+          $._declarator,
+          $._parameter_suffix_plain,
+          $.attributed_declarator,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [$._known_parameter_initial, $._declarator, $.attributed_declarator, $.type_specifier, $.macro_specifier],
+        [$._known_parameter_initial, $.macro_specifier],
+        [
+          $._parameter_annotation_type,
+          $._known_parameter_initial,
+          $._parameter_post_type_marker,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [$._known_parameter_initial, $.type_specifier, $.macro_specifier],
+        [$._parameter_macro_case_type, $._known_parameter_marker, $._macro_case_macro_specifier],
+        [$._known_parameter_marker, $._macro_case_macro_specifier],
+        [
+          $._parameter_annotation_type,
+          $._parameter_post_type_marker,
+          $._declarator,
+          $._parameter_declarator,
+          $._parameter_suffix_plain,
+          $.type_specifier,
+        ],
+        [$._parameter_annotation_type, $._parameter_post_type_marker, $.type_specifier],
         [$._header_named_parameter, $._header_extra_token_keyword],
         [$._header_terminated_invocation, $._header_known_raw_call],
         [$._header_run_name, $._header_terminated_invocation, $._header_known_raw_call],
@@ -1884,14 +1935,9 @@ module.exports = Object.assign(
             token(prec(-3, /\S/))
           ),
 
-        preproc_def: ($) =>
-          seq(
-            preprocessor('define'),
-            field('name', $.identifier),
-            repeat(choice($.comment, $.pragma_operator)),
-            optional(seq(field('value', $._macro_replacement), repeat(choice($.comment, $.pragma_operator)))),
-            sym('_preproc_newline')
-          ),
+        preproc_def: ($) => choice($._empty_preproc_def, $._valued_preproc_def),
+        _empty_preproc_def: ($) => preprocObjectDefinition($, false),
+        _valued_preproc_def: ($) => preprocObjectDefinition($, true),
 
         preproc_function_def: ($) => choice($._terminated_preproc_function_def, $._ordinary_preproc_function_def),
         _ordinary_preproc_function_def: ($) => preprocFunctionDefinition($, $._macro_replacement),
@@ -2379,24 +2425,16 @@ module.exports = Object.assign(
         _parameter_annotation_type: ($) => prec.dynamic(-3, $._type_identifier),
         _parameter_macro_case_type: ($) => alias($._macro_case_identifier, sym('type_identifier')),
         _parameter_declaration_specifiers: ($) => declarationSpecifiers($, false, 'parameter'),
+        _known_parameter_initial: ($) => prec.dynamic(15, field('name', $.identifier)),
+        _known_parameter_marker: ($) => prec.dynamic(15, field('name', alias($._macro_case_identifier, $.identifier))),
         _parameter_annotation_marker: ($) =>
-          choice($.macro_specifier, prec.dynamic(1, alias($._macro_case_macro_specifier, $.macro_specifier))),
-        _marked_parameter_specifiers: ($) => {
-          const marker = $._parameter_annotation_marker;
-          const gap = repeat($._nonconditional_directive);
-          const item = choice(marker, $._non_macro_declaration_modifiers);
-          return prec.dynamic(
-            2,
-            seq(
-              repeat($._declaration_modifiers),
-              choice($.macro_specifier, alias($._leading_macro_call_expression, $.call_expression)),
-              gap,
-              repeat(seq(choice(prec.dynamic(1, marker), $._non_macro_declaration_modifiers), gap)),
-              field('type', choice($._parameter_macro_case_type, $._parameter_annotation_type)),
-              repeat(seq(gap, item))
-            )
-          );
-        },
+          choice(
+            $.macro_specifier,
+            prec.dynamic(1, alias($._macro_case_macro_specifier, $.macro_specifier)),
+            alias($._known_parameter_marker, $.macro_specifier)
+          ),
+        _marked_parameter_specifiers: ($) => markedParameterSpecifiers($, true),
+        _marked_parameter_abstract_specifiers: ($) => markedParameterSpecifiers($, false),
         _parameter_post_type_marker: ($) => {
           const marker = $._parameter_annotation_marker;
           const gap = repeat($._nonconditional_directive);
@@ -3463,7 +3501,10 @@ module.exports = Object.assign(
               )
             ),
             seq(
-              sym('_parameter_declaration_specifiers'),
+              choice(
+                sym('_parameter_declaration_specifiers'),
+                prec.dynamic(-8, $._marked_parameter_abstract_specifiers)
+              ),
               gap,
               optional(field('declarator', $._abstract_declarator)),
               repeat($.attribute_specifier),
@@ -4421,6 +4462,34 @@ function identifierExcept(words, first, rest) {
 }
 
 /**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_annotation_marker' | '_nonconditional_directive' | '_non_macro_declaration_modifiers' | '_parameter_modifier_group' | '_parameter_annotation_type' | '_parameter_macro_case_type' | '_declaration_modifiers' | 'macro_specifier' | '_known_parameter_initial' | '_leading_macro_call_expression' | 'call_expression'>} $
+ * @param {boolean} allowCall
+ */
+function markedParameterSpecifiers($, allowCall) {
+  const marker = $._parameter_annotation_marker;
+  const gap = repeat($._nonconditional_directive);
+  const item = choice(marker, $._non_macro_declaration_modifiers, $._parameter_modifier_group);
+  const first = [$.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)];
+  if (allowCall) first.push(alias($._leading_macro_call_expression, $.call_expression));
+  return choice(
+    seq(field('type', $._parameter_annotation_type), repeat1(seq(gap, marker)), repeat(seq(gap, item))),
+    prec.dynamic(
+      2,
+      seq(
+        repeat($._declaration_modifiers),
+        choice(...first),
+        gap,
+        repeat(
+          seq(choice(prec.dynamic(1, marker), $._non_macro_declaration_modifiers, $._parameter_modifier_group), gap)
+        ),
+        field('type', choice($._parameter_macro_case_type, $._parameter_annotation_type)),
+        repeat(seq(gap, item))
+      )
+    )
+  );
+}
+
+/**
  * Build declaration specifiers, optionally retaining real types after a braced group guard.
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_declaration_specifiers' | '_declaration_modifiers' | 'type_specifier' | '_non_macro_declaration_modifiers'>} $
  * @param {boolean} [braced=false] Enable the guard for declaration owners; parameter and annotation readers keep it off.
@@ -4489,6 +4558,20 @@ function parameterDirectivesBeforeGroups(rule) {
     return { ...rule, members: rule.members.map(parameterDirectivesBeforeGroups) };
   }
   return rule;
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | 'comment' | 'pragma_operator' | '_macro_replacement'>} $
+ * @param {boolean} hasValue
+ */
+function preprocObjectDefinition($, hasValue) {
+  return seq(
+    preprocessor('define'),
+    field('name', $.identifier),
+    repeat(choice($.comment, $.pragma_operator)),
+    ...(hasValue ? [field('value', $._macro_replacement), repeat(choice($.comment, $.pragma_operator))] : []),
+    sym('_preproc_newline')
+  );
 }
 
 /**
