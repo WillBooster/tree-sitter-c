@@ -166,10 +166,12 @@ static bool scan_old_style_declarations_start(TSLexer *lexer) {
     if (!scan_macro_name(lexer, &first)) return false;
     if (first.ascii && (!strcmp(word, "extern") || !strcmp(word, "typedef"))) return false;
     if (!scan_pragma_spacing(lexer)) return true;
-    char modifier[16] = {0};
+    char modifier[32] = {0};
     MacroName second = {.word = modifier, .capacity = sizeof(modifier) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     if (!scan_macro_name(lexer, &second) || !scan_pragma_spacing(lexer) || lexer->lookahead != '(') return true;
-    if (second.ascii && (!strcmp(modifier, "__attribute__") || !strcmp(modifier, "__attribute"))) return true;
+    if (second.ascii && (!strcmp(modifier, "__attribute__") || !strcmp(modifier, "__attribute") ||
+        function_macro_word_in(modifier, conditional_macro_type_qualifiers,
+                               sizeof(conditional_macro_type_qualifiers) / sizeof(*conditional_macro_type_qualifiers)))) return true;
     lexer->advance(lexer, false);
     return !scan_pragma_spacing(lexer) || lexer->lookahead != '(';
 }
