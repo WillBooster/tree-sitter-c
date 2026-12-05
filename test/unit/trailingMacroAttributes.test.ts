@@ -71,17 +71,25 @@ test('keeps list separators out of the declarator field', async () => {
   }
 });
 
-test('keeps parameters visible inside a grouped function definition', async () => {
+test('keeps parameters visible inside grouped and array-returning function definitions', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
   const source = `typedef char T[7];
 int ((grouped(int T))) { return sizeof(T); }
+int (*array(
+#if WIDE
+int T
+#else
+char T
+#endif
+))[1] { static int a[1]; a[0] = sizeof(T); return &a; }
 int outside(void) { return sizeof(T); }`;
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
     const sizes = tree.rootNode.descendantsOfType('sizeof_expression');
     expect(sizes.map((node) => [node.childForFieldName('value')?.text, node.childForFieldName('type')?.text])).toEqual([
+      ['(T)', undefined],
       ['(T)', undefined],
       [undefined, 'T'],
     ]);

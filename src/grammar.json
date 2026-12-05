@@ -30478,7 +30478,8 @@
             "_statement_function_declarator_with_directives",
             "_old_style_function_declarator",
             "_braced_macro_function_declarator",
-            "parenthesized_declarator"
+            "parenthesized_declarator",
+            "array_declarator"
           ],
           "scopeField": "parameters",
           "innerField": "declarator"
