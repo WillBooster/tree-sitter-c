@@ -287,6 +287,28 @@ module.exports = Object.assign(
         [$._header_bracket_base, $._header_other_group, $._header_token_call],
         [$._header_bracket_base, $.type_specifier, $.expression, $._empty_type_macro, $._macro_type_name],
         [$._header_bracket_base, $._header_token_group, $.expression],
+        [$._header_bracket_base, $._header_other_group, $.expression],
+        [$._header_keyword_evidence, $._header_bracket_base, $._header_other_group, $._header_token_call],
+        [$._header_keyword_evidence, $._header_bracket_base, $._header_other_group, $._header_token_call, $.expression],
+        [
+          $._header_keyword_evidence,
+          $._header_bracket_base,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $._macro_type_name,
+        ],
+        [$._header_keyword_evidence, $._header_bracket_base, $.expression],
+        [$._header_keyword_evidence, $._header_bracket_base, $._type_name_specifier, $.expression, $._macro_type_name],
+        [
+          $._header_keyword_evidence,
+          $._header_bracket_base,
+          $._header_token_group,
+          $._header_token_call,
+          $._type_name_specifier,
+          $.expression,
+          $._macro_type_name,
+        ],
         [
           $._header_bracket_base,
           $._header_token_group,
@@ -1416,7 +1438,8 @@ module.exports = Object.assign(
             alias(choice('sizeof', '_Generic'), $.identifier),
             alias($._header_extra_token_keyword, $.identifier),
             alias($._header_following_keyword_arguments, $.argument_list),
-            seq(optional($._header_bracket_base), '[', $._header_keyword_content, ']'),
+            seq($.identifier, alias($._header_following_keyword_arguments, $.argument_list)),
+            seq(optional($._header_bracket_base), '[', choice($._header_keyword_content, '*'), ']'),
             seq('{', $._header_keyword_content, '}')
           ),
         _header_bracket_base: ($) =>

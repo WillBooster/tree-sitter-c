@@ -1110,3 +1110,26 @@ test('preserves keyword bracket arguments after complete postfix bases', async (
     parser.delete();
   }
 });
+
+test('retains nested macro arguments after consecutive header calls', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const bound of ['const static 2', '*']) {
+      const argument = `((outer(inner((*x)[${bound}]))))`;
+      const tree = parser.parse(
+        `#define F(n) extern int n;\n#define G(...) extern int result\nF(name)\nF(another)\nG${argument};\nextern int following(void);`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const call = tree.rootNode.descendantsOfType('call_expression').find((node) => node.text === `G${argument}`);
+        expect(call?.childForFieldName('arguments')?.text).toBe(argument);
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('extern int following(void);');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
