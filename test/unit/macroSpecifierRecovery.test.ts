@@ -917,3 +917,58 @@ test('composes attributes and directives with parameter declarators', async () =
     parser.delete();
   }
 });
+
+test('keeps raw macro arguments inside branches and call chains', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const argument of [
+      'x[restrict]',
+      'x[alignas(int)]',
+      'x[const 2]',
+      'sizeof',
+      '_Generic',
+      'int',
+      'void',
+      'typeof',
+      '_Alignas',
+      '(typeof)',
+      'typeof(int)',
+      '__asm__ volatile',
+    ]) {
+      for (const context of ['branch', 'chain', 'single']) {
+        const call = `G(${argument});`;
+        const items =
+          context === 'branch'
+            ? `F(name)\n#if WIDE\n${call}\n#endif`
+            : context === 'chain'
+              ? `F(name)\nG(sizeof);\n${call}`
+              : call;
+        const tree = parser.parse(
+          `#define F(n) extern int n;\n#define G(...) extern int result\n${items}\nint following(void);`
+        )!;
+        try {
+          expect(tree.rootNode.hasError).toBe(false);
+          const calls = tree.rootNode
+            .descendantsOfType('call_expression')
+            .filter((node) => node.text === `G(${argument})`);
+          expect(calls.length).toBeGreaterThan(0);
+          expect(calls.at(-1)?.childForFieldName('arguments')?.text).toBe(`(${argument})`);
+          expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+        } finally {
+          tree.delete();
+        }
+      }
+    }
+    const tree = parser.parse('D(static, sort, struct S, next, stats.x++, stats.y++);')!;
+    try {
+      const call = tree.rootNode.descendantsOfType('call_expression')[0]!;
+      expect(call.descendantsOfType('type_descriptor').length).toBe(1);
+      expect(call.descendantsOfType('update_expression').map((node) => node.text)).toEqual(['stats.x++', 'stats.y++']);
+    } finally {
+      tree.delete();
+    }
+  } finally {
+    parser.delete();
+  }
+});
