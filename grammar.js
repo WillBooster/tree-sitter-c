@@ -205,6 +205,7 @@ module.exports = Object.assign(
             '_header_raw_name',
             '_implicit_function_name',
             '_declarator',
+            '_parameter_declarator',
             '_macro_type_name',
           ],
         },

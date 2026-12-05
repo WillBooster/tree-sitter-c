@@ -1262,3 +1262,25 @@ test('retains uppercase parameter names before directive-separated suffixes', as
     parser.delete();
   }
 });
+
+test('preserves typedef interpretation across grouped parameter directives', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const grouped of ['(\n#line 7\nT)', '(T\n#line 7\n)']) {
+      const tree = parser.parse(`typedef int T; void f(\n#if A\nint ${grouped}\n#else\nint\n#endif\n);`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const parameter = group.descendantsOfType('parameter_declaration')[0]!;
+        const declarator = parameter.childForFieldName('declarator');
+        expect(declarator?.type).toBe('abstract_function_declarator');
+        expect(declarator?.descendantsOfType('type_identifier')[0]?.text).toBe('T');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
