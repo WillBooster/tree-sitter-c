@@ -14517,6 +14517,15 @@
             "name": "array_declarator"
           },
           {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_parameter_array_with_directive"
+            },
+            "named": true,
+            "value": "array_declarator"
+          },
+          {
             "type": "SYMBOL",
             "name": "parenthesized_declarator"
           },
@@ -14554,6 +14563,79 @@
         ]
       }
     },
+    "_parameter_array_with_directive": {
+      "type": "PREC_DYNAMIC",
+      "value": 3,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "declarator",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_declarator"
+            }
+          },
+          {
+            "type": "REPEAT1",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_nonconditional_directive"
+            }
+          },
+          {
+            "type": "STRING",
+            "value": "["
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "type_qualifier"
+                },
+                {
+                  "type": "STRING",
+                  "value": "static"
+                }
+              ]
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "size",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "expression"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "*"
+                    }
+                  ]
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          },
+          {
+            "type": "STRING",
+            "value": "]"
+          }
+        ]
+      }
+    },
     "_parameter_parenthesized_declarator": {
       "type": "PREC_DYNAMIC",
       "value": 3,
@@ -14583,7 +14665,7 @@
                 "type": "REPEAT1",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_parameter_directive"
+                  "name": "_nonconditional_directive"
                 }
               },
               {
@@ -14598,7 +14680,7 @@
                 "type": "REPEAT",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_parameter_directive"
+                  "name": "_nonconditional_directive"
                 }
               },
               {
@@ -14638,7 +14720,7 @@
                 "type": "REPEAT1",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_parameter_directive"
+                  "name": "_nonconditional_directive"
                 }
               },
               {
@@ -14757,7 +14839,7 @@
           "type": "REPEAT1",
           "content": {
             "type": "SYMBOL",
-            "name": "_parameter_directive"
+            "name": "_nonconditional_directive"
           }
         },
         {
@@ -14854,7 +14936,7 @@
             "type": "REPEAT",
             "content": {
               "type": "SYMBOL",
-              "name": "_parameter_directive"
+              "name": "_nonconditional_directive"
             }
           },
           {
@@ -18449,8 +18531,17 @@
                   {
                     "type": "REPEAT",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "type_qualifier"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "type_qualifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_nonconditional_directive"
+                        }
+                      ]
                     }
                   },
                   {
@@ -18543,8 +18634,17 @@
                   {
                     "type": "REPEAT",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "type_qualifier"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "type_qualifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_nonconditional_directive"
+                        }
+                      ]
                     }
                   },
                   {
@@ -18629,8 +18729,17 @@
                   {
                     "type": "REPEAT",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "type_qualifier"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "type_qualifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_nonconditional_directive"
+                        }
+                      ]
                     }
                   },
                   {
@@ -18678,8 +18787,17 @@
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SYMBOL",
-                        "name": "type_qualifier"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "type_qualifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_nonconditional_directive"
+                          }
+                        ]
                       }
                     },
                     {
@@ -18707,8 +18825,17 @@
                           {
                             "type": "REPEAT",
                             "content": {
-                              "type": "SYMBOL",
-                              "name": "type_qualifier"
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_nonconditional_directive"
+                                }
+                              ]
                             }
                           },
                           {
@@ -18780,8 +18907,17 @@
                   {
                     "type": "REPEAT",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "type_qualifier"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "type_qualifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_nonconditional_directive"
+                        }
+                      ]
                     }
                   },
                   {
@@ -18866,8 +19002,17 @@
                   {
                     "type": "REPEAT",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "type_qualifier"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "type_qualifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_nonconditional_directive"
+                        }
+                      ]
                     }
                   },
                   {
@@ -18912,8 +19057,17 @@
                 {
                   "type": "REPEAT",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "type_qualifier"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "type_qualifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_nonconditional_directive"
+                      }
+                    ]
                   }
                 },
                 {
@@ -18932,8 +19086,17 @@
                       {
                         "type": "REPEAT",
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "type_qualifier"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
                         }
                       },
                       {
@@ -19114,6 +19277,10 @@
                         {
                           "type": "SYMBOL",
                           "name": "storage_class_specifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_nonconditional_directive"
                         }
                       ]
                     }
@@ -19217,6 +19384,10 @@
                         {
                           "type": "SYMBOL",
                           "name": "storage_class_specifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_nonconditional_directive"
                         }
                       ]
                     }
@@ -19312,6 +19483,10 @@
                         {
                           "type": "SYMBOL",
                           "name": "storage_class_specifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_nonconditional_directive"
                         }
                       ]
                     }
@@ -19370,6 +19545,10 @@
                           {
                             "type": "SYMBOL",
                             "name": "storage_class_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_nonconditional_directive"
                           }
                         ]
                       }
@@ -19408,6 +19587,10 @@
                                 {
                                   "type": "SYMBOL",
                                   "name": "storage_class_specifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_nonconditional_directive"
                                 }
                               ]
                             }
@@ -19498,6 +19681,10 @@
                         {
                           "type": "SYMBOL",
                           "name": "storage_class_specifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_nonconditional_directive"
                         }
                       ]
                     }
@@ -19593,6 +19780,10 @@
                         {
                           "type": "SYMBOL",
                           "name": "storage_class_specifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_nonconditional_directive"
                         }
                       ]
                     }
@@ -19648,6 +19839,10 @@
                       {
                         "type": "SYMBOL",
                         "name": "storage_class_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_nonconditional_directive"
                       }
                     ]
                   }
@@ -19677,6 +19872,10 @@
                             {
                               "type": "SYMBOL",
                               "name": "storage_class_specifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
                             }
                           ]
                         }
@@ -20897,7 +21096,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -20926,7 +21125,7 @@
               "type": "REPEAT",
               "content": {
                 "type": "SYMBOL",
-                "name": "_parameter_directive"
+                "name": "_nonconditional_directive"
               }
             },
             {
@@ -20950,7 +21149,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -20983,7 +21182,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21009,7 +21208,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21095,7 +21294,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21137,7 +21336,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21167,7 +21366,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21197,7 +21396,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21231,7 +21430,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21263,7 +21462,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21288,7 +21487,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21314,7 +21513,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21384,7 +21583,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21414,7 +21613,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21446,7 +21645,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21483,7 +21682,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21508,7 +21707,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21534,7 +21733,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21563,7 +21762,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21588,7 +21787,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21614,7 +21813,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21646,7 +21845,7 @@
               "type": "REPEAT",
               "content": {
                 "type": "SYMBOL",
-                "name": "_parameter_directive"
+                "name": "_nonconditional_directive"
               }
             },
             {
@@ -21670,7 +21869,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21703,7 +21902,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21729,7 +21928,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21766,7 +21965,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21795,7 +21994,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21820,7 +22019,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21846,7 +22045,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21878,7 +22077,7 @@
               "type": "REPEAT",
               "content": {
                 "type": "SYMBOL",
-                "name": "_parameter_directive"
+                "name": "_nonconditional_directive"
               }
             },
             {
@@ -21902,7 +22101,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21935,7 +22134,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21961,7 +22160,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -21998,7 +22197,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22023,7 +22222,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22049,7 +22248,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22078,7 +22277,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22103,7 +22302,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22129,7 +22328,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22241,7 +22440,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22271,7 +22470,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22296,7 +22495,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22326,7 +22525,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22358,7 +22557,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22395,7 +22594,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22420,7 +22619,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22446,7 +22645,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22478,7 +22677,7 @@
               "type": "REPEAT",
               "content": {
                 "type": "SYMBOL",
-                "name": "_parameter_directive"
+                "name": "_nonconditional_directive"
               }
             },
             {
@@ -22502,7 +22701,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22535,7 +22734,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22561,7 +22760,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22598,7 +22797,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22623,7 +22822,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22649,7 +22848,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22744,7 +22943,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22774,7 +22973,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22808,7 +23007,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22837,7 +23036,7 @@
               "type": "REPEAT",
               "content": {
                 "type": "SYMBOL",
-                "name": "_parameter_directive"
+                "name": "_nonconditional_directive"
               }
             },
             {
@@ -22861,7 +23060,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22894,7 +23093,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -22920,7 +23119,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23006,7 +23205,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23039,7 +23238,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23069,7 +23268,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23101,7 +23300,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23126,7 +23325,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23152,7 +23351,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23222,7 +23421,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23251,7 +23450,7 @@
               "type": "REPEAT",
               "content": {
                 "type": "SYMBOL",
-                "name": "_parameter_directive"
+                "name": "_nonconditional_directive"
               }
             },
             {
@@ -23275,7 +23474,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23308,7 +23507,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23334,7 +23533,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23420,7 +23619,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23450,7 +23649,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23475,7 +23674,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23504,7 +23703,7 @@
               "type": "REPEAT",
               "content": {
                 "type": "SYMBOL",
-                "name": "_parameter_directive"
+                "name": "_nonconditional_directive"
               }
             },
             {
@@ -23528,7 +23727,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23561,7 +23760,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23587,7 +23786,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23673,7 +23872,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23715,7 +23914,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23745,7 +23944,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23777,7 +23976,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23802,7 +24001,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23828,7 +24027,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 },
                 {
@@ -23873,7 +24072,7 @@
       ],
       "conflict_owner": "parameter_list"
     },
-    "_parameter_directive": {
+    "_nonconditional_directive": {
       "type": "CHOICE",
       "members": [
         {
@@ -24057,7 +24256,7 @@
                   "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_directive"
+                    "name": "_nonconditional_directive"
                   }
                 }
               ]
@@ -24177,7 +24376,7 @@
           "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
-            "name": "_parameter_directive"
+            "name": "_nonconditional_directive"
           }
         },
         {
@@ -31756,6 +31955,10 @@
     }
   ],
   "conflicts": [
+    [
+      "_sized_type_name",
+      "_enum_underlying_type"
+    ],
     [
       "function_definition",
       "_guarded_type_specifiers"

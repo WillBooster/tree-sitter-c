@@ -649,6 +649,22 @@
       "required": false,
       "types": [
         {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
+          "named": true
+        },
+        {
           "type": "type_qualifier",
           "named": true
         }
@@ -4781,6 +4797,22 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
+          "named": true
+        },
         {
           "type": "storage_class_specifier",
           "named": true

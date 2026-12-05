@@ -39,7 +39,12 @@ test('keeps directives inside conditional parameter declarations', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   try {
-    for (const parameter of ['long\n#line 50\nx', 'long *\n#pragma boundary\nx']) {
+    for (const parameter of [
+      'long\n#line 50\nx',
+      'long *\n#pragma boundary\nx',
+      'unsigned\n#line 50\nlong x',
+      'long x\n#line 50\n[2]',
+    ]) {
       const tree = parser.parse(`int f(
 #if WIDE
 ${parameter}
@@ -53,6 +58,9 @@ int x
           parameter,
           'int x',
         ]);
+        const declarator = tree.rootNode.descendantsOfType('parameter_declaration')[0]?.childForFieldName('declarator');
+        const name = declarator?.type === 'identifier' ? declarator : declarator?.descendantsOfType('identifier')[0];
+        expect(name?.text).toBe('x');
         expect(tree.rootNode.descendantsOfType('preproc_call')).toHaveLength(1);
       } finally {
         tree.delete();

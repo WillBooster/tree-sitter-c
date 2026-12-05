@@ -272,6 +272,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._sized_type_name, $._enum_underlying_type],
         [$.function_definition, $._guarded_type_specifiers],
         [$.function_definition, $._macro_only_declaration, $._macro_declaration_specifiers, $._guarded_type_specifiers],
         [
@@ -1750,10 +1751,24 @@ module.exports = Object.assign(
               alias($._parameter_pointer_declarator, $.pointer_declarator),
               alias($._parameter_function_declarator, $.function_declarator),
               $.array_declarator,
+              alias($._parameter_array_with_directive, $.array_declarator),
               $.parenthesized_declarator,
               alias($._parameter_parenthesized_declarator, $.parenthesized_declarator),
               $.identifier,
               alias(VA_ARG_KEYWORDS, $.identifier)
+            )
+          ),
+
+        _parameter_array_with_directive: ($) =>
+          prec.dynamic(
+            3,
+            seq(
+              field('declarator', $._declarator),
+              repeat1($._nonconditional_directive),
+              '[',
+              repeat(choice($.type_qualifier, 'static')),
+              field('size', optional(choice($.expression, '*'))),
+              ']'
             )
           ),
 
@@ -1764,16 +1779,16 @@ module.exports = Object.assign(
               seq(
                 '(',
                 optional($.ms_call_modifier),
-                repeat1($._parameter_directive),
+                repeat1($._nonconditional_directive),
                 field('declarator', $._parameter_declarator),
-                repeat($._parameter_directive),
+                repeat($._nonconditional_directive),
                 ')'
               ),
               seq(
                 '(',
                 optional($.ms_call_modifier),
                 field('declarator', $._parameter_declarator),
-                repeat1($._parameter_directive),
+                repeat1($._nonconditional_directive),
                 ')'
               ),
               seq('(', field('declarator', alias($._parameter_pointer_with_directive, $.pointer_declarator)), ')')
@@ -1783,7 +1798,7 @@ module.exports = Object.assign(
           seq(
             ...pointerDeclaratorHead($),
             repeat(pointerDeclaratorModifier($)),
-            repeat1($._parameter_directive),
+            repeat1($._nonconditional_directive),
             field('declarator', $._parameter_declarator)
           ),
 
@@ -1797,7 +1812,7 @@ module.exports = Object.assign(
             seq(
               ...pointerDeclaratorHead($),
               repeat(modifier),
-              repeat(sym('_parameter_directive')),
+              repeat(sym('_nonconditional_directive')),
               choice(
                 field('declarator', $._parameter_declarator),
                 seq(
@@ -2414,19 +2429,20 @@ module.exports = Object.assign(
 
         ...conditionalParameters({
           item: seq(
-            repeat(sym('_parameter_directive')),
+            repeat(sym('_nonconditional_directive')),
             choice(sym('parameter_declaration'), sym('variadic_parameter'))
           ),
-          separator: seq(repeat(sym('_parameter_directive')), ','),
+          separator: seq(repeat(sym('_nonconditional_directive')), ','),
           open: sym('_parameter_if'),
-          elif: seq(repeat(sym('_parameter_directive')), sym('_parameter_elif')),
-          else: seq(repeat(sym('_parameter_directive')), preprocessor('else')),
-          close: seq(repeat(sym('_parameter_directive')), preprocessor('endif')),
+          elif: seq(repeat(sym('_nonconditional_directive')), sym('_parameter_elif')),
+          else: seq(repeat(sym('_nonconditional_directive')), preprocessor('else')),
+          close: seq(repeat(sym('_nonconditional_directive')), preprocessor('endif')),
           allowEmpty: true,
           branchName: 'preproc_parameter_group',
           conflictOwner: 'parameter_list',
         }),
-        _parameter_directive: ($) => choice($.preproc_call, $.preproc_include, $.preproc_def, $.preproc_function_def),
+        _nonconditional_directive: ($) =>
+          choice($.preproc_call, $.preproc_include, $.preproc_def, $.preproc_function_def),
         _parameter_if: ($) =>
           choice(
             seq(preprocessor('if'), $._preproc_expression, alias(token(/\r\n?|\n\r?/), '\n')),
@@ -2440,7 +2456,7 @@ module.exports = Object.assign(
         parameter_list: ($) =>
           seq(
             '(',
-            choice(seq(optional($._conditional_parameters), repeat($._parameter_directive)), $.compound_statement),
+            choice(seq(optional($._conditional_parameters), repeat($._nonconditional_directive)), $.compound_statement),
             ')'
           ),
         _old_style_parameter_list: ($) =>
@@ -2449,7 +2465,7 @@ module.exports = Object.assign(
         parameter_declaration: ($) =>
           seq(
             sym('_parameter_declaration_specifiers'),
-            repeat(sym('_parameter_directive')),
+            repeat(sym('_nonconditional_directive')),
             choice(
               seq(
                 field('declarator', choice($._parameter_declarator, $._macro_case_parameter_declarator)),
@@ -3406,7 +3422,7 @@ function wrapConditionalParameterRule(build) {
 function parameterDirectivesBeforeGroups(rule) {
   // Keep directives preceding an aliased branch outside the branch's source range.
   if (rule.type === 'ALIAS' && rule.value === 'preproc_parameter_group') {
-    return seq(repeat(sym('_parameter_directive')), rule);
+    return seq(repeat(sym('_nonconditional_directive')), rule);
   }
   if (rule.type === 'SEQ' || rule.type === 'CHOICE') {
     return { ...rule, members: rule.members.map(parameterDirectivesBeforeGroups) };
@@ -3914,7 +3930,9 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
   const type = opaqueType === undefined ? knownType : choice(opaqueType, knownType);
   const modifier = choice('signed', 'unsigned', 'long', 'short', '_Complex', '_Imaginary', '__complex__');
   const interleaved = repeat(
-    allowStorage ? choice(sym('type_qualifier'), sym('storage_class_specifier')) : sym('type_qualifier')
+    allowStorage
+      ? choice(sym('type_qualifier'), sym('storage_class_specifier'), sym('_nonconditional_directive'))
+      : choice(sym('type_qualifier'), sym('_nonconditional_directive'))
   );
   const modifiers = repeat(seq(interleaved, modifier));
   const typedTail = seq(interleaved, field('type', type), modifiers);
