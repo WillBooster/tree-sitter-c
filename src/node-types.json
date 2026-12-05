@@ -312,6 +312,10 @@
         "named": true
       },
       {
+        "type": "macro_block_statement",
+        "named": true
+      },
+      {
         "type": "return_statement",
         "named": true
       },
@@ -1482,6 +1486,10 @@
             "named": true
           },
           {
+            "type": "call_expression",
+            "named": true
+          },
+          {
             "type": "gnu_asm_expression",
             "named": true
           },
@@ -1501,6 +1509,20 @@
         "types": [
           {
             "type": "type_specifier",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          },
+          {
+            "type": "initializer_list",
             "named": true
           }
         ]
@@ -2858,6 +2880,32 @@
     }
   },
   {
+    "type": "macro_block_statement",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "compound_statement",
+            "named": true
+          }
+        ]
+      },
+      "macro": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "call_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "macro_specifier",
     "named": true,
     "fields": {
@@ -3039,6 +3087,20 @@
     "type": "offsetof_expression",
     "named": true,
     "fields": {
+      "designator": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "field_designator",
+            "named": true
+          },
+          {
+            "type": "subscript_designator",
+            "named": true
+          }
+        ]
+      },
       "member": {
         "multiple": false,
         "required": true,
