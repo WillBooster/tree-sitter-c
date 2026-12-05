@@ -1635,3 +1635,23 @@ test('retains an unnamed annotated parameter from an included header', async () 
     parser.delete();
   }
 });
+
+test.each(['int', 'long', 'struct S'])('keeps a named parameter after a guarded %s qualifier', async (type) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(
+    `struct S { int member; };\n#define IN\n#define OUT\nvoid f(${type}\n#if FLAG\nconst\n#else\nvolatile\n#endif\nIN OUT value);`
+  )!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const parsed = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+    expect(parsed?.childForFieldName('type')?.text).toBe(type);
+    expect(parsed?.childForFieldName('declarator')?.text).toBe('value');
+    expect(parsed?.descendantsOfType('preproc_parameter_group')[0]?.text).toBe(
+      '#if FLAG\nconst\n#else\nvolatile\n#endif'
+    );
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});

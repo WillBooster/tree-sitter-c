@@ -310,6 +310,10 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._marked_parameter_specifiers, $.sized_type_specifier],
+        [$._marked_parameter_specifiers, $.type_specifier, $._sized_bit_int_specifier],
+        [$._marked_parameter_specifiers, $.type_specifier],
+        [$._marked_parameter_specifiers, $.type_specifier, $.sized_type_specifier],
         [$._confirmed_type, $._known_parameter_initial, $.macro_specifier],
         [$._confirmed_parameter_macro_case_type, $._known_parameter_marker, $._macro_case_macro_specifier],
         [$._confirmed_type, $._parameter_annotation_type, $._known_parameter_initial, $.macro_specifier],
@@ -4554,7 +4558,7 @@ function identifierExcept(words, first, rest) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_annotation_marker' | '_nonconditional_directive' | '_non_macro_declaration_modifiers' | '_parameter_annotation_type' | '_parameter_macro_case_type' | '_declaration_modifiers' | 'macro_specifier' | '_known_parameter_initial' | '_leading_macro_call_expression' | '_known_parameter_call' | '_confirmed_type' | '_confirmed_parameter_macro_case_type' | 'call_expression'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_annotation_marker' | '_nonconditional_directive' | '_non_macro_declaration_modifiers' | '_parameter_annotation_type' | '_parameter_macro_case_type' | '_declaration_modifiers' | 'macro_specifier' | '_known_parameter_initial' | '_leading_macro_call_expression' | '_known_parameter_call' | '_confirmed_type' | '_confirmed_parameter_macro_case_type' | '_non_identifier_type_specifier' | 'call_expression'>} $
  * @param {boolean} allowCall
  */
 function markedParameterSpecifiers($, allowCall) {
@@ -4566,6 +4570,19 @@ function markedParameterSpecifiers($, allowCall) {
   if (allowCall) first.push(alias($._leading_macro_call_expression, $.call_expression));
   else first.push(alias($._known_parameter_call, $.call_expression));
   return choice(
+    ...(allowCall
+      ? [
+          seq(
+            field('type', $._non_identifier_type_specifier),
+            repeat(seq(gap, $._non_macro_declaration_modifiers)),
+            gap,
+            group,
+            repeat(seq(gap, choice($._non_macro_declaration_modifiers, group))),
+            repeat1(seq(gap, marker)),
+            repeat(seq(gap, item))
+          ),
+        ]
+      : []),
     ...(!allowCall
       ? [
           seq(
