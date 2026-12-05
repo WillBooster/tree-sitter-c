@@ -288,7 +288,8 @@ and the release build regenerate the parsers before compiling them.
 - a check that the real-world C files in `examples/`, the checked-in ones and those of the cloned repositories, fail to
   parse exactly as listed in `script/known-failures.txt`. Many of the listed files use preprocessor conditionals or
   macros that tree-sitter parses without expanding them. `script/known-misparses.txt` adds the files that parse without
-  errors but need a preprocessing form the grammar does not support. The first run clones the repositories. The example
+  errors but need a preprocessing form the grammar does not support; after a grammar change that supports the form,
+  or a pin change that moves a listed file, edit that list by hand before regenerating. The first run clones the repositories. The example
   repositories are pinned to commits in `script/parse-examples`. After a grammar change or a moved pin alters that
   list, `script/parse-examples` rewrites it; review its diff before committing;
 - a performance check (`test/unit/performance.test.ts`) that recovering from an error on each line takes linear
