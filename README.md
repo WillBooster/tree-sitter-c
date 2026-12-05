@@ -27,7 +27,7 @@ field names, and the trees that error recovery produces may change; such changes
 ## Usage
 
 The npm package ships `tree-sitter-c.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 28.0.1, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420014`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 30.0.0, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420014`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -72,8 +72,7 @@ The scanner sources include `scanner.c`, `pragma.h`, `identifier.h`, `keywords.h
 `conditionalMacro.h`, `emptyDirectives.h`, `directiveFacts.h`, `directiveBuffer.h`, `directiveScan.h`,
 `directiveUnits.h`, `macroProof.h`, `directiveRaw.h`, `gnuRawString.h`, and `markedPointer.h`.
 
-A derived grammar that replaces the C scanner must implement each inherited external token in the order its grammar declares. The C scanner dispatches `_header_type_macro_end` and `_header_type_keyword_end` for header invocation boundaries.
-Retain `_old_style_declarations_start` and `_old_style_body_semicolon` in the inherited order and port their scanner dispatch for implicit-int old-style function definitions.
+A derived grammar that replaces the C scanner must implement each inherited external token in the order its grammar declares. Retain `_old_style_declarations_start`, `_typed_old_style_declarations_start`, and `_old_style_body_semicolon` in the inherited order and port their scanner dispatch for old-style function definitions.
 The grammar uses `conditionalList` for parameter lists. Generate derived parsers with the CLI from
 WillBooster/tree-sitter 26.1.0 or later and run them on the matching runtime.
 `grammar(C, options)` does not inherit the `nameRoles` option that chooses between declaration and call readings by
@@ -246,10 +245,10 @@ For trailing annotation calls without a literal GNU attribute or assembler label
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with, at 28.0.1 (`Cargo.lock` records the exact version):
+fuzzed with, at 30.0.0 (`Cargo.lock` records the exact version):
 
 ```sh
-cargo add willbooster-tree-sitter@28.0.1 --rename tree-sitter
+cargo add willbooster-tree-sitter@30.0.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-c --rename tree-sitter-c
 ```
 

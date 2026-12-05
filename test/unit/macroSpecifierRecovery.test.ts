@@ -32,6 +32,50 @@ DECL(sizeof) extern int following(void);
   }
 });
 
+test('keeps raw macro arguments and following declarations', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const argument of [
+      'return',
+      'struct',
+      '#',
+      'x ## y',
+      '[a, b]',
+      ', _Generic,',
+      '_Generic(a,(b,c))',
+      '\n  #line 50\nx',
+    ]) {
+      const source = `F(${argument}) extern int following(void);`;
+      const tree = parser.parse(source)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const call = tree.rootNode.descendantsOfType('header_macro_invocation')[0];
+        expect(call?.text).toBe(`F(${argument})`);
+        expect(call?.childForFieldName('arguments')?.text).toBe(`(${argument})`);
+        expect(tree.rootNode.descendantsOfType('declaration').at(-1)?.text).toBe('extern int following(void);');
+      } finally {
+        tree.delete();
+      }
+    }
+    for (const [argument, type] of [
+      ['a + b', 'binary_expression'],
+      ['sizeof(a)', 'sizeof_expression'],
+      ['_Generic(x, int: 1, default: 2)', 'generic_expression'],
+    ] as const) {
+      const tree = parser.parse(`F(${argument}) extern int following(void);`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.descendantsOfType(type)).toHaveLength(1);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('keeps a parenthesized declaration after a standalone macro call', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
@@ -69,6 +113,32 @@ int following(void);`;
         expect(tree.rootNode.hasError).toBe(false);
         expect(tree.rootNode.descendantsOfType('header_macro_invocation')[0]?.text.trim()).toBe('F(name)');
         expect(tree.rootNode.descendantsOfType('call_expression')[0]?.text).toBe(`G(a ${operator} b)`);
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
+test('keeps earlier calls before later arithmetic arguments', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const argumentsText of ['a, a - b', 'a, a % b', '(a - b)']) {
+      const tree = parser.parse(
+        `#define F(n) extern int n;\n#define G(...) extern int result;\nF(name)\nG(${argumentsText});\nint following(void);`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const first = tree.rootNode.descendantsOfType('header_macro_invocation')[0];
+        expect(first?.childForFieldName('name')?.text).toBe('F');
+        expect(first?.childForFieldName('arguments')?.text).toBe('(name)');
+        expect(
+          tree.rootNode.descendantsOfType('call_expression').some((node) => node.text === `G(${argumentsText})`)
+        ).toBe(true);
         expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
       } finally {
         tree.delete();
@@ -269,3 +339,33 @@ function visitSpecifierRoles(node: Node, emit: (name: string, target?: Node) => 
     if (type?.isNamed) emit('operand.type', type);
   }
 }
+
+test('keeps wrapped definitions and their conditional parameters', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const [name, parameters, body] of [
+      ['f', 'int x', 'return x;'],
+      ['g', '\n#if FEATURE\nint x,\n#endif\nint y', 'return y;'],
+    ] as const) {
+      const definition = `int ${name}(${parameters}) { ${body} }`;
+      const source = `#define WRAP(...) __VA_ARGS__\nWRAP(${definition})\nint following(void);`;
+      const tree = parser.parse(source)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const call = tree.rootNode.descendantsOfType('header_macro_invocation')[0]!;
+        expect(call.childForFieldName('arguments')?.text).toBe(`(${definition})`);
+        const inner = call.descendantsOfType('function_definition')[0]!;
+        const declarator = inner.childForFieldName('declarator')!;
+        expect(declarator.childForFieldName('declarator')?.text).toBe(name);
+        expect(declarator.childForFieldName('parameters')?.text).toBe(`(${parameters})`);
+        expect(inner.childForFieldName('body')?.text).toBe(`{ ${body} }`);
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

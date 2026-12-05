@@ -296,7 +296,6 @@ examples/git/wt-status.c
 examples/git/xdiff/xdiff.h
 examples/libuv/include/uv.h
 examples/libuv/include/uv/win.h
-examples/libuv/src/heap-inl.h
 examples/libuv/src/thread-common.c
 examples/libuv/src/threadpool.c
 examples/libuv/src/unix/async.c
@@ -323,7 +322,6 @@ examples/libuv/test/test-ip6-addr.c
 examples/libuv/test/test-list.h
 examples/libuv/test/test-poll-oob.c
 examples/libuv/test/test-poll.c
-examples/libuv/test/test-queue-foreach-delete.c
 examples/libuv/test/test-spawn.c
 examples/linux/kernel/acct.c
 examples/linux/kernel/async.c
@@ -331,10 +329,8 @@ examples/linux/kernel/audit.c
 examples/linux/kernel/audit_tree.c
 examples/linux/kernel/auditfilter.c
 examples/linux/kernel/auditsc.c
-examples/linux/kernel/bpf/arena.c
 examples/linux/kernel/bpf/arraymap.c
 examples/linux/kernel/bpf/backtrack.c
-examples/linux/kernel/bpf/bloom_filter.c
 examples/linux/kernel/bpf/bpf_cgrp_storage.c
 examples/linux/kernel/bpf/bpf_inode_storage.c
 examples/linux/kernel/bpf/bpf_insn_array.c
@@ -352,8 +348,6 @@ examples/linux/kernel/bpf/check_btf.c
 examples/linux/kernel/bpf/cnum_defs.h
 examples/linux/kernel/bpf/core.c
 examples/linux/kernel/bpf/cpumap.c
-examples/linux/kernel/bpf/cpumask.c
-examples/linux/kernel/bpf/crypto.c
 examples/linux/kernel/bpf/devmap.c
 examples/linux/kernel/bpf/diagnostics.c
 examples/linux/kernel/bpf/diagnostics.h
@@ -367,7 +361,6 @@ examples/linux/kernel/bpf/keys.c
 examples/linux/kernel/bpf/kmem_cache_iter.c
 examples/linux/kernel/bpf/link_iter.c
 examples/linux/kernel/bpf/liveness.c
-examples/linux/kernel/bpf/local_storage.c
 examples/linux/kernel/bpf/log.c
 examples/linux/kernel/bpf/lpm_trie.c
 examples/linux/kernel/bpf/map_iter.c
@@ -379,7 +372,6 @@ examples/linux/kernel/bpf/percpu_freelist.h
 examples/linux/kernel/bpf/preload/iterators/iterators.bpf.c
 examples/linux/kernel/bpf/prog_iter.c
 examples/linux/kernel/bpf/queue_stack_maps.c
-examples/linux/kernel/bpf/range_tree.c
 examples/linux/kernel/bpf/reuseport_array.c
 examples/linux/kernel/bpf/ringbuf.c
 examples/linux/kernel/bpf/scev.c
@@ -445,7 +437,6 @@ examples/linux/kernel/irq/cpuhotplug.c
 examples/linux/kernel/irq/debugfs.c
 examples/linux/kernel/irq/generic-chip.c
 examples/linux/kernel/irq/handle.c
-examples/linux/kernel/irq/internals.h
 examples/linux/kernel/irq/ipi-mux.c
 examples/linux/kernel/irq/ipi.c
 examples/linux/kernel/irq/irq_test.c
@@ -558,7 +549,6 @@ examples/linux/kernel/sched/core.c
 examples/linux/kernel/sched/core_sched.c
 examples/linux/kernel/sched/cpuacct.c
 examples/linux/kernel/sched/cpudeadline.c
-examples/linux/kernel/sched/cpufreq.c
 examples/linux/kernel/sched/cpufreq_schedutil.c
 examples/linux/kernel/sched/cpupri.c
 examples/linux/kernel/sched/deadline.c
@@ -611,7 +601,6 @@ examples/linux/kernel/time/timer_migration.c
 examples/linux/kernel/torture.c
 examples/linux/kernel/trace/blktrace.c
 examples/linux/kernel/trace/bpf_trace.c
-examples/linux/kernel/trace/bpf_trace.h
 examples/linux/kernel/trace/fgraph.c
 examples/linux/kernel/trace/ftrace.c
 examples/linux/kernel/trace/remote_test.c
@@ -625,22 +614,17 @@ examples/linux/kernel/trace/rv/monitors/sleep/sleep_kunit.c
 examples/linux/kernel/trace/rv/monitors/sssw/sssw_kunit.c
 examples/linux/kernel/trace/rv/monitors/sts/sts_kunit.c
 examples/linux/kernel/trace/rv/rv.c
-examples/linux/kernel/trace/rv/rv.h
 examples/linux/kernel/trace/rv/rv_monitors_test.c
-examples/linux/kernel/trace/rv/rv_trace.h
 examples/linux/kernel/trace/trace.c
 examples/linux/kernel/trace/trace.h
-examples/linux/kernel/trace/trace_benchmark.h
 examples/linux/kernel/trace/trace_boot.c
 examples/linux/kernel/trace/trace_branch.c
 examples/linux/kernel/trace/trace_clock.c
 examples/linux/kernel/trace/trace_dynevent.c
-examples/linux/kernel/trace/trace_entries.h
 examples/linux/kernel/trace/trace_eprobe.c
 examples/linux/kernel/trace/trace_event_perf.c
 examples/linux/kernel/trace/trace_events.c
 examples/linux/kernel/trace/trace_events_filter.c
-examples/linux/kernel/trace/trace_events_filter_test.h
 examples/linux/kernel/trace/trace_events_hist.c
 examples/linux/kernel/trace/trace_events_synth.c
 examples/linux/kernel/trace/trace_events_trigger.c
@@ -859,7 +843,6 @@ examples/valkey/src/lzf_c.c
 examples/valkey/src/pqsort.c
 examples/valkey/src/server.c
 examples/valkey/src/syscheck.c
-examples/valkey/src/trace/trace_commands.h
 examples/valkey/src/unit/wrappers.h
 examples/valkey/src/valkey-benchmark.c
 examples/valkey/src/valkey-cli.c
@@ -968,7 +951,6 @@ examples/windows-driver-samples/usb/wdf_osrfx2_lab/kmdf/exe/testapp.c
 examples/zephyr/drivers/gpio/gpio_ambiq.c
 examples/zephyr/drivers/gpio/gpio_aw9523b.c
 examples/zephyr/drivers/gpio/gpio_bee.c
-examples/zephyr/drivers/gpio/gpio_bflb_bl61x_808.c
 examples/zephyr/drivers/gpio/gpio_dw.h
 examples/zephyr/drivers/gpio/gpio_em32.c
 examples/zephyr/drivers/gpio/gpio_emul.c
