@@ -16,6 +16,10 @@ const { primitiveTypeKeywords } = require('./src/grammarKeywords.cjs');
 
 const FUNCTION_DEFINITION_DECLARATORS = [
   'function_declarator',
+  '_function_declaration_declarator',
+  '_statement_function_declaration_declarator',
+  '_function_declarator_with_directives',
+  '_statement_function_declarator_with_directives',
   '_old_style_function_declarator',
   '_braced_macro_function_declarator',
 ];
@@ -257,8 +261,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
-        [$.function_definition, $._declaration_declarator],
-        [$._statement_function_definition, $._statement_declaration_declarator],
+        [sym('_function_declarator_with_directives'), $._declaration_declarator],
+        [sym('_statement_function_declarator_with_directives'), $._statement_declaration_declarator],
         [sym('argument_list'), sym('_empty_type_macro')],
         [sym('_statement_function_definition'), sym('_statement_ordinary_item')],
         [sym('function_definition'), sym('_ordinary_item')],
@@ -1128,13 +1132,17 @@ module.exports = Object.assign(
         },
 
         function_definition: ($) =>
-          ordinaryFunctionDefinition($, declarationSpecifiers($, true), $._function_declaration_declarator),
+          ordinaryFunctionDefinition($, declarationSpecifiers($, true), sym('_function_declarator_with_directives')),
         _statement_function_definition: ($) =>
           ordinaryFunctionDefinition(
             $,
             $._statement_declaration_specifiers,
-            $._statement_function_declaration_declarator
+            sym('_statement_function_declarator_with_directives')
           ),
+        _function_declarator_with_directives: ($) =>
+          functionDeclaratorWithDirectives($, $._function_declaration_declarator),
+        _statement_function_declarator_with_directives: ($) =>
+          functionDeclaratorWithDirectives($, $._statement_function_declaration_declarator),
         _old_style_function_definition: ($) =>
           functionDefinitionRule($, functionDefinitionSpecifiers($, declarationSpecifiers($, true)), true),
 
@@ -3277,20 +3285,23 @@ function abstractPointerDeclaratorRule($, declarator) {
 }
 
 /**
- * @param {Parameters<typeof functionDefinitionRule>[0] & Parameters<typeof functionDefinitionSpecifiers>[0] & import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'function_declarator'>} $
+ * @param {Parameters<typeof functionDefinitionRule>[0] & Parameters<typeof functionDefinitionSpecifiers>[0]} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} specifiers
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
  */
 function ordinaryFunctionDefinition($, specifiers, declarator) {
   return choice(
     functionDefinitionRule($, functionDefinitionSpecifiers($, specifiers), false),
-    seq(
-      specifiers,
-      field('declarator', alias(declarator, $.function_declarator)),
-      repeat1(sym('_declaration_directive')),
-      field('body', $.compound_statement)
-    )
+    seq(specifiers, declarator, field('body', $.compound_statement))
   );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'function_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
+ */
+function functionDeclaratorWithDirectives($, declarator) {
+  return seq(field('declarator', alias(declarator, $.function_declarator)), repeat1(sym('_declaration_directive')));
 }
 
 /**

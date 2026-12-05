@@ -8024,24 +8024,8 @@
               ]
             },
             {
-              "type": "FIELD",
-              "name": "declarator",
-              "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_function_declaration_declarator"
-                },
-                "named": true,
-                "value": "function_declarator"
-              }
-            },
-            {
-              "type": "REPEAT1",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_declaration_directive"
-              }
+              "type": "SYMBOL",
+              "name": "_function_declarator_with_directives"
             },
             {
               "type": "FIELD",
@@ -8192,24 +8176,8 @@
               "name": "_statement_declaration_specifiers"
             },
             {
-              "type": "FIELD",
-              "name": "declarator",
-              "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_statement_function_declaration_declarator"
-                },
-                "named": true,
-                "value": "function_declarator"
-              }
-            },
-            {
-              "type": "REPEAT1",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_declaration_directive"
-              }
+              "type": "SYMBOL",
+              "name": "_statement_function_declarator_with_directives"
             },
             {
               "type": "FIELD",
@@ -8220,6 +8188,56 @@
               }
             }
           ]
+        }
+      ]
+    },
+    "_function_declarator_with_directives": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_function_declaration_declarator"
+            },
+            "named": true,
+            "value": "function_declarator"
+          }
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_declaration_directive"
+          }
+        }
+      ]
+    },
+    "_statement_function_declarator_with_directives": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_statement_function_declaration_declarator"
+            },
+            "named": true,
+            "value": "function_declarator"
+          }
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_declaration_directive"
+          }
         }
       ]
     },
@@ -28817,11 +28835,11 @@
   ],
   "conflicts": [
     [
-      "function_definition",
+      "_function_declarator_with_directives",
       "_declaration_declarator"
     ],
     [
-      "_statement_function_definition",
+      "_statement_function_declarator_with_directives",
       "_statement_declaration_declarator"
     ],
     [
@@ -30323,6 +30341,30 @@
         "nextScope": "{"
       },
       {
+        "rule": "_function_declaration_declarator",
+        "role": "value",
+        "field": "declarator*",
+        "nextScope": "{"
+      },
+      {
+        "rule": "_statement_function_declaration_declarator",
+        "role": "value",
+        "field": "declarator*",
+        "nextScope": "{"
+      },
+      {
+        "rule": "_function_declarator_with_directives",
+        "role": "value",
+        "field": "declarator*",
+        "nextScope": "{"
+      },
+      {
+        "rule": "_statement_function_declarator_with_directives",
+        "role": "value",
+        "field": "declarator*",
+        "nextScope": "{"
+      },
+      {
         "rule": "_old_style_function_declarator",
         "role": "value",
         "field": "declarator*",
@@ -30433,6 +30475,10 @@
         "nextScopeAt": {
           "rule": [
             "function_declarator",
+            "_function_declaration_declarator",
+            "_statement_function_declaration_declarator",
+            "_function_declarator_with_directives",
+            "_statement_function_declarator_with_directives",
             "_old_style_function_declarator",
             "_braced_macro_function_declarator",
             "parenthesized_declarator"

@@ -202,7 +202,6 @@ static bool preproc_digit_separator_follower(int32_t c) {
 }
 
 static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode) {
-    const TSSymbol argument = lexer->result_symbol;
     bool directive_text = mode != PREPROC_ARGUMENT_TOKENS;
     bool raw_allowed = mode != PREPROC_ARGUMENT_TEXT;
     bool has_content = consumed_backslash;
@@ -275,7 +274,6 @@ static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArg
                 if (split_delimiter) lexer->mark_end(lexer);
                 continue;
             }
-            lexer->result_symbol = argument;
             if (!delimiter) in_identifier = scan_preproc_ucn(lexer, &in_number);
             has_content = true;
             after_comment = false;
@@ -285,7 +283,6 @@ static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArg
                 if (!after_comment && has_content) lexer->mark_end(lexer);
                 continue;
             }
-            lexer->result_symbol = argument;
             gnu_raw_string_prefix_invalidate(&raw_prefix);
             if (scan_preproc_ucn(lexer, &in_number)) {
                 if (!in_number) in_identifier = true;
@@ -297,7 +294,6 @@ static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArg
             has_content = true;
             after_comment = false;
         } else if (lexer->lookahead == '"' || (raw_allowed && lexer->lookahead == '\'')) {
-            lexer->result_symbol = argument;
             int32_t quote = lexer->lookahead;
             bool raw = raw_allowed && quote == '"' && gnu_raw_string_prefix(&raw_prefix);
             lexer->advance(lexer, false);
@@ -323,7 +319,6 @@ static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArg
             after_comment = false;
         } else {
             if (!pragma_space(lexer->lookahead)) {
-                lexer->result_symbol = argument;
                 has_content = true;
                 after_comment = false;
             }
