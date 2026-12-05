@@ -735,12 +735,52 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "call_expression"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "call_expression"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_header_following_raw_call"
+              },
+              "named": true,
+              "value": "call_expression"
+            }
+          ]
         },
         {
           "type": "STRING",
           "value": ";"
+        }
+      ]
+    },
+    "_header_following_raw_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "function",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_header_token_arguments"
+            },
+            "named": true,
+            "value": "argument_list"
+          }
         }
       ]
     },
@@ -33304,6 +33344,12 @@
     }
   ],
   "conflicts": [
+    [
+      "_header_following_raw_call",
+      "type_specifier",
+      "expression",
+      "macro_type_specifier"
+    ],
     [
       "_header_extra_token_keyword",
       "atomic_type_specifier"

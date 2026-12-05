@@ -274,6 +274,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_following_raw_call, $.type_specifier, $.expression, $.macro_type_specifier],
         [$._header_extra_token_keyword, $.atomic_type_specifier],
         [$._header_extra_token_keyword, $.attribute_specifier],
         [$._header_extra_token_keyword, $._type_name_specifier, $.macro_type_specifier],
@@ -1222,7 +1223,10 @@ module.exports = Object.assign(
           ),
         _header_explicit_function_definition: ($) =>
           ordinaryFunctionDefinition($, declarationSpecifiers($, true), sym('_function_declarator_with_directives')),
-        _header_following_call_statement: ($) => seq($.call_expression, ';'),
+        _header_following_call_statement: ($) =>
+          seq(choice($.call_expression, alias($._header_following_raw_call, $.call_expression)), ';'),
+        _header_following_raw_call: ($) =>
+          seq(field('function', $.identifier), field('arguments', alias($._header_token_arguments, $.argument_list))),
         _header_macro_name: ($) => $.identifier,
         _header_split_name: ($) => prec.dynamic(-8, $.identifier),
         _header_wrapped_definition: ($) =>

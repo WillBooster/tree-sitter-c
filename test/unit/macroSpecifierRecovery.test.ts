@@ -135,7 +135,7 @@ test('keeps earlier calls before later arithmetic arguments', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   try {
-    for (const argumentsText of ['a, a - b', 'a, a % b', '(a - b)']) {
+    for (const argumentsText of ['a, a - b', 'a, a % b', '(a - b)', 'sizeof, _test', 'sizeof', '_Generic']) {
       const tree = parser.parse(
         `#define F(n) extern int n;\n#define G(...) extern int result;\nF(name)\nG(${argumentsText});\nint following(void);`
       )!;
