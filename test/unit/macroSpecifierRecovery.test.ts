@@ -1200,3 +1200,25 @@ test('preserves ellipsis and following declarations in header macro arguments', 
     parser.delete();
   }
 });
+
+test('retains unnamed callback parameters across directives', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const callback of ['(*\n#line 5\n)(void)', '(*)\n#line 5\n(void)']) {
+      const tree = parser.parse(`void f(\n#if A\nint ${callback}\n#else\nint\n#endif\n);`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const parameter = group.descendantsOfType('parameter_declaration')[0]!;
+        expect(parameter.childForFieldName('declarator')?.type).toBe('abstract_function_declarator');
+        expect(parameter.childForFieldName('declarator')?.text).toBe(callback);
+        expect(parameter.descendantsOfType('preproc_call')[0]?.text).toBe('#line 5\n');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

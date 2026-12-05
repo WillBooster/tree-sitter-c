@@ -1182,6 +1182,7 @@ module.exports = Object.assign(
         [$._macro_case_macro_specifier, $._macro_case_unattributed_declarator],
         [$._later_macro_call_expression, $._macro_case_macro_specifier, $._macro_case_unattributed_declarator],
         [$._parameter_pointer_declarator, $.pointer_declarator],
+        [$._parameter_pointer_with_directive, $.abstract_pointer_declarator],
         [$._declarator, $._leading_macro_call_expression, $.macro_specifier],
         [$._parameter_pointer_declarator, $.pointer_declarator, $.abstract_pointer_declarator],
         [$._parameter_declarator, $.macro_specifier],
@@ -2831,7 +2832,11 @@ module.exports = Object.assign(
           prec(
             1,
             choice(
-              seq(field('declarator', $._abstract_declarator), field('parameters', $.parameter_list)),
+              seq(
+                field('declarator', $._abstract_declarator),
+                repeat($._nonconditional_directive),
+                field('parameters', $.parameter_list)
+              ),
               prec.dynamic(PREC.PAREN_DECLARATOR - 1, field('parameters', $.parameter_list))
             )
           ),
@@ -4242,7 +4247,7 @@ function pointerDeclaratorModifier($, ...markers) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier' | '_nonconditional_directive'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
  */
 function abstractPointerDeclaratorRule($, declarator) {
@@ -4254,7 +4259,9 @@ function abstractPointerDeclaratorRule($, declarator) {
         '*',
         repeat($.attribute_declaration),
         repeat($.ms_pointer_modifier),
-        repeat(choice($.type_qualifier, $.attribute_specifier, prec(-1, $.ms_call_modifier))),
+        repeat(
+          choice($.type_qualifier, $.attribute_specifier, prec(-1, $.ms_call_modifier), $._nonconditional_directive)
+        ),
         field('declarator', optional(declarator))
       )
     )

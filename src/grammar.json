@@ -19669,6 +19669,10 @@
                       "type": "SYMBOL",
                       "name": "ms_call_modifier"
                     }
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_nonconditional_directive"
                   }
                 ]
               }
@@ -19756,6 +19760,10 @@
                       "type": "SYMBOL",
                       "name": "ms_call_modifier"
                     }
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_nonconditional_directive"
                   }
                 ]
               }
@@ -20271,6 +20279,13 @@
                 "content": {
                   "type": "SYMBOL",
                   "name": "_abstract_declarator"
+                }
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_nonconditional_directive"
                 }
               },
               {
@@ -37591,6 +37606,10 @@
     [
       "_parameter_pointer_declarator",
       "pointer_declarator"
+    ],
+    [
+      "_parameter_pointer_with_directive",
+      "abstract_pointer_declarator"
     ],
     [
       "_declarator",
