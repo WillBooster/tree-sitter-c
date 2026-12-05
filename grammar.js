@@ -197,7 +197,13 @@ module.exports = Object.assign(
       nameRoles: {
         identifiers: ['identifier', 'type_identifier'],
         uses: {
-          type: ['_parameter_macro_case_type', 'type_specifier', '_type_name_specifier', '_annotation_type_specifier'],
+          type: [
+            '_parameter_annotation_type',
+            '_parameter_macro_case_type',
+            'type_specifier',
+            '_type_name_specifier',
+            '_annotation_type_specifier',
+          ],
           value: [
             'expression',
             'macro_specifier',
@@ -286,6 +292,31 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._declarator, $._leading_macro_call_expression, $.type_specifier, $._macro_type_name],
+        [$._leading_macro_call_expression, $.type_specifier, $._macro_type_name],
+        [$._parameter_annotation_type, $.macro_specifier],
+        [$._marked_parameter_specifiers],
+        [$._declaration_modifiers, $._marked_parameter_specifiers],
+        [$._parameter_declaration_specifiers, $._marked_parameter_specifiers],
+        [
+          $._parameter_post_type_marker,
+          $._declarator,
+          $._parameter_declarator,
+          $._parameter_suffix_plain,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [
+          $._parameter_post_type_marker,
+          $._declarator,
+          $._parameter_declarator,
+          $._parameter_suffix_plain,
+          $.type_specifier,
+        ],
+        [$._parameter_declaration_specifiers, $.macro_specifier],
+        [$._parameter_macro_case_type, $._macro_case_macro_specifier],
+        [$._parameter_post_type_marker],
+        [$._declaration_modifiers, $._parameter_declaration_specifiers],
         [$._parameter_post_type_marker, $.type_specifier, $.macro_specifier],
         [$._parameter_post_type_marker, $.macro_specifier],
         [sym('preproc_if_in_enumerator_directives'), $._parameter_if],
@@ -2182,29 +2213,40 @@ module.exports = Object.assign(
         _declaration_specifiers: ($) => declarationSpecifiers($),
         _marked_declaration_specifiers: ($) =>
           seq(optional($._extension_prefix), declarationSpecifiers($, false, true)),
+        _parameter_annotation_type: ($) => prec.dynamic(-3, $._type_identifier),
         _parameter_macro_case_type: ($) => alias($._macro_case_identifier, sym('type_identifier')),
-        _parameter_declaration_specifiers: ($) =>
-          choice(
-            declarationSpecifiers($, false, 'parameter'),
-            prec.dynamic(
-              2,
-              seq(
-                repeat($._declaration_modifiers),
-                $.macro_specifier,
-                field('type', $._parameter_macro_case_type),
-                repeat($._non_macro_declaration_modifiers)
-              )
+        _parameter_declaration_specifiers: ($) => declarationSpecifiers($, false, 'parameter'),
+        _marked_parameter_specifiers: ($) => {
+          const marker = choice($.macro_specifier, alias($._macro_case_macro_specifier, $.macro_specifier));
+          const gap = repeat($._nonconditional_directive);
+          return prec.dynamic(
+            2,
+            seq(
+              repeat($._declaration_modifiers),
+              choice($.macro_specifier, alias($._leading_macro_call_expression, $.call_expression)),
+              gap,
+              repeat(seq(marker, gap)),
+              field('type', choice($._parameter_macro_case_type, $._parameter_annotation_type)),
+              repeat(seq(gap, marker)),
+              repeat($._non_macro_declaration_modifiers)
             )
-          ),
-        // A macro-cased marker after a built-in parameter or field type, as `__unused` in `int __unused argc`; a lowercase
-        // name there is the declarator, so `int argc UNUSED` keeps its trailing annotation.
+          );
+        },
         _parameter_post_type_marker: ($) =>
           choice(
             seq(
               field('type', choice($.primitive_type, $.sized_type_specifier, $._type_identifier)),
               alias($._macro_case_macro_specifier, $.macro_specifier)
             ),
-            seq(field('type', $._type_identifier), $.macro_specifier)
+            seq(
+              field('type', $._type_identifier),
+              repeat1(
+                seq(
+                  repeat($._nonconditional_directive),
+                  choice($.macro_specifier, alias($._macro_case_macro_specifier, $.macro_specifier))
+                )
+              )
+            )
           ),
         // A macro-cased marker after a built-in field type, as `__iomem` in `void __iomem *regs;`; a lowercase name there
         // is the declarator, so `int error DEPRECATED;` keeps its trailing annotation.
@@ -3242,25 +3284,29 @@ module.exports = Object.assign(
         _old_style_parameter_list: ($) =>
           seq('(', commaSep1(choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier), $.variadic_parameter)), ')'),
 
-        parameter_declaration: ($) =>
-          seq(
-            sym('_parameter_declaration_specifiers'),
-            repeat(sym('_nonconditional_directive')),
-            choice(
-              seq(
-                field('declarator', choice($._parameter_declarator, $._macro_case_parameter_declarator)),
-                repeat(
-                  choice(
-                    $.attribute_specifier,
-                    alias($._trailing_macro_specifier, $.macro_specifier),
-                    alias($._trailing_macro_call_expression, $.call_expression)
-                  )
+        parameter_declaration: ($) => {
+          const gap = repeat(sym('_nonconditional_directive'));
+          return choice(
+            seq(
+              choice(sym('_parameter_declaration_specifiers'), $._marked_parameter_specifiers),
+              gap,
+              field('declarator', choice($._parameter_declarator, $._macro_case_parameter_declarator)),
+              repeat(
+                choice(
+                  $.attribute_specifier,
+                  alias($._trailing_macro_specifier, $.macro_specifier),
+                  alias($._trailing_macro_call_expression, $.call_expression)
                 )
-              ),
-              seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
+              )
+            ),
+            seq(
+              sym('_parameter_declaration_specifiers'),
+              gap,
+              optional(field('declarator', $._abstract_declarator)),
+              repeat($.attribute_specifier)
             )
-          ),
-
+          );
+        },
         attributed_statement: ($) =>
           seq(repeat1($.attribute_declaration), alias($._attributed_body_statement, $.statement)),
 

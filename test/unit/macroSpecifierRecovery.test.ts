@@ -1361,19 +1361,28 @@ test('retains named fields after macro-annotated parameters', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   try {
-    for (const parameter of ['IN WORD value', 'WORD IN value']) {
-      const tree = parser.parse(
-        `typedef unsigned long WORD;\n#define IN\nvoid f(${parameter}) { struct Item { WORD size; } item; (void)item.size; }`
-      )!;
-      try {
-        expect(tree.rootNode.hasError).toBe(false);
-        const argument = tree.rootNode.descendantsOfType('parameter_declaration')[0]!;
-        expect(argument.childForFieldName('declarator')?.text).toBe('value');
-        const field = tree.rootNode.descendantsOfType('field_declaration')[0]!;
-        expect(field.childForFieldName('type')?.text).toBe('WORD');
-        expect(field.childForFieldName('declarator')?.text).toBe('size');
-      } finally {
-        tree.delete();
+    for (const type of ['WORD', 'word', 'Word']) {
+      for (const parameter of [
+        `IN ${type} value`,
+        `${type} IN value`,
+        `IN OUT ${type} value`,
+        `${type} IN OUT value`,
+        `IN ${type} OUT value`,
+      ]) {
+        const tree = parser.parse(
+          `typedef unsigned long ${type};\n#define IN\n#define OUT\nvoid f(${parameter}) { struct Item { ${type} size; } item; (void)item.size; }`
+        )!;
+        try {
+          expect(tree.rootNode.hasError).toBe(false);
+          const argument = tree.rootNode.descendantsOfType('parameter_declaration')[0]!;
+          expect(argument.childForFieldName('type')?.text).toBe(type);
+          expect(argument.childForFieldName('declarator')?.text).toBe('value');
+          const field = tree.rootNode.descendantsOfType('field_declaration')[0]!;
+          expect(field.childForFieldName('type')?.text).toBe(type);
+          expect(field.childForFieldName('declarator')?.text).toBe('size');
+        } finally {
+          tree.delete();
+        }
       }
     }
   } finally {
