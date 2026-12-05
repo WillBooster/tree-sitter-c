@@ -696,3 +696,33 @@ test('keeps grouped parameter names with complete types and suffixes', async () 
     parser.delete();
   }
 });
+
+test('retains raw successor calls across intervening directives', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const directive of ['#line 50', '#pragma GCC diagnostic push', '#define U 1', '#include <stddef.h>']) {
+      for (const argument of ['sizeof', '_Generic', 'int', 'void']) {
+        const source = `#define F(n) extern int n;\n#define G(...) extern int result\nF(name)\n${directive}\nG(${argument});\nint following(void);`;
+        const tree = parser.parse(source)!;
+        try {
+          expect(tree.rootNode.hasError).toBe(false);
+          const first = tree.rootNode.descendantsOfType('header_macro_invocation')[0]!;
+          expect(first.text).toBe('F(name)');
+          const calls = tree.rootNode.descendantsOfType('call_expression');
+          expect(
+            calls.some(
+              (node) => node.text === `G(${argument})` && node.childForFieldName('arguments')?.text === `(${argument})`
+            )
+          ).toBe(true);
+          expect(tree.rootNode.namedChildren.some((node) => node.text === `${directive}\n`)).toBe(true);
+          expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+        } finally {
+          tree.delete();
+        }
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

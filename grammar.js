@@ -1194,6 +1194,7 @@ module.exports = Object.assign(
             seq(
               alias($._header_split_invocation, $.header_macro_invocation),
               optional(alias(token(/\r\n?|\n\r?/), '\n')),
+              repeat($._nonconditional_directive),
               choice(
                 $.declaration,
                 alias($._header_explicit_function_definition, $.function_definition),
