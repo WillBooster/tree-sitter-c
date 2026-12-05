@@ -705,7 +705,6 @@ examples/linux/kernel/trace/trace_remote.c
 examples/linux/kernel/trace/trace_sched_switch.c
 examples/linux/kernel/trace/trace_sched_wakeup.c
 examples/linux/kernel/trace/trace_selftest.c
-examples/linux/kernel/trace/trace_snapshot.c
 examples/linux/kernel/trace/trace_stack.c
 examples/linux/kernel/trace/trace_stat.c
 examples/linux/kernel/trace/trace_syscalls.c

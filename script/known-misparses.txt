@@ -85,7 +85,6 @@ examples/linux/kernel/rcu/update.c
 examples/linux/kernel/time/jiffies.c
 examples/linux/kernel/time/tick-broadcast.c
 examples/linux/kernel/time/tick-internal.h
-examples/linux/kernel/trace/trace_snapshot.c
 examples/linux/kernel/watchdog_perf.c
 examples/linux/mm/damon/lru_sort.c
 examples/linux/mm/debug_page_alloc.c
