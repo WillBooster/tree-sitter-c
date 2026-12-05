@@ -280,6 +280,13 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._parameter_declarator, $._parameter_declarator_with_directive, $._parameter_array_with_directive],
+        [$._parameter_declarator_with_directive, $._parameter_array_with_directive],
+        [$._parameter_function_with_directive, $._parameter_function_declarator],
+        [$._declarator, $._parameter_declarator, $.attributed_declarator],
+        [$._parameter_pointer_with_directive, $._parameter_pointer_declarator, $.abstract_pointer_declarator],
+        [$._parameter_array_with_directive, $._parameter_pointer_with_directive],
+        [$._parameter_declarator, $._parameter_declarator_with_directive],
         [$._parameter_declarator, $._parameter_array_with_directive],
         [$.sized_type_specifier, $.parameter_declaration],
         [$._declaration_modifiers, $.parameter_declaration],
@@ -2074,6 +2081,27 @@ module.exports = Object.assign(
             )
           ),
 
+        _parameter_declarator_with_directive: ($) =>
+          choice(
+            alias($._parameter_parenthesized_declarator, $.parenthesized_declarator),
+            alias($._parameter_pointer_with_directive, $.pointer_declarator),
+            alias($._parameter_array_with_directive, $.array_declarator),
+            alias($._parameter_function_with_directive, $.function_declarator)
+          ),
+        _parameter_function_with_directive: ($) =>
+          prec.right(
+            2,
+            seq(
+              choice(
+                seq(field('declarator', $._declarator), repeat1($._nonconditional_directive)),
+                seq(field('declarator', $._parameter_declarator_with_directive), repeat($._nonconditional_directive))
+              ),
+              field('parameters', $.parameter_list),
+              optional($.gnu_asm_expression),
+              repeat($.attribute_specifier)
+            )
+          ),
+
         _parameter_array_with_directive: ($) =>
           prec.dynamic(
             3,
@@ -2085,7 +2113,8 @@ module.exports = Object.assign(
                     'declarator',
                     choice(
                       alias($._parameter_parenthesized_declarator, $.parenthesized_declarator),
-                      alias($._parameter_array_with_directive, $.array_declarator)
+                      alias($._parameter_array_with_directive, $.array_declarator),
+                      alias($._parameter_function_with_directive, $.function_declarator)
                     )
                   ),
                   repeat($._nonconditional_directive)
@@ -2117,12 +2146,7 @@ module.exports = Object.assign(
                 repeat1($._nonconditional_directive),
                 ')'
               ),
-              seq('(', field('declarator', alias($._parameter_pointer_with_directive, $.pointer_declarator)), ')'),
-              seq(
-                '(',
-                field('declarator', alias($._parameter_parenthesized_declarator, $.parenthesized_declarator)),
-                ')'
-              )
+              seq('(', field('declarator', $._parameter_declarator_with_directive), ')')
             )
           ),
         _parameter_pointer_with_directive: ($) =>
@@ -2134,7 +2158,7 @@ module.exports = Object.assign(
                 repeat1(seq($._nonconditional_directive, repeat(pointerDeclaratorModifier($)))),
                 field('declarator', $._parameter_declarator)
               ),
-              field('declarator', alias($._parameter_pointer_with_directive, $.pointer_declarator))
+              field('declarator', $._parameter_declarator_with_directive)
             )
           ),
 

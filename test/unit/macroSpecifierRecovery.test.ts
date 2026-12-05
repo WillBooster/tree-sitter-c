@@ -569,3 +569,43 @@ test('distinguishes grouped parameter names from visible typedefs', async () => 
     parser.delete();
   }
 });
+
+test('retains parameter names when directives occur inside nested declarator suffixes', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const parameter of [
+      '(x\n#line 50\n[2])',
+      '(x\n#line 50\n[2])[3]',
+      '((x\n#line 50\n[2]))',
+      '(x\n#line 50\n(void))',
+      '((x\n#line 50\n(void)))',
+      '(*x\n#line 50\n[2])',
+      '(*x\n#line 50\n(void))',
+      '(*(\n#line 50\nx)[2])',
+      '(*x\n#line 50\n[2])(void)',
+      '(x\n#line 50\n[2])\n#line 60\n(void)',
+      '(x\n#line 50\n(void))\n#line 60\n(void)',
+    ]) {
+      const tree = parser.parse(`int f(\n#if WIDE\nlong ${parameter}\n#else\nint x\n#endif\n) { return x != 0; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const declarator = group.descendantsOfType('parameter_declaration')[0]!.childForFieldName('declarator')!;
+        expect(declarator.text).toBe(parameter);
+        expect(declarator.descendantsOfType('identifier').map((node) => node.text)).toContain('x');
+        expect(declarator.descendantsOfType('preproc_call').length).toBe(parameter.includes('#line 60') ? 2 : 1);
+        if (parameter.startsWith('(*(')) {
+          expect(declarator.childForFieldName('declarator')?.type).toBe('pointer_declarator');
+          expect(declarator.childForFieldName('declarator')?.childForFieldName('declarator')?.type).toBe(
+            'array_declarator'
+          );
+        }
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
