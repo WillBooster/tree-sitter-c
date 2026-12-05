@@ -1249,10 +1249,14 @@ module.exports = Object.assign(
           choice(
             declaratorList(sym('_statement_ordinary_item')),
             seq(
-              repeat(seq(sym('_ordinary_item'), ',', repeat(sym('_declaration_directive')))),
+              repeat(
+                seq(sym('_ordinary_item'), ',', repeat(choice(sym('_declaration_directive'), $.attribute_specifier)))
+              ),
               field('declarator', $.init_declarator),
               repeat(declarationDirectiveTail()),
-              repeat(seq(',', repeat(sym('_declaration_directive')), sym('_ordinary_item')))
+              repeat(
+                seq(',', repeat(choice(sym('_declaration_directive'), $.attribute_specifier)), sym('_ordinary_item'))
+              )
             )
           ),
         _statement_ordinary_item: ($) =>
@@ -3450,7 +3454,7 @@ function declaratorWithDirectives(declarator) {
 
 /** @param {import('@willbooster/web-tree-sitter/dsl').Rule} item */
 function declaratorList(item) {
-  return seq(item, repeat(seq(',', repeat(sym('_declaration_directive')), item)));
+  return seq(item, repeat(seq(',', repeat(choice(sym('_declaration_directive'), sym('attribute_specifier'))), item)));
 }
 
 function declarationDirectiveTail() {
@@ -3570,7 +3574,7 @@ function declarationItems(
     ? seq(
         field('declarator', initialized),
         repeat(declarationDirectiveTail()),
-        repeat(seq(',', repeat(sym('_declaration_directive')), declaratorItem))
+        repeat(seq(',', repeat(choice(sym('_declaration_directive'), sym('attribute_specifier'))), declaratorItem))
       )
     : declaratorList(declaratorItem);
   return { item, list };

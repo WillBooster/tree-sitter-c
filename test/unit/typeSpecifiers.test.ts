@@ -69,7 +69,7 @@ test('keeps directive-separated declarators and initializers together', async ()
 #pragma boundary
 __attribute__((unused)),
 #pragma other
-g(void);
+__attribute__((unused)) g(void);
 int h(void);
 void test(void) {
   int x

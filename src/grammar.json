@@ -9320,8 +9320,17 @@
               {
                 "type": "REPEAT",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "_declaration_directive"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_declaration_directive"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute_specifier"
+                    }
+                  ]
                 }
               },
               {
@@ -9536,8 +9545,17 @@
                   {
                     "type": "REPEAT",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "_declaration_directive"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_declaration_directive"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "attribute_specifier"
+                        }
+                      ]
                     }
                   },
                   {
@@ -9568,8 +9586,17 @@
                   {
                     "type": "REPEAT",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "_declaration_directive"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_declaration_directive"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "attribute_specifier"
+                        }
+                      ]
                     }
                   }
                 ]
@@ -9631,8 +9658,17 @@
                   {
                     "type": "REPEAT",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "_declaration_directive"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_declaration_directive"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "attribute_specifier"
+                        }
+                      ]
                     }
                   },
                   {
@@ -10342,8 +10378,17 @@
                       {
                         "type": "REPEAT",
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "_declaration_directive"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_declaration_directive"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "attribute_specifier"
+                            }
+                          ]
                         }
                       },
                       {
@@ -10866,8 +10911,17 @@
                       {
                         "type": "REPEAT",
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "_declaration_directive"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_declaration_directive"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "attribute_specifier"
+                            }
+                          ]
                         }
                       },
                       {
