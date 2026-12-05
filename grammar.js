@@ -3609,15 +3609,19 @@ function functionDefinitionRule($, specifiers, oldStyle) {
         optional(choice(sym('_post_type_function_attribute_start'), sym('_braced_function_attribute_start'))),
         field('declarator', oldStyle ? $._old_style_declarator : $._declarator)
       ),
-      seq(
-        sym('_braced_function_attribute_start'),
-        field('declarator', alias(sym('_braced_macro_declarator'), $._declarator))
-      )
+      ...(oldStyle
+        ? []
+        : [
+            seq(
+              sym('_braced_function_attribute_start'),
+              field('declarator', alias(sym('_braced_macro_declarator'), $._declarator))
+            ),
+          ])
     ),
     ...(oldStyle
       ? [
           choice(
-            prec.dynamic(4, seq(repeat1(sym('_declaration_directive')), sym('_typed_old_style_body'))),
+            prec.dynamic(4, seq(repeat(sym('_declaration_directive')), sym('_typed_old_style_body'))),
             seq(
               repeat1(seq(repeat(sym('_declaration_directive')), $.declaration)),
               repeat(sym('_declaration_directive')),

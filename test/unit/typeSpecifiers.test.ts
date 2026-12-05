@@ -245,6 +245,11 @@ test.each([
   'f(int T)\n#pragma x\n',
   'f(arg) enum { T } arg;',
   'int f(arg)\n#pragma x\nenum { T } arg;',
+  'int f(arg) enum { T } arg;',
+  'int f(arg) enum { T } arg;\n#pragma x\n',
+  'int f(arg) enum { T } arg;\n#line 3\n',
+  'int f(arg)\n_Pragma("GCC diagnostic push")\nenum { T } arg;',
+  'int f(arg)\n#\nenum { T } arg;',
   'int f(arg)\n#define MARK 1\nenum { T } arg;',
 ])('keeps bindings local to %s', async (definition) => {
   await Parser.init();

@@ -9033,28 +9033,6 @@
                   }
                 }
               ]
-            },
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_braced_function_attribute_start"
-                },
-                {
-                  "type": "FIELD",
-                  "name": "declarator",
-                  "content": {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_braced_macro_declarator"
-                    },
-                    "named": true,
-                    "value": "_declarator"
-                  }
-                }
-              ]
             }
           ]
         },
@@ -9068,7 +9046,7 @@
                 "type": "SEQ",
                 "members": [
                   {
-                    "type": "REPEAT1",
+                    "type": "REPEAT",
                     "content": {
                       "type": "SYMBOL",
                       "name": "_declaration_directive"
