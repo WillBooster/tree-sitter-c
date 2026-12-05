@@ -7997,7 +7997,7 @@
       "members": [
         {
           "type": "PREC_DYNAMIC",
-          "value": 1,
+          "value": 11,
           "content": {
             "type": "SYMBOL",
             "name": "_parameter_declaration_specifiers"
@@ -8078,7 +8078,7 @@
       "members": [
         {
           "type": "PREC_DYNAMIC",
-          "value": 1,
+          "value": 11,
           "content": {
             "type": "SYMBOL",
             "name": "_parameter_declaration_specifiers"

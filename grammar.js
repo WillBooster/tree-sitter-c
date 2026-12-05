@@ -3338,7 +3338,7 @@ function ordinaryFunctionDefinition($, specifiers, declarator) {
  */
 function oldStyleParameterDeclaration($, terminator) {
   return seq(
-    prec.dynamic(1, $._parameter_declaration_specifiers),
+    prec.dynamic(1 - PREC.PAREN_DECLARATOR, $._parameter_declaration_specifiers),
     commaSep1(seq(field('declarator', $._parameter_declarator), repeat($.attribute_specifier))),
     repeat(sym('_declaration_directive')),
     terminator
