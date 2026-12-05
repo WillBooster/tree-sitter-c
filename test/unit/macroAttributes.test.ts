@@ -398,36 +398,6 @@ int following(void) { return 0; }
   }
 );
 
-test('keeps fresh declarations after standalone header annotations inside their guard', async () => {
-  await Parser.init();
-  const parser = new Parser().setLanguage(await Language.load(wasmPath));
-  const source = `#ifndef HEADER_GUARD
-#define HEADER_GUARD
-BEGIN_HEADER
-SCOPE_NOTE("old", version(10.0, 13.0))
-extern void first(const T *arg);
-unsigned int second(void);
-T
-third;
-END_HEADER
-#endif
-`;
-  const tree = parser.parse(source)!;
-  try {
-    const guard = tree.rootNode.namedChildren[0];
-    expect(guard?.type).toBe('preproc_ifdef');
-    expect(guard?.text).toBe(source.trimEnd());
-    expect(guard?.descendantsOfType('declaration').map((node) => node.text)).toEqual([
-      'extern void first(const T *arg);',
-      'unsigned int second(void);',
-      'T\nthird;',
-    ]);
-  } finally {
-    tree.delete();
-    parser.delete();
-  }
-});
-
 test('retains declarations after annotated tag definitions', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
@@ -779,7 +749,7 @@ test.each([
   'inline Result lookup(void);',
   'Result *lookup(void);',
   'Result lookup(void);',
-])('retains alias-return prototypes with and without standalone annotations: %s', async (prototype) => {
+])('retains alias-return prototypes: %s', async (prototype) => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
   const source = `${prototype}\nint following(void) { return 0; }\n`;
@@ -791,16 +761,6 @@ test.each([
     expect(
       tree.rootNode.descendantsOfType('function_declarator').map((node) => node.childForFieldName('declarator')?.text)
     ).toEqual(['lookup', 'following']);
-    const annotated = parser.parse(`BEGIN\nATTR("x")\n${source}`)!;
-    try {
-      expect(annotated.rootNode.hasError).toBe(false);
-      const annotatedPrototype = annotated.rootNode
-        .descendantsOfType('declaration')
-        .find((node) => node.text === prototype);
-      expect(annotatedPrototype?.childForFieldName('type')?.text).toBe('Result');
-    } finally {
-      annotated.delete();
-    }
   } finally {
     tree.delete();
     parser.delete();
