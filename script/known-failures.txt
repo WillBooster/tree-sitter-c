@@ -997,7 +997,6 @@ examples/zephyr/drivers/serial/uart_silabs_usart.c
 examples/zephyr/drivers/serial/uart_stm32.c
 examples/zephyr/drivers/serial/uart_stm32.h
 examples/zephyr/drivers/serial/uart_virtio_console.c
-examples/zephyr/kernel/compiler_stack_protect.c
 examples/zephyr/kernel/deadline.c
 examples/zephyr/kernel/include/kernel_arch_interface.h
 examples/zephyr/kernel/include/kernel_internal.h
