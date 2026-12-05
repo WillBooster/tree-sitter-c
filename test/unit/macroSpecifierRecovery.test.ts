@@ -1367,16 +1367,21 @@ test('retains named fields after macro-annotated parameters', async () => {
         `${type} IN value`,
         `IN OUT ${type} value`,
         `${type} IN OUT value`,
+        `${type} IN OUT OPT value`,
         `IN ${type} OUT value`,
+        `IN OUT const ${type} value`,
+        `IN OUT ${type} const OUT value`,
+        `${type} const IN OUT value`,
       ]) {
         const tree = parser.parse(
-          `typedef unsigned long ${type};\n#define IN\n#define OUT\nvoid f(${parameter}) { struct Item { ${type} size; } item; (void)item.size; }`
+          `typedef unsigned long ${type};\n#define IN\n#define OUT\n#define OPT\nvoid f(${parameter}) { struct Item { ${type} size; } item; (void)item.size; }`
         )!;
         try {
           expect(tree.rootNode.hasError).toBe(false);
           const argument = tree.rootNode.descendantsOfType('parameter_declaration')[0]!;
           expect(argument.childForFieldName('type')?.text).toBe(type);
           expect(argument.childForFieldName('declarator')?.text).toBe('value');
+          if (parameter.includes('const')) expect(argument.descendantsOfType('type_qualifier')[0]?.text).toBe('const');
           const field = tree.rootNode.descendantsOfType('field_declaration')[0]!;
           expect(field.childForFieldName('type')?.text).toBe(type);
           expect(field.childForFieldName('declarator')?.text).toBe('size');

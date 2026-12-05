@@ -292,6 +292,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._parameter_annotation_marker, $._parameter_post_type_marker],
+        [$._parameter_declaration_specifiers, $._parameter_post_type_marker],
         [$._declarator, $._leading_macro_call_expression, $.type_specifier, $._macro_type_name],
         [$._leading_macro_call_expression, $.type_specifier, $._macro_type_name],
         [$._parameter_annotation_type, $.macro_specifier],
@@ -2216,38 +2218,38 @@ module.exports = Object.assign(
         _parameter_annotation_type: ($) => prec.dynamic(-3, $._type_identifier),
         _parameter_macro_case_type: ($) => alias($._macro_case_identifier, sym('type_identifier')),
         _parameter_declaration_specifiers: ($) => declarationSpecifiers($, false, 'parameter'),
+        _parameter_annotation_marker: ($) =>
+          choice($.macro_specifier, prec.dynamic(1, alias($._macro_case_macro_specifier, $.macro_specifier))),
         _marked_parameter_specifiers: ($) => {
-          const marker = choice($.macro_specifier, alias($._macro_case_macro_specifier, $.macro_specifier));
+          const marker = $._parameter_annotation_marker;
           const gap = repeat($._nonconditional_directive);
+          const item = choice(marker, $._non_macro_declaration_modifiers);
           return prec.dynamic(
             2,
             seq(
               repeat($._declaration_modifiers),
               choice($.macro_specifier, alias($._leading_macro_call_expression, $.call_expression)),
               gap,
-              repeat(seq(marker, gap)),
+              repeat(seq(choice(prec.dynamic(1, marker), $._non_macro_declaration_modifiers), gap)),
               field('type', choice($._parameter_macro_case_type, $._parameter_annotation_type)),
-              repeat(seq(gap, marker)),
-              repeat($._non_macro_declaration_modifiers)
+              repeat(seq(gap, item))
             )
           );
         },
-        _parameter_post_type_marker: ($) =>
-          choice(
+        _parameter_post_type_marker: ($) => {
+          const marker = $._parameter_annotation_marker;
+          const gap = repeat($._nonconditional_directive);
+          const modifier = $._non_macro_declaration_modifiers;
+          const tail = repeat(seq(gap, choice(marker, modifier)));
+          return choice(
             seq(
               field('type', choice($.primitive_type, $.sized_type_specifier, $._type_identifier)),
               alias($._macro_case_macro_specifier, $.macro_specifier)
             ),
-            seq(
-              field('type', $._type_identifier),
-              repeat1(
-                seq(
-                  repeat($._nonconditional_directive),
-                  choice($.macro_specifier, alias($._macro_case_macro_specifier, $.macro_specifier))
-                )
-              )
-            )
-          ),
+            seq(field('type', $._type_identifier), gap, marker, tail),
+            seq(field('type', $.type_specifier), gap, modifier, repeat(seq(gap, modifier)), gap, marker, tail)
+          );
+        },
         // A macro-cased marker after a built-in field type, as `__iomem` in `void __iomem *regs;`; a lowercase name there
         // is the declarator, so `int error DEPRECATED;` keeps its trailing annotation.
         _field_post_type_marker: ($) =>
