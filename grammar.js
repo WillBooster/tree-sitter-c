@@ -602,6 +602,7 @@ module.exports = Object.assign(
         [$.type_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
         [$._implicit_function_name, $.type_specifier, $.expression, $._empty_type_macro, $.macro_type_specifier],
         [$._implicit_function_name, $.type_specifier, $.macro_type_specifier],
+        [$._old_style_parameter, $._last_old_style_parameter, $._declaration_modifiers],
         [$._implicit_parameter_list, $.parameter_list],
         [$._implicit_parameter_list, $.type_specifier],
         [$.va_arg_expression, $.expression],
@@ -3333,12 +3334,15 @@ function ordinaryFunctionDefinition($, specifiers, declarator) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_declaration_specifiers' | '_parameter_declarator' | 'attribute_specifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_declaration_specifiers' | '_parameter_declarator' | 'attribute_specifier' | '_non_macro_declaration_modifiers'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule | string} terminator
  */
 function oldStyleParameterDeclaration($, terminator) {
   return seq(
-    prec.dynamic(1 - PREC.PAREN_DECLARATOR, $._parameter_declaration_specifiers),
+    prec.dynamic(
+      1 - PREC.PAREN_DECLARATOR,
+      choice($._parameter_declaration_specifiers, repeat1($._non_macro_declaration_modifiers))
+    ),
     commaSep1(seq(field('declarator', $._parameter_declarator), repeat($.attribute_specifier))),
     repeat(sym('_declaration_directive')),
     terminator

@@ -7999,8 +7999,20 @@
           "type": "PREC_DYNAMIC",
           "value": 11,
           "content": {
-            "type": "SYMBOL",
-            "name": "_parameter_declaration_specifiers"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_parameter_declaration_specifiers"
+              },
+              {
+                "type": "REPEAT1",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_non_macro_declaration_modifiers"
+                }
+              }
+            ]
           }
         },
         {
@@ -8080,8 +8092,20 @@
           "type": "PREC_DYNAMIC",
           "value": 11,
           "content": {
-            "type": "SYMBOL",
-            "name": "_parameter_declaration_specifiers"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_parameter_declaration_specifiers"
+              },
+              {
+                "type": "REPEAT1",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_non_macro_declaration_modifiers"
+                }
+              }
+            ]
           }
         },
         {
@@ -30291,6 +30315,11 @@
       "_implicit_function_name",
       "type_specifier",
       "macro_type_specifier"
+    ],
+    [
+      "_old_style_parameter",
+      "_last_old_style_parameter",
+      "_declaration_modifiers"
     ],
     [
       "_implicit_parameter_list",
