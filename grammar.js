@@ -1212,6 +1212,7 @@ module.exports = Object.assign(
             $._nonconditional_directive,
             alias(sym('preproc_if_in_raw_macro_group'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_raw_macro_group'), sym('preproc_ifdef')),
+            // oxlint-disable-next-line no-useless-escape -- The generator uses Rust regex character classes.
             alias(token(prec(-3, /[^\s{}()\[\]"'\/]+/)), $.preproc_arg),
             '/',
             $.string_literal,
