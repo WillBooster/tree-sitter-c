@@ -1180,3 +1180,23 @@ test('keeps directives inside conditional array parameter bounds', async () => {
     parser.delete();
   }
 });
+
+test('preserves ellipsis and following declarations in header macro arguments', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    const tree = parser.parse(
+      '#define DECLARE(name, ...) int name(__VA_ARGS__);\nDECLARE(log_message, const char *, ...)\nint following(void);'
+    )!;
+    try {
+      expect(tree.rootNode.hasError).toBe(false);
+      const invocation = tree.rootNode.descendantsOfType('header_macro_invocation')[0]!;
+      expect(invocation.childForFieldName('arguments')?.text).toBe('(log_message, const char *, ...)');
+      expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+    } finally {
+      tree.delete();
+    }
+  } finally {
+    parser.delete();
+  }
+});
