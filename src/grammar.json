@@ -16407,6 +16407,24 @@
             "type": "ALIAS",
             "content": {
               "type": "SYMBOL",
+              "name": "_parameter_attributed_with_directive"
+            },
+            "named": true,
+            "value": "attributed_declarator"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_parameter_pointer_with_directive"
+            },
+            "named": true,
+            "value": "pointer_declarator"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
               "name": "_parameter_pointer_declarator"
             },
             "named": true,
@@ -16471,6 +16489,26 @@
           }
         ]
       }
+    },
+    "_parameter_attributed_with_directive": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_parameter_declarator_with_directive"
+          }
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute_declaration"
+          }
+        }
+      ]
     },
     "_parameter_declarator_with_directive": {
       "type": "CHOICE",
@@ -34123,6 +34161,13 @@
     }
   ],
   "conflicts": [
+    [
+      "_parameter_attributed_with_directive"
+    ],
+    [
+      "_parameter_attributed_with_directive",
+      "_parameter_pointer_with_directive"
+    ],
     [
       "_header_macro_name",
       "type_specifier",

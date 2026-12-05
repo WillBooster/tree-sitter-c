@@ -190,6 +190,7 @@ export type GrammarRuleName =
   | '_old_style_pointer_declarator'
   | '_ordinary_item'
   | '_parameter_array_with_directive'
+  | '_parameter_attributed_with_directive'
   | '_parameter_declaration_specifiers'
   | '_parameter_declarator'
   | '_parameter_declarator_with_directive'

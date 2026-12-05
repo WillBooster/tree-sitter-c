@@ -281,6 +281,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._parameter_attributed_with_directive],
+        [$._parameter_attributed_with_directive, $._parameter_pointer_with_directive],
         [$._header_macro_name, $.type_specifier, $.expression, $._macro_type_name],
         [$._header_macro_name, $.type_specifier, $.expression, $.macro_type_specifier],
         [$._header_following_keyword_arguments, $._header_token_group],
@@ -2132,6 +2134,8 @@ module.exports = Object.assign(
             'declarator',
             choice(
               $.attributed_declarator,
+              alias($._parameter_attributed_with_directive, $.attributed_declarator),
+              alias($._parameter_pointer_with_directive, $.pointer_declarator),
               alias($._parameter_pointer_declarator, $.pointer_declarator),
               alias($._parameter_function_declarator, $.function_declarator),
               $.array_declarator,
@@ -2142,6 +2146,9 @@ module.exports = Object.assign(
               alias(VA_ARG_KEYWORDS, $.identifier)
             )
           ),
+
+        _parameter_attributed_with_directive: ($) =>
+          seq(field('declarator', $._parameter_declarator_with_directive), repeat1($.attribute_declaration)),
 
         _parameter_declarator_with_directive: ($) =>
           choice(

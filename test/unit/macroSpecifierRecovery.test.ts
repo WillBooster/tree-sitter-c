@@ -768,3 +768,38 @@ test('keeps keyword macro arguments and visible typedef declarations distinct', 
     parser.delete();
   }
 });
+
+test('composes directives and attributes in direct parameter declarators', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const parameter of [
+      '*\n#line 50\nvolatile x',
+      '*const\n#line 50\nvolatile x',
+      '*\n#line 50\nrestrict x',
+      '*\n#line 50\n_Atomic x',
+      '*\n#line 50\n__attribute__((unused)) x',
+      '*\n#line 50\n[[gnu::unused]] x',
+      '**\n#line 50\nvolatile x',
+      '*\n#line 50\nvolatile x(void)',
+      '*\n#line 50\nvolatile x[2]',
+      'x\n#line 50\n[2] [[gnu::aligned(8)]]',
+      'x\n#line 50\n[2] [[gnu::unused]]',
+    ]) {
+      const tree = parser.parse(`int f(\n#if WIDE\nlong ${parameter}\n#else\nint x\n#endif\n) { return x != 0; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const declarator = group.descendantsOfType('parameter_declaration')[0]!.childForFieldName('declarator')!;
+        expect(declarator.text).toBe(parameter);
+        expect(declarator.descendantsOfType('identifier').map((node) => node.text)).toContain('x');
+        expect(declarator.descendantsOfType('preproc_call')[0]?.text).toBe('#line 50\n');
+        if (parameter.startsWith('x')) expect(declarator.descendantsOfType('attribute_declaration').length).toBe(1);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
