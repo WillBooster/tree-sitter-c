@@ -376,6 +376,31 @@ static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, 
     return scan_preproc_tokens(state, lexer, valid_symbols);
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Identifier, comments, and splices determine which directive token preserves its name.
+static bool undef_has_single_name(TSLexer *lexer) {
+    bool name = false, ended = false;
+    for (;;) {
+        int32_t c = lexer->lookahead;
+        if (pragma_eof(lexer) || c == '\n' || c == '\r') return name;
+        if (directive_horizontal(c)) {
+            ended = name;
+            lexer->advance(lexer, false);
+        } else if (c == '/') {
+            ended = name;
+            if (!scan_pragma_comment(lexer)) return false;
+        } else if (c == '\\') {
+            lexer->advance(lexer, false);
+            if (scan_preproc_newline(lexer, false)) continue;
+            if (ended || !empty_directives_ucn_follows(lexer, name)) return false;
+            name = true;
+        } else {
+            if (ended || !preproc_identifier_character(c, name)) return false;
+            lexer->advance(lexer, false);
+            name = true;
+        }
+    }
+}
+
 static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery) {
     char word[10] = {0};
     uint32_t keyword_end = 0;
@@ -387,6 +412,10 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
         return true;
     }
     if (!error_recovery && scan_conditional_lookahead(state, lexer, valid_symbols, word)) return true;
+    if (strcmp(word, "undef") == 0 && valid_symbols[PREPROC_UNDEF] && !undef_has_single_name(lexer)) {
+        lexer->result_symbol = directive_symbols.directive;
+        return valid_symbols[lexer->result_symbol];
+    }
     return empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
 }
 

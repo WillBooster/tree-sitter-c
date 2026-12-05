@@ -55,7 +55,7 @@ test.each([
   ['struct S {\n', 'int value;\n};\n'],
   ['void f(void) {\n', 'int following;\n}\n'],
 ])('preserves ignored directive operands within conditional groups after %j', (prefix, suffix) => {
-  const source = `${prefix}#if 0\n#if 1\n#undef\n#endif\n#line\n#endif\n${suffix}`;
+  const source = `${prefix}#if 0\n#if 1\n#undef\n#undef 1\n#undef X Y\n#endif\n#line\n#endif\n${suffix}`;
   withTree(source, (tree) => {
     expect(tree.rootNode.hasError, source).toBe(false);
     expect(
