@@ -1306,3 +1306,25 @@ test('retains parameter qualifiers across directives', async () => {
     parser.delete();
   }
 });
+
+test('retains a shared function body after conditional suffix attributes', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    const tree = parser.parse(
+      'int f(int x)\n#if DEBUG\n__attribute__((noinline))\n#else\n__attribute__((unused))\n#endif\n{ return x; }\nint after;'
+    )!;
+    try {
+      expect(tree.rootNode.hasError).toBe(false);
+      const definition = tree.rootNode.descendantsOfType('function_definition')[0]!;
+      expect(definition.childForFieldName('body')?.text).toBe('{ return x; }');
+      expect(definition.descendantsOfType('preproc_if')[0]?.text).toContain('__attribute__((noinline))');
+      expect(definition.descendantsOfType('preproc_else')[0]?.text).toContain('__attribute__((unused))');
+      expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int after;');
+    } finally {
+      tree.delete();
+    }
+  } finally {
+    parser.delete();
+  }
+});

@@ -283,6 +283,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._declaration_directive, $._nonconditional_directive],
         [$._declarator, $._parameter_declarator, $._parameter_suffix_plain, $.type_specifier, $.macro_specifier],
         [$.type_specifier, $._sized_bit_int_type_name, $._sized_bit_int_specifier],
         [$.type_specifier, $._sized_type_name, $.sized_type_specifier],
@@ -1742,6 +1743,17 @@ module.exports = Object.assign(
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
         ...preprocIf('_in_enumerator_list', () => sym('_enumerator_list_item')),
         ...preprocIf('_in_enumerator_directives', () => sym('_declaration_directive')),
+        ...preprocIf(
+          '_in_declarator_suffix',
+          () => choice(sym('_declarator_suffix_directive'), declaratorSuffixItem()),
+          -1
+        ),
+        _declarator_suffix_directive: ($) =>
+          choice(
+            $._nonconditional_directive,
+            alias(sym('preproc_if_in_declarator_suffix'), sym('preproc_if')),
+            alias(sym('preproc_ifdef_in_declarator_suffix'), sym('preproc_ifdef'))
+          ),
         ...preprocIf(
           '_in_enumerator_list_no_comma',
           () =>
@@ -4356,14 +4368,12 @@ function declaratorList(item) {
   return seq(item, repeat(seq(',', repeat(choice(sym('_declaration_directive'), sym('attribute_specifier'))), item)));
 }
 
+function declaratorSuffixItem() {
+  return choice(sym('attribute_specifier'), sym('attribute_declaration'), sym('gnu_asm_expression'));
+}
+
 function declarationDirectiveTail() {
-  return prec.right(
-    1,
-    seq(
-      sym('_declaration_directive'),
-      repeat(choice(sym('attribute_specifier'), sym('attribute_declaration'), sym('gnu_asm_expression')))
-    )
-  );
+  return prec.right(1, seq(sym('_declarator_suffix_directive'), repeat(declaratorSuffixItem())));
 }
 
 /**
