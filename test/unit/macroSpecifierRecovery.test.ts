@@ -163,21 +163,16 @@ test('keeps earlier calls before later arithmetic arguments', async () => {
   }
 });
 
-test('keeps contextual type spellings as function names after a return macro', async () => {
+test('keeps a contextual type spelling as a function name after a return macro', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse('#define RET(x) int\nRET(name)\nsize_t(void) { return 0; }')!;
   try {
-    for (const name of ['bool', 'size_t']) {
-      const tree = parser.parse(`#define RET(x) int\nRET(name)\n${name}(void) { return 0; }`)!;
-      try {
-        expect(tree.rootNode.hasError).toBe(false);
-        const definition = tree.rootNode.descendantsOfType('function_definition')[0];
-        expect(definition?.childForFieldName('declarator')?.text).toBe(`${name}(void)`);
-      } finally {
-        tree.delete();
-      }
-    }
+    expect(tree.rootNode.hasError).toBe(false);
+    const definition = tree.rootNode.descendantsOfType('function_definition')[0];
+    expect(definition?.childForFieldName('declarator')?.text).toBe('size_t(void)');
   } finally {
+    tree.delete();
     parser.delete();
   }
 });
@@ -1673,6 +1668,27 @@ test('retains variadic arguments whose type comes from an included header', asyn
     expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
   } finally {
     tree.delete();
+    parser.delete();
+  }
+});
+
+test('retains an unnamed function parameter after annotations', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const inner of ['int', 'void']) {
+      const tree = parser.parse(`typedef int WORD;\n#define IN(n)\n#define OUT\nvoid f(IN(1) OUT WORD (${inner}));`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+        const declarator = parameter?.childForFieldName('declarator');
+        expect(declarator?.type).toBe('abstract_function_declarator');
+        expect(declarator?.descendantsOfType('primitive_type')[0]?.text).toBe(inner);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
     parser.delete();
   }
 });

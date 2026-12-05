@@ -252,6 +252,8 @@ export type GrammarRuleName =
   | '_preproc_newline'
   | '_preproc_number'
   | '_preproc_undef_directive'
+  | '_primitive_keyword'
+  | '_primitive_type_name'
   | '_raw_string_macro_type_arguments'
   | '_raw_string_type_argument'
   | '_raw_string_type_tail'

@@ -310,6 +310,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._marked_parameter_specifiers, $._sized_bit_int_specifier],
         [$._parameter_annotation_type, $._later_macro_call_expression],
         [$._parameter_macro_case_type, $._later_macro_call_expression],
         [$._confirmed_type, $._later_macro_call_expression],
@@ -1618,7 +1619,11 @@ module.exports = Object.assign(
         $._abstract_declarator,
       ],
 
-      reserved: { global: () => [], marker: ($) => [$.primitive_type] },
+      reserved: {
+        global: () => [],
+        marker: ($) => [$._primitive_keyword, $._primitive_type_name],
+        declarator: ($) => [$._primitive_keyword],
+      },
 
       word: ($) => $.identifier,
 
@@ -2737,7 +2742,7 @@ module.exports = Object.assign(
             $.function_declarator,
             $.array_declarator,
             $.parenthesized_declarator,
-            $.identifier,
+            reserved('declarator', $.identifier),
             alias(VA_ARG_KEYWORDS, $.identifier)
           ),
 
@@ -3354,10 +3359,11 @@ module.exports = Object.assign(
 
         _sized_bit_int_specifier: ($) => sizedTypeSpecifier($.bit_int_specifier),
 
-        primitive_type: () =>
+        primitive_type: ($) => choice($._primitive_keyword, $._primitive_type_name),
+        _primitive_keyword: () => token(choice(...primitiveTypeKeywords)),
+        _primitive_type_name: () =>
           token(
             choice(
-              ...primitiveTypeKeywords,
               'size_t',
               'ssize_t',
               'ptrdiff_t',

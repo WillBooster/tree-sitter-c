@@ -4892,6 +4892,11 @@
     }
   },
   {
+    "type": "primitive_type",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "raw_string_literal",
     "named": true,
     "fields": {}
@@ -5465,6 +5470,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "type_identifier",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "type_qualifier",
@@ -6289,10 +6299,6 @@
     "extra": true
   },
   {
-    "type": "primitive_type",
-    "named": true
-  },
-  {
     "type": "register",
     "named": false
   },
@@ -6347,10 +6353,6 @@
   {
     "type": "true",
     "named": false
-  },
-  {
-    "type": "type_identifier",
-    "named": true
   },
   {
     "type": "typedef",
