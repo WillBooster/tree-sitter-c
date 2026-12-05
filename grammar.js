@@ -272,7 +272,6 @@ module.exports = Object.assign(
         [$._old_style_pointer_declarator],
         [sym('_function_declarator_with_directives'), sym('_ordinary_item')],
         [sym('_statement_function_declarator_with_directives'), sym('_statement_ordinary_item')],
-        [sym('argument_list'), sym('_empty_type_macro')],
         [sym('_statement_function_definition'), sym('_statement_ordinary_item')],
         [sym('function_definition'), sym('_ordinary_item')],
         [sym('_conditional_function_definition'), sym('_ordinary_item')],
