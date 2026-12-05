@@ -274,6 +274,14 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._block_item, $._nonconditional_directive],
+        [$._block_item, $._nonconditional_directive, $._initializer_directive],
+        [$._header_token_group, $.initializer_pair],
+        [$._header_brace_group, $.compound_statement],
+        [$._header_raw_piece, $.expression],
+        [$._header_raw_piece, $.concatenated_string],
+        [$._header_raw_piece, $._string],
+        [$._header_brace_group, $.compound_statement, $.initializer_list],
         [$._header_following_raw_call, $.type_specifier, $.expression, $.macro_type_specifier],
         [$._header_extra_token_keyword, $.atomic_type_specifier],
         [$._header_extra_token_keyword, $.attribute_specifier],
@@ -1197,6 +1205,22 @@ module.exports = Object.assign(
           seq('(', optional($._header_token_argument), repeat(seq(',', optional($._header_token_argument))), ')'),
         _header_other_group: ($) =>
           seq('[', optional($._header_token_argument), repeat(seq(',', optional($._header_token_argument))), ']'),
+        _header_brace_group: ($) => prec.dynamic(-40, seq('{', repeat($._header_raw_piece), '}')),
+        ...preprocIf('_in_raw_macro_group', () => sym('_header_raw_piece'), -1),
+        _header_raw_piece: ($) =>
+          choice(
+            $._nonconditional_directive,
+            alias(sym('preproc_if_in_raw_macro_group'), sym('preproc_if')),
+            alias(sym('preproc_ifdef_in_raw_macro_group'), sym('preproc_ifdef')),
+            alias(token(prec(-3, /[^\s{}()\[\]"'\/]+/)), $.preproc_arg),
+            '/',
+            $.string_literal,
+            $.char_literal,
+            $.raw_string_literal,
+            seq('(', repeat($._header_raw_piece), ')'),
+            seq('[', repeat($._header_raw_piece), ']'),
+            $._header_brace_group
+          ),
         _header_token_call: ($) =>
           seq(
             choice($.identifier, alias($._header_token_keyword, $.identifier)),
@@ -1208,6 +1232,7 @@ module.exports = Object.assign(
               seq(alias('_Generic', $.identifier), alias($._header_token_group, $.argument_list)),
               seq(alias('sizeof', $.identifier), alias($._header_token_group, $.argument_list)),
               $._header_token_call,
+              $.field_designator,
               $._nonconditional_directive,
               $.identifier,
               $.number_literal,
@@ -1223,7 +1248,8 @@ module.exports = Object.assign(
               alias(token('##'), $.preproc_arg),
               alias(token.immediate(/[ \t]*#/), $.preproc_arg),
               alias($._header_token_group, $.argument_list),
-              $._header_other_group
+              $._header_other_group,
+              $._header_brace_group
             )
           ),
 

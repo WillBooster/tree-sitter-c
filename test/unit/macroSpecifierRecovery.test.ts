@@ -398,3 +398,53 @@ test('keeps a null directive outside a preceding header call', async () => {
     parser.delete();
   }
 });
+
+test('keeps braced token sequences inside a macro argument', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const [definitions, invocation] of [
+      [
+        '#define UNWRAP(...) __VA_ARGS__\n#define WHEN(flag, tokens) UNWRAP tokens\n',
+        'WHEN(1, (int f(void) { return 0; } int g(void) { return 1; }))',
+      ],
+      ['#define M(...) __VA_ARGS__\n', 'M(typedef struct S { int x; } T;)'],
+    ] as const) {
+      const tree = parser.parse(`${definitions}${invocation}\nextern int following(void);`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const call = tree.rootNode.descendantsOfType('header_macro_invocation')[0]!;
+        expect(call.text).toBe(invocation);
+        expect(call.childForFieldName('arguments')?.text).toBe(invocation.slice(invocation.indexOf('(')));
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('extern int following(void);');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
+test('keeps directives and their boundaries inside braced macro arguments', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    const invocation = 'M(typedef struct S {\n#if FOO\n#pragma once\nint x;\n#else\n#line 7\nint y;\n#endif\n} T;)';
+    const tree = parser.parse(`#define M(...) __VA_ARGS__\n${invocation}\nint following(void);`)!;
+    try {
+      expect(tree.rootNode.hasError).toBe(false);
+      expect(tree.rootNode.descendantsOfType('header_macro_invocation')[0]?.text).toBe(invocation);
+      expect(tree.rootNode.descendantsOfType('preproc_if')[0]?.text).toContain('#endif');
+      expect(tree.rootNode.descendantsOfType('preproc_call').map((node) => node.text)).toEqual([
+        '#pragma once\n',
+        '#line 7\n',
+      ]);
+      expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+    } finally {
+      tree.delete();
+    }
+  } finally {
+    parser.delete();
+  }
+});
