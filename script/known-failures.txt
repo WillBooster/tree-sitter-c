@@ -986,6 +986,7 @@ examples/windows-driver-samples/general/pcidrv/kmdf/HW/macros.h
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_def.h
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_init.c
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_pm.c
+examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_recv.c
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_req.c
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_send.c
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/routines.c
@@ -1002,6 +1003,7 @@ examples/windows-driver-samples/general/toaster/toastDrv/exe/notify/notify.h
 examples/windows-driver-samples/general/toaster/toastDrv/exe/toast/toast.c
 examples/windows-driver-samples/general/toaster/toastDrv/kmdf/bus/dynamic/wmi.c
 examples/windows-driver-samples/general/toaster/toastDrv/kmdf/bus/static/wmi.c
+examples/windows-driver-samples/general/toaster/toastDrv/kmdf/filter/sideband/filter.h
 examples/windows-driver-samples/general/toaster/toastDrv/kmdf/func/featured/wmi.c
 examples/windows-driver-samples/general/toaster/toastpkg/toastapp/toastapp.c
 examples/windows-driver-samples/general/toaster/toastpkg/toastco/toastco.c
@@ -1026,6 +1028,20 @@ examples/windows-driver-samples/serial/serial/write.c
 examples/windows-driver-samples/usb/kmdf_fx2/driver/Device.c
 examples/windows-driver-samples/usb/kmdf_fx2/driver/osrusbfx2.h
 examples/windows-driver-samples/usb/kmdf_fx2/exe/testapp.c
+examples/windows-driver-samples/usb/ufxclientsample/defaultqueue.c
+examples/windows-driver-samples/usb/ufxclientsample/defaultqueue.h
+examples/windows-driver-samples/usb/ufxclientsample/device.c
+examples/windows-driver-samples/usb/ufxclientsample/device.h
+examples/windows-driver-samples/usb/ufxclientsample/interrupt.c
+examples/windows-driver-samples/usb/ufxclientsample/interrupt.h
+examples/windows-driver-samples/usb/ufxclientsample/registers.c
+examples/windows-driver-samples/usb/ufxclientsample/registers.h
+examples/windows-driver-samples/usb/ufxclientsample/transfer.c
+examples/windows-driver-samples/usb/ufxclientsample/transfer.h
+examples/windows-driver-samples/usb/ufxclientsample/ufxdevice.c
+examples/windows-driver-samples/usb/ufxclientsample/ufxdevice.h
+examples/windows-driver-samples/usb/ufxclientsample/ufxendpoint.c
+examples/windows-driver-samples/usb/ufxclientsample/ufxendpoint.h
 examples/windows-driver-samples/usb/umdf2_fx2/driver/osrusbfx2.h
 examples/windows-driver-samples/usb/umdf2_fx2/exe/testapp.c
 examples/windows-driver-samples/usb/usbsamp/exe/testapp.c

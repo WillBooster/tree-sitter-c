@@ -324,7 +324,6 @@ module.exports = Object.assign(
           sym('_empty_type_macro'),
           sym('macro_type_specifier'),
         ],
-        [sym('header_macro_invocation'), sym('type_specifier'), sym('macro_specifier')],
         [$.macro_specifier, sym('_function_macro_specifier')],
         [$._declarator, $._declaration_declarator],
         [$._declarator, $._macro_declaration_declarator],
@@ -841,7 +840,6 @@ module.exports = Object.assign(
           choice(
             prec.dynamic(-10, seq(field('name', $._header_macro_name), field('arguments', $.argument_list))),
             seq(
-              optional(prec.dynamic(-1, field('prefix', $.identifier))),
               field('name', $._header_macro_name),
               field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list))),
               choice(alias(token(/\r\n?|\n\r?/), '\n'), sym('preproc_empty')),

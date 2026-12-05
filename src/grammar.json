@@ -42,26 +42,6 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "PREC_DYNAMIC",
-                  "value": -1,
-                  "content": {
-                    "type": "FIELD",
-                    "name": "prefix",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "identifier"
-                    }
-                  }
-                },
-                {
-                  "type": "BLANK"
-                }
-              ]
-            },
-            {
               "type": "FIELD",
               "name": "name",
               "content": {
@@ -29099,11 +29079,6 @@
       "expression",
       "_empty_type_macro",
       "macro_type_specifier"
-    ],
-    [
-      "header_macro_invocation",
-      "type_specifier",
-      "macro_specifier"
     ],
     [
       "macro_specifier",
