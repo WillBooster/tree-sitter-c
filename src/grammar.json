@@ -41965,6 +41965,66 @@
       {
         "type": "SYMBOL",
         "name": "_declarator_keyword"
+      },
+      {
+        "type": "STRING",
+        "value": "signed"
+      },
+      {
+        "type": "STRING",
+        "value": "unsigned"
+      },
+      {
+        "type": "STRING",
+        "value": "long"
+      },
+      {
+        "type": "STRING",
+        "value": "short"
+      },
+      {
+        "type": "STRING",
+        "value": "_Complex"
+      },
+      {
+        "type": "STRING",
+        "value": "_Imaginary"
+      },
+      {
+        "type": "STRING",
+        "value": "__complex__"
+      },
+      {
+        "type": "STRING",
+        "value": "typeof"
+      },
+      {
+        "type": "STRING",
+        "value": "typeof_unqual"
+      },
+      {
+        "type": "STRING",
+        "value": "__typeof__"
+      },
+      {
+        "type": "STRING",
+        "value": "__typeof"
+      },
+      {
+        "type": "STRING",
+        "value": "__typeof_unqual"
+      },
+      {
+        "type": "STRING",
+        "value": "__typeof_unqual__"
+      },
+      {
+        "type": "STRING",
+        "value": "_Atomic"
+      },
+      {
+        "type": "STRING",
+        "value": "_BitInt"
       }
     ]
   }

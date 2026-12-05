@@ -25,6 +25,8 @@ const FUNCTION_DEFINITION_DECLARATORS = [
   '_implicit_function_declarator_with_directives',
   '_braced_macro_function_declarator',
 ];
+const SIZED_TYPE_MODIFIERS = ['signed', 'unsigned', 'long', 'short', '_Complex', '_Imaginary', '__complex__'];
+const TYPEOF_KEYWORDS = ['typeof', 'typeof_unqual', '__typeof__', '__typeof', '__typeof_unqual', '__typeof_unqual__'];
 const TYPE_QUALIFIER_KEYWORDS = [
   'const',
   '__const',
@@ -1627,7 +1629,7 @@ module.exports = Object.assign(
       reserved: {
         global: () => [],
         marker: ($) => [$.primitive_type],
-        declarator: ($) => [$._declarator_keyword],
+        declarator: ($) => [$._declarator_keyword, ...SIZED_TYPE_MODIFIERS, ...TYPEOF_KEYWORDS, '_Atomic', '_BitInt'],
       },
 
       word: ($) => $.identifier,
@@ -3348,12 +3350,7 @@ module.exports = Object.assign(
         _sized_bit_int_type_name: ($) => sizedTypeSpecifier($.bit_int_specifier, false, undefined, false),
 
         typeof_specifier: ($) =>
-          seq(
-            choice('typeof', 'typeof_unqual', '__typeof__', '__typeof', '__typeof_unqual', '__typeof_unqual__'),
-            '(',
-            choice($.type_descriptor, $.expression, $.comma_expression),
-            ')'
-          ),
+          seq(choice(...TYPEOF_KEYWORDS), '(', choice($.type_descriptor, $.expression, $.comma_expression), ')'),
         atomic_type_specifier: ($) => seq('_Atomic', '(', field('type', $.type_descriptor), ')'),
 
         bit_int_specifier: ($) => seq('_BitInt', '(', $.expression, ')'),
@@ -5247,7 +5244,7 @@ function nonIdentifierTypeSpecifier($, sized, bitInt) {
  */
 function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, allowStorage = true) {
   const type = opaqueType === undefined ? knownType : choice(opaqueType, knownType);
-  const modifier = choice('signed', 'unsigned', 'long', 'short', '_Complex', '_Imaginary', '__complex__');
+  const modifier = choice(...SIZED_TYPE_MODIFIERS);
   const interleaved = repeat(
     allowStorage
       ? choice(sym('type_qualifier'), sym('storage_class_specifier'), sym('_nonconditional_directive'))

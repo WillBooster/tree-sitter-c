@@ -1682,14 +1682,24 @@ test('retains an unnamed function parameter after annotations', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   try {
-    for (const inner of ['int', 'void']) {
+    for (const inner of [
+      'int',
+      'void',
+      'signed',
+      'unsigned',
+      'long',
+      'short',
+      '_Atomic(int)',
+      'typeof(0)',
+      '_BitInt(8)',
+    ]) {
       const tree = parser.parse(`typedef int WORD;\n#define IN(n)\n#define OUT\nvoid f(IN(1) OUT WORD (${inner}));`)!;
       try {
         expect(tree.rootNode.hasError).toBe(false);
         const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
         const declarator = parameter?.childForFieldName('declarator');
         expect(declarator?.type).toBe('abstract_function_declarator');
-        expect(declarator?.descendantsOfType('primitive_type')[0]?.text).toBe(inner);
+        expect(declarator?.descendantsOfType('parameter_declaration')[0]?.childForFieldName('type')?.text).toBe(inner);
       } finally {
         tree.delete();
       }
