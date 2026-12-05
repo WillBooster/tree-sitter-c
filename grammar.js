@@ -198,7 +198,13 @@ module.exports = Object.assign(
         identifiers: ['identifier', 'type_identifier'],
         uses: {
           type: ['type_specifier', '_type_name_specifier', '_annotation_type_specifier'],
-          value: ['expression', '_header_macro_name', '_header_split_name', '_implicit_function_name'],
+          value: [
+            'expression',
+            '_header_macro_name',
+            '_header_split_name',
+            '_implicit_function_name',
+            '_parameter_plain_name',
+          ],
         },
         bindings: [
           { rule: '_role_typedef_item', role: 'type', field: 'declarator*' },
@@ -275,6 +281,10 @@ module.exports = Object.assign(
 
       conflicts: ($) => [
         [$._parameter_declarator, $._parameter_array_with_directive],
+        [$.sized_type_specifier, $.parameter_declaration],
+        [$._declaration_modifiers, $.parameter_declaration],
+        [$.type_specifier, $.sized_type_specifier, $.parameter_declaration],
+        [$.type_specifier, $.parameter_declaration],
         [$._parameter_pointer_with_directive],
         [$._parameter_pointer_with_directive, $._parameter_pointer_declarator],
         [$._block_item, $._nonconditional_directive],
@@ -2789,22 +2799,59 @@ module.exports = Object.assign(
         _old_style_parameter_list: ($) =>
           seq('(', commaSep1(choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier), $.variadic_parameter)), ')'),
 
-        parameter_declaration: ($) =>
+        _parameter_plain_name: ($) => $.identifier,
+        _parameter_plain_group: ($) =>
           seq(
-            sym('_parameter_declaration_specifiers'),
-            repeat(sym('_nonconditional_directive')),
-            choice(
+            '(',
+            repeat($.pragma_operator),
+            field(
+              'declarator',
+              choice($._parameter_plain_name, alias($._parameter_plain_group, $.parenthesized_declarator))
+            ),
+            ')'
+          ),
+        _parameter_plain_array: ($) =>
+          seq(
+            field('declarator', alias($._parameter_plain_group, $.parenthesized_declarator)),
+            '[',
+            repeat(choice($.type_qualifier, 'static')),
+            field('size', optional(choice($.expression, '*'))),
+            ']'
+          ),
+
+        parameter_declaration: ($) =>
+          choice(
+            prec.dynamic(
+              0,
               seq(
-                field('declarator', choice($._parameter_declarator, $._macro_case_parameter_declarator)),
-                repeat(
+                repeat($._non_macro_declaration_modifiers),
+                field('type', choice($.primitive_type, $.sized_type_specifier)),
+                repeat($._non_macro_declaration_modifiers),
+                field(
+                  'declarator',
                   choice(
-                    $.attribute_specifier,
-                    alias($._trailing_macro_specifier, $.macro_specifier),
-                    alias($._trailing_macro_call_expression, $.call_expression)
+                    alias($._parameter_plain_group, $.parenthesized_declarator),
+                    alias($._parameter_plain_array, $.array_declarator)
                   )
                 )
-              ),
-              seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
+              )
+            ),
+            seq(
+              sym('_parameter_declaration_specifiers'),
+              repeat(sym('_nonconditional_directive')),
+              choice(
+                seq(
+                  field('declarator', choice($._parameter_declarator, $._macro_case_parameter_declarator)),
+                  repeat(
+                    choice(
+                      $.attribute_specifier,
+                      alias($._trailing_macro_specifier, $.macro_specifier),
+                      alias($._trailing_macro_call_expression, $.call_expression)
+                    )
+                  )
+                ),
+                seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
+              )
             )
           ),
 

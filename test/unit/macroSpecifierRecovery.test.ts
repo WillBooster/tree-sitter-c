@@ -532,3 +532,40 @@ test('composes directive-bearing parameter declarators with surrounding groups a
     parser.delete();
   }
 });
+
+test('distinguishes grouped parameter names from visible typedefs', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const parameter of [
+      'int (x)',
+      'char (x)',
+      'long (x)',
+      'long ((x))',
+      'long (x)[2]',
+      'long (_Pragma("GCC diagnostic push") x)',
+    ]) {
+      const tree = parser.parse(`int f(\n#if WIDE\n${parameter}\n#else\nint x\n#endif\n) { return x != 0; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const declaration = group.descendantsOfType('parameter_declaration')[0]!;
+        const declarator = declaration.childForFieldName('declarator')!;
+        expect(declarator.descendantsOfType('identifier').map((node) => node.text)).toContain('x');
+        expect(declarator.type.startsWith('abstract_')).toBe(false);
+      } finally {
+        tree.delete();
+      }
+    }
+    const tree = parser.parse('typedef int T; int f(long (T), long (x));')!;
+    try {
+      const declarations = tree.rootNode.descendantsOfType('parameter_declaration');
+      expect(declarations[0]?.childForFieldName('declarator')?.type).toBe('abstract_function_declarator');
+      expect(declarations.at(-1)?.childForFieldName('declarator')?.text).toBe('(x)');
+    } finally {
+      tree.delete();
+    }
+  } finally {
+    parser.delete();
+  }
+});
