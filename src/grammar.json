@@ -8198,13 +8198,8 @@
           "type": "FIELD",
           "name": "declarator",
           "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_function_declaration_declarator"
-            },
-            "named": true,
-            "value": "function_declarator"
+            "type": "SYMBOL",
+            "name": "_declaration_declarator"
           }
         },
         {
@@ -8223,13 +8218,8 @@
           "type": "FIELD",
           "name": "declarator",
           "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_statement_function_declaration_declarator"
-            },
-            "named": true,
-            "value": "function_declarator"
+            "type": "SYMBOL",
+            "name": "_statement_declaration_declarator"
           }
         },
         {
@@ -28836,11 +28826,11 @@
   "conflicts": [
     [
       "_function_declarator_with_directives",
-      "_declaration_declarator"
+      "_ordinary_item"
     ],
     [
       "_statement_function_declarator_with_directives",
-      "_statement_declaration_declarator"
+      "_statement_ordinary_item"
     ],
     [
       "argument_list",

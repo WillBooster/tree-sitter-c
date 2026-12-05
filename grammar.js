@@ -261,8 +261,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
-        [sym('_function_declarator_with_directives'), $._declaration_declarator],
-        [sym('_statement_function_declarator_with_directives'), $._statement_declaration_declarator],
+        [sym('_function_declarator_with_directives'), sym('_ordinary_item')],
+        [sym('_statement_function_declarator_with_directives'), sym('_statement_ordinary_item')],
         [sym('argument_list'), sym('_empty_type_macro')],
         [sym('_statement_function_definition'), sym('_statement_ordinary_item')],
         [sym('function_definition'), sym('_ordinary_item')],
@@ -1139,10 +1139,9 @@ module.exports = Object.assign(
             $._statement_declaration_specifiers,
             sym('_statement_function_declarator_with_directives')
           ),
-        _function_declarator_with_directives: ($) =>
-          functionDeclaratorWithDirectives($, $._function_declaration_declarator),
+        _function_declarator_with_directives: ($) => declaratorWithDirectives($._declaration_declarator),
         _statement_function_declarator_with_directives: ($) =>
-          functionDeclaratorWithDirectives($, $._statement_function_declaration_declarator),
+          declaratorWithDirectives($._statement_declaration_declarator),
         _old_style_function_definition: ($) =>
           functionDefinitionRule($, functionDefinitionSpecifiers($, declarationSpecifiers($, true)), true),
 
@@ -3297,11 +3296,10 @@ function ordinaryFunctionDefinition($, specifiers, declarator) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'function_declarator'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
  */
-function functionDeclaratorWithDirectives($, declarator) {
-  return seq(field('declarator', alias(declarator, $.function_declarator)), repeat1(sym('_declaration_directive')));
+function declaratorWithDirectives(declarator) {
+  return seq(field('declarator', declarator), repeat1(sym('_declaration_directive')));
 }
 
 /**
