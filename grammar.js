@@ -310,6 +310,15 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [
+          $._header_keyword_evidence,
+          $._header_bracket_base,
+          $.type_specifier,
+          $._type_name_specifier,
+          $.expression,
+          $._macro_type_name,
+        ],
+        [$._header_bracket_base, $.type_specifier, $._type_name_specifier, $.expression],
         [$._marked_parameter_specifiers, $.sized_type_specifier],
         [$._marked_parameter_specifiers, $.type_specifier, $._sized_bit_int_specifier],
         [$._marked_parameter_specifiers, $.type_specifier],
@@ -336,28 +345,6 @@ module.exports = Object.assign(
         [$._marked_parameter_abstract_specifiers],
         [$._known_header_macro_name, $._leading_macro_call_expression, $.type_specifier, $._macro_type_name],
         [$._declarator, $._parameter_declarator, $._parameter_suffix_plain, $.attributed_declarator],
-        [$._header_named_parameter, $.storage_class_specifier],
-        [$._confirmed_type, $._header_bracket_base, $._type_name_specifier, $.expression],
-        [
-          $._confirmed_type,
-          $._header_keyword_evidence,
-          $._header_bracket_base,
-          $._type_name_specifier,
-          $.expression,
-          $._macro_type_name,
-        ],
-        [$._confirmed_type, $._header_extra_token_keyword, $._type_name_specifier],
-        [$._confirmed_type, $._type_name_specifier, $.expression],
-        [$._confirmed_type, $._header_extra_token_keyword, $._type_name_specifier, $.expression],
-        [
-          $._confirmed_type,
-          $._header_extra_token_keyword,
-          $._type_name_specifier,
-          $.expression,
-          $.va_arg_expression,
-          $.macro_type_specifier,
-        ],
-        [$._confirmed_type, $._header_extra_token_keyword],
         [$._parameter_annotation_type, $._known_parameter_initial, $.macro_specifier],
         [
           $._parameter_annotation_type,
@@ -502,22 +489,10 @@ module.exports = Object.assign(
           $._initialized_pointer_declarator,
         ],
         [$._declarator, $._parameter_suffix_plain, $.macro_specifier],
-        [
-          $._header_named_parameter,
-          $._type_name_specifier,
-          $._macro_initialized_declaration,
-          $._explicit_macro_type_argument,
-        ],
         [$._header_variadic_arguments, $._header_following_keyword_arguments],
         [$._header_variadic_arguments, $._header_following_keyword_arguments, $.argument_list],
         [$._header_split_invocation, $._header_following_raw_call],
-        [$._header_named_parameter, $.sized_type_specifier],
-        [$._header_named_parameter, $._sized_type_name, $.sized_type_specifier],
-        [$._header_named_parameter, $._type_name_specifier, $._sized_bit_int_type_name, $._sized_bit_int_specifier],
-        [$._header_named_parameter, $._type_name_specifier],
         [$._header_named_parameter, $._explicit_macro_type_argument],
-        [$._header_named_parameter, $._type_name_specifier, $._sized_type_name, $.sized_type_specifier],
-        [$._header_named_parameter, $._type_name_specifier, $._explicit_macro_type_argument],
         [$._header_variadic_arguments, $._header_keyword_evidence],
         [$._header_raw_name, $._header_split_name],
         [$.abstract_function_declarator, $.parameter_declaration],
@@ -1662,12 +1637,15 @@ module.exports = Object.assign(
             $.attribute_declaration,
             alias('register', $.storage_class_specifier)
           );
-          return seq(
-            repeat(modifier),
-            field('type', choice($._non_identifier_type_specifier, $._confirmed_type)),
-            repeat(modifier),
-            field('declarator', $._parameter_declarator),
-            repeat($.attribute_declaration)
+          return prec.dynamic(
+            -1,
+            seq(
+              repeat(modifier),
+              field('type', $.type_specifier),
+              repeat(modifier),
+              field('declarator', $._parameter_declarator),
+              repeat($.attribute_declaration)
+            )
           );
         },
         _header_variadic_arguments: ($) => {

@@ -1655,3 +1655,24 @@ test.each(['int', 'long', 'struct S'])('keeps a named parameter after a guarded 
     parser.delete();
   }
 });
+
+test('retains variadic arguments whose type comes from an included header', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(
+    '#include "types.h"\n#include "markers.h"\nBEFORE(x)\nBEFORE(y)\nDECLARE(message, register External value, ...);\nint following(void);'
+  )!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('header_macro_invocation').map((node) => node.text)).toEqual([
+      'BEFORE(x)',
+      'BEFORE(y)',
+    ]);
+    const call = tree.rootNode.descendantsOfType('call_expression').find((node) => node.text.startsWith('DECLARE('));
+    expect(call?.childForFieldName('arguments')?.text).toBe('(message, register External value, ...)');
+    expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
