@@ -29588,13 +29588,6 @@
       "_braced_macro_function_declarator"
     ],
     [
-      "_header_macro_name",
-      "type_specifier",
-      "expression",
-      "_empty_type_macro",
-      "macro_type_specifier"
-    ],
-    [
       "macro_specifier",
       "_function_macro_specifier"
     ],

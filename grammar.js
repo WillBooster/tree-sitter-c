@@ -415,13 +415,6 @@ module.exports = Object.assign(
         [$.pointer_declarator, $.abstract_pointer_declarator, sym('_initialized_pointer_declarator')],
         [sym('_gnu_suffix_body'), $.function_declarator],
         [sym('_braced_macro_function_declarator')],
-        [
-          sym('_header_macro_name'),
-          sym('type_specifier'),
-          sym('expression'),
-          sym('_empty_type_macro'),
-          sym('macro_type_specifier'),
-        ],
         [$.macro_specifier, sym('_function_macro_specifier')],
         [$._declarator, $._declaration_declarator],
         [$._declarator, $._macro_declaration_declarator],
