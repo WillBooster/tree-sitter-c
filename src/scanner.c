@@ -212,10 +212,12 @@ static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state) {
     lexer->result_symbol = HEADER_TYPE_MACRO_END;
     if (!scan_pragma_spacing(lexer)) return false;
     if (lexer->lookahead == ';') return false;
-    char word[16] = {0};
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     if (!scan_macro_name(lexer, &name) || !scan_pragma_spacing(lexer) || lexer->lookahead != '(') return true;
-    if (name.ascii && (!strcmp(word, "_Static_assert") || !strcmp(word, "static_assert"))) return true;
+    if (name.ascii && (!strcmp(word, "_Static_assert") || !strcmp(word, "static_assert") ||
+        function_macro_word_in(word, function_macro_type_keywords,
+                               sizeof(function_macro_type_keywords) / sizeof(*function_macro_type_keywords)))) return true;
     return !scan_header_declarator(lexer, state);
 }
 

@@ -840,7 +840,7 @@ module.exports = Object.assign(
               field('name', $._header_macro_name),
               field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list))),
               choice(alias(token(/\r\n?|\n\r?/), '\n'), sym('preproc_empty')),
-              prec.dynamic(1, sym('_header_type_macro_end'))
+              prec.dynamic(1 - PREC.PAREN_DECLARATOR, sym('_header_type_macro_end'))
             )
           ),
         _header_macro_name: ($) => $.identifier,

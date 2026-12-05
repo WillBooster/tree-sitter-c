@@ -108,7 +108,7 @@
             },
             {
               "type": "PREC_DYNAMIC",
-              "value": 1,
+              "value": 11,
               "content": {
                 "type": "SYMBOL",
                 "name": "_header_type_macro_end"

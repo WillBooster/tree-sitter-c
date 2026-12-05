@@ -32,6 +32,22 @@ DECL(sizeof) extern int following(void);
   }
 });
 
+test('keeps a parenthesized declaration after a standalone macro call', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(`#define F(x) extern int item_##x;
+F(name)
+int (next)(void);`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('header_macro_invocation')[0]?.text.trim()).toBe('F(name)');
+    expect(tree.rootNode.descendantsOfType('declaration')[0]?.text).toBe('int (next)(void);');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('recognizes typedef return types before parenthesized function declarators', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
