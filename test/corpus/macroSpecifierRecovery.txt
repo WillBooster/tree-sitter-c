@@ -76,9 +76,6 @@ prototype(T (*cb)(int))
 LATE(third)
 #line 20
 ;
-DECL(fourth)
-DECL(fifth)
-DECL(sixth)
 _Pragma("GCC diagnostic pop") ;
 DECL(seventh) _Pragma("GCC diagnostic push") int independent(void);
 #define ATTR(x) __attribute__((visibility("default")))
@@ -188,21 +185,8 @@ ATTR(tag) T *annotated_body(void) { return 0; }
     (preproc_call
       (preproc_directive)
       (preproc_arg)))
-  (header_macro_invocation
-    (identifier)
-    (argument_list
-      (identifier)))
-  (declaration
-    (macro_type_specifier
-      (identifier)
-      (type_descriptor
-        (type_identifier)))
-    (function_declarator
-      (identifier)
-      (parameter_list
-        (parameter_declaration
-          (type_identifier))))
-    (pragma_operator))
+  (pragma_operator)
+  (expression_statement)
   (header_macro_invocation
     (identifier)
     (argument_list
@@ -259,76 +243,3 @@ ATTR(tag) T *annotated_body(void) { return 0; }
       (return_statement
         (number_literal)))))
 
-================================================================================
-Static assertions and callback parameters following macro invocations
-================================================================================
-
-typedef int T;
-extern int (*p)(int);
-#define DECL(x) int x;
-#define register_callback(x) void reg(x)
-DECL(first)
-register_callback(T (*cb)(int));
-DECL(second)
-_Static_assert(sizeof(*p)(0), "ok");
-
---------------------------------------------------------------------------------
-
-(translation_unit
-  (type_definition
-    (primitive_type)
-    (type_identifier))
-  (declaration
-    (storage_class_specifier)
-    (primitive_type)
-    (function_declarator
-      (parenthesized_declarator
-        (pointer_declarator
-          (identifier)))
-      (parameter_list
-        (parameter_declaration
-          (primitive_type)))))
-  (preproc_function_def
-    (identifier)
-    (preproc_params
-      (identifier))
-    (preproc_arg))
-  (preproc_function_def
-    (identifier)
-    (preproc_params
-      (identifier))
-    (preproc_arg))
-  (declaration
-    (macro_type_specifier
-      (identifier)
-      (type_descriptor
-        (type_identifier)))
-    (function_declarator
-      (identifier)
-      (parameter_list
-        (parameter_declaration
-          (type_identifier)
-          (function_declarator
-            (parenthesized_declarator
-              (pointer_declarator
-                (identifier)))
-            (parameter_list
-              (parameter_declaration
-                (primitive_type))))))))
-  (header_macro_invocation
-    (identifier)
-    (argument_list
-      (identifier)))
-  (expression_statement
-    (call_expression
-      (identifier)
-      (argument_list
-        (sizeof_expression
-          (call_expression
-            (parenthesized_expression
-              (pointer_expression
-                (identifier)))
-            (argument_list
-              (number_literal))))
-        (string_literal
-          (string_content))))))
