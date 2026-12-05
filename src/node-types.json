@@ -82,6 +82,24 @@
     ]
   },
   {
+    "type": "_old_style_declarator",
+    "named": true,
+    "subtypes": [
+      {
+        "type": "function_declarator",
+        "named": true
+      },
+      {
+        "type": "parenthesized_declarator",
+        "named": true
+      },
+      {
+        "type": "pointer_declarator",
+        "named": true
+      }
+    ]
+  },
+  {
     "type": "_type_declarator",
     "named": true,
     "subtypes": [
@@ -543,6 +561,10 @@
       "required": false,
       "types": [
         {
+          "type": "argument_list",
+          "named": true
+        },
+        {
           "type": "compound_statement",
           "named": true
         },
@@ -556,6 +578,10 @@
         },
         {
           "type": "field_designator",
+          "named": true
+        },
+        {
+          "type": "function_definition",
           "named": true
         },
         {
@@ -575,7 +601,31 @@
           "named": true
         },
         {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
           "type": "preproc_defined",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
           "named": true
         },
         {
@@ -630,6 +680,22 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
+          "named": true
+        },
         {
           "type": "type_qualifier",
           "named": true
@@ -897,6 +963,22 @@
         },
         {
           "type": "macro_specifier",
+          "named": true
+        },
+        {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
           "named": true
         }
       ]
@@ -1523,6 +1605,10 @@
           "named": true
         },
         {
+          "type": "gnu_asm_expression",
+          "named": true
+        },
+        {
           "type": "macro_specifier",
           "named": true
         },
@@ -1531,7 +1617,27 @@
           "named": true
         },
         {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
           "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
           "named": true
         },
         {
@@ -1563,10 +1669,6 @@
         },
         {
           "type": "case_statement",
-          "named": true
-        },
-        {
-          "type": "compound_statement",
           "named": true
         },
         {
@@ -1602,6 +1704,10 @@
           "named": true
         },
         {
+          "type": "header_macro_invocation",
+          "named": true
+        },
+        {
           "type": "if_statement",
           "named": true
         },
@@ -1611,6 +1717,10 @@
         },
         {
           "type": "linkage_specification",
+          "named": true
+        },
+        {
+          "type": "macro_block_statement",
           "named": true
         },
         {
@@ -1903,6 +2013,11 @@
     }
   },
   {
+    "type": "false",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "field_declaration",
     "named": true,
     "fields": {
@@ -2190,6 +2305,22 @@
         {
           "type": "macro_specifier",
           "named": true
+        },
+        {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
+          "named": true
         }
       ]
     }
@@ -2215,12 +2346,16 @@
           {
             "type": "_declarator",
             "named": true
+          },
+          {
+            "type": "_old_style_declarator",
+            "named": true
           }
         ]
       },
       "type": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "type_specifier",
@@ -2246,6 +2381,10 @@
           "named": true
         },
         {
+          "type": "gnu_asm_expression",
+          "named": true
+        },
+        {
           "type": "macro_specifier",
           "named": true
         },
@@ -2258,7 +2397,27 @@
           "named": true
         },
         {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
           "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
           "named": true
         },
         {
@@ -2547,6 +2706,37 @@
     }
   },
   {
+    "type": "header_macro_invocation",
+    "named": true,
+    "fields": {
+      "arguments": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "argument_list",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "identifier",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "if_statement",
     "named": true,
     "fields": {
@@ -2618,6 +2808,48 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "attribute_declaration",
+          "named": true
+        },
+        {
+          "type": "attribute_specifier",
+          "named": true
+        },
+        {
+          "type": "gnu_asm_expression",
+          "named": true
+        },
+        {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -3075,7 +3307,23 @@
           "named": true
         },
         {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
           "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
           "named": true
         },
         {
@@ -3118,6 +3366,26 @@
           "named": true
         },
         {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
+          "named": true
+        },
+        {
+          "type": "preproc_parameter_group",
+          "named": true
+        },
+        {
           "type": "type_descriptor",
           "named": true
         },
@@ -3145,6 +3413,10 @@
             "named": true
           },
           {
+            "type": "_old_style_declarator",
+            "named": true
+          },
+          {
             "type": "_type_declarator",
             "named": true
           }
@@ -3161,6 +3433,22 @@
         },
         {
           "type": "ms_call_modifier",
+          "named": true
+        },
+        {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
           "named": true
         }
       ]
@@ -3264,6 +3552,10 @@
             "named": true
           },
           {
+            "type": "_old_style_declarator",
+            "named": true
+          },
+          {
             "type": "_type_declarator",
             "named": true
           }
@@ -3303,7 +3595,23 @@
           "named": true
         },
         {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
           "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
           "named": true
         },
         {
@@ -3546,6 +3854,10 @@
           "named": true
         },
         {
+          "type": "header_macro_invocation",
+          "named": true
+        },
+        {
           "type": "initializer_list",
           "named": true
         },
@@ -3563,6 +3875,10 @@
         },
         {
           "type": "ms_declspec_modifier",
+          "named": true
+        },
+        {
+          "type": "preproc_arg",
           "named": true
         },
         {
@@ -3688,6 +4004,10 @@
           "named": true
         },
         {
+          "type": "header_macro_invocation",
+          "named": true
+        },
+        {
           "type": "initializer_list",
           "named": true
         },
@@ -3705,6 +4025,10 @@
         },
         {
           "type": "ms_declspec_modifier",
+          "named": true
+        },
+        {
+          "type": "preproc_arg",
           "named": true
         },
         {
@@ -3802,6 +4126,10 @@
           "named": true
         },
         {
+          "type": "header_macro_invocation",
+          "named": true
+        },
+        {
           "type": "initializer_list",
           "named": true
         },
@@ -3819,6 +4147,10 @@
         },
         {
           "type": "ms_declspec_modifier",
+          "named": true
+        },
+        {
+          "type": "preproc_arg",
           "named": true
         },
         {
@@ -4026,6 +4358,10 @@
           "named": true
         },
         {
+          "type": "header_macro_invocation",
+          "named": true
+        },
+        {
           "type": "initializer_list",
           "named": true
         },
@@ -4043,6 +4379,10 @@
         },
         {
           "type": "ms_declspec_modifier",
+          "named": true
+        },
+        {
+          "type": "preproc_arg",
           "named": true
         },
         {
@@ -4168,6 +4508,10 @@
           "named": true
         },
         {
+          "type": "header_macro_invocation",
+          "named": true
+        },
+        {
           "type": "initializer_list",
           "named": true
         },
@@ -4185,6 +4529,10 @@
         },
         {
           "type": "ms_declspec_modifier",
+          "named": true
+        },
+        {
+          "type": "preproc_arg",
           "named": true
         },
         {
@@ -4314,6 +4662,77 @@
         },
         {
           "type": "system_lib_string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "preproc_parameter_group",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "call_expression",
+          "named": true
+        },
+        {
+          "type": "char_literal",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "number_literal",
+          "named": true
+        },
+        {
+          "type": "parameter_declaration",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_defined",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
+          "named": true
+        },
+        {
+          "type": "preproc_parameter_group",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        },
+        {
+          "type": "variadic_parameter",
           "named": true
         }
       ]
@@ -4462,6 +4881,22 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
+          "named": true
+        },
         {
           "type": "storage_class_specifier",
           "named": true
@@ -4682,10 +5117,6 @@
           "named": true
         },
         {
-          "type": "compound_statement",
-          "named": true
-        },
-        {
           "type": "continue_statement",
           "named": true
         },
@@ -4718,6 +5149,10 @@
           "named": true
         },
         {
+          "type": "header_macro_invocation",
+          "named": true
+        },
+        {
           "type": "if_statement",
           "named": true
         },
@@ -4727,6 +5162,10 @@
         },
         {
           "type": "linkage_specification",
+          "named": true
+        },
+        {
+          "type": "macro_block_statement",
           "named": true
         },
         {
@@ -4791,6 +5230,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "true",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "type_definition",
@@ -5646,7 +6090,7 @@
   },
   {
     "type": "false",
-    "named": true
+    "named": false
   },
   {
     "type": "field_identifier",
@@ -5659,10 +6103,6 @@
   {
     "type": "goto",
     "named": false
-  },
-  {
-    "type": "identifier",
-    "named": true
   },
   {
     "type": "if",
@@ -5768,7 +6208,7 @@
   },
   {
     "type": "true",
-    "named": true
+    "named": false
   },
   {
     "type": "type_identifier",

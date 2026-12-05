@@ -8,15 +8,21 @@
 // @ts-check
 
 // Tree-sitter injects its DSL before loading this CommonJS grammar.
-const { grammar, alias, choice, field, optional, prec, repeat, repeat1, reserved, seq, sym, token } =
-  /** @type {typeof globalThis & typeof import('./types/treeSitterDsl')} */ (globalThis);
+const { grammar, alias, choice, conditionalList, field, optional, prec, repeat, repeat1, reserved, seq, sym, token } =
+  /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
 // oxlint-disable-next-line unicorn/prefer-module -- Tree-sitter loads this grammar as CommonJS.
 const { primitiveTypeKeywords } = require('./src/grammarKeywords.cjs');
 
 const FUNCTION_DEFINITION_DECLARATORS = [
   'function_declarator',
+  '_function_declaration_declarator',
+  '_statement_function_declaration_declarator',
+  '_function_declarator_with_directives',
+  '_statement_function_declarator_with_directives',
   '_old_style_function_declarator',
+  '_implicit_function_declarator',
+  '_implicit_function_declarator_with_directives',
   '_braced_macro_function_declarator',
 ];
 const TYPE_QUALIFIER_KEYWORDS = [
@@ -190,7 +196,18 @@ module.exports = Object.assign(
       name: 'c',
       nameRoles: {
         identifiers: ['identifier', 'type_identifier'],
-        uses: { type: ['type_specifier', '_type_name_specifier', '_annotation_type_specifier'], value: 'expression' },
+        uses: {
+          type: ['type_specifier', '_type_name_specifier', '_annotation_type_specifier'],
+          value: [
+            'expression',
+            '_header_macro_name',
+            '_header_split_name',
+            '_header_raw_name',
+            '_implicit_function_name',
+            '_declarator',
+            '_macro_type_name',
+          ],
+        },
         bindings: [
           { rule: '_role_typedef_item', role: 'type', field: 'declarator*' },
           // Recovery can read an unknown header type as a declarator before its comma or semicolon is reached.
@@ -205,6 +222,8 @@ module.exports = Object.assign(
             '_conditional_function_definition',
             '_old_style_function_definition',
             '_statement_function_definition',
+            '_macro_return_definition',
+            '_header_explicit_function_definition',
           ].map((rule) => ({ rule, role: 'value', field: 'declarator*' })),
           ...FUNCTION_DEFINITION_DECLARATORS.map((rule) => ({
             rule,
@@ -228,6 +247,8 @@ module.exports = Object.assign(
         scopes: [
           // C declares the enumerators of an enum defined in a member type in the enclosing scope.
           { open: '{', close: '}', transparentIn: ['enumerator_list', 'field_declaration_list'] },
+          { open: '_old_style_declarations_start', owner: '_implicit_old_style_body' },
+          { open: '_typed_old_style_declarations_start', owner: '_typed_old_style_body' },
           { open: 'for', owner: 'for_statement' },
           { open: 'if', owner: 'if_statement' },
           { open: 'while', owner: 'while_statement' },
@@ -245,7 +266,14 @@ module.exports = Object.assign(
             nextScope: '{',
             nextScopeIn: ['parameter_list', '_old_style_parameter_list'],
             nextScopeAt: {
-              rule: [...FUNCTION_DEFINITION_DECLARATORS, 'parenthesized_declarator'],
+              rule: [
+                ...FUNCTION_DEFINITION_DECLARATORS,
+                'parenthesized_declarator',
+                'array_declarator',
+                'pointer_declarator',
+                'attributed_declarator',
+                '_gnu_attributed_declarator',
+              ],
               scopeField: 'parameters',
               innerField: 'declarator',
             },
@@ -254,6 +282,504 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_token_group, $._header_token_call, $._type_name_specifier, $._macro_type_name],
+        [$._header_bracket_base, $._header_token_call],
+        [$._header_bracket_base, $._header_other_group, $._header_token_call],
+        [$._header_bracket_base, $.type_specifier, $.expression, $._empty_type_macro, $._macro_type_name],
+        [$._header_bracket_base, $._header_token_group, $.expression],
+        [
+          $._header_bracket_base,
+          $._header_token_group,
+          $._header_token_call,
+          $._type_name_specifier,
+          $.expression,
+          $._macro_type_name,
+        ],
+        [$._header_bracket_base, $._type_name_specifier, $.expression, $._macro_type_name],
+        [$._header_bracket_base, $._header_other_group],
+        [$._header_bracket_base, $._annotation_type_specifier, $.type_specifier, $.expression],
+        [$._header_bracket_base, $.expression],
+        [$._header_bracket_base, $._header_token_group],
+        [$._header_bracket_base, $._header_token_group, $._type_name_specifier, $.expression],
+        [$._header_bracket_base],
+        [$._header_bracket_base, $._type_name_specifier, $.expression],
+        [
+          $._header_raw_name,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._macro_type_name,
+        ],
+        [$._header_following_piece, $._header_other_group],
+        [$._header_keyword_evidence, $._header_other_group, $.expression],
+        [$._header_following_keyword_arguments, $._header_token_group, $._type_name_specifier],
+        [$._header_following_piece, $._header_token_group],
+        [$._header_keyword_evidence, $._header_token_group, $._type_name_specifier, $.expression],
+        [$._header_following_keyword_arguments, $._header_token_group, $._explicit_macro_type_argument],
+        [$._header_keyword_operand, $._header_token_keyword],
+        [$._header_following_keyword_arguments, $._header_token_group, $.argument_list],
+        [$._header_call_operand, $.comma_expression],
+        [$._header_keyword_operand, $._type_name_specifier],
+        [$._header_call_operand, $.argument_list],
+        [$._header_following_keyword_arguments, $._header_call_operand],
+        [$._header_keyword_operand, $._explicit_macro_type_argument],
+        [$._header_following_keyword_arguments, $.argument_list],
+        [$._header_keyword_evidence, $._annotation_type_specifier, $.type_specifier, $.expression],
+        [$._header_keyword_evidence, $.expression],
+        [$._header_keyword_evidence, $._type_name_specifier, $.expression],
+        [$._header_following_keyword_arguments, $._type_name_specifier],
+        [$._header_following_keyword_arguments, $._explicit_macro_type_argument],
+        [$._parameter_declarator, $._parameter_suffix_with_directive, $._parameter_array_with_directive],
+        [$._parameter_suffix_with_directive, $._parameter_array_with_directive],
+        [$._parameter_suffix_plain, $.macro_specifier],
+        [$._parameter_suffix_plain, $.type_specifier, $.macro_specifier],
+        [$._declarator, $._parameter_suffix_plain, $.attributed_declarator, $.type_specifier, $.macro_specifier],
+        [$._declarator, $._parameter_declarator, $._parameter_suffix_plain, $.type_specifier],
+        [$._parameter_suffix_plain, $.type_specifier],
+        [$._declarator, $._parameter_suffix_plain, $.attributed_declarator, $.type_specifier],
+        [$._parameter_plain_attributed_suffix],
+        [$._parameter_attributed_with_directive, $._parameter_declarator_with_directive],
+        [$._parameter_declarator, $._parameter_suffix_plain, $.macro_specifier],
+        [$._declarator, $._parameter_suffix_plain],
+        [$._parameter_declarator, $._parameter_suffix_with_directive],
+        [$._declarator, $._parameter_declarator, $._parameter_suffix_plain],
+        [$._parameter_declarator, $._parameter_suffix_plain],
+        [$._declarator, $._parameter_suffix_plain, $.attributed_declarator],
+        [$._declarator, $.type_specifier, $.macro_specifier],
+        [$._declarator, $._parameter_declarator, $.macro_specifier],
+        [$._header_extra_token_keyword, $.gnu_asm_expression],
+        [$._header_following_piece, $._header_brace_group],
+        [$._header_extra_token_keyword, $.seh_try_statement],
+        [$._header_extra_token_keyword, $.defer_statement],
+        [$._header_extra_token_keyword, $.type_qualifier, $.atomic_type_specifier, $.expression],
+        [$._header_extra_token_keyword, $._sized_bit_int_specifier],
+        [$._header_extra_token_keyword, $.storage_class_specifier, $.type_specifier, $.expression],
+        [$._header_extra_token_keyword, $.type_specifier, $.expression],
+        [$._header_extra_token_keyword, $.linkage_specification],
+        [$._header_extra_token_keyword, $._statement_type_definition],
+        [$._header_extra_token_keyword, $._statement_declaration],
+        [$._header_extra_token_keyword, $._statement_declaration, $.storage_class_specifier],
+        [$._header_extra_token_keyword, $.case_statement],
+        [$._header_extra_token_keyword, $._annotation_type_specifier, $.type_specifier, $.expression],
+        [$._header_extra_token_keyword, $.type_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
+        [$._header_other_group, $._header_raw_piece, $.expression],
+        [$._header_other_group, $._header_raw_piece, $.concatenated_string],
+        [$._header_other_group, $._header_raw_piece, $._string],
+        [$._header_keyword_evidence, $._header_other_group],
+        [$._header_keyword_evidence, $._header_following_piece, $._header_other_group],
+        [$._header_keyword_evidence, $._header_loose_delimiter, $._header_brace_group],
+        [$._header_keyword_evidence, $._header_loose_delimiter, $._header_brace_group, $.compound_statement],
+        [$._header_token_group, $._header_raw_piece, $.expression],
+        [$._header_token_group, $._header_raw_piece, $.concatenated_string],
+        [$._header_token_group, $._header_raw_piece, $._string],
+        [$._header_keyword_evidence, $._header_loose_delimiter],
+        [$._header_keyword_evidence, $._header_loose_delimiter, $.compound_statement],
+        [
+          $._header_keyword_evidence,
+          $._header_loose_delimiter,
+          $._header_brace_group,
+          $.compound_statement,
+          $.initializer_list,
+        ],
+        [$._header_keyword_evidence, $._header_loose_delimiter, $.compound_statement, $.initializer_list],
+        [$._header_keyword_evidence, $._header_other_group, $._header_loose_delimiter],
+        [$._header_keyword_evidence, $._header_other_group, $._header_loose_delimiter, $._header_raw_piece],
+        [
+          $._header_keyword_evidence,
+          $._header_other_group,
+          $._header_loose_delimiter,
+          $._header_raw_piece,
+          $.subscript_designator,
+          $.subscript_range_designator,
+        ],
+        [
+          $._header_keyword_evidence,
+          $._header_other_group,
+          $._header_loose_delimiter,
+          $.subscript_designator,
+          $.subscript_range_designator,
+        ],
+        [$._header_raw_name, $._header_macro_name, $.type_specifier, $.expression, $._macro_type_name],
+        [
+          $._macro_return_type,
+          $._header_raw_name,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $._macro_type_name,
+        ],
+        [$._parameter_declarator, $._parameter_attributed_with_directive],
+        [$._header_following_raw_call, $._implicit_function_name],
+        [$._header_other_group, $._header_raw_piece],
+        [$._header_following_piece, $._header_raw_piece],
+        [$._header_token_group, $._header_raw_piece],
+        [$._header_keyword_evidence, $._header_following_piece],
+        [$._header_keyword_evidence, $._header_token_group],
+        [$._header_keyword_evidence, $._header_following_piece, $._header_token_group],
+        [$._header_other_group, $._header_loose_delimiter, $._header_raw_piece],
+        [$._parameter_attributed_with_directive],
+        [$._parameter_attributed_with_directive, $._parameter_pointer_with_directive],
+        [$._header_macro_name, $.type_specifier, $.expression, $._macro_type_name],
+        [$._header_macro_name, $.type_specifier, $.expression, $.macro_type_specifier],
+        [$._header_following_keyword_arguments, $._header_token_group],
+        [$._declarator, $.type_specifier, $._macro_type_name],
+        [$.type_specifier, $._type_name_specifier, $.expression, $._macro_type_name],
+        [$._header_token_group, $._header_token_call, $._type_name_specifier, $.expression, $._macro_type_name],
+        [$._annotation_type_specifier, $._macro_attribute_suffix, $._macro_type_name],
+        [
+          $._macro_attribute_specifier,
+          $._braced_leading_macro_attribute_specifier,
+          $.type_specifier,
+          $._macro_type_name,
+          $._variadic_macro_type_specifier,
+        ],
+        [$._macro_attribute_specifier, $.type_specifier, $._macro_type_name],
+        [$.type_specifier, $._macro_type_name, $._variadic_macro_type_specifier],
+        [
+          $._header_token_group,
+          $._header_token_call,
+          $.type_specifier,
+          $._type_name_specifier,
+          $.expression,
+          $._macro_type_name,
+        ],
+        [$._header_macro_name, $.type_specifier, $._macro_type_name],
+        [$._type_name_specifier, $._macro_type_name],
+        [$.type_specifier, $.expression, $._empty_type_macro, $._macro_type_name],
+        [$.type_specifier, $.expression, $._macro_type_name],
+        [$._header_following_raw_call, $.type_specifier, $.expression, $._macro_type_name],
+        [$._type_name_specifier, $.expression, $._macro_type_name],
+        [$._bare_initializer_type, $.type_specifier, $._macro_type_name],
+        [$.type_specifier, $._macro_type_name],
+        [
+          $._macro_return_type,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $._macro_type_name,
+        ],
+        [$._header_other_group],
+        [$._header_loose_delimiter, $._header_brace_group, $.compound_statement],
+        [$._header_loose_delimiter, $._header_brace_group],
+        [$._header_loose_delimiter, $.initializer_list],
+        [$._header_loose_delimiter, $.compound_statement],
+        [$._header_loose_delimiter, $._header_brace_group, $.compound_statement, $.initializer_list],
+        [$._header_loose_delimiter, $.compound_statement, $.initializer_list],
+        [$._header_other_group, $._header_loose_delimiter, $.attribute_declaration],
+        [$._header_other_group, $._header_loose_delimiter],
+        [$._header_other_group, $._header_loose_delimiter, $.subscript_designator, $.subscript_range_designator],
+        [$._parameter_declarator, $._parameter_declarator_with_directive, $._parameter_array_with_directive],
+        [$._parameter_declarator_with_directive, $._parameter_array_with_directive],
+        [$._parameter_function_with_directive, $._parameter_function_declarator],
+        [$._declarator, $._parameter_declarator, $.attributed_declarator],
+        [$._parameter_pointer_with_directive, $._parameter_pointer_declarator, $.abstract_pointer_declarator],
+        [$._parameter_array_with_directive, $._parameter_pointer_with_directive],
+        [$._parameter_declarator, $._parameter_declarator_with_directive],
+        [$._parameter_declarator, $._parameter_array_with_directive],
+        [$._parameter_pointer_with_directive],
+        [$._parameter_pointer_with_directive, $._parameter_pointer_declarator],
+        [$._block_item, $._nonconditional_directive],
+        [$._block_item, $._nonconditional_directive, $._initializer_directive],
+        [$._header_token_group, $.initializer_pair],
+        [$._header_brace_group, $.compound_statement],
+        [$._header_raw_piece, $.expression],
+        [$._header_raw_piece, $.concatenated_string],
+        [$._header_raw_piece, $._string],
+        [$._header_brace_group, $.compound_statement, $.initializer_list],
+        [$._header_following_raw_call, $.type_specifier, $.expression, $.macro_type_specifier],
+        [$._header_extra_token_keyword, $.atomic_type_specifier],
+        [$._header_extra_token_keyword, $.attribute_specifier],
+        [$._header_extra_token_keyword, $._type_name_specifier, $.macro_type_specifier],
+        [$._header_extra_token_keyword, $.expression, $.va_arg_expression],
+        [$._header_token_group, $._type_name_specifier, $._sized_type_name, $.sized_type_specifier],
+        [$._header_token_group, $.sized_type_specifier],
+        [$._header_token_group, $._sized_type_identifier],
+        [$._header_token_group, $._type_name_specifier, $._sized_type_name],
+        [$._header_extra_token_keyword, $._sized_bit_int_type_name],
+        [$._header_extra_token_keyword, $._sized_type_name, $._sized_bit_int_type_name],
+        [$._header_extra_token_keyword, $._sized_type_name],
+        [$._header_extra_token_keyword, $._type_name_specifier, $._compound_literal_storage_class_specifier],
+        [$._header_extra_token_keyword, $._compound_literal_storage_class_specifier],
+        [$._header_extra_token_keyword, $._type_name_specifier],
+        [$._header_extra_token_keyword, $._type_name_specifier, $.expression],
+        [
+          $._header_extra_token_keyword,
+          $._type_name_specifier,
+          $.expression,
+          $.va_arg_expression,
+          $.macro_type_specifier,
+        ],
+        [$._header_token_group, $._sized_type_identifier, $.macro_specifier],
+        [$._header_token_group, $.type_specifier, $._type_name_specifier],
+        [$._header_token_group, $.type_specifier],
+        [
+          $._header_token_group,
+          $._annotation_type_specifier,
+          $.type_specifier,
+          $._type_name_specifier,
+          $.macro_specifier,
+        ],
+        [$._header_token_group, $._annotation_type_specifier, $.type_specifier, $.macro_specifier],
+        [
+          $._header_token_group,
+          $._annotation_type_specifier,
+          $.type_specifier,
+          $._type_name_specifier,
+          $._sized_type_name,
+          $.sized_type_specifier,
+        ],
+        [$._header_token_group, $._annotation_type_specifier, $.type_specifier],
+        [$._header_token_group, $._annotation_type_specifier, $.type_specifier, $._type_name_specifier],
+        [$._header_token_group, $._annotation_type_specifier, $.type_specifier, $.sized_type_specifier],
+        [$._header_token_group, $.type_specifier, $._macro_initialized_declaration],
+        [$._header_extra_token_keyword, $.null],
+        [$._header_extra_token_keyword, $.false],
+        [$._header_extra_token_keyword, $.true],
+        [$._header_extra_token_keyword, $.argument_list],
+        [$._header_extra_token_keyword, $._extension_prefix],
+        [$._header_extra_token_keyword, $.builtin_available_expression],
+        [$._header_extra_token_keyword, $.bit_int_specifier],
+        [$._header_extra_token_keyword, $.typeof_specifier],
+        [$._header_extra_token_keyword, $.alignas_qualifier],
+        [$._header_extra_token_keyword, $.atomic_type_specifier, $.expression],
+        [$._header_extra_token_keyword, $.type_qualifier, $.expression],
+        [$._header_extra_token_keyword, $.type_qualifier],
+        [$._header_extra_token_keyword, $._sized_bit_int_type_name, $._sized_bit_int_specifier],
+        [
+          $._header_extra_token_keyword,
+          $._sized_type_name,
+          $._sized_bit_int_type_name,
+          $.sized_type_specifier,
+          $._sized_bit_int_specifier,
+        ],
+        [$._header_extra_token_keyword, $.sized_type_specifier, $._sized_bit_int_specifier],
+        [$._header_extra_token_keyword, $.sized_type_specifier],
+        [$._header_extra_token_keyword, $._sized_type_name, $.sized_type_specifier],
+        [
+          $._header_extra_token_keyword,
+          $.storage_class_specifier,
+          $.type_specifier,
+          $._type_name_specifier,
+          $.expression,
+        ],
+        [$._header_extra_token_keyword, $.storage_class_specifier, $.type_specifier, $._type_name_specifier],
+        [$._header_extra_token_keyword, $.type_specifier, $._type_name_specifier, $.expression],
+        [$._header_extra_token_keyword, $.storage_class_specifier, $.type_specifier],
+        [$._header_extra_token_keyword, $.ms_call_modifier, $.expression],
+        [$._header_extra_token_keyword, $.ms_call_modifier],
+        [$._header_extra_token_keyword, $.ms_declspec_modifier],
+        [$._header_extra_token_keyword, $.attribute_specifier, $.expression],
+        [$._header_extra_token_keyword, $.storage_class_specifier],
+        [
+          $._header_extra_token_keyword,
+          $._annotation_type_specifier,
+          $.type_specifier,
+          $._type_name_specifier,
+          $.expression,
+        ],
+        [$._header_extra_token_keyword, $._sized_type_identifier],
+        [$._header_extra_token_keyword, $.type_specifier, $._type_name_specifier],
+        [$._header_extra_token_keyword, $._annotation_type_specifier, $.type_specifier, $._type_name_specifier],
+        [$._header_extra_token_keyword, $._annotation_type_specifier, $.type_specifier],
+        [$._header_extra_token_keyword, $.expression],
+        [
+          $._header_extra_token_keyword,
+          $.type_specifier,
+          $._type_name_specifier,
+          $.expression,
+          $.va_arg_expression,
+          $.macro_type_specifier,
+        ],
+        [$._header_extra_token_keyword, $.type_specifier],
+        [$._header_other_group, $.attribute],
+        [$._header_other_group, $._header_token_call, $.attribute],
+        [$._guarded_macro_type_specifier, $.type_specifier, $._type_name_specifier],
+        [$._annotation_type_specifier, $.type_specifier, $._explicit_macro_type_argument],
+        [$.type_specifier, $._explicit_macro_type_argument],
+        [
+          $._annotation_type_specifier,
+          $.type_specifier,
+          $._type_name_specifier,
+          $._sized_bit_int_type_name,
+          $._sized_bit_int_specifier,
+        ],
+        [$._annotation_type_specifier, $.type_specifier, $._type_name_specifier, $._explicit_macro_type_argument],
+        [$.type_specifier, $._type_name_specifier, $._explicit_macro_type_argument],
+        [
+          $._macro_declaration_specifiers,
+          $._declaration_modifiers,
+          $._guarded_type_specifiers,
+          $._explicit_macro_type_argument,
+        ],
+        [$._macro_declaration_specifiers, $._declaration_modifiers, $._explicit_macro_type_argument],
+        [$._header_token_group, $.type_specifier, $.macro_specifier],
+        [$._annotation_type_specifier, $.type_specifier, $._type_name_specifier, $.macro_specifier],
+        [
+          $._header_token_group,
+          $._annotation_type_specifier,
+          $.type_specifier,
+          $._type_name_specifier,
+          $.expression,
+          $.macro_specifier,
+        ],
+        [$._header_token_group, $.macro_specifier],
+        [
+          $._header_token_group,
+          $._header_token_call,
+          $.type_specifier,
+          $._type_name_specifier,
+          $.expression,
+          $.macro_type_specifier,
+        ],
+        [$._header_token_group, $._bare_post_type_markers, $.type_specifier, $._macro_initialized_declaration],
+        [
+          $._annotation_type_specifier,
+          $.type_specifier,
+          $._type_name_specifier,
+          $._sized_type_name,
+          $.sized_type_specifier,
+        ],
+        [$.type_specifier, $._type_name_specifier, $._macro_initialized_declaration, $._explicit_macro_type_argument],
+        [
+          $._header_token_group,
+          $._annotation_type_specifier,
+          $.type_specifier,
+          $._type_name_specifier,
+          $._explicit_macro_type_argument,
+        ],
+        [
+          $._header_token_group,
+          $.type_specifier,
+          $._type_name_specifier,
+          $._macro_initialized_declaration,
+          $._explicit_macro_type_argument,
+        ],
+        [$.type_specifier, $._macro_initialized_declaration],
+        [$._annotation_type_specifier, $.type_specifier, $._type_name_specifier],
+        [$._annotation_type_specifier, $.type_specifier, $._type_name_specifier, $.expression],
+        [$._header_other_group, $._string],
+        [$._header_other_group, $._header_token_call],
+        [$._header_other_group, $.concatenated_string],
+        [$._header_other_group, $._header_token_call, $.expression],
+        [$._header_other_group, $.expression],
+        [$._header_token_group, $._type_name_specifier, $._explicit_macro_type_argument],
+        [$._header_token_group, $._sized_type_name],
+        [$._header_token_group, $._sized_type_name, $.sized_type_specifier],
+        [$._sized_type_name, $._enum_underlying_type],
+        [$.function_definition, $._guarded_type_specifiers],
+        [$.function_definition, $._macro_only_declaration, $._macro_declaration_specifiers, $._guarded_type_specifiers],
+        [
+          $._parameter_pointer_with_directive,
+          $._parameter_pointer_declarator,
+          $.pointer_declarator,
+          $.abstract_pointer_declarator,
+        ],
+        [$._parameter_pointer_with_directive, $._parameter_pointer_declarator, $.pointer_declarator],
+        [$._parameter_pointer_declarator],
+        [$._declarator, $._parameter_declarator, $._later_macro_call_expression, $.macro_specifier],
+        [$._parameter_declarator, $.type_specifier],
+        [$._declarator, $._parameter_declarator, $.type_specifier],
+        [$._declarator, $._parameter_declarator, $.type_specifier, $.macro_type_specifier],
+        [$._declarator, $._parameter_declarator, $._leading_macro_call_expression, $.macro_specifier],
+        [$._declarator, $._parameter_declarator],
+        [
+          $.function_definition,
+          $._macro_only_declaration,
+          $._macro_declaration_specifiers,
+          $._declaration_modifiers,
+          $._guarded_type_specifiers,
+        ],
+        [
+          $.function_definition,
+          $._macro_only_declaration,
+          $._macro_declaration_specifiers,
+          $._declaration_modifiers,
+          $._guarded_type_specifiers,
+          $._statement_empty_declaration,
+          $._macro_object_declaration,
+        ],
+        [$.function_definition, $._macro_declaration_specifiers, $._declaration_modifiers, $._guarded_type_specifiers],
+        [$._header_token_keyword, $.struct_specifier],
+        [$._header_token_keyword, $.union_specifier],
+        [$._header_token_keyword, $.enum_specifier],
+        [$._header_token_group, $._header_token_call, $.expression],
+        [$._header_macro_name, $.type_specifier, $.macro_type_specifier],
+        [$._header_macro_name, $._macro_object_call],
+        [$._header_macro_name, $._type_name_specifier, $.expression],
+        [$.header_macro_invocation, $._implicit_function_name],
+        [
+          $._macro_return_type,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $.macro_type_specifier,
+        ],
+        [$._header_token_group, $._raw_string_type_argument],
+        [$._header_token_group, $._header_token_call, $._type_name_specifier, $.macro_type_specifier],
+        [$._header_token_group, $._header_token_call],
+        [$._header_token_group, $._header_token_call, $._type_name_specifier, $.expression, $.macro_type_specifier],
+        [$._header_token_group, $._type_name_specifier, $.expression],
+        [$._header_token_group, $._type_name_specifier],
+        [$._header_token_group, $._string],
+        [$._header_token_group, $.concatenated_string],
+        [$._header_token_group, $.expression],
+        [$._header_token_group, $._macro_initialized_declaration],
+        [$._header_token_group, $._explicit_macro_type_argument],
+        [
+          $._header_token_group,
+          $._type_name_specifier,
+          $._macro_initialized_declaration,
+          $._explicit_macro_type_argument,
+        ],
+        [$._header_token_group, $.argument_list],
+        [$._macro_return_definition, $._initialized_declarator],
+        [$._macro_return_type, $.macro_type_specifier],
+        [$._macro_return_type, $.type_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
+        [$._header_explicit_function_definition, $._initialized_declarator],
+        [
+          $.declaration,
+          $.type_definition,
+          $._macro_declaration_specifiers,
+          $._declaration_modifiers,
+          $._guarded_type_specifiers,
+        ],
+        [$.declaration, $.type_definition, $._macro_declaration_specifiers, $._declaration_modifiers],
+        [$.function_definition, $._macro_declaration_specifiers, $._declaration_modifiers],
+        [$._implicit_function_name, $._macro_object_call],
+        [
+          $.function_definition,
+          $._macro_declaration_specifiers,
+          $._declaration_modifiers,
+          $._statement_empty_declaration,
+          $._macro_object_declaration,
+        ],
+        [$._parameter_pointer_declarator, $.abstract_pointer_declarator],
+        [$.parameter_declaration],
+        [$._implicit_function_name, $._type_name_specifier, $.expression],
+        [$._statement_declaration_declarator, $._value_initializer_name],
+        [$._statement_function_definition, $._initialized_declarator],
+        [$._declaration_declarator, $._statement_declaration_declarator, $._value_initializer_name],
+        [$._declarator, $._declaration_declarator, $._macro_declaration_declarator],
+        [$._declaration_declarator, $._macro_declaration_declarator],
+        [$._ordinary_item, $._guarded_initialized_declarator],
+        [$._macro_declaration_declarator, $._value_initializer_name],
+        [$.function_definition, $._initialized_declarator],
+        [$._conditional_function_definition, $._initialized_declarator],
+        [$._declaration_declarator, $._value_initializer_name],
+        [$.function_definition, $._old_style_function_definition, $._ordinary_item],
+        [$._old_style_pointer_declarator],
+        [sym('_function_declarator_with_directives'), sym('_ordinary_item')],
+        [sym('_statement_function_declarator_with_directives'), sym('_statement_ordinary_item')],
+        [sym('_statement_function_definition'), sym('_statement_ordinary_item')],
+        [sym('function_definition'), sym('_ordinary_item')],
+        [sym('_conditional_function_definition'), sym('_ordinary_item')],
         [sym('preproc_argument_list'), sym('_raw_string_type_argument')],
         [sym('_preproc_expression'), sym('_type_name_specifier')],
         [sym('preproc_argument_list'), sym('_string')],
@@ -528,22 +1054,7 @@ module.exports = Object.assign(
         ],
         [$.declaration, $._declaration_modifiers, $._guarded_type_specifiers],
         [$._declaration_modifiers, $._guarded_type_specifiers],
-        // Required by derived C++ declarations although unnecessary in C alone.
-        [
-          $._macro_declaration_specifiers,
-          $._declaration_modifiers,
-          $._guarded_type_specifiers,
-          $._empty_declaration,
-          $._statement_empty_declaration,
-        ],
         [$._macro_declaration_specifiers, $._declaration_modifiers, $._guarded_type_specifiers],
-        // Required by derived C++ declarations although unnecessary in C alone.
-        [
-          $._macro_declaration_specifiers,
-          $._declaration_modifiers,
-          $._guarded_type_specifiers,
-          $._statement_empty_declaration,
-        ],
         [$._string, $._raw_string_type_argument],
         [
           $._conditional_function_specifiers,
@@ -591,6 +1102,19 @@ module.exports = Object.assign(
         [sym('preproc_elif_in_statement'), sym('preproc_elif_in_initializer_list')],
         [sym('preproc_elifdef_in_statement'), sym('preproc_elifdef_in_initializer_list')],
         [$.type_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
+        [
+          $._header_macro_name,
+          $._implicit_function_name,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $.macro_type_specifier,
+        ],
+        [$._implicit_function_name, $.type_specifier, $.macro_type_specifier],
+        [$._old_style_parameter, $._last_old_style_parameter, $._declaration_modifiers],
+        [$.parameter_list],
+        [$._implicit_parameter_list, $.parameter_list],
+        [$._implicit_parameter_list, $.type_specifier],
         [$.va_arg_expression, $.expression],
         [$.type_definition, $._declaration_modifiers],
         [$._statement_declaration_modifiers, $._statement_empty_declaration],
@@ -664,27 +1188,6 @@ module.exports = Object.assign(
         [$._known_annotation_type_specifier, $.type_specifier, $._sized_bit_int_specifier],
         [$._known_annotation_type_specifier, $.type_specifier],
         // Unnecessary in C alone; derived C++ declarations inherit them.
-        [sym('type_definition'), sym('_annotation_type_specifier'), sym('type_specifier'), sym('sized_type_specifier')],
-        [
-          sym('type_definition'),
-          sym('_annotation_type_specifier'),
-          sym('type_specifier'),
-          sym('_sized_bit_int_specifier'),
-        ],
-        [sym('type_definition'), sym('_annotation_type_specifier'), sym('type_specifier')],
-        [
-          sym('_statement_type_definition'),
-          sym('_annotation_type_specifier'),
-          sym('type_specifier'),
-          sym('sized_type_specifier'),
-        ],
-        [
-          sym('_statement_type_definition'),
-          sym('_annotation_type_specifier'),
-          sym('type_specifier'),
-          sym('_sized_bit_int_specifier'),
-        ],
-        [sym('_statement_type_definition'), sym('_annotation_type_specifier'), sym('type_specifier')],
         [
           sym('_conditional_function_specifiers'),
           sym('_declaration_specifiers'),
@@ -692,19 +1195,7 @@ module.exports = Object.assign(
           sym('_statement_empty_declaration'),
         ],
         [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_statement_empty_declaration')],
-        [sym('type_definition'), sym('type_specifier')],
-        [sym('_statement_type_definition'), sym('type_specifier'), sym('sized_type_specifier')],
-        [sym('_statement_type_definition'), sym('type_specifier'), sym('_sized_bit_int_specifier')],
-        [sym('type_definition'), sym('type_specifier'), sym('sized_type_specifier')],
-        [sym('type_definition'), sym('type_specifier'), sym('_sized_bit_int_specifier')],
-        [sym('_type_declarator'), sym('sized_type_specifier')],
-        [sym('macro_specifier'), sym('expression')],
         [sym('_statement_type_definition'), sym('_statement_declaration_modifiers')],
-        [sym('_statement_type_definition'), sym('type_specifier')],
-        [sym('type_definition'), sym('_type_declarator')],
-        [sym('type_definition'), sym('sized_type_specifier')],
-        [sym('type_definition'), sym('_sized_bit_int_specifier')],
-        [sym('storage_class_specifier'), sym('expression')],
         [sym('_declaration_specifiers')],
       ],
 
@@ -750,6 +1241,9 @@ module.exports = Object.assign(
         sym('_gnu_suffix_start'),
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
+        sym('_old_style_declarations_start'),
+        sym('_typed_old_style_declarations_start'),
+        sym('_old_style_body_semicolon'),
       ],
 
       mergeableExternals: () => [
@@ -834,6 +1328,207 @@ module.exports = Object.assign(
 
       rules: {
         translation_unit: ($) => repeat($._top_level_item),
+
+        header_macro_invocation: ($) => headerInvocation($, $._header_macro_name, -10),
+        _header_line_invocation: ($) => seq($.header_macro_invocation, alias(token(/\r\n?|\n\r?/), '\n')),
+        _header_split_invocation: ($) => headerInvocation($, $._header_split_name, 1),
+        _header_invocation_successor: ($) =>
+          prec.dynamic(
+            30,
+            seq(
+              alias($._header_split_invocation, $.header_macro_invocation),
+              optional(alias(token(/\r\n?|\n\r?/), '\n')),
+              repeat(
+                choice(
+                  $._nonconditional_directive,
+                  alias(sym('preproc_if_in_header'), sym('preproc_if')),
+                  alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef'))
+                )
+              ),
+              choice(
+                $.declaration,
+                $.function_definition,
+                alias($._old_style_function_definition, $.function_definition),
+                alias($._conditional_function_definition, $.function_definition),
+                $.type_definition,
+                alias($._macro_modified_declaration, $.declaration),
+                alias($._conditional_declaration, $.declaration),
+                alias($._header_following_call_statement, $.expression_statement)
+              )
+            )
+          ),
+        _macro_return_type: ($) =>
+          prec.dynamic(
+            4,
+            seq(
+              field('name', choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier))),
+              choice(
+                seq('(', field('type', $.type_descriptor), ')'),
+                field('arguments', alias($._raw_string_macro_type_arguments, $.argument_list))
+              )
+            )
+          ),
+        _macro_return_declaration: ($) =>
+          declarationRule(
+            $,
+            field('type', alias($._macro_return_type, $.macro_type_specifier)),
+            $._declaration_modifiers,
+            false
+          ),
+        _macro_return_definition: ($) =>
+          prec.dynamic(
+            20,
+            seq(
+              field('type', alias($._macro_return_type, $.macro_type_specifier)),
+              choice(field('declarator', $._declarator), $._function_declarator_with_directives),
+              repeat(sym('_declaration_directive')),
+              field('body', $.compound_statement)
+            )
+          ),
+        _header_explicit_function_definition: ($) =>
+          ordinaryFunctionDefinition($, declarationSpecifiers($, true), sym('_function_declarator_with_directives')),
+        _header_raw_name: ($) => prec.dynamic(8, $.identifier),
+        _header_raw_statement: ($) =>
+          prec.dynamic(12, seq(alias($._header_following_raw_call, $.call_expression), ';')),
+        _header_following_call_statement: ($) =>
+          seq(choice($.call_expression, alias($._header_following_raw_call, $.call_expression)), ';'),
+        _header_following_keyword_arguments: ($) =>
+          seq(
+            '(',
+            choice(
+              alias($.primitive_type, $.identifier),
+              seq(
+                repeat(seq(optional($._header_call_operand), ',')),
+                $._header_keyword_operand,
+                repeat(seq(',', optional($._header_call_operand)))
+              )
+            ),
+            ')'
+          ),
+        _header_call_operand: ($) =>
+          choice($.expression, alias($._explicit_macro_type_argument, $.type_descriptor), $._header_keyword_operand),
+        _header_keyword_operand: ($) =>
+          choice(alias(choice('struct', 'union', 'enum'), $.identifier), $._header_keyword_content),
+        _header_keyword_content: ($) =>
+          seq(repeat($._header_following_piece), $._header_keyword_evidence, repeat($._header_following_piece)),
+        _header_keyword_evidence: ($) =>
+          choice(
+            alias(choice('sizeof', '_Generic'), $.identifier),
+            alias($._header_extra_token_keyword, $.identifier),
+            alias($._header_following_keyword_arguments, $.argument_list),
+            seq(optional($._header_bracket_base), '[', $._header_keyword_content, ']'),
+            seq('{', $._header_keyword_content, '}')
+          ),
+        _header_bracket_base: ($) =>
+          seq(
+            choice($.identifier, $.parenthesized_expression, alias($._header_token_group, $.argument_list)),
+            repeat(
+              choice(
+                $._header_other_group,
+                seq('[', $.expression, ']'),
+                alias($._header_token_group, $.argument_list),
+                seq(choice('.', '->'), $.identifier)
+              )
+            )
+          ),
+        _header_following_piece: ($) => choice($._header_raw_piece, alias($._header_extra_token_keyword, $.identifier)),
+        _header_following_raw_call: ($) =>
+          choice(
+            seq(
+              field('function', $._header_split_name),
+              field('arguments', alias($._header_token_arguments, $.argument_list))
+            ),
+            seq(
+              field('function', $._header_raw_name),
+              field(
+                'arguments',
+                choice(
+                  prec.dynamic(24, $.argument_list),
+                  alias(prec.dynamic(-2, $._header_following_keyword_arguments), $.argument_list)
+                )
+              )
+            )
+          ),
+        _header_macro_name: ($) => $.identifier,
+        _header_split_name: ($) => prec.dynamic(-8, $.identifier),
+        _header_wrapped_definition: ($) =>
+          seq('(', alias($._header_explicit_function_definition, $.function_definition), ')'),
+        _header_token_arguments: ($) => prec.dynamic(-4, $._header_token_group),
+        _header_token_keyword: () =>
+          prec.dynamic(
+            20,
+            choice(
+              'break',
+              'continue',
+              'do',
+              'else',
+              'for',
+              'goto',
+              'if',
+              'return',
+              'switch',
+              'while',
+              'struct',
+              'union',
+              'enum'
+            )
+          ),
+        // Filled from the completed grammar in prepareCGrammar.
+        _header_extra_token_keyword: () => 'case',
+        _header_token_group: ($) =>
+          seq('(', optional($._header_token_argument), repeat(seq(',', optional($._header_token_argument))), ')'),
+        _header_other_group: ($) =>
+          seq('[', optional($._header_token_argument), repeat(seq(',', optional($._header_token_argument))), ']'),
+        _header_loose_delimiter: () => prec.dynamic(-50, alias(choice('{', '}', '[', ']'), sym('preproc_arg'))),
+        _header_brace_group: ($) => prec.dynamic(-40, seq('{', repeat($._header_raw_piece), '}')),
+        ...preprocIf('_in_raw_macro_group', () => sym('_header_raw_piece'), -1),
+        _header_raw_piece: ($) =>
+          choice(
+            $._nonconditional_directive,
+            alias(sym('preproc_if_in_raw_macro_group'), sym('preproc_if')),
+            alias(sym('preproc_ifdef_in_raw_macro_group'), sym('preproc_ifdef')),
+            // oxlint-disable-next-line no-useless-escape -- The generator uses Rust regex character classes.
+            alias(token(prec(-3, /[^\s{}()\[\]"'\/]+/)), $.preproc_arg),
+            '/',
+            $.string_literal,
+            $.char_literal,
+            $.raw_string_literal,
+            seq('(', repeat($._header_raw_piece), ')'),
+            seq('[', repeat($._header_raw_piece), ']'),
+            $._header_brace_group
+          ),
+        _header_token_call: ($) =>
+          seq(
+            choice($.identifier, alias($._header_token_keyword, $.identifier)),
+            alias($._header_token_group, $.argument_list)
+          ),
+        _header_token_argument: ($) =>
+          repeat1(
+            choice(
+              seq(alias('_Generic', $.identifier), alias($._header_token_group, $.argument_list)),
+              seq(alias('sizeof', $.identifier), alias($._header_token_group, $.argument_list)),
+              $._header_token_call,
+              $.field_designator,
+              $._nonconditional_directive,
+              $.identifier,
+              $.number_literal,
+              $.string_literal,
+              $.char_literal,
+              $.raw_string_literal,
+              alias($.primitive_type, $.identifier),
+              alias($._header_token_keyword, $.identifier),
+              prec.dynamic(-20, alias($._header_extra_token_keyword, $.identifier)),
+              alias(choice('sizeof', '_Generic'), $.identifier),
+              // oxlint-disable-next-line no-useless-escape -- The generator uses Rust regex character classes.
+              alias(token(prec(-2, /[!%&*+\-./:;<=>?\[\]^|~]+/)), $.preproc_arg),
+              alias(token('##'), $.preproc_arg),
+              alias(token.immediate(/[ \t]*#/), $.preproc_arg),
+              alias($._header_token_group, $.argument_list),
+              $._header_other_group,
+              $._header_brace_group,
+              $._header_loose_delimiter
+            )
+          ),
 
         _top_level_item: ($) => headerItem($, $._top_level_statement),
 
@@ -976,7 +1671,7 @@ module.exports = Object.assign(
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
         ...preprocIf('_in_enumerator_list', () => sym('_enumerator_list_item')),
-        ...preprocIf('_in_enumerator_directives', () => sym('_enumerator_directive')),
+        ...preprocIf('_in_enumerator_directives', () => sym('_declaration_directive')),
         ...preprocIf(
           '_in_enumerator_list_no_comma',
           () =>
@@ -1009,7 +1704,7 @@ module.exports = Object.assign(
             alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef'))
           ),
 
-        _enumerator_directive: ($) =>
+        _declaration_directive: ($) =>
           choice(
             $.preproc_call,
             $.preproc_include,
@@ -1019,7 +1714,7 @@ module.exports = Object.assign(
             alias(sym('preproc_ifdef_in_enumerator_directives'), sym('preproc_ifdef'))
           ),
 
-        _enumerator_directives: ($) => prec.right(repeat1($._enumerator_directive)),
+        _enumerator_directives: ($) => prec.right(repeat1($._declaration_directive)),
 
         _preproc_newline: () => token.immediate(/\r?\n/),
 
@@ -1081,9 +1776,63 @@ module.exports = Object.assign(
         },
 
         function_definition: ($) =>
-          functionDefinitionRule($, functionDefinitionSpecifiers($, declarationSpecifiers($, true)), false),
+          choice(
+            ordinaryFunctionDefinition($, declarationSpecifiers($, true), sym('_function_declarator_with_directives')),
+            prec.dynamic(
+              4,
+              seq(
+                choice(
+                  optional($.storage_class_specifier),
+                  seq(
+                    choice($.storage_class_specifier, $.attribute_specifier),
+                    repeat(choice($.storage_class_specifier, $.attribute_specifier))
+                  )
+                ),
+                choice(
+                  field('declarator', alias($._implicit_function_declarator, $.function_declarator)),
+                  $._implicit_function_declarator_with_directives
+                ),
+                choice(field('body', $.compound_statement), $._implicit_old_style_body)
+              )
+            )
+          ),
+        _implicit_old_style_body: ($) =>
+          seq(
+            sym('_old_style_declarations_start'),
+            repeat(seq(repeat(sym('_declaration_directive')), alias($._old_style_parameter, $.declaration))),
+            repeat(sym('_declaration_directive')),
+            alias($._last_old_style_parameter, $.declaration),
+            repeat(sym('_declaration_directive')),
+            field('body', $.compound_statement)
+          ),
+        _typed_old_style_body: ($) =>
+          seq(
+            sym('_typed_old_style_declarations_start'),
+            repeat1(seq($.declaration, repeat(sym('_declaration_directive')))),
+            field('body', $.compound_statement)
+          ),
+        _old_style_parameter: ($) => oldStyleParameterDeclaration($, ';'),
+        _last_old_style_parameter: ($) => oldStyleParameterDeclaration($, alias(sym('_old_style_body_semicolon'), ';')),
+        _implicit_function_declarator_with_directives: ($) =>
+          declaratorWithDirectives(alias($._implicit_function_declarator, $.function_declarator)),
+        _implicit_function_declarator: ($) =>
+          seq(
+            field('declarator', $._implicit_function_name),
+            field('parameters', choice(alias($._implicit_parameter_list, $.parameter_list), $.parameter_list))
+          ),
+        _implicit_function_name: ($) =>
+          choice($._header_macro_name, alias($._implicit_parenthesized_name, $.parenthesized_declarator)),
+        _implicit_parenthesized_name: ($) => seq('(', field('declarator', $._implicit_function_name), ')'),
+        _implicit_parameter_list: ($) => seq('(', commaSep($.identifier), ')'),
         _statement_function_definition: ($) =>
-          functionDefinitionRule($, functionDefinitionSpecifiers($, $._statement_declaration_specifiers), false),
+          ordinaryFunctionDefinition(
+            $,
+            $._statement_declaration_specifiers,
+            sym('_statement_function_declarator_with_directives')
+          ),
+        _function_declarator_with_directives: ($) => declaratorWithDirectives($._declaration_declarator),
+        _statement_function_declarator_with_directives: ($) =>
+          declaratorWithDirectives($._statement_declaration_declarator),
         _old_style_function_definition: ($) =>
           functionDefinitionRule($, functionDefinitionSpecifiers($, declarationSpecifiers($, true)), true),
 
@@ -1092,9 +1841,12 @@ module.exports = Object.assign(
             'declarator',
             choice(
               alias($._old_style_function_declarator, $.function_declarator),
-              alias($._old_style_pointer_declarator, $.pointer_declarator)
+              alias($._old_style_pointer_declarator, $.pointer_declarator),
+              alias($._old_style_parenthesized_declarator, $.parenthesized_declarator)
             )
           ),
+
+        _old_style_parenthesized_declarator: ($) => parenthesizedDeclaratorRule($, $._old_style_declarator),
 
         _old_style_pointer_declarator: ($) =>
           prec.dynamic(
@@ -1115,7 +1867,7 @@ module.exports = Object.assign(
                     $._conditional_macro_specifier
                   )
                 ),
-                field('declarator', alias($._old_style_declarator, $._declarator))
+                field('declarator', $._old_style_declarator)
               )
             )
           ),
@@ -1131,20 +1883,28 @@ module.exports = Object.assign(
             repeat(choice($._non_macro_declaration_modifiers, $._conditional_macro_specifier))
           ),
 
-        _declaration_declarators: () => commaSep1(sym('_ordinary_item')),
-        _ordinary_item: ($) => field('declarator', declarationItems($).item),
+        _declaration_declarators: () => declaratorList(sym('_ordinary_item')),
+        _ordinary_item: ($) => seq(field('declarator', declarationItems($).item), repeat(declarationDirectiveTail())),
         // A list with an initialized item cannot be a call, so every item of it keeps the marked group's precedence.
         _statement_declaration_declarators: ($) =>
           choice(
-            commaSep1(sym('_statement_ordinary_item')),
+            declaratorList(sym('_statement_ordinary_item')),
             seq(
-              repeat(seq(sym('_ordinary_item'), ',')),
+              repeat(
+                seq(sym('_ordinary_item'), ',', repeat(choice(sym('_declaration_directive'), $.attribute_specifier)))
+              ),
               field('declarator', $.init_declarator),
-              repeat(seq(',', sym('_ordinary_item')))
+              repeat(declarationDirectiveTail()),
+              repeat(
+                seq(',', repeat(choice(sym('_declaration_directive'), $.attribute_specifier)), sym('_ordinary_item'))
+              )
             )
           ),
         _statement_ordinary_item: ($) =>
-          field('declarator', declarationItems($, $._statement_declaration_declarator).item),
+          seq(
+            field('declarator', declarationItems($, $._statement_declaration_declarator).item),
+            repeat(declarationDirectiveTail())
+          ),
 
         // A marker macro after a built-in type, as `CALLBACK` in `void CALLBACK f(void)`. A type named by an identifier is
         // left out, since `T M x` would otherwise read every two-word declaration two ways.
@@ -1566,12 +2326,134 @@ module.exports = Object.assign(
             'declarator',
             choice(
               $.attributed_declarator,
+              alias($._parameter_attributed_with_directive, $.attributed_declarator),
+              alias($._parameter_pointer_with_directive, $.pointer_declarator),
               alias($._parameter_pointer_declarator, $.pointer_declarator),
               alias($._parameter_function_declarator, $.function_declarator),
+              alias($._parameter_function_with_directive, $.function_declarator),
               $.array_declarator,
+              alias($._parameter_array_with_directive, $.array_declarator),
               $.parenthesized_declarator,
+              alias($._parameter_parenthesized_declarator, $.parenthesized_declarator),
               $.identifier,
               alias(VA_ARG_KEYWORDS, $.identifier)
+            )
+          ),
+
+        _parameter_attributed_with_directive: ($) => {
+          const attribute = choice($.attribute_declaration, $.attribute_specifier);
+          return seq(
+            choice(
+              seq(field('declarator', $._parameter_suffix_with_directive), repeat($._nonconditional_directive)),
+              seq(
+                field('declarator', $._parameter_suffix_plain),
+                repeat($.attribute_specifier),
+                repeat1($._nonconditional_directive)
+              )
+            ),
+            attribute,
+            repeat(seq(repeat($._nonconditional_directive), attribute))
+          );
+        },
+
+        _parameter_suffix_plain: ($) =>
+          choice(
+            $.identifier,
+            alias(VA_ARG_KEYWORDS, $.identifier),
+            $.parenthesized_declarator,
+            $.array_declarator,
+            $.function_declarator,
+            alias($._parameter_function_declarator, $.function_declarator),
+            alias($._parameter_plain_attributed_suffix, $.attributed_declarator)
+          ),
+        _parameter_plain_attributed_suffix: ($) =>
+          seq(field('declarator', $._parameter_suffix_plain), repeat1($.attribute_declaration)),
+        _parameter_suffix_with_directive: ($) =>
+          choice(
+            alias($._parameter_attributed_with_directive, $.attributed_declarator),
+            alias($._parameter_parenthesized_declarator, $.parenthesized_declarator),
+            alias($._parameter_array_with_directive, $.array_declarator),
+            alias($._parameter_function_with_directive, $.function_declarator)
+          ),
+        _parameter_declarator_with_directive: ($) =>
+          choice($._parameter_suffix_with_directive, alias($._parameter_pointer_with_directive, $.pointer_declarator)),
+        _parameter_function_with_directive: ($) =>
+          prec.right(
+            2,
+            seq(
+              choice(
+                seq(field('declarator', $._parameter_suffix_plain), repeat1($._nonconditional_directive)),
+                seq(field('declarator', $._parameter_suffix_with_directive), repeat($._nonconditional_directive))
+              ),
+              field('parameters', $.parameter_list),
+              optional($.gnu_asm_expression),
+              repeat($.attribute_specifier)
+            )
+          ),
+
+        _parameter_array_with_directive: ($) =>
+          prec.dynamic(
+            3,
+            seq(
+              choice(
+                seq(field('declarator', $._parameter_suffix_plain), repeat1($._nonconditional_directive)),
+                seq(
+                  field(
+                    'declarator',
+                    choice(
+                      alias($._parameter_attributed_with_directive, $.attributed_declarator),
+                      alias($._parameter_parenthesized_declarator, $.parenthesized_declarator),
+                      alias($._parameter_array_with_directive, $.array_declarator),
+                      alias($._parameter_function_with_directive, $.function_declarator)
+                    )
+                  ),
+                  repeat($._nonconditional_directive)
+                )
+              ),
+              '[',
+              repeat(choice($.type_qualifier, 'static')),
+              field('size', optional(choice($.expression, '*'))),
+              ']'
+            )
+          ),
+
+        _parameter_parenthesized_declarator: ($) =>
+          prec.dynamic(
+            3,
+            choice(
+              seq(
+                '(',
+                optional($.ms_call_modifier),
+                repeat1($._nonconditional_directive),
+                field('declarator', $._parameter_declarator),
+                repeat($._nonconditional_directive),
+                ')'
+              ),
+              seq(
+                '(',
+                optional($.ms_call_modifier),
+                field('declarator', $._parameter_declarator),
+                repeat1($._nonconditional_directive),
+                ')'
+              ),
+              seq('(', field('declarator', $._parameter_declarator_with_directive), ')')
+            )
+          ),
+        _parameter_pointer_with_directive: ($) =>
+          seq(
+            ...pointerDeclaratorHead($),
+            repeat(pointerDeclaratorModifier($)),
+            choice(
+              seq(
+                repeat1(
+                  seq(
+                    $._nonconditional_directive,
+                    repeat(choice($.attribute_declaration, $.ms_pointer_modifier, pointerDeclaratorModifier($)))
+                  )
+                ),
+                field('declarator', $._parameter_declarator)
+              ),
+              field('declarator', $._parameter_declarator_with_directive)
             )
           ),
 
@@ -1585,6 +2467,7 @@ module.exports = Object.assign(
             seq(
               ...pointerDeclaratorHead($),
               repeat(modifier),
+              repeat(sym('_nonconditional_directive')),
               choice(
                 field('declarator', $._parameter_declarator),
                 seq(
@@ -1716,7 +2599,8 @@ module.exports = Object.assign(
           prec.dynamic(PREC.PAREN_DECLARATOR, parenthesizedDeclaratorRule($, $._field_declarator)),
         parenthesized_type_declarator: ($) =>
           prec.dynamic(PREC.PAREN_DECLARATOR, parenthesizedDeclaratorRule($, $._type_declarator)),
-        abstract_parenthesized_declarator: ($) => prec(1, parenthesizedDeclaratorRule($, $._abstract_declarator)),
+        abstract_parenthesized_declarator: ($) =>
+          prec.dynamic(PREC.PAREN_DECLARATOR, prec(1, parenthesizedDeclaratorRule($, $._abstract_declarator))),
 
         attributed_declarator: ($) =>
           seq(field('declarator', $._unattributed_declarator), repeat1($.attribute_declaration)),
@@ -1875,7 +2759,11 @@ module.exports = Object.assign(
           prec.right(
             2,
             seq(
-              field('declarator', $._declarator),
+              field(
+                'declarator',
+                choice($._declarator, alias($._parameter_parenthesized_declarator, $.parenthesized_declarator))
+              ),
+              repeat($._nonconditional_directive),
               field('parameters', $.parameter_list),
               optional($.gnu_asm_expression),
               repeat($.attribute_specifier)
@@ -1887,7 +2775,13 @@ module.exports = Object.assign(
         function_type_declarator: ($) =>
           prec(1, seq(field('declarator', $._type_declarator), field('parameters', $.parameter_list))),
         abstract_function_declarator: ($) =>
-          prec(1, seq(field('declarator', optional($._abstract_declarator)), field('parameters', $.parameter_list))),
+          prec(
+            1,
+            choice(
+              seq(field('declarator', $._abstract_declarator), field('parameters', $.parameter_list)),
+              prec.dynamic(PREC.PAREN_DECLARATOR - 1, field('parameters', $.parameter_list))
+            )
+          ),
 
         _old_style_function_declarator: ($) =>
           seq(
@@ -2196,14 +3090,45 @@ module.exports = Object.assign(
 
         variadic_parameter: () => '...',
 
+        ...conditionalParameters({
+          item: seq(
+            repeat(sym('_nonconditional_directive')),
+            choice(sym('parameter_declaration'), sym('variadic_parameter'))
+          ),
+          separator: seq(repeat(sym('_nonconditional_directive')), ','),
+          open: sym('_parameter_if'),
+          elif: seq(repeat(sym('_nonconditional_directive')), sym('_parameter_elif')),
+          else: seq(repeat(sym('_nonconditional_directive')), preprocessor('else')),
+          close: seq(repeat(sym('_nonconditional_directive')), preprocessor('endif')),
+          allowEmpty: true,
+          branchName: 'preproc_parameter_group',
+          conflictOwner: 'parameter_list',
+        }),
+        _nonconditional_directive: ($) =>
+          choice($.preproc_call, $.preproc_include, $.preproc_def, $.preproc_function_def),
+        _parameter_if: ($) =>
+          choice(
+            seq(preprocessor('if'), $._preproc_expression, alias(token(/\r\n?|\n\r?/), '\n')),
+            seq(choice(preprocessor('ifdef'), preprocessor('ifndef')), $.identifier)
+          ),
+        _parameter_elif: ($) =>
+          choice(
+            seq(preprocessor('elif'), $._preproc_expression, alias(token(/\r\n?|\n\r?/), '\n')),
+            seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), $.identifier)
+          ),
         parameter_list: ($) =>
-          seq('(', choice(commaSep(choice($.parameter_declaration, $.variadic_parameter)), $.compound_statement), ')'),
+          seq(
+            '(',
+            choice(seq(optional($._conditional_parameters), repeat($._nonconditional_directive)), $.compound_statement),
+            ')'
+          ),
         _old_style_parameter_list: ($) =>
           seq('(', commaSep1(choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier), $.variadic_parameter)), ')'),
 
         parameter_declaration: ($) =>
           seq(
             sym('_parameter_declaration_specifiers'),
+            repeat(sym('_nonconditional_directive')),
             choice(
               seq(
                 field('declarator', choice($._parameter_declarator, $._macro_case_parameter_declarator)),
@@ -2239,7 +3164,8 @@ module.exports = Object.assign(
             $.case_statement,
             alias($._file_attributed_statement, $.attributed_statement),
             $.labeled_statement,
-            ...unlabeledStatements($)
+            $.macro_block_statement,
+            ...unlabeledStatements($, false)
           ),
         // File scope admits only an attribute declaration (`[[...]];`) as an attributed statement, so
         // `[[deprecated]] DEF(f) { ... }` stays a macro-generated function definition.
@@ -2252,7 +3178,7 @@ module.exports = Object.assign(
             $.case_statement,
             alias($._file_attributed_statement, $.attributed_statement),
             $.labeled_statement,
-            $.compound_statement,
+            $.macro_block_statement,
             alias($._top_level_expression_statement, $.expression_statement),
             $.if_statement,
             $.defer_statement,
@@ -2375,18 +3301,15 @@ module.exports = Object.assign(
         _single_attributed_body_statement: ($) => $._single_unattributed_non_case_statement,
 
         case_statement: ($) =>
-          prec.dynamic(
-            1,
-            seq(
-              repeat($.attribute_declaration),
-              choice(
-                seq('case', field('value', $.expression), optional(seq('...', field('end_value', $.expression)))),
-                'default'
-              ),
-              ':',
-              repeat($._case_statement_item),
-              optional(alias($._case_label_tail, $.statement))
-            )
+          seq(
+            repeat($.attribute_declaration),
+            choice(
+              seq('case', field('value', $.expression), optional(seq('...', field('end_value', $.expression)))),
+              'default'
+            ),
+            ':',
+            repeat($._case_statement_item),
+            optional(alias($._case_label_tail, $.statement))
           ),
 
         _case_statement_item: ($) =>
@@ -2670,7 +3593,7 @@ module.exports = Object.assign(
 
         gnu_asm_expression: ($) =>
           prec(
-            PREC.CALL,
+            0,
             seq(
               choice('asm', '__asm__', '__asm'),
               repeat($.gnu_asm_qualifier),
@@ -2963,11 +3886,12 @@ module.exports = Object.assign(
         _leading_marker_preproc_ifdef: ($) =>
           conditionalMacroRule($, sym('_leading_conditional_marker_ifdef'), sym('_leading_conditional_marker_ifndef')),
 
+        _macro_type_name: ($) => $.identifier,
         macro_type_specifier: ($) =>
           prec.dynamic(
             -1,
             seq(
-              field('name', choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier))),
+              field('name', choice($._macro_type_name, alias(VA_ARG_KEYWORDS, $.identifier))),
               choice(
                 seq('(', field('type', $.type_descriptor), ')'),
                 field('arguments', alias($._raw_string_macro_type_arguments, $.argument_list))
@@ -3059,11 +3983,39 @@ function* keywordStrings(node) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'_empty_declaration' | '_old_style_function_definition' | 'declaration' | 'function_definition' | 'linkage_specification' | 'preproc_call' | 'preproc_def' | 'preproc_function_def' | 'preproc_include' | 'type_definition'>} $
- * @param {import('./types/treeSitterDsl').Rule} statement
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'argument_list' | '_header_token_arguments' | '_header_wrapped_definition'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} name
+ * @param {number} precedence
+ */
+function headerInvocation($, name, precedence) {
+  return prec.dynamic(
+    precedence,
+    seq(
+      field('name', name),
+      field(
+        'arguments',
+        choice(
+          $.argument_list,
+          alias($._header_token_arguments, $.argument_list),
+          alias($._header_wrapped_definition, $.argument_list)
+        )
+      )
+    )
+  );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'header_macro_invocation' | '_empty_declaration' | '_old_style_function_definition' | 'declaration' | 'function_definition' | 'linkage_specification' | 'preproc_call' | 'preproc_def' | 'preproc_function_def' | 'preproc_include' | 'type_definition'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} statement
  */
 function headerItem($, statement) {
   return choice(
+    alias(sym('_macro_return_definition'), $.function_definition),
+    alias(sym('_macro_return_declaration'), $.declaration),
+    sym('_header_invocation_successor'),
+    sym('_header_line_invocation'),
+    alias(sym('_header_raw_statement'), sym('expression_statement')),
+    $.header_macro_invocation,
     $.function_definition,
     alias($._old_style_function_definition, $.function_definition),
     alias(sym('_conditional_function_definition'), $.function_definition),
@@ -3089,8 +4041,8 @@ function headerItem($, statement) {
  * Ranks a trailing parameter annotation against a leading marker (-2) that reads `int *A B` the other way: an
  * annotation named like a macro (`char **argv UNUSED`) outranks it, and any other name ranks below it
  * (`int *CC pointer`), since macro definitions are unknown.
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'identifier' | '_macro_case_identifier'>} $
- * @param {(name: import('./types/treeSitterDsl').Rule) => import('./types/treeSitterDsl').Rule} annotation
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | '_macro_case_identifier'>} $
+ * @param {(name: import('@willbooster/web-tree-sitter/dsl').Rule) => import('@willbooster/web-tree-sitter/dsl').Rule} annotation
  */
 function trailingAnnotationRule($, annotation) {
   return choice(
@@ -3101,9 +4053,9 @@ function trailingAnnotationRule($, annotation) {
 
 /**
  * A leading marker with arguments in a parameter's pointer declarator.
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'_parameter_macro_argument_list' | 'argument_list'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_macro_argument_list' | 'argument_list'>} $
  * @param {number} precedence
- * @param {import('./types/treeSitterDsl').Rule} name
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} name
  */
 function leadingMacroCallRule($, precedence, name) {
   return prec.dynamic(
@@ -3143,7 +4095,7 @@ function identifierExcept(words, first, rest) {
 
 /**
  * Build declaration specifiers, optionally retaining real types after a braced group guard.
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'_declaration_specifiers' | '_declaration_modifiers' | 'type_specifier' | '_non_macro_declaration_modifiers'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_declaration_specifiers' | '_declaration_modifiers' | 'type_specifier' | '_non_macro_declaration_modifiers'>} $
  * @param {boolean} [braced=false] Enable the guard for declaration owners; parameter and annotation readers keep it off.
  * @param {boolean | 'parameter'} [marked=false] Accept a marker after a built-in type, macro-cased only in parameters.
  */
@@ -3162,10 +4114,42 @@ function declarationSpecifiers($, braced = false, marked = false) {
   return braced ? choice(sym('_marked_declaration_specifiers'), specifiers) : specifiers;
 }
 
+/** @param {Parameters<typeof conditionalList>[1]} options */
+function conditionalParameters(options) {
+  const rules = conditionalList('_conditional_parameters', options);
+  return {
+    ...Object.fromEntries(Object.entries(rules).map(([name, build]) => [name, wrapConditionalParameterRule(build)])),
+    _conditional_parameters: wrapConditionalParameterRule(rules._conditional_parameters),
+  };
+}
+
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'comment' | 'pragma_operator' | 'preproc_arg'>} $
- * @param {import('./types/treeSitterDsl').Rule} directive
- * @param {import('./types/treeSitterDsl').Rule} argument
+ * @param {($: Record<string, import('@willbooster/web-tree-sitter/dsl').SymbolRule<string>>) => import('@willbooster/web-tree-sitter/dsl').Rule} build
+ * @returns {($: Record<string, import('@willbooster/web-tree-sitter/dsl').SymbolRule<string>>) => import('@willbooster/web-tree-sitter/dsl').Rule}
+ */
+function wrapConditionalParameterRule(build) {
+  return ($) => parameterDirectivesBeforeGroups(build($));
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} rule
+ * @returns {import('@willbooster/web-tree-sitter/dsl').Rule}
+ */
+function parameterDirectivesBeforeGroups(rule) {
+  // Keep directives preceding an aliased branch outside the branch's source range.
+  if (rule.type === 'ALIAS' && rule.value === 'preproc_parameter_group') {
+    return seq(repeat(sym('_nonconditional_directive')), rule);
+  }
+  if (rule.type === 'SEQ' || rule.type === 'CHOICE') {
+    return { ...rule, members: rule.members.map(parameterDirectivesBeforeGroups) };
+  }
+  return rule;
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'comment' | 'pragma_operator' | 'preproc_arg'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} directive
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} argument
  */
 function preprocCall($, directive, argument) {
   return seq(
@@ -3177,9 +4161,9 @@ function preprocCall($, directive, argument) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'identifier' | 'macro_specifier' | 'type_qualifier'>} $
- * @param {import('./types/treeSitterDsl').Rule} ifdef
- * @param {import('./types/treeSitterDsl').Rule} ifndef
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | 'macro_specifier' | 'type_qualifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} ifdef
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} ifndef
  */
 function conditionalMacroRule($, ifdef, ifndef) {
   return seq(
@@ -3191,8 +4175,8 @@ function conditionalMacroRule($, ifdef, ifndef) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'ms_call_modifier'>} $
- * @param {import('./types/treeSitterDsl').Rule} declarator
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
  */
 function parenthesizedDeclaratorRule($, declarator) {
   const parenthesized = seq('(', optional($.ms_call_modifier), field('declarator', declarator), ')');
@@ -3200,8 +4184,8 @@ function parenthesizedDeclaratorRule($, declarator) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'ms_based_modifier' | 'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier' | 'macro_specifier' | '_conditional_macro_specifier'>} $
- * @param {import('./types/treeSitterDsl').Rule} declarator
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_based_modifier' | 'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier' | 'macro_specifier' | '_conditional_macro_specifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
  */
 function pointerDeclaratorRule($, declarator) {
   return prec.right(
@@ -3215,7 +4199,7 @@ function pointerDeclaratorRule($, declarator) {
 
 /**
  * The tokens of a pointer declarator up to its `*` and the modifiers that only follow it.
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'ms_based_modifier' | 'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_based_modifier' | 'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier'>} $
  */
 function pointerDeclaratorHead($) {
   return [
@@ -3230,8 +4214,8 @@ function pointerDeclaratorHead($) {
 /**
  * A pointer declarator's modifier between its `*` and its declarator: a qualifier, attribute, calling convention or
  * conditional marker, or one of `markers`.
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'type_qualifier' | 'attribute_specifier' | 'ms_call_modifier' | '_conditional_macro_specifier'>} $
- * @param {...import('./types/treeSitterDsl').Rule} markers
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'type_qualifier' | 'attribute_specifier' | 'ms_call_modifier' | '_conditional_macro_specifier'>} $
+ * @param {...import('@willbooster/web-tree-sitter/dsl').Rule} markers
  */
 function pointerDeclaratorModifier($, ...markers) {
   return choice(
@@ -3244,8 +4228,8 @@ function pointerDeclaratorModifier($, ...markers) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier'>} $
- * @param {import('./types/treeSitterDsl').Rule} declarator
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
  */
 function abstractPointerDeclaratorRule($, declarator) {
   return prec.dynamic(
@@ -3264,16 +4248,71 @@ function abstractPointerDeclaratorRule($, declarator) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'_guarded_type_specifiers' | '_marked_macro_type_specifiers' | '_macro_declaration_specifiers'>} $
- * @param {import('./types/treeSitterDsl').Rule} ordinary
+ * @param {Parameters<typeof functionDefinitionRule>[0] & Parameters<typeof functionDefinitionSpecifiers>[0]} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} specifiers
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
+ */
+function ordinaryFunctionDefinition($, specifiers, declarator) {
+  return choice(
+    functionDefinitionRule($, functionDefinitionSpecifiers($, specifiers), false),
+    seq(specifiers, declarator, field('body', $.compound_statement))
+  );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_declaration_specifiers' | '_parameter_declarator' | 'attribute_specifier' | '_non_macro_declaration_modifiers'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule | string} terminator
+ */
+function oldStyleParameterDeclaration($, terminator) {
+  return seq(
+    prec.dynamic(
+      1 - PREC.PAREN_DECLARATOR,
+      choice($._parameter_declaration_specifiers, repeat1($._non_macro_declaration_modifiers))
+    ),
+    declaratorList(
+      seq(
+        field('declarator', $._parameter_declarator),
+        repeat($.attribute_specifier),
+        repeat(sym('_declaration_directive'))
+      )
+    ),
+    terminator
+  );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
+ */
+function declaratorWithDirectives(declarator) {
+  return seq(field('declarator', declarator), repeat1(declarationDirectiveTail()));
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').Rule} item */
+function declaratorList(item) {
+  return seq(item, repeat(seq(',', repeat(choice(sym('_declaration_directive'), sym('attribute_specifier'))), item)));
+}
+
+function declarationDirectiveTail() {
+  return prec.right(
+    1,
+    seq(
+      sym('_declaration_directive'),
+      repeat(choice(sym('attribute_specifier'), sym('attribute_declaration'), sym('gnu_asm_expression')))
+    )
+  );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_guarded_type_specifiers' | '_marked_macro_type_specifiers' | '_macro_declaration_specifiers'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} ordinary
  */
 function functionDefinitionSpecifiers($, ordinary) {
   return choice(ordinary, $._guarded_type_specifiers, $._marked_macro_type_specifiers, $._macro_declaration_specifiers);
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'ms_call_modifier' | '_old_style_declarator' | '_declarator' | 'declaration' | 'compound_statement'>} $
- * @param {import('./types/treeSitterDsl').Rule} specifiers
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier' | '_old_style_declarator' | '_declarator' | 'declaration' | 'compound_statement'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} specifiers
  * @param {boolean} oldStyle
  */
 function functionDefinitionRule($, specifiers, oldStyle) {
@@ -3284,25 +4323,39 @@ function functionDefinitionRule($, specifiers, oldStyle) {
     choice(
       seq(
         optional(choice(sym('_post_type_function_attribute_start'), sym('_braced_function_attribute_start'))),
-        field('declarator', oldStyle ? alias($._old_style_declarator, $._declarator) : $._declarator)
+        field('declarator', oldStyle ? $._old_style_declarator : $._declarator)
       ),
-      seq(
-        sym('_braced_function_attribute_start'),
-        field('declarator', alias(sym('_braced_macro_declarator'), $._declarator))
-      )
+      ...(oldStyle
+        ? []
+        : [
+            seq(
+              sym('_braced_function_attribute_start'),
+              field('declarator', alias(sym('_braced_macro_declarator'), $._declarator))
+            ),
+          ])
     ),
-    ...(oldStyle ? [repeat1($.declaration)] : []),
-    field('body', $.compound_statement)
+    ...(oldStyle
+      ? [
+          choice(
+            prec.dynamic(4, seq(repeat(sym('_declaration_directive')), sym('_typed_old_style_body'))),
+            seq(
+              repeat1(seq(repeat(sym('_declaration_directive')), $.declaration)),
+              repeat(sym('_declaration_directive')),
+              field('body', $.compound_statement)
+            )
+          ),
+        ]
+      : [repeat(sym('_declaration_directive')), field('body', $.compound_statement)])
   );
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'storage_class_specifier' | 'ms_call_modifier' | '_declaration_declarators' | '_statement_declaration_declarators' | '_declaration_declarator' | '_declarator' | 'gnu_asm_expression' | 'init_declarator' | 'type_qualifier' | 'identifier'>} $
- * @param {import('./types/treeSitterDsl').Rule} specifiers
- * @param {import('./types/treeSitterDsl').Rule} modifiers
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'storage_class_specifier' | 'ms_call_modifier' | '_declaration_declarators' | '_statement_declaration_declarators' | '_declaration_declarator' | '_declarator' | 'gnu_asm_expression' | 'init_declarator' | 'type_qualifier' | 'identifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} specifiers
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} modifiers
  * @param {boolean} allowInferredType
- * @param {import('./types/treeSitterDsl').Rule} [declarator]
- * @param {{guard?: import('./types/treeSitterDsl').Rule, bareMarkerInitializer?: boolean, statement?: boolean}} options
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} [declarator]
+ * @param {{guard?: import('@willbooster/web-tree-sitter/dsl').Rule, bareMarkerInitializer?: boolean, statement?: boolean}} options
  */
 function declarationRule(
   $,
@@ -3342,9 +4395,9 @@ function declarationRule(
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'ms_call_modifier' | '_declaration_declarator' | '_declarator' | 'gnu_asm_expression' | 'init_declarator'>} $
- * @param {import('./types/treeSitterDsl').Rule} [declarator]
- * @param {import('./types/treeSitterDsl').Rule} [guard]
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier' | '_declaration_declarator' | '_declarator' | 'gnu_asm_expression' | 'init_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} [declarator]
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} [guard]
  * @param {boolean} [bareMarkerInitializer]
  */
 function declarationItems(
@@ -3364,23 +4417,33 @@ function declarationItems(
     seq(sym('_braced_function_attribute_start'), alias(sym('_braced_macro_declarator'), $._declarator)),
     initialized
   );
-  const declaratorItem = field('declarator', item);
+  const declaratorItem = seq(field('declarator', item), repeat(declarationDirectiveTail()));
   const list = bareMarkerInitializer
-    ? seq(field('declarator', initialized), repeat(seq(',', declaratorItem)))
-    : commaSep1(declaratorItem);
+    ? seq(
+        field('declarator', initialized),
+        repeat(declarationDirectiveTail()),
+        repeat(seq(',', repeat(choice(sym('_declaration_directive'), sym('attribute_specifier'))), declaratorItem))
+      )
+    : declaratorList(declaratorItem);
   return { item, list };
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'initializer_list' | 'expression'>} $
- * @param {import('./types/treeSitterDsl').Rule} declaratorField
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'initializer_list' | 'expression'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declaratorField
  */
 function initDeclaratorRule($, declaratorField) {
-  return seq(declaratorField, '=', field('value', choice($.initializer_list, $.expression)));
+  return seq(
+    declaratorField,
+    repeat(declarationDirectiveTail()),
+    '=',
+    repeat(sym('_declaration_directive')),
+    field('value', choice($.initializer_list, $.expression))
+  );
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | 'type_qualifier' | '_type_definition_type' | '_type_definition_declarators' | 'attribute_specifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | 'type_qualifier' | '_type_definition_type' | '_type_definition_declarators' | 'attribute_specifier'>} $
  * @param {boolean} allowPrefixMarkers
  */
 function typeDefinitionRule($, allowPrefixMarkers) {
@@ -3398,7 +4461,7 @@ function typeDefinitionRule($, allowPrefixMarkers) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'macro_specifier' | '_parenthesized_marker' | 'pointer_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_parenthesized_marker' | 'pointer_declarator'>} $
  */
 function markedParenthesizedPointerRule($) {
   return seq(
@@ -3411,8 +4474,8 @@ function markedParenthesizedPointerRule($) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'parameter_list' | '_declarator' | 'parenthesized_declarator'>} $
- * @param {import('./types/treeSitterDsl').Rule} marked
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'parameter_list' | '_declarator' | 'parenthesized_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} marked
  */
 function functionDeclarationDeclaratorRule($, marked) {
   const parameters = field('parameters', $.parameter_list);
@@ -3434,8 +4497,8 @@ function functionDeclarationDeclaratorRule($, marked) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'attributed_declarator' | 'pointer_declarator' | 'array_declarator' | 'parenthesized_declarator' | 'identifier'>} $
- * @param {import('./types/treeSitterDsl').Rule} functionDeclarator
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'attributed_declarator' | 'pointer_declarator' | 'array_declarator' | 'parenthesized_declarator' | 'identifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} functionDeclarator
  */
 function declarationDeclaratorRule($, functionDeclarator) {
   return choice(
@@ -3451,7 +4514,7 @@ function declarationDeclaratorRule($, functionDeclarator) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'identifier' | 'argument_list' | '_macro_attribute_argument_list'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | 'argument_list' | '_macro_attribute_argument_list'>} $
  * @param {'leading' | 'braced-leading' | 'post-type' | 'continuation' | 'post-type-continuation' | 'trailing'} context
  */
 function macroAttributeRule($, context) {
@@ -3484,12 +4547,12 @@ function macroAttributeRule($, context) {
 }
 
 /**
- * The statement kinds that start without a label, other than `macro_block_statement`, which file scope leaves out.
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'compound_statement' | 'expression_statement' | 'if_statement' | 'defer_statement' | 'switch_statement' | 'do_statement' | 'while_statement' | 'for_statement' | 'return_statement' | 'break_statement' | 'continue_statement' | 'goto_statement' | 'seh_try_statement' | 'seh_leave_statement'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'compound_statement' | 'expression_statement' | 'if_statement' | 'defer_statement' | 'switch_statement' | 'do_statement' | 'while_statement' | 'for_statement' | 'return_statement' | 'break_statement' | 'continue_statement' | 'goto_statement' | 'seh_try_statement' | 'seh_leave_statement'>} $
+ * @param {boolean} includeCompound
  */
-function unlabeledStatements($) {
+function unlabeledStatements($, includeCompound = true) {
   return [
-    $.compound_statement,
+    ...(includeCompound ? [$.compound_statement] : []),
     $.expression_statement,
     $.if_statement,
     $.defer_statement,
@@ -3506,14 +4569,14 @@ function unlabeledStatements($) {
   ];
 }
 
-/** @param {import('./types/treeSitterDsl').Rule} argument */
+/** @param {import('@willbooster/web-tree-sitter/dsl').Rule} argument */
 function macroAttributeArgumentList(argument) {
   return seq('(', optional(argument), repeat(seq(',', optional(argument))), ')');
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'expression' | 'parameter_declaration' | 'type_descriptor' | '_preproc_number' | 'number_literal' | 'compound_statement' | 'initializer_pair' | 'initializer_list'>} $
- * @param {import('./types/treeSitterDsl').Rule | false} [type] The type argument form, or `false` for none.
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'expression' | 'parameter_declaration' | 'type_descriptor' | '_preproc_number' | 'number_literal' | 'compound_statement' | 'initializer_pair' | 'initializer_list'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule | false} [type] The type argument form, or `false` for none.
  */
 function macroAttributeArgument($, type = prec.dynamic(-1, $.type_descriptor)) {
   return choice(
@@ -3527,8 +4590,8 @@ function macroAttributeArgument($, type = prec.dynamic(-1, $.type_descriptor)) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'type_qualifier' | 'attribute_specifier' | '_abstract_declarator' | '_type_name_specifier' | 'type_specifier' | 'abstract_pointer_declarator' | 'abstract_array_declarator' | 'abstract_parenthesized_declarator'>} $
- * @param {import('./types/treeSitterDsl').Rule} [unambiguousType]
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'type_qualifier' | 'attribute_specifier' | '_abstract_declarator' | '_type_name_specifier' | 'type_specifier' | 'abstract_pointer_declarator' | 'abstract_array_declarator' | 'abstract_parenthesized_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} [unambiguousType]
  */
 function typeDescriptorRule($, unambiguousType) {
   const type = field('type', alias($._type_name_specifier, $.type_specifier));
@@ -3545,9 +4608,9 @@ function typeDescriptorRule($, unambiguousType) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'struct_specifier' | 'union_specifier' | 'enum_specifier' | 'typeof_specifier' | 'bit_int_specifier' | 'atomic_type_specifier' | 'primitive_type' | 'macro_type_specifier' | '_type_identifier'>} $
- * @param {import('./types/treeSitterDsl').RuleOrLiteral} sized
- * @param {import('./types/treeSitterDsl').RuleOrLiteral} bitInt
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'struct_specifier' | 'union_specifier' | 'enum_specifier' | 'typeof_specifier' | 'bit_int_specifier' | 'atomic_type_specifier' | 'primitive_type' | 'macro_type_specifier' | '_type_identifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} sized
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} bitInt
  */
 function typeSpecifier($, sized, bitInt) {
   return choice(
@@ -3559,9 +4622,9 @@ function typeSpecifier($, sized, bitInt) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').GrammarSymbols<'struct_specifier' | 'union_specifier' | 'enum_specifier' | 'typeof_specifier' | 'bit_int_specifier' | 'atomic_type_specifier' | 'primitive_type'>} $
- * @param {import('./types/treeSitterDsl').RuleOrLiteral} sized
- * @param {import('./types/treeSitterDsl').RuleOrLiteral} bitInt
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'struct_specifier' | 'union_specifier' | 'enum_specifier' | 'typeof_specifier' | 'bit_int_specifier' | 'atomic_type_specifier' | 'primitive_type'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} sized
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} bitInt
  */
 function nonIdentifierTypeSpecifier($, sized, bitInt) {
   return choice(
@@ -3578,16 +4641,18 @@ function nonIdentifierTypeSpecifier($, sized, bitInt) {
 }
 
 /**
- * @param {import('./types/treeSitterDsl').RuleOrLiteral} knownType
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} knownType
  * @param {boolean} allowImplicitType
- * @param {import('./types/treeSitterDsl').RuleOrLiteral} [opaqueType]
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [opaqueType]
  * @param {boolean} allowStorage
  */
 function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, allowStorage = true) {
   const type = opaqueType === undefined ? knownType : choice(opaqueType, knownType);
   const modifier = choice('signed', 'unsigned', 'long', 'short', '_Complex', '_Imaginary', '__complex__');
   const interleaved = repeat(
-    allowStorage ? choice(sym('type_qualifier'), sym('storage_class_specifier')) : sym('type_qualifier')
+    allowStorage
+      ? choice(sym('type_qualifier'), sym('storage_class_specifier'), sym('_nonconditional_directive'))
+      : choice(sym('type_qualifier'), sym('_nonconditional_directive'))
   );
   const modifiers = repeat(seq(interleaved, modifier));
   const typedTail = seq(interleaved, field('type', type), modifiers);
@@ -3602,15 +4667,15 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
  *
  * @param {string} suffix
  *
- * @param {import('./types/treeSitterDsl').RuleBuilder<string>} content
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleBuilder<string>} content
  *
  * @param {number} precedence
  * @param {boolean} repeatContent
- * @param {(command: string) => import('./types/treeSitterDsl').AliasRule} opener Creates the `#if`, `#ifdef`, and
+ * @param {(command: string) => import('@willbooster/web-tree-sitter/dsl').AliasRule} opener Creates the `#if`, `#ifdef`, and
  *   `#ifndef` tokens; the scanner emits a distinct opener for a conditional group that a grammar context recognizes
  *   before it reaches the group's content.
  *
- * @returns {import('./types/treeSitterDsl').RuleBuilders<string, string>}
+ * @returns {import('@willbooster/web-tree-sitter/dsl').RuleBuilders<string, string>}
  */
 function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener = preprocessor) {
   function alternativeBlock() {
@@ -3676,9 +4741,9 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
 }
 
 /**
- * @param {import('./types/treeSitterDsl').Rule} condition
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} condition
  *
- * @returns {import('./types/treeSitterDsl').SeqRule}
+ * @returns {import('@willbooster/web-tree-sitter/dsl').SeqRule}
  */
 function guardedLogicalEdges(condition) {
   return seq(repeat(logicalDirective('prefix')), condition, repeat(logicalDirective('suffix')));
@@ -3697,7 +4762,7 @@ function logicalDirective(edge) {
  *
  * @param {string} command
  *
- * @returns {import('./types/treeSitterDsl').AliasRule}
+ * @returns {import('@willbooster/web-tree-sitter/dsl').AliasRule}
  */
 function preprocessor(command) {
   return alias(sym('_preproc_' + command), '#' + command);
@@ -3706,9 +4771,9 @@ function preprocessor(command) {
 /**
  * Creates a rule to optionally match one or more of the rules separated by a comma
  *
- * @param {import('./types/treeSitterDsl').Rule} rule
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} rule
  *
- * @returns {import('./types/treeSitterDsl').ChoiceRule}
+ * @returns {import('@willbooster/web-tree-sitter/dsl').ChoiceRule}
  */
 function commaSep(rule) {
   return optional(commaSep1(rule));
@@ -3717,19 +4782,29 @@ function commaSep(rule) {
 /**
  * Creates a rule to match one or more of the rules separated by a comma
  *
- * @param {import('./types/treeSitterDsl').Rule} rule
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} rule
  *
- * @returns {import('./types/treeSitterDsl').SeqRule}
+ * @returns {import('@willbooster/web-tree-sitter/dsl').SeqRule}
  */
 function commaSep1(rule) {
   return seq(rule, repeat(seq(',', rule)));
 }
 
 /**
- * @template {import('./types/treeSitterDsl').GrammarSchema<string>} Schema
+ * @template {import('@willbooster/web-tree-sitter/dsl').GrammarSchema<string>} Schema
  * @param {Schema} schema
- * @returns {Schema & import('./types/treeSitterDsl').GrammarSchema<import('./src/grammarRuleNames').GrammarRuleName>}
+ * @returns {Schema & import('@willbooster/web-tree-sitter/dsl').GrammarSchema<import('./src/grammarRuleNames').GrammarRuleName>}
  */
 function prepareCGrammar(schema) {
+  const handled = new Set([
+    ...keywordStrings(schema.grammar.rules._header_token_keyword),
+    ...primitiveTypeKeywords,
+    'sizeof',
+    '_Generic',
+  ]);
+  const words = [...new Set(keywordStrings(schema))].filter(
+    (word) => /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(word) && !handled.has(word)
+  );
+  schema.grammar.rules._header_extra_token_keyword = choice(...words);
   return assertMacroCaseIdentifierSpellsNoKeyword(schema);
 }

@@ -115,3 +115,20 @@ int e = sizeof(const __attribute__((aligned(8))) int *);
                 arguments: (argument_list (number_literal)))))
           type: (primitive_type)
           declarator: (abstract_pointer_declarator))))))
+
+================================================================================
+Parameters declared in every conditional branch shadow a typedef
+================================================================================
+
+typedef int T;
+void f(
+#ifdef LEFT
+  int T
+#else
+  int T
+#endif
+) { T * b; }
+
+--------------------------------------------------------------------------------
+
+(translation_unit (type_definition type: (primitive_type) declarator: (type_identifier)) (function_definition type: (primitive_type) declarator: (function_declarator declarator: (identifier) parameters: (parameter_list (preproc_parameter_group (identifier) (parameter_declaration type: (primitive_type) declarator: (identifier)) (parameter_declaration type: (primitive_type) declarator: (identifier))))) body: (compound_statement (expression_statement (binary_expression left: (identifier) right: (identifier))))))

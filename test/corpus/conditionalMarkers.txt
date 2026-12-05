@@ -258,3 +258,50 @@ pointer;
         (identifier)
         (type_qualifier))
       (identifier))))
+
+================================================================================
+Nested conditional parameters preserve separators in each branch
+================================================================================
+
+void send(int fd
+#if TRACE
+  , int trace
+# if DETAIL
+  , int detail
+# endif
+#elif defined(TIME)
+  , int timestamp
+#endif
+  , const char *message);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (preproc_parameter_group
+          (identifier)
+          (parameter_declaration
+            (primitive_type)
+            (identifier))
+          (preproc_parameter_group
+            (identifier)
+            (parameter_declaration
+              (primitive_type)
+              (identifier)))
+          (preproc_defined
+            (identifier))
+          (parameter_declaration
+            (primitive_type)
+            (identifier)))
+        (parameter_declaration
+          (type_qualifier)
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))))))

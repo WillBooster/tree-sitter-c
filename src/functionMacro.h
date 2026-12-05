@@ -34,6 +34,7 @@ typedef struct {
 typedef struct {
     PragmaTrivia trivia;
     MacroProofMemo *proof_memo;
+    MacroProofMemo *tail_memo;
     TSSymbol pragma;
     TSSymbol object_start;
     bool allow_pragma;
@@ -72,7 +73,8 @@ static bool function_macro_tail_word(TSLexer *lexer, bool escaped, MacroPrototyp
 static bool function_macro_tail_modifier(const char *word, bool before_declarator);
 static MacroGroup function_macro_tail_group(TSLexer *lexer, int32_t c, MacroPrototypeTail *tail, const PragmaTrivia *trivia);
 static bool function_macro_tail_punctuator(TSLexer *lexer, int32_t c, MacroPrototypeTail *tail);
-static bool function_macro_declaration_continues(TSLexer *lexer, bool post_type, bool allow_braced, const PragmaTrivia *trivia);
+static bool function_macro_declaration_continues(TSLexer *lexer, bool post_type, bool allow_braced, const PragmaTrivia *trivia, MacroProofMemo *memo);
+static unsigned function_macro_tail_memo(MacroProofMemo *memo, TSLexer *lexer, const MacroPrototypeTail *tail, unsigned *uncached_steps);
 static bool function_macro_argument_quote(TSLexer *lexer, int32_t quote, bool raw, bool *unterminated_raw);
 static bool function_macro_argument_escape(TSLexer *lexer, MacroArgumentWord *word);
 static bool function_macro_argument_slash(TSLexer *lexer, bool allow_division);
@@ -287,7 +289,13 @@ static bool scan_function_attribute_guard_from(TSLexer *lexer, bool prototype, b
     if (braced_only) return false;
     if (unterminated_raw) return true;
     if (group != MACRO_GROUP_BALANCED) return false;
-    return (!require_literal || literal) && (!prototype || function_macro_declaration_continues(lexer, require_literal, symbols->allow_braced_start, trivia));
+    if (require_literal && !literal) return false;
+    if (!prototype) return true;
+    MacroProofMemo *memo = symbols->tail_memo;
+    if (!macro_proof_begin(memo, NULL, 0, trivia)) memo = NULL;
+    bool continues = function_macro_declaration_continues(lexer, require_literal, symbols->allow_braced_start, trivia, memo);
+    macro_proof_finish(memo, continues);
+    return continues;
 }
 
 static bool function_macro_bracket_attribute(TSLexer *lexer, const PragmaTrivia *trivia) {
@@ -712,9 +720,13 @@ static void function_macro_note_literal(bool *literal, unsigned depth, unsigned 
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Words, groups, and punctuators advance the same declaration-tail state.
-static bool function_macro_declaration_continues(TSLexer *lexer, bool post_type, bool allow_braced, const PragmaTrivia *trivia) {
+// code-gauge-allow functionNcss -- The tail grammar shares one forward scan.
+static bool function_macro_declaration_continues(TSLexer *lexer, bool post_type, bool allow_braced, const PragmaTrivia *trivia, MacroProofMemo *memo) {
     MacroPrototypeTail tail = {.post_type = post_type, .explicit_type = post_type};
+    unsigned uncached_steps = 16;
     for (;;) {
+        unsigned cached = function_macro_tail_memo(memo, lexer, &tail, &uncached_steps);
+        if (cached) return cached == 2;
         bool escaped = false;
         if (!function_macro_tail_spacing(lexer, &escaped, trivia) || pragma_eof(lexer)) return false;
         int32_t c = lexer->lookahead;
@@ -733,6 +745,16 @@ static bool function_macro_declaration_continues(TSLexer *lexer, bool post_type,
             return false;
         }
     }
+}
+
+static unsigned function_macro_tail_memo(MacroProofMemo *memo, TSLexer *lexer, const MacroPrototypeTail *tail, unsigned *uncached_steps) {
+    if (*uncached_steps) {
+        (*uncached_steps)--;
+        return 0;
+    }
+    uint8_t state = (tail->post_type << 3) | (tail->declarator_group << 2) | (tail->modifier << 1) |
+        (tail->post_type ? tail->declarator_name : tail->explicit_type);
+    return macro_proof_step(memo, lexer, state);
 }
 
 static bool function_macro_tail_punctuator(TSLexer *lexer, int32_t c, MacroPrototypeTail *tail) {
