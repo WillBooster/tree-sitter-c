@@ -119,7 +119,7 @@ if grep -q 'timed out' "$output"; then
   exit 1
 fi
 # A listed misparse must be one of the parsed files, so that a moved pin or a renamed file cannot leave a stale entry.
-if stale=$(sed '/^#/d' script/known-misparses.txt | LC_ALL=C sort | LC_ALL=C comm -23 - "$files") && [[ -n $stale ]]; then
+if stale=$(sed '/^#/d' script/known-misparses.txt | LC_ALL=C sort -u | LC_ALL=C comm -23 - "$files") && [[ -n $stale ]]; then
   echo 'script/known-misparses.txt lists files that are not parsed:' >&2
   echo "$stale" >&2
   exit 1
