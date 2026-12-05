@@ -3464,8 +3464,13 @@ function oldStyleParameterDeclaration($, terminator) {
       1 - PREC.PAREN_DECLARATOR,
       choice($._parameter_declaration_specifiers, repeat1($._non_macro_declaration_modifiers))
     ),
-    declaratorList(seq(field('declarator', $._parameter_declarator), repeat($.attribute_specifier))),
-    repeat(sym('_declaration_directive')),
+    declaratorList(
+      seq(
+        field('declarator', $._parameter_declarator),
+        repeat($.attribute_specifier),
+        repeat(sym('_declaration_directive'))
+      )
+    ),
     terminator
   );
 }

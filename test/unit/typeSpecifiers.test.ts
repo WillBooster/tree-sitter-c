@@ -149,6 +149,8 @@ test('keeps implicit-int function definitions together', async () => {
       ['f', 'x', 'int x __attribute__((unused));'],
       ['f', 'x, y', 'int x __attribute__((unused)), y __attribute__((unused));'],
       ['f', 'x, y', 'int x,\n#pragma GCC diagnostic push\ny;'],
+      ['f', 'x, y', 'int x\n#pragma GCC diagnostic push\n,y;'],
+      ['f', 'x, y', 'int x\n#line 100\n,y;'],
       ['f', 'x, y', 'int x\n#pragma GCC diagnostic push\n;\nint y;'],
       ['main', 'argc, argv', 'int argc;\nchar **argv;'],
     ]) {
