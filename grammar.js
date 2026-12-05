@@ -2347,7 +2347,8 @@ module.exports = Object.assign(
             $.case_statement,
             alias($._file_attributed_statement, $.attributed_statement),
             $.labeled_statement,
-            ...unlabeledStatements($)
+            $.macro_block_statement,
+            ...unlabeledStatements($, false)
           ),
         // File scope admits only an attribute declaration (`[[...]];`) as an attributed statement, so
         // `[[deprecated]] DEF(f) { ... }` stays a macro-generated function definition.
@@ -2360,7 +2361,7 @@ module.exports = Object.assign(
             $.case_statement,
             alias($._file_attributed_statement, $.attributed_statement),
             $.labeled_statement,
-            $.compound_statement,
+            $.macro_block_statement,
             alias($._top_level_expression_statement, $.expression_statement),
             $.if_statement,
             $.defer_statement,
@@ -3604,10 +3605,11 @@ function macroAttributeRule($, context) {
 /**
  * The statement kinds that start without a label, other than `macro_block_statement`, which file scope leaves out.
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'compound_statement' | 'expression_statement' | 'if_statement' | 'defer_statement' | 'switch_statement' | 'do_statement' | 'while_statement' | 'for_statement' | 'return_statement' | 'break_statement' | 'continue_statement' | 'goto_statement' | 'seh_try_statement' | 'seh_leave_statement'>} $
+ * @param {boolean} includeCompound
  */
-function unlabeledStatements($) {
+function unlabeledStatements($, includeCompound = true) {
   return [
-    $.compound_statement,
+    ...(includeCompound ? [$.compound_statement] : []),
     $.expression_statement,
     $.if_statement,
     $.defer_statement,

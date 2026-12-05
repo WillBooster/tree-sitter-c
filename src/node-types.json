@@ -1604,10 +1604,6 @@
           "named": true
         },
         {
-          "type": "compound_statement",
-          "named": true
-        },
-        {
           "type": "continue_statement",
           "named": true
         },
@@ -1653,6 +1649,10 @@
         },
         {
           "type": "linkage_specification",
+          "named": true
+        },
+        {
+          "type": "macro_block_statement",
           "named": true
         },
         {
@@ -4871,10 +4871,6 @@
           "named": true
         },
         {
-          "type": "compound_statement",
-          "named": true
-        },
-        {
           "type": "continue_statement",
           "named": true
         },
@@ -4920,6 +4916,10 @@
         },
         {
           "type": "linkage_specification",
+          "named": true
+        },
+        {
+          "type": "macro_block_statement",
           "named": true
         },
         {

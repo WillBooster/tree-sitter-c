@@ -22253,7 +22253,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "compound_statement"
+          "name": "macro_block_statement"
         },
         {
           "type": "SYMBOL",
@@ -22356,7 +22356,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "compound_statement"
+          "name": "macro_block_statement"
         },
         {
           "type": "ALIAS",
