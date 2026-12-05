@@ -258,6 +258,7 @@ module.exports = Object.assign(
 
       conflicts: ($) => [
         [$.function_definition, $._declaration_declarator],
+        [$._statement_function_definition, $._statement_declaration_declarator],
         [sym('argument_list'), sym('_empty_type_macro')],
         [sym('_statement_function_definition'), sym('_statement_ordinary_item')],
         [sym('function_definition'), sym('_ordinary_item')],
@@ -1127,17 +1128,13 @@ module.exports = Object.assign(
         },
 
         function_definition: ($) =>
-          choice(
-            functionDefinitionRule($, functionDefinitionSpecifiers($, declarationSpecifiers($, true)), false),
-            seq(
-              declarationSpecifiers($, true),
-              field('declarator', alias($._function_declaration_declarator, $.function_declarator)),
-              repeat1(sym('_declaration_directive')),
-              field('body', $.compound_statement)
-            )
-          ),
+          ordinaryFunctionDefinition($, declarationSpecifiers($, true), $._function_declaration_declarator),
         _statement_function_definition: ($) =>
-          functionDefinitionRule($, functionDefinitionSpecifiers($, $._statement_declaration_specifiers), false),
+          ordinaryFunctionDefinition(
+            $,
+            $._statement_declaration_specifiers,
+            $._statement_function_declaration_declarator
+          ),
         _old_style_function_definition: ($) =>
           functionDefinitionRule($, functionDefinitionSpecifiers($, declarationSpecifiers($, true)), true),
 
@@ -3275,6 +3272,23 @@ function abstractPointerDeclaratorRule($, declarator) {
         repeat(choice($.type_qualifier, $.attribute_specifier, prec(-1, $.ms_call_modifier))),
         field('declarator', optional(declarator))
       )
+    )
+  );
+}
+
+/**
+ * @param {Parameters<typeof functionDefinitionRule>[0] & Parameters<typeof functionDefinitionSpecifiers>[0] & import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'function_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} specifiers
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
+ */
+function ordinaryFunctionDefinition($, specifiers, declarator) {
+  return choice(
+    functionDefinitionRule($, functionDefinitionSpecifiers($, specifiers), false),
+    seq(
+      specifiers,
+      field('declarator', alias(declarator, $.function_declarator)),
+      repeat1(sym('_declaration_directive')),
+      field('body', $.compound_statement)
     )
   );
 }
