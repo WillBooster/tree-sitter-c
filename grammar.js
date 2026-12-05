@@ -282,6 +282,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._declarator, $.type_specifier, $.macro_specifier],
+        [$._declarator, $._parameter_declarator, $.macro_specifier],
         [$._header_extra_token_keyword, $.gnu_asm_expression],
         [$._header_following_piece, $._header_brace_group],
         [$._header_extra_token_keyword, $.seh_try_statement],
@@ -2227,6 +2229,7 @@ module.exports = Object.assign(
               alias($._parameter_pointer_with_directive, $.pointer_declarator),
               alias($._parameter_pointer_declarator, $.pointer_declarator),
               alias($._parameter_function_declarator, $.function_declarator),
+              alias($._parameter_function_with_directive, $.function_declarator),
               $.array_declarator,
               alias($._parameter_array_with_directive, $.array_declarator),
               $.parenthesized_declarator,
@@ -2246,6 +2249,7 @@ module.exports = Object.assign(
                   'declarator',
                   choice($._declarator, alias($._parameter_function_declarator, $.function_declarator))
                 ),
+                repeat($.attribute_specifier),
                 repeat1($._nonconditional_directive)
               )
             ),

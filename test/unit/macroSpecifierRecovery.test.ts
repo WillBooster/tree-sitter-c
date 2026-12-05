@@ -972,3 +972,32 @@ test('keeps raw macro arguments inside branches and call chains', async () => {
     parser.delete();
   }
 });
+
+test('keeps leading GNU attributes and direct function suffixes across directives', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const parameter of [
+      'x[2] __attribute__((unused))\n#line 50\n__attribute__((unused))',
+      '*x __attribute__((unused))\n#line 50\n__attribute__((unused))',
+      'x[2] __attribute__((unused))\n#line 50\n[[gnu::aligned(8)]]',
+      'x\n#line 50\n[[gnu::unused]](void)',
+      'x\n#line 50\n[[gnu::aligned(8)]](int y)',
+      'x\n#line 50\n[[gnu::unused]]\n#line 60\n(void)',
+    ]) {
+      const tree = parser.parse(`int f(\n#if WIDE\nlong ${parameter}\n#else\nint x\n#endif\n) { return x != 0; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const declarator = group.descendantsOfType('parameter_declaration')[0]!.childForFieldName('declarator')!;
+        expect(declarator.text).toBe(parameter);
+        expect(declarator.descendantsOfType('identifier').map((node) => node.text)).toContain('x');
+        expect(declarator.descendantsOfType('preproc_call').length).toBe(parameter.includes('#line 60') ? 2 : 1);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

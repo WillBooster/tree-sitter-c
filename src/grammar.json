@@ -16612,6 +16612,15 @@
             "value": "function_declarator"
           },
           {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_parameter_function_with_directive"
+            },
+            "named": true,
+            "value": "function_declarator"
+          },
+          {
             "type": "SYMBOL",
             "name": "array_declarator"
           },
@@ -16711,6 +16720,13 @@
                         "value": "function_declarator"
                       }
                     ]
+                  }
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "attribute_specifier"
                   }
                 },
                 {
@@ -34436,6 +34452,16 @@
     }
   ],
   "conflicts": [
+    [
+      "_declarator",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_declarator",
+      "_parameter_declarator",
+      "macro_specifier"
+    ],
     [
       "_header_extra_token_keyword",
       "gnu_asm_expression"
