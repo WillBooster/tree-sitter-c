@@ -54,6 +54,7 @@ enum TokenType {
     HEADER_TYPE_MACRO_END,
     HEADER_TYPE_KEYWORD_END,
     OLD_STYLE_DECLARATIONS_START,
+    TYPED_OLD_STYLE_DECLARATIONS_START,
     OLD_STYLE_BODY_SEMICOLON,
     TOKEN_COUNT
 };
@@ -144,12 +145,14 @@ void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffe
     state->anchored = length && (buffer[0] & SERIALIZED_ANCHORED);
 }
 
+// code-gauge-allow functionCognitiveComplexity -- The dispatch tests which scanner tokens are valid at one cursor.
 bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     CScanner *scanner = payload;
     EmptyDirectives *state = scanner_directives(scanner);
     if (!in_error_recovery(valid_symbols)) {
         if (valid_symbols[OLD_STYLE_BODY_SEMICOLON]) return scan_old_style_body_semicolon(lexer, state);
-        if (valid_symbols[OLD_STYLE_DECLARATIONS_START]) return scan_old_style_declarations_start(lexer, state, valid_symbols);
+        if (valid_symbols[OLD_STYLE_DECLARATIONS_START] || valid_symbols[TYPED_OLD_STYLE_DECLARATIONS_START])
+            return scan_old_style_declarations_start(lexer, state, valid_symbols);
         if (valid_symbols[HEADER_TYPE_MACRO_END] || valid_symbols[HEADER_TYPE_KEYWORD_END])
             return scan_header_macro_end(lexer, state, valid_symbols);
     }
@@ -170,7 +173,7 @@ static bool scan_old_style_declarations_start(TSLexer *lexer, EmptyDirectives *s
     skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
     if (consumed_backslash || lexer->lookahead == '/') return false;
     lexer->mark_end(lexer);
-    lexer->result_symbol = OLD_STYLE_DECLARATIONS_START;
+    lexer->result_symbol = valid_symbols[OLD_STYLE_DECLARATIONS_START] ? OLD_STYLE_DECLARATIONS_START : TYPED_OLD_STYLE_DECLARATIONS_START;
     char word[16] = {0};
     MacroName first = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     if (!scan_macro_name(lexer, &first)) return false;
@@ -381,7 +384,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 45, "update the extras mask and scanner dispatch when changing external tokens");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 46, "update the extras mask and scanner dispatch when changing external tokens");
     return !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 

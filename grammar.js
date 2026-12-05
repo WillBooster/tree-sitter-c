@@ -238,6 +238,7 @@ module.exports = Object.assign(
           // C declares the enumerators of an enum defined in a member type in the enclosing scope.
           { open: '{', close: '}', transparentIn: ['enumerator_list', 'field_declaration_list'] },
           { open: '_old_style_declarations_start', owner: '_implicit_old_style_body' },
+          { open: '_typed_old_style_declarations_start', owner: '_typed_old_style_body' },
           { open: 'for', owner: 'for_statement' },
           { open: 'if', owner: 'if_statement' },
           { open: 'while', owner: 'while_statement' },
@@ -753,6 +754,7 @@ module.exports = Object.assign(
         sym('_header_type_macro_end'),
         sym('_header_type_keyword_end'),
         sym('_old_style_declarations_start'),
+        sym('_typed_old_style_declarations_start'),
         sym('_old_style_body_semicolon'),
       ],
 
@@ -1171,6 +1173,12 @@ module.exports = Object.assign(
             repeat(sym('_declaration_directive')),
             alias($._last_old_style_parameter, $.declaration),
             repeat(sym('_declaration_directive')),
+            field('body', $.compound_statement)
+          ),
+        _typed_old_style_body: ($) =>
+          seq(
+            sym('_typed_old_style_declarations_start'),
+            repeat1(seq($.declaration, repeat(sym('_declaration_directive')))),
             field('body', $.compound_statement)
           ),
         _old_style_parameter: ($) => oldStyleParameterDeclaration($, ';'),
@@ -3498,9 +3506,18 @@ function functionDefinitionRule($, specifiers, oldStyle) {
         field('declarator', alias(sym('_braced_macro_declarator'), $._declarator))
       )
     ),
-    ...(oldStyle ? [repeat1(seq(repeat(sym('_declaration_directive')), $.declaration))] : []),
-    repeat(sym('_declaration_directive')),
-    field('body', $.compound_statement)
+    ...(oldStyle
+      ? [
+          choice(
+            prec.dynamic(4, seq(repeat1(sym('_declaration_directive')), sym('_typed_old_style_body'))),
+            seq(
+              repeat1(seq(repeat(sym('_declaration_directive')), $.declaration)),
+              repeat(sym('_declaration_directive')),
+              field('body', $.compound_statement)
+            )
+          ),
+        ]
+      : [repeat(sym('_declaration_directive')), field('body', $.compound_statement)])
   );
 }
 

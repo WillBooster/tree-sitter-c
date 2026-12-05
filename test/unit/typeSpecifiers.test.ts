@@ -144,23 +144,26 @@ test('keeps implicit-int function definitions together', async () => {
   }
 });
 
-test.each(['f(int T)', 'f(int T)\n#pragma x\n', 'f(arg) enum { T } arg;'])(
-  'keeps bindings local to %s',
-  async (definition) => {
-    await Parser.init();
-    const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
-    const tree = parser.parse(`typedef int T; ${definition} { return sizeof(T); } int g(void) { return sizeof(T); }`)!;
-    try {
-      expect(tree.rootNode.hasError).toBe(false);
-      const uses = tree.rootNode.descendantsOfType('sizeof_expression');
-      expect(uses[0]?.childForFieldName('value')?.text).toBe('(T)');
-      expect(uses[1]?.childForFieldName('type')?.text).toBe('T');
-    } finally {
-      tree.delete();
-      parser.delete();
-    }
+test.each([
+  'f(int T)',
+  'f(int T)\n#pragma x\n',
+  'f(arg) enum { T } arg;',
+  'int f(arg)\n#pragma x\nenum { T } arg;',
+  'int f(arg)\n#define MARK 1\nenum { T } arg;',
+])('keeps bindings local to %s', async (definition) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(`typedef int T; ${definition} { return sizeof(T); } int g(void) { return sizeof(T); }`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const uses = tree.rootNode.descendantsOfType('sizeof_expression');
+    expect(uses[0]?.childForFieldName('value')?.text).toBe('(T)');
+    expect(uses[1]?.childForFieldName('type')?.text).toBe('T');
+  } finally {
+    tree.delete();
+    parser.delete();
   }
-);
+});
 
 test('keeps old-style enum bindings out of the following function', async () => {
   await Parser.init();

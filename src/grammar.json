@@ -8177,6 +8177,42 @@
         }
       ]
     },
+    "_typed_old_style_body": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_typed_old_style_declarations_start"
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "declaration"
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_declaration_directive"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "SYMBOL",
+            "name": "compound_statement"
+          }
+        }
+      ]
+    },
     "_old_style_parameter": {
       "type": "SEQ",
       "members": [
@@ -8958,38 +8994,68 @@
           ]
         },
         {
-          "type": "REPEAT1",
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "REPEAT",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_declaration_directive"
-                }
-              },
-              {
-                "type": "SYMBOL",
-                "name": "declaration"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "PREC_DYNAMIC",
+              "value": 4,
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "REPEAT1",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_declaration_directive"
+                    }
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_typed_old_style_body"
+                  }
+                ]
               }
-            ]
-          }
-        },
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_declaration_directive"
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "body",
-          "content": {
-            "type": "SYMBOL",
-            "name": "compound_statement"
-          }
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "REPEAT1",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_declaration_directive"
+                        }
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "declaration"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_declaration_directive"
+                  }
+                },
+                {
+                  "type": "FIELD",
+                  "name": "body",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "compound_statement"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -32763,6 +32829,10 @@
     },
     {
       "type": "SYMBOL",
+      "name": "_typed_old_style_declarations_start"
+    },
+    {
+      "type": "SYMBOL",
       "name": "_old_style_body_semicolon"
     }
   ],
@@ -32980,6 +33050,10 @@
       {
         "open": "_old_style_declarations_start",
         "owner": "_implicit_old_style_body"
+      },
+      {
+        "open": "_typed_old_style_declarations_start",
+        "owner": "_typed_old_style_body"
       },
       {
         "open": "for",

@@ -237,6 +237,7 @@ export type GrammarRuleName =
   | '_type_definition_type'
   | '_type_identifier'
   | '_type_name_specifier'
+  | '_typed_old_style_body'
   | '_unattributed_declarator'
   | '_unattributed_field_declarator'
   | '_unattributed_non_case_statement'
