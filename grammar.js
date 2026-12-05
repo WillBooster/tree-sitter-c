@@ -197,14 +197,17 @@ module.exports = Object.assign(
       nameRoles: {
         identifiers: ['identifier', 'type_identifier'],
         uses: {
-          type: ['type_specifier', '_type_name_specifier', '_annotation_type_specifier'],
+          type: ['_parameter_macro_case_type', 'type_specifier', '_type_name_specifier', '_annotation_type_specifier'],
           value: [
             'expression',
+            'macro_specifier',
             '_header_macro_name',
             '_header_split_name',
             '_header_raw_name',
             '_implicit_function_name',
             '_declarator',
+            '_macro_case_unattributed_declarator',
+            '_macro_case_macro_specifier',
             '_parameter_declarator',
             '_macro_type_name',
           ],
@@ -283,6 +286,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._parameter_post_type_marker, $.type_specifier, $.macro_specifier],
+        [$._parameter_post_type_marker, $.macro_specifier],
         [sym('preproc_if_in_enumerator_directives'), $._parameter_if],
         [$._parameter_declaration_specifiers, $._parameter_modifier_group],
         [$._declaration_modifiers, $._parameter_modifier_group],
@@ -2176,13 +2181,29 @@ module.exports = Object.assign(
         _declaration_specifiers: ($) => declarationSpecifiers($),
         _marked_declaration_specifiers: ($) =>
           seq(optional($._extension_prefix), declarationSpecifiers($, false, true)),
-        _parameter_declaration_specifiers: ($) => declarationSpecifiers($, false, 'parameter'),
+        _parameter_macro_case_type: ($) => alias($._macro_case_identifier, sym('type_identifier')),
+        _parameter_declaration_specifiers: ($) =>
+          choice(
+            declarationSpecifiers($, false, 'parameter'),
+            prec.dynamic(
+              2,
+              seq(
+                repeat($._declaration_modifiers),
+                $.macro_specifier,
+                field('type', $._parameter_macro_case_type),
+                repeat($._non_macro_declaration_modifiers)
+              )
+            )
+          ),
         // A macro-cased marker after a built-in parameter or field type, as `__unused` in `int __unused argc`; a lowercase
         // name there is the declarator, so `int argc UNUSED` keeps its trailing annotation.
         _parameter_post_type_marker: ($) =>
-          seq(
-            field('type', choice($.primitive_type, $.sized_type_specifier)),
-            alias($._macro_case_macro_specifier, $.macro_specifier)
+          choice(
+            seq(
+              field('type', choice($.primitive_type, $.sized_type_specifier, $._type_identifier)),
+              alias($._macro_case_macro_specifier, $.macro_specifier)
+            ),
+            seq(field('type', $._type_identifier), $.macro_specifier)
           ),
         // A macro-cased marker after a built-in field type, as `__iomem` in `void __iomem *regs;`; a lowercase name there
         // is the declarator, so `int error DEPRECATED;` keeps its trailing annotation.
@@ -2681,7 +2702,6 @@ module.exports = Object.assign(
             alias($.parenthesized_type_declarator, $.parenthesized_declarator),
             $._type_identifier,
             alias('thread_local', sym('type_identifier')),
-            alias(choice('signed', 'unsigned', 'long', 'short'), $.primitive_type),
             alias($.primitive_type, sym('type_identifier'))
           ),
 

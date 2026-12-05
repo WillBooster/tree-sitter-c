@@ -208,6 +208,7 @@ export type GrammarRuleName =
   | '_parameter_function_with_directive'
   | '_parameter_if'
   | '_parameter_macro_argument_list'
+  | '_parameter_macro_case_type'
   | '_parameter_modifier_group'
   | '_parameter_parenthesized_declarator'
   | '_parameter_plain_attributed_suffix'

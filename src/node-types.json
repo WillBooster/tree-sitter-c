@@ -124,10 +124,6 @@
         "named": true
       },
       {
-        "type": "primitive_type",
-        "named": true
-      },
-      {
         "type": "type_identifier",
         "named": true
       }
@@ -986,10 +982,6 @@
           },
           {
             "type": "field_identifier",
-            "named": true
-          },
-          {
-            "type": "primitive_type",
             "named": true
           },
           {
