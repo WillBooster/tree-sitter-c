@@ -16562,18 +16562,103 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "FIELD",
-          "name": "declarator",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_parameter_declarator_with_directive"
-          }
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "declarator",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_parameter_declarator_with_directive"
+                  }
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_nonconditional_directive"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "declarator",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_declarator"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_parameter_function_declarator"
+                        },
+                        "named": true,
+                        "value": "function_declarator"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "REPEAT1",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_nonconditional_directive"
+                  }
+                }
+              ]
+            }
+          ]
         },
         {
-          "type": "REPEAT1",
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "attribute_declaration"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "attribute_specifier"
+            }
+          ]
+        },
+        {
+          "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "attribute_declaration"
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_nonconditional_directive"
+                }
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_declaration"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_specifier"
+                  }
+                ]
+              }
+            ]
           }
         }
       ]
@@ -16581,6 +16666,15 @@
     "_parameter_declarator_with_directive": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_parameter_attributed_with_directive"
+          },
+          "named": true,
+          "value": "attributed_declarator"
+        },
         {
           "type": "ALIAS",
           "content": {
@@ -16738,6 +16832,15 @@
                     "content": {
                       "type": "CHOICE",
                       "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_parameter_attributed_with_directive"
+                          },
+                          "named": true,
+                          "value": "attributed_declarator"
+                        },
                         {
                           "type": "ALIAS",
                           "content": {
@@ -34229,6 +34332,10 @@
     }
   ],
   "conflicts": [
+    [
+      "_parameter_declarator",
+      "_parameter_attributed_with_directive"
+    ],
     [
       "_header_following_raw_call",
       "_implicit_function_name"

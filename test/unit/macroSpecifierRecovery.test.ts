@@ -887,3 +887,33 @@ test('keeps a function header after a call and conditional group', async () => {
     parser.delete();
   }
 });
+
+test('composes attributes and directives with parameter declarators', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const parameter of [
+      'x\n#line 50\n[2]\n#line 60\n[[gnu::aligned(8)]]',
+      'x\n#line 50\n[2] [[gnu::aligned(8)]][3]',
+      'x\n#line 50\n[2] [[gnu::unused]]\n#line 60\n[3]',
+      'x[2]\n#line 60\n[[gnu::unused]]',
+      'x(void)\n#line 60\n[[gnu::unused]]',
+      '*x\n#line 60\n[[gnu::unused]]',
+      'x\n#line 50\n[2] [[gnu::unused]]\n#line 60\n__attribute__((unused))',
+    ]) {
+      const tree = parser.parse(`int f(\n#if WIDE\nlong ${parameter}\n#else\nint x\n#endif\n) { return x != 0; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const declarator = group.descendantsOfType('parameter_declaration')[0]!.childForFieldName('declarator')!;
+        expect(declarator.text).toBe(parameter);
+        expect(declarator.descendantsOfType('identifier').map((node) => node.text)).toContain('x');
+        expect(declarator.descendantsOfType('attribute_declaration').length).toBeGreaterThan(0);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

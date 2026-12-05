@@ -281,6 +281,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._parameter_declarator, $._parameter_attributed_with_directive],
         [$._header_following_raw_call, $._implicit_function_name],
         [$._header_other_group, $._header_raw_piece],
         [$._header_following_piece, $._header_raw_piece],
@@ -2173,11 +2174,27 @@ module.exports = Object.assign(
             )
           ),
 
-        _parameter_attributed_with_directive: ($) =>
-          seq(field('declarator', $._parameter_declarator_with_directive), repeat1($.attribute_declaration)),
+        _parameter_attributed_with_directive: ($) => {
+          const attribute = choice($.attribute_declaration, $.attribute_specifier);
+          return seq(
+            choice(
+              seq(field('declarator', $._parameter_declarator_with_directive), repeat($._nonconditional_directive)),
+              seq(
+                field(
+                  'declarator',
+                  choice($._declarator, alias($._parameter_function_declarator, $.function_declarator))
+                ),
+                repeat1($._nonconditional_directive)
+              )
+            ),
+            attribute,
+            repeat(seq(repeat($._nonconditional_directive), attribute))
+          );
+        },
 
         _parameter_declarator_with_directive: ($) =>
           choice(
+            alias($._parameter_attributed_with_directive, $.attributed_declarator),
             alias($._parameter_parenthesized_declarator, $.parenthesized_declarator),
             alias($._parameter_pointer_with_directive, $.pointer_declarator),
             alias($._parameter_array_with_directive, $.array_declarator),
@@ -2207,6 +2224,7 @@ module.exports = Object.assign(
                   field(
                     'declarator',
                     choice(
+                      alias($._parameter_attributed_with_directive, $.attributed_declarator),
                       alias($._parameter_parenthesized_declarator, $.parenthesized_declarator),
                       alias($._parameter_array_with_directive, $.array_declarator),
                       alias($._parameter_function_with_directive, $.function_declarator)
