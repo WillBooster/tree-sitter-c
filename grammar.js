@@ -310,6 +310,9 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._marked_parameter_abstract_specifiers, $._sized_bit_int_specifier],
+        [$._known_parameter_initial, $._sized_type_identifier, $.macro_specifier],
+        [$._marked_parameter_abstract_specifiers, $.sized_type_specifier],
         [
           $._header_keyword_evidence,
           $._header_bracket_base,
@@ -4568,7 +4571,10 @@ function markedParameterSpecifiers($, allowCall) {
             alias($._leading_macro_call_expression, $.call_expression),
             gap,
             repeat(seq(item, gap)),
-            field('type', choice($._confirmed_type, $._confirmed_parameter_macro_case_type)),
+            field(
+              'type',
+              choice($._confirmed_type, $._confirmed_parameter_macro_case_type, $._non_identifier_type_specifier)
+            ),
             repeat(seq(gap, item))
           ),
         ]

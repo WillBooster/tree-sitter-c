@@ -1676,3 +1676,26 @@ test('retains variadic arguments whose type comes from an included header', asyn
     parser.delete();
   }
 });
+
+test.each([
+  ['int', ''],
+  ['int', ' *'],
+  ['struct S', ' *'],
+])('retains an unnamed %s parameter after a call annotation', async (type, tail) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(
+    `struct S { int member; };\n#define IN(n)\n#define OUT\nvoid f(IN(1) OUT ${type}${tail});\nint following;`
+  )!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const parsed = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+    expect(parsed?.childForFieldName('type')?.text).toBe(type);
+    expect(parsed?.childForFieldName('declarator')?.text).toBe(tail.trim() || undefined);
+    expect(parsed?.descendantsOfType('call_expression').some((node) => node.text === 'IN(1)')).toBe(true);
+    expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following;');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
