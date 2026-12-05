@@ -1404,3 +1404,28 @@ test('keeps conditional pointer qualifiers inside parameters', async () => {
     parser.delete();
   }
 });
+
+test('retains variadic macro arguments after a header invocation', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const argument of ['const char *, ...', 'name, const char *, ...']) {
+      const tree = parser.parse(
+        `#define BEFORE(x) extern int x;\n#define DECLARE(...) extern int marker\nBEFORE(tag)\nDECLARE(${argument});\nint following(void);`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.descendantsOfType('header_macro_invocation')[0]?.text).toBe('BEFORE(tag)');
+        const call = tree.rootNode
+          .descendantsOfType('call_expression')
+          .find((node) => node.text === `DECLARE(${argument})`);
+        expect(call?.childForFieldName('arguments')?.text).toBe(`(${argument})`);
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

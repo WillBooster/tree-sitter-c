@@ -890,6 +890,15 @@
         {
           "type": "ALIAS",
           "content": {
+            "type": "STRING",
+            "value": "..."
+          },
+          "named": true,
+          "value": "preproc_arg"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
             "type": "SYMBOL",
             "name": "_header_extra_token_keyword"
           },

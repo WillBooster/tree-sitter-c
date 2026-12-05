@@ -1461,6 +1461,7 @@ module.exports = Object.assign(
         _header_keyword_evidence: ($) =>
           choice(
             alias(choice('sizeof', '_Generic'), $.identifier),
+            alias('...', $.preproc_arg),
             alias($._header_extra_token_keyword, $.identifier),
             alias($._header_following_keyword_arguments, $.argument_list),
             seq($.identifier, alias($._header_following_keyword_arguments, $.argument_list)),
