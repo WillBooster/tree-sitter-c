@@ -310,6 +310,12 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._parameter_annotation_type, $._later_macro_call_expression],
+        [$._parameter_macro_case_type, $._later_macro_call_expression],
+        [$._confirmed_type, $._later_macro_call_expression],
+        [$._confirmed_parameter_macro_case_type, $._later_macro_call_expression],
+        [$._confirmed_type, $._parameter_annotation_type, $._later_macro_call_expression],
+        [$._confirmed_parameter_macro_case_type, $._parameter_macro_case_type, $._later_macro_call_expression],
         [$._marked_parameter_abstract_specifiers, $._sized_bit_int_specifier],
         [$._known_parameter_initial, $._sized_type_identifier, $.macro_specifier],
         [$._marked_parameter_abstract_specifiers, $.sized_type_specifier],
@@ -4539,7 +4545,7 @@ function identifierExcept(words, first, rest) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_annotation_marker' | '_nonconditional_directive' | '_non_macro_declaration_modifiers' | '_parameter_annotation_type' | '_parameter_macro_case_type' | '_declaration_modifiers' | 'macro_specifier' | '_known_parameter_initial' | '_leading_macro_call_expression' | '_known_parameter_call' | '_confirmed_type' | '_confirmed_parameter_macro_case_type' | '_non_identifier_type_specifier' | 'call_expression'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_annotation_marker' | '_nonconditional_directive' | '_non_macro_declaration_modifiers' | '_parameter_annotation_type' | '_parameter_macro_case_type' | '_declaration_modifiers' | 'macro_specifier' | '_known_parameter_initial' | '_leading_macro_call_expression' | '_later_macro_call_expression' | '_known_parameter_call' | '_confirmed_type' | '_confirmed_parameter_macro_case_type' | '_non_identifier_type_specifier' | 'call_expression'>} $
  * @param {boolean} allowCall
  */
 function markedParameterSpecifiers($, allowCall) {
@@ -4568,12 +4574,21 @@ function markedParameterSpecifiers($, allowCall) {
       ? [
           seq(
             repeat($._declaration_modifiers),
-            alias($._leading_macro_call_expression, $.call_expression),
+            choice(
+              alias($._leading_macro_call_expression, $.call_expression),
+              seq(
+                choice($.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)),
+                gap,
+                repeat(seq(item, gap)),
+                alias($._later_macro_call_expression, $.call_expression)
+              )
+            ),
+
             gap,
-            repeat(seq(item, gap)),
+            repeat(seq(choice(item, alias($._later_macro_call_expression, $.call_expression)), gap)),
             field(
               'type',
-              choice($._confirmed_type, $._confirmed_parameter_macro_case_type, $._non_identifier_type_specifier)
+              choice($._non_identifier_type_specifier, $._confirmed_type, $._confirmed_parameter_macro_case_type)
             ),
             repeat(seq(gap, item))
           ),

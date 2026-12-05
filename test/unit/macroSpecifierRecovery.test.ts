@@ -1699,3 +1699,29 @@ test.each([
     parser.delete();
   }
 });
+
+test.each([
+  ['IN(1) SIZE(2) OUT WORD', ['IN(1)', 'SIZE(2)']],
+  ['IN(1) OUT SIZE(2) WORD', ['IN(1)', 'SIZE(2)']],
+  ['OUT IN(1) WORD', ['IN(1)']],
+])('retains repeated call annotations in %s', async (parameter, calls) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const definitions of ['#define IN(n)\n#define SIZE(n)\n#define OUT', '#include "annotations.h"']) {
+      const tree = parser.parse(`typedef int WORD;\n${definitions}\nvoid f(${parameter});\nint following;`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parsed = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+        expect(parsed?.childForFieldName('type')?.text).toBe('WORD');
+        expect(parsed?.childForFieldName('declarator')).toBeNull();
+        expect(parsed?.descendantsOfType('call_expression').map((node) => node.text)).toEqual(calls);
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following;');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
