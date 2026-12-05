@@ -8233,6 +8233,22 @@
                     "value": ","
                   },
                   {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_declaration_directive"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "attribute_specifier"
+                        }
+                      ]
+                    }
+                  },
+                  {
                     "type": "SEQ",
                     "members": [
                       {
@@ -8324,6 +8340,22 @@
                   {
                     "type": "STRING",
                     "value": ","
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_declaration_directive"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "attribute_specifier"
+                        }
+                      ]
+                    }
                   },
                   {
                     "type": "SEQ",
