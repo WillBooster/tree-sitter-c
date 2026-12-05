@@ -1083,3 +1083,30 @@ test('preserves raw keyword arguments and separators at each header call site', 
     parser.delete();
   }
 });
+
+test('preserves keyword bracket arguments after complete postfix bases', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const base of ['(*x)', 'x[1]', 'x[1][2]', 'x[foo(1)]', '(x)', '(x[1])', 'ptr->member', 'f()', 'arr[i++]']) {
+      for (const qualifier of ['static', 'const', 'restrict', 'volatile', '_Atomic']) {
+        const argument = `(${base}[${qualifier} 2])`;
+        const source = `#define F(n) extern int n;\n#define G(...) extern int result\nF(name)\nG(${argument});\nint following(void);`;
+        const tree = parser.parse(source)!;
+        try {
+          expect(tree.rootNode.hasError).toBe(false);
+          expect(tree.rootNode.descendantsOfType('header_macro_invocation')[0]?.text).toBe('F(name)');
+          const call = tree.rootNode
+            .descendantsOfType('call_expression')
+            .find((node) => node.text === `G(${argument})`);
+          expect(call?.childForFieldName('arguments')?.text).toBe(`(${argument})`);
+          expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+        } finally {
+          tree.delete();
+        }
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

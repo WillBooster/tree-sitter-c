@@ -913,7 +913,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "identifier"
+                  "name": "_header_bracket_base"
                 },
                 {
                   "type": "BLANK"
@@ -950,6 +950,93 @@
               "value": "}"
             }
           ]
+        }
+      ]
+    },
+    "_header_bracket_base": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "identifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "parenthesized_expression"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_header_token_group"
+              },
+              "named": true,
+              "value": "argument_list"
+            }
+          ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_header_other_group"
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "["
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "expression"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "]"
+                  }
+                ]
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_header_token_group"
+                },
+                "named": true,
+                "value": "argument_list"
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "."
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "->"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "identifier"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     },
@@ -34691,6 +34778,79 @@
     }
   ],
   "conflicts": [
+    [
+      "_header_token_group",
+      "_header_token_call",
+      "_type_name_specifier",
+      "_macro_type_name"
+    ],
+    [
+      "_header_bracket_base",
+      "_header_token_call"
+    ],
+    [
+      "_header_bracket_base",
+      "_header_other_group",
+      "_header_token_call"
+    ],
+    [
+      "_header_bracket_base",
+      "type_specifier",
+      "expression",
+      "_empty_type_macro",
+      "_macro_type_name"
+    ],
+    [
+      "_header_bracket_base",
+      "_header_token_group",
+      "expression"
+    ],
+    [
+      "_header_bracket_base",
+      "_header_token_group",
+      "_header_token_call",
+      "_type_name_specifier",
+      "expression",
+      "_macro_type_name"
+    ],
+    [
+      "_header_bracket_base",
+      "_type_name_specifier",
+      "expression",
+      "_macro_type_name"
+    ],
+    [
+      "_header_bracket_base",
+      "_header_other_group"
+    ],
+    [
+      "_header_bracket_base",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "expression"
+    ],
+    [
+      "_header_bracket_base",
+      "expression"
+    ],
+    [
+      "_header_bracket_base",
+      "_header_token_group"
+    ],
+    [
+      "_header_bracket_base",
+      "_header_token_group",
+      "_type_name_specifier",
+      "expression"
+    ],
+    [
+      "_header_bracket_base"
+    ],
+    [
+      "_header_bracket_base",
+      "_type_name_specifier",
+      "expression"
+    ],
     [
       "_header_raw_name",
       "_header_macro_name",

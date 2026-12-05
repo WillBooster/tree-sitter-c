@@ -282,6 +282,27 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_token_group, $._header_token_call, $._type_name_specifier, $._macro_type_name],
+        [$._header_bracket_base, $._header_token_call],
+        [$._header_bracket_base, $._header_other_group, $._header_token_call],
+        [$._header_bracket_base, $.type_specifier, $.expression, $._empty_type_macro, $._macro_type_name],
+        [$._header_bracket_base, $._header_token_group, $.expression],
+        [
+          $._header_bracket_base,
+          $._header_token_group,
+          $._header_token_call,
+          $._type_name_specifier,
+          $.expression,
+          $._macro_type_name,
+        ],
+        [$._header_bracket_base, $._type_name_specifier, $.expression, $._macro_type_name],
+        [$._header_bracket_base, $._header_other_group],
+        [$._header_bracket_base, $._annotation_type_specifier, $.type_specifier, $.expression],
+        [$._header_bracket_base, $.expression],
+        [$._header_bracket_base, $._header_token_group],
+        [$._header_bracket_base, $._header_token_group, $._type_name_specifier, $.expression],
+        [$._header_bracket_base],
+        [$._header_bracket_base, $._type_name_specifier, $.expression],
         [
           $._header_raw_name,
           $._header_macro_name,
@@ -1395,8 +1416,20 @@ module.exports = Object.assign(
             alias(choice('sizeof', '_Generic'), $.identifier),
             alias($._header_extra_token_keyword, $.identifier),
             alias($._header_following_keyword_arguments, $.argument_list),
-            seq(optional($.identifier), '[', $._header_keyword_content, ']'),
+            seq(optional($._header_bracket_base), '[', $._header_keyword_content, ']'),
             seq('{', $._header_keyword_content, '}')
+          ),
+        _header_bracket_base: ($) =>
+          seq(
+            choice($.identifier, $.parenthesized_expression, alias($._header_token_group, $.argument_list)),
+            repeat(
+              choice(
+                $._header_other_group,
+                seq('[', $.expression, ']'),
+                alias($._header_token_group, $.argument_list),
+                seq(choice('.', '->'), $.identifier)
+              )
+            )
           ),
         _header_following_piece: ($) => choice($._header_raw_piece, alias($._header_extra_token_keyword, $.identifier)),
         _header_following_raw_call: ($) =>

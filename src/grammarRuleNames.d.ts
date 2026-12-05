@@ -102,6 +102,7 @@ export type GrammarRuleName =
   | '_guarded_type_specifier'
   | '_guarded_type_specifiers'
   | '_header_brace_group'
+  | '_header_bracket_base'
   | '_header_call_operand'
   | '_header_explicit_function_definition'
   | '_header_extra_token_keyword'
