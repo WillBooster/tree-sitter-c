@@ -272,6 +272,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._parameter_pointer_declarator, $.abstract_pointer_declarator],
+        [$.parameter_declaration],
         [$._implicit_function_name, $._type_name_specifier, $.expression],
         [$._statement_declaration_declarator, $._value_initializer_name],
         [$._statement_function_definition, $._initialized_declarator],
@@ -1715,6 +1717,7 @@ module.exports = Object.assign(
             seq(
               ...pointerDeclaratorHead($),
               repeat(modifier),
+              repeat(sym('_parameter_directive')),
               choice(
                 field('declarator', $._parameter_declarator),
                 seq(
@@ -2363,6 +2366,7 @@ module.exports = Object.assign(
         parameter_declaration: ($) =>
           seq(
             sym('_parameter_declaration_specifiers'),
+            repeat(sym('_parameter_directive')),
             choice(
               seq(
                 field('declarator', choice($._parameter_declarator, $._macro_case_parameter_declarator)),

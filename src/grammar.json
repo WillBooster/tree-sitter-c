@@ -14561,6 +14561,13 @@
             }
           },
           {
+            "type": "REPEAT",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_parameter_directive"
+            }
+          },
+          {
             "type": "CHOICE",
             "members": [
               {
@@ -23863,6 +23870,13 @@
           "name": "_parameter_declaration_specifiers"
         },
         {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_parameter_directive"
+          }
+        },
+        {
           "type": "CHOICE",
           "members": [
             {
@@ -31438,6 +31452,13 @@
     }
   ],
   "conflicts": [
+    [
+      "_parameter_pointer_declarator",
+      "abstract_pointer_declarator"
+    ],
+    [
+      "parameter_declaration"
+    ],
     [
       "_implicit_function_name",
       "_type_name_specifier",

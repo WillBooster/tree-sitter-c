@@ -35,6 +35,34 @@ long x
   }
 });
 
+test('keeps directives inside conditional parameter declarations', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const parameter of ['long\n#line 50\nx', 'long *\n#pragma boundary\nx']) {
+      const tree = parser.parse(`int f(
+#if WIDE
+${parameter}
+#else
+int x
+#endif
+) { return 0; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.descendantsOfType('parameter_declaration').map((node) => node.text)).toEqual([
+          parameter,
+          'int x',
+        ]);
+        expect(tree.rootNode.descendantsOfType('preproc_call')).toHaveLength(1);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('keeps function suffixes and following declarations across directives', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
