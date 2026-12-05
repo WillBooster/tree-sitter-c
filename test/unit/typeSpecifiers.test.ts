@@ -113,6 +113,8 @@ test('keeps implicit-int function definitions together', async () => {
       ['((f))', 'int x', '#pragma GCC diagnostic push'],
       ['f', 'int x', ''],
       ['f', 'x', 'char *x;'],
+      ['f', 'x', '/* comment */ _Pragma("GCC diagnostic push")'],
+      ['f', 'x, y', '_Pragma("GCC diagnostic push")'],
       ['f', 'x', 'int x \\\n;'],
       ['f', 'x', 'int x;\n_Pragma("GCC diagnostic push")'],
       ['f', 'x', 'int x\n#line 42\n;'],
@@ -129,6 +131,9 @@ test('keeps implicit-int function definitions together', async () => {
         expect(definition?.type).toBe('function_definition');
         expect(definition?.childForFieldName('declarator')?.text).toBe(`${name}(${parameters})`);
         expect(definition?.childForFieldName('body')?.text).toBe('{ return 0; }');
+        if (declarations?.includes('_Pragma')) {
+          expect(definition?.descendantsOfType('pragma_operator')[0]?.text).toBe('_Pragma("GCC diagnostic push")');
+        }
       } finally {
         tree.delete();
       }

@@ -84,7 +84,7 @@ static SCANNER_NOINLINE bool scan_c_token_spaced_fast(CScanner *scanner, TSLexer
 static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static EmptyDirectives *scanner_directives(CScanner *scanner);
 static bool in_error_recovery(const bool *valid_symbols);
-static bool scan_old_style_declarations_start(TSLexer *lexer);
+static bool scan_old_style_declarations_start(TSLexer *lexer, EmptyDirectives *state, const bool *valid_symbols);
 static bool scan_old_style_body_semicolon(TSLexer *lexer, EmptyDirectives *state);
 static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state, const bool *valid_symbols);
 static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state);
@@ -149,7 +149,7 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
     EmptyDirectives *state = scanner_directives(scanner);
     if (!in_error_recovery(valid_symbols)) {
         if (valid_symbols[OLD_STYLE_BODY_SEMICOLON]) return scan_old_style_body_semicolon(lexer, state);
-        if (valid_symbols[OLD_STYLE_DECLARATIONS_START]) return scan_old_style_declarations_start(lexer);
+        if (valid_symbols[OLD_STYLE_DECLARATIONS_START]) return scan_old_style_declarations_start(lexer, state, valid_symbols);
         if (valid_symbols[HEADER_TYPE_MACRO_END] || valid_symbols[HEADER_TYPE_KEYWORD_END])
             return scan_header_macro_end(lexer, state, valid_symbols);
     }
@@ -164,13 +164,22 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
     return scan_c_token_slow(scanner, lexer, valid_symbols);
 }
 
-static bool scan_old_style_declarations_start(TSLexer *lexer) {
+// code-gauge-allow functionCognitiveComplexity -- Pragma and declaration lookahead share the token cursor.
+static bool scan_old_style_declarations_start(TSLexer *lexer, EmptyDirectives *state, const bool *valid_symbols) {
+    bool consumed_backslash = false;
+    skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
+    if (consumed_backslash || lexer->lookahead == '/') return false;
     lexer->mark_end(lexer);
     lexer->result_symbol = OLD_STYLE_DECLARATIONS_START;
-    if (!scan_pragma_spacing(lexer)) return false;
     char word[16] = {0};
     MacroName first = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     if (!scan_macro_name(lexer, &first)) return false;
+    if (first.ascii && !strcmp(word, "_Pragma") && valid_symbols[PRAGMA_OPERATOR] &&
+        empty_directives_pragma_possible(state) &&
+        scan_pragma_suffix_end_with(lexer, true, &(PragmaTrivia){empty_directives_skip, state})) {
+        lexer->result_symbol = PRAGMA_OPERATOR;
+        return true;
+    }
     if (first.ascii && (!strcmp(word, "register") ||
         function_macro_word_in(word, function_macro_tagged_type_keywords,
                                sizeof(function_macro_tagged_type_keywords) / sizeof(*function_macro_tagged_type_keywords)))) return true;
