@@ -9,6 +9,8 @@ test('keeps implicit-int function definitions together', async () => {
   try {
     for (const [name, parameters, declarations] of [
       ['main', '', ''],
+      ['main', 'void', ''],
+      ['f', 'int x', ''],
       ['f', 'x', 'char *x;'],
       ['main', 'argc, argv', 'int argc;\nchar **argv;'],
     ]) {
@@ -25,6 +27,21 @@ test('keeps implicit-int function definitions together', async () => {
       }
     }
   } finally {
+    parser.delete();
+  }
+});
+
+test('keeps implicit-int prototype parameter bindings local to the function', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse('typedef int T; f(int T) { return sizeof(T); } int g(void) { return sizeof(T); }')!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const uses = tree.rootNode.descendantsOfType('sizeof_expression');
+    expect(uses[0]?.childForFieldName('value')?.text).toBe('(T)');
+    expect(uses[1]?.childForFieldName('type')?.text).toBe('T');
+  } finally {
+    tree.delete();
     parser.delete();
   }
 });

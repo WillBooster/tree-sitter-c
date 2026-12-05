@@ -8072,23 +8072,36 @@
           "name": "declarator",
           "content": {
             "type": "SYMBOL",
-            "name": "identifier"
+            "name": "_implicit_function_name"
           }
         },
         {
           "type": "FIELD",
           "name": "parameters",
           "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_implicit_parameter_list"
-            },
-            "named": true,
-            "value": "parameter_list"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_implicit_parameter_list"
+                },
+                "named": true,
+                "value": "parameter_list"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "parameter_list"
+              }
+            ]
           }
         }
       ]
+    },
+    "_implicit_function_name": {
+      "type": "SYMBOL",
+      "name": "identifier"
     },
     "_implicit_parameter_list": {
       "type": "SEQ",
@@ -30149,20 +30162,24 @@
     ],
     [
       "_header_macro_name",
-      "_implicit_function_declarator",
+      "_implicit_function_name",
       "type_specifier",
       "expression",
       "_empty_type_macro",
       "macro_type_specifier"
     ],
     [
-      "_implicit_function_declarator",
+      "_implicit_function_name",
       "type_specifier",
       "macro_type_specifier"
     ],
     [
       "_implicit_parameter_list",
-      "_type_name_specifier"
+      "parameter_list"
+    ],
+    [
+      "_implicit_parameter_list",
+      "type_specifier"
     ],
     [
       "va_arg_expression",
@@ -30686,7 +30703,8 @@
       ],
       "value": [
         "expression",
-        "_header_macro_name"
+        "_header_macro_name",
+        "_implicit_function_name"
       ]
     },
     "bindings": [
@@ -30759,6 +30777,12 @@
       },
       {
         "rule": "_old_style_function_declarator",
+        "role": "value",
+        "field": "declarator*",
+        "nextScope": "{"
+      },
+      {
+        "rule": "_implicit_function_declarator",
         "role": "value",
         "field": "declarator*",
         "nextScope": "{"
@@ -30873,6 +30897,7 @@
             "_function_declarator_with_directives",
             "_statement_function_declarator_with_directives",
             "_old_style_function_declarator",
+            "_implicit_function_declarator",
             "_braced_macro_function_declarator",
             "parenthesized_declarator",
             "array_declarator",

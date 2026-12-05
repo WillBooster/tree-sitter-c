@@ -21,6 +21,7 @@ const FUNCTION_DEFINITION_DECLARATORS = [
   '_function_declarator_with_directives',
   '_statement_function_declarator_with_directives',
   '_old_style_function_declarator',
+  '_implicit_function_declarator',
   '_braced_macro_function_declarator',
 ];
 const TYPE_QUALIFIER_KEYWORDS = [
@@ -196,7 +197,7 @@ module.exports = Object.assign(
         identifiers: ['identifier', 'type_identifier'],
         uses: {
           type: ['type_specifier', '_type_name_specifier', '_annotation_type_specifier'],
-          value: ['expression', '_header_macro_name'],
+          value: ['expression', '_header_macro_name', '_implicit_function_name'],
         },
         bindings: [
           { rule: '_role_typedef_item', role: 'type', field: 'declarator*' },
@@ -599,14 +600,15 @@ module.exports = Object.assign(
         [$.type_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
         [
           $._header_macro_name,
-          $._implicit_function_declarator,
+          $._implicit_function_name,
           $.type_specifier,
           $.expression,
           $._empty_type_macro,
           $.macro_type_specifier,
         ],
-        [$._implicit_function_declarator, $.type_specifier, $.macro_type_specifier],
-        [$._implicit_parameter_list, $._type_name_specifier],
+        [$._implicit_function_name, $.type_specifier, $.macro_type_specifier],
+        [$._implicit_parameter_list, $.parameter_list],
+        [$._implicit_parameter_list, $.type_specifier],
         [$.va_arg_expression, $.expression],
         [$.type_definition, $._declaration_modifiers],
         [$._statement_declaration_modifiers, $._statement_empty_declaration],
@@ -1134,9 +1136,10 @@ module.exports = Object.assign(
           ),
         _implicit_function_declarator: ($) =>
           seq(
-            field('declarator', $.identifier),
-            field('parameters', alias($._implicit_parameter_list, $.parameter_list))
+            field('declarator', $._implicit_function_name),
+            field('parameters', choice(alias($._implicit_parameter_list, $.parameter_list), $.parameter_list))
           ),
+        _implicit_function_name: ($) => $.identifier,
         _implicit_parameter_list: ($) => seq('(', commaSep($.identifier), ')'),
         _statement_function_definition: ($) =>
           ordinaryFunctionDefinition(
