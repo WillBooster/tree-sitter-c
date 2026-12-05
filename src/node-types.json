@@ -6053,10 +6053,6 @@
     "named": false
   },
   {
-    "type": "int",
-    "named": false
-  },
-  {
     "type": "long",
     "named": false
   },
@@ -6201,10 +6197,6 @@
   {
     "type": "version_number",
     "named": true
-  },
-  {
-    "type": "void",
-    "named": false
   },
   {
     "type": "volatile",

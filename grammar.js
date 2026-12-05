@@ -1000,7 +1000,7 @@ module.exports = Object.assign(
         $._abstract_declarator,
       ],
 
-      reserved: { global: ($) => [$._void_keyword, $._int_keyword], marker: ($) => [$.primitive_type] },
+      reserved: { global: () => [], marker: ($) => [$.primitive_type] },
 
       word: ($) => $.identifier,
 
@@ -2488,8 +2488,6 @@ module.exports = Object.assign(
 
         _sized_bit_int_specifier: ($) => sizedTypeSpecifier($.bit_int_specifier),
 
-        _void_keyword: () => token('void'),
-        _int_keyword: () => token('int'),
         primitive_type: () =>
           token(
             choice(

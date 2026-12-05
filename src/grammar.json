@@ -20905,20 +20905,6 @@
         }
       ]
     },
-    "_void_keyword": {
-      "type": "TOKEN",
-      "content": {
-        "type": "STRING",
-        "value": "void"
-      }
-    },
-    "_int_keyword": {
-      "type": "TOKEN",
-      "content": {
-        "type": "STRING",
-        "value": "int"
-      }
-    },
     "primitive_type": {
       "type": "TOKEN",
       "content": {
@@ -35060,16 +35046,7 @@
     "_guarded_else_ifndef"
   ],
   "reserved": {
-    "global": [
-      {
-        "type": "SYMBOL",
-        "name": "_void_keyword"
-      },
-      {
-        "type": "SYMBOL",
-        "name": "_int_keyword"
-      }
-    ],
+    "global": [],
     "marker": [
       {
         "type": "SYMBOL",
