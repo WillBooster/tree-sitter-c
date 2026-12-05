@@ -2593,16 +2593,32 @@ module.exports = Object.assign(
           ),
 
         _macro_case_attributed_declarator: ($) =>
-          seq(field('declarator', $._macro_case_unattributed_declarator), repeat1($.attribute_declaration)),
+          seq(
+            field('declarator', $._macro_case_unattributed_declarator),
+            repeat1(
+              choice(
+                $.attribute_declaration,
+                seq(repeat1($._nonconditional_directive), choice($.attribute_declaration, $.attribute_specifier))
+              )
+            )
+          ),
 
         _macro_case_array_declarator: ($) =>
-          prec(1, seq(field('declarator', $._macro_case_parameter_declarator), arraySuffix($))),
+          prec(
+            1,
+            seq(
+              field('declarator', $._macro_case_parameter_declarator),
+              repeat($._nonconditional_directive),
+              arraySuffix($)
+            )
+          ),
 
         _macro_case_function_declarator: ($) =>
           prec.right(
             2,
             seq(
               field('declarator', $._macro_case_parameter_declarator),
+              repeat($._nonconditional_directive),
               field('parameters', $.parameter_list),
               optional($.gnu_asm_expression),
               repeat($.attribute_specifier)

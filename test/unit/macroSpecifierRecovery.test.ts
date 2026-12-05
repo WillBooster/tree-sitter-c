@@ -1241,3 +1241,24 @@ test('binds directive-bearing callback parameters in every conditional arm', asy
     parser.delete();
   }
 });
+
+test('retains uppercase parameter names before directive-separated suffixes', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const suffix of ['[4]', '(void)', '__attribute__((unused))', '[[maybe_unused]]']) {
+      const tree = parser.parse(`int f(\n#if A\nint VALUE\n#line 5\n${suffix}\n#else\nint other\n#endif\n);`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const parameter = group.descendantsOfType('parameter_declaration')[0]!;
+        expect(parameter.childForFieldName('declarator')?.text).toContain('VALUE');
+        expect(parameter.descendantsOfType('preproc_call')[0]?.text).toBe('#line 5\n');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
