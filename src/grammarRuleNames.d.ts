@@ -167,6 +167,7 @@ export type GrammarRuleName =
   | '_ordinary_item'
   | '_parameter_declaration_specifiers'
   | '_parameter_declarator'
+  | '_parameter_directive'
   | '_parameter_elif'
   | '_parameter_function_declarator'
   | '_parameter_if'

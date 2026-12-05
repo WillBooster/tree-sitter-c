@@ -3,6 +3,34 @@ import { expect, test } from 'vitest';
 
 import { collectCaptures, hasSupertype } from '../helpers/ast.ts';
 
+test('keeps directives and parameters separate in conditional lists', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const source = `void f(
+#if FEATURE
+#pragma GCC diagnostic push
+int x
+#define MARK 1
+#else
+long x
+#endif
+);`;
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const parameters = tree.rootNode.descendantsOfType('parameter_declaration');
+    expect(parameters.map((parameter) => parameter.text)).toEqual(['int x', 'long x']);
+    const directives = tree.rootNode.descendantsOfType(['preproc_call', 'preproc_def']);
+    expect(directives.map((directive) => directive.text.trim())).toEqual([
+      '#pragma GCC diagnostic push',
+      '#define MARK 1',
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('keeps implicit-int function definitions together', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

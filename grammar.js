@@ -610,6 +610,7 @@ module.exports = Object.assign(
         ],
         [$._implicit_function_name, $.type_specifier, $.macro_type_specifier],
         [$._old_style_parameter, $._last_old_style_parameter, $._declaration_modifiers],
+        [$.parameter_list],
         [$._implicit_parameter_list, $.parameter_list],
         [$._implicit_parameter_list, $.type_specifier],
         [$.va_arg_expression, $.expression],
@@ -2285,16 +2286,20 @@ module.exports = Object.assign(
         variadic_parameter: () => '...',
 
         ...conditionalList('_conditional_parameters', {
-          item: choice(sym('parameter_declaration'), sym('variadic_parameter')),
-          separator: ',',
-          open: sym('_parameter_if'),
-          elif: sym('_parameter_elif'),
-          else: preprocessor('else'),
-          close: preprocessor('endif'),
+          item: seq(
+            repeat(sym('_parameter_directive')),
+            choice(sym('parameter_declaration'), sym('variadic_parameter'))
+          ),
+          separator: seq(repeat(sym('_parameter_directive')), ','),
+          open: seq(repeat(sym('_parameter_directive')), sym('_parameter_if')),
+          elif: seq(repeat(sym('_parameter_directive')), sym('_parameter_elif')),
+          else: seq(repeat(sym('_parameter_directive')), preprocessor('else')),
+          close: seq(repeat(sym('_parameter_directive')), preprocessor('endif')),
           allowEmpty: true,
           branchName: 'preproc_parameter_group',
           conflictOwner: 'parameter_list',
         }),
+        _parameter_directive: ($) => choice($.preproc_call, $.preproc_include, $.preproc_def, $.preproc_function_def),
         _parameter_if: ($) =>
           choice(
             seq(preprocessor('if'), $._preproc_expression, alias(token(/\r\n?|\n\r?/), '\n')),
@@ -2305,7 +2310,12 @@ module.exports = Object.assign(
             seq(preprocessor('elif'), $._preproc_expression, alias(token(/\r\n?|\n\r?/), '\n')),
             seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), $.identifier)
           ),
-        parameter_list: ($) => seq('(', choice(optional($._conditional_parameters), $.compound_statement), ')'),
+        parameter_list: ($) =>
+          seq(
+            '(',
+            choice(seq(optional($._conditional_parameters), repeat($._parameter_directive)), $.compound_statement),
+            ')'
+          ),
         _old_style_parameter_list: ($) =>
           seq('(', commaSep1(choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier), $.variadic_parameter)), ')'),
 
