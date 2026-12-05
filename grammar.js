@@ -829,7 +829,13 @@ module.exports = Object.assign(
 
         header_macro_invocation: ($) =>
           choice(
-            prec.dynamic(-10, seq(field('name', $._header_macro_name), field('arguments', $.argument_list))),
+            prec.dynamic(
+              -10,
+              seq(
+                field('name', $._header_macro_name),
+                field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list)))
+              )
+            ),
             seq(
               field('name', $._header_macro_name),
               field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list))),

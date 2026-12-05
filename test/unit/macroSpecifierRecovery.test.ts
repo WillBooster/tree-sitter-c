@@ -16,6 +16,22 @@ const typeCases: [string, string, string][] = [
   ['Alias const', 'type_identifier', 'Alias'],
 ];
 
+test('keeps a same-line declaration after a macro with a keyword argument', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(`#define DECL(name) extern int item_##name;
+DECL(sizeof) extern int following(void);
+`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('header_macro_invocation')[0]?.text).toBe('DECL(sizeof)');
+    expect(tree.rootNode.descendantsOfType('declaration')[0]?.text).toBe('extern int following(void);');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('recognizes typedef return types before parenthesized function declarators', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
