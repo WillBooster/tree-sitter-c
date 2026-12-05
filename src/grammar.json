@@ -25840,20 +25840,7 @@
         }
       ]
     },
-    "primitive_type": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_primitive_keyword"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_primitive_type_name"
-        }
-      ]
-    },
-    "_primitive_keyword": {
+    "_declarator_keyword": {
       "type": "TOKEN",
       "content": {
         "type": "CHOICE",
@@ -25985,11 +25972,135 @@
         ]
       }
     },
-    "_primitive_type_name": {
+    "primitive_type": {
       "type": "TOKEN",
       "content": {
         "type": "CHOICE",
         "members": [
+          {
+            "type": "STRING",
+            "value": "_Bool"
+          },
+          {
+            "type": "STRING",
+            "value": "__int8"
+          },
+          {
+            "type": "STRING",
+            "value": "__int16"
+          },
+          {
+            "type": "STRING",
+            "value": "__int32"
+          },
+          {
+            "type": "STRING",
+            "value": "__int64"
+          },
+          {
+            "type": "STRING",
+            "value": "__int128"
+          },
+          {
+            "type": "STRING",
+            "value": "bool"
+          },
+          {
+            "type": "STRING",
+            "value": "char"
+          },
+          {
+            "type": "STRING",
+            "value": "int"
+          },
+          {
+            "type": "STRING",
+            "value": "float"
+          },
+          {
+            "type": "STRING",
+            "value": "double"
+          },
+          {
+            "type": "STRING",
+            "value": "void"
+          },
+          {
+            "type": "STRING",
+            "value": "_Float16"
+          },
+          {
+            "type": "STRING",
+            "value": "_Float32"
+          },
+          {
+            "type": "STRING",
+            "value": "_Float64"
+          },
+          {
+            "type": "STRING",
+            "value": "_Float128"
+          },
+          {
+            "type": "STRING",
+            "value": "_Float32x"
+          },
+          {
+            "type": "STRING",
+            "value": "_Float64x"
+          },
+          {
+            "type": "STRING",
+            "value": "_Float128x"
+          },
+          {
+            "type": "STRING",
+            "value": "_Decimal32"
+          },
+          {
+            "type": "STRING",
+            "value": "_Decimal64"
+          },
+          {
+            "type": "STRING",
+            "value": "_Decimal96"
+          },
+          {
+            "type": "STRING",
+            "value": "_Decimal128"
+          },
+          {
+            "type": "STRING",
+            "value": "_Decimal64x"
+          },
+          {
+            "type": "STRING",
+            "value": "_Decimal128x"
+          },
+          {
+            "type": "STRING",
+            "value": "__int128"
+          },
+          {
+            "type": "STRING",
+            "value": "__bf16"
+          },
+          {
+            "type": "STRING",
+            "value": "__fp16"
+          },
+          {
+            "type": "STRING",
+            "value": "__float80"
+          },
+          {
+            "type": "STRING",
+            "value": "__float128"
+          },
+          {
+            "type": "STRING",
+            "value": "__ibm128"
+          },
           {
             "type": "STRING",
             "value": "size_t"
@@ -38057,10 +38168,6 @@
   ],
   "conflicts": [
     [
-      "_marked_parameter_specifiers",
-      "_sized_bit_int_specifier"
-    ],
-    [
       "_parameter_annotation_type",
       "_later_macro_call_expression"
     ],
@@ -41824,17 +41931,13 @@
     "marker": [
       {
         "type": "SYMBOL",
-        "name": "_primitive_keyword"
-      },
-      {
-        "type": "SYMBOL",
-        "name": "_primitive_type_name"
+        "name": "primitive_type"
       }
     ],
     "declarator": [
       {
         "type": "SYMBOL",
-        "name": "_primitive_keyword"
+        "name": "_declarator_keyword"
       }
     ]
   }
