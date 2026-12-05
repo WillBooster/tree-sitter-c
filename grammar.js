@@ -198,7 +198,7 @@ module.exports = Object.assign(
         identifiers: ['identifier', 'type_identifier'],
         uses: {
           type: ['type_specifier', '_type_name_specifier', '_annotation_type_specifier'],
-          value: ['expression', '_header_macro_name', '_implicit_function_name'],
+          value: ['expression', '_header_macro_name', '_header_split_name', '_implicit_function_name'],
         },
         bindings: [
           { rule: '_role_typedef_item', role: 'type', field: 'declarator*' },
@@ -214,6 +214,8 @@ module.exports = Object.assign(
             '_conditional_function_definition',
             '_old_style_function_definition',
             '_statement_function_definition',
+            '_macro_return_definition',
+            '_header_explicit_function_definition',
           ].map((rule) => ({ rule, role: 'value', field: 'declarator*' })),
           ...FUNCTION_DEFINITION_DECLARATORS.map((rule) => ({
             rule,
@@ -272,6 +274,92 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_macro_name, $.type_specifier, $.macro_type_specifier],
+        [$._header_macro_name, $._macro_object_call],
+        [$._header_macro_name, $._type_name_specifier, $.expression],
+        [$.header_macro_invocation, $._implicit_function_name],
+        [
+          $._macro_return_type,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $.macro_type_specifier,
+        ],
+        [$._header_token_group, $._raw_string_type_argument],
+        [$._header_token_group, $._header_token_call, $._type_name_specifier, $.macro_type_specifier],
+        [$._header_token_group, $._header_token_call],
+        [$._header_token_group, $._header_token_call, $._type_name_specifier, $.expression, $.macro_type_specifier],
+        [$._header_token_argument, $.generic_expression],
+        [$._header_token_keyword, $.generic_expression],
+        [
+          $._macro_return_type,
+          $._header_macro_name,
+          $._header_split_name,
+          $._implicit_function_name,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $.macro_type_specifier,
+        ],
+        [$._header_token_group, $._type_name_specifier, $.expression],
+        [$._header_token_group, $._type_name_specifier],
+        [$._header_token_group, $._string],
+        [$._header_token_group, $.concatenated_string],
+        [$._header_token_group, $._type_name_specifier, $.expression, $.macro_type_specifier],
+        [$._header_token_group, $.expression],
+        [$._header_token_group, $._macro_initialized_declaration],
+        [$._header_token_group, $._explicit_macro_type_argument],
+        [
+          $._header_token_group,
+          $._type_name_specifier,
+          $._macro_initialized_declaration,
+          $._explicit_macro_type_argument,
+        ],
+        [$._header_token_group, $.argument_list],
+        [$._header_token_arguments, $._type_name_specifier, $.expression],
+        [$._header_token_arguments, $._type_name_specifier],
+        [$._header_token_arguments, $._string],
+        [$._header_token_arguments, $.concatenated_string],
+        [$._header_token_arguments, $._type_name_specifier, $.expression, $.macro_type_specifier],
+        [$._header_token_arguments, $.expression],
+        [$._header_token_arguments, $._macro_initialized_declaration],
+        [$._header_token_arguments, $._explicit_macro_type_argument],
+        [
+          $._header_token_arguments,
+          $._type_name_specifier,
+          $._macro_initialized_declaration,
+          $._explicit_macro_type_argument,
+        ],
+        [$._header_token_arguments, $.argument_list],
+        [$._macro_return_definition, $._initialized_declarator],
+        [$._macro_return_type, $.macro_type_specifier],
+        [
+          $._macro_return_type,
+          $._header_macro_name,
+          $._implicit_function_name,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $.macro_type_specifier,
+        ],
+        [$._macro_return_type, $.type_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
+        [$._macro_return_definition, $.type_specifier],
+        [$._function_declarator_with_directives],
+        [$._header_explicit_function_definition, $._initialized_declarator],
+        [$.header_macro_invocation, $._header_split_invocation],
+        [$._header_invocation_successor, $._header_preproc_item],
+        [
+          $.declaration,
+          $.type_definition,
+          $._macro_declaration_specifiers,
+          $._declaration_modifiers,
+          $._guarded_type_specifiers,
+        ],
+        [$.declaration, $.type_definition, $._macro_declaration_specifiers, $._declaration_modifiers],
+        [$._implicit_function_name, $.type_specifier, $.expression, $.macro_type_specifier],
+        [$._header_invocation_successor, $._top_level_item],
         [$.function_definition, $._macro_declaration_specifiers, $._declaration_modifiers],
         [$._implicit_function_name, $._macro_object_call],
         [
@@ -762,8 +850,6 @@ module.exports = Object.assign(
         sym('_gnu_suffix_start'),
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
-        sym('_header_type_macro_end'),
-        sym('_header_type_keyword_end'),
         sym('_old_style_declarations_start'),
         sym('_typed_old_style_declarations_start'),
         sym('_old_style_body_semicolon'),
@@ -845,7 +931,7 @@ module.exports = Object.assign(
         $._abstract_declarator,
       ],
 
-      reserved: { global: () => [], marker: ($) => [$.primitive_type] },
+      reserved: { global: ($) => [$._void_keyword, $._int_keyword], marker: ($) => [$.primitive_type] },
 
       word: ($) => $.identifier,
 
@@ -854,30 +940,115 @@ module.exports = Object.assign(
 
         header_macro_invocation: ($) =>
           choice(
+            prec.dynamic(-10, seq(field('name', $._header_macro_name), field('arguments', $.argument_list))),
             prec.dynamic(
               -10,
               seq(
                 field('name', $._header_macro_name),
-                field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list)))
+                field('arguments', $.argument_list),
+                choice(alias(token(/\r\n?|\n\r?/), '\n'), sym('preproc_empty'))
               )
-            ),
-            seq(
-              field('name', $._header_macro_name),
-              field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list))),
-              choice(alias(token(/\r\n?|\n\r?/), '\n'), sym('preproc_empty')),
-              prec.dynamic(1 - PREC.PAREN_DECLARATOR, sym('_header_type_macro_end'))
-            ),
-            seq(
-              field('name', $._header_macro_name),
-              field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list))),
-              prec.dynamic(1 - PREC.PAREN_DECLARATOR, sym('_header_type_keyword_end'))
             )
           ),
+        _header_split_invocation: ($) =>
+          choice(
+            prec.dynamic(
+              1,
+              seq(
+                field('name', $._header_split_name),
+                field('arguments', choice($.argument_list, alias($._header_token_arguments, $.argument_list)))
+              )
+            ),
+            prec.dynamic(
+              1,
+              seq(
+                field('name', $._header_split_name),
+                field('arguments', choice($.argument_list, alias($._header_token_arguments, $.argument_list))),
+                choice(alias(token(/\r\n?|\n\r?/), '\n'), sym('preproc_empty'))
+              )
+            )
+          ),
+        _header_invocation_successor: ($) =>
+          prec.dynamic(
+            30,
+            seq(
+              alias($._header_split_invocation, $.header_macro_invocation),
+              choice(
+                $.declaration,
+                alias($._header_explicit_function_definition, $.function_definition),
+                alias($._old_style_function_definition, $.function_definition),
+                alias($._conditional_function_definition, $.function_definition),
+                $.type_definition,
+                alias($._macro_modified_declaration, $.declaration),
+                alias($._conditional_declaration, $.declaration),
+                alias($._header_following_call_statement, $.expression_statement)
+              )
+            )
+          ),
+        _macro_return_type: ($) =>
+          prec.dynamic(
+            4,
+            seq(
+              field('name', choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier))),
+              choice(
+                seq('(', field('type', $.type_descriptor), ')'),
+                field('arguments', alias($._raw_string_macro_type_arguments, $.argument_list))
+              )
+            )
+          ),
+        _macro_return_declaration: ($) =>
+          declarationRule(
+            $,
+            field('type', alias($._macro_return_type, $.macro_type_specifier)),
+            $._declaration_modifiers,
+            false
+          ),
+        _macro_return_definition: ($) =>
+          prec.dynamic(
+            20,
+            seq(
+              field('type', alias($._macro_return_type, $.macro_type_specifier)),
+              choice(field('declarator', $._declarator), $._function_declarator_with_directives),
+              repeat(sym('_declaration_directive')),
+              field('body', $.compound_statement)
+            )
+          ),
+        _header_explicit_function_definition: ($) =>
+          ordinaryFunctionDefinition($, declarationSpecifiers($, true), sym('_function_declarator_with_directives')),
+        _header_following_call_statement: ($) => seq($.call_expression, ';'),
         _header_macro_name: ($) => $.identifier,
-        _macro_operator_arguments: ($) => seq('(', alias('sizeof', $.identifier), ')'),
+        _header_split_name: ($) => prec.dynamic(-8, $.identifier),
+        _header_token_arguments: ($) => prec.dynamic(-24, $._header_token_group),
+        _header_token_keyword: () => prec(1, prec.dynamic(20, choice('sizeof', '_Generic'))),
+        _header_token_group: ($) =>
+          seq('(', optional(seq($._header_token_argument, repeat(seq(',', $._header_token_argument)))), ')'),
+        _header_token_call: ($) =>
+          seq(
+            choice($.identifier, alias($._header_token_keyword, $.identifier)),
+            alias($._header_token_group, $.argument_list)
+          ),
+        _header_token_argument: ($) =>
+          repeat1(
+            choice(
+              $._header_token_call,
+              $.identifier,
+              $.number_literal,
+              $.string_literal,
+              $.char_literal,
+              $.raw_string_literal,
+              alias($.primitive_type, $.identifier),
+              alias($._header_token_keyword, $.identifier),
+              alias(token(prec(-2, /[!%&*+\-./:;<=>?\[\]^|~]+/)), $.preproc_arg),
+              alias(token('##'), $.preproc_arg),
+              alias($._header_token_group, $.argument_list)
+            )
+          ),
 
         _top_level_item: ($) =>
           choice(
+            alias($._macro_return_definition, $.function_definition),
+            alias($._macro_return_declaration, $.declaration),
+            $._header_invocation_successor,
             $.header_macro_invocation,
             $.function_definition,
             alias($._old_style_function_definition, $.function_definition),
@@ -923,6 +1094,9 @@ module.exports = Object.assign(
 
         _header_preproc_item: ($) =>
           choice(
+            alias($._macro_return_definition, $.function_definition),
+            alias($._macro_return_declaration, $.declaration),
+            $._header_invocation_successor,
             $.header_macro_invocation,
             $.function_definition,
             alias($._old_style_function_definition, $.function_definition),
@@ -1203,7 +1377,7 @@ module.exports = Object.assign(
             field('parameters', choice(alias($._implicit_parameter_list, $.parameter_list), $.parameter_list))
           ),
         _implicit_function_name: ($) =>
-          choice($.identifier, alias($._implicit_parenthesized_name, $.parenthesized_declarator)),
+          choice($._header_macro_name, alias($._implicit_parenthesized_name, $.parenthesized_declarator)),
         _implicit_parenthesized_name: ($) => seq('(', field('declarator', $._implicit_function_name), ')'),
         _implicit_parameter_list: ($) => seq('(', commaSep($.identifier), ')'),
         _statement_function_definition: ($) =>
@@ -2176,6 +2350,8 @@ module.exports = Object.assign(
 
         _sized_bit_int_specifier: ($) => sizedTypeSpecifier($.bit_int_specifier),
 
+        _void_keyword: () => token('void'),
+        _int_keyword: () => token('int'),
         primitive_type: () =>
           token(
             choice(
