@@ -24,7 +24,7 @@
                 "name": "name",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "identifier"
+                  "name": "_header_macro_name"
                 }
               },
               {
@@ -66,7 +66,7 @@
               "name": "name",
               "content": {
                 "type": "SYMBOL",
-                "name": "identifier"
+                "name": "_header_macro_name"
               }
             },
             {
@@ -123,6 +123,10 @@
           ]
         }
       ]
+    },
+    "_header_macro_name": {
+      "type": "SYMBOL",
+      "name": "identifier"
     },
     "_macro_operator_arguments": {
       "type": "SEQ",
@@ -29008,7 +29012,7 @@
       "_macro_attribute_argument_list"
     ],
     [
-      "header_macro_invocation",
+      "_header_macro_name",
       "type_specifier",
       "expression",
       "_empty_type_macro",
@@ -30284,7 +30288,10 @@
         "_type_name_specifier",
         "_annotation_type_specifier"
       ],
-      "value": "expression"
+      "value": [
+        "expression",
+        "_header_macro_name"
+      ]
     },
     "bindings": [
       {

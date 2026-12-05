@@ -16,6 +16,27 @@ const typeCases: [string, string, string][] = [
   ['Alias const', 'type_identifier', 'Alias'],
 ];
 
+test('recognizes typedef return types before parenthesized function declarators', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const parameters of ['void', '']) {
+      const tree = parser.parse(`typedef int T;\nT (f(${parameters}))\n{ return 0; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const definition = tree.rootNode.descendantsOfType('function_definition')[0];
+        expect(definition?.childForFieldName('type')?.text).toBe('T');
+        expect(definition?.childForFieldName('declarator')?.text).toBe(`(f(${parameters}))`);
+        expect(definition?.childForFieldName('body')?.text).toBe('{ return 0; }');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test.each(typeCases)(
   'retains macro-prefixed %s types, names, and following definitions, after a standalone macro call',
   async (spelling, kind, text) => {

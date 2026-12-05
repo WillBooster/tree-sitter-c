@@ -100,6 +100,7 @@ export type GrammarRuleName =
   | '_guarded_macro_type_specifier'
   | '_guarded_type_specifier'
   | '_guarded_type_specifiers'
+  | '_header_macro_name'
   | '_header_preproc_item'
   | '_initialized_declarator'
   | '_initialized_parenthesized_content'

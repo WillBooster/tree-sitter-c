@@ -196,7 +196,7 @@ module.exports = Object.assign(
         identifiers: ['identifier', 'type_identifier'],
         uses: {
           type: ['type_specifier', '_type_name_specifier', '_annotation_type_specifier'],
-          value: 'expression',
+          value: ['expression', '_header_macro_name'],
         },
         bindings: [
           { rule: '_role_typedef_item', role: 'type', field: 'declarator*' },
@@ -309,7 +309,7 @@ module.exports = Object.assign(
         [sym('_preproc_expression'), $.expression],
         [$.preproc_argument_list, $._macro_attribute_argument_list],
         [
-          sym('header_macro_invocation'),
+          sym('_header_macro_name'),
           sym('type_specifier'),
           sym('expression'),
           sym('_empty_type_macro'),
@@ -830,15 +830,16 @@ module.exports = Object.assign(
 
         header_macro_invocation: ($) =>
           choice(
-            prec.dynamic(-10, seq(field('name', $.identifier), field('arguments', $.argument_list))),
+            prec.dynamic(-10, seq(field('name', $._header_macro_name), field('arguments', $.argument_list))),
             seq(
               optional(prec.dynamic(-1, field('prefix', $.identifier))),
-              field('name', $.identifier),
+              field('name', $._header_macro_name),
               field('arguments', choice($.argument_list, alias($._macro_operator_arguments, $.argument_list))),
               choice(alias(token(/\r\n?|\n\r?/), '\n'), sym('preproc_empty')),
               prec.dynamic(1, sym('_header_type_macro_end'))
             )
           ),
+        _header_macro_name: ($) => $.identifier,
         _macro_operator_arguments: ($) => seq('(', alias('sizeof', $.identifier), ')'),
 
         _top_level_item: ($) =>
