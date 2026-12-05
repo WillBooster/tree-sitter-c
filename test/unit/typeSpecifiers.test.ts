@@ -178,11 +178,13 @@ test('keeps storage classes on implicit-int function definitions', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   try {
-    for (const [parameters, declarations] of [
-      ['int x', ''],
-      ['x', 'int x;'],
+    for (const [prefix, parameters, declarations] of [
+      ['static', 'int x', ''],
+      ['static', 'x', 'int x;'],
+      ['static __inline__', 'int x', ''],
+      ['static __attribute__((unused))', 'int x', ''],
     ]) {
-      const tree = parser.parse(`static f(${parameters})
+      const tree = parser.parse(`${prefix} f(${parameters})
 #pragma boundary
 ${declarations}
 { return x; }`)!;
