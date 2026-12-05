@@ -271,7 +271,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "identifier"
+                  "name": "_macro_type_name"
                 },
                 {
                   "type": "ALIAS",
@@ -35277,6 +35277,15 @@
       "_header_macro_name",
       "type_specifier",
       "expression",
+      "_macro_type_name"
+    ],
+    [
+      "_header_raw_name",
+      "_header_macro_name",
+      "_header_split_name",
+      "type_specifier",
+      "expression",
+      "_empty_type_macro",
       "_macro_type_name"
     ],
     [

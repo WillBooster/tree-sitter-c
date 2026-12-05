@@ -424,6 +424,15 @@ module.exports = Object.assign(
         ],
         [$._header_raw_name, $._header_macro_name, $.type_specifier, $.expression, $._macro_type_name],
         [
+          $._header_raw_name,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $._macro_type_name,
+        ],
+        [
           $._macro_return_type,
           $._header_raw_name,
           $._header_macro_name,
@@ -1383,7 +1392,7 @@ module.exports = Object.assign(
           prec.dynamic(
             4,
             seq(
-              field('name', choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier))),
+              field('name', choice($._macro_type_name, alias(VA_ARG_KEYWORDS, $.identifier))),
               choice(
                 seq('(', field('type', $.type_descriptor), ')'),
                 field('arguments', alias($._raw_string_macro_type_arguments, $.argument_list))

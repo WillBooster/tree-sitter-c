@@ -1133,3 +1133,28 @@ test('retains nested macro arguments after consecutive header calls', async () =
     parser.delete();
   }
 });
+
+test('retains grouped function declarators after a typedef return type', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    const tree = parser.parse('typedef int T; T (f)(void) { return 0; } T (g)(void);')!;
+    try {
+      expect(tree.rootNode.hasError).toBe(false);
+      for (const [node, name] of [
+        [tree.rootNode.namedChildren[1], 'f'],
+        [tree.rootNode.namedChildren[2], 'g'],
+      ] as const) {
+        expect(node?.childForFieldName('type')?.text).toBe('T');
+        const declarator = node?.childForFieldName('declarator');
+        expect(declarator?.type).toBe('function_declarator');
+        expect(declarator?.childForFieldName('declarator')?.text).toBe(`(${name})`);
+        expect(declarator?.childForFieldName('parameters')?.text).toBe('(void)');
+      }
+    } finally {
+      tree.delete();
+    }
+  } finally {
+    parser.delete();
+  }
+});
