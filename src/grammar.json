@@ -16666,8 +16666,41 @@
         {
           "type": "REPEAT1",
           "content": {
-            "type": "SYMBOL",
-            "name": "_nonconditional_directive"
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_nonconditional_directive"
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "type_qualifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute_specifier"
+                    },
+                    {
+                      "type": "PREC",
+                      "value": -1,
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "ms_call_modifier"
+                      }
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_conditional_macro_specifier"
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         {
@@ -33790,6 +33823,13 @@
     }
   ],
   "conflicts": [
+    [
+      "_parameter_pointer_with_directive"
+    ],
+    [
+      "_parameter_pointer_with_directive",
+      "_parameter_pointer_declarator"
+    ],
     [
       "_block_item",
       "_nonconditional_directive"

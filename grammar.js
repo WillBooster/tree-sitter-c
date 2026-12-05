@@ -274,6 +274,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._parameter_pointer_with_directive],
+        [$._parameter_pointer_with_directive, $._parameter_pointer_declarator],
         [$._block_item, $._nonconditional_directive],
         [$._block_item, $._nonconditional_directive, $._initializer_directive],
         [$._header_token_group, $.initializer_pair],
@@ -2100,7 +2102,7 @@ module.exports = Object.assign(
           seq(
             ...pointerDeclaratorHead($),
             repeat(pointerDeclaratorModifier($)),
-            repeat1($._nonconditional_directive),
+            repeat1(seq($._nonconditional_directive, repeat(pointerDeclaratorModifier($)))),
             field('declarator', $._parameter_declarator)
           ),
 
