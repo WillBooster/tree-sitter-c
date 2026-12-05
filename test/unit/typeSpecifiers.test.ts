@@ -12,6 +12,8 @@ test('keeps implicit-int function definitions together', async () => {
       ['main', 'void', ''],
       ['f', 'int x', ''],
       ['f', 'x', 'char *x;'],
+      ['f', 'x', 'int x \\\n;'],
+      ['f', 'x', 'int x;\n_Pragma("GCC diagnostic push")'],
       ['main', 'argc, argv', 'int argc;\nchar **argv;'],
     ]) {
       const source = `${name}(${parameters})\n${declarations}\n{ return 0; }`;
@@ -48,6 +50,31 @@ test.each(['f(int T)', 'f(int T)\n#pragma x\n', 'f(arg) enum { T } arg;'])(
     }
   }
 );
+
+test('keeps old-style enum bindings out of the following function', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(`typedef char T[7], U[11];
+f(a,b)
+enum { T } a;
+enum { U } b;
+{ return sizeof(T)+sizeof(U); }
+int g(void) { return sizeof(T)+sizeof(U); }`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(
+      tree.rootNode.descendantsOfType('function_definition').map((node) => node.childForFieldName('declarator')?.text)
+    ).toEqual(['f(a,b)', 'g(void)']);
+    expect(
+      tree.rootNode
+        .descendantsOfType('sizeof_expression')
+        .map((node) => node.childForFieldName('type')?.text ?? 'value')
+    ).toEqual(['value', 'value', 'T', 'U']);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
 
 test('preserves sized declaration and enum base types', async () => {
   await Parser.init();

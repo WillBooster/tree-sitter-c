@@ -178,13 +178,19 @@ static bool scan_old_style_declarations_start(TSLexer *lexer) {
 }
 
 static bool scan_old_style_body_semicolon(TSLexer *lexer, EmptyDirectives *state) {
-    while (is_c_space(lexer->lookahead)) lexer->advance(lexer, true);
+    bool consumed_backslash = false;
+    skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
+    if (consumed_backslash) return false;
     if (lexer->lookahead != ';') return false;
     lexer->advance(lexer, false);
     lexer->mark_end(lexer);
     lexer->result_symbol = OLD_STYLE_BODY_SEMICOLON;
     while (scan_pragma_spacing(lexer)) {
         if (lexer->lookahead == '{') return true;
+        if (lexer->lookahead == '_') {
+            if (!scan_pragma_word(lexer) || !scan_pragma_suffix_end_with(lexer, false, &(PragmaTrivia){empty_directives_skip, state})) return false;
+            continue;
+        }
         if (lexer->lookahead != '#') return false;
         lexer->advance(lexer, false);
         if (!skip_directive_line(state, lexer)) return false;

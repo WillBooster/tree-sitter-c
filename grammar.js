@@ -1129,7 +1129,7 @@ module.exports = Object.assign(
           choice(
             ordinaryFunctionDefinition($, declarationSpecifiers($, true), sym('_function_declarator_with_directives')),
             prec.dynamic(
-              3,
+              4,
               seq(
                 choice(
                   field('declarator', alias($._implicit_function_declarator, $.function_declarator)),
