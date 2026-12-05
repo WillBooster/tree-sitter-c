@@ -71,7 +71,6 @@ export type GrammarRuleName =
   | '_empty_declaration'
   | '_empty_type_macro'
   | '_enum_underlying_type'
-  | '_enumerator_directive'
   | '_enumerator_directives'
   | '_enumerator_list_item'
   | '_enumerator_macro'

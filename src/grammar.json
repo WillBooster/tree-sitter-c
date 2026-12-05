@@ -889,27 +889,6 @@
         }
       ]
     },
-    "_declaration_directive": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "preproc_include"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "preproc_def"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "preproc_function_def"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "preproc_call"
-        }
-      ]
-    },
     "preproc_def": {
       "type": "SEQ",
       "members": [
@@ -5693,7 +5672,7 @@
             "type": "REPEAT",
             "content": {
               "type": "SYMBOL",
-              "name": "_enumerator_directive"
+              "name": "_declaration_directive"
             }
           },
           {
@@ -5793,7 +5772,7 @@
             "type": "REPEAT",
             "content": {
               "type": "SYMBOL",
-              "name": "_enumerator_directive"
+              "name": "_declaration_directive"
             }
           },
           {
@@ -5871,7 +5850,7 @@
             "type": "REPEAT",
             "content": {
               "type": "SYMBOL",
-              "name": "_enumerator_directive"
+              "name": "_declaration_directive"
             }
           }
         ]
@@ -5916,7 +5895,7 @@
             "type": "REPEAT",
             "content": {
               "type": "SYMBOL",
-              "name": "_enumerator_directive"
+              "name": "_declaration_directive"
             }
           },
           {
@@ -6007,7 +5986,7 @@
             "type": "REPEAT",
             "content": {
               "type": "SYMBOL",
-              "name": "_enumerator_directive"
+              "name": "_declaration_directive"
             }
           },
           {
@@ -6865,7 +6844,7 @@
         }
       ]
     },
-    "_enumerator_directive": {
+    "_declaration_directive": {
       "type": "CHOICE",
       "members": [
         {
@@ -6911,7 +6890,7 @@
         "type": "REPEAT1",
         "content": {
           "type": "SYMBOL",
-          "name": "_enumerator_directive"
+          "name": "_declaration_directive"
         }
       }
     },

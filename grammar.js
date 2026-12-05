@@ -976,8 +976,6 @@ module.exports = Object.assign(
             token(prec(-3, /\S/))
           ),
 
-        _declaration_directive: ($) => choice($.preproc_include, $.preproc_def, $.preproc_function_def, $.preproc_call),
-
         preproc_def: ($) =>
           seq(
             preprocessor('define'),
@@ -1037,7 +1035,7 @@ module.exports = Object.assign(
         ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
         ...preprocIf('_in_enumerator_list', () => sym('_enumerator_list_item')),
-        ...preprocIf('_in_enumerator_directives', () => sym('_enumerator_directive')),
+        ...preprocIf('_in_enumerator_directives', () => sym('_declaration_directive')),
         ...preprocIf(
           '_in_enumerator_list_no_comma',
           () =>
@@ -1070,7 +1068,7 @@ module.exports = Object.assign(
             alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef'))
           ),
 
-        _enumerator_directive: ($) =>
+        _declaration_directive: ($) =>
           choice(
             $.preproc_call,
             $.preproc_include,
@@ -1080,7 +1078,7 @@ module.exports = Object.assign(
             alias(sym('preproc_ifdef_in_enumerator_directives'), sym('preproc_ifdef'))
           ),
 
-        _enumerator_directives: ($) => prec.right(repeat1($._enumerator_directive)),
+        _enumerator_directives: ($) => prec.right(repeat1($._declaration_directive)),
 
         _preproc_newline: () => token.immediate(/\r?\n/),
 
