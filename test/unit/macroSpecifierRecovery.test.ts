@@ -1458,9 +1458,12 @@ test('retains variadic macro arguments after a header invocation', async () => {
       'name, const char *, ...',
       'name, const char *fmt, int count, ...',
       'name, register int count, ...',
+      'name, int register count, ...',
+      'name, word register *ptr, ...',
+      'name, word (*callback)(int), ...',
     ]) {
       const tree = parser.parse(
-        `#define BEFORE(x) extern int x;\n#define DECLARE(...) extern int marker\nBEFORE(tag)\nBEFORE(tag2)\nDECLARE(${argument});\nint following(void);`
+        `typedef int word;\n#define BEFORE(x) extern int x;\n#define DECLARE(...) extern int marker\nBEFORE(tag)\nBEFORE(tag2)\nDECLARE(${argument});\nint following(void);`
       )!;
       try {
         expect(tree.rootNode.hasError).toBe(false);

@@ -64,7 +64,7 @@ export type GrammarRuleName =
   | '_conditional_macro_specifier'
   | '_conditional_parameters'
   | '_confirmed_return_descriptor'
-  | '_confirmed_return_type'
+  | '_confirmed_type'
   | '_declaration_declarator'
   | '_declaration_declarators'
   | '_declaration_directive'

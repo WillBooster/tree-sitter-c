@@ -200,13 +200,13 @@ module.exports = Object.assign(
         requiredUses: [
           '_known_parameter_marker',
           '_known_parameter_initial',
-          '_confirmed_return_type',
+          '_confirmed_type',
           '_known_header_macro_name',
           '_terminated_header_macro_name',
         ],
         uses: {
           type: [
-            '_confirmed_return_type',
+            '_confirmed_type',
             '_parameter_annotation_type',
             '_parameter_macro_case_type',
             'type_specifier',
@@ -308,6 +308,29 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._declarator, $._parameter_declarator, $._parameter_suffix_plain, $.attributed_declarator],
+        [$._header_named_parameter, $.storage_class_specifier],
+        [$._confirmed_type, $._header_bracket_base, $._type_name_specifier, $.expression],
+        [
+          $._confirmed_type,
+          $._header_keyword_evidence,
+          $._header_bracket_base,
+          $._type_name_specifier,
+          $.expression,
+          $._macro_type_name,
+        ],
+        [$._confirmed_type, $._header_extra_token_keyword, $._type_name_specifier],
+        [$._confirmed_type, $._type_name_specifier, $.expression],
+        [$._confirmed_type, $._header_extra_token_keyword, $._type_name_specifier, $.expression],
+        [
+          $._confirmed_type,
+          $._header_extra_token_keyword,
+          $._type_name_specifier,
+          $.expression,
+          $.va_arg_expression,
+          $.macro_type_specifier,
+        ],
+        [$._confirmed_type, $._header_extra_token_keyword],
         [$._parameter_annotation_type, $._known_parameter_initial, $.macro_specifier],
         [
           $._parameter_annotation_type,
@@ -393,7 +416,7 @@ module.exports = Object.assign(
         [$._header_run_name, $._header_known_raw_call],
         [$._header_run_name, $._header_terminated_invocation],
         [$._known_header_macro_name, $._terminated_header_macro_name, $._header_run_name],
-        [$._confirmed_return_type, $._type_name_specifier],
+        [$._confirmed_type, $._type_name_specifier],
         [
           $._known_header_macro_name,
           $._terminated_header_macro_name,
@@ -1606,13 +1629,20 @@ module.exports = Object.assign(
             field('function', $._header_raw_name),
             field('arguments', alias($._header_variadic_arguments, $.argument_list))
           ),
-        _header_named_parameter: ($) =>
-          seq(
-            repeat(choice($.type_qualifier, $.attribute_declaration, alias('register', $.storage_class_specifier))),
-            field('type', $._non_identifier_type_specifier),
-            repeat($.type_qualifier),
-            field('declarator', $._parameter_declarator)
-          ),
+        _header_named_parameter: ($) => {
+          const modifier = choice(
+            $.type_qualifier,
+            $.attribute_declaration,
+            alias('register', $.storage_class_specifier)
+          );
+          return seq(
+            repeat(modifier),
+            field('type', choice($._non_identifier_type_specifier, $._confirmed_type)),
+            repeat(modifier),
+            field('declarator', $._parameter_declarator),
+            repeat($.attribute_declaration)
+          );
+        },
         _header_variadic_arguments: ($) => {
           const operand = choice($._header_call_operand, alias($._header_named_parameter, $.parameter_declaration));
           return seq(
@@ -1659,8 +1689,8 @@ module.exports = Object.assign(
             )
           );
         },
-        _confirmed_return_type: ($) => $._type_identifier,
-        _confirmed_return_descriptor: ($) => field('type', $._confirmed_return_type),
+        _confirmed_type: ($) => $._type_identifier,
+        _confirmed_return_descriptor: ($) => field('type', $._confirmed_type),
         _macro_return_type: ($) =>
           prec.dynamic(
             4,
