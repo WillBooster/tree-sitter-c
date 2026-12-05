@@ -2680,7 +2680,7 @@ module.exports = Object.assign(
         parenthesized_type_declarator: ($) =>
           prec.dynamic(PREC.PAREN_DECLARATOR, parenthesizedDeclaratorRule($, $._type_declarator)),
         abstract_parenthesized_declarator: ($) =>
-          prec.dynamic(PREC.PAREN_DECLARATOR, prec(1, parenthesizedDeclaratorRule($, $._abstract_declarator))),
+          prec.dynamic(PREC.PAREN_DECLARATOR, prec(1, parenthesizedDeclaratorRule($, $._abstract_declarator, true))),
 
         attributed_declarator: ($) =>
           seq(field('declarator', $._unattributed_declarator), repeat1($.attribute_declaration)),
@@ -4220,11 +4220,20 @@ function conditionalMacroRule($, ifdef, ifndef) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier' | '_nonconditional_directive'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
+ * @param {boolean} [allowDirectives]
  */
-function parenthesizedDeclaratorRule($, declarator) {
-  const parenthesized = seq('(', optional($.ms_call_modifier), field('declarator', declarator), ')');
+function parenthesizedDeclaratorRule($, declarator, allowDirectives = false) {
+  const gaps = allowDirectives ? [repeat($._nonconditional_directive)] : [];
+  const parenthesized = seq(
+    '(',
+    ...gaps,
+    optional(seq($.ms_call_modifier, ...gaps)),
+    field('declarator', declarator),
+    ...gaps,
+    ')'
+  );
   return choice(parenthesized, prec(2, seq($.ms_call_modifier, parenthesized)));
 }
 
