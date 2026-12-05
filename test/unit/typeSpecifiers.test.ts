@@ -14,6 +14,8 @@ test('keeps implicit-int function definitions together', async () => {
       ['f', 'x', 'char *x;'],
       ['f', 'x', 'int x \\\n;'],
       ['f', 'x', 'int x;\n_Pragma("GCC diagnostic push")'],
+      ['f', 'x', 'int x\n#line 42\n;'],
+      ['f', 'x, y', 'int x\n#pragma GCC diagnostic push\n;\nint y;'],
       ['main', 'argc, argv', 'int argc;\nchar **argv;'],
     ]) {
       const source = `${name}(${parameters})\n${declarations}\n{ return 0; }`;

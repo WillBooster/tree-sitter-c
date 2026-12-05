@@ -8165,6 +8165,13 @@
           ]
         },
         {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_declaration_directive"
+          }
+        },
+        {
           "type": "STRING",
           "value": ";"
         }
@@ -8213,6 +8220,13 @@
               }
             }
           ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_declaration_directive"
+          }
         },
         {
           "type": "ALIAS",
