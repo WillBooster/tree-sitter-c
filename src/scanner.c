@@ -7,6 +7,7 @@
 typedef struct {
     EmptyDirectives directives;
     MacroProofMemo proof_memo;
+    MacroProofMemo declaration_tails[2];
 } CScanner;
 
 enum TokenType {
@@ -121,6 +122,8 @@ void tree_sitter_c_external_scanner_destroy(void *payload) {
     if (!state) return;
     empty_directives_release(state);
     macro_proof_destroy(&scanner->proof_memo);
+    macro_proof_destroy(&scanner->declaration_tails[0]);
+    macro_proof_destroy(&scanner->declaration_tails[1]);
     free(scanner);
 }
 
@@ -491,6 +494,7 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
     const MacroAttributeSymbols symbols = {
         .trivia = {empty_directives_skip, state},
         .proof_memo = scanner ? &scanner->proof_memo : NULL,
+        .tail_memo = scanner ? &scanner->declaration_tails[valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START]] : NULL,
         .pragma = PRAGMA_OPERATOR,
         .object_start = TRAILING_OBJECT_DECLARATION_START,
         .allow_pragma = valid_symbols[PRAGMA_OPERATOR],

@@ -131,11 +131,11 @@ starter words and the same `MacroAttributeSymbols` context to the guard helper; 
 The helper shares pragma and scalar-object dispatch with annotation guards. Copy `functionMacro.h`, `macroProof.h`, and `pragma.h`
 when porting this dispatch. Later pragma lookahead must preserve the zero-width token end.
 
-The C scanner owns a `MacroProofMemo` for each full parse and frees it on scanner destruction.
-Pass it as `MacroAttributeSymbols.proof_memo` to reuse continuation proofs by physical byte position and lexical state.
-The first-word dispatch stays uncached because it depends on the valid external tokens. The memo binds to one reserved-word table and trivia callback/context;
-a different table or trivia context disables reuse. Derived scanners can leave `proof_memo` unset, or own a memo with the same lifetime.
-These source facts need no serialized bytes.
+The C scanner owns `MacroProofMemo` caches for each full parse and frees them on scanner destruction.
+Pass one as `MacroAttributeSymbols.proof_memo` to reuse continuation proofs by physical byte position and lexical state.
+The first-word dispatch stays uncached because it depends on the valid external tokens. Each memo binds to one reserved-word table and trivia callback/context;
+a different table or trivia context disables reuse. Pass `tail_memo` a separate cache for each `allow_braced_start` value so repeated declaration-tail scans remain linear.
+Derived scanners can leave these fields unset, but repeated declaration tails may then take quadratic time. These source facts need no serialized bytes.
 
 When overriding declarations or function definitions, retain both guarded ordinary-type/declarator alternatives and
 annotation alternatives in ordinary, block, and for-declaration builders. Accept the matching passive guard after calling conventions and before ordinary, builtin,
