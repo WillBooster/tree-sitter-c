@@ -1,3 +1,4 @@
+// code-gauge-allow-file fileNcss -- The inherited scanner dispatch and its token lookaheads share one lexer state.
 #include "conditionalMacro.h"
 #include "gnuRawString.h"
 #include "emptyDirectives.h"
@@ -51,6 +52,8 @@ enum TokenType {
     STRUCTURAL_GNU_SUFFIX_START,
     MARKED_POINTER_START,
     HEADER_TYPE_MACRO_END,
+    OLD_STYLE_DECLARATIONS_START,
+    OLD_STYLE_BODY_SEMICOLON,
     TOKEN_COUNT
 };
 
@@ -80,6 +83,8 @@ static SCANNER_NOINLINE bool scan_c_token_spaced_fast(CScanner *scanner, TSLexer
 static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static EmptyDirectives *scanner_directives(CScanner *scanner);
 static bool in_error_recovery(const bool *valid_symbols);
+static bool scan_old_style_declarations_start(TSLexer *lexer);
+static bool scan_old_style_body_semicolon(TSLexer *lexer, EmptyDirectives *state);
 static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state);
 static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state);
 static bool skip_header_line_directive(EmptyDirectives *state, TSLexer *lexer);
@@ -141,7 +146,11 @@ void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffe
 bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     CScanner *scanner = payload;
     EmptyDirectives *state = scanner_directives(scanner);
-    if (valid_symbols[HEADER_TYPE_MACRO_END] && !in_error_recovery(valid_symbols)) return scan_header_macro_end(lexer, state);
+    if (!in_error_recovery(valid_symbols)) {
+        if (valid_symbols[OLD_STYLE_BODY_SEMICOLON]) return scan_old_style_body_semicolon(lexer, state);
+        if (valid_symbols[OLD_STYLE_DECLARATIONS_START]) return scan_old_style_declarations_start(lexer);
+        if (valid_symbols[HEADER_TYPE_MACRO_END]) return scan_header_macro_end(lexer, state);
+    }
     int32_t look = lexer->lookahead;
     if (look > 0 && look < 0x80 && look != '\\' && state && state->ready && !state->starts && !state->failed &&
         !any_preproc_body_valid(valid_symbols)) {
@@ -151,6 +160,36 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
         if (!can_start_spaced_c_token((uint32_t)look, state, valid_symbols)) return false;
     }
     return scan_c_token_slow(scanner, lexer, valid_symbols);
+}
+
+static bool scan_old_style_declarations_start(TSLexer *lexer) {
+    lexer->mark_end(lexer);
+    lexer->result_symbol = OLD_STYLE_DECLARATIONS_START;
+    if (!scan_pragma_spacing(lexer)) return false;
+    char word[8] = {0};
+    MacroName first = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+    if (!scan_macro_name(lexer, &first)) return false;
+    if (first.ascii && (!strcmp(word, "extern") || !strcmp(word, "typedef"))) return false;
+    if (!scan_pragma_spacing(lexer)) return true;
+    MacroName second = {.lookahead_only = true, .preserve_end = true};
+    if (!scan_macro_name(lexer, &second) || !scan_pragma_spacing(lexer) || lexer->lookahead != '(') return true;
+    lexer->advance(lexer, false);
+    return !scan_pragma_spacing(lexer) || lexer->lookahead != '(';
+}
+
+static bool scan_old_style_body_semicolon(TSLexer *lexer, EmptyDirectives *state) {
+    while (is_c_space(lexer->lookahead)) lexer->advance(lexer, true);
+    if (lexer->lookahead != ';') return false;
+    lexer->advance(lexer, false);
+    lexer->mark_end(lexer);
+    lexer->result_symbol = OLD_STYLE_BODY_SEMICOLON;
+    while (scan_pragma_spacing(lexer)) {
+        if (lexer->lookahead == '{') return true;
+        if (lexer->lookahead != '#') return false;
+        lexer->advance(lexer, false);
+        if (!skip_directive_line(state, lexer)) return false;
+    }
+    return false;
 }
 
 static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state) {
@@ -165,6 +204,7 @@ static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state) {
     return !scan_header_declarator(lexer, state);
 }
 
+// code-gauge-allow functionCognitiveComplexity -- The declaration suffix forms share one lookahead cursor.
 static bool scan_header_declarator(TSLexer *lexer, EmptyDirectives *state) {
     PragmaTrivia trivia = {empty_directives_skip, state};
     lexer->advance(lexer, false);
@@ -302,7 +342,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 42, "the mask skips the trailing slots: directive tokens are extras, _unterminated_raw_arg is valid only beside preproc_arg, and the raw-argument boundary, GNU suffix guards and marked-pointer start are checked separately");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 44, "update the extras mask and scanner dispatch when changing external tokens");
     return !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 

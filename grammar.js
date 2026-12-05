@@ -22,6 +22,7 @@ const FUNCTION_DEFINITION_DECLARATORS = [
   '_statement_function_declarator_with_directives',
   '_old_style_function_declarator',
   '_implicit_function_declarator',
+  '_implicit_function_declarator_with_directives',
   '_braced_macro_function_declarator',
 ];
 const TYPE_QUALIFIER_KEYWORDS = [
@@ -236,6 +237,7 @@ module.exports = Object.assign(
         scopes: [
           // C declares the enumerators of an enum defined in a member type in the enclosing scope.
           { open: '{', close: '}', transparentIn: ['enumerator_list', 'field_declaration_list'] },
+          { open: '_old_style_declarations_start', owner: '_implicit_old_style_body' },
           { open: 'for', owner: 'for_statement' },
           { open: 'if', owner: 'if_statement' },
           { open: 'while', owner: 'while_statement' },
@@ -736,6 +738,8 @@ module.exports = Object.assign(
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
         sym('_header_type_macro_end'),
+        sym('_old_style_declarations_start'),
+        sym('_old_style_body_semicolon'),
       ],
 
       mergeableExternals: () => [
@@ -1127,13 +1131,27 @@ module.exports = Object.assign(
             prec.dynamic(
               3,
               seq(
-                field('declarator', alias($._implicit_function_declarator, $.function_declarator)),
-                repeat(seq(repeat(sym('_declaration_directive')), $.declaration)),
-                repeat(sym('_declaration_directive')),
-                field('body', $.compound_statement)
+                choice(
+                  field('declarator', alias($._implicit_function_declarator, $.function_declarator)),
+                  $._implicit_function_declarator_with_directives
+                ),
+                choice(field('body', $.compound_statement), $._implicit_old_style_body)
               )
             )
           ),
+        _implicit_old_style_body: ($) =>
+          seq(
+            sym('_old_style_declarations_start'),
+            repeat(seq(repeat(sym('_declaration_directive')), alias($._old_style_parameter, $.declaration))),
+            repeat(sym('_declaration_directive')),
+            alias($._last_old_style_parameter, $.declaration),
+            repeat(sym('_declaration_directive')),
+            field('body', $.compound_statement)
+          ),
+        _old_style_parameter: ($) => oldStyleParameterDeclaration($, ';'),
+        _last_old_style_parameter: ($) => oldStyleParameterDeclaration($, alias(sym('_old_style_body_semicolon'), ';')),
+        _implicit_function_declarator_with_directives: ($) =>
+          declaratorWithDirectives(alias($._implicit_function_declarator, $.function_declarator)),
         _implicit_function_declarator: ($) =>
           seq(
             field('declarator', $._implicit_function_name),
@@ -3335,6 +3353,14 @@ function ordinaryFunctionDefinition($, specifiers, declarator) {
     functionDefinitionRule($, functionDefinitionSpecifiers($, specifiers), false),
     seq(specifiers, declarator, field('body', $.compound_statement))
   );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_declaration_specifiers' | '_parameter_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule | string} terminator
+ */
+function oldStyleParameterDeclaration($, terminator) {
+  return seq($._parameter_declaration_specifiers, commaSep1(field('declarator', $._parameter_declarator)), terminator);
 }
 
 /**
