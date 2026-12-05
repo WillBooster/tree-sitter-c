@@ -82,6 +82,24 @@
     ]
   },
   {
+    "type": "_old_style_declarator",
+    "named": true,
+    "subtypes": [
+      {
+        "type": "function_declarator",
+        "named": true
+      },
+      {
+        "type": "parenthesized_declarator",
+        "named": true
+      },
+      {
+        "type": "pointer_declarator",
+        "named": true
+      }
+    ]
+  },
+  {
     "type": "_type_declarator",
     "named": true,
     "subtypes": [
@@ -2213,6 +2231,10 @@
           {
             "type": "_declarator",
             "named": true
+          },
+          {
+            "type": "_old_style_declarator",
+            "named": true
           }
         ]
       },
@@ -3169,6 +3191,10 @@
             "named": true
           },
           {
+            "type": "_old_style_declarator",
+            "named": true
+          },
+          {
             "type": "_type_declarator",
             "named": true
           }
@@ -3285,6 +3311,10 @@
           },
           {
             "type": "_field_declarator",
+            "named": true
+          },
+          {
+            "type": "_old_style_declarator",
             "named": true
           },
           {

@@ -55,6 +55,29 @@ test('preserves pointer declarators for old-style and prototype signatures', asy
   }
 });
 
+test('recognizes grouped old-style definitions after typedef return types', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const [parameters, declarations] of [
+      ['x', 'int x;'],
+      ['x, y', 'int x, y;'],
+    ]) {
+      const tree = parser.parse(`typedef int T;\nT (f(${parameters}))\n${declarations}\n{ return x; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const definition = tree.rootNode.descendantsOfType('function_definition')[0];
+        expect(definition?.childForFieldName('declarator')?.text).toBe(`(f(${parameters}))`);
+        expect(definition?.childForFieldName('body')?.text).toBe('{ return x; }');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('keeps control flow after macros followed by ordinary declarations', async () => {
   await Parser.init();
   const language = await Language.load('tree-sitter-c.wasm');

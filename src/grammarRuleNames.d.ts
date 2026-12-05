@@ -151,6 +151,7 @@ export type GrammarRuleName =
   | '_old_style_function_declarator'
   | '_old_style_function_definition'
   | '_old_style_parameter_list'
+  | '_old_style_parenthesized_declarator'
   | '_old_style_pointer_declarator'
   | '_ordinary_item'
   | '_parameter_declaration_specifiers'

@@ -268,6 +268,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._old_style_pointer_declarator],
         [sym('_function_declarator_with_directives'), sym('_ordinary_item')],
         [sym('_statement_function_declarator_with_directives'), sym('_statement_ordinary_item')],
         [sym('argument_list'), sym('_empty_type_macro')],
@@ -1158,9 +1159,12 @@ module.exports = Object.assign(
             'declarator',
             choice(
               alias($._old_style_function_declarator, $.function_declarator),
-              alias($._old_style_pointer_declarator, $.pointer_declarator)
+              alias($._old_style_pointer_declarator, $.pointer_declarator),
+              alias($._old_style_parenthesized_declarator, $.parenthesized_declarator)
             )
           ),
+
+        _old_style_parenthesized_declarator: ($) => parenthesizedDeclaratorRule($, $._old_style_declarator),
 
         _old_style_pointer_declarator: ($) =>
           prec.dynamic(
@@ -1181,7 +1185,7 @@ module.exports = Object.assign(
                     $._conditional_macro_specifier
                   )
                 ),
-                field('declarator', alias($._old_style_declarator, $._declarator))
+                field('declarator', $._old_style_declarator)
               )
             )
           ),
@@ -3331,7 +3335,7 @@ function functionDefinitionRule($, specifiers, oldStyle) {
     choice(
       seq(
         optional(choice(sym('_post_type_function_attribute_start'), sym('_braced_function_attribute_start'))),
-        field('declarator', oldStyle ? alias($._old_style_declarator, $._declarator) : $._declarator)
+        field('declarator', oldStyle ? $._old_style_declarator : $._declarator)
       ),
       seq(
         sym('_braced_function_attribute_start'),
