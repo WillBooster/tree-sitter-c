@@ -1447,13 +1447,16 @@ test('retains variadic macro arguments after a header invocation', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   try {
-    for (const argument of ['const char *, ...', 'name, const char *, ...']) {
+    for (const argument of ['const char *, ...', 'name, const char *, ...', 'name, const char *fmt, int count, ...']) {
       const tree = parser.parse(
-        `#define BEFORE(x) extern int x;\n#define DECLARE(...) extern int marker\nBEFORE(tag)\nDECLARE(${argument});\nint following(void);`
+        `#define BEFORE(x) extern int x;\n#define DECLARE(...) extern int marker\nBEFORE(tag)\nBEFORE(tag2)\nDECLARE(${argument});\nint following(void);`
       )!;
       try {
         expect(tree.rootNode.hasError).toBe(false);
-        expect(tree.rootNode.descendantsOfType('header_macro_invocation')[0]?.text).toBe('BEFORE(tag)');
+        expect(tree.rootNode.descendantsOfType('header_macro_invocation').map((node) => node.text)).toEqual([
+          'BEFORE(tag)',
+          'BEFORE(tag2)',
+        ]);
         const call = tree.rootNode
           .descendantsOfType('call_expression')
           .find((node) => node.text === `DECLARE(${argument})`);

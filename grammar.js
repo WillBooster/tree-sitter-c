@@ -292,6 +292,16 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_named_parameter, $.sized_type_specifier],
+        [$._header_named_parameter, $._sized_type_name, $.sized_type_specifier],
+        [$._header_named_parameter, $._type_name_specifier, $._sized_bit_int_type_name, $._sized_bit_int_specifier],
+        [$._header_named_parameter, $._type_name_specifier],
+        [$._header_named_parameter, $._explicit_macro_type_argument],
+        [$._header_named_parameter, $._type_name_specifier, $._sized_type_name, $.sized_type_specifier],
+        [$._header_named_parameter, $._type_name_specifier, $._explicit_macro_type_argument],
+        [$._header_variadic_arguments, $._header_keyword_evidence],
+        [$._header_raw_name, $._header_split_name],
+        [$._header_variadic_successor, $._header_invocation_successor],
         [$.abstract_function_declarator, $.parameter_declaration],
         [$._parameter_annotation_marker, $._parameter_post_type_marker],
         [$._parameter_declaration_specifiers, $._parameter_post_type_marker],
@@ -1413,28 +1423,67 @@ module.exports = Object.assign(
         header_macro_invocation: ($) => headerInvocation($, $._header_macro_name, -10),
         _header_line_invocation: ($) => seq($.header_macro_invocation, alias(token(/\r\n?|\n\r?/), '\n')),
         _header_split_invocation: ($) => headerInvocation($, $._header_split_name, 1),
-        _header_invocation_successor: ($) =>
+        _header_variadic_successor: ($) =>
           prec.dynamic(
             30,
             seq(
-              alias($._header_split_invocation, $.header_macro_invocation),
-              optional(alias(token(/\r\n?|\n\r?/), '\n')),
-              repeat(
-                choice(
-                  $._nonconditional_directive,
-                  alias(sym('preproc_if_in_header'), sym('preproc_if')),
-                  alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef'))
+              repeat1(
+                seq(
+                  alias($._header_split_invocation, $.header_macro_invocation),
+                  optional(alias(token(/\r\n?|\n\r?/), '\n'))
                 )
               ),
-              choice(
-                $.declaration,
-                $.function_definition,
-                alias($._old_style_function_definition, $.function_definition),
-                alias($._conditional_function_definition, $.function_definition),
-                $.type_definition,
-                alias($._macro_modified_declaration, $.declaration),
-                alias($._conditional_declaration, $.declaration),
-                alias($._header_following_call_statement, $.expression_statement)
+              alias($._header_variadic_statement, $.expression_statement)
+            )
+          ),
+        _header_variadic_statement: ($) => seq(alias($._header_variadic_call, $.call_expression), ';'),
+        _header_variadic_call: ($) =>
+          seq(
+            field('function', $._header_raw_name),
+            field('arguments', alias($._header_variadic_arguments, $.argument_list))
+          ),
+        _header_named_parameter: ($) =>
+          seq(
+            repeat(choice($.type_qualifier, $.attribute_declaration)),
+            field('type', $._non_identifier_type_specifier),
+            repeat($.type_qualifier),
+            field('declarator', $._parameter_declarator)
+          ),
+        _header_variadic_arguments: ($) => {
+          const operand = choice($._header_call_operand, alias($._header_named_parameter, $.parameter_declaration));
+          return seq(
+            '(',
+            repeat(seq(optional(operand), ',')),
+            alias('...', $.preproc_arg),
+            repeat(seq(',', optional(operand))),
+            ')'
+          );
+        },
+        _header_invocation_successor: ($) =>
+          choice(
+            $._header_variadic_successor,
+            prec.dynamic(
+              30,
+              seq(
+                alias($._header_split_invocation, $.header_macro_invocation),
+                optional(alias(token(/\r\n?|\n\r?/), '\n')),
+                repeat(
+                  choice(
+                    $._nonconditional_directive,
+                    alias(sym('preproc_if_in_header'), sym('preproc_if')),
+                    alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef'))
+                  )
+                ),
+                choice(
+                  $.declaration,
+                  $.function_definition,
+                  alias($._old_style_function_definition, $.function_definition),
+                  alias($._conditional_function_definition, $.function_definition),
+                  $.type_definition,
+                  alias($._macro_modified_declaration, $.declaration),
+                  alias($._conditional_declaration, $.declaration),
+                  alias($._header_following_call_statement, $.expression_statement)
+                )
               )
             )
           ),
