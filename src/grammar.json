@@ -16379,8 +16379,13 @@
                         "name": "_non_macro_declaration_modifiers"
                       },
                       {
-                        "type": "SYMBOL",
-                        "name": "_parameter_modifier_group"
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_parameter_modifier_group"
+                        },
+                        "named": true,
+                        "value": "preproc_parameter_group"
                       }
                     ]
                   }
@@ -16457,8 +16462,13 @@
                           "name": "_non_macro_declaration_modifiers"
                         },
                         {
-                          "type": "SYMBOL",
-                          "name": "_parameter_modifier_group"
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_parameter_modifier_group"
+                          },
+                          "named": true,
+                          "value": "preproc_parameter_group"
                         }
                       ]
                     },
@@ -16513,8 +16523,13 @@
                           "name": "_non_macro_declaration_modifiers"
                         },
                         {
-                          "type": "SYMBOL",
-                          "name": "_parameter_modifier_group"
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_parameter_modifier_group"
+                          },
+                          "named": true,
+                          "value": "preproc_parameter_group"
                         }
                       ]
                     }
@@ -16583,8 +16598,13 @@
                         "name": "_non_macro_declaration_modifiers"
                       },
                       {
-                        "type": "SYMBOL",
-                        "name": "_parameter_modifier_group"
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_parameter_modifier_group"
+                        },
+                        "named": true,
+                        "value": "preproc_parameter_group"
                       }
                     ]
                   }
@@ -16652,8 +16672,13 @@
                           "name": "_non_macro_declaration_modifiers"
                         },
                         {
-                          "type": "SYMBOL",
-                          "name": "_parameter_modifier_group"
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_parameter_modifier_group"
+                          },
+                          "named": true,
+                          "value": "preproc_parameter_group"
                         }
                       ]
                     },
@@ -16708,8 +16733,13 @@
                           "name": "_non_macro_declaration_modifiers"
                         },
                         {
-                          "type": "SYMBOL",
-                          "name": "_parameter_modifier_group"
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_parameter_modifier_group"
+                          },
+                          "named": true,
+                          "value": "preproc_parameter_group"
                         }
                       ]
                     }

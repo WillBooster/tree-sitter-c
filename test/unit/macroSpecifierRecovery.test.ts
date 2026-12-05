@@ -1522,7 +1522,8 @@ test.each([
   ['WORD IN OUT (value)', '(value)'],
   ['IN OUT WORD', undefined],
   ['WORD IN OUT', undefined],
-  ['IN\n#if FLAG\nconst\n#endif\nOUT WORD value', 'value'],
+  ['IN\n#if FLAG\nconst\n#else\nvolatile\n#endif\nOUT WORD value', 'value'],
+  ['IN OUT WORD\n#if FLAG\nconst\n#else\nvolatile\n#endif\nvalue', 'value'],
 ])('keeps the type and optional name in annotated parameter %j', async (parameter, name) => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
@@ -1537,6 +1538,11 @@ int following;
     const parsed = tree.rootNode.descendantsOfType('parameter_declaration')[0];
     expect(parsed?.childForFieldName('type')?.text).toBe('WORD');
     expect(parsed?.childForFieldName('declarator')?.text).toBe(name);
+    if (parameter.includes('#if FLAG')) {
+      expect(parsed?.descendantsOfType('preproc_parameter_group')[0]?.text).toBe(
+        '#if FLAG\nconst\n#else\nvolatile\n#endif'
+      );
+    }
     expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following;');
   } finally {
     tree.delete();

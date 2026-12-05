@@ -4462,13 +4462,14 @@ function identifierExcept(words, first, rest) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_annotation_marker' | '_nonconditional_directive' | '_non_macro_declaration_modifiers' | '_parameter_modifier_group' | '_parameter_annotation_type' | '_parameter_macro_case_type' | '_declaration_modifiers' | 'macro_specifier' | '_known_parameter_initial' | '_leading_macro_call_expression' | 'call_expression'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_annotation_marker' | '_nonconditional_directive' | '_non_macro_declaration_modifiers' | '_parameter_annotation_type' | '_parameter_macro_case_type' | '_declaration_modifiers' | 'macro_specifier' | '_known_parameter_initial' | '_leading_macro_call_expression' | 'call_expression'>} $
  * @param {boolean} allowCall
  */
 function markedParameterSpecifiers($, allowCall) {
   const marker = $._parameter_annotation_marker;
   const gap = repeat($._nonconditional_directive);
-  const item = choice(marker, $._non_macro_declaration_modifiers, $._parameter_modifier_group);
+  const group = alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'));
+  const item = choice(marker, $._non_macro_declaration_modifiers, group);
   const first = [$.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)];
   if (allowCall) first.push(alias($._leading_macro_call_expression, $.call_expression));
   return choice(
@@ -4479,9 +4480,7 @@ function markedParameterSpecifiers($, allowCall) {
         repeat($._declaration_modifiers),
         choice(...first),
         gap,
-        repeat(
-          seq(choice(prec.dynamic(1, marker), $._non_macro_declaration_modifiers, $._parameter_modifier_group), gap)
-        ),
+        repeat(seq(choice(prec.dynamic(1, marker), $._non_macro_declaration_modifiers, group), gap)),
         field('type', choice($._parameter_macro_case_type, $._parameter_annotation_type)),
         repeat(seq(gap, item))
       )
