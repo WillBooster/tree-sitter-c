@@ -51,6 +51,25 @@ test('keeps a parenthesized declaration after a standalone macro call', async ()
   }
 });
 
+test('keeps contextual type spellings as function names after a return macro', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const name of ['bool', 'size_t']) {
+      const tree = parser.parse(`#define RET(x) int\nRET(name)\n${name}(void) { return 0; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const definition = tree.rootNode.descendantsOfType('function_definition')[0];
+        expect(definition?.childForFieldName('declarator')?.text).toBe(`${name}(void)`);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('recognizes typedef return types before parenthesized function declarators', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

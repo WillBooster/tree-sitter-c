@@ -215,8 +215,11 @@ static bool scan_header_macro_end(TSLexer *lexer, EmptyDirectives *state, const 
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     bool followed_by_group = scan_macro_name(lexer, &name) && scan_pragma_spacing(lexer) && lexer->lookahead == '(';
-    bool type = followed_by_group && name.ascii && function_macro_word_in(word, function_macro_type_keywords,
-        sizeof(function_macro_type_keywords) / sizeof(*function_macro_type_keywords));
+    static const char *const type_keywords[] = {
+        "char", "double", "enum", "float", "int", "long", "short", "signed", "struct", "union", "unsigned", "void",
+    };
+    bool type = followed_by_group && name.ascii && function_macro_word_in(word, type_keywords,
+        sizeof(type_keywords) / sizeof(*type_keywords));
     if (type && valid_symbols[HEADER_TYPE_KEYWORD_END]) {
         lexer->result_symbol = HEADER_TYPE_KEYWORD_END;
         return true;
