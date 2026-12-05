@@ -1205,7 +1205,12 @@ test('retains unnamed callback parameters across directives', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   try {
-    for (const callback of ['(*\n#line 5\n)(void)', '(*)\n#line 5\n(void)', '(\n#line 5\n*)(void)']) {
+    for (const callback of [
+      '(*\n#line 5\n)(void)',
+      '(*)\n#line 5\n(void)',
+      '(\n#line 5\n*)(void)',
+      '(*[2]\n#line 5\n)(void)',
+    ]) {
       const tree = parser.parse(`void f(\n#if A\nint ${callback}\n#else\nint\n#endif\n);`)!;
       try {
         expect(tree.rootNode.hasError).toBe(false);

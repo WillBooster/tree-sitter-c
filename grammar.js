@@ -4371,7 +4371,8 @@ function abstractPointerDeclaratorRule($, declarator) {
         repeat(
           choice($.type_qualifier, $.attribute_specifier, prec(-1, $.ms_call_modifier), $._nonconditional_directive)
         ),
-        field('declarator', optional(declarator))
+        field('declarator', optional(declarator)),
+        repeat($._nonconditional_directive)
       )
     )
   );
