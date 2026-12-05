@@ -3425,7 +3425,17 @@ function oldStyleParameterDeclaration($, terminator) {
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
  */
 function declaratorWithDirectives(declarator) {
-  return seq(field('declarator', declarator), repeat1(sym('_declaration_directive')));
+  return seq(field('declarator', declarator), repeat1(declarationDirectiveTail()));
+}
+
+function declarationDirectiveTail() {
+  return prec.right(
+    1,
+    seq(
+      sym('_declaration_directive'),
+      repeat(choice(sym('attribute_specifier'), sym('attribute_declaration'), sym('gnu_asm_expression')))
+    )
+  );
 }
 
 /**
@@ -3499,7 +3509,7 @@ function declarationRule(
           : specifiers
       ),
       items,
-      repeat(sym('_declaration_directive')),
+      repeat(declarationDirectiveTail()),
       ';'
     ),
     ...(allowInferredType

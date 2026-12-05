@@ -1541,6 +1541,10 @@
           "named": true
         },
         {
+          "type": "gnu_asm_expression",
+          "named": true
+        },
+        {
           "type": "macro_specifier",
           "named": true
         },
@@ -2289,6 +2293,10 @@
         },
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "gnu_asm_expression",
           "named": true
         },
         {

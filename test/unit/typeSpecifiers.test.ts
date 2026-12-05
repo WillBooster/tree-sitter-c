@@ -35,6 +35,33 @@ long x
   }
 });
 
+test('keeps function suffixes and following declarations across directives', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const ending of [';', '{ return 0; }']) {
+      const source = `int f(void)
+#define MARK 1
+__attribute__((unused))${ending}
+int g(void);`;
+      const tree = parser.parse(source)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.namedChildren.map((node) => node.type)).toEqual([
+          ending === ';' ? 'declaration' : 'function_definition',
+          'declaration',
+        ]);
+        expect(tree.rootNode.namedChildren[1]?.text).toBe('int g(void);');
+        expect(tree.rootNode.descendantsOfType('preproc_def')[0]?.text.trim()).toBe('#define MARK 1');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('keeps implicit-int function definitions together', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

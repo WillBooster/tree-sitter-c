@@ -8344,8 +8344,37 @@
         {
           "type": "REPEAT1",
           "content": {
-            "type": "SYMBOL",
-            "name": "_declaration_directive"
+            "type": "PREC_RIGHT",
+            "value": 1,
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_declaration_directive"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "gnu_asm_expression"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
           }
         }
       ]
@@ -8601,8 +8630,37 @@
         {
           "type": "REPEAT1",
           "content": {
-            "type": "SYMBOL",
-            "name": "_declaration_directive"
+            "type": "PREC_RIGHT",
+            "value": 1,
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_declaration_directive"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "gnu_asm_expression"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
           }
         }
       ]
@@ -8621,8 +8679,37 @@
         {
           "type": "REPEAT1",
           "content": {
-            "type": "SYMBOL",
-            "name": "_declaration_directive"
+            "type": "PREC_RIGHT",
+            "value": 1,
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_declaration_directive"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "gnu_asm_expression"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
           }
         }
       ]
@@ -9690,8 +9777,37 @@
                 {
                   "type": "REPEAT",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_declaration_directive"
+                    "type": "PREC_RIGHT",
+                    "value": 1,
+                    "content": {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_declaration_directive"
+                        },
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "attribute_specifier"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "attribute_declaration"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "gnu_asm_expression"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
                   }
                 },
                 {
@@ -9849,8 +9965,37 @@
                 {
                   "type": "REPEAT",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_declaration_directive"
+                    "type": "PREC_RIGHT",
+                    "value": 1,
+                    "content": {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_declaration_directive"
+                        },
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "attribute_specifier"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "attribute_declaration"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "gnu_asm_expression"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
                   }
                 },
                 {
@@ -10165,8 +10310,37 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SYMBOL",
-                "name": "_declaration_directive"
+                "type": "PREC_RIGHT",
+                "value": 1,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_declaration_directive"
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_declaration"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "gnu_asm_expression"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
               }
             },
             {
@@ -10631,8 +10805,37 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SYMBOL",
-                "name": "_declaration_directive"
+                "type": "PREC_RIGHT",
+                "value": 1,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_declaration_directive"
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_declaration"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "gnu_asm_expression"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
               }
             },
             {
@@ -10727,8 +10930,37 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SYMBOL",
-                "name": "_declaration_directive"
+                "type": "PREC_RIGHT",
+                "value": 1,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_declaration_directive"
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_declaration"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "gnu_asm_expression"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
               }
             },
             {
