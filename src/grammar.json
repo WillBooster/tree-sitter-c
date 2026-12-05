@@ -16685,7 +16685,7 @@
                   "name": "declarator",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_parameter_declarator_with_directive"
+                    "name": "_parameter_suffix_with_directive"
                   }
                 },
                 {
@@ -16704,22 +16704,8 @@
                   "type": "FIELD",
                   "name": "declarator",
                   "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "_declarator"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_parameter_function_declarator"
-                        },
-                        "named": true,
-                        "value": "function_declarator"
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "_parameter_suffix_plain"
                   }
                 },
                 {
@@ -16783,7 +16769,84 @@
         }
       ]
     },
-    "_parameter_declarator_with_directive": {
+    "_parameter_suffix_plain": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "va_arg"
+              },
+              {
+                "type": "STRING",
+                "value": "__builtin_va_arg"
+              }
+            ]
+          },
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "parenthesized_declarator"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "array_declarator"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "function_declarator"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_parameter_function_declarator"
+          },
+          "named": true,
+          "value": "function_declarator"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_parameter_plain_attributed_suffix"
+          },
+          "named": true,
+          "value": "attributed_declarator"
+        }
+      ]
+    },
+    "_parameter_plain_attributed_suffix": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_parameter_suffix_plain"
+          }
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute_declaration"
+          }
+        }
+      ]
+    },
+    "_parameter_suffix_with_directive": {
       "type": "CHOICE",
       "members": [
         {
@@ -16808,15 +16871,6 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_parameter_pointer_with_directive"
-          },
-          "named": true,
-          "value": "pointer_declarator"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
             "name": "_parameter_array_with_directive"
           },
           "named": true,
@@ -16830,6 +16884,24 @@
           },
           "named": true,
           "value": "function_declarator"
+        }
+      ]
+    },
+    "_parameter_declarator_with_directive": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_parameter_suffix_with_directive"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_parameter_pointer_with_directive"
+          },
+          "named": true,
+          "value": "pointer_declarator"
         }
       ]
     },
@@ -16850,7 +16922,7 @@
                     "name": "declarator",
                     "content": {
                       "type": "SYMBOL",
-                      "name": "_declarator"
+                      "name": "_parameter_suffix_plain"
                     }
                   },
                   {
@@ -16870,7 +16942,7 @@
                     "name": "declarator",
                     "content": {
                       "type": "SYMBOL",
-                      "name": "_parameter_declarator_with_directive"
+                      "name": "_parameter_suffix_with_directive"
                     }
                   },
                   {
@@ -16931,7 +17003,7 @@
                     "name": "declarator",
                     "content": {
                       "type": "SYMBOL",
-                      "name": "_declarator"
+                      "name": "_parameter_suffix_plain"
                     }
                   },
                   {
@@ -34452,6 +34524,81 @@
     }
   ],
   "conflicts": [
+    [
+      "_parameter_declarator",
+      "_parameter_suffix_with_directive",
+      "_parameter_array_with_directive"
+    ],
+    [
+      "_parameter_suffix_with_directive",
+      "_parameter_array_with_directive"
+    ],
+    [
+      "_parameter_suffix_plain",
+      "macro_specifier"
+    ],
+    [
+      "_parameter_suffix_plain",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_declarator",
+      "_parameter_suffix_plain",
+      "attributed_declarator",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_declarator",
+      "_parameter_declarator",
+      "_parameter_suffix_plain",
+      "type_specifier"
+    ],
+    [
+      "_parameter_suffix_plain",
+      "type_specifier"
+    ],
+    [
+      "_declarator",
+      "_parameter_suffix_plain",
+      "attributed_declarator",
+      "type_specifier"
+    ],
+    [
+      "_parameter_plain_attributed_suffix"
+    ],
+    [
+      "_parameter_attributed_with_directive",
+      "_parameter_declarator_with_directive"
+    ],
+    [
+      "_parameter_declarator",
+      "_parameter_suffix_plain",
+      "macro_specifier"
+    ],
+    [
+      "_declarator",
+      "_parameter_suffix_plain"
+    ],
+    [
+      "_parameter_declarator",
+      "_parameter_suffix_with_directive"
+    ],
+    [
+      "_declarator",
+      "_parameter_declarator",
+      "_parameter_suffix_plain"
+    ],
+    [
+      "_parameter_declarator",
+      "_parameter_suffix_plain"
+    ],
+    [
+      "_declarator",
+      "_parameter_suffix_plain",
+      "attributed_declarator"
+    ],
     [
       "_declarator",
       "type_specifier",

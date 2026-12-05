@@ -282,6 +282,22 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._parameter_declarator, $._parameter_suffix_with_directive, $._parameter_array_with_directive],
+        [$._parameter_suffix_with_directive, $._parameter_array_with_directive],
+        [$._parameter_suffix_plain, $.macro_specifier],
+        [$._parameter_suffix_plain, $.type_specifier, $.macro_specifier],
+        [$._declarator, $._parameter_suffix_plain, $.attributed_declarator, $.type_specifier, $.macro_specifier],
+        [$._declarator, $._parameter_declarator, $._parameter_suffix_plain, $.type_specifier],
+        [$._parameter_suffix_plain, $.type_specifier],
+        [$._declarator, $._parameter_suffix_plain, $.attributed_declarator, $.type_specifier],
+        [$._parameter_plain_attributed_suffix],
+        [$._parameter_attributed_with_directive, $._parameter_declarator_with_directive],
+        [$._parameter_declarator, $._parameter_suffix_plain, $.macro_specifier],
+        [$._declarator, $._parameter_suffix_plain],
+        [$._parameter_declarator, $._parameter_suffix_with_directive],
+        [$._declarator, $._parameter_declarator, $._parameter_suffix_plain],
+        [$._parameter_declarator, $._parameter_suffix_plain],
+        [$._declarator, $._parameter_suffix_plain, $.attributed_declarator],
         [$._declarator, $.type_specifier, $.macro_specifier],
         [$._declarator, $._parameter_declarator, $.macro_specifier],
         [$._header_extra_token_keyword, $.gnu_asm_expression],
@@ -2243,12 +2259,9 @@ module.exports = Object.assign(
           const attribute = choice($.attribute_declaration, $.attribute_specifier);
           return seq(
             choice(
-              seq(field('declarator', $._parameter_declarator_with_directive), repeat($._nonconditional_directive)),
+              seq(field('declarator', $._parameter_suffix_with_directive), repeat($._nonconditional_directive)),
               seq(
-                field(
-                  'declarator',
-                  choice($._declarator, alias($._parameter_function_declarator, $.function_declarator))
-                ),
+                field('declarator', $._parameter_suffix_plain),
                 repeat($.attribute_specifier),
                 repeat1($._nonconditional_directive)
               )
@@ -2258,21 +2271,34 @@ module.exports = Object.assign(
           );
         },
 
-        _parameter_declarator_with_directive: ($) =>
+        _parameter_suffix_plain: ($) =>
+          choice(
+            $.identifier,
+            alias(VA_ARG_KEYWORDS, $.identifier),
+            $.parenthesized_declarator,
+            $.array_declarator,
+            $.function_declarator,
+            alias($._parameter_function_declarator, $.function_declarator),
+            alias($._parameter_plain_attributed_suffix, $.attributed_declarator)
+          ),
+        _parameter_plain_attributed_suffix: ($) =>
+          seq(field('declarator', $._parameter_suffix_plain), repeat1($.attribute_declaration)),
+        _parameter_suffix_with_directive: ($) =>
           choice(
             alias($._parameter_attributed_with_directive, $.attributed_declarator),
             alias($._parameter_parenthesized_declarator, $.parenthesized_declarator),
-            alias($._parameter_pointer_with_directive, $.pointer_declarator),
             alias($._parameter_array_with_directive, $.array_declarator),
             alias($._parameter_function_with_directive, $.function_declarator)
           ),
+        _parameter_declarator_with_directive: ($) =>
+          choice($._parameter_suffix_with_directive, alias($._parameter_pointer_with_directive, $.pointer_declarator)),
         _parameter_function_with_directive: ($) =>
           prec.right(
             2,
             seq(
               choice(
-                seq(field('declarator', $._declarator), repeat1($._nonconditional_directive)),
-                seq(field('declarator', $._parameter_declarator_with_directive), repeat($._nonconditional_directive))
+                seq(field('declarator', $._parameter_suffix_plain), repeat1($._nonconditional_directive)),
+                seq(field('declarator', $._parameter_suffix_with_directive), repeat($._nonconditional_directive))
               ),
               field('parameters', $.parameter_list),
               optional($.gnu_asm_expression),
@@ -2285,7 +2311,7 @@ module.exports = Object.assign(
             3,
             seq(
               choice(
-                seq(field('declarator', $._declarator), repeat1($._nonconditional_directive)),
+                seq(field('declarator', $._parameter_suffix_plain), repeat1($._nonconditional_directive)),
                 seq(
                   field(
                     'declarator',
