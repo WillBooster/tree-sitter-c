@@ -1524,6 +1524,7 @@ test.each([
   ['WORD IN OUT', undefined],
   ['IN\n#if FLAG\nconst\n#else\nvolatile\n#endif\nOUT WORD value', 'value'],
   ['IN OUT WORD\n#if FLAG\nconst\n#else\nvolatile\n#endif\nvalue', 'value'],
+  ['WORD\n#if FLAG\nconst\n#else\nvolatile\n#endif\nIN OUT value', 'value'],
 ])('keeps the type and optional name in annotated parameter %j', async (parameter, name) => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

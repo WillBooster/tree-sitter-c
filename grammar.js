@@ -308,6 +308,41 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [
+          $._parameter_annotation_type,
+          $._known_parameter_initial,
+          $._parameter_suffix_plain,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [
+          $._parameter_annotation_type,
+          $._known_parameter_initial,
+          $._declarator,
+          $._parameter_suffix_plain,
+          $.attributed_declarator,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [$._parameter_annotation_type, $._parameter_suffix_plain, $.type_specifier],
+        [
+          $._parameter_annotation_type,
+          $._declarator,
+          $._parameter_suffix_plain,
+          $.attributed_declarator,
+          $.type_specifier,
+        ],
+        [
+          $._parameter_annotation_type,
+          $._known_parameter_initial,
+          $._declarator,
+          $.attributed_declarator,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [$._parameter_annotation_type, $._declarator, $.attributed_declarator, $.type_specifier],
+        [$._parameter_annotation_type, $._known_parameter_initial, $.type_specifier, $.macro_specifier],
+        [$._parameter_annotation_type, $.type_specifier],
         [$._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers],
         [$._declaration_modifiers, $._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers],
         [$._parameter_declaration_specifiers, $._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers],
@@ -4473,7 +4508,12 @@ function markedParameterSpecifiers($, allowCall) {
   const first = [$.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)];
   if (allowCall) first.push(alias($._leading_macro_call_expression, $.call_expression));
   return choice(
-    seq(field('type', $._parameter_annotation_type), repeat1(seq(gap, marker)), repeat(seq(gap, item))),
+    seq(
+      field('type', $._parameter_annotation_type),
+      repeat(seq(gap, choice($._non_macro_declaration_modifiers, group))),
+      repeat1(seq(gap, marker)),
+      repeat(seq(gap, item))
+    ),
     prec.dynamic(
       2,
       seq(
