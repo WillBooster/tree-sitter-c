@@ -1314,7 +1314,6 @@ examples/zephyr/kernel/sched.c
 examples/zephyr/kernel/scheduler.c
 examples/zephyr/kernel/smp/cpu_mask.c
 examples/zephyr/kernel/smp/sched_smp.c
-examples/zephyr/kernel/sys/thread_entry.c
 examples/zephyr/kernel/timer.c
 examples/zephyr/kernel/timeslicing.c
 examples/zephyr/kernel/usage.c

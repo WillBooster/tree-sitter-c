@@ -95,4 +95,3 @@ examples/linux/mm/kmsan/report.c
 examples/linux/mm/memtest.c
 examples/linux/mm/page_table_check.c
 examples/zephyr/kernel/init.c
-examples/zephyr/kernel/sys/thread_entry.c
