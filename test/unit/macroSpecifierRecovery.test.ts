@@ -632,3 +632,31 @@ test('keeps attributes after directives in parameter pointers', async () => {
     parser.delete();
   }
 });
+
+test('keeps macro call ranges when arguments split braces or brackets', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const [first, second] of [
+      ['{ 1, 2', ', 3 }'],
+      ['[ 1, 2', ', 3 ]'],
+      ['{', '}'],
+      ['[', ']'],
+      ['({ 1)', ', 3 }'],
+    ]) {
+      const calls = [`OPEN(${first})`, `CLOSE(${second})`];
+      const tree = parser.parse(
+        `#define OPEN(...) int a[] = __VA_ARGS__\n#define CLOSE(...) __VA_ARGS__;\n${calls.join('\n')}\nextern int following(void);`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.descendantsOfType('header_macro_invocation').map((node) => node.text)).toEqual(calls);
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('extern int following(void);');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

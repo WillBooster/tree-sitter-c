@@ -280,6 +280,16 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_other_group],
+        [$._header_loose_delimiter, $._header_brace_group, $.compound_statement],
+        [$._header_loose_delimiter, $._header_brace_group],
+        [$._header_loose_delimiter, $.initializer_list],
+        [$._header_loose_delimiter, $.compound_statement],
+        [$._header_loose_delimiter, $._header_brace_group, $.compound_statement, $.initializer_list],
+        [$._header_loose_delimiter, $.compound_statement, $.initializer_list],
+        [$._header_other_group, $._header_loose_delimiter, $.attribute_declaration],
+        [$._header_other_group, $._header_loose_delimiter],
+        [$._header_other_group, $._header_loose_delimiter, $.subscript_designator, $.subscript_range_designator],
         [$._parameter_declarator, $._parameter_declarator_with_directive, $._parameter_array_with_directive],
         [$._parameter_declarator_with_directive, $._parameter_array_with_directive],
         [$._parameter_function_with_directive, $._parameter_function_declarator],
@@ -1225,6 +1235,7 @@ module.exports = Object.assign(
           seq('(', optional($._header_token_argument), repeat(seq(',', optional($._header_token_argument))), ')'),
         _header_other_group: ($) =>
           seq('[', optional($._header_token_argument), repeat(seq(',', optional($._header_token_argument))), ']'),
+        _header_loose_delimiter: () => prec.dynamic(-50, alias(choice('{', '}', '[', ']'), sym('preproc_arg'))),
         _header_brace_group: ($) => prec.dynamic(-40, seq('{', repeat($._header_raw_piece), '}')),
         ...preprocIf('_in_raw_macro_group', () => sym('_header_raw_piece'), -1),
         _header_raw_piece: ($) =>
@@ -1270,7 +1281,8 @@ module.exports = Object.assign(
               alias(token.immediate(/[ \t]*#/), $.preproc_arg),
               alias($._header_token_group, $.argument_list),
               $._header_other_group,
-              $._header_brace_group
+              $._header_brace_group,
+              $._header_loose_delimiter
             )
           ),
 

@@ -1235,6 +1235,36 @@
         }
       ]
     },
+    "_header_loose_delimiter": {
+      "type": "PREC_DYNAMIC",
+      "value": -50,
+      "content": {
+        "type": "ALIAS",
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "{"
+            },
+            {
+              "type": "STRING",
+              "value": "}"
+            },
+            {
+              "type": "STRING",
+              "value": "["
+            },
+            {
+              "type": "STRING",
+              "value": "]"
+            }
+          ]
+        },
+        "named": true,
+        "value": "preproc_arg"
+      }
+    },
     "_header_brace_group": {
       "type": "PREC_DYNAMIC",
       "value": -40,
@@ -1981,6 +2011,10 @@
           {
             "type": "SYMBOL",
             "name": "_header_brace_group"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_header_loose_delimiter"
           }
         ]
       }
@@ -34214,6 +34248,52 @@
     }
   ],
   "conflicts": [
+    [
+      "_header_other_group"
+    ],
+    [
+      "_header_loose_delimiter",
+      "_header_brace_group",
+      "compound_statement"
+    ],
+    [
+      "_header_loose_delimiter",
+      "_header_brace_group"
+    ],
+    [
+      "_header_loose_delimiter",
+      "initializer_list"
+    ],
+    [
+      "_header_loose_delimiter",
+      "compound_statement"
+    ],
+    [
+      "_header_loose_delimiter",
+      "_header_brace_group",
+      "compound_statement",
+      "initializer_list"
+    ],
+    [
+      "_header_loose_delimiter",
+      "compound_statement",
+      "initializer_list"
+    ],
+    [
+      "_header_other_group",
+      "_header_loose_delimiter",
+      "attribute_declaration"
+    ],
+    [
+      "_header_other_group",
+      "_header_loose_delimiter"
+    ],
+    [
+      "_header_other_group",
+      "_header_loose_delimiter",
+      "subscript_designator",
+      "subscript_range_designator"
+    ],
     [
       "_parameter_declarator",
       "_parameter_declarator_with_directive",

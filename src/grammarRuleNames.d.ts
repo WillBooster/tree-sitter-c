@@ -108,6 +108,7 @@ export type GrammarRuleName =
   | '_header_following_raw_call'
   | '_header_invocation_successor'
   | '_header_line_invocation'
+  | '_header_loose_delimiter'
   | '_header_macro_name'
   | '_header_other_group'
   | '_header_preproc_item'
