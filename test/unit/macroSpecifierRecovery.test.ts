@@ -2201,6 +2201,11 @@ test('retains a conditional before a table marker', async () => {
         'DECL(last)\n#line 60\n#if FLAG\n/* note */\n#endif\n;',
         'UNUSED\nstatic_assert(1, "a");\nstatic_assert(1, "b");\nEMPTY\nDECL(middle);\n#if FLAG\n/* gap */\n#endif\nWRAP_MARK',
       ],
+      [
+        '',
+        'DECL(last)\n#line 60\n#if FLAG\n/* note */\n#endif\n;',
+        'UNUSED\nDECL(zero);\nDECL(other);\nEMPTY\nDECL(middle);\n#if FLAG\n/* gap */\n#endif',
+      ],
       ['', 'END(table)', 'UNUSED\nDECL(zero);\nEMPTY'],
     ] as const) {
       const tree = parser.parse(

@@ -324,6 +324,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._leading_known_table_name, $._raw_known_table_name, $._visible_table_call],
         [$._standalone_header_marker, $._table_marker_name],
         [$._after_empty_marker_call],
         [$._standalone_header_marker, $._table_marker_name, $.type_specifier, $.macro_specifier],
@@ -2119,6 +2120,22 @@ module.exports = Object.assign(
             )
           );
         },
+        _leading_known_table_name: ($) => prec.dynamic(30, choice($._table_terminated_name, $._table_function_name)),
+        _raw_known_table_name: ($) => prec.dynamic(-8, choice($._table_terminated_name, $._table_function_name)),
+        _independent_known_table_invocation: ($) =>
+          choice(
+            seq(field('name', $._leading_known_table_name), field('arguments', $.argument_list)),
+            seq(
+              field('name', $._raw_known_table_name),
+              field('arguments', alias($._header_token_arguments, $.argument_list))
+            )
+          ),
+        _independent_known_table_call: ($) =>
+          seq(
+            alias($._independent_known_table_invocation, $.header_macro_invocation),
+            repeat($._declaration_directive),
+            ';'
+          ),
         _table_marker_name: ($) => field('name', $.identifier),
         _leading_empty_marker: ($) => prec.dynamic(30, $._table_marker_name),
         _after_empty_marker_call: ($) => {
@@ -5068,6 +5085,7 @@ function headerItem($, statement) {
     sym('_header_marker_group'),
     sym('_known_table_group'),
     sym('_after_empty_marker_call'),
+    sym('_independent_known_table_call'),
     alias(sym('_header_raw_statement'), sym('expression_statement')),
     $.header_macro_invocation,
     alias(sym('preproc_if_in_header'), sym('preproc_if')),

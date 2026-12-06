@@ -1500,6 +1500,117 @@
         ]
       }
     },
+    "_leading_known_table_name": {
+      "type": "PREC_DYNAMIC",
+      "value": 30,
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_table_terminated_name"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_table_function_name"
+          }
+        ]
+      }
+    },
+    "_raw_known_table_name": {
+      "type": "PREC_DYNAMIC",
+      "value": -8,
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_table_terminated_name"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_table_function_name"
+          }
+        ]
+      }
+    },
+    "_independent_known_table_invocation": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_leading_known_table_name"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "arguments",
+              "content": {
+                "type": "SYMBOL",
+                "name": "argument_list"
+              }
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_raw_known_table_name"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "arguments",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_header_token_arguments"
+                },
+                "named": true,
+                "value": "argument_list"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "_independent_known_table_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_independent_known_table_invocation"
+          },
+          "named": true,
+          "value": "header_macro_invocation"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_declaration_directive"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
+    },
     "_table_marker_name": {
       "type": "FIELD",
       "name": "name",
@@ -5587,6 +5698,10 @@
           "name": "_after_empty_marker_call"
         },
         {
+          "type": "SYMBOL",
+          "name": "_independent_known_table_call"
+        },
+        {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
@@ -5859,6 +5974,10 @@
         {
           "type": "SYMBOL",
           "name": "_after_empty_marker_call"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_independent_known_table_call"
         },
         {
           "type": "ALIAS",
@@ -42097,6 +42216,11 @@
     }
   ],
   "conflicts": [
+    [
+      "_leading_known_table_name",
+      "_raw_known_table_name",
+      "_visible_table_call"
+    ],
     [
       "_standalone_header_marker",
       "_table_marker_name"
