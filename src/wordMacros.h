@@ -17,7 +17,7 @@ typedef struct {
 
 typedef struct {
     uint32_t index, words, identifiers;
-    bool valid, call, keyword, pointer;
+    bool valid, call, keyword, pointer, adjacent_names;
 } WordGroup;
 
 typedef struct {
@@ -99,6 +99,7 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     if (spelling.ascii && spelling.length <= 3) {
         for (unsigned i = 0; i < spelling.length; i++) advance_macro_argument_word(&cursor->token, word[i]);
     }
+    bool previous_name = cursor->named;
     cursor->word = true;
     cursor->named = !spelling.ascii || !function_macro_keyword(word);
     if (groups->count) {
@@ -106,6 +107,7 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
         group->words++;
         group->identifiers += cursor->named;
         group->keyword |= !cursor->named;
+        group->adjacent_names |= previous_name && cursor->named;
     }
 }
 
@@ -129,7 +131,7 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups) {
     const WordGroup *group = &groups->items[--groups->count];
     if (!group->valid || group->words < (group->call ? 2u : 3u)) return 0;
     // Leave products and a single tagged declarator such as struct S *p to ordinary C parsing.
-    if ((group->pointer && !group->keyword) || (group->keyword && group->identifiers < 3)) return 0;
+    if ((group->pointer && !group->keyword && !group->adjacent_names) || (group->keyword && group->identifiers < 3)) return 0;
     lists->items[group->index].kind = WORD_LIST_HEADER;
     return group->index + 1;
 }
