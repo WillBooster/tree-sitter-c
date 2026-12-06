@@ -3,12 +3,24 @@
 #define TREE_SITTER_C_FUNCTION_MACRO_H_
 
 #include "pragma.h"
+enum MacroKeywordCategory {
+    WORD_KEYWORD = 1,
+    WORD_GROUP_MODIFIER = 2,
+    WORD_TYPE_QUALIFIER = 4,
+    WORD_TYPE = 8,
+    WORD_TAGGED_TYPE = 16,
+    WORD_SCALAR_TYPE = 32,
+    WORD_OBJECT_PREFIX = 64,
+    WORD_TYPE_PREFIX_MODIFIER = 128,
+    WORD_DECLARATION_MODIFIER = 256,
+};
 #ifndef TREE_SITTER_C_KEYWORDS_HEADER
 #define TREE_SITTER_C_KEYWORDS_HEADER "keywords.h"
 #endif
 #include TREE_SITTER_C_KEYWORDS_HEADER
 #include "macroProof.h"
 
+#ifdef TREE_SITTER_C_PACKED_KEYWORDS
 static unsigned macro_keyword_categories(const char *word) {
     unsigned low = 0, high = sizeof(macro_keywords) / sizeof(macro_keywords[0]);
     while (low < high) {
@@ -20,6 +32,32 @@ static unsigned macro_keyword_categories(const char *word) {
     }
     return 0;
 }
+#else
+static bool function_macro_word_in(const char *word, const char *const *words, unsigned count);
+
+static unsigned macro_keyword_categories(const char *word) {
+    unsigned categories = 0;
+#define CLASSIFY(words, flag) if (function_macro_word_in(word, words, sizeof(words) / sizeof(*words))) categories |= flag
+    CLASSIFY(function_macro_keywords, WORD_KEYWORD);
+    CLASSIFY(function_macro_group_modifiers, WORD_GROUP_MODIFIER);
+    CLASSIFY(conditional_macro_type_qualifiers, WORD_TYPE_QUALIFIER);
+    CLASSIFY(function_macro_type_keywords, WORD_TYPE);
+    CLASSIFY(function_macro_tagged_type_keywords, WORD_TAGGED_TYPE);
+    CLASSIFY(function_macro_scalar_type_keywords, WORD_SCALAR_TYPE);
+    CLASSIFY(function_macro_object_prefix_keywords, WORD_OBJECT_PREFIX);
+    CLASSIFY(function_macro_type_prefix_modifiers, WORD_TYPE_PREFIX_MODIFIER);
+    CLASSIFY(function_macro_declaration_modifiers, WORD_DECLARATION_MODIFIER);
+#undef CLASSIFY
+    return categories;
+}
+
+static inline bool peek_object_starter(uint16_t c) {
+    for (unsigned i = 0; i < sizeof(function_macro_scalar_type_keywords) / sizeof(*function_macro_scalar_type_keywords); i++) {
+        if ((unsigned char)function_macro_scalar_type_keywords[i][0] == c) return true;
+    }
+    return false;
+}
+#endif
 
 typedef enum {
     MACRO_ARGUMENT_PLAIN,

@@ -79,15 +79,16 @@ let spellingBytes = 0;
 const keywordRows = sortedKeywords.map((word) => {
   const offset = spellingBytes;
   spellingBytes += word.length + 1;
-  const mask = categories.reduce((bits, [, words], i) => bits | (Number(words.has(word)) << i), 0);
+  const mask = categories
+    .filter(([, words]) => words.has(word))
+    .map(([name]) => name)
+    .join(' | ');
   return `  {${offset}, ${mask}},`;
 });
 if (spellingBytes > 65_536 || categories.length > 16) throw new Error('Keyword rows exceed 16-bit fields');
 const scalarInitials = [...new Set([...scalarTypeKeywords].map((word) => word[0]))].toSorted();
 const keywordTable = `#define FUNCTION_MACRO_KEYWORD_MAX_LENGTH ${Math.max(...sortedKeywords.map((word) => word.length))}
-enum MacroKeywordCategory {
-${categories.map(([name], i) => `  ${name} = ${1 << i},`).join('\n')}
-};
+#define TREE_SITTER_C_PACKED_KEYWORDS
 
 static const char macro_keyword_spellings[] =
 ${sortedKeywords.map((word) => `  "${word}\\0"`).join('\n')};
