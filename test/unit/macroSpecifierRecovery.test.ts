@@ -21,7 +21,11 @@ test('keeps conditional macro suffixes and the following function separate', asy
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   const group = '#if FLAG\nATTR\n#else\nC23_ATTR\n#endif';
   const tree = parser.parse(`#define DECL(name, ...) int name
+#if CONFIG
 #define ATTR __attribute__((unused))
+#else
+#define ATTR
+#endif
 #define C23_ATTR [[maybe_unused]]
 DECL(last, 1)
 ${group}
@@ -34,7 +38,7 @@ int following(void) { return 0; }
     const call = tree.rootNode.descendantsOfType('header_macro_invocation')[0];
     expect(call?.text).toBe('DECL(last, 1)');
     expect(call?.childForFieldName('arguments')?.text).toBe('(last, 1)');
-    expect(tree.rootNode.descendantsOfType('preproc_if')[0]?.text).toBe(group);
+    expect(tree.rootNode.descendantsOfType('preproc_if').some((node) => node.text === group)).toBe(true);
     expect(tree.rootNode.descendantsOfType('function_definition')[0]?.text).toBe('int following(void) { return 0; }');
   } finally {
     tree.delete();

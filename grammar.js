@@ -200,7 +200,6 @@ module.exports = Object.assign(
         identifiers: ['identifier', 'type_identifier', 'preproc_arg'],
         fileRoles: ['objectMacro', 'suffixObjectMacro', 'functionMacro', 'terminatedMacro'],
         guardedUses: [
-          '_known_suffix_marker',
           '_visible_annotation_name',
           '_known_post_type_name',
           '_table_marker_name',
@@ -208,6 +207,7 @@ module.exports = Object.assign(
           '_table_terminated_name',
         ],
         requiredUses: [
+          '_known_suffix_marker',
           '_known_parameter_marker',
           '_known_parameter_initial',
           '_confirmed_type',
