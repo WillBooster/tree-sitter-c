@@ -773,6 +773,7 @@ module.exports = Object.assign(
         [sym('preproc_else_in_table'), $._header_marker_group, $._header_preproc_item],
         [sym('preproc_ifdef_in_table'), $._header_marker_group, $._header_preproc_item],
         [$._header_annotations],
+        [sym('_header_token_group'), sym('_header_raw_piece'), sym('argument_list')],
         [$.header_macro_invocation, $._header_run_invocation],
         [$._standalone_header_marker, $.concatenated_string],
         [$._standalone_header_marker, $.expression],
@@ -2784,14 +2785,7 @@ module.exports = Object.assign(
           ),
         // Filled from the completed grammar in prepareCGrammar.
         _header_extra_token_keyword: () => 'case',
-        _header_token_group: ($) =>
-          macroAttributeArgumentList(
-            choice(
-              $._header_token_argument,
-              alias(sym('preproc_if_in_call_argument'), sym('preproc_if')),
-              alias(sym('preproc_ifdef_in_call_argument'), sym('preproc_ifdef'))
-            )
-          ),
+        _header_token_group: ($) => macroAttributeArgumentList($._header_token_argument),
         _header_other_group: ($) =>
           seq('[', optional($._header_token_argument), repeat(seq(',', optional($._header_token_argument))), ']'),
         _header_loose_delimiter: () => prec.dynamic(-50, alias(choice('{', '}', '[', ']'), sym('preproc_arg'))),
@@ -2822,6 +2816,8 @@ module.exports = Object.assign(
             choice(
               seq(alias('_Generic', $.identifier), alias($._header_token_group, $.argument_list)),
               seq(alias('sizeof', $.identifier), alias($._header_token_group, $.argument_list)),
+              alias(sym('preproc_if_in_call_argument'), sym('preproc_if')),
+              alias(sym('preproc_ifdef_in_call_argument'), sym('preproc_ifdef')),
               $._header_token_call,
               $.field_designator,
               $._nonconditional_directive,
@@ -5187,7 +5183,26 @@ module.exports = Object.assign(
         _extension_prefix: ($) => prec.right(seq('__extension__', optional($._extension_prefix))),
         extension_expression: ($) => seq($._extension_prefix, $.expression),
 
-        ...preprocIf('_in_call_argument', () => sym('expression'), 0, 'required'),
+        ...preprocIf(
+          '_in_call_argument',
+          () =>
+            choice(
+              ',',
+              seq(
+                optional(','),
+                commaSep1(
+                  choice(
+                    sym('expression'),
+                    alias(sym('preproc_if_in_call_argument'), sym('preproc_if')),
+                    alias(sym('preproc_ifdef_in_call_argument'), sym('preproc_ifdef'))
+                  )
+                ),
+                optional(',')
+              )
+            ),
+          1,
+          false
+        ),
         ...preprocIf('_in_function_body', () => sym('compound_statement'), 0, 'required'),
         ...preprocIf('_in_string', () => choice(sym('string_literal'), sym('raw_string_literal'))),
         argument_list: ($) =>
