@@ -49072,7 +49072,7 @@
                 "type": "ALIAS",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_grouped_type_name"
+                  "name": "_grouped_call_name"
                 },
                 "named": true,
                 "value": "identifier"
@@ -50791,6 +50791,10 @@
     [
       "_visible_cast_type",
       "expression"
+    ],
+    [
+      "_grouped_macro_invocation",
+      "macro_type_specifier"
     ],
     [
       "header_macro_invocation",
@@ -54690,10 +54694,6 @@
     {
       "type": "SYMBOL",
       "name": "_value_group_open"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_grouped_type_name"
     },
     {
       "type": "SYMBOL",

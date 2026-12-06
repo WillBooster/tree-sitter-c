@@ -74,7 +74,6 @@ enum TokenType {
     WORD_MACRO_CONTEXT,
     WORD_TYPE_NAME,
     VALUE_GROUP_OPEN,
-    GROUPED_TYPE_NAME,
     GROUPED_CALL_NAME,
     TOKEN_COUNT
 };
@@ -456,7 +455,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 60, "update the extras mask and scanner dispatch when changing external tokens");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 59, "update the extras mask and scanner dispatch when changing external tokens");
     return !indexed_name_valid(valid_symbols) && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
@@ -730,7 +729,7 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
 }
 
 static bool indexed_name_valid(const bool *valid_symbols) {
-    return valid_symbols[WORD_TYPE_NAME] || valid_symbols[GROUPED_CALL_NAME] || valid_symbols[GROUPED_TYPE_NAME];
+    return valid_symbols[WORD_TYPE_NAME] || valid_symbols[GROUPED_CALL_NAME];
 }
 
 static TSSymbol indexed_name_symbol(const CScanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
@@ -738,7 +737,6 @@ static TSSymbol indexed_name_symbol(const CScanner *scanner, TSLexer *lexer, con
     switch (word_list_at(&scanner->word_lists, lexer, true)) {
         case WORD_LIST_TYPE: return WORD_TYPE_NAME;
         case WORD_LIST_EXPRESSION: return GROUPED_CALL_NAME;
-        case WORD_LIST_EXPRESSION_TYPE: return GROUPED_TYPE_NAME;
         default: return 0;
     }
 }

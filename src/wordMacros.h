@@ -3,7 +3,7 @@
 
 #include "directiveRaw.h"
 
-typedef enum { WORD_LIST_NONE, WORD_LIST_HEADER, WORD_LIST_TYPE, WORD_LIST_VALUE, WORD_LIST_EXPRESSION, WORD_LIST_EXPRESSION_TYPE } WordListKind;
+typedef enum { WORD_LIST_NONE, WORD_LIST_HEADER, WORD_LIST_TYPE, WORD_LIST_VALUE, WORD_LIST_EXPRESSION } WordListKind;
 
 typedef struct {
     uint32_t name, open, parent;
@@ -33,7 +33,6 @@ typedef struct {
 } WordCursor;
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c);
-static void classify_word_list_successor(WordList *list, bool identifier, int32_t character);
 static bool collect_word_groups(WordLists *lists, WordGroups *groups, TSLexer *lexer);
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups);
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named);
@@ -49,7 +48,7 @@ static void collect_word_lists(WordLists *lists, TSLexer *lexer) {
     for (uint32_t i = 0; i < lists->count; i++) {
         WordList *item = &lists->items[i];
         WordListKind parent = lists->items[item->parent].kind;
-        if (item->kind == WORD_LIST_VALUE && parent != WORD_LIST_EXPRESSION && parent != WORD_LIST_EXPRESSION_TYPE) item->kind = WORD_LIST_NONE;
+        if (item->kind == WORD_LIST_VALUE && parent != WORD_LIST_EXPRESSION) item->kind = WORD_LIST_NONE;
     }
     uint32_t kept = 0;
     for (uint32_t i = 0; i < lists->count; i++) {
@@ -67,20 +66,12 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, TSLexer *l
             continue;
         }
         bool identifier = preproc_word(c, false);
-        if (cursor.pending) classify_word_list_successor(&lists->items[cursor.pending - 1], identifier, c);
+        if (cursor.pending && (identifier || c == '*')) lists->items[cursor.pending - 1].kind = WORD_LIST_TYPE;
         cursor.pending = 0;
         if (identifier) word_list_identifier(lexer, &cursor, groups);
         else if (!word_list_punctuation(lists, groups, &cursor, lexer, c)) return false;
     }
     return true;
-}
-
-static void classify_word_list_successor(WordList *list, bool identifier, int32_t character) {
-    if (list->kind == WORD_LIST_EXPRESSION) {
-        if (identifier) list->kind = WORD_LIST_EXPRESSION_TYPE;
-    } else if (identifier || character == '*') {
-        list->kind = WORD_LIST_TYPE;
-    }
 }
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c) {
@@ -156,7 +147,7 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups) {
     if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, &lists->items[group->index]);
     if (group->grouped_expression && group->operator_seen && group->adjacent_groups && group->ends_in_group) {
         lists->items[group->index].kind = WORD_LIST_EXPRESSION;
-        return group->index + 1;
+        return 0;
     }
     if (!group->valid || group->words < (group->call ? 2u : 3u)) return 0;
     // Leave products and a single tagged declarator such as struct S *p to ordinary C parsing.

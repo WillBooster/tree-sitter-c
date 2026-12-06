@@ -114,12 +114,13 @@ test('keeps grouped callback calls and typedef casts in macro type declarations'
 typedef int Amount;
 int units, fee, (*convert)(int);
 static RESULT((fee) + (convert)(units)) total;
-static RESULT((fee) + (Amount)(units)) credit;
+static RESULT((fee) + (Amount)(units))
+    *credit;
 `)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
     const declarations = tree.rootNode.descendantsOfType('declaration').slice(-2);
-    expect(declarations.map((node) => node.childForFieldName('declarator')?.text)).toEqual(['total', 'credit']);
+    expect(declarations.map((node) => node.childForFieldName('declarator')?.text)).toEqual(['total', '*credit']);
     const [call, cast] = declarations.map((node) =>
       node.childForFieldName('type')?.childForFieldName('arguments')?.firstNamedChild?.childForFieldName('right')
     );

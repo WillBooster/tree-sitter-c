@@ -832,6 +832,7 @@ module.exports = Object.assign(
         [sym('type_specifier'), sym('_shared_old_style_parameters')],
         [sym('parameter_list'), sym('_shared_old_style_parameters')],
         [sym('_visible_cast_type'), sym('expression')],
+        [sym('_grouped_macro_invocation'), $.macro_type_specifier],
         [$.header_macro_invocation, $._header_run_invocation],
         [$._standalone_header_marker, $.concatenated_string],
         [$._standalone_header_marker, $.expression],
@@ -2309,7 +2310,6 @@ module.exports = Object.assign(
         sym('_word_macro_context'),
         sym('_word_type_name'),
         sym('_value_group_open'),
-        sym('_grouped_type_name'),
         sym('_grouped_call_name'),
       ],
 
@@ -5689,7 +5689,7 @@ module.exports = Object.assign(
           choice(
             sym('_word_list_macro_type'),
             seq(
-              field('name', alias(sym('_grouped_type_name'), $.identifier)),
+              field('name', alias(sym('_grouped_call_name'), $.identifier)),
               field('arguments', alias(sym('_grouped_expression_arguments'), $.argument_list))
             ),
             prec.dynamic(
