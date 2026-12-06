@@ -254,7 +254,7 @@ static inline bool peek_ascii_space(uint16_t c);
 static inline bool peek_ascii_ident(uint16_t c, bool continuation);
 
 static bool scan_header_annotation_line(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool literal) {
-    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
+    if (!scan_pragma_line_spacing(lexer)) return false;
     if (lexer->lookahead != '\n' && lexer->lookahead != '\r') return false;
     if (!literal && (!scan_pragma_spacing_with(lexer, &symbols->trivia) || !preproc_word(lexer->lookahead, false))) return false;
     lexer->mark_start(lexer, symbols->header_line);

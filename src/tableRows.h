@@ -18,17 +18,13 @@ static bool table_row_name_character(int32_t c) {
     return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
 }
 
-static void skip_row_spaces(TSLexer *lexer) {
-    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
-}
-
 static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, DirectiveSpan *bare) {
     if (lexer->lookahead < 'A' || lexer->lookahead > 'Z') return false;
     TSLexerPosition start, end;
     lexer->get_position(lexer, &start);
     do lexer->advance(lexer, false); while (table_row_name_character(lexer->lookahead));
     lexer->get_position(lexer, &end);
-    skip_row_spaces(lexer);
+    if (!scan_pragma_line_spacing(lexer)) return false;
     if (lexer->lookahead == '\n' || lexer->lookahead == '\r') *bare = (DirectiveSpan){start.bytes, end.bytes};
     if (lexer->lookahead != '(' || !function_macro_modifier_balanced(lexer, '(', ')', NULL)) return false;
     directive_spans_push(rows, start.bytes, end.bytes);
@@ -37,13 +33,9 @@ static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, DirectiveSpan 
 
 static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *line) {
     for (;;) {
-        skip_row_spaces(lexer);
+        if (!scan_pragma_line_spacing(lexer)) return false;
         int32_t c = lexer->lookahead;
         if (c == '\n' || c == '\r' || pragma_eof(lexer)) return true;
-        if (c == '/') {
-            if (!scan_pragma_comment(lexer)) return false;
-            continue;
-        }
         if (!line->first) line->first = c;
         if (!scan_table_call(rows, lexer, &line->marker)) return false;
     }

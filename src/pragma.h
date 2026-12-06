@@ -146,19 +146,26 @@ static bool scan_pragma_empty(TSLexer *lexer, const PragmaTrivia *trivia) {
     return trivia && trivia->skip_empty && trivia->skip_empty(lexer, trivia->empty_context);
 }
 
-static bool scan_pragma_spacing(TSLexer *lexer) {
+static bool scan_pragma_line_spacing(TSLexer *lexer) {
     for (;;) {
-        if (pragma_space(lexer->lookahead)) {
-            lexer->advance(lexer, false);
-        } else if (lexer->lookahead == '\\') {
+        int32_t c = lexer->lookahead;
+        if (c == '/') {
+            if (!scan_pragma_comment(lexer)) return false;
+        } else if (c == '\\') {
             lexer->advance(lexer, false);
             if (!scan_preproc_newline(lexer, false)) return false;
-        } else if (lexer->lookahead == '/') {
-            if (!scan_pragma_comment(lexer)) return false;
         } else {
-            return true;
+            if (!pragma_space(c) || c == '\r' || c == '\n') return true;
+            lexer->advance(lexer, false);
         }
     }
+}
+
+static bool scan_pragma_spacing(TSLexer *lexer) {
+    do {
+        if (!scan_pragma_line_spacing(lexer)) return false;
+    } while (scan_preproc_newline(lexer, false));
+    return true;
 }
 
 static bool scan_pragma_comment(TSLexer *lexer) {

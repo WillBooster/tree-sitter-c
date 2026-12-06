@@ -288,6 +288,14 @@ static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, c
         scan_pragma_with(lexer, &(PragmaTrivia){empty_directives_skip, state});
 }
 
+static bool header_marker_line_end(TSLexer *lexer, bool enabled, TSLexerCheckpoint *end) {
+    if (!enabled) return false;
+    while (directive_horizontal(lexer->lookahead)) lexer->advance(lexer, true);
+    if (!directive_newline(lexer->lookahead)) return false;
+    lexer->get_checkpoint(lexer, end);
+    return true;
+}
+
 static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     EmptyDirectives *state = scanner_directives(scanner);
     if (!valid_symbols[PREPROC_NEWLINE] && empty_directives_at_line_end(state, lexer)) return false;
@@ -296,8 +304,7 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
     if (only_marked_pointer_starts(peeked, valid_symbols)) return scan_marked_pointer_start(state, lexer);
     if (peeked >= 0 && !active_token_can_start(state, peeked, valid_symbols)) return false;
     TSLexerCheckpoint line_end;
-    bool marker = valid_symbols[HEADER_MARKER_LINE] && (lexer->lookahead == '\n' || lexer->lookahead == '\r');
-    if (marker) lexer->get_checkpoint(lexer, &line_end);
+    bool marker = header_marker_line_end(lexer, valid_symbols[HEADER_MARKER_LINE], &line_end);
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
     if (!consumed_backslash && lexer->lookahead == '#') return scan_hash_directive(state, lexer, valid_symbols, false);
