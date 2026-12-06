@@ -205,6 +205,7 @@ module.exports = Object.assign(
           '_confirmed_type',
           '_confirmed_parameter_macro_case_type',
           '_known_header_macro_name',
+          '_known_post_type_name',
           '_terminated_header_macro_name',
         ],
         uses: {
@@ -218,7 +219,7 @@ module.exports = Object.assign(
             '_annotation_type_specifier',
           ],
           objectMacro: ['_known_parameter_marker', '_known_parameter_initial'],
-          functionMacro: ['_known_header_macro_name'],
+          functionMacro: ['_known_header_macro_name', '_known_post_type_name'],
           terminatedMacro: ['_terminated_header_macro_name'],
           value: [
             'expression',
@@ -312,6 +313,17 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._known_post_type_name, $._trailing_macro_call_expression],
+        [$._known_parameter_initial, $._known_post_type_name, $._later_macro_call_expression, $.macro_specifier],
+        [
+          $._known_parameter_marker,
+          $._known_post_type_name,
+          $._later_macro_call_expression,
+          $._macro_case_macro_specifier,
+        ],
+        [$._known_post_type_name, $._later_macro_call_expression],
+        [$._known_parameter_initial, $._trailing_macro_specifier],
+        [$._known_parameter_marker, $._trailing_macro_specifier],
         [
           $._marked_parameter_specifiers,
           $._marked_parameter_abstract_specifiers,
@@ -2630,7 +2642,10 @@ module.exports = Object.assign(
             alias($._known_parameter_marker, $.macro_specifier),
             alias($._known_parameter_initial, $.macro_specifier)
           ),
+        _known_post_type_name: ($) =>
+          prec.dynamic(20, choice($.identifier, alias($._macro_case_identifier, $.identifier))),
         _known_parameter_call: ($) => leadingMacroCallRule($, 0, $._known_header_macro_name),
+        _known_post_type_call: ($) => leadingMacroCallRule($, 0, $._known_post_type_name),
         _marked_parameter_specifiers: ($) => markedParameterSpecifiers($, true),
         _marked_parameter_abstract_specifiers: ($) => markedParameterSpecifiers($, false),
         _parameter_post_type_marker: ($) => {
@@ -3690,7 +3705,10 @@ module.exports = Object.assign(
                 choice(
                   $.attribute_specifier,
                   alias($._trailing_macro_specifier, $.macro_specifier),
-                  alias($._trailing_macro_call_expression, $.call_expression)
+                  alias($._known_parameter_marker, $.macro_specifier),
+                  alias($._known_parameter_initial, $.macro_specifier),
+                  alias($._trailing_macro_call_expression, $.call_expression),
+                  alias($._known_post_type_call, $.call_expression)
                 )
               )
             ),
@@ -4666,6 +4684,7 @@ function markedParameterSpecifiers($, allowCall) {
   const item = choice(marker, $._non_macro_declaration_modifiers, group);
   const prefix = repeat(seq(choice($._non_macro_declaration_modifiers, group), gap));
   const call = alias($._later_macro_call_expression, $.call_expression);
+  const postCall = choice(call, alias(sym('_known_post_type_call'), $.call_expression));
   const callItem = choice(item, call);
   const first = [$.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)];
   if (allowCall) first.push(alias($._leading_macro_call_expression, $.call_expression));
@@ -4697,9 +4716,15 @@ function markedParameterSpecifiers($, allowCall) {
         'type',
         choice($._non_identifier_type_specifier, $._confirmed_type, $._confirmed_parameter_macro_case_type)
       ),
-      repeat(seq(gap, callItem))
+      repeat(seq(gap, choice(item, postCall)))
     ),
-    seq(field('type', $._confirmed_type), repeat(seq(gap, item)), gap, call, repeat(seq(gap, callItem))),
+    seq(
+      field('type', $._confirmed_type),
+      repeat(seq(gap, item)),
+      gap,
+      postCall,
+      repeat(seq(gap, choice(item, postCall)))
+    ),
     seq(
       prefix,
       field('type', $._parameter_annotation_type),

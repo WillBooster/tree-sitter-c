@@ -16369,6 +16369,28 @@
         }
       ]
     },
+    "_known_post_type_name": {
+      "type": "PREC_DYNAMIC",
+      "value": 20,
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "identifier"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_macro_case_identifier"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        ]
+      }
+    },
     "_known_parameter_call": {
       "type": "PREC_DYNAMIC",
       "value": 0,
@@ -16381,6 +16403,36 @@
             "content": {
               "type": "SYMBOL",
               "name": "_known_header_macro_name"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "arguments",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_parameter_macro_argument_list"
+              },
+              "named": true,
+              "value": "argument_list"
+            }
+          }
+        ]
+      }
+    },
+    "_known_post_type_call": {
+      "type": "PREC_DYNAMIC",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "function",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_known_post_type_name"
             }
           },
           {
@@ -16857,13 +16909,27 @@
                         ]
                       },
                       {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_later_macro_call_expression"
-                        },
-                        "named": true,
-                        "value": "call_expression"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_later_macro_call_expression"
+                            },
+                            "named": true,
+                            "value": "call_expression"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_known_post_type_call"
+                            },
+                            "named": true,
+                            "value": "call_expression"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -16928,13 +16994,27 @@
               }
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_later_macro_call_expression"
-              },
-              "named": true,
-              "value": "call_expression"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_later_macro_call_expression"
+                  },
+                  "named": true,
+                  "value": "call_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_known_post_type_call"
+                  },
+                  "named": true,
+                  "value": "call_expression"
+                }
+              ]
             },
             {
               "type": "REPEAT",
@@ -16974,13 +17054,27 @@
                         ]
                       },
                       {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_later_macro_call_expression"
-                        },
-                        "named": true,
-                        "value": "call_expression"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_later_macro_call_expression"
+                            },
+                            "named": true,
+                            "value": "call_expression"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_known_post_type_call"
+                            },
+                            "named": true,
+                            "value": "call_expression"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -17729,13 +17823,27 @@
                         ]
                       },
                       {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_later_macro_call_expression"
-                        },
-                        "named": true,
-                        "value": "call_expression"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_later_macro_call_expression"
+                            },
+                            "named": true,
+                            "value": "call_expression"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_known_post_type_call"
+                            },
+                            "named": true,
+                            "value": "call_expression"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -17800,13 +17908,27 @@
               }
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_later_macro_call_expression"
-              },
-              "named": true,
-              "value": "call_expression"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_later_macro_call_expression"
+                  },
+                  "named": true,
+                  "value": "call_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_known_post_type_call"
+                  },
+                  "named": true,
+                  "value": "call_expression"
+                }
+              ]
             },
             {
               "type": "REPEAT",
@@ -17846,13 +17968,27 @@
                         ]
                       },
                       {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_later_macro_call_expression"
-                        },
-                        "named": true,
-                        "value": "call_expression"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_later_macro_call_expression"
+                            },
+                            "named": true,
+                            "value": "call_expression"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_known_post_type_call"
+                            },
+                            "named": true,
+                            "value": "call_expression"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -31488,7 +31624,34 @@
                     "type": "ALIAS",
                     "content": {
                       "type": "SYMBOL",
+                      "name": "_known_parameter_marker"
+                    },
+                    "named": true,
+                    "value": "macro_specifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_known_parameter_initial"
+                    },
+                    "named": true,
+                    "value": "macro_specifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
                       "name": "_trailing_macro_call_expression"
+                    },
+                    "named": true,
+                    "value": "call_expression"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_known_post_type_call"
                     },
                     "named": true,
                     "value": "call_expression"
@@ -39049,6 +39212,34 @@
   ],
   "conflicts": [
     [
+      "_known_post_type_name",
+      "_trailing_macro_call_expression"
+    ],
+    [
+      "_known_parameter_initial",
+      "_known_post_type_name",
+      "_later_macro_call_expression",
+      "macro_specifier"
+    ],
+    [
+      "_known_parameter_marker",
+      "_known_post_type_name",
+      "_later_macro_call_expression",
+      "_macro_case_macro_specifier"
+    ],
+    [
+      "_known_post_type_name",
+      "_later_macro_call_expression"
+    ],
+    [
+      "_known_parameter_initial",
+      "_trailing_macro_specifier"
+    ],
+    [
+      "_known_parameter_marker",
+      "_trailing_macro_specifier"
+    ],
+    [
       "_marked_parameter_specifiers",
       "_marked_parameter_abstract_specifiers",
       "_parameter_post_type_marker",
@@ -42657,6 +42848,7 @@
       "_confirmed_type",
       "_confirmed_parameter_macro_case_type",
       "_known_header_macro_name",
+      "_known_post_type_name",
       "_terminated_header_macro_name"
     ],
     "uses": {
@@ -42674,7 +42866,8 @@
         "_known_parameter_initial"
       ],
       "functionMacro": [
-        "_known_header_macro_name"
+        "_known_header_macro_name",
+        "_known_post_type_name"
       ],
       "terminatedMacro": [
         "_terminated_header_macro_name"

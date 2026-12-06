@@ -1850,6 +1850,39 @@ test('retains call annotations after a known parameter type', async () => {
   }
 });
 
+test('retains a function parameter name before a trailing annotation', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const inner of ['int', 'void', 'WORD', 'int, int', 'int *']) {
+      const tree = parser.parse(
+        `typedef long WORD;\n#define OUT\nvoid f(WORD callback(${inner}) OUT) { (void)callback; }`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+        const declarator = parameter?.childForFieldName('declarator');
+        expect(declarator?.type).toBe('function_declarator');
+        expect(declarator?.childForFieldName('declarator')?.text).toBe('callback');
+        expect(parameter?.descendantsOfType('macro_specifier').some((node) => node.text === 'OUT')).toBe(true);
+      } finally {
+        tree.delete();
+      }
+    }
+    const annotated = parser.parse('typedef long WORD;\n#define ANN(t)\n#define OUT\nvoid f(WORD ANN(int) OUT);')!;
+    try {
+      expect(annotated.rootNode.hasError).toBe(false);
+      const parameter = annotated.rootNode.descendantsOfType('parameter_declaration')[0];
+      expect(parameter?.childForFieldName('declarator')).toBeNull();
+      expect(parameter?.descendantsOfType('call_expression')[0]?.text).toBe('ANN(int)');
+    } finally {
+      annotated.delete();
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test.each([
   ['int', ''],
   ['int', ' *'],

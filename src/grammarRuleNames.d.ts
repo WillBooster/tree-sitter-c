@@ -167,6 +167,8 @@ export type GrammarRuleName =
   | '_known_parameter_call'
   | '_known_parameter_initial'
   | '_known_parameter_marker'
+  | '_known_post_type_call'
+  | '_known_post_type_name'
   | '_last_old_style_parameter'
   | '_later_macro_call_expression'
   | '_leading_conditional_macro_specifier'
