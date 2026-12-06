@@ -2224,6 +2224,36 @@
                     },
                     "named": true,
                     "value": "macro_specifier"
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_table_marker_name"
+                          },
+                          "named": true,
+                          "value": "macro_specifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_nonconditional_directive"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_visible_table_call"
+                          },
+                          "named": true,
+                          "value": "header_macro_invocation"
+                        }
+                      ]
+                    }
                   }
                 ]
               }

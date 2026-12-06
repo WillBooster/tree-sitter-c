@@ -2181,13 +2181,16 @@ test('retains a conditional before a table marker', async () => {
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   const group = '#if EXTRA\ntypedef int count_t;\n#else\nstruct Forward;\n#endif';
   try {
-    for (const [later, close] of [
-      ['#if FLAG\nITEM(one)\n#endif', 'END(table)'],
-      ['', 'END(table)'],
-      ['', ''],
+    for (const [later, close, markers] of [
+      ['#if FLAG\nITEM(one)\n#endif', 'END(table)', 'UNUSED'],
+      ['', 'END(table)', 'UNUSED'],
+      ['', '', 'UNUSED'],
+      ['', 'END(table)', 'UNUSED EMPTY'],
+      ['', 'END(int (*callback)(int))', 'UNUSED\n#line 50\nEMPTY'],
+      ['', 'END(table)', 'UNUSED ITEM(zero) EMPTY'],
     ] as const) {
       const tree = parser.parse(
-        `#define START(...)\n#define END(...)\n#define ITEM(n) extern int n;\n#define UNUSED\nSTART(table)\n${group}\nUNUSED\n${later}\n${close}\nint following(void) { return 0; }`
+        `#define START(...)\n#define END(...)\n#define ITEM(n) extern int n;\n#define UNUSED\n#define EMPTY\nSTART(table)\n${group}\n${markers}\n${later}\n${close}\nint following(void) { return 0; }`
       )!;
       try {
         expect(tree.rootNode.hasError).toBe(false);
@@ -2195,6 +2198,14 @@ test('retains a conditional before a table marker', async () => {
         if (later) {
           expect(tree.rootNode.descendantsOfType('header_macro_invocation').map((node) => node.text)).toContain(
             'ITEM(one)'
+          );
+        }
+        if (close) {
+          expect(tree.rootNode.descendantsOfType('header_macro_invocation').map((node) => node.text)).toContain(close);
+        }
+        if (markers.includes('ITEM(zero)')) {
+          expect(tree.rootNode.descendantsOfType('header_macro_invocation').map((node) => node.text)).toContain(
+            'ITEM(zero)'
           );
         }
         const definition = tree.rootNode.descendantsOfType('function_definition').at(-1);

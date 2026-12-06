@@ -2140,7 +2140,8 @@ module.exports = Object.assign(
                   repeat(choice(call, gap, prefixOrdinary)),
                   group,
                   repeat(choice(call, gap, ordinary, group)),
-                  marker
+                  marker,
+                  repeat(choice(marker, gap, call))
                 )
               ),
               repeat(seq(repeat(item), group))
