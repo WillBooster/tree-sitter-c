@@ -16,8 +16,8 @@ typedef struct {
 } WordLists;
 
 typedef struct {
-    uint32_t index, words;
-    bool valid, call;
+    uint32_t index, words, identifiers;
+    bool valid, call, keyword, pointer;
 } WordGroup;
 
 typedef struct {
@@ -27,7 +27,7 @@ typedef struct {
 
 typedef struct {
     uint32_t name, pending;
-    bool named;
+    bool named, word;
     MacroArgumentWord token;
 } WordCursor;
 
@@ -71,13 +71,15 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
     if (c == '(') {
         TSLexerPosition open;
         lexer->get_position(lexer, &open);
-        if (!open_word_group(lists, groups, cursor->name, open.bytes, cursor->named)) return false;
+        bool called = group ? cursor->word : cursor->named;
+        if (!open_word_group(lists, groups, cursor->name, open.bytes, called)) return false;
     } else if (c == ')' && group) {
         cursor->pending = close_word_group(lists, groups);
     } else if (group) {
-        group->valid = false;
+        if (c == '*') group->pointer = true;
+        else group->valid = false;
     }
-    cursor->named = false;
+    cursor->named = cursor->word = false;
     if (c == '/') return true;
     if (function_macro_argument_token(lexer, &cursor->token, NULL) == MACRO_ARGUMENT_PLAIN) {
         advance_macro_argument_word(&cursor->token, c);
@@ -97,11 +99,13 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     if (spelling.ascii && spelling.length <= 3) {
         for (unsigned i = 0; i < spelling.length; i++) advance_macro_argument_word(&cursor->token, word[i]);
     }
+    cursor->word = true;
     cursor->named = !spelling.ascii || !function_macro_keyword(word);
     if (groups->count) {
         WordGroup *group = &groups->items[groups->count - 1];
         group->words++;
-        group->valid &= cursor->named;
+        group->identifiers += cursor->named;
+        group->keyword |= !cursor->named;
     }
 }
 
@@ -124,6 +128,8 @@ static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name,
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups) {
     const WordGroup *group = &groups->items[--groups->count];
     if (!group->valid || group->words < (group->call ? 2u : 3u)) return 0;
+    // Leave products and a single tagged declarator such as struct S *p to ordinary C parsing.
+    if ((group->pointer && !group->keyword) || (group->keyword && group->identifiers < 3)) return 0;
     lists->items[group->index].kind = WORD_LIST_HEADER;
     return group->index + 1;
 }

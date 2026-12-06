@@ -79,7 +79,7 @@ static bool record_signature_group(SignatureGroups *index, EmptyDirectives *dire
         record_signature_directive(index, lexer);
         return false;
     }
-    if (index->closed && scan_signature_attribute(lexer)) return true;
+    if ((index->closed || index->open.count) && scan_signature_attribute(lexer)) return true;
     if (index->closed && first == '{') {
         DirectiveSpan *group = &index->groups->items[index->closed - 1];
         group->end = group->start + 1;

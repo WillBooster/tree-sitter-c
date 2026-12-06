@@ -1769,6 +1769,10 @@
                       },
                       {
                         "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
+                      },
+                      {
+                        "type": "SYMBOL",
                         "name": "gnu_asm_expression"
                       }
                     ]
@@ -1888,6 +1892,10 @@
                                   },
                                   {
                                     "type": "SYMBOL",
+                                    "name": "ms_declspec_modifier"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
                                     "name": "gnu_asm_expression"
                                   }
                                 ]
@@ -1958,6 +1966,10 @@
                             {
                               "type": "SYMBOL",
                               "name": "attribute_declaration"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "ms_declspec_modifier"
                             },
                             {
                               "type": "SYMBOL",
@@ -5522,22 +5534,8 @@
         {
           "type": "REPEAT1",
           "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "identifier"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_word_list_call"
-                },
-                "named": true,
-                "value": "call_expression"
-              }
-            ]
+            "type": "SYMBOL",
+            "name": "_indexed_word_piece"
           }
         },
         {
@@ -5587,27 +5585,94 @@
         {
           "type": "REPEAT1",
           "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "identifier"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_word_list_call"
-                },
-                "named": true,
-                "value": "call_expression"
-              }
-            ]
+            "type": "SYMBOL",
+            "name": "_indexed_word_piece"
           }
         },
         {
           "type": "STRING",
           "value": ")"
+        }
+      ]
+    },
+    "_indexed_word_piece": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_indexed_macro_word"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "*"
+          },
+          "named": true,
+          "value": "preproc_arg"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_word_list_call"
+          },
+          "named": true,
+          "value": "call_expression"
+        }
+      ]
+    },
+    "_indexed_macro_word": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_header_token_keyword"
+          },
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_header_extra_token_keyword"
+          },
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "primitive_type"
+          },
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "sizeof"
+              },
+              {
+                "type": "STRING",
+                "value": "_Generic"
+              }
+            ]
+          },
+          "named": true,
+          "value": "identifier"
         }
       ]
     },
@@ -5619,7 +5684,7 @@
           "name": "function",
           "content": {
             "type": "SYMBOL",
-            "name": "identifier"
+            "name": "_indexed_macro_word"
           }
         },
         {
@@ -13116,6 +13181,10 @@
                     },
                     {
                       "type": "SYMBOL",
+                      "name": "ms_declspec_modifier"
+                    },
+                    {
+                      "type": "SYMBOL",
                       "name": "gnu_asm_expression"
                     }
                   ]
@@ -13238,6 +13307,10 @@
                     },
                     {
                       "type": "SYMBOL",
+                      "name": "ms_declspec_modifier"
+                    },
+                    {
+                      "type": "SYMBOL",
                       "name": "gnu_asm_expression"
                     }
                   ]
@@ -13338,6 +13411,10 @@
                     },
                     {
                       "type": "SYMBOL",
+                      "name": "ms_declspec_modifier"
+                    },
+                    {
+                      "type": "SYMBOL",
                       "name": "gnu_asm_expression"
                     }
                   ]
@@ -13402,6 +13479,10 @@
                     {
                       "type": "SYMBOL",
                       "name": "attribute_declaration"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "ms_declspec_modifier"
                     },
                     {
                       "type": "SYMBOL",
@@ -13515,6 +13596,10 @@
                     {
                       "type": "SYMBOL",
                       "name": "attribute_declaration"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "ms_declspec_modifier"
                     },
                     {
                       "type": "SYMBOL",
@@ -13638,6 +13723,10 @@
                         {
                           "type": "SYMBOL",
                           "name": "attribute_declaration"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "ms_declspec_modifier"
                         },
                         {
                           "type": "SYMBOL",
@@ -13786,6 +13875,10 @@
                         },
                         {
                           "type": "SYMBOL",
+                          "name": "ms_declspec_modifier"
+                        },
+                        {
+                          "type": "SYMBOL",
                           "name": "gnu_asm_expression"
                         }
                       ]
@@ -13909,6 +14002,10 @@
                         },
                         {
                           "type": "SYMBOL",
+                          "name": "ms_declspec_modifier"
+                        },
+                        {
+                          "type": "SYMBOL",
                           "name": "gnu_asm_expression"
                         }
                       ]
@@ -13996,6 +14093,10 @@
                         {
                           "type": "SYMBOL",
                           "name": "attribute_declaration"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "ms_declspec_modifier"
                         },
                         {
                           "type": "SYMBOL",
@@ -14132,6 +14233,10 @@
                         {
                           "type": "SYMBOL",
                           "name": "attribute_declaration"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "ms_declspec_modifier"
                         },
                         {
                           "type": "SYMBOL",
@@ -16911,6 +17016,10 @@
                       },
                       {
                         "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
+                      },
+                      {
+                        "type": "SYMBOL",
                         "name": "gnu_asm_expression"
                       }
                     ]
@@ -17246,6 +17355,10 @@
                       },
                       {
                         "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
+                      },
+                      {
+                        "type": "SYMBOL",
                         "name": "gnu_asm_expression"
                       }
                     ]
@@ -17292,6 +17405,10 @@
                       {
                         "type": "SYMBOL",
                         "name": "attribute_declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
                       },
                       {
                         "type": "SYMBOL",
@@ -18093,6 +18210,10 @@
                       },
                       {
                         "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
+                      },
+                      {
+                        "type": "SYMBOL",
                         "name": "gnu_asm_expression"
                       }
                     ]
@@ -18215,6 +18336,10 @@
                           {
                             "type": "SYMBOL",
                             "name": "attribute_declaration"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "ms_declspec_modifier"
                           },
                           {
                             "type": "SYMBOL",
@@ -18430,6 +18555,10 @@
                       {
                         "type": "SYMBOL",
                         "name": "attribute_declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
                       },
                       {
                         "type": "SYMBOL",
@@ -18991,6 +19120,10 @@
                               },
                               {
                                 "type": "SYMBOL",
+                                "name": "ms_declspec_modifier"
+                              },
+                              {
+                                "type": "SYMBOL",
                                 "name": "gnu_asm_expression"
                               }
                             ]
@@ -19168,6 +19301,10 @@
                                         {
                                           "type": "SYMBOL",
                                           "name": "attribute_declaration"
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "ms_declspec_modifier"
                                         },
                                         {
                                           "type": "SYMBOL",
@@ -19522,6 +19659,10 @@
                                   },
                                   {
                                     "type": "SYMBOL",
+                                    "name": "ms_declspec_modifier"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
                                     "name": "gnu_asm_expression"
                                   }
                                 ]
@@ -19725,6 +19866,10 @@
                                         {
                                           "type": "SYMBOL",
                                           "name": "attribute_declaration"
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "ms_declspec_modifier"
                                         },
                                         {
                                           "type": "SYMBOL",
@@ -20046,6 +20191,10 @@
                       {
                         "type": "SYMBOL",
                         "name": "attribute_declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
                       },
                       {
                         "type": "SYMBOL",
@@ -29486,6 +29635,10 @@
                       },
                       {
                         "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
+                      },
+                      {
+                        "type": "SYMBOL",
                         "name": "gnu_asm_expression"
                       }
                     ]
@@ -29604,6 +29757,10 @@
                       },
                       {
                         "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
+                      },
+                      {
+                        "type": "SYMBOL",
                         "name": "gnu_asm_expression"
                       }
                     ]
@@ -29691,6 +29848,10 @@
                       {
                         "type": "SYMBOL",
                         "name": "attribute_declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
                       },
                       {
                         "type": "SYMBOL",

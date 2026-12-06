@@ -2850,20 +2850,28 @@ module.exports = Object.assign(
         _header_token_group: ($) => macroAttributeArgumentList($._header_token_argument),
         _word_list_macro: ($) =>
           seq(field('name', $.identifier), field('arguments', alias(sym('_word_list_arguments'), $.argument_list))),
-        _word_list_arguments: ($) =>
-          seq(
-            alias(sym('_macro_words_open'), '('),
-            repeat1(choice($.identifier, alias(sym('_word_list_call'), $.call_expression))),
-            ')'
-          ),
+        _word_list_arguments: () => seq(alias(sym('_macro_words_open'), '('), repeat1(sym('_indexed_word_piece')), ')'),
         _word_list_macro_type: ($) =>
           seq(
             field('name', alias(sym('_word_type_name'), $.identifier)),
             field('arguments', alias(sym('_indexed_word_arguments'), $.argument_list))
           ),
-        _indexed_word_arguments: ($) =>
-          seq('(', repeat1(choice($.identifier, alias(sym('_word_list_call'), $.call_expression))), ')'),
-        _word_list_call: ($) => seq(field('function', $.identifier), field('arguments', $.argument_list)),
+        _indexed_word_arguments: () => seq('(', repeat1(sym('_indexed_word_piece')), ')'),
+        _indexed_word_piece: ($) =>
+          choice(
+            sym('_indexed_macro_word'),
+            alias('*', $.preproc_arg),
+            alias(sym('_word_list_call'), $.call_expression)
+          ),
+        _indexed_macro_word: ($) =>
+          choice(
+            $.identifier,
+            alias($._header_token_keyword, $.identifier),
+            alias($._header_extra_token_keyword, $.identifier),
+            alias($.primitive_type, $.identifier),
+            alias(choice('sizeof', '_Generic'), $.identifier)
+          ),
+        _word_list_call: ($) => seq(field('function', sym('_indexed_macro_word')), field('arguments', $.argument_list)),
         _header_other_group: ($) =>
           seq('[', optional($._header_token_argument), repeat(seq(',', optional($._header_token_argument))), ']'),
         _header_loose_delimiter: () => prec.dynamic(-50, alias(choice('{', '}', '[', ']'), sym('preproc_arg'))),
@@ -6237,7 +6245,12 @@ function declaratorList(item) {
 }
 
 function declaratorSuffixItem() {
-  return choice(sym('attribute_specifier'), sym('attribute_declaration'), sym('gnu_asm_expression'));
+  return choice(
+    sym('attribute_specifier'),
+    sym('attribute_declaration'),
+    sym('ms_declspec_modifier'),
+    sym('gnu_asm_expression')
+  );
 }
 
 function knownCallSuffixItem() {
