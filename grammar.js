@@ -773,6 +773,7 @@ module.exports = Object.assign(
         [sym('preproc_else_in_table'), $._header_marker_group, $._header_preproc_item],
         [sym('preproc_ifdef_in_table'), $._header_marker_group, $._header_preproc_item],
         [$._header_annotations],
+        [$.header_macro_invocation, $._header_run_invocation],
         [$._standalone_header_marker, $.concatenated_string],
         [$._standalone_header_marker, $.expression],
         [$._standalone_header_marker, $.type_specifier, $.expression],
@@ -2240,6 +2241,8 @@ module.exports = Object.assign(
         sym('_preproc_undef'),
         sym('_line_marker_block_start'),
         sym('_header_marker_line'),
+        sym('_table_row_name'),
+        sym('_table_rows_context'),
       ],
 
       mergeableExternals: () => [
@@ -2260,6 +2263,7 @@ module.exports = Object.assign(
       ],
 
       extras: ($) => [
+        sym('_table_rows_context'),
         sym('_directive_context'),
         sym('preproc_empty'),
         $.pragma_operator,
@@ -2330,7 +2334,13 @@ module.exports = Object.assign(
       rules: {
         translation_unit: ($) => repeat($._top_level_item),
 
-        header_macro_invocation: ($) => headerInvocation($, $._header_macro_name, -10),
+        header_macro_invocation: ($) => choice(headerInvocation($, $._header_macro_name, -10), $._table_row_call),
+        _table_row_call: ($) =>
+          seq(
+            field('name', alias(sym('_table_row_name'), $.identifier)),
+            field('arguments', alias($._table_row_arguments, $.argument_list))
+          ),
+        _table_row_arguments: ($) => seq('(', $.identifier, ')'),
         _header_annotations: ($) => {
           const marker = alias($._standalone_header_marker, $.macro_specifier);
           return seq(
@@ -2346,7 +2356,7 @@ module.exports = Object.assign(
         _known_header_macro_name: ($) => $.identifier,
         _terminated_header_macro_name: ($) => $.identifier,
         _header_run_name: ($) => choice($._known_header_macro_name, $._terminated_header_macro_name, $.identifier),
-        _header_run_invocation: ($) => headerInvocation($, $._header_run_name, 1),
+        _header_run_invocation: ($) => choice(headerInvocation($, $._header_run_name, 1), $._table_row_call),
         _header_terminated_invocation: ($) => headerInvocation($, $._terminated_header_macro_name, 1),
         _header_variadic_statement: ($) => seq(alias($._header_variadic_call, $.call_expression), ';'),
         _header_empty_statement: () => prec.dynamic(35, ';'),

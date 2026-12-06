@@ -3,9 +3,12 @@
 #include "gnuRawString.h"
 #include "emptyDirectives.h"
 #include "markedPointer.h"
+#include "tableRows.h"
 
 typedef struct {
     EmptyDirectives directives;
+    DirectiveSpans table_rows;
+    bool collected_rows, indexed_rows;
     MacroProofMemo proof_memo;
     MacroProofMemo declaration_tails[2];
 } CScanner;
@@ -60,6 +63,8 @@ enum TokenType {
     PREPROC_UNDEF,
     LINE_MARKER_BLOCK_START,
     HEADER_MARKER_LINE,
+    TABLE_ROW_NAME,
+    TABLE_ROWS_CONTEXT,
     TOKEN_COUNT
 };
 
@@ -129,6 +134,7 @@ void tree_sitter_c_external_scanner_destroy(void *payload) {
     CScanner *scanner = payload;
     EmptyDirectives *state = scanner_directives(scanner);
     if (!state) return;
+    free(scanner->table_rows.items);
     empty_directives_release(state);
     macro_proof_destroy(&scanner->proof_memo);
     macro_proof_destroy(&scanner->declaration_tails[0]);
@@ -136,11 +142,11 @@ void tree_sitter_c_external_scanner_destroy(void *payload) {
     free(scanner);
 }
 
-enum { SERIALIZED_READY = 1, SERIALIZED_ANCHORED = 2 };
+enum { SERIALIZED_READY = 1, SERIALIZED_ANCHORED = 2, SERIALIZED_INDEXED = 4 };
 
 unsigned tree_sitter_c_external_scanner_serialize(void *payload, char *buffer) {
     const EmptyDirectives *state = scanner_directives(payload);
-    buffer[0] = state ? (state->ready ? SERIALIZED_READY : 0) | (state->anchored ? SERIALIZED_ANCHORED : 0) : 0;
+    buffer[0] = state ? (state->ready ? SERIALIZED_READY : 0) | (state->anchored ? SERIALIZED_ANCHORED : 0) | (((CScanner *)payload)->indexed_rows ? SERIALIZED_INDEXED : 0) : 0;
     return 1;
 }
 
@@ -148,14 +154,28 @@ void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffe
     CScanner *scanner = payload;
     EmptyDirectives *state = scanner_directives(scanner);
     if (!state) return;
+    scanner->indexed_rows = length && (buffer[0] & SERIALIZED_INDEXED);
     state->ready = length && (buffer[0] & SERIALIZED_READY);
     state->anchored = length && (buffer[0] & SERIALIZED_ANCHORED);
 }
 
+static bool initialize_table_rows(CScanner *scanner, TSLexer *lexer) {
+    TSLexerCheckpoint start;
+    lexer->get_checkpoint(lexer, &start);
+    if (!scanner->collected_rows) collect_table_rows(&scanner->table_rows, lexer);
+    scanner->collected_rows = scanner->indexed_rows = true;
+    lexer->mark_end_at(lexer, &start);
+    lexer->result_symbol = TABLE_ROWS_CONTEXT;
+    return true;
+}
+
+// code-gauge-allow functionCognitiveComplexity -- Full-parse initialization, old-style lookahead and fast scanning share the same lexer cursor.
 bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     CScanner *scanner = payload;
     EmptyDirectives *state = scanner_directives(scanner);
     if (!in_error_recovery(valid_symbols)) {
+        if (valid_symbols[TABLE_ROWS_CONTEXT] && state && state->ready && !scanner->indexed_rows)
+            return initialize_table_rows(scanner, lexer);
         if (valid_symbols[OLD_STYLE_BODY_SEMICOLON]) return scan_old_style_body_semicolon(lexer, state);
         if (valid_symbols[OLD_STYLE_DECLARATIONS_START] || valid_symbols[TYPED_OLD_STYLE_DECLARATIONS_START])
             return scan_old_style_declarations_start(lexer, state, valid_symbols);
@@ -230,7 +250,7 @@ static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *s
     if (c == '#') return state->directive_starts.count > 0;
     if (c == '[') return valid_symbols[BRACED_MACRO_TYPE_START];
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
-    return any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
+    return (valid_symbols[TABLE_ROW_NAME] && c >= 'A' && c <= 'Z') || any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)c)) ||
         (c == '_' && valid_symbols[PRAGMA_OPERATOR] && state->pragmas) || starts_marked_pointer((int32_t)c, valid_symbols);
 }
@@ -324,7 +344,7 @@ static bool active_token_can_start(EmptyDirectives *state, int32_t peeked, const
         (any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
          (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
          (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state)));
-    return ident || (peeked == '{' && valid_symbols[LINE_MARKER_BLOCK_START]) || (peeked == '#' && empty_directives_has_directives(state)) ||
+    return ident || (valid_symbols[TABLE_ROW_NAME] && peeked >= 'A' && peeked <= 'Z') || (peeked == '{' && valid_symbols[LINE_MARKER_BLOCK_START]) || (peeked == '#' && empty_directives_has_directives(state)) ||
         (peeked == '[' && valid_symbols[BRACED_MACRO_TYPE_START]);
 }
 
@@ -363,9 +383,9 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 49, "update the extras mask and scanner dispatch when changing external tokens");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 51, "update the extras mask and scanner dispatch when changing external tokens");
     return !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
-        !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
+        !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
 // Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since
@@ -564,6 +584,7 @@ static bool skip_directive_line(EmptyDirectives *state, TSLexer *lexer) {
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, const TSLexerCheckpoint *header_line) {
     EmptyDirectives *state = scanner_directives(scanner);
     int32_t c = lexer->lookahead;
+    if (valid_symbols[TABLE_ROW_NAME] && c >= 'A' && c <= 'Z' && scan_directive_argument_span(&scanner->table_rows, lexer, TABLE_ROW_NAME, true)) return true;
     bool can_start_braced = valid_symbols[BRACED_MACRO_TYPE_START] &&
         ((!consumed_backslash && c == '[') || starts_macro_scan(c, consumed_backslash));
     if (!can_start_braced && !starts_macro_scan(c, consumed_backslash)) return false;

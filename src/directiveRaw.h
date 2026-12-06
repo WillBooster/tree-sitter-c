@@ -4,11 +4,11 @@
 #include "directiveFacts.h"
 #include "functionMacro.h"
 
-static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *lexer, TSSymbol symbol);
+static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *lexer, TSSymbol symbol, bool require_start);
 
 static bool scan_recorded_directive_argument(const EmptyDirectives *state, TSLexer *lexer, TSSymbol invalid, TSSymbol boundary, TSSymbol text) {
-    return state && (scan_directive_argument_span(&state->unclosed_raw, lexer, invalid) ||
-                     scan_directive_argument_span(&state->raw_boundaries, lexer, boundary ? boundary : text));
+    return state && (scan_directive_argument_span(&state->unclosed_raw, lexer, invalid, false) ||
+                     scan_directive_argument_span(&state->raw_boundaries, lexer, boundary ? boundary : text, false));
 }
 
 // Error recovery reaches the end of a malformed directive without the closing quote. Ending the directive there lets the
@@ -27,7 +27,7 @@ static bool scan_raw_boundary_end(const EmptyDirectives *state, TSLexer *lexer) 
     return pragma_eof(lexer) || scan_preproc_newline(lexer, false);
 }
 
-static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *lexer, TSSymbol symbol) {
+static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *lexer, TSSymbol symbol, bool require_start) {
     if (!symbol || !spans->count) return false;
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
@@ -38,6 +38,7 @@ static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *l
         else high = mid;
     }
     if (low == spans->count || position.bytes < spans->items[low].start) return false;
+    if (require_start && position.bytes != spans->items[low].start) return false;
     while (position.bytes < spans->items[low].end && !pragma_eof(lexer)) {
         lexer->advance(lexer, false);
         lexer->get_position(lexer, &position);

@@ -334,6 +334,8 @@ export type GrammarRuleName =
   | '_table_end_call'
   | '_table_function_name'
   | '_table_marker_name'
+  | '_table_row_arguments'
+  | '_table_row_call'
   | '_table_terminated_name'
   | '_terminated_call'
   | '_terminated_call_line'
