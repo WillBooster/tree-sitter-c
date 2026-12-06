@@ -324,6 +324,26 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [
+          sym('_confirmed_type'),
+          sym('_parameter_annotation_type'),
+          sym('_known_post_type_name'),
+          sym('_later_macro_call_expression'),
+        ],
+        [
+          sym('_confirmed_parameter_macro_case_type'),
+          sym('_parameter_macro_case_type'),
+          sym('_known_post_type_name'),
+          sym('_later_macro_call_expression'),
+        ],
+        [sym('_confirmed_type'), sym('_known_post_type_name'), sym('_later_macro_call_expression')],
+        [
+          sym('_confirmed_parameter_macro_case_type'),
+          sym('_known_post_type_name'),
+          sym('_later_macro_call_expression'),
+        ],
+        [sym('_parameter_annotation_type'), sym('_known_post_type_name'), sym('_later_macro_call_expression')],
+        [sym('_parameter_macro_case_type'), sym('_known_post_type_name'), sym('_later_macro_call_expression')],
         [$._abstract_pointer_annotation_group],
         [$._parameter_pointer_with_directive, $._parameter_pointer_declarator, $._abstract_pointer_annotation_group],
         [sym('_header_call_operand'), sym('_typed_initialized_macro_call')],
@@ -5062,8 +5082,10 @@ function markedParameterSpecifiers($, allowCall) {
   const group = alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'));
   const item = choice(marker, $._non_macro_declaration_modifiers, group);
   const prefix = repeat(seq(choice($._non_macro_declaration_modifiers, group), gap));
-  const call = alias($._later_macro_call_expression, $.call_expression);
-  const postCall = choice(call, alias(sym('_known_post_type_call'), $.call_expression));
+  const call = choice(
+    alias($._later_macro_call_expression, $.call_expression),
+    alias(sym('_known_post_type_call'), $.call_expression)
+  );
   const callItem = choice(item, call);
   const first = [$.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)];
   if (allowCall) first.push(alias($._leading_macro_call_expression, $.call_expression));
@@ -5086,7 +5108,7 @@ function markedParameterSpecifiers($, allowCall) {
           choice($.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)),
           gap,
           repeat(seq(item, gap)),
-          alias($._later_macro_call_expression, $.call_expression)
+          call
         )
       ),
 
@@ -5096,15 +5118,15 @@ function markedParameterSpecifiers($, allowCall) {
         'type',
         choice($._non_identifier_type_specifier, $._confirmed_type, $._confirmed_parameter_macro_case_type)
       ),
-      repeat(seq(gap, choice(item, postCall)))
+      repeat(seq(gap, choice(item, call)))
     ),
     seq(
       prefix,
       field('type', choice($._confirmed_type, $._non_identifier_type_specifier)),
       repeat(seq(gap, item)),
       gap,
-      postCall,
-      repeat(seq(gap, choice(item, postCall)))
+      call,
+      repeat(seq(gap, choice(item, call)))
     ),
     seq(
       prefix,

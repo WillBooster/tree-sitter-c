@@ -1893,9 +1893,12 @@ test('retains named parameters around declaration-shaped annotation calls', asyn
     for (const parameter of [
       'TAIL(const char *format) OUT WORD value',
       'WORD OUT TAIL(const char *format) OPT value',
+      'OUT TAIL(const char *format) OPT WORD value',
+      'EXTRA(2) TAIL(const char *format) OUT WORD value',
+      'TAIL(const char *format) OUT EXTRA(int x) WORD value',
     ]) {
       const tree = parser.parse(
-        `typedef long WORD;\n#define OUT\n#define OPT\n#define TAIL(...)\nvoid f(${parameter}, int next);`
+        `typedef long WORD;\n#define OUT\n#define OPT\n#define TAIL(...)\n#define EXTRA(...)\nvoid f(${parameter}, int next);`
       )!;
       try {
         expect(tree.rootNode.hasError).toBe(false);
@@ -1905,7 +1908,9 @@ test('retains named parameters around declaration-shaped annotation calls', asyn
         expect(parameters).toHaveLength(2);
         expect(parameters?.[0]?.childForFieldName('type')?.text).toBe('WORD');
         expect(parameters?.[0]?.childForFieldName('declarator')?.text).toBe('value');
-        expect(parameters?.[0]?.descendantsOfType('call_expression')[0]?.text).toBe('TAIL(const char *format)');
+        expect(parameters?.[0]?.descendantsOfType('call_expression').map((node) => node.text)).toContain(
+          'TAIL(const char *format)'
+        );
         expect(parameters?.[1]?.childForFieldName('declarator')?.text).toBe('next');
       } finally {
         tree.delete();
