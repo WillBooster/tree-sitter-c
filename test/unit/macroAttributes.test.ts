@@ -1790,32 +1790,32 @@ function verifyGuardedGroupComments(parser: Parser, tree: Tree, source: string, 
   }
 }
 
-test.each(['SCOPE_NOTE("old", version(10.0, 13.0))', 'AVAILABILITY(platform(10.12), other(10.0))'])(
-  'keeps fresh declarations after %s inside a header guard',
-  async (annotation) => {
-    await Parser.init();
-    const parser = new Parser().setLanguage(await Language.load(wasmPath));
-    const source = `#ifndef HEADER_GUARD
+test.each([
+  ['BEGIN_HEADER', 'SCOPE_NOTE("old", version(10.0, 13.0))'],
+  ['BEGIN_HEADER\nBEGIN_ANNOTATIONS', 'AVAILABILITY(platform(10.12), other(10.0))'],
+])('keeps fresh declarations after %s and %s inside a header guard', async (markers, annotation) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const source = `#ifndef HEADER_GUARD
 #define HEADER_GUARD
-BEGIN_HEADER
+${markers}
 ${annotation}
 extern void first(const T *arg);
 int second(void);
 END_HEADER
 #endif
 `;
-    const tree = parser.parse(source)!;
-    try {
-      const guard = tree.rootNode.namedChildren[0];
-      expect(guard?.type).toBe('preproc_ifdef');
-      expect(guard?.text).toBe(source.trimEnd());
-      expect(guard?.descendantsOfType('declaration').map((node) => node.text)).toEqual([
-        'extern void first(const T *arg);',
-        'int second(void);',
-      ]);
-    } finally {
-      tree.delete();
-      parser.delete();
-    }
+  const tree = parser.parse(source)!;
+  try {
+    const guard = tree.rootNode.namedChildren[0];
+    expect(guard?.type).toBe('preproc_ifdef');
+    expect(guard?.text).toBe(source.trimEnd());
+    expect(guard?.descendantsOfType('declaration').map((node) => node.text)).toEqual([
+      'extern void first(const T *arg);',
+      'int second(void);',
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
   }
-);
+});

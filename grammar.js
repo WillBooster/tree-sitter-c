@@ -2365,8 +2365,7 @@ module.exports = Object.assign(
         _header_annotations: ($) => {
           const marker = alias($._standalone_header_marker, $.macro_specifier);
           return seq(
-            marker,
-            sym('_header_marker_line'),
+            repeat1(seq(marker, sym('_header_marker_line'))),
             $.header_macro_invocation,
             optional(seq(repeat1($.declaration), marker, alias(token(/\r\n?|\n\r?/), '\n')))
           );

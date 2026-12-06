@@ -7,7 +7,7 @@
 
 typedef struct {
     EmptyDirectives directives;
-    DirectiveSpans table_rows;
+    DirectiveSpans table_rows, annotation_markers;
     bool collected_rows, indexed_rows;
     MacroProofMemo proof_memo;
     MacroProofMemo declaration_tails[2];
@@ -135,6 +135,7 @@ void tree_sitter_c_external_scanner_destroy(void *payload) {
     EmptyDirectives *state = scanner_directives(scanner);
     if (!state) return;
     free(scanner->table_rows.items);
+    free(scanner->annotation_markers.items);
     empty_directives_release(state);
     macro_proof_destroy(&scanner->proof_memo);
     macro_proof_destroy(&scanner->declaration_tails[0]);
@@ -162,7 +163,7 @@ void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffe
 static bool initialize_table_rows(CScanner *scanner, TSLexer *lexer) {
     TSLexerCheckpoint start;
     lexer->get_checkpoint(lexer, &start);
-    if (!scanner->collected_rows) collect_table_rows(&scanner->table_rows, lexer);
+    if (!scanner->collected_rows) collect_table_rows(&scanner->table_rows, &scanner->annotation_markers, lexer);
     scanner->collected_rows = scanner->indexed_rows = true;
     lexer->mark_end_at(lexer, &start);
     lexer->result_symbol = TABLE_ROWS_CONTEXT;
@@ -584,6 +585,11 @@ static bool skip_directive_line(EmptyDirectives *state, TSLexer *lexer) {
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, const TSLexerCheckpoint *header_line) {
     EmptyDirectives *state = scanner_directives(scanner);
     int32_t c = lexer->lookahead;
+    if (header_line && scan_directive_argument_span(&scanner->annotation_markers, lexer, HEADER_MARKER_LINE, true)) {
+        lexer->mark_start(lexer, header_line);
+        lexer->mark_end_at(lexer, header_line);
+        return true;
+    }
     if (valid_symbols[TABLE_ROW_NAME] && c >= 'A' && c <= 'Z' && scan_directive_argument_span(&scanner->table_rows, lexer, TABLE_ROW_NAME, true)) return true;
     bool can_start_braced = valid_symbols[BRACED_MACRO_TYPE_START] &&
         ((!consumed_backslash && c == '[') || starts_macro_scan(c, consumed_backslash));

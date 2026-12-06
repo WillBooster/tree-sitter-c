@@ -111,17 +111,25 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "ALIAS",
+          "type": "REPEAT1",
           "content": {
-            "type": "SYMBOL",
-            "name": "_standalone_header_marker"
-          },
-          "named": true,
-          "value": "macro_specifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_header_marker_line"
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_standalone_header_marker"
+                },
+                "named": true,
+                "value": "macro_specifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_header_marker_line"
+              }
+            ]
+          }
         },
         {
           "type": "SYMBOL",
