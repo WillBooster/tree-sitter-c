@@ -320,7 +320,11 @@ module.exports = Object.assign(
         ],
         scopes: [
           // C declares the enumerators of an enum defined in a member type in the enclosing scope.
-          { open: '{', close: '}', transparentIn: ['enumerator_list', 'field_declaration_list'] },
+          {
+            open: ['{', '_conditional_body_start'],
+            close: ['}', '_scoped_conditional_body'],
+            transparentIn: ['enumerator_list', 'field_declaration_list'],
+          },
           { open: '_old_style_declarations_start', owner: '_implicit_old_style_body' },
           { open: '_typed_old_style_declarations_start', owner: '_typed_old_style_body' },
           { open: 'for', owner: 'for_statement' },
@@ -2265,6 +2269,7 @@ module.exports = Object.assign(
         sym('_header_marker_line'),
         sym('_table_row_name'),
         sym('_table_rows_context'),
+        sym('_conditional_body_start'),
       ],
 
       mergeableExternals: () => [
@@ -3213,13 +3218,7 @@ module.exports = Object.assign(
             seq(
               declarationSpecifiers($, true),
               field('declarator', $._declaration_declarator),
-              field(
-                'body',
-                choice(
-                  alias(sym('preproc_if_in_function_body'), sym('preproc_if')),
-                  alias(sym('preproc_ifdef_in_function_body'), sym('preproc_ifdef'))
-                )
-              )
+              field('body', sym('_scoped_conditional_body'))
             ),
             ordinaryFunctionDefinition($, declarationSpecifiers($, true), sym('_function_declarator_with_directives')),
             prec.dynamic(
@@ -5210,6 +5209,14 @@ module.exports = Object.assign(
             prec.dynamic(2, $.expression),
             prec.dynamic(1, $.type_descriptor),
             prec(-2, prec.dynamic(-40, $._header_token_argument))
+          ),
+        _scoped_conditional_body: () =>
+          seq(
+            sym('_conditional_body_start'),
+            choice(
+              alias(sym('preproc_if_in_function_body'), sym('preproc_if')),
+              alias(sym('preproc_ifdef_in_function_body'), sym('preproc_ifdef'))
+            )
           ),
         ...preprocIf(
           '_in_function_body',

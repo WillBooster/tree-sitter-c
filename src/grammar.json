@@ -16027,27 +16027,8 @@
               "type": "FIELD",
               "name": "body",
               "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "preproc_if_in_function_body"
-                    },
-                    "named": true,
-                    "value": "preproc_if"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "preproc_ifdef_in_function_body"
-                    },
-                    "named": true,
-                    "value": "preproc_ifdef"
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_scoped_conditional_body"
               }
             }
           ]
@@ -41678,6 +41659,38 @@
         }
       ]
     },
+    "_scoped_conditional_body": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_conditional_body_start"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_if_in_function_body"
+              },
+              "named": true,
+              "value": "preproc_if"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_ifdef_in_function_body"
+              },
+              "named": true,
+              "value": "preproc_ifdef"
+            }
+          ]
+        }
+      ]
+    },
     "preproc_if_in_function_body": {
       "type": "PREC",
       "value": 1,
@@ -50953,6 +50966,10 @@
     {
       "type": "SYMBOL",
       "name": "_table_rows_context"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_conditional_body_start"
     }
   ],
   "inline": [
@@ -51275,8 +51292,14 @@
     ],
     "scopes": [
       {
-        "open": "{",
-        "close": "}",
+        "open": [
+          "{",
+          "_conditional_body_start"
+        ],
+        "close": [
+          "}",
+          "_scoped_conditional_body"
+        ],
         "transparentIn": [
           "enumerator_list",
           "field_declaration_list"

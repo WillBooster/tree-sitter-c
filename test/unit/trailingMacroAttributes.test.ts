@@ -84,12 +84,23 @@ char T
 #endif
 ))[1] { static int a[1]; a[0] = sizeof(T); return &a; }
 int (*attributed(int T))[1] [[vendor::instrument]] { static int a[1]; a[0] = sizeof(T); return &a; }
+int conditional(int T)
+#if FIRST
+{ return sizeof(T); }
+#elif SECOND
+{ return sizeof(T); }
+#else
+{ return sizeof(T); }
+#endif
 int outside(void) { return sizeof(T); }`;
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
     const sizes = tree.rootNode.descendantsOfType('sizeof_expression');
     expect(sizes.map((node) => [node.childForFieldName('value')?.text, node.childForFieldName('type')?.text])).toEqual([
+      ['(T)', undefined],
+      ['(T)', undefined],
+      ['(T)', undefined],
       ['(T)', undefined],
       ['(T)', undefined],
       ['(T)', undefined],

@@ -303,6 +303,7 @@ export type GrammarRuleName =
   | '_raw_string_type_tail'
   | '_role_for_header'
   | '_role_typedef_item'
+  | '_scoped_conditional_body'
   | '_single_attributed_body_statement'
   | '_single_attributed_statement'
   | '_single_case_body'
