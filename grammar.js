@@ -199,7 +199,13 @@ module.exports = Object.assign(
       nameRoles: {
         identifiers: ['identifier', 'type_identifier', 'preproc_arg'],
         fileRoles: ['objectMacro', 'functionMacro', 'terminatedMacro'],
-        guardedUses: ['_visible_annotation_name', '_known_post_type_name'],
+        guardedUses: [
+          '_visible_annotation_name',
+          '_known_post_type_name',
+          '_table_marker_name',
+          '_table_function_name',
+          '_table_terminated_name',
+        ],
         requiredUses: [
           '_known_parameter_marker',
           '_known_parameter_initial',
@@ -218,9 +224,14 @@ module.exports = Object.assign(
             '_type_name_specifier',
             '_annotation_type_specifier',
           ],
-          objectMacro: ['_known_parameter_marker', '_known_parameter_initial'],
-          functionMacro: ['_visible_annotation_name', '_known_header_macro_name', '_known_post_type_name'],
-          terminatedMacro: ['_terminated_header_macro_name'],
+          objectMacro: ['_table_marker_name', '_known_parameter_marker', '_known_parameter_initial'],
+          functionMacro: [
+            '_table_function_name',
+            '_visible_annotation_name',
+            '_known_header_macro_name',
+            '_known_post_type_name',
+          ],
+          terminatedMacro: ['_table_terminated_name', '_terminated_header_macro_name'],
           value: [
             'expression',
             'macro_specifier',
@@ -313,6 +324,90 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_header_call_operand'), sym('_typed_initialized_macro_call')],
+        [
+          sym('_known_header_macro_name'),
+          sym('_terminated_header_macro_name'),
+          sym('_header_run_name'),
+          sym('_standalone_header_marker'),
+          sym('_table_terminated_name'),
+          sym('_table_function_name'),
+          sym('_header_raw_name'),
+          sym('_header_macro_name'),
+          sym('_header_split_name'),
+          sym('type_specifier'),
+          sym('expression'),
+          sym('_typed_initialized_macro_call'),
+          sym('_empty_type_macro'),
+          sym('_macro_type_name'),
+        ],
+        [
+          sym('_header_keyword_evidence'),
+          sym('_header_bracket_base'),
+          sym('type_specifier'),
+          sym('expression'),
+          sym('_typed_initialized_macro_call'),
+          sym('_empty_type_macro'),
+          sym('_macro_type_name'),
+        ],
+        [
+          sym('type_specifier'),
+          sym('expression'),
+          sym('_typed_initialized_macro_call'),
+          sym('_empty_type_macro'),
+          sym('_macro_type_name'),
+        ],
+        [
+          sym('_known_header_macro_name'),
+          sym('_terminated_header_macro_name'),
+          sym('_header_run_name'),
+          sym('_table_terminated_name'),
+          sym('_table_function_name'),
+          sym('_header_raw_name'),
+          sym('_header_macro_name'),
+          sym('_header_split_name'),
+          sym('type_specifier'),
+          sym('expression'),
+          sym('_typed_initialized_macro_call'),
+          sym('_empty_type_macro'),
+          sym('_macro_type_name'),
+        ],
+        [
+          $._known_header_macro_name,
+          $._terminated_header_macro_name,
+          $._header_run_name,
+          $._standalone_header_marker,
+          $._table_terminated_name,
+          $._table_function_name,
+          $._header_raw_name,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $._macro_type_name,
+        ],
+        [$._table_marker_name, $._sized_type_identifier, $.macro_specifier],
+        [$._table_marker_name, $.macro_specifier],
+        [$._table_terminated_name, $._table_function_name, $.type_specifier, $._macro_type_name],
+        [$._table_marker_name, $.type_specifier, $.macro_specifier],
+        [$._known_table_group],
+        [$._table_terminated_name, $._table_function_name],
+        [
+          $._known_header_macro_name,
+          $._terminated_header_macro_name,
+          $._header_run_name,
+          $._table_terminated_name,
+          $._table_function_name,
+          $._header_raw_name,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $._macro_type_name,
+        ],
+        [$._known_header_macro_name, $._terminated_header_macro_name, $.type_specifier, $._macro_type_name],
         [$._known_header_macro_name, $._terminated_header_macro_name],
         [sym('preproc_else_in_table'), $._header_marker_group, $._header_preproc_item],
         [sym('preproc_ifdef_in_table'), $._header_marker_group, $._header_preproc_item],
@@ -1944,6 +2039,35 @@ module.exports = Object.assign(
               repeat(item),
               group,
               repeat(seq(repeat(choice(marker, $._nonconditional_directive)), group))
+            )
+          );
+        },
+        _table_marker_name: ($) => field('name', $.identifier),
+        _table_terminated_name: ($) => $.identifier,
+        _table_function_name: ($) => $.identifier,
+        _visible_table_call: ($) =>
+          seq(
+            field('name', choice($._table_terminated_name, $._table_function_name)),
+            field('arguments', choice($.argument_list, alias($._header_token_arguments, $.argument_list)))
+          ),
+        _known_table_group: ($) => {
+          const marker = alias($._table_marker_name, $.macro_specifier);
+          const call = alias($._visible_table_call, $.header_macro_invocation);
+          const gap = $._nonconditional_directive;
+          const item = choice(marker, call, gap);
+          const group = choice(
+            alias(sym('preproc_if_in_table'), sym('preproc_if')),
+            alias(sym('preproc_ifdef_in_table'), sym('preproc_ifdef'))
+          );
+          return prec.dynamic(
+            -2,
+            seq(
+              seq(call, optional(alias(token(/\r\n?|\n\r?/), '\n')), repeat(gap)),
+              repeat(choice(call, gap)),
+              marker,
+              repeat(item),
+              group,
+              repeat(seq(repeat(choice(item, $.declaration)), group))
             )
           );
         },
@@ -4631,27 +4755,53 @@ module.exports = Object.assign(
             alias($._macro_object_declaration, $.declaration)
           ),
 
-        // A macro that declares an object, such as `static DEFINE_PER_CPU(struct task_struct *, idle);`. The leading
-        // storage class or qualifier keeps an ordinary call statement from also reading as one.
-        // Its arguments stay ordinary macro arguments, since they name the object as often as its type. An ordinary
-        // declaration such as `auto T (x) = 1;` with a visible typedef `T` outranks it.
+        // A storage class or an explicit type argument and braced initializer distinguish these macro declarations.
+        // A declaration such as `auto T (x) = 1;` with a visible typedef `T` still outranks the macro interpretation.
         _macro_object_call: ($) => seq(field('function', $.identifier), field('arguments', $.argument_list)),
+        _typed_initialized_macro_call: ($) =>
+          seq(
+            field('function', $.identifier),
+            field(
+              'arguments',
+              alias(
+                seq(
+                  '(',
+                  alias($._explicit_macro_type_argument, $.type_descriptor),
+                  repeat(seq(',', $.expression)),
+                  ')'
+                ),
+                $.argument_list
+              )
+            )
+          ),
+
         _macro_object_declaration: ($) =>
-          prec.dynamic(
-            2 * TYPE_ARGUMENT_PRECEDENCE,
-            seq(
-              optional($._extension_prefix),
-              repeat(
-                choice(
-                  $.ms_declspec_modifier,
-                  prec.dynamic(-1, $.storage_class_specifier),
-                  prec.dynamic(-1, $.type_qualifier)
-                )
-              ),
-              choice($.storage_class_specifier, $.type_qualifier),
-              field('declarator', alias($._macro_object_call, $.call_expression)),
-              optional(seq('=', field('value', choice($.initializer_list, $.expression)))),
-              ';'
+          choice(
+            prec(
+              -1,
+              seq(
+                field('declarator', alias($._typed_initialized_macro_call, $.call_expression)),
+                '=',
+                field('value', $.initializer_list),
+                ';'
+              )
+            ),
+            prec.dynamic(
+              2 * TYPE_ARGUMENT_PRECEDENCE,
+              seq(
+                optional($._extension_prefix),
+                repeat(
+                  choice(
+                    $.ms_declspec_modifier,
+                    prec.dynamic(-1, $.storage_class_specifier),
+                    prec.dynamic(-1, $.type_qualifier)
+                  )
+                ),
+                choice($.storage_class_specifier, $.type_qualifier),
+                field('declarator', alias($._macro_object_call, $.call_expression)),
+                optional(seq('=', field('value', choice($.initializer_list, $.expression)))),
+                ';'
+              )
             )
           ),
 
@@ -4811,6 +4961,7 @@ function headerItem($, statement) {
     sym('_header_invocation_successor'),
     sym('_header_line_invocation'),
     sym('_header_marker_group'),
+    sym('_known_table_group'),
     alias(sym('_header_raw_statement'), sym('expression_statement')),
     $.header_macro_invocation,
     $.function_definition,

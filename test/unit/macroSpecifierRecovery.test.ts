@@ -2049,6 +2049,51 @@ test('retains consecutive macro table groups and following definitions', async (
   }
 });
 
+test('retains table calls around conditional groups and the following definition', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const first = '#if FLAG\nITEM(one)\n#else\nUNUSED\n#endif';
+  const second = '#if OTHER\nEMPTY\n#else\nITEM(two)\n#endif';
+  try {
+    for (const prefix of ['UNUSED ITEM(zero)', 'ITEM(zero) EMPTY\nUNUSED', 'UNUSED\nEND(const char *p)']) {
+      const tree = parser.parse(
+        `#define START(...)\n#define END(...)\n#define ITEM(n) extern int n;\n#define UNUSED\n#define EMPTY\nSTART(table)\n${prefix}\n${first}\nEND(int count, int other)\n${second}\nEND(table)\nint following(void) { return 0; }`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.descendantsOfType('preproc_if').map((node) => node.text)).toEqual([first, second]);
+        expect(tree.rootNode.descendantsOfType('header_macro_invocation').map((node) => node.text)).toContain(
+          'END(int count, int other)'
+        );
+        const definition = tree.rootNode.namedChildren.at(-1);
+        expect(definition?.type).toBe('function_definition');
+        expect(definition?.childForFieldName('declarator')?.text).toBe('following(void)');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
+test('retains separate calls in a macro-declared initializer', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(
+    'struct X { int a[2]; };\n#define DEFINE_PER_CPU(type, name) type name\n#define BASE_INIT(a, b) {a, b}\nDEFINE_PER_CPU(struct X, table) = { BASE_INIT(1, 2), BASE_INIT(3, 4) };'
+  )!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const calls = tree.rootNode.descendantsOfType('call_expression').map((node) => node.text);
+    expect(calls).toContain('BASE_INIT(1, 2)');
+    expect(calls).toContain('BASE_INIT(3, 4)');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('retains a tagged pointer parameter after an annotation', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

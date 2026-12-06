@@ -1258,11 +1258,15 @@
     "named": true,
     "fields": {
       "arguments": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
             "type": "argument_list",
+            "named": true
+          },
+          {
+            "type": "type_descriptor",
             "named": true
           }
         ]
