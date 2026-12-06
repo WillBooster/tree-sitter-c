@@ -3704,13 +3704,16 @@ module.exports = Object.assign(
               gap,
               field('declarator', choice($._parameter_declarator, $._macro_case_parameter_declarator)),
               repeat(
-                choice(
-                  $.attribute_specifier,
-                  alias($._trailing_macro_specifier, $.macro_specifier),
-                  alias($._known_parameter_marker, $.macro_specifier),
-                  alias($._known_parameter_initial, $.macro_specifier),
-                  alias($._trailing_macro_call_expression, $.call_expression),
-                  alias($._known_post_type_call, $.call_expression)
+                seq(
+                  gap,
+                  choice(
+                    $.attribute_specifier,
+                    alias($._trailing_macro_specifier, $.macro_specifier),
+                    alias($._known_parameter_marker, $.macro_specifier),
+                    alias($._known_parameter_initial, $.macro_specifier),
+                    alias($._trailing_macro_call_expression, $.call_expression),
+                    alias($._known_post_type_call, $.call_expression)
+                  )
                 )
               )
             ),

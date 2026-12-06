@@ -1878,6 +1878,21 @@ test('retains a function parameter name before a trailing annotation', async () 
     } finally {
       annotated.delete();
     }
+    for (const suffix of ['\n#line 20\nOUT', ' OUT\n#line 20\nOPT', '\n#line 20\nTAIL(int)']) {
+      const tree = parser.parse(
+        `typedef long WORD;\n#define OUT\n#define OPT\n#define TAIL(t)\nvoid f(WORD callback(int)${suffix}) { (void)callback; }`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+        const declarator = parameter?.childForFieldName('declarator');
+        expect(declarator?.type).toBe('function_declarator');
+        expect(declarator?.childForFieldName('declarator')?.text).toBe('callback');
+        expect(parameter?.descendantsOfType('preproc_call')[0]?.text).toBe('#line 20\n');
+      } finally {
+        tree.delete();
+      }
+    }
   } finally {
     parser.delete();
   }
