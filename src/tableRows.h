@@ -46,7 +46,7 @@ static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine 
 }
 
 static void record_annotation_line(HeaderAnnotations *run, const HeaderLine *line, bool complete, uint32_t calls) {
-    if (complete && !calls) return;
+    if ((complete && !calls) || (run->after_annotation && line->first == '#')) return;
     DirectiveSpans *markers = run->markers;
     if (run->after_annotation && preproc_word(line->first, false)) run->confirmed = markers->count;
     if (run->after_annotation) markers->count = run->confirmed;

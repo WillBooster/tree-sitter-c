@@ -1805,7 +1805,9 @@ ${markers}
 ${annotation}
 extern void first(const T *arg);
 int second(void);
+typedef int header_word;
 END_HEADER
+int bytes(void) { return sizeof(header_word); }
 #endif
 `;
   const tree = parser.parse(source)!;
@@ -1817,6 +1819,8 @@ END_HEADER
       'extern void first(const T *arg);',
       'int second(void);',
     ]);
+    expect(guard?.descendantsOfType('type_definition')[0]?.text).toBe('typedef int header_word;');
+    expect(guard?.descendantsOfType('sizeof_expression')[0]?.childForFieldName('type')?.text).toBe('header_word');
   } finally {
     tree.delete();
     parser.delete();

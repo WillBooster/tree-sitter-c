@@ -304,12 +304,10 @@ examples/libuv/src/win/internal.h
 examples/libuv/src/win/tty.c
 examples/libuv/src/win/winapi.h
 examples/libuv/test/appcontainer.c
-examples/libuv/test/benchmark-list.h
 examples/libuv/test/run-tests.c
 examples/libuv/test/runner-unix.c
 examples/libuv/test/test-fs.c
 examples/libuv/test/test-ip6-addr.c
-examples/libuv/test/test-list.h
 examples/libuv/test/test-poll-oob.c
 examples/libuv/test/test-poll.c
 examples/libuv/test/test-spawn.c

@@ -2372,7 +2372,7 @@ module.exports = Object.assign(
           return seq(
             repeat1(seq(marker, sym('_header_marker_line'))),
             $.header_macro_invocation,
-            optional(seq(repeat1($.declaration), marker, alias(token(/\r\n?|\n\r?/), '\n')))
+            optional(seq(repeat1($._top_level_item), marker, alias(token(/\r\n?|\n\r?/), '\n')))
           );
         },
         _header_line_invocation: ($) => seq($.header_macro_invocation, alias(token(/\r\n?|\n\r?/), '\n')),
