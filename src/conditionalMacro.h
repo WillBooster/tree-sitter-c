@@ -140,14 +140,12 @@ static ConditionalMacroPrefix conditional_macro_prefix(TSLexer *lexer, const Con
 static ConditionalMacroPrefix conditional_macro_prefix_kind(const ConditionalMacroSymbols *symbols, const MacroName *name, const char *word) {
     if (name->ascii && strcmp(word, pragma_word) == 0) return CONDITIONAL_MODIFIER;
     if (!name->ascii) return CONDITIONAL_ALIAS;
-    if (!function_macro_keyword(word)) {
+    unsigned categories = macro_keyword_categories(word);
+    if (!(categories & WORD_KEYWORD)) {
         return conditional_macro_reserved_word(symbols, word) ? CONDITIONAL_RESERVED : CONDITIONAL_ALIAS;
     }
-    bool type = function_macro_word_in(word, function_macro_type_keywords,
-        sizeof(function_macro_type_keywords) / sizeof(function_macro_type_keywords[0]));
-    bool modifier = (!type && function_macro_object_prefix_keyword(word)) ||
-        function_macro_word_in(word, function_macro_declaration_modifiers,
-            sizeof(function_macro_declaration_modifiers) / sizeof(function_macro_declaration_modifiers[0]));
+    bool type = categories & WORD_TYPE;
+    bool modifier = (!type && (categories & WORD_OBJECT_PREFIX)) || (categories & WORD_DECLARATION_MODIFIER);
     if (type) return modifier ? CONDITIONAL_TYPE_MODIFIER : CONDITIONAL_TYPE;
     return modifier ? CONDITIONAL_MODIFIER : CONDITIONAL_RESERVED;
 }
@@ -188,8 +186,7 @@ static bool conditional_macro_marker_line(TSLexer *lexer, const ConditionalMacro
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName marker = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
     if (!conditional_macro_word(lexer, &marker, *escaped)) return false;
-    *qualifier = marker.ascii && function_macro_word_in(word, conditional_macro_type_qualifiers,
-        sizeof(conditional_macro_type_qualifiers) / sizeof(*conditional_macro_type_qualifiers));
+    *qualifier = marker.ascii && (macro_keyword_categories(word) & WORD_TYPE_QUALIFIER);
     if (marker.ascii && (conditional_macro_reserved_word(symbols, word) ||
         (function_macro_keyword(word) && !*qualifier))) return false;
     return conditional_macro_next_line(lexer, symbols, escaped);

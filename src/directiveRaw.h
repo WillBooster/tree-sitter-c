@@ -178,8 +178,7 @@ static bool directive_body_declaration(DirectiveInput input, int32_t c) {
         c = directive_physical_next(&input);
     } while (preproc_word(c, true));
     word[n] = 0;
-    return function_macro_word_in(word, function_macro_object_prefix_keywords,
-        sizeof(function_macro_object_prefix_keywords) / sizeof *function_macro_object_prefix_keywords);
+    return (macro_keyword_categories(word) & WORD_OBJECT_PREFIX);
 }
 
 static void directive_body_quoted(DirectiveInput *cursor, int32_t c, bool word) {

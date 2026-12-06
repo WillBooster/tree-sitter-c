@@ -3,476 +3,329 @@
 #define TREE_SITTER_C_KEYWORDS_H_
 
 #define FUNCTION_MACRO_KEYWORD_MAX_LENGTH 19
-static const char *const function_macro_keywords[] = {
-  "NULL",
-  "_Alignas",
-  "_Alignof",
-  "_Atomic",
-  "_BitInt",
-  "_Bool",
-  "_Complex",
-  "_Countof",
-  "_Decimal128",
-  "_Decimal128x",
-  "_Decimal32",
-  "_Decimal64",
-  "_Decimal64x",
-  "_Decimal96",
-  "_Defer",
-  "_Float128",
-  "_Float128x",
-  "_Float16",
-  "_Float32",
-  "_Float32x",
-  "_Float64",
-  "_Float64x",
-  "_Generic",
-  "_Imaginary",
-  "_Nonnull",
-  "_Noreturn",
-  "_Null_unspecified",
-  "_Nullable",
-  "_Nullable_result",
-  "_Thread_local",
-  "__alignof",
-  "__alignof__",
-  "__asm",
-  "__asm__",
-  "__attribute",
-  "__attribute__",
-  "__based",
-  "__bf16",
-  "__builtin_available",
-  "__builtin_va_arg",
-  "__cdecl",
-  "__clrcall",
-  "__complex__",
-  "__const",
-  "__const__",
-  "__declspec",
-  "__except",
-  "__extension__",
-  "__fastcall",
-  "__finally",
-  "__float128",
-  "__float80",
-  "__forceinline",
-  "__fp16",
-  "__ibm128",
-  "__inline",
-  "__inline__",
-  "__int128",
-  "__int16",
-  "__int32",
-  "__int64",
-  "__int8",
-  "__leave",
-  "__ptr32",
-  "__ptr64",
-  "__restrict",
-  "__restrict__",
-  "__sptr",
-  "__stdcall",
-  "__thiscall",
-  "__thread",
-  "__try",
-  "__typeof",
-  "__typeof__",
-  "__typeof_unqual",
-  "__typeof_unqual__",
-  "__unaligned",
-  "__uptr",
-  "__vectorcall",
-  "__volatile",
-  "__volatile__",
-  "_alignof",
-  "_unaligned",
-  "alignas",
-  "alignof",
-  "asm",
-  "auto",
-  "bool",
-  "break",
-  "case",
-  "char",
-  "char16_t",
-  "char32_t",
-  "char64_t",
-  "char8_t",
-  "charptr_t",
-  "const",
-  "constexpr",
-  "continue",
-  "default",
-  "defined",
-  "do",
-  "double",
-  "else",
-  "enum",
-  "extern",
-  "false",
-  "float",
-  "for",
-  "goto",
-  "if",
-  "inline",
-  "int",
-  "int16_t",
-  "int32_t",
-  "int64_t",
-  "int8_t",
-  "intptr_t",
-  "long",
-  "max_align_t",
-  "noreturn",
-  "nullptr",
-  "nullptr_t",
-  "offsetof",
-  "ptrdiff_t",
-  "register",
-  "restrict",
-  "return",
-  "short",
-  "signed",
-  "size_t",
-  "sizeof",
-  "ssize_t",
-  "static",
-  "struct",
-  "switch",
-  "thread_local",
-  "true",
-  "typedef",
-  "typeof",
-  "typeof_unqual",
-  "uint16_t",
-  "uint32_t",
-  "uint64_t",
-  "uint8_t",
-  "uintptr_t",
-  "union",
-  "unsigned",
-  "va_arg",
-  "void",
-  "volatile",
-  "while",
+enum MacroKeywordCategory {
+  WORD_KEYWORD = 1,
+  WORD_GROUP_MODIFIER = 2,
+  WORD_TYPE_QUALIFIER = 4,
+  WORD_TYPE = 8,
+  WORD_TAGGED_TYPE = 16,
+  WORD_SCALAR_TYPE = 32,
+  WORD_OBJECT_PREFIX = 64,
+  WORD_TYPE_PREFIX_MODIFIER = 128,
+  WORD_DECLARATION_MODIFIER = 256,
 };
-static const char *const function_macro_group_modifiers[] = {
-  "_Alignas",
-  "_Atomic",
-  "_BitInt",
-  "__asm",
-  "__asm__",
-  "__attribute",
-  "__attribute__",
-  "__declspec",
-  "__typeof",
-  "__typeof__",
-  "__typeof_unqual",
-  "__typeof_unqual__",
-  "alignas",
-  "asm",
-  "typeof",
-  "typeof_unqual",
+
+static const char macro_keyword_spellings[] =
+  "NULL\0"
+  "_Alignas\0"
+  "_Alignof\0"
+  "_Atomic\0"
+  "_BitInt\0"
+  "_Bool\0"
+  "_Complex\0"
+  "_Countof\0"
+  "_Decimal128\0"
+  "_Decimal128x\0"
+  "_Decimal32\0"
+  "_Decimal64\0"
+  "_Decimal64x\0"
+  "_Decimal96\0"
+  "_Defer\0"
+  "_Float128\0"
+  "_Float128x\0"
+  "_Float16\0"
+  "_Float32\0"
+  "_Float32x\0"
+  "_Float64\0"
+  "_Float64x\0"
+  "_Generic\0"
+  "_Imaginary\0"
+  "_Nonnull\0"
+  "_Noreturn\0"
+  "_Null_unspecified\0"
+  "_Nullable\0"
+  "_Nullable_result\0"
+  "_Thread_local\0"
+  "__alignof\0"
+  "__alignof__\0"
+  "__asm\0"
+  "__asm__\0"
+  "__attribute\0"
+  "__attribute__\0"
+  "__based\0"
+  "__bf16\0"
+  "__builtin_available\0"
+  "__builtin_va_arg\0"
+  "__cdecl\0"
+  "__clrcall\0"
+  "__complex__\0"
+  "__const\0"
+  "__const__\0"
+  "__declspec\0"
+  "__except\0"
+  "__extension__\0"
+  "__fastcall\0"
+  "__finally\0"
+  "__float128\0"
+  "__float80\0"
+  "__forceinline\0"
+  "__fp16\0"
+  "__ibm128\0"
+  "__inline\0"
+  "__inline__\0"
+  "__int128\0"
+  "__int16\0"
+  "__int32\0"
+  "__int64\0"
+  "__int8\0"
+  "__leave\0"
+  "__ptr32\0"
+  "__ptr64\0"
+  "__restrict\0"
+  "__restrict__\0"
+  "__sptr\0"
+  "__stdcall\0"
+  "__thiscall\0"
+  "__thread\0"
+  "__try\0"
+  "__typeof\0"
+  "__typeof__\0"
+  "__typeof_unqual\0"
+  "__typeof_unqual__\0"
+  "__unaligned\0"
+  "__uptr\0"
+  "__vectorcall\0"
+  "__volatile\0"
+  "__volatile__\0"
+  "_alignof\0"
+  "_unaligned\0"
+  "alignas\0"
+  "alignof\0"
+  "asm\0"
+  "auto\0"
+  "bool\0"
+  "break\0"
+  "case\0"
+  "char\0"
+  "char16_t\0"
+  "char32_t\0"
+  "char64_t\0"
+  "char8_t\0"
+  "charptr_t\0"
+  "const\0"
+  "constexpr\0"
+  "continue\0"
+  "default\0"
+  "defined\0"
+  "do\0"
+  "double\0"
+  "else\0"
+  "enum\0"
+  "extern\0"
+  "false\0"
+  "float\0"
+  "for\0"
+  "goto\0"
+  "if\0"
+  "inline\0"
+  "int\0"
+  "int16_t\0"
+  "int32_t\0"
+  "int64_t\0"
+  "int8_t\0"
+  "intptr_t\0"
+  "long\0"
+  "max_align_t\0"
+  "noreturn\0"
+  "nullptr\0"
+  "nullptr_t\0"
+  "offsetof\0"
+  "ptrdiff_t\0"
+  "register\0"
+  "restrict\0"
+  "return\0"
+  "short\0"
+  "signed\0"
+  "size_t\0"
+  "sizeof\0"
+  "ssize_t\0"
+  "static\0"
+  "struct\0"
+  "switch\0"
+  "thread_local\0"
+  "true\0"
+  "typedef\0"
+  "typeof\0"
+  "typeof_unqual\0"
+  "uint16_t\0"
+  "uint32_t\0"
+  "uint64_t\0"
+  "uint8_t\0"
+  "uintptr_t\0"
+  "union\0"
+  "unsigned\0"
+  "va_arg\0"
+  "void\0"
+  "volatile\0"
+  "while\0";
+
+static const struct { uint16_t offset, categories; } macro_keywords[] = {
+  {0, 1},
+  {5, 451},
+  {14, 1},
+  {23, 463},
+  {31, 11},
+  {39, 105},
+  {45, 73},
+  {54, 1},
+  {63, 105},
+  {75, 105},
+  {88, 105},
+  {99, 105},
+  {110, 105},
+  {122, 105},
+  {133, 1},
+  {140, 105},
+  {150, 105},
+  {161, 105},
+  {170, 105},
+  {179, 105},
+  {189, 105},
+  {198, 105},
+  {208, 1},
+  {217, 73},
+  {228, 453},
+  {237, 453},
+  {247, 453},
+  {265, 453},
+  {275, 453},
+  {292, 193},
+  {306, 1},
+  {316, 1},
+  {328, 451},
+  {334, 451},
+  {342, 451},
+  {354, 451},
+  {368, 1},
+  {376, 105},
+  {383, 1},
+  {403, 1},
+  {420, 449},
+  {428, 449},
+  {438, 73},
+  {450, 453},
+  {458, 453},
+  {468, 451},
+  {479, 1},
+  {488, 1},
+  {502, 449},
+  {513, 1},
+  {523, 105},
+  {534, 105},
+  {544, 193},
+  {558, 105},
+  {565, 105},
+  {574, 193},
+  {583, 193},
+  {594, 105},
+  {603, 105},
+  {611, 105},
+  {619, 105},
+  {627, 105},
+  {634, 1},
+  {642, 1},
+  {650, 1},
+  {658, 1},
+  {669, 453},
+  {682, 1},
+  {689, 449},
+  {699, 449},
+  {710, 193},
+  {719, 1},
+  {725, 11},
+  {734, 11},
+  {745, 11},
+  {761, 11},
+  {779, 1},
+  {791, 1},
+  {798, 449},
+  {811, 453},
+  {822, 453},
+  {835, 1},
+  {844, 1},
+  {855, 451},
+  {863, 1},
+  {871, 451},
+  {875, 193},
+  {880, 105},
+  {885, 1},
+  {891, 1},
+  {896, 105},
+  {901, 41},
+  {910, 41},
+  {919, 41},
+  {928, 41},
+  {936, 41},
+  {946, 453},
+  {952, 193},
+  {962, 1},
+  {971, 1},
+  {979, 1},
+  {987, 1},
+  {990, 105},
+  {997, 1},
+  {1002, 25},
+  {1007, 193},
+  {1014, 1},
+  {1020, 105},
+  {1026, 1},
+  {1030, 1},
+  {1035, 1},
+  {1038, 193},
+  {1045, 105},
+  {1049, 41},
+  {1057, 41},
+  {1065, 41},
+  {1073, 41},
+  {1080, 41},
+  {1089, 73},
+  {1094, 41},
+  {1106, 453},
+  {1115, 1},
+  {1123, 41},
+  {1133, 1},
+  {1142, 41},
+  {1152, 193},
+  {1161, 453},
+  {1170, 1},
+  {1177, 73},
+  {1183, 73},
+  {1190, 41},
+  {1197, 1},
+  {1204, 41},
+  {1212, 193},
+  {1219, 25},
+  {1226, 1},
+  {1233, 193},
+  {1246, 1},
+  {1251, 65},
+  {1259, 11},
+  {1266, 11},
+  {1280, 41},
+  {1289, 41},
+  {1298, 41},
+  {1307, 41},
+  {1315, 41},
+  {1325, 25},
+  {1331, 73},
+  {1340, 1},
+  {1347, 105},
+  {1352, 453},
+  {1361, 1},
 };
-static const char *const conditional_macro_type_qualifiers[] = {
-  "_Atomic",
-  "_Nonnull",
-  "_Noreturn",
-  "_Null_unspecified",
-  "_Nullable",
-  "_Nullable_result",
-  "__const",
-  "__const__",
-  "__restrict__",
-  "__volatile",
-  "__volatile__",
-  "const",
-  "noreturn",
-  "restrict",
-  "volatile",
-};
-static const char *const function_macro_type_keywords[] = {
-  "_Atomic",
-  "_BitInt",
-  "_Bool",
-  "_Complex",
-  "_Decimal128",
-  "_Decimal128x",
-  "_Decimal32",
-  "_Decimal64",
-  "_Decimal64x",
-  "_Decimal96",
-  "_Float128",
-  "_Float128x",
-  "_Float16",
-  "_Float32",
-  "_Float32x",
-  "_Float64",
-  "_Float64x",
-  "_Imaginary",
-  "__bf16",
-  "__complex__",
-  "__float128",
-  "__float80",
-  "__fp16",
-  "__ibm128",
-  "__int128",
-  "__int16",
-  "__int32",
-  "__int64",
-  "__int8",
-  "__typeof",
-  "__typeof__",
-  "__typeof_unqual",
-  "__typeof_unqual__",
-  "bool",
-  "char",
-  "char16_t",
-  "char32_t",
-  "char64_t",
-  "char8_t",
-  "charptr_t",
-  "double",
-  "enum",
-  "float",
-  "int",
-  "int16_t",
-  "int32_t",
-  "int64_t",
-  "int8_t",
-  "intptr_t",
-  "long",
-  "max_align_t",
-  "nullptr_t",
-  "ptrdiff_t",
-  "short",
-  "signed",
-  "size_t",
-  "ssize_t",
-  "struct",
-  "typeof",
-  "typeof_unqual",
-  "uint16_t",
-  "uint32_t",
-  "uint64_t",
-  "uint8_t",
-  "uintptr_t",
-  "union",
-  "unsigned",
-  "void",
-};
-static const char *const function_macro_tagged_type_keywords[] = {
-  "enum",
-  "struct",
-  "union",
-};
-static const char *const function_macro_scalar_type_keywords[] = {
-  "_Bool",
-  "_Decimal128",
-  "_Decimal128x",
-  "_Decimal32",
-  "_Decimal64",
-  "_Decimal64x",
-  "_Decimal96",
-  "_Float128",
-  "_Float128x",
-  "_Float16",
-  "_Float32",
-  "_Float32x",
-  "_Float64",
-  "_Float64x",
-  "__bf16",
-  "__float128",
-  "__float80",
-  "__fp16",
-  "__ibm128",
-  "__int128",
-  "__int16",
-  "__int32",
-  "__int64",
-  "__int8",
-  "bool",
-  "char",
-  "char16_t",
-  "char32_t",
-  "char64_t",
-  "char8_t",
-  "charptr_t",
-  "double",
-  "float",
-  "int",
-  "int16_t",
-  "int32_t",
-  "int64_t",
-  "int8_t",
-  "intptr_t",
-  "max_align_t",
-  "nullptr_t",
-  "ptrdiff_t",
-  "size_t",
-  "ssize_t",
-  "uint16_t",
-  "uint32_t",
-  "uint64_t",
-  "uint8_t",
-  "uintptr_t",
-  "void",
-};
-static const char *const function_macro_object_prefix_keywords[] = {
-  "_Alignas",
-  "_Atomic",
-  "_Bool",
-  "_Complex",
-  "_Decimal128",
-  "_Decimal128x",
-  "_Decimal32",
-  "_Decimal64",
-  "_Decimal64x",
-  "_Decimal96",
-  "_Float128",
-  "_Float128x",
-  "_Float16",
-  "_Float32",
-  "_Float32x",
-  "_Float64",
-  "_Float64x",
-  "_Imaginary",
-  "_Nonnull",
-  "_Noreturn",
-  "_Null_unspecified",
-  "_Nullable",
-  "_Nullable_result",
-  "_Thread_local",
-  "__asm",
-  "__asm__",
-  "__attribute",
-  "__attribute__",
-  "__bf16",
-  "__cdecl",
-  "__clrcall",
-  "__complex__",
-  "__const",
-  "__const__",
-  "__declspec",
-  "__fastcall",
-  "__float128",
-  "__float80",
-  "__forceinline",
-  "__fp16",
-  "__ibm128",
-  "__inline",
-  "__inline__",
-  "__int128",
-  "__int16",
-  "__int32",
-  "__int64",
-  "__int8",
-  "__restrict__",
-  "__stdcall",
-  "__thiscall",
-  "__thread",
-  "__vectorcall",
-  "__volatile",
-  "__volatile__",
-  "alignas",
-  "asm",
-  "auto",
-  "bool",
-  "char",
-  "const",
-  "constexpr",
-  "double",
-  "extern",
-  "float",
-  "inline",
-  "int",
-  "long",
-  "noreturn",
-  "register",
-  "restrict",
-  "short",
-  "signed",
-  "static",
-  "thread_local",
-  "typedef",
-  "unsigned",
-  "void",
-  "volatile",
-};
-static const char *const function_macro_type_prefix_modifiers[] = {
-  "_Alignas",
-  "_Atomic",
-  "_Nonnull",
-  "_Noreturn",
-  "_Null_unspecified",
-  "_Nullable",
-  "_Nullable_result",
-  "_Thread_local",
-  "__asm",
-  "__asm__",
-  "__attribute",
-  "__attribute__",
-  "__cdecl",
-  "__clrcall",
-  "__const",
-  "__const__",
-  "__declspec",
-  "__fastcall",
-  "__forceinline",
-  "__inline",
-  "__inline__",
-  "__restrict__",
-  "__stdcall",
-  "__thiscall",
-  "__thread",
-  "__vectorcall",
-  "__volatile",
-  "__volatile__",
-  "alignas",
-  "asm",
-  "auto",
-  "const",
-  "constexpr",
-  "extern",
-  "inline",
-  "noreturn",
-  "register",
-  "restrict",
-  "static",
-  "thread_local",
-  "volatile",
-};
-static const char *const function_macro_declaration_modifiers[] = {
-  "_Alignas",
-  "_Atomic",
-  "_Nonnull",
-  "_Noreturn",
-  "_Null_unspecified",
-  "_Nullable",
-  "_Nullable_result",
-  "__asm",
-  "__asm__",
-  "__attribute",
-  "__attribute__",
-  "__cdecl",
-  "__clrcall",
-  "__const",
-  "__const__",
-  "__declspec",
-  "__fastcall",
-  "__restrict__",
-  "__stdcall",
-  "__thiscall",
-  "__vectorcall",
-  "__volatile",
-  "__volatile__",
-  "alignas",
-  "asm",
-  "const",
-  "noreturn",
-  "restrict",
-  "volatile",
-};
+
+static inline bool peek_object_starter(uint16_t c) {
+    return c == '_' || c == 'b' || c == 'c' || c == 'd' || c == 'f' || c == 'i' || c == 'm' || c == 'n' || c == 'p' || c == 's' || c == 'u' || c == 'v';
+}
 
 #endif

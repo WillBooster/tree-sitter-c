@@ -64,58 +64,41 @@ const sortedKeywords = [...keywords].toSorted();
 const taggedTypeKeywords = new Set();
 for (const rule of ['struct_specifier', 'union_specifier', 'enum_specifier'])
   collectKeywords(grammar.rules[rule], taggedTypeKeywords);
+const categories = Object.entries({
+  WORD_KEYWORD: keywords,
+  WORD_GROUP_MODIFIER: groupModifiers,
+  WORD_TYPE_QUALIFIER: typeQualifiers,
+  WORD_TYPE: typeKeywords,
+  WORD_TAGGED_TYPE: taggedTypeKeywords,
+  WORD_SCALAR_TYPE: scalarTypeKeywords,
+  WORD_OBJECT_PREFIX: objectPrefixKeywords,
+  WORD_TYPE_PREFIX_MODIFIER: typePrefixModifiers,
+  WORD_DECLARATION_MODIFIER: declarationModifiers,
+});
+let spellingBytes = 0;
+const keywordRows = sortedKeywords.map((word) => {
+  const offset = spellingBytes;
+  spellingBytes += word.length + 1;
+  const mask = categories.reduce((bits, [, words], i) => bits | (Number(words.has(word)) << i), 0);
+  return `  {${offset}, ${mask}},`;
+});
+if (spellingBytes > 65_536 || categories.length > 16) throw new Error('Keyword rows exceed 16-bit fields');
+const scalarInitials = [...new Set([...scalarTypeKeywords].map((word) => word[0]))].toSorted();
 const keywordTable = `#define FUNCTION_MACRO_KEYWORD_MAX_LENGTH ${Math.max(...sortedKeywords.map((word) => word.length))}
-static const char *const function_macro_keywords[] = {
-${sortedKeywords.map((word) => `  ${JSON.stringify(word)},`).join('\n')}
+enum MacroKeywordCategory {
+${categories.map(([name], i) => `  ${name} = ${1 << i},`).join('\n')}
 };
-static const char *const function_macro_group_modifiers[] = {
-${[...groupModifiers]
-  .toSorted()
-  .map((word) => `  ${JSON.stringify(word)},`)
-  .join('\n')}
+
+static const char macro_keyword_spellings[] =
+${sortedKeywords.map((word) => `  "${word}\\0"`).join('\n')};
+
+static const struct { uint16_t offset, categories; } macro_keywords[] = {
+${keywordRows.join('\n')}
 };
-static const char *const conditional_macro_type_qualifiers[] = {
-${[...typeQualifiers]
-  .toSorted()
-  .map((word) => `  ${JSON.stringify(word)},`)
-  .join('\n')}
-};
-static const char *const function_macro_type_keywords[] = {
-${[...typeKeywords]
-  .toSorted()
-  .map((word) => `  ${JSON.stringify(word)},`)
-  .join('\n')}
-};
-static const char *const function_macro_tagged_type_keywords[] = {
-${[...taggedTypeKeywords]
-  .toSorted()
-  .map((word) => `  ${JSON.stringify(word)},`)
-  .join('\n')}
-};
-static const char *const function_macro_scalar_type_keywords[] = {
-${[...scalarTypeKeywords]
-  .toSorted()
-  .map((word) => `  ${JSON.stringify(word)},`)
-  .join('\n')}
-};
-static const char *const function_macro_object_prefix_keywords[] = {
-${[...objectPrefixKeywords]
-  .toSorted()
-  .map((word) => `  ${JSON.stringify(word)},`)
-  .join('\n')}
-};
-static const char *const function_macro_type_prefix_modifiers[] = {
-${[...typePrefixModifiers]
-  .toSorted()
-  .map((word) => `  ${JSON.stringify(word)},`)
-  .join('\n')}
-};
-static const char *const function_macro_declaration_modifiers[] = {
-${[...declarationModifiers]
-  .toSorted()
-  .map((word) => `  ${JSON.stringify(word)},`)
-  .join('\n')}
-};
+
+static inline bool peek_object_starter(uint16_t c) {
+    return ${scalarInitials.map((c) => `c == '${c}'`).join(' || ')};
+}
 
 `;
 const tables = buildIdentifierTables(parser);
