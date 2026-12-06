@@ -1792,7 +1792,10 @@ function verifyGuardedGroupComments(parser: Parser, tree: Tree, source: string, 
 
 test.each([
   ['BEGIN_HEADER', 'SCOPE_NOTE("old", version(10.0, 13.0))'],
-  ['BEGIN_HEADER /* file scope */\nBEGIN_ANNOTATIONS // availability', 'AVAILABILITY(platform(10.12), other(10.0))'],
+  [
+    'BEGIN_HEADER /* file scope */\n/* platform */ BEGIN_ANNOTATIONS // availability',
+    'AVAILABILITY(platform(10.12), other(10.0))',
+  ],
 ])('keeps fresh declarations after %s and %s inside a header guard', async (markers, annotation) => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));

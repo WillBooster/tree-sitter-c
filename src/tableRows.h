@@ -25,7 +25,11 @@ static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, DirectiveSpan 
     do lexer->advance(lexer, false); while (table_row_name_character(lexer->lookahead));
     lexer->get_position(lexer, &end);
     if (!scan_pragma_line_spacing(lexer)) return false;
-    if (lexer->lookahead == '\n' || lexer->lookahead == '\r') *bare = (DirectiveSpan){start.bytes, end.bytes};
+    if (directive_newline(lexer->lookahead)) {
+        TSLexerPosition newline;
+        lexer->get_position(lexer, &newline);
+        *bare = (DirectiveSpan){newline.bytes, newline.bytes + 1};
+    }
     if (lexer->lookahead != '(' || !function_macro_modifier_balanced(lexer, '(', ')', NULL)) return false;
     directive_spans_push(rows, start.bytes, end.bytes);
     return true;
@@ -48,7 +52,7 @@ static void record_annotation_line(HeaderAnnotations *run, const HeaderLine *lin
     if (run->after_annotation) markers->count = run->confirmed;
     run->after_annotation = complete && calls == 1 && run->previous_marker;
     bool marker = !calls && line->marker.end;
-    if (marker && run->previous_marker) directive_spans_push(markers, line->marker.start, line->marker.end);
+    if (marker) directive_spans_push(markers, line->marker.start, line->marker.end);
     if (!marker && !run->after_annotation) markers->count = run->confirmed;
     run->previous_marker = marker;
 }

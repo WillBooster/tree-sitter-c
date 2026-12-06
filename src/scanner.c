@@ -185,7 +185,7 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
     }
     int32_t look = lexer->lookahead;
     if (look > 0 && look < 0x80 && look != '\\' && state && state->ready && !state->starts && !state->failed &&
-        !any_preproc_body_valid(valid_symbols)) {
+        !any_preproc_body_valid(valid_symbols) && !valid_symbols[HEADER_MARKER_LINE]) {
         if (look == ' ' || (uint32_t)(look - '\t') < 5) {
             return scan_c_token_spaced_fast(scanner, lexer, valid_symbols);
         }
@@ -302,11 +302,16 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
     EmptyDirectives *state = scanner_directives(scanner);
     if (!valid_symbols[PREPROC_NEWLINE] && empty_directives_at_line_end(state, lexer)) return false;
     if (any_preproc_body_valid(valid_symbols)) return scan_non_declaration_tokens(state, lexer, valid_symbols);
+    TSLexerCheckpoint line_end;
+    bool marker = header_marker_line_end(lexer, valid_symbols[HEADER_MARKER_LINE], &line_end);
+    if (marker && scan_directive_argument_span(&scanner->annotation_markers, lexer, HEADER_MARKER_LINE, true)) {
+        lexer->mark_start(lexer, &line_end);
+        lexer->mark_end_at(lexer, &line_end);
+        return true;
+    }
     int32_t peeked = peek_after_ascii_spaces(lexer);
     if (only_marked_pointer_starts(peeked, valid_symbols)) return scan_marked_pointer_start(state, lexer);
     if (peeked >= 0 && !active_token_can_start(state, peeked, valid_symbols)) return false;
-    TSLexerCheckpoint line_end;
-    bool marker = header_marker_line_end(lexer, valid_symbols[HEADER_MARKER_LINE], &line_end);
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
     if (!consumed_backslash && lexer->lookahead == '#') return scan_hash_directive(state, lexer, valid_symbols, false);
@@ -620,11 +625,6 @@ static bool skip_directive_line(EmptyDirectives *state, TSLexer *lexer) {
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, const TSLexerCheckpoint *header_line) {
     EmptyDirectives *state = scanner_directives(scanner);
     int32_t c = lexer->lookahead;
-    if (header_line && scan_directive_argument_span(&scanner->annotation_markers, lexer, HEADER_MARKER_LINE, true)) {
-        lexer->mark_start(lexer, header_line);
-        lexer->mark_end_at(lexer, header_line);
-        return true;
-    }
     if (valid_symbols[TABLE_ROW_NAME] && c >= 'A' && c <= 'Z' && scan_directive_argument_span(&scanner->table_rows, lexer, TABLE_ROW_NAME, true)) return true;
     bool can_start_braced = valid_symbols[BRACED_MACRO_TYPE_START] &&
         ((!consumed_backslash && c == '[') || starts_macro_scan(c, consumed_backslash));
