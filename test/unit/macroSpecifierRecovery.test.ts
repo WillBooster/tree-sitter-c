@@ -1924,6 +1924,26 @@ test('retains conditional macro table boundaries after a bare marker', async () 
   }
 });
 
+test('retains nested table branches and following definitions', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const group =
+    '#if FLAG\nITEM(one)\n#elif OTHER\nUNUSED\n#else\n#ifdef NESTED\nITEM(two)\n#else\nEMPTY\n#endif\n#endif';
+  const tree = parser.parse(
+    `#define START(n)\n#define ITEM(n) extern int n;\n#define UNUSED\n#define EMPTY\nSTART(table)\nUNUSED\nEMPTY\n#line 50\n${group}\nint following(void) { return 0; }`
+  )!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('preproc_if')[0]?.text).toBe(group);
+    const definition = tree.rootNode.namedChildren.at(-1);
+    expect(definition?.type).toBe('function_definition');
+    expect(definition?.childForFieldName('declarator')?.text).toBe('following(void)');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('retains a tagged pointer parameter after an annotation', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

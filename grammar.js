@@ -313,6 +313,17 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('preproc_elifdef_in_table'), $._header_preproc_item],
+        [sym('preproc_elif_in_table'), sym('preproc_elif_in_header')],
+        [sym('preproc_elifdef_in_table'), sym('preproc_elifdef_in_header')],
+        [sym('preproc_else_in_table'), $._header_preproc_item],
+        [sym('preproc_if_in_table'), sym('preproc_if_in_header')],
+        [$._header_preproc_item, $._nonconditional_directive],
+        [sym('preproc_ifdef_in_table'), $._header_preproc_item],
+        [$._header_call_or_markers_ifdef, sym('preproc_ifdef_in_table'), $._header_preproc_item],
+        [$._standalone_header_marker, $.type_specifier, $.macro_specifier],
+        [sym('preproc_ifdef_in_table'), sym('preproc_ifdef_in_header')],
+        [sym('preproc_else_in_table'), sym('preproc_else_in_header')],
         [$._header_token_group, $._parameter_macro_argument_list],
         [$._header_call_or_markers_ifdef, $._header_preproc_item],
         [$._header_call_or_markers_ifdef, $._header_marker_group, $._header_preproc_item],
@@ -1827,16 +1838,32 @@ module.exports = Object.assign(
             field('alternative', alias($._header_marker_else, sym('preproc_else'))),
             preprocessor('endif')
           ),
+        ...preprocIf('_in_table', () =>
+          choice(
+            sym('header_macro_invocation'),
+            alias(sym('_standalone_header_marker'), sym('macro_specifier')),
+            sym('_nonconditional_directive'),
+            alias(sym('preproc_if_in_table'), sym('preproc_if')),
+            alias(sym('preproc_ifdef_in_table'), sym('preproc_ifdef'))
+          )
+        ),
         _header_marker_group: ($) =>
           prec.dynamic(
             -2,
             seq(
               $._header_line_invocation,
-              alias($._standalone_header_marker, $.macro_specifier),
-              alias(token(/\r\n?|\n\r?/), '\n'),
+              repeat1(
+                seq(
+                  alias($._standalone_header_marker, $.macro_specifier),
+                  alias(token(/\r\n?|\n\r?/), '\n'),
+                  repeat($._nonconditional_directive)
+                )
+              ),
               choice(
                 alias(sym('preproc_if_in_header'), sym('preproc_if')),
-                alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef'))
+                alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef')),
+                alias(sym('preproc_if_in_table'), sym('preproc_if')),
+                alias(sym('preproc_ifdef_in_table'), sym('preproc_ifdef'))
               )
             )
           ),
