@@ -313,6 +313,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_token_group, $._parameter_macro_argument_list],
         [$._header_call_or_markers_ifdef, $._header_preproc_item],
         [$._header_call_or_markers_ifdef, $._header_marker_group, $._header_preproc_item],
         [$._header_marker_group, $._header_preproc_item],
@@ -3716,12 +3717,20 @@ module.exports = Object.assign(
         }),
         _nonconditional_directive: ($) =>
           choice($.preproc_call, $.preproc_include, $.preproc_def, $.preproc_function_def),
+        _known_parameter_group_call: ($) =>
+          seq(
+            field('function', $._known_header_macro_name),
+            field('arguments', alias($._header_token_arguments, $.argument_list))
+          ),
         _parameter_modifier_group: ($) => {
           const contents = repeat(
             choice(
               $._non_macro_declaration_modifiers,
               alias($._known_parameter_initial, $.macro_specifier),
-              prec.dynamic(-20, alias($._known_parameter_call, $.call_expression)),
+              prec.dynamic(
+                -20,
+                alias(choice($._known_parameter_call, $._known_parameter_group_call), $.call_expression)
+              ),
               $._nonconditional_directive,
               alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'))
             )

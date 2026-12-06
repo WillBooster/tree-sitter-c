@@ -169,6 +169,7 @@ export type GrammarRuleName =
   | '_known_annotation_type_specifier'
   | '_known_header_macro_name'
   | '_known_parameter_call'
+  | '_known_parameter_group_call'
   | '_known_parameter_initial'
   | '_known_parameter_marker'
   | '_known_post_type_call'

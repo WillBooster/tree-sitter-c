@@ -1885,6 +1885,26 @@ test('retains known call annotations inside conditional parameter groups', async
   }
 });
 
+test('retains declaration-shaped annotation arguments inside parameter groups', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(
+    '#define TAIL(...)\nvoid f(int\n#if FLAG\nTAIL(const char *format, int (*callback)(int))\n#endif\nvalue);\nint following(void);'
+  )!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+    expect(parameter?.childForFieldName('declarator')?.text).toBe('value');
+    expect(parameter?.descendantsOfType('call_expression')[0]?.childForFieldName('arguments')?.text).toBe(
+      '(const char *format, int (*callback)(int))'
+    );
+    expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('retains conditional macro table boundaries after a bare marker', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

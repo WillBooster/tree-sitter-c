@@ -31558,6 +31558,32 @@
         }
       ]
     },
+    "_known_parameter_group_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "function",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_known_header_macro_name"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_header_token_arguments"
+            },
+            "named": true,
+            "value": "argument_list"
+          }
+        }
+      ]
+    },
     "_parameter_modifier_group": {
       "type": "SEQ",
       "members": [
@@ -31589,8 +31615,17 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_known_parameter_call"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_known_parameter_call"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_known_parameter_group_call"
+                      }
+                    ]
                   },
                   "named": true,
                   "value": "call_expression"
@@ -31645,8 +31680,17 @@
                       "content": {
                         "type": "ALIAS",
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "_known_parameter_call"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_known_parameter_call"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_known_parameter_group_call"
+                            }
+                          ]
                         },
                         "named": true,
                         "value": "call_expression"
@@ -31710,8 +31754,17 @@
                         "content": {
                           "type": "ALIAS",
                           "content": {
-                            "type": "SYMBOL",
-                            "name": "_known_parameter_call"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "_known_parameter_call"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "_known_parameter_group_call"
+                              }
+                            ]
                           },
                           "named": true,
                           "value": "call_expression"
@@ -39722,6 +39775,10 @@
     }
   ],
   "conflicts": [
+    [
+      "_header_token_group",
+      "_parameter_macro_argument_list"
+    ],
     [
       "_header_call_or_markers_ifdef",
       "_header_preproc_item"
