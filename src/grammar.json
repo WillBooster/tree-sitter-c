@@ -24982,45 +24982,8 @@
                     "name": "_nonconditional_directive"
                   },
                   {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_parameter_modifier_group"
-                    },
-                    "named": true,
-                    "value": "preproc_parameter_group"
-                  },
-                  {
-                    "type": "PREC_DYNAMIC",
-                    "value": 8,
-                    "content": {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_parameter_modifier_group"
-                          },
-                          "named": true,
-                          "value": "preproc_parameter_group"
-                        },
-                        {
-                          "type": "REPEAT",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_nonconditional_directive"
-                          }
-                        },
-                        {
-                          "type": "REPEAT1",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_abstract_annotation_tail"
-                          }
-                        }
-                      ]
-                    }
+                    "type": "SYMBOL",
+                    "name": "_abstract_pointer_annotation_group"
                   }
                 ]
               }
@@ -25121,45 +25084,8 @@
                     "name": "_nonconditional_directive"
                   },
                   {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_parameter_modifier_group"
-                    },
-                    "named": true,
-                    "value": "preproc_parameter_group"
-                  },
-                  {
-                    "type": "PREC_DYNAMIC",
-                    "value": 8,
-                    "content": {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_parameter_modifier_group"
-                          },
-                          "named": true,
-                          "value": "preproc_parameter_group"
-                        },
-                        {
-                          "type": "REPEAT",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_nonconditional_directive"
-                          }
-                        },
-                        {
-                          "type": "REPEAT1",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_abstract_annotation_tail"
-                          }
-                        }
-                      ]
-                    }
+                    "type": "SYMBOL",
+                    "name": "_abstract_pointer_annotation_group"
                   }
                 ]
               }
@@ -33480,6 +33406,10 @@
                 "name": "attribute_specifier"
               },
               {
+                "type": "SYMBOL",
+                "name": "attribute_declaration"
+              },
+              {
                 "type": "ALIAS",
                 "content": {
                   "type": "SYMBOL",
@@ -33513,6 +33443,59 @@
             "content": {
               "type": "SYMBOL",
               "name": "_nonconditional_directive"
+            }
+          }
+        ]
+      }
+    },
+    "_abstract_pointer_annotation_group": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_parameter_modifier_group"
+            },
+            "named": true,
+            "value": "preproc_parameter_group"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_nonconditional_directive"
+            }
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_abstract_annotation_tail"
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "type_qualifier"
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_nonconditional_directive"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           }
         ]
@@ -41142,6 +41125,14 @@
     }
   ],
   "conflicts": [
+    [
+      "_abstract_pointer_annotation_group"
+    ],
+    [
+      "_parameter_pointer_with_directive",
+      "_parameter_pointer_declarator",
+      "_abstract_pointer_annotation_group"
+    ],
     [
       "_header_call_operand",
       "_typed_initialized_macro_call"

@@ -324,6 +324,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._abstract_pointer_annotation_group],
+        [$._parameter_pointer_with_directive, $._parameter_pointer_declarator, $._abstract_pointer_annotation_group],
         [sym('_header_call_operand'), sym('_typed_initialized_macro_call')],
         [
           sym('_known_header_macro_name'),
@@ -4049,11 +4051,20 @@ module.exports = Object.assign(
             seq(
               choice(
                 $.attribute_specifier,
+                $.attribute_declaration,
                 alias($._known_post_type_call, $.call_expression),
                 alias($._known_parameter_initial, $.macro_specifier),
                 alias($._known_parameter_marker, $.macro_specifier)
               ),
               repeat($._nonconditional_directive)
+            )
+          ),
+        _abstract_pointer_annotation_group: ($) =>
+          prec.right(
+            seq(
+              alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group')),
+              repeat($._nonconditional_directive),
+              repeat(choice($._abstract_annotation_tail, seq($.type_qualifier, repeat($._nonconditional_directive))))
             )
           ),
         _abstract_annotation_group: ($) =>
@@ -5327,15 +5338,7 @@ function abstractPointerDeclaratorRule($, declarator) {
             $.attribute_specifier,
             prec(-1, $.ms_call_modifier),
             $._nonconditional_directive,
-            alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group')),
-            prec.dynamic(
-              8,
-              seq(
-                alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group')),
-                repeat(sym('_nonconditional_directive')),
-                repeat1(sym('_abstract_annotation_tail'))
-              )
-            )
+            sym('_abstract_pointer_annotation_group')
           )
         ),
         field('declarator', optional(declarator)),

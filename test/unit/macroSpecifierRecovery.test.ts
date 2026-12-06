@@ -1944,6 +1944,40 @@ test('retains mixed abstract annotation tails across directives', async () => {
   }
 });
 
+test('retains bracket attributes and qualifiers in abstract annotation tails', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const attribute = '[[clang::annotate_type("owned")]]';
+  try {
+    for (const [declarator, tail] of [
+      ['*', `${attribute} TAIL(3)`],
+      ['[2]', `${attribute} OUT`],
+      ['*', 'TAIL(2) const OUT'],
+    ] as const) {
+      const tree = parser.parse(
+        `typedef long WORD;\n#define OUT\n#define OPT\n#define TAIL(...)\nint f(WORD ${declarator}\n#if FLAG\nOUT\n#else\nOPT\n#endif\n${tail}, int next);`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parameters = tree.rootNode
+          .descendantsOfType('parameter_list')[0]
+          ?.namedChildren.filter((node) => node.type === 'parameter_declaration');
+        expect(parameters).toHaveLength(2);
+        expect(parameters?.[0]?.childForFieldName('type')?.text).toBe('WORD');
+        expect(parameters?.[0]?.text).toContain(tail);
+        if (tail.includes(attribute)) {
+          expect(parameters?.[0]?.descendantsOfType('attribute_declaration')[0]?.text).toBe(attribute);
+        }
+        expect(parameters?.[1]?.childForFieldName('declarator')?.text).toBe('next');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('retains known call annotations inside conditional parameter groups', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

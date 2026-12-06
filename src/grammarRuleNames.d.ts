@@ -33,6 +33,7 @@ export type GrammarRuleName =
   | '_abstract_annotation_group'
   | '_abstract_annotation_tail'
   | '_abstract_declarator'
+  | '_abstract_pointer_annotation_group'
   | '_annotation_pp_arguments'
   | '_annotation_type_specifier'
   | '_assignment_left_expression'
