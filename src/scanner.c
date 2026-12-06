@@ -55,8 +55,10 @@ enum TokenType {
     OLD_STYLE_DECLARATIONS_START,
     TYPED_OLD_STYLE_DECLARATIONS_START,
     OLD_STYLE_BODY_SEMICOLON,
+    LITERAL_ATTRIBUTE_ARG,
     TERMINATED_PREPROC_ARG,
     PREPROC_UNDEF,
+    LINE_MARKER_BLOCK_START,
     TOKEN_COUNT
 };
 
@@ -97,6 +99,9 @@ static bool scan_extras(CScanner *scanner, TSLexer *lexer, const bool *valid_sym
 static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
 static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool scan_line_marker_block(TSLexer *lexer);
+static bool scan_block_marker_line(TSLexer *lexer);
+static bool scan_block_call_line(TSLexer *lexer);
 static bool active_token_can_start(EmptyDirectives *state, int32_t peeked, const bool *valid_symbols);
 static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
@@ -220,6 +225,7 @@ static bool scan_old_style_body_semicolon(TSLexer *lexer, EmptyDirectives *state
 }
 
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols) {
+    if (c == '{') return valid_symbols[LINE_MARKER_BLOCK_START];
     if (c == '#') return state->directive_starts.count > 0;
     if (c == '[') return valid_symbols[BRACED_MACRO_TYPE_START];
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
@@ -270,7 +276,42 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
     if (!consumed_backslash && lexer->lookahead == '#') return scan_hash_directive(state, lexer, valid_symbols, false);
+    if (!consumed_backslash && lexer->lookahead == '{' && valid_symbols[LINE_MARKER_BLOCK_START]) return scan_line_marker_block(lexer);
     return scan_declaration_tokens(scanner, lexer, valid_symbols, consumed_backslash);
+}
+
+static bool scan_line_marker_block(TSLexer *lexer) {
+    lexer->mark_end(lexer);
+    lexer->advance(lexer, false);
+    if (!scan_block_marker_line(lexer) || !scan_block_call_line(lexer) || !scan_block_marker_line(lexer)) return false;
+    while (is_c_space(lexer->lookahead)) lexer->advance(lexer, false);
+    lexer->result_symbol = LINE_MARKER_BLOCK_START;
+    return lexer->lookahead == '}';
+}
+
+static bool scan_block_marker_line(TSLexer *lexer) {
+    while (is_c_space(lexer->lookahead)) lexer->advance(lexer, false);
+    if (lexer->lookahead < 'A' || lexer->lookahead > 'Z') return false;
+    do {
+        lexer->advance(lexer, false);
+    } while ((lexer->lookahead >= 'A' && lexer->lookahead <= 'Z') ||
+        (lexer->lookahead >= '0' && lexer->lookahead <= '9') || lexer->lookahead == '_');
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
+    return lexer->lookahead == '\r' || lexer->lookahead == '\n';
+}
+
+static bool scan_block_call_line(TSLexer *lexer) {
+    while (is_c_space(lexer->lookahead)) lexer->advance(lexer, false);
+    if (!preproc_word(lexer->lookahead, false)) return false;
+    while (preproc_word(lexer->lookahead, true)) lexer->advance(lexer, false);
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
+    if (lexer->lookahead != '(') return false;
+    int32_t last = 0;
+    while (lexer->lookahead != '\r' && lexer->lookahead != '\n' && !pragma_eof(lexer)) {
+        if (!is_c_space(lexer->lookahead)) last = lexer->lookahead;
+        lexer->advance(lexer, false);
+    }
+    return last == ';';
 }
 
 static bool active_token_can_start(EmptyDirectives *state, int32_t peeked, const bool *valid_symbols) {
@@ -278,7 +319,7 @@ static bool active_token_can_start(EmptyDirectives *state, int32_t peeked, const
         (any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
          (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
          (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state)));
-    return ident || (peeked == '#' && empty_directives_has_directives(state)) ||
+    return ident || (peeked == '{' && valid_symbols[LINE_MARKER_BLOCK_START]) || (peeked == '#' && empty_directives_has_directives(state)) ||
         (peeked == '[' && valid_symbols[BRACED_MACRO_TYPE_START]);
 }
 
@@ -289,7 +330,7 @@ static inline bool any_preproc_body_valid(const bool *valid_symbols) {
     uint16_t raw = 0;
     memcpy(&head, valid_symbols + PREPROC_ARG, 5);
     memcpy(&raw, valid_symbols + GNU_RAW_STRING_BODY, 2);
-    return (head | raw) != 0 || valid_symbols[RAW_ARGUMENT_BOUNDARY] || valid_symbols[TERMINATED_PREPROC_ARG];
+    return (head | raw) != 0 || valid_symbols[RAW_ARGUMENT_BOUNDARY] || valid_symbols[TERMINATED_PREPROC_ARG] || valid_symbols[LITERAL_ATTRIBUTE_ARG];
 }
 
 static inline bool any_attribute_valid(const bool *valid_symbols) {
@@ -317,9 +358,9 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 46, "update the extras mask and scanner dispatch when changing external tokens");
-    return !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] &&
-        !valid_symbols[PREPROC_UNDEF] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 48, "update the extras mask and scanner dispatch when changing external tokens");
+    return !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
+        !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
 // Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since
@@ -571,11 +612,13 @@ static bool scan_argument_bounds(const EmptyDirectives *state, TSLexer *lexer, c
 }
 
 static bool scan_preproc_argument(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode,
-                                  TSSymbol fallback, bool allow_fallback, bool allow_terminated) {
-    bool ends_semicolon = false;
-    if (!scan_preproc_arg(lexer, consumed_backslash, mode, &ends_semicolon)) return false;
-    if (ends_semicolon && allow_terminated) lexer->result_symbol = TERMINATED_PREPROC_ARG;
-    else if (allow_fallback) lexer->result_symbol = fallback;
+                                  TSSymbol fallback, const bool *valid_symbols) {
+    PreprocArgument arg = {.attribute.phase = consumed_backslash || !valid_symbols[LITERAL_ATTRIBUTE_ARG]
+        ? ATTRIBUTE_INVALID : ATTRIBUTE_KEYWORD};
+    if (!scan_preproc_arg(lexer, consumed_backslash, mode, &arg)) return false;
+    if (arg.attribute.phase == ATTRIBUTE_COMPLETE) lexer->result_symbol = LITERAL_ATTRIBUTE_ARG;
+    else if (arg.ends_semicolon && valid_symbols[TERMINATED_PREPROC_ARG]) lexer->result_symbol = TERMINATED_PREPROC_ARG;
+    else if (valid_symbols[fallback]) lexer->result_symbol = fallback;
     else return false;
     return true;
 }
@@ -589,7 +632,8 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
     TSSymbol argument_symbol = directive_text ? PREPROC_DIRECTIVE_ARG : PREPROC_ARG;
     bool argument_valid = valid_symbols[PREPROC_ARG] || directive_text;
     bool terminated_valid = valid_symbols[TERMINATED_PREPROC_ARG];
-    bool any_argument_valid = argument_valid || terminated_valid;
+    bool attribute_valid = valid_symbols[LITERAL_ATTRIBUTE_ARG];
+    bool any_argument_valid = argument_valid || terminated_valid || attribute_valid;
     if (scan_argument_bounds(state, lexer, valid_symbols, argument_symbol, argument_valid)) return true;
     while (valid_symbols[PREPROC_LPAREN] && lexer->lookahead == '\\') {
         lexer->advance(lexer, true);
@@ -611,7 +655,7 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
             lexer->mark_end(lexer);
             if (!scan_preproc_newline(lexer, true)) {
                 return any_argument_valid && scan_preproc_argument(
-                    lexer, true, argument_mode, argument_symbol, argument_valid, terminated_valid);
+                    lexer, true, argument_mode, argument_symbol, valid_symbols);
             }
         }
         if (pragma_eof(lexer) || scan_preproc_newline(lexer, false)) {
@@ -621,7 +665,7 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
         }
     }
     if (any_argument_valid) {
-        return scan_preproc_argument(lexer, false, argument_mode, argument_symbol, argument_valid, terminated_valid);
+        return scan_preproc_argument(lexer, false, argument_mode, argument_symbol, valid_symbols);
     }
     lexer->result_symbol = PRAGMA_OPERATOR;
     return valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state) &&

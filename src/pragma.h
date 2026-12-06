@@ -201,136 +201,222 @@ static bool preproc_digit_separator_follower(int32_t c) {
     return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
 }
 
-static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode, bool *ends_semicolon) {
-    bool directive_text = mode != PREPROC_ARGUMENT_TOKENS;
-    bool raw_allowed = mode != PREPROC_ARGUMENT_TEXT;
-    bool has_content = consumed_backslash;
-    while (!has_content && pragma_space(lexer->lookahead) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
-        lexer->advance(lexer, true);
+typedef enum {
+    ATTRIBUTE_KEYWORD, ATTRIBUTE_OPEN, ATTRIBUTE_OPERANDS, ATTRIBUTE_CLOSE, ATTRIBUTE_COMPLETE, ATTRIBUTE_INVALID,
+} AttributePhase;
+
+typedef struct {
+    AttributePhase phase;
+    unsigned keyword_length;
+    unsigned depth;
+    bool keyword_ended;
+} LiteralAttribute;
+
+static void literal_attribute_keyword(LiteralAttribute *attribute, int32_t c) {
+    static const char keyword[] = "__attribute__";
+    unsigned length = attribute->keyword_length;
+    if (c == '(' && (length == sizeof("__attribute") - 1 || length == sizeof(keyword) - 1)) {
+        attribute->phase = ATTRIBUTE_OPEN;
+    } else if (!attribute->keyword_ended && length < sizeof(keyword) - 1 && c == keyword[length]) {
+        attribute->keyword_length++;
+    } else {
+        attribute->phase = ATTRIBUTE_INVALID;
     }
-    bool after_comment = false;
-    bool in_number = false;
-    bool in_identifier = consumed_backslash && scan_preproc_ucn(lexer, &in_number);
-    GnuRawStringPrefix raw_prefix = {0};
-    if (consumed_backslash) gnu_raw_string_prefix_invalidate(&raw_prefix);
-    if (consumed_backslash) lexer->mark_end(lexer);
-    int32_t number_last = 0;
+}
+
+static void literal_attribute_char(LiteralAttribute *attribute, int32_t c) {
+    if (attribute->phase == ATTRIBUTE_INVALID) return;
+    if (pragma_space(c)) {
+        if (attribute->phase == ATTRIBUTE_KEYWORD && attribute->keyword_length) attribute->keyword_ended = true;
+        return;
+    }
+    switch (attribute->phase) {
+        case ATTRIBUTE_COMPLETE:
+            *attribute = (LiteralAttribute){0};
+            /* fall through */
+        case ATTRIBUTE_KEYWORD:
+            literal_attribute_keyword(attribute, c);
+            break;
+        case ATTRIBUTE_OPEN:
+            attribute->phase = c == '(' ? ATTRIBUTE_OPERANDS : ATTRIBUTE_INVALID;
+            attribute->depth = 1;
+            break;
+        case ATTRIBUTE_OPERANDS:
+            if (c == '(') attribute->depth++;
+            if (c == ')' && --attribute->depth == 0) attribute->phase = ATTRIBUTE_CLOSE;
+            break;
+        case ATTRIBUTE_CLOSE:
+            attribute->phase = c == ')' ? ATTRIBUTE_COMPLETE : ATTRIBUTE_INVALID;
+            break;
+        case ATTRIBUTE_INVALID:
+            break;
+    }
+}
+
+typedef struct {
+    bool identifier;
+    bool number;
+    int32_t last;
+    GnuRawStringPrefix raw_prefix;
+} MacroArgumentWord;
+
+typedef struct {
+    LiteralAttribute attribute;
+    MacroArgumentWord word;
+    bool has_content, after_comment, ends_semicolon;
+} PreprocArgument;
+
+static void start_preproc_argument(TSLexer *lexer, bool consumed_backslash, PreprocArgument *arg);
+static void advance_macro_argument_word(MacroArgumentWord *word, int32_t c);
+static bool scan_argument_slash(TSLexer *lexer, PreprocArgument *arg);
+static bool scan_argument_block_comment(TSLexer *lexer, bool *split_delimiter);
+static void scan_argument_escape(TSLexer *lexer, PreprocArgument *arg);
+static bool scan_argument_quote(TSLexer *lexer, PreprocArgument *arg, PreprocArgumentMode mode);
+
+// code-gauge-allow functionCognitiveComplexity -- One token cursor preserves the raw-string prefix before quotes and the replacement range across comments and splices.
+static bool scan_preproc_arg(TSLexer *lexer, bool consumed_backslash, PreprocArgumentMode mode, PreprocArgument *arg) {
+    start_preproc_argument(lexer, consumed_backslash, arg);
     while (!pragma_eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
         int32_t c = lexer->lookahead;
-        bool word = preproc_word(c, in_identifier || in_number);
-        bool digit = c >= '0' && c <= '9';
-        bool exponent_sign = in_number && (c == '+' || c == '-') &&
-                             (number_last == 'e' || number_last == 'E' || number_last == 'p' || number_last == 'P');
-        if (c == '.') in_identifier = false;
-        if (!word && !digit && c != '.' && c != '\'' && c != '\\' && !exponent_sign) {
-            in_number = false;
-            in_identifier = false;
-        }
-        if (digit && !in_identifier) in_number = true;
-        if (word && !in_number) in_identifier = true;
-        if (in_number && c != '\\') number_last = c;
-        if (c != '"' && c != '\\') {
-            if (in_number) gnu_raw_string_prefix_invalidate(&raw_prefix);
-            else if (word || digit || exponent_sign) gnu_raw_string_prefix_character(&raw_prefix, c);
-            else raw_prefix = (GnuRawStringPrefix){0};
-        }
-        if (lexer->lookahead == '/') {
-            lexer->advance(lexer, false);
-            bool split_opener = lexer->lookahead == '\\';
-            bool delimiter = scan_preproc_splices(lexer);
-            if (delimiter && lexer->lookahead == '/') {
-                if (!has_content || after_comment) break;
-                while (!pragma_eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
-                    if (lexer->lookahead == '\\') {
-                        do {
-                            lexer->advance(lexer, false);
-                        } while (lexer->lookahead == '\\');
-                        scan_preproc_newline(lexer, false);
-                    } else {
-                        lexer->advance(lexer, false);
-                    }
-                }
-                lexer->mark_end(lexer);
-                return true;
-            }
-            if (delimiter && lexer->lookahead == '*') {
-                if (!has_content) return false;
-                lexer->advance(lexer, false);
-                bool star = false;
-                bool split_delimiter = split_opener;
-                while (!pragma_eof(lexer)) {
-                    if (lexer->lookahead == '\\') {
-                        if (!scan_preproc_splices(lexer)) star = false;
-                        else if (star && lexer->lookahead == '/') split_delimiter = true;
-                        continue;
-                    }
-                    if (star && lexer->lookahead == '/') break;
-                    star = lexer->lookahead == '*';
-                    lexer->advance(lexer, false);
-                }
-                if (pragma_eof(lexer)) break;
-                lexer->advance(lexer, false);
-                after_comment = !split_delimiter;
-                if (split_delimiter) lexer->mark_end(lexer);
-                continue;
-            }
-            if (!delimiter) in_identifier = scan_preproc_ucn(lexer, &in_number);
-            *ends_semicolon = false;
-            has_content = true;
-            after_comment = false;
-        } else if (lexer->lookahead == '\\') {
-            lexer->advance(lexer, false);
-            if (scan_preproc_newline(lexer, false)) {
-                if (!after_comment && has_content) lexer->mark_end(lexer);
-                continue;
-            }
-            gnu_raw_string_prefix_invalidate(&raw_prefix);
-            *ends_semicolon = false;
-            if (scan_preproc_ucn(lexer, &in_number)) {
-                if (!in_number) in_identifier = true;
-                number_last = 0;
-            } else {
-                in_number = false;
-                in_identifier = false;
-            }
-            has_content = true;
-            after_comment = false;
-        } else if (lexer->lookahead == '"' || (raw_allowed && lexer->lookahead == '\'')) {
-            int32_t quote = lexer->lookahead;
-            *ends_semicolon = false;
-            bool raw = raw_allowed && quote == '"' && gnu_raw_string_prefix(&raw_prefix);
-            lexer->advance(lexer, false);
-            bool escaped = false;
-            if (quote == '\'' && in_number) {
-                bool spliced = scan_preproc_splices(lexer);
-                bool continuation = spliced && preproc_digit_separator_follower(lexer->lookahead);
-                escaped = !spliced;
-                if (continuation) {
-                    has_content = true;
-                    after_comment = false;
-                    number_last = 0;
-                    lexer->mark_end(lexer);
-                    continue;
-                }
-            }
-            in_number = false;
-            in_identifier = false;
-            bool quoted = raw ? scan_preproc_raw_quote(lexer) : scan_preproc_quote(lexer, quote, escaped, directive_text);
-            if (!quoted) return true;
-            raw_prefix = (GnuRawStringPrefix){0};
-            has_content = true;
-            after_comment = false;
+        if (c != '\\' && c != '"') advance_macro_argument_word(&arg->word, c);
+        if (c == '/') {
+            if (!scan_argument_slash(lexer, arg)) break;
+        } else if (c == '\\') {
+            scan_argument_escape(lexer, arg);
+        } else if (c == '"' || (mode != PREPROC_ARGUMENT_TEXT && c == '\'')) {
+            if (!scan_argument_quote(lexer, arg, mode)) return true;
         } else {
-            if (!pragma_space(lexer->lookahead)) {
-                has_content = true;
-                after_comment = false;
-                *ends_semicolon = c == ';';
+            literal_attribute_char(&arg->attribute, c);
+            if (!pragma_space(c)) {
+                arg->has_content = true;
+                arg->after_comment = false;
+                arg->ends_semicolon = c == ';';
             }
             lexer->advance(lexer, false);
         }
-        if (!after_comment && has_content) lexer->mark_end(lexer);
+        if (!arg->after_comment && arg->has_content) lexer->mark_end(lexer);
     }
-    return has_content;
+    return arg->has_content;
+}
+
+static void start_preproc_argument(TSLexer *lexer, bool consumed_backslash, PreprocArgument *arg) {
+    if (consumed_backslash) {
+        arg->has_content = true;
+        arg->word.identifier = scan_preproc_ucn(lexer, &arg->word.number);
+        gnu_raw_string_prefix_invalidate(&arg->word.raw_prefix);
+        lexer->mark_end(lexer);
+    } else {
+        while (pragma_space(lexer->lookahead) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
+            lexer->advance(lexer, true);
+        }
+    }
+}
+
+// code-gauge-allow functionCognitiveComplexity -- Identifier, pp-number, and GNU raw-string prefix transitions share token-character state.
+static void advance_macro_argument_word(MacroArgumentWord *word, int32_t c) {
+    bool member = preproc_word(c, word->identifier || word->number);
+    bool digit = c >= '0' && c <= '9';
+    bool exponent_sign = word->number && (c == '+' || c == '-') &&
+                         (word->last == 'e' || word->last == 'E' || word->last == 'p' || word->last == 'P');
+    if (c == '.') word->identifier = false;
+    if (!member && !digit && c != '.' && c != '\'' && !exponent_sign) *word = (MacroArgumentWord){0};
+    if (digit && !word->identifier) word->number = true;
+    if (member && !word->number) word->identifier = true;
+    if (word->number) {
+        word->last = c;
+        gnu_raw_string_prefix_invalidate(&word->raw_prefix);
+    }
+    else if (member || digit || exponent_sign) gnu_raw_string_prefix_character(&word->raw_prefix, c);
+    else word->raw_prefix = (GnuRawStringPrefix){0};
+}
+
+static bool scan_argument_slash(TSLexer *lexer, PreprocArgument *arg) {
+    lexer->advance(lexer, false);
+    bool split_delimiter = lexer->lookahead == '\\';
+    bool delimiter = scan_preproc_splices(lexer);
+    if (delimiter && lexer->lookahead == '/') {
+        if (arg->has_content && !arg->after_comment) {
+            scan_preproc_line_comment(lexer);
+            lexer->mark_end(lexer);
+        }
+        return false;
+    }
+    if (delimiter && lexer->lookahead == '*') {
+        if (!arg->has_content || !scan_argument_block_comment(lexer, &split_delimiter)) return false;
+        literal_attribute_char(&arg->attribute, ' ');
+        arg->after_comment = !split_delimiter;
+        return true;
+    }
+    literal_attribute_char(&arg->attribute, '/');
+    if (!delimiter) arg->word.identifier = scan_preproc_ucn(lexer, &arg->word.number);
+    arg->ends_semicolon = false;
+    arg->has_content = true;
+    arg->after_comment = false;
+    return true;
+}
+
+static bool scan_argument_block_comment(TSLexer *lexer, bool *split_delimiter) {
+    lexer->advance(lexer, false);
+    bool star = false;
+    while (!pragma_eof(lexer)) {
+        if (lexer->lookahead == '\\') {
+            if (!scan_preproc_splices(lexer)) star = false;
+            else if (star && lexer->lookahead == '/') *split_delimiter = true;
+        } else {
+            int32_t c = lexer->lookahead;
+            lexer->advance(lexer, false);
+            if (star && c == '/') return true;
+            star = c == '*';
+        }
+    }
+    return false;
+}
+
+static void scan_argument_escape(TSLexer *lexer, PreprocArgument *arg) {
+    lexer->advance(lexer, false);
+    if (scan_preproc_newline(lexer, false)) return;
+    literal_attribute_char(&arg->attribute, '?');
+    gnu_raw_string_prefix_invalidate(&arg->word.raw_prefix);
+    arg->ends_semicolon = false;
+    if (scan_preproc_ucn(lexer, &arg->word.number)) {
+        if (!arg->word.number) arg->word.identifier = true;
+        arg->word.last = 0;
+    } else {
+        arg->word.number = false;
+        arg->word.identifier = false;
+    }
+    arg->has_content = true;
+    arg->after_comment = false;
+}
+
+static bool scan_argument_quote(TSLexer *lexer, PreprocArgument *arg, PreprocArgumentMode mode) {
+    literal_attribute_char(&arg->attribute, '?');
+    int32_t quote = lexer->lookahead;
+    arg->ends_semicolon = false;
+    bool raw = mode != PREPROC_ARGUMENT_TEXT && quote == '"' && gnu_raw_string_prefix(&arg->word.raw_prefix);
+    lexer->advance(lexer, false);
+    bool escaped = false;
+    if (quote == '\'' && arg->word.number) {
+        bool spliced = scan_preproc_splices(lexer);
+        escaped = !spliced;
+        if (spliced && preproc_digit_separator_follower(lexer->lookahead)) {
+            arg->has_content = true;
+            arg->after_comment = false;
+            arg->word.last = 0;
+            return true;
+        }
+    }
+    arg->word.number = false;
+    arg->word.identifier = false;
+    bool quoted = raw ? scan_preproc_raw_quote(lexer) : scan_preproc_quote(lexer, quote, escaped, mode != PREPROC_ARGUMENT_TOKENS);
+    if (!quoted) {
+        arg->attribute.phase = ATTRIBUTE_INVALID;
+        return false;
+    }
+    arg->word.raw_prefix = (GnuRawStringPrefix){0};
+    arg->has_content = true;
+    arg->after_comment = false;
+    return true;
 }
 
 static bool scan_preproc_raw_quote(TSLexer *lexer) {

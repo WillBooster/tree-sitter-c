@@ -40,8 +40,6 @@ examples/curl/lib/idn.c
 examples/curl/lib/if2ip.c
 examples/curl/lib/imap.c
 examples/curl/lib/ldap.c
-examples/curl/lib/md4.c
-examples/curl/lib/md5.c
 examples/curl/lib/memdebug.c
 examples/curl/lib/mime.h
 examples/curl/lib/multi.c
@@ -203,9 +201,7 @@ examples/curl/tests/unit/unit3400.c
 examples/git/advice.c
 examples/git/apply.c
 examples/git/attr.c
-examples/git/bisect.c
 examples/git/branch.c
-examples/git/builtin/bisect.c
 examples/git/builtin/branch.c
 examples/git/builtin/credential-store.c
 examples/git/builtin/describe.c
@@ -220,7 +216,6 @@ examples/git/builtin/name-rev.c
 examples/git/builtin/pack-objects.c
 examples/git/builtin/pack-redundant.c
 examples/git/builtin/push.c
-examples/git/builtin/rebase.c
 examples/git/builtin/reflog.c
 examples/git/builtin/remote.c
 examples/git/builtin/repack.c
@@ -228,7 +223,6 @@ examples/git/builtin/repo.c
 examples/git/builtin/submodule--helper.c
 examples/git/chdir-notify.c
 examples/git/commit-reach.c
-examples/git/compat/fsmonitor/fsm-ipc-unix.c
 examples/git/compat/obstack.h
 examples/git/compat/poll/poll.c
 examples/git/compat/regex/regcomp.c
@@ -240,7 +234,6 @@ examples/git/compat/win32/flush.c
 examples/git/contrib/credential/wincred/git-credential-wincred.c
 examples/git/daemon.c
 examples/git/diff-no-index.c
-examples/git/dir.c
 examples/git/environment.c
 examples/git/fsck.c
 examples/git/gettext.h
@@ -262,12 +255,9 @@ examples/git/repack-cruft.c
 examples/git/repack-filtered.c
 examples/git/repack-midx.c
 examples/git/repository.c
-examples/git/rerere.c
 examples/git/revision.c
 examples/git/run-command.c
 examples/git/send-pack.c
-examples/git/sequencer.c
-examples/git/sha1dc/sha1.c
 examples/git/sha1dc/sha1.h
 examples/git/sha1dc/ubc_check.h
 examples/git/sideband.c
@@ -371,11 +361,8 @@ examples/linux/kernel/bpf/offload.c
 examples/linux/kernel/bpf/percpu_freelist.h
 examples/linux/kernel/bpf/preload/iterators/iterators.bpf.c
 examples/linux/kernel/bpf/prog_iter.c
-examples/linux/kernel/bpf/queue_stack_maps.c
 examples/linux/kernel/bpf/reuseport_array.c
-examples/linux/kernel/bpf/ringbuf.c
 examples/linux/kernel/bpf/scev.c
-examples/linux/kernel/bpf/stackmap.c
 examples/linux/kernel/bpf/states.c
 examples/linux/kernel/bpf/stream.c
 examples/linux/kernel/bpf/syscall.c
@@ -397,7 +384,6 @@ examples/linux/kernel/cgroup/rstat.c
 examples/linux/kernel/context_tracking.c
 examples/linux/kernel/cpu.c
 examples/linux/kernel/crash_core.c
-examples/linux/kernel/crash_dump_dm_crypt.c
 examples/linux/kernel/debug/debug_core.c
 examples/linux/kernel/debug/kdb/kdb_debugger.c
 examples/linux/kernel/debug/kdb/kdb_main.c
@@ -425,7 +411,6 @@ examples/linux/kernel/futex/pi.c
 examples/linux/kernel/futex/syscalls.c
 examples/linux/kernel/futex/waitwake.c
 examples/linux/kernel/gcov/clang.c
-examples/linux/kernel/gcov/fs.c
 examples/linux/kernel/iomem.c
 examples/linux/kernel/irq/autoprobe.c
 examples/linux/kernel/irq/chip.c
@@ -499,7 +484,6 @@ examples/linux/kernel/module/version.c
 examples/linux/kernel/notifier.c
 examples/linux/kernel/nstree.c
 examples/linux/kernel/padata.c
-examples/linux/kernel/params.c
 examples/linux/kernel/pid_namespace.c
 examples/linux/kernel/power/autosleep.c
 examples/linux/kernel/power/console.c
@@ -515,7 +499,6 @@ examples/linux/kernel/power/wakelock.c
 examples/linux/kernel/printk/index.c
 examples/linux/kernel/printk/nbcon.c
 examples/linux/kernel/printk/printk.c
-examples/linux/kernel/printk/printk_ringbuffer_kunit_test.c
 examples/linux/kernel/profile.c
 examples/linux/kernel/ptrace.c
 examples/linux/kernel/rcu/rcu.h
@@ -630,7 +613,6 @@ examples/linux/kernel/trace/trace_nop.c
 examples/linux/kernel/trace/trace_osnoise.c
 examples/linux/kernel/trace/trace_output.c
 examples/linux/kernel/trace/trace_printk.c
-examples/linux/kernel/trace/trace_probe.h
 examples/linux/kernel/trace/trace_probe_kernel.h
 examples/linux/kernel/trace/trace_probe_tmpl.h
 examples/linux/kernel/trace/trace_recursion_record.c
@@ -642,7 +624,6 @@ examples/linux/kernel/trace/trace_stack.c
 examples/linux/kernel/trace/trace_stat.c
 examples/linux/kernel/trace/trace_syscalls.c
 examples/linux/kernel/trace/trace_uprobe.c
-examples/linux/kernel/trace/tracing_map.h
 examples/linux/kernel/trace/undefsyms_base.c
 examples/linux/kernel/tracepoint.c
 examples/linux/kernel/ucount.c

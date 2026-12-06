@@ -9,13 +9,6 @@
 #include TREE_SITTER_C_KEYWORDS_HEADER
 #include "macroProof.h"
 
-typedef struct {
-    bool identifier;
-    bool number;
-    int32_t last;
-    GnuRawStringPrefix raw_prefix;
-} MacroArgumentWord;
-
 typedef enum {
     MACRO_ARGUMENT_PLAIN,
     MACRO_ARGUMENT_CONSUMED,
@@ -79,7 +72,6 @@ static bool function_macro_argument_quote(TSLexer *lexer, int32_t quote, bool ra
 static bool function_macro_argument_escape(TSLexer *lexer, MacroArgumentWord *word);
 static bool function_macro_argument_slash(TSLexer *lexer, bool allow_division);
 static bool function_macro_tail_spacing(TSLexer *lexer, bool *escaped, const PragmaTrivia *trivia);
-static void function_macro_argument_word(MacroArgumentWord *word, int32_t c);
 
 static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols, bool *handled);
 static bool function_macro_starts_call(TSLexer *lexer, const MacroName *name, const PragmaTrivia *trivia);
@@ -119,7 +111,7 @@ static inline bool scan_raw_macro_type_tail(TSLexer *lexer, const PragmaTrivia *
         if (balanced) balanced = function_macro_group(c, '(', ')', &depth, &nested, &braces);
         else if (c == '(') depth++;
         else if (c == ')') depth--;
-        function_macro_argument_word(&word, c);
+        advance_macro_argument_word(&word, c);
         lexer->advance(lexer, false);
     }
     lexer->mark_end(lexer);
@@ -177,7 +169,7 @@ static bool function_macro_local_group(TSLexer *lexer, MacroSuffixProbe *probe, 
         if (token == MACRO_ARGUMENT_INVALID && c != '\\') return false;
         if (token != MACRO_ARGUMENT_PLAIN) continue;
         function_macro_suffix_group_char(&group, c);
-        function_macro_argument_word(&arg, c);
+        advance_macro_argument_word(&arg, c);
         lexer->advance(lexer, false);
     }
     // A long marker prefix can exhaust the budget in TYPE(struct { ... }), even before the opening brace.
@@ -206,7 +198,7 @@ static bool function_macro_skip_word_or_space(TSLexer *lexer, MacroArgumentWord 
     }
     if (!preproc_word(lexer->lookahead, true)) return false;
     do {
-        function_macro_argument_word(word, lexer->lookahead);
+        advance_macro_argument_word(word, lexer->lookahead);
         lexer->advance(lexer, false);
     } while (preproc_word(lexer->lookahead, true));
     return true;
@@ -459,7 +451,17 @@ static MacroTypePrefix function_macro_known_type_item(TSLexer *lexer, const Macr
 }
 
 static MacroTypePrefix function_macro_macro_type_item(TSLexer *lexer, const MacroTypeState *state, const PragmaTrivia *trivia) {
-    MacroGroup group = function_macro_group_prefix(lexer, '(', ')', NULL, NULL, !state->known_type, trivia);
+    if (state->known_type) {
+        lexer->advance(lexer, false);
+        if (!scan_pragma_spacing_with(lexer, trivia)) return MACRO_TYPE_PREFIX_INVALID;
+        bool parenthesized = lexer->lookahead == '(';
+        MacroGroup group = function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, parenthesized, trivia);
+        if (group != MACRO_GROUP_BRACED) return MACRO_TYPE_PREFIX_INVALID;
+        if (parenthesized && (!scan_pragma_spacing_with(lexer, trivia) ||
+            !(preproc_word(lexer->lookahead, false) || lexer->lookahead == '*' || lexer->lookahead == '('))) return MACRO_TYPE_PREFIX_INVALID;
+        return MACRO_TYPE_PREFIX_TYPE;
+    }
+    MacroGroup group = function_macro_group_prefix(lexer, '(', ')', NULL, NULL, true, trivia);
     if (group == MACRO_GROUP_BRACED) return MACRO_TYPE_PREFIX_TYPE;
     if (group == MACRO_GROUP_BALANCED && scan_pragma_spacing_with(lexer, trivia)) return MACRO_TYPE_PREFIX_BALANCED_TYPE;
     return MACRO_TYPE_PREFIX_INVALID;
@@ -649,7 +651,7 @@ static bool function_macro_balanced(TSLexer *lexer, int32_t open, int32_t close,
 
 static bool function_macro_modifier_balanced(TSLexer *lexer, int32_t open, int32_t close, const PragmaTrivia *trivia) {
     lexer->advance(lexer, false);
-    return function_macro_group_contents(lexer, open, close, NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
+    return function_macro_group_contents(lexer, open, close, NULL, NULL, false, true, trivia) != MACRO_GROUP_INVALID;
 }
 
 // code-gauge-allow functionParameterCount -- One group proof uses its delimiter pair, optional outputs, grammar mode, and trivia context.
@@ -667,6 +669,7 @@ static MacroGroup function_macro_group_contents(TSLexer *lexer, int32_t open, in
     unsigned depth = 1;
     unsigned nested = 0;
     unsigned braces = open == '{';
+    MacroGroup result = MACRO_GROUP_BALANCED;
     MacroArgumentWord word = {0};
     while (depth) {
         if (scan_pragma_empty(lexer, trivia)) {
@@ -676,16 +679,17 @@ static MacroGroup function_macro_group_contents(TSLexer *lexer, int32_t open, in
         if (pragma_eof(lexer)) return MACRO_GROUP_INVALID;
         int32_t c = lexer->lookahead;
         if (c == '{' && !modifier) return MACRO_GROUP_BRACED;
+        if (c == '{') result = MACRO_GROUP_BRACED;
         if (function_macro_group_separator(c, depth, nested, type_argument, braces)) return MACRO_GROUP_INVALID;
         function_macro_note_literal(literal, depth, nested, &word, c);
         MacroArgumentToken token = function_macro_argument_token(lexer, &word, unterminated_raw);
         if (token == MACRO_ARGUMENT_INVALID) return MACRO_GROUP_INVALID;
         if (token == MACRO_ARGUMENT_CONSUMED) continue;
-        function_macro_argument_word(&word, c);
+        advance_macro_argument_word(&word, c);
         if (!function_macro_group(c, open, close, &depth, &nested, &braces)) return MACRO_GROUP_INVALID;
         lexer->advance(lexer, false);
     }
-    return nested == 0 ? MACRO_GROUP_BALANCED : MACRO_GROUP_INVALID;
+    return nested ? MACRO_GROUP_INVALID : result;
 }
 
 static bool function_macro_group_separator(int32_t c, unsigned depth, unsigned nested, bool type_argument, unsigned braces) {
@@ -879,24 +883,6 @@ static bool function_macro_argument_slash(TSLexer *lexer, bool allow_division) {
     if (lexer->lookahead == '/') return scan_preproc_line_comment(lexer);
     if (lexer->lookahead == '*') return scan_preproc_block_comment(lexer);
     return allow_division;
-}
-
-// code-gauge-allow functionCognitiveComplexity -- Identifier, pp-number, and GNU raw-string prefix transitions share token-character state.
-static void function_macro_argument_word(MacroArgumentWord *word, int32_t c) {
-    bool member = preproc_word(c, word->identifier || word->number);
-    bool digit = c >= '0' && c <= '9';
-    bool exponent_sign = word->number && (c == '+' || c == '-') &&
-                         (word->last == 'e' || word->last == 'E' || word->last == 'p' || word->last == 'P');
-    if (c == '.') word->identifier = false;
-    if (!member && !digit && c != '.' && c != '\'' && !exponent_sign) *word = (MacroArgumentWord){0};
-    if (digit && !word->identifier) word->number = true;
-    if (member && !word->number) word->identifier = true;
-    if (word->number) {
-        word->last = c;
-        gnu_raw_string_prefix_invalidate(&word->raw_prefix);
-    }
-    else if (member || digit || exponent_sign) gnu_raw_string_prefix_character(&word->raw_prefix, c);
-    else word->raw_prefix = (GnuRawStringPrefix){0};
 }
 
 static bool function_macro_keyword(const char *word) {

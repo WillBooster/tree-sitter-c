@@ -27,7 +27,7 @@ field names, and the trees that error recovery produces may change; such changes
 ## Usage
 
 The npm package ships `tree-sitter-c.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 32.0.0 or a compatible 32.x release, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420014`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 33.1.0 or a compatible 33.x release, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420014`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -73,12 +73,11 @@ The scanner sources include `scanner.c`, `pragma.h`, `identifier.h`, `keywords.h
 `directiveUnits.h`, `macroProof.h`, `directiveRaw.h`, `gnuRawString.h`, and `markedPointer.h`.
 
 A derived grammar that replaces the C scanner must implement each inherited external token in the order its grammar declares. Retain `_old_style_declarations_start`, `_typed_old_style_declarations_start`, and `_old_style_body_semicolon` in the inherited order and port their scanner dispatch for old-style function definitions.
-The grammar uses `conditionalList` for parameter lists. Generate derived parsers with the CLI from
-WillBooster/tree-sitter 26.1.0 or later and run them on the matching runtime.
-`grammar(C, options)` does not inherit the `nameRoles` option that chooses between declaration and call readings by
-visible typedefs and values. Pass the inherited value, `C.grammar.name_roles`, as the derived grammar's `nameRoles`
-(adapting the rule names it lists where the derived grammar renames them), and generate
-with the CLI and matching runtime from WillBooster/tree-sitter 27.0.0 or later so parameters declared in every conditional branch remain visible in the function body.
+Generate derived parsers with the CLI version recorded in `Cargo.lock` and use the matching runtime.
+The grammar uses `conditionalList` for parameters. Pass `C.grammar.name_roles` as the derived grammar's
+`nameRoles` and adapt any rule names the derived grammar overrides. These rules keep shared parameter
+bindings visible in the function body and track macro definitions independently of C typedefs. A suffix
+call keeps its arguments when conditional branches define the name as different callable macro forms.
 Append `_directive_context` and `preproc_empty` in their inherited external-token slots and retain them as extras.
 Append `_preproc_include`, `_preproc_define`, `_preproc_if`, `_preproc_ifdef`, `_preproc_ifndef`, `_preproc_else`,
 `_preproc_elif`, `_preproc_elifdef`, `_preproc_elifndef`, `_preproc_endif`, `_preproc_pragma`, and `preproc_directive`
@@ -241,14 +240,16 @@ with its physical directive range. Tag-only declarations retain their top-level 
 declarator. The marker identifier has the ordinary `macro_specifier.name` field. A containing function or field starts at its first annotation.
 Other conditional forms, multiple-marker bodies, adjacent marker blocks and implicit-int prefixes need separate annotation support.
 
-For trailing annotation calls without a literal GNU attribute or assembler label, the macro-only guard handles one uninitialized object with a single `primitive_type` token, optional plain pointer stars and an identifier, as in `int *value ATTR((1));`. Its argument must begin, after any opening parentheses, with a number, a quoted literal, a GNU raw-string prefix or a comma. The rest of the call uses the structural annotation-argument grammar. A literal GNU attribute or assembler label uses the ordinary declarator rules, including arrays, grouped declarators, initializers and comma-separated objects.
+A locally defined macro whose complete replacement consists of GNU attributes can attach to a declaration before the type, after the type, or after the declarator. Macro return types retain structured operands, including nested calls. Balanced token arguments preserve the written range when operands use preprocessing syntax. Derived scanners that implement these paths must recognize `_literal_attribute_arg` in the C grammar's external-token order. The `_line_marker_block_start` guard also lets a function body retain a call statement enclosed by two standalone uppercase markers.
+
+For other trailing annotation calls without a literal GNU attribute or assembler label, the macro-only guard handles one uninitialized object with a single `primitive_type` token, optional plain pointer stars and an identifier, as in `int *value ATTR((1));`. Its argument must begin, after any opening parentheses, with a number, a quoted literal, a GNU raw-string prefix or a comma. The rest of the call uses the structural annotation-argument grammar. A literal GNU attribute or assembler label uses the ordinary declarator rules, including arrays, grouped declarators, initializers and comma-separated objects.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with, at 32.0.0 (`Cargo.lock` records the exact version):
+fuzzed with, at 33.1.0 (`Cargo.lock` records the exact version):
 
 ```sh
-cargo add willbooster-tree-sitter@32.0.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@33.1.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-c --rename tree-sitter-c
 ```
 

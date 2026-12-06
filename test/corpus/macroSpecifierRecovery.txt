@@ -197,11 +197,11 @@ ATTR(tag) T *annotated_body(void) { return 0; }
     (preproc_params
       (identifier))
     (preproc_arg))
-  (header_macro_invocation
-    (identifier)
-    (argument_list
-      (identifier)))
   (declaration
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (identifier)))
     (storage_class_specifier)
     (attribute_specifier
       (identifier)
@@ -220,11 +220,11 @@ ATTR(tag) T *annotated_body(void) { return 0; }
             (parameter_list
               (parameter_declaration
                 (primitive_type))))))))
-  (header_macro_invocation
-    (identifier)
-    (argument_list
-      (identifier)))
   (function_definition
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (identifier)))
     (type_identifier)
     (pointer_declarator
       (function_declarator
