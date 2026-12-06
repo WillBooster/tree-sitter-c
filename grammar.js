@@ -313,6 +313,12 @@ module.exports = Object.assign(
 
       conflicts: ($) => [
         [
+          $._parameter_declaration_specifiers,
+          $._marked_parameter_specifiers,
+          $._marked_parameter_abstract_specifiers,
+          $._parameter_modifier_group,
+        ],
+        [
           $._confirmed_type,
           $._parameter_annotation_type,
           $._known_parameter_initial,
@@ -4652,6 +4658,7 @@ function markedParameterSpecifiers($, allowCall) {
   const gap = repeat($._nonconditional_directive);
   const group = alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'));
   const item = choice(marker, $._non_macro_declaration_modifiers, group);
+  const prefix = repeat(seq(choice($._non_macro_declaration_modifiers, group), gap));
   const call = alias($._later_macro_call_expression, $.call_expression);
   const callItem = choice(item, call);
   const first = [$.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)];
@@ -4659,7 +4666,7 @@ function markedParameterSpecifiers($, allowCall) {
   else first.push(alias($._known_parameter_call, $.call_expression));
   return choice(
     seq(
-      repeat($._non_macro_declaration_modifiers),
+      prefix,
       field('type', $._non_identifier_type_specifier),
       repeat(seq(gap, $._non_macro_declaration_modifiers)),
       gap,
@@ -4690,7 +4697,7 @@ function markedParameterSpecifiers($, allowCall) {
     ),
     seq(field('type', $._confirmed_type), repeat(seq(gap, item)), gap, call, repeat(seq(gap, callItem))),
     seq(
-      repeat($._non_macro_declaration_modifiers),
+      prefix,
       field('type', $._parameter_annotation_type),
       repeat(seq(gap, choice($._non_macro_declaration_modifiers, group))),
       repeat1(seq(gap, marker)),

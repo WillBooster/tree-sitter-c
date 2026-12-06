@@ -1657,6 +1657,31 @@ test.each([
   }
 });
 
+test('retains guarded parameters after directive-separated prefixes', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const type of ['int', 'WORD']) {
+      for (const prefix of ['const\n#line 20\n', '#if OTHER\nconst\n#endif\n']) {
+        const tree = parser.parse(
+          `typedef long WORD;\n#define OUT\n#define OPT\nvoid f(\n${prefix}${type}\n#if FLAG\nvolatile\n#else\nconst\n#endif\nOUT OPT value);`
+        )!;
+        try {
+          expect(tree.rootNode.hasError).toBe(false);
+          const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+          expect(parameter?.childForFieldName('type')?.text).toBe(type);
+          expect(parameter?.childForFieldName('declarator')?.text).toBe('value');
+          expect(parameter?.descendantsOfType('preproc_parameter_group').length).toBeGreaterThan(0);
+        } finally {
+          tree.delete();
+        }
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('retains variadic arguments whose type comes from an included header', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
