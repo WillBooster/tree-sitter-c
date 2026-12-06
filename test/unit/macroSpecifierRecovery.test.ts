@@ -1883,6 +1883,33 @@ test('retains a function parameter name before a trailing annotation', async () 
   }
 });
 
+test('retains post-type calls after ordinary and qualified types', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const [type, parameter] of [
+      ['int', 'int IN(1) OUT SIZE(2) value'],
+      ['WORD', 'const WORD IN(1) OUT value'],
+      ['struct S', 'struct S IN(1) OUT SIZE(2) *'],
+    ] as const) {
+      const tree = parser.parse(
+        `typedef long WORD; struct S { int member; };\n#define IN(n)\n#define SIZE(n)\n#define OUT\nvoid f(${parameter});`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parsed = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+        expect(parsed?.childForFieldName('type')?.text).toBe(type);
+        expect(parsed?.childForFieldName('declarator')?.text).toBe(parameter.endsWith('*') ? '*' : 'value');
+        expect(parsed?.descendantsOfType('call_expression')[0]?.text).toBe('IN(1)');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test.each([
   ['int', ''],
   ['int', ' *'],

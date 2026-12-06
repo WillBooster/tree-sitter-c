@@ -313,6 +313,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._known_post_type_name, $._later_macro_call_expression, $._macro_case_macro_specifier],
         [$._known_post_type_name, $._trailing_macro_call_expression],
         [$._known_parameter_initial, $._known_post_type_name, $._later_macro_call_expression, $.macro_specifier],
         [
@@ -4719,7 +4720,8 @@ function markedParameterSpecifiers($, allowCall) {
       repeat(seq(gap, choice(item, postCall)))
     ),
     seq(
-      field('type', $._confirmed_type),
+      prefix,
+      field('type', choice($._confirmed_type, $._non_identifier_type_specifier)),
       repeat(seq(gap, item)),
       gap,
       postCall,
