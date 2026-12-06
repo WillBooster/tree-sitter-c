@@ -1520,13 +1520,16 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "ALIAS",
+          "type": "REPEAT1",
           "content": {
-            "type": "SYMBOL",
-            "name": "_leading_empty_marker"
-          },
-          "named": true,
-          "value": "macro_specifier"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_leading_empty_marker"
+            },
+            "named": true,
+            "value": "macro_specifier"
+          }
         },
         {
           "type": "ALIAS",
@@ -1536,6 +1539,13 @@
           },
           "named": true,
           "value": "header_macro_invocation"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_declaration_directive"
+          }
         },
         {
           "type": "STRING",

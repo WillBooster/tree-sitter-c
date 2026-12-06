@@ -2121,8 +2121,9 @@ module.exports = Object.assign(
         _leading_empty_marker: ($) => prec.dynamic(30, $._table_marker_name),
         _after_empty_marker_call: ($) =>
           seq(
-            alias($._leading_empty_marker, $.macro_specifier),
+            repeat1(alias($._leading_empty_marker, $.macro_specifier)),
             alias($._visible_table_call, $.header_macro_invocation),
+            repeat($._declaration_directive),
             ';'
           ),
         _table_terminated_name: ($) => $.identifier,

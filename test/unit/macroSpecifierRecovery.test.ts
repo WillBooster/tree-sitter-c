@@ -2190,10 +2190,16 @@ test('retains a conditional before a table marker', async () => {
       ['', 'END(table)', 'UNUSED ITEM(zero) EMPTY'],
       ['', 'DECL(last);', 'UNUSED\nstatic_assert(1, "ok");\nEMPTY'],
       ['', 'DECL(last);', 'UNUSED\nstatic_assert(1, "a");\nstatic_assert(1, "b");\nEMPTY'],
+      ['', 'DECL(last);', 'UNUSED\nstatic_assert(1, "a");\nstatic_assert(1, "b");\nEMPTY WRAP_MARK'],
+      [
+        '',
+        'DECL(last)\n#line 60\n#if FLAG\n/* note */\n#endif\n;',
+        'UNUSED\nstatic_assert(1, "a");\nstatic_assert(1, "b");\nEMPTY WRAP_MARK',
+      ],
       ['', 'END(table)', 'UNUSED\nDECL(zero);\nEMPTY'],
     ] as const) {
       const tree = parser.parse(
-        `#define START(...)\n#define END(...)\n#define ITEM(n) extern int n;\n#define DECL(n) extern int n\n#define UNUSED\n#define EMPTY\nSTART(table)\n${group}\n${markers}\n${later}\n${close}\nint following(void) { return 0; }`
+        `#define START(...)\n#define END(...)\n#define ITEM(n) extern int n;\n#define DECL(n) extern int n\n#define UNUSED\n#define EMPTY\n#define WRAP_MARK\nSTART(table)\n${group}\n${markers}\n${later}\n${close}\nint following(void) { return 0; }`
       )!;
       try {
         expect(tree.rootNode.hasError).toBe(false);
@@ -2206,7 +2212,18 @@ test('retains a conditional before a table marker', async () => {
         if (close) {
           expect(
             tree.rootNode.descendantsOfType(['header_macro_invocation', 'call_expression']).map((node) => node.text)
-          ).toContain(close.replace(/;$/, ''));
+          ).toContain(close.split('\n')[0]!.replace(/;$/, ''));
+        }
+        if (markers.includes('WRAP_MARK')) {
+          expect(tree.rootNode.descendantsOfType('macro_specifier').map((node) => node.text)).toContain('WRAP_MARK');
+        }
+        if (close.includes('#line 60')) {
+          expect(tree.rootNode.descendantsOfType('preproc_call').some((node) => node.text.trim() === '#line 60')).toBe(
+            true
+          );
+          expect(
+            tree.rootNode.descendantsOfType('preproc_if').some((node) => node.text === '#if FLAG\n/* note */\n#endif')
+          ).toBe(true);
         }
         if (markers.includes('ITEM(zero)')) {
           expect(tree.rootNode.descendantsOfType('header_macro_invocation').map((node) => node.text)).toContain(
