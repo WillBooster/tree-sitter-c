@@ -16,6 +16,32 @@ const typeCases: [string, string, string][] = [
   ['Alias const', 'type_identifier', 'Alias'],
 ];
 
+test('keeps conditional macro suffixes and the following function separate', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const group = '#if FLAG\nATTR\n#else\nC23_ATTR\n#endif';
+  const tree = parser.parse(`#define DECL(name, ...) int name
+#define ATTR __attribute__((unused))
+#define C23_ATTR [[maybe_unused]]
+DECL(last, 1)
+${group}
+#line 60
+;
+int following(void) { return 0; }
+`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const call = tree.rootNode.descendantsOfType('header_macro_invocation')[0];
+    expect(call?.text).toBe('DECL(last, 1)');
+    expect(call?.childForFieldName('arguments')?.text).toBe('(last, 1)');
+    expect(tree.rootNode.descendantsOfType('preproc_if')[0]?.text).toBe(group);
+    expect(tree.rootNode.descendantsOfType('function_definition')[0]?.text).toBe('int following(void) { return 0; }');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('keeps a same-line declaration after a macro with a keyword argument', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

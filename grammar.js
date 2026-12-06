@@ -198,8 +198,9 @@ module.exports = Object.assign(
       name: 'c',
       nameRoles: {
         identifiers: ['identifier', 'type_identifier', 'preproc_arg'],
-        fileRoles: ['objectMacro', 'functionMacro', 'terminatedMacro'],
+        fileRoles: ['objectMacro', 'suffixObjectMacro', 'functionMacro', 'terminatedMacro'],
         guardedUses: [
+          '_known_suffix_marker',
           '_visible_annotation_name',
           '_known_post_type_name',
           '_table_marker_name',
@@ -224,6 +225,7 @@ module.exports = Object.assign(
             '_type_name_specifier',
             '_annotation_type_specifier',
           ],
+          suffixObjectMacro: ['_known_suffix_marker'],
           objectMacro: ['_table_marker_name', '_known_parameter_marker', '_known_parameter_initial'],
           functionMacro: [
             '_table_function_name',
@@ -272,7 +274,7 @@ module.exports = Object.assign(
           })),
           { rule: 'enumerator', role: 'value', field: 'name' },
           { rule: '_empty_preproc_def', field: 'name', role: 'objectMacro' },
-          { rule: '_valued_preproc_def', field: 'name', fileScope: true },
+          { rule: '_valued_preproc_def', field: 'name', role: 'suffixObjectMacro' },
           { rule: '_preproc_undef_directive', field: 'argument', fileScope: true },
           { rule: '_ordinary_preproc_function_def', role: 'functionMacro', field: 'name' },
           { rule: '_terminated_preproc_function_def', role: 'terminatedMacro', field: 'name' },
@@ -325,6 +327,7 @@ module.exports = Object.assign(
 
       conflicts: ($) => [
         [$._leading_known_table_name, $._raw_known_table_name, $._visible_table_call],
+        [$._known_suffix_marker, $._table_marker_name],
         [$._standalone_header_marker, $._table_marker_name],
         [$._after_empty_marker_call],
         [$._standalone_header_marker, $._table_marker_name, $.type_specifier, $.macro_specifier],
@@ -2133,7 +2136,7 @@ module.exports = Object.assign(
         _independent_known_table_call: ($) =>
           seq(
             alias($._independent_known_table_invocation, $.header_macro_invocation),
-            repeat(choice($._declarator_suffix_directive, declaratorSuffixItem())),
+            repeat(choice($._known_call_suffix_directive, knownCallSuffixItem())),
             ';'
           ),
         _table_marker_name: ($) => field('name', $.identifier),
@@ -2142,7 +2145,7 @@ module.exports = Object.assign(
           const marker = alias($._leading_empty_marker, $.macro_specifier);
           const directive = $._declaration_directive;
           const call = alias($._visible_table_call, $.header_macro_invocation);
-          const terminated = seq(call, repeat(choice($._declarator_suffix_directive, declaratorSuffixItem())), ';');
+          const terminated = seq(call, repeat(choice($._known_call_suffix_directive, knownCallSuffixItem())), ';');
           return prec.right(seq(marker, repeat(choice(marker, directive, terminated)), terminated));
         },
         _table_terminated_name: ($) => $.identifier,
@@ -2608,6 +2611,18 @@ module.exports = Object.assign(
           () => choice(sym('_declarator_suffix_directive'), declaratorSuffixItem()),
           -1
         ),
+        ...preprocIf(
+          '_in_known_call_suffix',
+          () => choice(sym('_known_call_suffix_directive'), knownCallSuffixItem()),
+          -1
+        ),
+        _known_suffix_marker: ($) => field('name', $.identifier),
+        _known_call_suffix_directive: ($) =>
+          choice(
+            $._nonconditional_directive,
+            alias(sym('preproc_if_in_known_call_suffix'), sym('preproc_if')),
+            alias(sym('preproc_ifdef_in_known_call_suffix'), sym('preproc_ifdef'))
+          ),
         _declarator_suffix_directive: ($) =>
           choice(
             $._nonconditional_directive,
@@ -5521,6 +5536,13 @@ function declaratorList(item) {
 
 function declaratorSuffixItem() {
   return choice(sym('attribute_specifier'), sym('attribute_declaration'), sym('gnu_asm_expression'));
+}
+
+function knownCallSuffixItem() {
+  return choice(
+    declaratorSuffixItem(),
+    alias(choice(sym('_known_suffix_marker'), sym('_table_marker_name')), sym('macro_specifier'))
+  );
 }
 
 function declarationDirectiveTail() {
