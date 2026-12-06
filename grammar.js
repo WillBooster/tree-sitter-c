@@ -2135,7 +2135,7 @@ module.exports = Object.assign(
             seq(
               seq(call, optional(alias(token(/\r\n?|\n\r?/), '\n')), repeat(gap)),
               choice(
-                seq(repeat(choice(call, gap, ordinary)), marker),
+                seq(repeat(choice(call, gap, ordinary)), marker, repeat(item), group),
                 seq(
                   repeat(choice(call, gap, prefixOrdinary)),
                   group,
@@ -2143,8 +2143,6 @@ module.exports = Object.assign(
                   marker
                 )
               ),
-              repeat(item),
-              group,
               repeat(seq(repeat(item), group))
             )
           );

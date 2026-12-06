@@ -2180,16 +2180,31 @@ test('retains a conditional before a table marker', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   const group = '#if EXTRA\ntypedef int count_t;\n#else\nstruct Forward;\n#endif';
-  const tree = parser.parse(
-    `#define START(...)\n#define END(...)\n#define ITEM(n) extern int n;\n#define UNUSED\nSTART(table)\n${group}\nUNUSED\n#if FLAG\nITEM(one)\n#endif\nEND(table)\nint following(void) { return 0; }`
-  )!;
   try {
-    expect(tree.rootNode.hasError).toBe(false);
-    expect(tree.rootNode.descendantsOfType('preproc_if')[0]?.text).toBe(group);
-    expect(tree.rootNode.descendantsOfType('header_macro_invocation').map((node) => node.text)).toContain('ITEM(one)');
-    expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void) { return 0; }');
+    for (const [later, close] of [
+      ['#if FLAG\nITEM(one)\n#endif', 'END(table)'],
+      ['', 'END(table)'],
+      ['', ''],
+    ] as const) {
+      const tree = parser.parse(
+        `#define START(...)\n#define END(...)\n#define ITEM(n) extern int n;\n#define UNUSED\nSTART(table)\n${group}\nUNUSED\n${later}\n${close}\nint following(void) { return 0; }`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.descendantsOfType('preproc_if')[0]?.text).toBe(group);
+        if (later) {
+          expect(tree.rootNode.descendantsOfType('header_macro_invocation').map((node) => node.text)).toContain(
+            'ITEM(one)'
+          );
+        }
+        const definition = tree.rootNode.descendantsOfType('function_definition').at(-1);
+        expect(definition?.childForFieldName('declarator')?.text).toBe('following(void)');
+        expect(definition?.childForFieldName('body')?.text).toBe('{ return 0; }');
+      } finally {
+        tree.delete();
+      }
+    }
   } finally {
-    tree.delete();
     parser.delete();
   }
 });
