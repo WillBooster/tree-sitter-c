@@ -73,6 +73,9 @@ enum TokenType {
     SHARED_PARAMETERS_START,
     WORD_MACRO_CONTEXT,
     WORD_TYPE_NAME,
+    VALUE_GROUP_OPEN,
+    GROUPED_TYPE_NAME,
+    GROUPED_CALL_NAME,
     TOKEN_COUNT
 };
 
@@ -114,6 +117,9 @@ static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_line_marker_block(TSLexer *lexer);
+static bool indexed_name_valid(const bool *valid_symbols);
+static TSSymbol indexed_name_symbol(const CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool scan_parenthesis_start(const WordLists *lists, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_block_marker_line(TSLexer *lexer);
 static bool scan_block_call_line(TSLexer *lexer);
 static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, const TSLexerCheckpoint *line_end);
@@ -271,12 +277,12 @@ static bool scan_old_style_body_semicolon(TSLexer *lexer, EmptyDirectives *state
 }
 
 static inline bool can_start_spaced_c_token(uint32_t c, const EmptyDirectives *state, const bool *valid_symbols) {
-    if (c == '(') return valid_symbols[SHARED_PARAMETERS_START] || valid_symbols[MACRO_WORDS_OPEN];
+    if (c == '(') return valid_symbols[SHARED_PARAMETERS_START] || valid_symbols[MACRO_WORDS_OPEN] || valid_symbols[VALUE_GROUP_OPEN];
     if (c == '{') return valid_symbols[LINE_MARKER_BLOCK_START];
     if (c == '#') return state->directive_starts.count > 0;
     if (c == '[') return valid_symbols[BRACED_MACRO_TYPE_START];
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
-    return valid_symbols[WORD_TYPE_NAME] || (valid_symbols[TABLE_ROW_NAME] && c >= 'A' && c <= 'Z') || any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
+    return indexed_name_valid(valid_symbols) || (valid_symbols[TABLE_ROW_NAME] && c >= 'A' && c <= 'Z') || any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)c)) ||
         (c == '_' && valid_symbols[PRAGMA_OPERATOR] && state->pragmas) || starts_marked_pointer((int32_t)c, valid_symbols);
 }
@@ -341,18 +347,7 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
 }
 
 static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, const TSLexerCheckpoint *line_end) {
-    if (!consumed_backslash && lexer->lookahead == '(' && valid_symbols[SHARED_PARAMETERS_START]) {
-        lexer->mark_end(lexer);
-        lexer->result_symbol = SHARED_PARAMETERS_START;
-        return true;
-    }
-    if (!consumed_backslash && lexer->lookahead == '(' && valid_symbols[MACRO_WORDS_OPEN] &&
-        word_list_at(&scanner->word_lists, lexer, false) == WORD_LIST_HEADER) {
-        lexer->result_symbol = MACRO_WORDS_OPEN;
-        lexer->advance(lexer, false);
-        lexer->mark_end(lexer);
-        return true;
-    }
+    if (!consumed_backslash && lexer->lookahead == '(' && scan_parenthesis_start(&scanner->word_lists, lexer, valid_symbols)) return true;
     if (!consumed_backslash && lexer->lookahead == '#' && valid_symbols[CONDITIONAL_SIGNATURES_START]) {
         TSLexerCheckpoint start;
         lexer->get_checkpoint(lexer, &start);
@@ -365,6 +360,22 @@ static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const b
     if (!consumed_backslash && lexer->lookahead == '{' && valid_symbols[LINE_MARKER_BLOCK_START]) return scan_line_marker_block(lexer);
     const TSLexerCheckpoint *header_line = lexer->lookahead >= 'A' && lexer->lookahead <= 'Z' ? line_end : NULL;
     return scan_declaration_tokens(scanner, lexer, valid_symbols, consumed_backslash, header_line);
+}
+
+static bool scan_parenthesis_start(const WordLists *lists, TSLexer *lexer, const bool *valid_symbols) {
+    if (valid_symbols[SHARED_PARAMETERS_START]) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = SHARED_PARAMETERS_START;
+        return true;
+    }
+    if (!valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[VALUE_GROUP_OPEN]) return false;
+    WordListKind kind = word_list_at(lists, lexer, false);
+    if (kind == WORD_LIST_HEADER && valid_symbols[MACRO_WORDS_OPEN]) lexer->result_symbol = MACRO_WORDS_OPEN;
+    else if (kind == WORD_LIST_VALUE && valid_symbols[VALUE_GROUP_OPEN]) lexer->result_symbol = VALUE_GROUP_OPEN;
+    else return false;
+    lexer->advance(lexer, false);
+    lexer->mark_end(lexer);
+    return true;
 }
 
 static bool scan_line_marker_block(TSLexer *lexer) {
@@ -406,7 +417,7 @@ static bool active_token_can_start(EmptyDirectives *state, int32_t peeked, const
         (any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
          (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
          (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state)));
-    return ident || (valid_symbols[WORD_TYPE_NAME] && starts_macro_scan(peeked, false)) || (peeked == '(' && (valid_symbols[SHARED_PARAMETERS_START] || valid_symbols[MACRO_WORDS_OPEN])) || (valid_symbols[TABLE_ROW_NAME] && peeked >= 'A' && peeked <= 'Z') || (peeked == '{' && valid_symbols[LINE_MARKER_BLOCK_START]) || (peeked == '#' && empty_directives_has_directives(state)) ||
+    return ident || ((indexed_name_valid(valid_symbols)) && starts_macro_scan(peeked, false)) || (peeked == '(' && (valid_symbols[SHARED_PARAMETERS_START] || valid_symbols[MACRO_WORDS_OPEN] || valid_symbols[VALUE_GROUP_OPEN])) || (valid_symbols[TABLE_ROW_NAME] && peeked >= 'A' && peeked <= 'Z') || (peeked == '{' && valid_symbols[LINE_MARKER_BLOCK_START]) || (peeked == '#' && empty_directives_has_directives(state)) ||
         (peeked == '[' && valid_symbols[BRACED_MACRO_TYPE_START]);
 }
 
@@ -445,8 +456,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 57, "update the extras mask and scanner dispatch when changing external tokens");
-    return !valid_symbols[WORD_TYPE_NAME] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 60, "update the extras mask and scanner dispatch when changing external tokens");
+    return !indexed_name_valid(valid_symbols) && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -670,9 +681,10 @@ static bool skip_directive_line(EmptyDirectives *state, TSLexer *lexer) {
 static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, const TSLexerCheckpoint *header_line) {
     EmptyDirectives *state = scanner_directives(scanner);
     int32_t c = lexer->lookahead;
-    if (valid_symbols[WORD_TYPE_NAME] && word_list_at(&scanner->word_lists, lexer, true) == WORD_LIST_TYPE) {
+    TSSymbol name_symbol = indexed_name_symbol(scanner, lexer, valid_symbols);
+    if (name_symbol && valid_symbols[name_symbol]) {
         MacroName name = {0};
-        lexer->result_symbol = WORD_TYPE_NAME;
+        lexer->result_symbol = name_symbol;
         return scan_macro_name_from(lexer, &name, false);
     }
     if (valid_symbols[TABLE_ROW_NAME] && c >= 'A' && c <= 'Z' && scan_directive_argument_span(&scanner->table_rows, lexer, TABLE_ROW_NAME, true)) return true;
@@ -715,6 +727,20 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
     }
     if (consumed_backslash) return false;
     return scan_preproc_tokens(state, lexer, valid_symbols);
+}
+
+static bool indexed_name_valid(const bool *valid_symbols) {
+    return valid_symbols[WORD_TYPE_NAME] || valid_symbols[GROUPED_CALL_NAME] || valid_symbols[GROUPED_TYPE_NAME];
+}
+
+static TSSymbol indexed_name_symbol(const CScanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    if (!indexed_name_valid(valid_symbols)) return 0;
+    switch (word_list_at(&scanner->word_lists, lexer, true)) {
+        case WORD_LIST_TYPE: return WORD_TYPE_NAME;
+        case WORD_LIST_EXPRESSION: return GROUPED_CALL_NAME;
+        case WORD_LIST_EXPRESSION_TYPE: return GROUPED_TYPE_NAME;
+        default: return 0;
+    }
 }
 
 static bool scan_argument_bounds(const EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, TSSymbol argument, bool valid) {

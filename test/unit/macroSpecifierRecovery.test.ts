@@ -107,6 +107,30 @@ test('retains nested calls inside a word-list macro used as a type', async () =>
   }
 });
 
+test('keeps grouped callback calls and typedef casts in macro type declarations', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(`#define RESULT(expr) __typeof__(expr)
+typedef int Amount;
+int units, fee, (*convert)(int);
+static RESULT((fee) + (convert)(units)) total;
+static RESULT((fee) + (Amount)(units)) credit;
+`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const declarations = tree.rootNode.descendantsOfType('declaration').slice(-2);
+    expect(declarations.map((node) => node.childForFieldName('declarator')?.text)).toEqual(['total', 'credit']);
+    const [call, cast] = declarations.map((node) =>
+      node.childForFieldName('type')?.childForFieldName('arguments')?.firstNamedChild?.childForFieldName('right')
+    );
+    expect(call?.childForFieldName('function')?.text).toBe('(convert)');
+    expect(cast?.childForFieldName('type')?.text).toBe('Amount');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('keeps called macro suffix arguments before directives', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

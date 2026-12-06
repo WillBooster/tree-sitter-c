@@ -208,6 +208,7 @@ module.exports = Object.assign(
         ],
         fileRoleGroups: { callableSuffix: ['objectMacro', 'suffixObjectMacro', 'literalAttribute', 'functionMacro'] },
         guardedUses: [
+          '_visible_cast_type',
           '_joined_suffix_callee',
           '_literal_suffix_callee',
           '_empty_suffix_callee',
@@ -240,6 +241,7 @@ module.exports = Object.assign(
             '_literal_attribute_tail',
           ],
           type: [
+            '_visible_cast_type',
             '_confirmed_type',
             '_confirmed_parameter_macro_case_type',
             '_parameter_annotation_type',
@@ -829,6 +831,7 @@ module.exports = Object.assign(
         [sym('_header_bracket_base'), sym('_visible_terminated_name')],
         [sym('type_specifier'), sym('_shared_old_style_parameters')],
         [sym('parameter_list'), sym('_shared_old_style_parameters')],
+        [sym('_visible_cast_type'), sym('expression')],
         [$.header_macro_invocation, $._header_run_invocation],
         [$._standalone_header_marker, $.concatenated_string],
         [$._standalone_header_marker, $.expression],
@@ -2305,6 +2308,9 @@ module.exports = Object.assign(
         sym('_shared_parameters_start'),
         sym('_word_macro_context'),
         sym('_word_type_name'),
+        sym('_value_group_open'),
+        sym('_grouped_type_name'),
+        sym('_grouped_call_name'),
       ],
 
       mergeableExternals: () => [
@@ -2399,7 +2405,12 @@ module.exports = Object.assign(
         translation_unit: ($) => repeat($._top_level_item),
 
         header_macro_invocation: ($) =>
-          choice(sym('_word_list_macro'), headerInvocation($, $._header_macro_name, -10), $._table_row_call),
+          choice(
+            sym('_grouped_macro_invocation'),
+            sym('_word_list_macro'),
+            headerInvocation($, $._header_macro_name, -10),
+            $._table_row_call
+          ),
         _table_row_call: ($) =>
           seq(
             field('name', alias(sym('_table_row_name'), $.identifier)),
@@ -2419,7 +2430,8 @@ module.exports = Object.assign(
         _known_header_macro_name: ($) => $.identifier,
         _terminated_header_macro_name: ($) => $.identifier,
         _header_run_name: ($) => choice($._known_header_macro_name, $._terminated_header_macro_name, $.identifier),
-        _header_run_invocation: ($) => choice(headerInvocation($, $._header_run_name, 1), $._table_row_call),
+        _header_run_invocation: ($) =>
+          choice(sym('_grouped_macro_invocation'), headerInvocation($, $._header_run_name, 1), $._table_row_call),
         _header_terminated_invocation: ($) => headerInvocation($, $._terminated_header_macro_name, 1),
         _header_variadic_statement: ($) => seq(alias($._header_variadic_call, $.call_expression), ';'),
         _header_empty_statement: () => prec.dynamic(35, ';'),
@@ -5108,7 +5120,22 @@ module.exports = Object.assign(
         },
 
         cast_expression: ($) =>
-          prec(PREC.CAST, seq('(', field('type', $.type_descriptor), ')', field('value', $.expression))),
+          prec(
+            PREC.CAST,
+            seq(
+              choice(
+                seq('(', field('type', $.type_descriptor)),
+                seq(
+                  alias(sym('_value_group_open'), '('),
+                  field('type', alias(sym('_visible_cast_name'), $.type_descriptor))
+                )
+              ),
+              ')',
+              field('value', $.expression)
+            )
+          ),
+        _visible_cast_name: () => field('type', sym('_visible_cast_type')),
+        _visible_cast_type: ($) => $._type_identifier,
 
         type_descriptor: ($) => typeDescriptorRule($),
 
@@ -5180,7 +5207,16 @@ module.exports = Object.assign(
         call_expression: ($) =>
           prec(
             PREC.CALL,
-            seq(field('function', $.expression), field('arguments', alias(sym('_call_argument_list'), $.argument_list)))
+            choice(
+              seq(
+                field('function', $.expression),
+                field('arguments', alias(sym('_call_argument_list'), $.argument_list))
+              ),
+              seq(
+                field('function', alias(sym('_grouped_call_name'), $.identifier)),
+                field('arguments', alias(sym('_grouped_expression_arguments'), $.argument_list))
+              )
+            )
           ),
 
         builtin_available_expression: ($) =>
@@ -5370,6 +5406,12 @@ module.exports = Object.assign(
           ),
         argument_list: ($) =>
           choice(conditionalStringArgumentList($), macroAttributeArgumentList(sym('_call_operand'))),
+        _grouped_expression_arguments: ($) => seq('(', $.expression, ')'),
+        _grouped_macro_invocation: ($) =>
+          seq(
+            field('name', alias(sym('_grouped_call_name'), $.identifier)),
+            field('arguments', alias(sym('_grouped_expression_arguments'), $.argument_list))
+          ),
         _macro_initialized_declaration: ($) =>
           seq(field('type', $.primitive_type), field('declarator', $.init_declarator)),
         _explicit_macro_type_argument: ($) => typeDescriptorRule($, $._non_identifier_type_specifier),
@@ -5395,7 +5437,11 @@ module.exports = Object.assign(
           choice('static', 'constexpr', 'register', 'thread_local', '_Thread_local', '__thread'),
 
         parenthesized_expression: ($) =>
-          seq('(', choice($.compound_statement, guardedLogicalEdges(choice($.expression, $.comma_expression))), ')'),
+          seq(
+            choice('(', alias(sym('_value_group_open'), '(')),
+            choice($.compound_statement, guardedLogicalEdges(choice($.expression, $.comma_expression))),
+            ')'
+          ),
 
         initializer_list: ($) => seq('{', optional($._initializer_sequence), '}'),
 
@@ -5642,6 +5688,10 @@ module.exports = Object.assign(
         macro_type_specifier: ($) =>
           choice(
             sym('_word_list_macro_type'),
+            seq(
+              field('name', alias(sym('_grouped_type_name'), $.identifier)),
+              field('arguments', alias(sym('_grouped_expression_arguments'), $.argument_list))
+            ),
             prec.dynamic(
               -1,
               seq(
