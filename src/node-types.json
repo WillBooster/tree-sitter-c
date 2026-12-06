@@ -553,6 +553,14 @@
           "named": true
         },
         {
+          "type": "call_expression",
+          "named": true
+        },
+        {
+          "type": "macro_specifier",
+          "named": true
+        },
+        {
           "type": "ms_call_modifier",
           "named": true
         },

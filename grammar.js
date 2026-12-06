@@ -313,6 +313,9 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._abstract_annotation_group],
+        [$._known_parameter_initial, $._known_post_type_name],
+        [$._known_parameter_marker, $._known_post_type_name],
         [sym('preproc_elifdef_in_table'), $._header_preproc_item],
         [sym('preproc_elif_in_table'), sym('preproc_elif_in_header')],
         [sym('preproc_elifdef_in_table'), sym('preproc_elifdef_in_header')],
@@ -3818,19 +3821,28 @@ module.exports = Object.assign(
               ),
               gap,
               optional(field('declarator', $._abstract_declarator)),
-              repeat(
-                seq(
-                  choice(
-                    $.attribute_specifier,
-                    alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'))
-                  ),
-                  gap
-                )
-              ),
+              repeat(choice(seq($.attribute_specifier, gap), $._abstract_annotation_group)),
               gap
             )
           );
         },
+        _abstract_annotation_group: ($) =>
+          prec.right(
+            seq(
+              alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group')),
+              repeat($._nonconditional_directive),
+              repeat(
+                seq(
+                  choice(
+                    alias($._known_post_type_call, $.call_expression),
+                    alias($._known_parameter_initial, $.macro_specifier),
+                    alias($._known_parameter_marker, $.macro_specifier)
+                  ),
+                  repeat($._nonconditional_directive)
+                )
+              )
+            )
+          ),
         attributed_statement: ($) =>
           seq(repeat1($.attribute_declaration), alias($._attributed_body_statement, $.statement)),
 
@@ -5066,7 +5078,19 @@ function abstractPointerDeclaratorRule($, declarator) {
             $.attribute_specifier,
             prec(-1, $.ms_call_modifier),
             $._nonconditional_directive,
-            alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'))
+            alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group')),
+            prec.dynamic(
+              8,
+              seq(
+                alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group')),
+                repeat(sym('_nonconditional_directive')),
+                choice(
+                  alias(sym('_known_post_type_call'), sym('call_expression')),
+                  alias(sym('_known_parameter_initial'), sym('macro_specifier')),
+                  alias(sym('_known_parameter_marker'), sym('macro_specifier'))
+                )
+              )
+            )
           )
         ),
         field('declarator', optional(declarator)),

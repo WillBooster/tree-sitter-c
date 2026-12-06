@@ -1859,6 +1859,31 @@ test('retains conditional annotations after abstract parameter declarators', asy
   }
 });
 
+test('retains trailing annotations on abstract parameter groups', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const declarator of ['(*)(int)', '[2]']) {
+      for (const directive of ['', '#line 30\n']) {
+        const tree = parser.parse(
+          `typedef int WORD;\n#define OUT\n#define OPT\n#define TAIL(x)\nvoid f(WORD ${declarator}\n#if FLAG\nOUT\n#else\nOPT\n#endif\n${directive}TAIL(2), int next);`
+        )!;
+        try {
+          expect(tree.rootNode.hasError).toBe(false);
+          const parameters = tree.rootNode.descendantsOfType('parameter_declaration');
+          expect(parameters[0]?.childForFieldName('declarator')?.text).toBe(declarator);
+          expect(parameters[0]?.descendantsOfType('call_expression')[0]?.text).toBe('TAIL(2)');
+          expect(parameters.at(-1)?.childForFieldName('declarator')?.text).toBe('next');
+        } finally {
+          tree.delete();
+        }
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('retains known call annotations inside conditional parameter groups', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

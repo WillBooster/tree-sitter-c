@@ -24484,6 +24484,63 @@
                     },
                     "named": true,
                     "value": "preproc_parameter_group"
+                  },
+                  {
+                    "type": "PREC_DYNAMIC",
+                    "value": 8,
+                    "content": {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_parameter_modifier_group"
+                          },
+                          "named": true,
+                          "value": "preproc_parameter_group"
+                        },
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_nonconditional_directive"
+                          }
+                        },
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_known_post_type_call"
+                              },
+                              "named": true,
+                              "value": "call_expression"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_known_parameter_initial"
+                              },
+                              "named": true,
+                              "value": "macro_specifier"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_known_parameter_marker"
+                              },
+                              "named": true,
+                              "value": "macro_specifier"
+                            }
+                          ]
+                        }
+                      ]
+                    }
                   }
                 ]
               }
@@ -24591,6 +24648,63 @@
                     },
                     "named": true,
                     "value": "preproc_parameter_group"
+                  },
+                  {
+                    "type": "PREC_DYNAMIC",
+                    "value": 8,
+                    "content": {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_parameter_modifier_group"
+                          },
+                          "named": true,
+                          "value": "preproc_parameter_group"
+                        },
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_nonconditional_directive"
+                          }
+                        },
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_known_post_type_call"
+                              },
+                              "named": true,
+                              "value": "call_expression"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_known_parameter_initial"
+                              },
+                              "named": true,
+                              "value": "macro_specifier"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_known_parameter_marker"
+                              },
+                              "named": true,
+                              "value": "macro_specifier"
+                            }
+                          ]
+                        }
+                      ]
+                    }
                   }
                 ]
               }
@@ -32861,32 +32975,27 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SEQ",
+                "type": "CHOICE",
                 "members": [
                   {
-                    "type": "CHOICE",
+                    "type": "SEQ",
                     "members": [
                       {
                         "type": "SYMBOL",
                         "name": "attribute_specifier"
                       },
                       {
-                        "type": "ALIAS",
+                        "type": "REPEAT",
                         "content": {
                           "type": "SYMBOL",
-                          "name": "_parameter_modifier_group"
-                        },
-                        "named": true,
-                        "value": "preproc_parameter_group"
+                          "name": "_nonconditional_directive"
+                        }
                       }
                     ]
                   },
                   {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_nonconditional_directive"
-                    }
+                    "type": "SYMBOL",
+                    "name": "_abstract_annotation_group"
                   }
                 ]
               }
@@ -32901,6 +33010,78 @@
           ]
         }
       ]
+    },
+    "_abstract_annotation_group": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_parameter_modifier_group"
+            },
+            "named": true,
+            "value": "preproc_parameter_group"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_nonconditional_directive"
+            }
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_known_post_type_call"
+                      },
+                      "named": true,
+                      "value": "call_expression"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_known_parameter_initial"
+                      },
+                      "named": true,
+                      "value": "macro_specifier"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_known_parameter_marker"
+                      },
+                      "named": true,
+                      "value": "macro_specifier"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_nonconditional_directive"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     "attributed_statement": {
       "type": "SEQ",
@@ -40391,6 +40572,17 @@
     }
   ],
   "conflicts": [
+    [
+      "_abstract_annotation_group"
+    ],
+    [
+      "_known_parameter_initial",
+      "_known_post_type_name"
+    ],
+    [
+      "_known_parameter_marker",
+      "_known_post_type_name"
+    ],
     [
       "preproc_elifdef_in_table",
       "_header_preproc_item"

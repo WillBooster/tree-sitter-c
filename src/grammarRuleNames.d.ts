@@ -30,6 +30,7 @@ export type GrammarRuleName =
   | '__conditional_parameters_path_5_6'
   | '__conditional_parameters_path_6_1'
   | '__conditional_parameters_path_6_6'
+  | '_abstract_annotation_group'
   | '_abstract_declarator'
   | '_annotation_pp_arguments'
   | '_annotation_type_specifier'
