@@ -829,6 +829,7 @@ module.exports = Object.assign(
         [sym('_header_bracket_base'), sym('_visible_terminated_name')],
         [sym('type_specifier'), sym('_shared_old_style_parameters')],
         [sym('parameter_list'), sym('_shared_old_style_parameters')],
+        [sym('_confirmed_type'), sym('expression')],
         [$.header_macro_invocation, $._header_run_invocation],
         [$._standalone_header_marker, $.concatenated_string],
         [$._standalone_header_marker, $.expression],
@@ -2305,6 +2306,7 @@ module.exports = Object.assign(
         sym('_shared_parameters_start'),
         sym('_word_macro_context'),
         sym('_word_type_name'),
+        sym('_value_group_open'),
       ],
 
       mergeableExternals: () => [
@@ -5108,7 +5110,21 @@ module.exports = Object.assign(
         },
 
         cast_expression: ($) =>
-          prec(PREC.CAST, seq('(', field('type', $.type_descriptor), ')', field('value', $.expression))),
+          prec(
+            PREC.CAST,
+            seq(
+              choice(
+                seq('(', field('type', $.type_descriptor)),
+                seq(
+                  alias(sym('_value_group_open'), '('),
+                  field('type', alias(sym('_visible_cast_name'), $.type_descriptor))
+                )
+              ),
+              ')',
+              field('value', $.expression)
+            )
+          ),
+        _visible_cast_name: ($) => field('type', $._confirmed_type),
 
         type_descriptor: ($) => typeDescriptorRule($),
 
@@ -5395,7 +5411,11 @@ module.exports = Object.assign(
           choice('static', 'constexpr', 'register', 'thread_local', '_Thread_local', '__thread'),
 
         parenthesized_expression: ($) =>
-          seq('(', choice($.compound_statement, guardedLogicalEdges(choice($.expression, $.comma_expression))), ')'),
+          seq(
+            choice('(', alias(sym('_value_group_open'), '(')),
+            choice($.compound_statement, guardedLogicalEdges(choice($.expression, $.comma_expression))),
+            ')'
+          ),
 
         initializer_list: ($) => seq('{', optional($._initializer_sequence), '}'),
 

@@ -408,6 +408,7 @@ export type GrammarRuleName =
   | '_variadic_macro_type_specifier'
   | '_visible_annotation_call'
   | '_visible_annotation_name'
+  | '_visible_cast_name'
   | '_visible_return_name'
   | '_visible_table_call'
   | '_visible_terminated_name'
