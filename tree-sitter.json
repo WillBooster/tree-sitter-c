@@ -23,6 +23,7 @@
         "src/directiveBuffer.h",
         "src/gnuRawString.h",
         "src/tableRows.h",
+        "src/wordMacros.h",
         "src/markedPointer.h"
       ]
     }

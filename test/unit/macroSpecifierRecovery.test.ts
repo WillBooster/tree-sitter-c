@@ -74,7 +74,7 @@ test('retains conditional function signatures, their shared body and parameter s
   const signatures = '#ifdef X\nint f(int T)\n#else\nint f(long T)\n#endif';
   const body = '{ return sizeof(T); }';
   const tree = parser.parse(
-    `typedef int T;\n${signatures}\n${body}\nint g(void)\n#if Y\n#error disabled\n#else\n${body}\n#endif`
+    `typedef int T;\n${signatures}\n#pragma pack()\n#ifdef FLAGS\n#endif\n${body}\nint g(void)\n#if Y\n#error disabled\n#else\n${body}\n#endif`
   )!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
@@ -83,6 +83,24 @@ test('retains conditional function signatures, their shared body and parameter s
     expect(shared?.childForFieldName('body')?.text).toBe(body);
     expect(shared?.descendantsOfType('sizeof_expression')[0]?.childForFieldName('value')?.text).toBe('(T)');
     expect(guarded?.descendantsOfType('sizeof_expression')[0]?.childForFieldName('type')?.text).toBe('T');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test('retains nested calls inside a word-list macro used as a type', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const argumentsText = '(read property(1) write property(2))';
+  const tree = parser.parse(`static FLAGS${argumentsText} record;`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const declaration = tree.rootNode.namedChild(0);
+    expect(declaration?.childForFieldName('declarator')?.text).toBe('record');
+    const args = declaration?.childForFieldName('type')?.childForFieldName('arguments');
+    expect(args?.text).toBe(argumentsText);
+    expect(args?.descendantsOfType('call_expression').map((call) => call.text)).toEqual(['property(1)', 'property(2)']);
   } finally {
     tree.delete();
     parser.delete();

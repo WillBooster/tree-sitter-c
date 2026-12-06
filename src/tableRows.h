@@ -38,27 +38,55 @@ static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, DirectiveSpan 
 typedef struct {
     DirectiveSpans open;
     DirectiveSpans *groups;
-    uint32_t closed;
+    uint32_t closed, last_code_end, directive_end;
 } SignatureGroups;
 
-static void record_signature_group(SignatureGroups *index, EmptyDirectives *directives, TSLexer *lexer, int32_t first) {
-    if (index->closed && first == '{') {
-        DirectiveSpan *group = &index->groups->items[index->closed - 1];
-        group->end = group->start + 1;
-    }
-    index->closed = 0;
-    if (first != '#' || !empty_directives_at_start(directives, lexer)) return;
+static bool scan_signature_attribute(TSLexer *lexer) {
+    if (lexer->lookahead == '[') return function_macro_modifier_balanced(lexer, '[', ']', NULL);
+    if (lexer->lookahead != '_' && lexer->lookahead != 'a') return false;
+    char word[24] = {0};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+    if (!scan_macro_name_from(lexer, &name, false) || !name.ascii) return false;
+    static const char *const names[] = {"_Pragma", "__asm", "__asm__", "__attribute", "__attribute__", "__declspec", "asm"};
+    return function_macro_word_in(word, names, sizeof(names) / sizeof(names[0])) &&
+        scan_pragma_spacing(lexer) && lexer->lookahead == '(' && function_macro_modifier_balanced(lexer, '(', ')', NULL);
+}
+
+static void record_signature_directive(SignatureGroups *index, TSLexer *lexer) {
     TSLexerPosition start;
     lexer->get_position(lexer, &start);
     char word[10] = {0};
     uint32_t end = 0;
     if (!empty_directives_scan_word(lexer, word, sizeof word, &end)) return;
     if (strcmp(word, "endif") == 0 && index->open.count) {
-        index->closed = index->open.items[--index->open.count].start;
+        DirectiveSpan frame = index->open.items[--index->open.count];
+        index->closed = index->last_code_end > index->groups->items[frame.start - 1].start ? frame.start : frame.end;
     } else if (strcmp(word, "if") == 0 || strcmp(word, "ifdef") == 0 || strcmp(word, "ifndef") == 0) {
         directive_spans_push(index->groups, start.bytes, start.bytes);
-        directive_spans_push(&index->open, index->groups->count, 0);
+        directive_spans_push(&index->open, index->groups->count, index->closed);
+        index->closed = 0;
+    } else if (strcmp(word, "else") == 0 || strncmp(word, "elif", 4) == 0) {
+        index->closed = 0;
     }
+}
+
+static bool record_signature_group(SignatureGroups *index, EmptyDirectives *directives, TSLexer *lexer, int32_t first) {
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    if (position.bytes < index->directive_end) return false;
+    if (first == '#' && empty_directives_at_start(directives, lexer)) {
+        empty_directives_directive_end_after(directives, position.bytes, &index->directive_end);
+        record_signature_directive(index, lexer);
+        return false;
+    }
+    if (index->closed && scan_signature_attribute(lexer)) return true;
+    if (index->closed && first == '{') {
+        DirectiveSpan *group = &index->groups->items[index->closed - 1];
+        group->end = group->start + 1;
+    }
+    index->last_code_end = position.bytes + 1;
+    index->closed = 0;
+    return false;
 }
 
 static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *line, SignatureGroups *index, EmptyDirectives *directives) {
@@ -68,7 +96,10 @@ static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine 
         if (c == '\n' || c == '\r' || pragma_eof(lexer)) return true;
         if (!line->first) {
             line->first = c;
-            if (!index->open.failed && !index->groups->failed) record_signature_group(index, directives, lexer, c);
+            if (!index->open.failed && !index->groups->failed && record_signature_group(index, directives, lexer, c)) {
+                line->first = 0;
+                continue;
+            }
         }
         if (!scan_table_call(rows, lexer, &line->marker)) return false;
     }

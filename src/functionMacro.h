@@ -120,20 +120,6 @@ static inline bool scan_raw_macro_type_tail(TSLexer *lexer, const PragmaTrivia *
     return true;
 }
 
-static bool scan_macro_words_open(TSLexer *lexer) {
-    lexer->advance(lexer, false);
-    lexer->mark_end(lexer);
-    unsigned count = 0;
-    while (scan_pragma_spacing(lexer)) {
-        if (lexer->lookahead == ')') return count >= 3;
-        char word[64] = {0};
-        MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
-        if (!scan_macro_name_from(lexer, &name, false) || !name.ascii || function_macro_keyword(word)) return false;
-        count++;
-    }
-    return false;
-}
-
 static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols) {
     static const char *const anchors[] = {"__asm", "__asm__", "__attribute", "__attribute__", "asm"};
     enum { LOOKAHEAD_BUDGET = 128 };

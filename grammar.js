@@ -2303,6 +2303,8 @@ module.exports = Object.assign(
         sym('_conditional_signatures_start'),
         sym('_macro_words_open'),
         sym('_shared_parameters_start'),
+        sym('_word_macro_context'),
+        sym('_word_type_name'),
       ],
 
       mergeableExternals: () => [
@@ -2323,6 +2325,7 @@ module.exports = Object.assign(
       ],
 
       extras: ($) => [
+        sym('_word_macro_context'),
         sym('_table_rows_context'),
         sym('_directive_context'),
         sym('preproc_empty'),
@@ -2395,7 +2398,8 @@ module.exports = Object.assign(
       rules: {
         translation_unit: ($) => repeat($._top_level_item),
 
-        header_macro_invocation: ($) => choice(headerInvocation($, $._header_macro_name, -10), $._table_row_call),
+        header_macro_invocation: ($) =>
+          choice(sym('_word_list_macro'), headerInvocation($, $._header_macro_name, -10), $._table_row_call),
         _table_row_call: ($) =>
           seq(
             field('name', alias(sym('_table_row_name'), $.identifier)),
@@ -2843,15 +2847,23 @@ module.exports = Object.assign(
           ),
         // Filled from the completed grammar in prepareCGrammar.
         _header_extra_token_keyword: () => 'case',
-        _header_token_group: ($) =>
-          choice(
-            macroAttributeArgumentList($._header_token_argument),
-            seq(
-              alias(sym('_macro_words_open'), '('),
-              repeat1(alias(token(/[A-Za-z_][A-Za-z_0-9]*(?:[ \t\r\n\f\v]+[A-Za-z_][A-Za-z_0-9]*)*/), $.preproc_arg)),
-              ')'
-            )
+        _header_token_group: ($) => macroAttributeArgumentList($._header_token_argument),
+        _word_list_macro: ($) =>
+          seq(field('name', $.identifier), field('arguments', alias(sym('_word_list_arguments'), $.argument_list))),
+        _word_list_arguments: ($) =>
+          seq(
+            alias(sym('_macro_words_open'), '('),
+            repeat1(choice($.identifier, alias(sym('_word_list_call'), $.call_expression))),
+            ')'
           ),
+        _word_list_macro_type: ($) =>
+          seq(
+            field('name', alias(sym('_word_type_name'), $.identifier)),
+            field('arguments', alias(sym('_indexed_word_arguments'), $.argument_list))
+          ),
+        _indexed_word_arguments: ($) =>
+          seq('(', repeat1(choice($.identifier, alias(sym('_word_list_call'), $.call_expression))), ')'),
+        _word_list_call: ($) => seq(field('function', $.identifier), field('arguments', $.argument_list)),
         _header_other_group: ($) =>
           seq('[', optional($._header_token_argument), repeat(seq(',', optional($._header_token_argument))), ']'),
         _header_loose_delimiter: () => prec.dynamic(-50, alias(choice('{', '}', '[', ']'), sym('preproc_arg'))),
@@ -5261,6 +5273,15 @@ module.exports = Object.assign(
               alias(sym('preproc_if_in_function_signature'), sym('preproc_if')),
               alias(sym('preproc_ifdef_in_function_signature'), sym('preproc_ifdef'))
             ),
+            repeat(
+              choice(
+                sym('_declarator_suffix_directive'),
+                $.attribute_specifier,
+                $.attribute_declaration,
+                $.ms_declspec_modifier,
+                $.gnu_asm_expression
+              )
+            ),
             field('body', $.compound_statement)
           ),
         _conditional_function_signature: ($) =>
@@ -5611,13 +5632,16 @@ module.exports = Object.assign(
 
         _macro_type_name: ($) => $.identifier,
         macro_type_specifier: ($) =>
-          prec.dynamic(
-            -1,
-            seq(
-              field('name', choice($._macro_type_name, alias(VA_ARG_KEYWORDS, $.identifier))),
-              choice(
-                seq('(', field('type', $.type_descriptor), ')'),
-                field('arguments', alias($._raw_string_macro_type_arguments, $.argument_list))
+          choice(
+            sym('_word_list_macro_type'),
+            prec.dynamic(
+              -1,
+              seq(
+                field('name', choice($._macro_type_name, alias(VA_ARG_KEYWORDS, $.identifier))),
+                choice(
+                  seq('(', field('type', $.type_descriptor), ')'),
+                  field('arguments', alias($._raw_string_macro_type_arguments, $.argument_list))
+                )
               )
             )
           ),
