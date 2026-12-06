@@ -16698,8 +16698,34 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SYMBOL",
-                "name": "_declaration_modifiers"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_declaration_modifiers"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_parameter_modifier_group"
+                        },
+                        "named": true,
+                        "value": "preproc_parameter_group"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_nonconditional_directive"
+                    }
+                  }
+                ]
               }
             },
             {
@@ -17654,8 +17680,34 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SYMBOL",
-                "name": "_declaration_modifiers"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_declaration_modifiers"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_parameter_modifier_group"
+                        },
+                        "named": true,
+                        "value": "preproc_parameter_group"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_nonconditional_directive"
+                    }
+                  }
+                ]
               }
             },
             {
@@ -39295,6 +39347,12 @@
     }
   ],
   "conflicts": [
+    [
+      "_known_parameter_initial",
+      "_parameter_post_type_marker",
+      "type_specifier",
+      "macro_specifier"
+    ],
     [
       "_known_post_type_name",
       "_later_macro_call_expression",

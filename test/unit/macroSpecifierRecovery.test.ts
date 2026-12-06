@@ -1910,6 +1910,38 @@ test('retains post-type calls after ordinary and qualified types', async () => {
   }
 });
 
+test('retains leading call annotations after directive-separated qualifiers', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const prefix of ['const\n#line 20\n', '#if FLAG\nconst\n#else\nvolatile\n#endif\n']) {
+      for (const tail of ['value', '*']) {
+        const tree = parser.parse(
+          `typedef long WORD;\n#define IN(n)\n#define SIZE(n)\n#define OUT\nvoid f(\n${prefix}IN(1) OUT SIZE(2) WORD ${tail});`
+        )!;
+        try {
+          expect(tree.rootNode.hasError).toBe(false);
+          const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+          expect(parameter?.childForFieldName('type')?.text).toBe('WORD');
+          expect(parameter?.childForFieldName('declarator')?.text).toBe(tail);
+          expect(parameter?.descendantsOfType('call_expression').map((node) => node.text)).toEqual([
+            'IN(1)',
+            'SIZE(2)',
+          ]);
+          const directive = prefix.startsWith('const') ? 'preproc_call' : 'preproc_parameter_group';
+          expect(parameter?.descendantsOfType(directive)[0]?.text).toContain(
+            prefix.startsWith('const') ? '#line 20' : '#if FLAG'
+          );
+        } finally {
+          tree.delete();
+        }
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test.each([
   ['int', ''],
   ['int', ' *'],
