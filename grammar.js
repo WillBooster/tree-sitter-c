@@ -324,6 +324,28 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_table_marker_name'), sym('concatenated_string')],
+        [sym('_table_marker_name'), sym('type_specifier')],
+        [sym('_table_marker_name'), sym('type_specifier'), sym('expression')],
+        [
+          sym('_table_marker_name'),
+          sym('_annotation_type_specifier'),
+          sym('type_specifier'),
+          sym('expression'),
+          sym('macro_specifier'),
+        ],
+        [
+          sym('_table_marker_name'),
+          sym('_table_terminated_name'),
+          sym('_table_function_name'),
+          sym('_header_macro_name'),
+          sym('type_specifier'),
+          sym('expression'),
+          sym('_macro_type_name'),
+        ],
+        [sym('_table_marker_name'), sym('_annotation_type_specifier'), sym('type_specifier'), sym('macro_specifier')],
+        [sym('_table_marker_name'), sym('expression')],
+        [sym('_table_marker_name'), sym('_table_terminated_name'), sym('_table_function_name')],
         [
           sym('_confirmed_type'),
           sym('_parameter_annotation_type'),
@@ -2076,7 +2098,7 @@ module.exports = Object.assign(
           const marker = alias($._table_marker_name, $.macro_specifier);
           const call = alias($._visible_table_call, $.header_macro_invocation);
           const gap = $._nonconditional_directive;
-          const item = choice(marker, call, gap);
+          const item = choice(marker, call, gap, $.declaration, $.function_definition, $.expression_statement);
           const group = choice(
             alias(sym('preproc_if_in_table'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_table'), sym('preproc_ifdef'))
@@ -2089,7 +2111,7 @@ module.exports = Object.assign(
               marker,
               repeat(item),
               group,
-              repeat(seq(repeat(choice(item, $.declaration)), group))
+              repeat(seq(repeat(item), group))
             )
           );
         },

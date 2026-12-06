@@ -2135,6 +2135,36 @@ test('retains separate calls in a macro-declared initializer', async () => {
   }
 });
 
+test('retains ordinary file-scope items among macro table groups', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const first = '#if FLAG\nITEM(one)\n#else\nUNUSED\n#endif';
+  const second = '#if OTHER\nITEM(two)\n#else\nUNUSED\n#endif';
+  try {
+    for (const [prefix, middle] of [
+      ['extern int zero;', ''],
+      ['', 'static inline int zero(void) { return 1; }'],
+      ['', 'static_assert(1, "ok");'],
+    ] as const) {
+      const tree = parser.parse(
+        `#define START(...)\n#define END(...)\n#define ITEM(n) extern int n;\n#define UNUSED\nSTART(table)\nUNUSED\n${prefix}\n${first}\n${middle}\n${second}\nEND(table)\nint following(void) { return 0; }`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.descendantsOfType('preproc_if').map((node) => node.text)).toEqual([first, second]);
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void) { return 0; }');
+        if (middle.startsWith('static inline')) {
+          expect(tree.rootNode.descendantsOfType('function_definition').map((node) => node.text)).toContain(middle);
+        }
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('retains a tagged pointer parameter after an annotation', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

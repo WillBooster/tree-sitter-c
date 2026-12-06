@@ -1663,6 +1663,18 @@
                 {
                   "type": "SYMBOL",
                   "name": "_nonconditional_directive"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "declaration"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "function_definition"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "expression_statement"
                 }
               ]
             }
@@ -1701,35 +1713,38 @@
                     "type": "CHOICE",
                     "members": [
                       {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_table_marker_name"
-                            },
-                            "named": true,
-                            "value": "macro_specifier"
-                          },
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_visible_table_call"
-                            },
-                            "named": true,
-                            "value": "header_macro_invocation"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "_nonconditional_directive"
-                          }
-                        ]
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_table_marker_name"
+                        },
+                        "named": true,
+                        "value": "macro_specifier"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_visible_table_call"
+                        },
+                        "named": true,
+                        "value": "header_macro_invocation"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_nonconditional_directive"
                       },
                       {
                         "type": "SYMBOL",
                         "name": "declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "function_definition"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "expression_statement"
                       }
                     ]
                   }
@@ -41164,6 +41179,50 @@
     }
   ],
   "conflicts": [
+    [
+      "_table_marker_name",
+      "concatenated_string"
+    ],
+    [
+      "_table_marker_name",
+      "type_specifier"
+    ],
+    [
+      "_table_marker_name",
+      "type_specifier",
+      "expression"
+    ],
+    [
+      "_table_marker_name",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "expression",
+      "macro_specifier"
+    ],
+    [
+      "_table_marker_name",
+      "_table_terminated_name",
+      "_table_function_name",
+      "_header_macro_name",
+      "type_specifier",
+      "expression",
+      "_macro_type_name"
+    ],
+    [
+      "_table_marker_name",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_table_marker_name",
+      "expression"
+    ],
+    [
+      "_table_marker_name",
+      "_table_terminated_name",
+      "_table_function_name"
+    ],
     [
       "_confirmed_type",
       "_parameter_annotation_type",
