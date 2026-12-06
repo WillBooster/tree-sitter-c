@@ -2176,6 +2176,40 @@ test('retains ordinary file-scope items among macro table groups', async () => {
   }
 });
 
+test('retains a conditional before a table marker', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const group = '#if EXTRA\ntypedef int count_t;\n#else\nstruct Forward;\n#endif';
+  const tree = parser.parse(
+    `#define START(...)\n#define END(...)\n#define ITEM(n) extern int n;\n#define UNUSED\nSTART(table)\n${group}\nUNUSED\n#if FLAG\nITEM(one)\n#endif\nEND(table)\nint following(void) { return 0; }`
+  )!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('preproc_if')[0]?.text).toBe(group);
+    expect(tree.rootNode.descendantsOfType('header_macro_invocation').map((node) => node.text)).toContain('ITEM(one)');
+    expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void) { return 0; }');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test('retains a conditional after a semicolon-terminated macro call', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const group = '#ifdef FLAG\nint middle;\n#endif';
+  const tree = parser.parse(`#define ATTR(x) extern int x\nATTR(first);\n${group}\nint following(void) { return 0; }`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('call_expression')[0]?.text).toBe('ATTR(first)');
+    expect(tree.rootNode.descendantsOfType('preproc_ifdef')[0]?.text).toBe(group);
+    expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void) { return 0; }');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('retains a tagged pointer parameter after an annotation', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

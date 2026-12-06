@@ -324,6 +324,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_known_table_group'), sym('expression_statement')],
         [
           sym('_table_terminated_name'),
           sym('_table_function_name'),
@@ -2120,6 +2121,10 @@ module.exports = Object.assign(
           const call = alias($._visible_table_call, $.header_macro_invocation);
           const gap = $._nonconditional_directive;
           const ordinary = ordinaryHeaderItem($, $.expression_statement);
+          const prefixOrdinary = ordinaryHeaderItem(
+            $,
+            alias(seq(choice($.expression, $.comma_expression), ';'), $.expression_statement)
+          );
           const item = choice(marker, call, gap, ordinary);
           const group = choice(
             alias(sym('preproc_if_in_table'), sym('preproc_if')),
@@ -2129,8 +2134,15 @@ module.exports = Object.assign(
             -2,
             seq(
               seq(call, optional(alias(token(/\r\n?|\n\r?/), '\n')), repeat(gap)),
-              repeat(choice(call, gap, ordinary)),
-              marker,
+              choice(
+                seq(repeat(choice(call, gap, ordinary)), marker),
+                seq(
+                  repeat(choice(call, gap, prefixOrdinary)),
+                  group,
+                  repeat(choice(call, gap, ordinary, group)),
+                  marker
+                )
+              ),
               repeat(item),
               group,
               repeat(seq(repeat(item), group))
