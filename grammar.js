@@ -3859,21 +3859,24 @@ module.exports = Object.assign(
             )
           );
         },
+        _abstract_annotation_tail: ($) =>
+          prec.right(
+            seq(
+              choice(
+                $.attribute_specifier,
+                alias($._known_post_type_call, $.call_expression),
+                alias($._known_parameter_initial, $.macro_specifier),
+                alias($._known_parameter_marker, $.macro_specifier)
+              ),
+              repeat($._nonconditional_directive)
+            )
+          ),
         _abstract_annotation_group: ($) =>
           prec.right(
             seq(
               alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group')),
               repeat($._nonconditional_directive),
-              repeat(
-                seq(
-                  choice(
-                    alias($._known_post_type_call, $.call_expression),
-                    alias($._known_parameter_initial, $.macro_specifier),
-                    alias($._known_parameter_marker, $.macro_specifier)
-                  ),
-                  repeat($._nonconditional_directive)
-                )
-              )
+              repeat($._abstract_annotation_tail)
             )
           ),
         attributed_statement: ($) =>
@@ -5117,11 +5120,7 @@ function abstractPointerDeclaratorRule($, declarator) {
               seq(
                 alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group')),
                 repeat(sym('_nonconditional_directive')),
-                choice(
-                  alias(sym('_known_post_type_call'), sym('call_expression')),
-                  alias(sym('_known_parameter_initial'), sym('macro_specifier')),
-                  alias(sym('_known_parameter_marker'), sym('macro_specifier'))
-                )
+                repeat1(sym('_abstract_annotation_tail'))
               )
             )
           )

@@ -24676,36 +24676,11 @@
                           }
                         },
                         {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "_known_post_type_call"
-                              },
-                              "named": true,
-                              "value": "call_expression"
-                            },
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "_known_parameter_initial"
-                              },
-                              "named": true,
-                              "value": "macro_specifier"
-                            },
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "_known_parameter_marker"
-                              },
-                              "named": true,
-                              "value": "macro_specifier"
-                            }
-                          ]
+                          "type": "REPEAT1",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_abstract_annotation_tail"
+                          }
                         }
                       ]
                     }
@@ -24840,36 +24815,11 @@
                           }
                         },
                         {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "_known_post_type_call"
-                              },
-                              "named": true,
-                              "value": "call_expression"
-                            },
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "_known_parameter_initial"
-                              },
-                              "named": true,
-                              "value": "macro_specifier"
-                            },
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "_known_parameter_marker"
-                              },
-                              "named": true,
-                              "value": "macro_specifier"
-                            }
-                          ]
+                          "type": "REPEAT1",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_abstract_annotation_tail"
+                          }
                         }
                       ]
                     }
@@ -33179,6 +33129,58 @@
         }
       ]
     },
+    "_abstract_annotation_tail": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "attribute_specifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_known_post_type_call"
+                },
+                "named": true,
+                "value": "call_expression"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_known_parameter_initial"
+                },
+                "named": true,
+                "value": "macro_specifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_known_parameter_marker"
+                },
+                "named": true,
+                "value": "macro_specifier"
+              }
+            ]
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_nonconditional_directive"
+            }
+          }
+        ]
+      }
+    },
     "_abstract_annotation_group": {
       "type": "PREC_RIGHT",
       "value": 0,
@@ -33204,48 +33206,8 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_known_post_type_call"
-                      },
-                      "named": true,
-                      "value": "call_expression"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_known_parameter_initial"
-                      },
-                      "named": true,
-                      "value": "macro_specifier"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_known_parameter_marker"
-                      },
-                      "named": true,
-                      "value": "macro_specifier"
-                    }
-                  ]
-                },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_nonconditional_directive"
-                  }
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_abstract_annotation_tail"
             }
           }
         ]

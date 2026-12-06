@@ -1884,6 +1884,34 @@ test('retains trailing annotations on abstract parameter groups', async () => {
   }
 });
 
+test('retains mixed abstract annotation tails across directives', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const declarator of ['*', '[2]']) {
+      const tree = parser.parse(
+        `typedef long WORD;\n#define OUT\n#define OPT\n#define TAIL(...)\nint f(WORD ${declarator}\n#if FLAG\nOUT\n#else\nOPT\n#endif\nTAIL(2)\n#line 50\nOUT TAIL(3), int next);`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parameters = tree.rootNode
+          .descendantsOfType('parameter_list')[0]
+          ?.namedChildren.filter((node) => node.type === 'parameter_declaration');
+        expect(parameters).toHaveLength(2);
+        expect(parameters?.[0]?.descendantsOfType('call_expression').map((node) => node.text)).toEqual([
+          'TAIL(2)',
+          'TAIL(3)',
+        ]);
+        expect(parameters?.[1]?.childForFieldName('declarator')?.text).toBe('next');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('retains known call annotations inside conditional parameter groups', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
