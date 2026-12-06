@@ -31313,6 +31313,15 @@
                 "name": "_non_macro_declaration_modifiers"
               },
               {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_known_parameter_initial"
+                },
+                "named": true,
+                "value": "macro_specifier"
+              },
+              {
                 "type": "SYMBOL",
                 "name": "_nonconditional_directive"
               },
@@ -31345,6 +31354,15 @@
                     {
                       "type": "SYMBOL",
                       "name": "_non_macro_declaration_modifiers"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_known_parameter_initial"
+                      },
+                      "named": true,
+                      "value": "macro_specifier"
                     },
                     {
                       "type": "SYMBOL",
@@ -31388,6 +31406,15 @@
                       {
                         "type": "SYMBOL",
                         "name": "_non_macro_declaration_modifiers"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_known_parameter_initial"
+                        },
+                        "named": true,
+                        "value": "macro_specifier"
                       },
                       {
                         "type": "SYMBOL",
@@ -39359,6 +39386,15 @@
     }
   ],
   "conflicts": [
+    [
+      "_marked_parameter_specifiers",
+      "_marked_parameter_abstract_specifiers",
+      "_parameter_modifier_group"
+    ],
+    [
+      "_known_parameter_initial",
+      "type_specifier"
+    ],
     [
       "_known_parameter_initial",
       "_parameter_post_type_marker",

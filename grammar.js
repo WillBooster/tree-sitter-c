@@ -313,6 +313,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers, $._parameter_modifier_group],
+        [$._known_parameter_initial, $.type_specifier],
         [$._known_parameter_initial, $._parameter_post_type_marker, $.type_specifier, $.macro_specifier],
         [$._known_post_type_name, $._later_macro_call_expression, $._macro_case_macro_specifier],
         [$._known_post_type_name, $._trailing_macro_call_expression],
@@ -3665,6 +3667,7 @@ module.exports = Object.assign(
           const contents = repeat(
             choice(
               $._non_macro_declaration_modifiers,
+              alias($._known_parameter_initial, $.macro_specifier),
               $._nonconditional_directive,
               alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'))
             )

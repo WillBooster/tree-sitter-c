@@ -1783,6 +1783,30 @@ test('retains a qualifier group between parameter annotations', async () => {
   }
 });
 
+test('retains a known annotation inside a conditional parameter qualifier', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const tail of ['', ' *', ' value']) {
+      const tree = parser.parse(
+        `#define OUT\n#define OPT\nvoid f(int OUT\n#if FLAG\nconst OPT\n#else\nvolatile\n#endif\nOPT${tail});`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+        expect(parameter?.childForFieldName('type')?.text).toBe('int');
+        expect(parameter?.childForFieldName('declarator')?.text).toBe(tail.trim() || undefined);
+        const group = parameter?.descendantsOfType('preproc_parameter_group')[0];
+        expect(group?.descendantsOfType('macro_specifier')[0]?.text).toBe('OPT');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('retains a tagged pointer parameter after an annotation', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
