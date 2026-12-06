@@ -72,7 +72,7 @@ For the complete list of scanner inputs, see the grammar's `external-files` in [
 
 A derived grammar that replaces the C scanner must implement each inherited external token in the order its grammar declares. Retain `_old_style_declarations_start`, `_typed_old_style_declarations_start`, and `_old_style_body_semicolon` in the inherited order and port their scanner dispatch for old-style function definitions.
 Generate derived parsers with the CLI version recorded in `Cargo.lock` and use the matching runtime.
-The grammar uses `conditionalList` for parameters. Pass `C.grammar.name_roles` as the derived grammar's
+The grammar uses `conditionalList` for function parameters and call arguments. A conditional group in a call is a `preproc_argument_group` inside its `argument_list`. Pass `C.grammar.name_roles` as the derived grammar's
 `nameRoles` and adapt any rule names the derived grammar overrides. These rules keep shared parameter
 bindings visible in the function body and track macro definitions independently of C typedefs. For a function with a body in each preprocessor branch, `_conditional_body_start` opens the parameter scope at the first directive and `_scoped_conditional_body` closes it after the group. A suffix
 call keeps its arguments when conditional branches define the name as different callable macro forms.

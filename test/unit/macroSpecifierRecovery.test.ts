@@ -52,6 +52,22 @@ int following(void) { return 0; }
   }
 });
 
+test('keeps a nested call and its written arguments across a conditional', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const args = '(a,\n#ifdef B\n nested(b),\n#endif\n c)';
+  const tree = parser.parse(`int value = outer(inner${args});`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const calls = tree.rootNode.descendantsOfType('call_expression');
+    expect(calls.map((node) => node.childForFieldName('function')?.text)).toEqual(['outer', 'inner', 'nested']);
+    expect(calls[1]?.childForFieldName('arguments')?.text).toBe(args);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('keeps called macro suffix arguments before directives', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

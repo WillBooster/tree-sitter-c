@@ -848,6 +848,10 @@
           "named": true
         },
         {
+          "type": "preproc_argument_group",
+          "named": true
+        },
+        {
           "type": "preproc_call",
           "named": true
         },
@@ -4015,6 +4019,53 @@
           }
         ]
       }
+    }
+  },
+  {
+    "type": "preproc_argument_group",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "compound_statement",
+          "named": true
+        },
+        {
+          "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "initializer_list",
+          "named": true
+        },
+        {
+          "type": "initializer_pair",
+          "named": true
+        },
+        {
+          "type": "preproc_argument_group",
+          "named": true
+        },
+        {
+          "type": "preproc_defined",
+          "named": true
+        },
+        {
+          "type": "system_lib_string",
+          "named": true
+        },
+        {
+          "type": "type_descriptor",
+          "named": true
+        }
+      ]
     }
   },
   {

@@ -799,6 +799,7 @@ module.exports = Object.assign(
         [sym('_header_raw_piece'), sym('_string'), sym('_conditional_call_operand')],
         [sym('_header_raw_piece'), sym('_conditional_call_operand'), sym('concatenated_string')],
         [sym('_header_raw_piece'), sym('expression'), sym('_conditional_call_operand')],
+        [sym('expression'), sym('_call_argument_list')],
         [$.header_macro_invocation, $._header_run_invocation],
         [$._standalone_header_marker, $.concatenated_string],
         [$._standalone_header_marker, $.expression],
@@ -2300,6 +2301,7 @@ module.exports = Object.assign(
       ],
 
       inline: ($) => [
+        sym('_call_operand'),
         $._block_code_item,
         $._block_directive_item,
         $._bare_marker_initializer_declaration,
@@ -5133,7 +5135,10 @@ module.exports = Object.assign(
           prec(PREC.SUBSCRIPT, seq(field('argument', $.expression), '[', field('index', $.expression), ']')),
 
         call_expression: ($) =>
-          prec(PREC.CALL, seq(field('function', $.expression), field('arguments', $.argument_list))),
+          prec(
+            PREC.CALL,
+            seq(field('function', $.expression), field('arguments', alias(sym('_call_argument_list'), $.argument_list)))
+          ),
 
         builtin_available_expression: ($) =>
           seq('__builtin_available', '(', commaSep1(choice($.platform_version, '*')), ')'),
@@ -5234,41 +5239,40 @@ module.exports = Object.assign(
           'required'
         ),
         ...preprocIf('_in_string', () => choice(sym('string_literal'), sym('raw_string_literal'))),
-        argument_list: ($) =>
+        ...conditionalList('_conditional_call_operands', {
+          item: sym('_call_operand'),
+          separator: repeat1(','),
+          open: sym('_parameter_if'),
+          elif: sym('_parameter_elif'),
+          else: preprocessor('else'),
+          close: preprocessor('endif'),
+          allowEmpty: true,
+          trailingSeparator: true,
+          branchName: 'preproc_argument_group',
+          conflictOwner: '_call_argument_list',
+        }),
+        _call_argument_list: ($) =>
           choice(
-            seq(
-              '(',
-              alias(
-                seq(
-                  choice($.string_literal, $.raw_string_literal, $.concatenated_string),
-                  choice(
-                    alias(sym('preproc_if_in_string'), sym('preproc_if')),
-                    alias(sym('preproc_ifdef_in_string'), sym('preproc_ifdef'))
-                  )
-                ),
-                $.concatenated_string
-              ),
-              repeat(seq(',', $.expression)),
-              ')'
-            ),
-            macroAttributeArgumentList(
-              choice(
-                alias('__extension__', $.identifier),
-                prec.dynamic(MACRO_CALL_ARGUMENT_PRECEDENCE, $.call_expression),
-                $.expression,
-                $.system_lib_string,
-                // Ranks below a parenthesized pointer declarator, so `T (*cb)(const char *)` with `T` from an unparsed
-                // header declares a callback instead of chaining calls. A call used as an argument recovers that cost,
-                // so a helper call keeps its type operand.
-                prec.dynamic(TYPE_ARGUMENT_PRECEDENCE, alias(sym('_explicit_macro_type_argument'), $.type_descriptor)),
-                alias(sym('_macro_initialized_declaration'), $.declaration),
-                $.compound_statement,
-                $.initializer_pair,
-                prec.dynamic(-1, $.initializer_list)
-              )
-            )
+            conditionalStringArgumentList($),
+            seq('(', repeat(','), optional(sym('_conditional_call_operands')), ')')
           ),
-
+        _call_operand: ($) =>
+          choice(
+            alias('__extension__', $.identifier),
+            prec.dynamic(MACRO_CALL_ARGUMENT_PRECEDENCE, $.call_expression),
+            $.expression,
+            $.system_lib_string,
+            // Ranks below a parenthesized pointer declarator, so `T (*cb)(const char *)` with `T` from an unparsed
+            // header declares a callback instead of chaining calls. A call used as an argument recovers that cost,
+            // so a helper call keeps its type operand.
+            prec.dynamic(TYPE_ARGUMENT_PRECEDENCE, alias(sym('_explicit_macro_type_argument'), $.type_descriptor)),
+            alias(sym('_macro_initialized_declaration'), $.declaration),
+            $.compound_statement,
+            $.initializer_pair,
+            prec.dynamic(-1, $.initializer_list)
+          ),
+        argument_list: ($) =>
+          choice(conditionalStringArgumentList($), macroAttributeArgumentList(sym('_call_operand'))),
         _macro_initialized_declaration: ($) =>
           seq(field('type', $.primitive_type), field('declarator', $.init_declarator)),
         _explicit_macro_type_argument: ($) => typeDescriptorRule($, $._non_identifier_type_specifier),
@@ -6425,6 +6429,25 @@ function typeDescriptorRule($, unambiguousType) {
     seq(type, repeat1(modifier), declarator),
     seq(type, field('declarator', alias(sym('_macro_pointer_chain'), $.abstract_pointer_declarator))),
     prec.dynamic(-2, seq(type, field('declarator', $._abstract_declarator)))
+  );
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'string_literal' | 'raw_string_literal' | 'concatenated_string' | 'expression'>} $ */
+function conditionalStringArgumentList($) {
+  return seq(
+    '(',
+    alias(
+      seq(
+        choice($.string_literal, $.raw_string_literal, $.concatenated_string),
+        choice(
+          alias(sym('preproc_if_in_string'), sym('preproc_if')),
+          alias(sym('preproc_ifdef_in_string'), sym('preproc_ifdef'))
+        )
+      ),
+      $.concatenated_string
+    ),
+    repeat(seq(',', $.expression)),
+    ')'
   );
 }
 

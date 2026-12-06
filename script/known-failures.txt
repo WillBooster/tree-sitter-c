@@ -34,7 +34,6 @@ examples/curl/lib/dict.c
 examples/curl/lib/easy.c
 examples/curl/lib/ftp.c
 examples/curl/lib/getinfo.c
-examples/curl/lib/hash.c
 examples/curl/lib/http.c
 examples/curl/lib/idn.c
 examples/curl/lib/if2ip.c
@@ -60,7 +59,6 @@ examples/curl/lib/socks.c
 examples/curl/lib/strerror.c
 examples/curl/lib/thrdpool.c
 examples/curl/lib/url.c
-examples/curl/lib/vauth/digest.c
 examples/curl/lib/vauth/digest_sspi.c
 examples/curl/lib/vauth/gsasl.c
 examples/curl/lib/vdns/dnscache.c
@@ -71,7 +69,6 @@ examples/curl/lib/vquic/vquic.c
 examples/curl/lib/vssh/libssh.c
 examples/curl/lib/vtls/apple.c
 examples/curl/lib/vtls/cipher_suite.c
-examples/curl/lib/vtls/gtls.c
 examples/curl/lib/vtls/keylog.c
 examples/curl/lib/vtls/mbedtls.c
 examples/curl/lib/vtls/openssl.c
@@ -105,10 +102,8 @@ examples/curl/tests/libtest/lib537.c
 examples/curl/tests/libtest/lib670.c
 examples/curl/tests/server/dnsd.c
 examples/curl/tests/server/first.h
-examples/curl/tests/server/mqttd.c
 examples/curl/tests/server/resolve.c
 examples/curl/tests/server/rtspd.c
-examples/curl/tests/server/sockfilt.c
 examples/curl/tests/server/socksd.c
 examples/curl/tests/server/sws.c
 examples/curl/tests/server/tftpd.c
@@ -733,7 +728,6 @@ examples/linux/mm/sparse.c
 examples/linux/mm/swap.h
 examples/linux/mm/swap_state.c
 examples/linux/mm/swapfile.c
-examples/linux/mm/usercopy.c
 examples/linux/mm/userfaultfd.c
 examples/linux/mm/util.c
 examples/linux/mm/vma.c
@@ -817,7 +811,6 @@ examples/windows-driver-samples/general/cancel/startio/cancel.c
 examples/windows-driver-samples/general/cancel/startio/cancel.h
 examples/windows-driver-samples/general/cancel/sys/cancel.c
 examples/windows-driver-samples/general/cancel/sys/cancel.h
-examples/windows-driver-samples/general/event/exe/eventtest.c
 examples/windows-driver-samples/general/ioctl/kmdf/exe/testapp.c
 examples/windows-driver-samples/general/ioctl/wdm/sys/sioctl.c
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/isrdpc.c
