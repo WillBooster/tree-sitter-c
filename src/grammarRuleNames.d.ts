@@ -64,6 +64,8 @@ export type GrammarRuleName =
   | '_case_label_tail'
   | '_case_statement_item'
   | '_compound_literal_storage_class_specifier'
+  | '_conditional_call_arguments'
+  | '_conditional_call_operand'
   | '_conditional_declaration'
   | '_conditional_function_definition'
   | '_conditional_function_specifiers'

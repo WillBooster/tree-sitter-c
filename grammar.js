@@ -775,6 +775,26 @@ module.exports = Object.assign(
         [$._header_annotations],
         [sym('_header_token_group'), sym('_header_raw_piece'), sym('argument_list')],
         [sym('preproc_ifdef_in_declarator_suffix'), sym('preproc_ifdef_in_function_body')],
+        [sym('_type_name_specifier'), sym('_conditional_call_operand')],
+        [sym('_type_name_specifier'), sym('_sized_type_name'), sym('_conditional_call_operand')],
+        [sym('_sized_type_name'), sym('_conditional_call_operand')],
+        [sym('expression'), sym('_conditional_call_operand')],
+        [
+          sym('_header_token_call'),
+          sym('_type_name_specifier'),
+          sym('expression'),
+          sym('_conditional_call_operand'),
+          sym('_macro_type_name'),
+        ],
+        [sym('_type_name_specifier'), sym('expression'), sym('_conditional_call_operand')],
+        [sym('_sized_type_identifier'), sym('_conditional_call_operand')],
+        [sym('_conditional_call_operand'), sym('concatenated_string')],
+        [sym('_header_token_call'), sym('_conditional_call_operand')],
+        [sym('_string'), sym('_conditional_call_operand')],
+        [sym('_header_raw_piece'), sym('_conditional_call_operand')],
+        [sym('_header_raw_piece'), sym('_string'), sym('_conditional_call_operand')],
+        [sym('_header_raw_piece'), sym('_conditional_call_operand'), sym('concatenated_string')],
+        [sym('_header_raw_piece'), sym('expression'), sym('_conditional_call_operand')],
         [$.header_macro_invocation, $._header_run_invocation],
         [$._standalone_header_marker, $.concatenated_string],
         [$._standalone_header_marker, $.expression],
@@ -5183,26 +5203,15 @@ module.exports = Object.assign(
         _extension_prefix: ($) => prec.right(seq('__extension__', optional($._extension_prefix))),
         extension_expression: ($) => seq($._extension_prefix, $.expression),
 
-        ...preprocIf(
-          '_in_call_argument',
-          () =>
-            choice(
-              ',',
-              seq(
-                optional(','),
-                commaSep1(
-                  choice(
-                    sym('expression'),
-                    alias(sym('preproc_if_in_call_argument'), sym('preproc_if')),
-                    alias(sym('preproc_ifdef_in_call_argument'), sym('preproc_ifdef'))
-                  )
-                ),
-                optional(',')
-              )
-            ),
-          1,
-          false
-        ),
+        ...preprocIf('_in_call_argument', () => sym('_conditional_call_arguments'), 1, false),
+        _conditional_call_arguments: ($) =>
+          choice(',', seq(optional(','), commaSep1($._conditional_call_operand), optional(','))),
+        _conditional_call_operand: ($) =>
+          choice(
+            prec.dynamic(2, $.expression),
+            prec.dynamic(1, $.type_descriptor),
+            prec(-2, prec.dynamic(-40, $._header_token_argument))
+          ),
         ...preprocIf(
           '_in_function_body',
           () =>
