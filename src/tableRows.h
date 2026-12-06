@@ -35,12 +35,41 @@ static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, DirectiveSpan 
     return true;
 }
 
-static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *line) {
+typedef struct {
+    DirectiveSpans open;
+    DirectiveSpans *groups;
+    uint32_t closed;
+} SignatureGroups;
+
+static void record_signature_group(SignatureGroups *index, EmptyDirectives *directives, TSLexer *lexer, int32_t first) {
+    if (index->closed && first == '{') {
+        DirectiveSpan *group = &index->groups->items[index->closed - 1];
+        group->end = group->start + 1;
+    }
+    index->closed = 0;
+    if (first != '#' || !empty_directives_at_start(directives, lexer)) return;
+    TSLexerPosition start;
+    lexer->get_position(lexer, &start);
+    char word[10] = {0};
+    uint32_t end = 0;
+    if (!empty_directives_scan_word(lexer, word, sizeof word, &end)) return;
+    if (strcmp(word, "endif") == 0 && index->open.count) {
+        index->closed = index->open.items[--index->open.count].start;
+    } else if (strcmp(word, "if") == 0 || strcmp(word, "ifdef") == 0 || strcmp(word, "ifndef") == 0) {
+        directive_spans_push(index->groups, start.bytes, start.bytes);
+        directive_spans_push(&index->open, index->groups->count, 0);
+    }
+}
+
+static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *line, SignatureGroups *index, EmptyDirectives *directives) {
     for (;;) {
         if (!scan_pragma_line_spacing(lexer)) return false;
         int32_t c = lexer->lookahead;
         if (c == '\n' || c == '\r' || pragma_eof(lexer)) return true;
-        if (!line->first) line->first = c;
+        if (!line->first) {
+            line->first = c;
+            if (!index->open.failed && !index->groups->failed) record_signature_group(index, directives, lexer, c);
+        }
         if (!scan_table_call(rows, lexer, &line->marker)) return false;
     }
 }
@@ -57,14 +86,15 @@ static void record_annotation_line(HeaderAnnotations *run, const HeaderLine *lin
     run->previous_marker = marker;
 }
 
-static void collect_table_rows(DirectiveSpans *rows, DirectiveSpans *markers, TSLexer *lexer) {
+static void collect_table_rows(DirectiveSpans *rows, DirectiveSpans *markers, DirectiveSpans *groups, EmptyDirectives *directives, TSLexer *lexer) {
+    SignatureGroups index = {.groups = groups};
     HeaderAnnotations annotations = {.markers = markers};
     // A return-type macro and a function declarator can occupy the last two rows before a body.
     uint32_t confirmed = 0, previous_start = 0;
     while (!pragma_eof(lexer)) {
         uint32_t before = rows->count;
         HeaderLine line = {0};
-        bool complete = collect_table_line(rows, lexer, &line);
+        bool complete = collect_table_line(rows, lexer, &line, &index, directives);
         record_annotation_line(&annotations, &line, complete, rows->count - before);
         if (!complete) {
             rows->count = previous_start = confirmed;
@@ -77,6 +107,7 @@ static void collect_table_rows(DirectiveSpans *rows, DirectiveSpans *markers, TS
     }
     rows->count = confirmed;
     markers->count = annotations.confirmed;
+    free(index.open.items);
 }
 
 #endif

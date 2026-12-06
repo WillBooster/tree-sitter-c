@@ -325,6 +325,7 @@ module.exports = Object.assign(
             close: ['}', '_scoped_conditional_body'],
             transparentIn: ['enumerator_list', 'field_declaration_list'],
           },
+          { open: '_conditional_signatures_start', owner: '_shared_signature_definition' },
           { open: '_old_style_declarations_start', owner: '_implicit_old_style_body' },
           { open: '_typed_old_style_declarations_start', owner: '_typed_old_style_body' },
           { open: 'for', owner: 'for_statement' },
@@ -340,7 +341,7 @@ module.exports = Object.assign(
           {
             open: '(',
             close: ')',
-            transparentIn: ['_role_for_header'],
+            transparentIn: ['_role_for_header', '_shared_signature_parameters', '_shared_old_style_parameters'],
             nextScope: '{',
             nextScopeIn: ['parameter_list', '_old_style_parameter_list'],
             nextScopeAt: {
@@ -800,6 +801,34 @@ module.exports = Object.assign(
         [sym('_header_raw_piece'), sym('_conditional_call_operand'), sym('concatenated_string')],
         [sym('_header_raw_piece'), sym('expression'), sym('_conditional_call_operand')],
         [sym('expression'), sym('_call_argument_list')],
+        [sym('_declarator_suffix_directive'), sym('preproc_ifdef_in_function_body')],
+        [sym('_declarator_suffix_directive'), sym('preproc_else_in_function_body')],
+        [sym('preproc_else_in_declarator_suffix'), sym('preproc_else_in_function_body')],
+        [sym('preproc_ifdef_in_declarator_suffix'), sym('preproc_ifdef_in_function_signature')],
+        [sym('preproc_ifdef_in_declarator_suffix'), sym('_declaration_modifiers')],
+        [
+          sym('_known_header_macro_name'),
+          sym('_terminated_header_macro_name'),
+          sym('_header_run_name'),
+          sym('_table_terminated_name'),
+          sym('_table_function_name'),
+          sym('_visible_return_name'),
+          sym('_header_macro_name'),
+          sym('_header_split_name'),
+        ],
+        [sym('_raw_known_table_name'), sym('_visible_table_call')],
+        [
+          sym('_known_header_macro_name'),
+          sym('_terminated_header_macro_name'),
+          sym('_header_run_name'),
+          sym('_header_split_name'),
+        ],
+        [sym('_visible_return_name'), sym('_header_token_group'), sym('_header_token_call')],
+        [sym('_literal_attribute_name'), sym('_visible_annotation_name')],
+        [sym('_header_bracket_base'), sym('_header_token_group'), sym('_header_token_call')],
+        [sym('_header_bracket_base'), sym('_visible_terminated_name')],
+        [sym('type_specifier'), sym('_shared_old_style_parameters')],
+        [sym('parameter_list'), sym('_shared_old_style_parameters')],
         [$.header_macro_invocation, $._header_run_invocation],
         [$._standalone_header_marker, $.concatenated_string],
         [$._standalone_header_marker, $.expression],
@@ -2271,6 +2300,9 @@ module.exports = Object.assign(
         sym('_table_row_name'),
         sym('_table_rows_context'),
         sym('_conditional_body_start'),
+        sym('_conditional_signatures_start'),
+        sym('_macro_words_open'),
+        sym('_shared_parameters_start'),
       ],
 
       mergeableExternals: () => [
@@ -2811,7 +2843,15 @@ module.exports = Object.assign(
           ),
         // Filled from the completed grammar in prepareCGrammar.
         _header_extra_token_keyword: () => 'case',
-        _header_token_group: ($) => macroAttributeArgumentList($._header_token_argument),
+        _header_token_group: ($) =>
+          choice(
+            macroAttributeArgumentList($._header_token_argument),
+            seq(
+              alias(sym('_macro_words_open'), '('),
+              repeat1(alias(token(/[A-Za-z_][A-Za-z_0-9]*(?:[ \t\r\n\f\v]+[A-Za-z_][A-Za-z_0-9]*)*/), $.preproc_arg)),
+              ')'
+            )
+          ),
         _header_other_group: ($) =>
           seq('[', optional($._header_token_argument), repeat(seq(',', optional($._header_token_argument))), ']'),
         _header_loose_delimiter: () => prec.dynamic(-50, alias(choice('{', '}', '[', ']'), sym('preproc_arg'))),
@@ -3217,6 +3257,7 @@ module.exports = Object.assign(
 
         function_definition: ($) =>
           choice(
+            sym('_shared_signature_definition'),
             seq(
               declarationSpecifiers($, true),
               field('declarator', $._declaration_declarator),
@@ -4253,23 +4294,9 @@ module.exports = Object.assign(
         _macro_pointer_chain: ($) =>
           abstractPointerDeclaratorRule($, alias(sym('_macro_pointer_chain'), $.abstract_pointer_declarator)),
 
-        function_declarator: ($) =>
-          prec.right(
-            0,
-            seq(
-              field('declarator', $._declarator),
-              field('parameters', $.parameter_list),
-              optional($.gnu_asm_expression),
-              repeat(
-                choice(
-                  $.attribute_specifier,
-                  alias($._evidenced_attribute_suffix, $.attribute_specifier),
-                  alias($._function_macro_specifier, $.macro_specifier),
-                  alias($.preproc_call_expression, $.call_expression)
-                )
-              )
-            )
-          ),
+        function_declarator: ($) => functionDeclarator($, $.parameter_list),
+        _shared_signature_declarator: ($) =>
+          functionDeclarator($, alias(sym('_shared_signature_parameters'), $.parameter_list), true),
 
         _function_declaration_declarator: ($) =>
           functionDeclarationDeclaratorRule($, sym('_marked_parenthesized_pointer')),
@@ -4624,14 +4651,10 @@ module.exports = Object.assign(
             seq(preprocessor('elif'), $._preproc_expression, alias(token(/\r\n?|\n\r?/), '\n')),
             seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), $.identifier)
           ),
-        parameter_list: ($) =>
-          seq(
-            '(',
-            choice(seq(optional($._conditional_parameters), repeat($._nonconditional_directive)), $.compound_statement),
-            ')'
-          ),
-        _old_style_parameter_list: ($) =>
-          seq('(', commaSep1(choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier), $.variadic_parameter)), ')'),
+        parameter_list: ($) => parameterList($),
+        _shared_signature_parameters: ($) => parameterList($),
+        _old_style_parameter_list: ($) => oldStyleParameters($),
+        _shared_old_style_parameters: ($) => oldStyleParameters($),
 
         parameter_declaration: ($) => {
           const gap = repeat(sym('_nonconditional_directive'));
@@ -5215,6 +5238,48 @@ module.exports = Object.assign(
             prec.dynamic(1, $.type_descriptor),
             prec(-2, prec.dynamic(-40, $._header_token_argument))
           ),
+        ...preprocIf(
+          '_in_function_signature',
+          () =>
+            seq(
+              repeat(sym('_declarator_suffix_directive')),
+              choice(
+                alias(sym('_conditional_function_signature'), sym('declaration')),
+                sym('header_macro_invocation'),
+                alias(sym('preproc_if_in_function_signature'), sym('preproc_if')),
+                alias(sym('preproc_ifdef_in_function_signature'), sym('preproc_ifdef'))
+              ),
+              repeat(sym('_declarator_suffix_directive'))
+            ),
+          0,
+          'required'
+        ),
+        _shared_signature_definition: ($) =>
+          seq(
+            sym('_conditional_signatures_start'),
+            choice(
+              alias(sym('preproc_if_in_function_signature'), sym('preproc_if')),
+              alias(sym('preproc_ifdef_in_function_signature'), sym('preproc_ifdef'))
+            ),
+            field('body', $.compound_statement)
+          ),
+        _conditional_function_signature: ($) =>
+          seq(
+            declarationSpecifiers($, true),
+            choice(
+              field('declarator', alias(sym('_shared_signature_declarator'), $.function_declarator)),
+              seq(
+                field('declarator', alias(sym('_shared_old_style_declarator'), $.function_declarator)),
+                repeat1($.declaration)
+              )
+            )
+          ),
+        _shared_old_style_declarator: ($) =>
+          seq(
+            field('declarator', $._declarator),
+            sym('_shared_parameters_start'),
+            field('parameters', alias(sym('_shared_old_style_parameters'), $.parameter_list))
+          ),
         _scoped_conditional_body: () =>
           seq(
             sym('_conditional_body_start'),
@@ -5226,17 +5291,20 @@ module.exports = Object.assign(
         ...preprocIf(
           '_in_function_body',
           () =>
-            seq(
-              repeat(sym('_declarator_suffix_directive')),
-              choice(
-                sym('compound_statement'),
-                alias(sym('preproc_if_in_function_body'), sym('preproc_if')),
-                alias(sym('preproc_ifdef_in_function_body'), sym('preproc_ifdef'))
-              ),
-              repeat(sym('_declarator_suffix_directive'))
+            choice(
+              repeat1(sym('_nonconditional_directive')),
+              seq(
+                repeat(sym('_declarator_suffix_directive')),
+                choice(
+                  sym('compound_statement'),
+                  alias(sym('preproc_if_in_function_body'), sym('preproc_if')),
+                  alias(sym('preproc_ifdef_in_function_body'), sym('preproc_ifdef'))
+                ),
+                repeat(sym('_declarator_suffix_directive'))
+              )
             ),
           1,
-          'required'
+          false
         ),
         ...preprocIf('_in_string', () => choice(sym('string_literal'), sym('raw_string_literal'))),
         ...conditionalList('_conditional_call_operands', {
@@ -5684,6 +5752,42 @@ function headerItem($, statement) {
     $.preproc_function_def,
     $.preproc_call
   );
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_declarator' | 'gnu_asm_expression' | 'attribute_specifier' | '_evidenced_attribute_suffix' | '_function_macro_specifier' | 'macro_specifier' | 'preproc_call_expression' | 'call_expression'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} parameters */
+function functionDeclarator($, parameters, shared = false) {
+  return prec.right(
+    0,
+    seq(
+      field('declarator', $._declarator),
+      ...(shared ? [sym('_shared_parameters_start')] : []),
+      field('parameters', parameters),
+      optional($.gnu_asm_expression),
+      repeat(
+        choice(
+          $.attribute_specifier,
+          alias($._evidenced_attribute_suffix, $.attribute_specifier),
+          alias($._function_macro_specifier, $.macro_specifier),
+          alias($.preproc_call_expression, $.call_expression)
+        )
+      )
+    )
+  );
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_conditional_parameters' | '_nonconditional_directive' | 'compound_statement'>} $ */
+function parameterList($) {
+  return seq(
+    '(',
+    choice(seq(optional($._conditional_parameters), repeat($._nonconditional_directive)), $.compound_statement),
+    ')'
+  );
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | 'variadic_parameter'>} $ */
+function oldStyleParameters($) {
+  return seq('(', commaSep1(choice($.identifier, alias(VA_ARG_KEYWORDS, $.identifier), $.variadic_parameter)), ')');
 }
 
 /**

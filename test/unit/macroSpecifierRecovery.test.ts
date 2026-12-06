@@ -68,6 +68,27 @@ test('keeps a nested call and its written arguments across a conditional', async
   }
 });
 
+test('retains conditional function signatures, their shared body and parameter scope', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const signatures = '#ifdef X\nint f(int T)\n#else\nint f(long T)\n#endif';
+  const body = '{ return sizeof(T); }';
+  const tree = parser.parse(
+    `typedef int T;\n${signatures}\n${body}\nint g(void)\n#if Y\n#error disabled\n#else\n${body}\n#endif`
+  )!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const [shared, guarded] = tree.rootNode.descendantsOfType('function_definition');
+    expect(shared?.namedChild(0)?.text).toBe(signatures);
+    expect(shared?.childForFieldName('body')?.text).toBe(body);
+    expect(shared?.descendantsOfType('sizeof_expression')[0]?.childForFieldName('value')?.text).toBe('(T)');
+    expect(guarded?.descendantsOfType('sizeof_expression')[0]?.childForFieldName('type')?.text).toBe('T');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('keeps called macro suffix arguments before directives', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
