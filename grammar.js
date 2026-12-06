@@ -324,6 +324,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._standalone_header_marker, $._table_marker_name],
+        [$._after_empty_marker_call],
         [$._standalone_header_marker, $._table_marker_name, $.type_specifier, $.macro_specifier],
         [
           $._header_macro_name,
@@ -2119,13 +2121,13 @@ module.exports = Object.assign(
         },
         _table_marker_name: ($) => field('name', $.identifier),
         _leading_empty_marker: ($) => prec.dynamic(30, $._table_marker_name),
-        _after_empty_marker_call: ($) =>
-          seq(
-            repeat1(alias($._leading_empty_marker, $.macro_specifier)),
-            alias($._visible_table_call, $.header_macro_invocation),
-            repeat($._declaration_directive),
-            ';'
-          ),
+        _after_empty_marker_call: ($) => {
+          const marker = alias($._leading_empty_marker, $.macro_specifier);
+          const directive = $._declaration_directive;
+          const call = alias($._visible_table_call, $.header_macro_invocation);
+          const terminated = seq(call, repeat(directive), ';');
+          return prec.right(seq(marker, repeat(choice(marker, directive, terminated)), terminated));
+        },
         _table_terminated_name: ($) => $.identifier,
         _table_function_name: ($) => $.identifier,
         _visible_table_call: ($) =>

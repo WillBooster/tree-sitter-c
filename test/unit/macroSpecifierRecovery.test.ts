@@ -2196,6 +2196,11 @@ test('retains a conditional before a table marker', async () => {
         'DECL(last)\n#line 60\n#if FLAG\n/* note */\n#endif\n;',
         'UNUSED\nstatic_assert(1, "a");\nstatic_assert(1, "b");\nEMPTY WRAP_MARK',
       ],
+      [
+        '',
+        'DECL(last)\n#line 60\n#if FLAG\n/* note */\n#endif\n;',
+        'UNUSED\nstatic_assert(1, "a");\nstatic_assert(1, "b");\nEMPTY\nDECL(middle);\n#if FLAG\n/* gap */\n#endif\nWRAP_MARK',
+      ],
       ['', 'END(table)', 'UNUSED\nDECL(zero);\nEMPTY'],
     ] as const) {
       const tree = parser.parse(
@@ -2223,6 +2228,14 @@ test('retains a conditional before a table marker', async () => {
           );
           expect(
             tree.rootNode.descendantsOfType('preproc_if').some((node) => node.text === '#if FLAG\n/* note */\n#endif')
+          ).toBe(true);
+        }
+        if (markers.includes('DECL(middle)')) {
+          expect(
+            tree.rootNode.descendantsOfType(['header_macro_invocation', 'call_expression']).map((node) => node.text)
+          ).toContain('DECL(middle)');
+          expect(
+            tree.rootNode.descendantsOfType('preproc_if').some((node) => node.text === '#if FLAG\n/* gap */\n#endif')
           ).toBe(true);
         }
         if (markers.includes('ITEM(zero)')) {
