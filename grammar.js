@@ -2496,8 +2496,7 @@ module.exports = Object.assign(
             sym('header_macro_invocation'),
             alias(sym('_standalone_header_marker'), sym('macro_specifier')),
             sym('_nonconditional_directive'),
-            alias(sym('preproc_if_in_table'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_table'), sym('preproc_ifdef'))
+            ...conditionalForms('table')
           )
         ),
         _table_end_call: ($) =>
@@ -2511,10 +2510,7 @@ module.exports = Object.assign(
             alias(token(/\r\n?|\n\r?/), '\n')
           );
           const item = choice(marker, alias($._table_end_call, $.header_macro_invocation), $._nonconditional_directive);
-          const group = choice(
-            alias(sym('preproc_if_in_table'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_table'), sym('preproc_ifdef'))
-          );
+          const group = choice(...conditionalForms('table'));
           return prec.dynamic(
             -2,
             seq(
@@ -2568,10 +2564,7 @@ module.exports = Object.assign(
             alias(seq(choice($.expression, $.comma_expression), ';'), $.expression_statement)
           );
           const item = choice(marker, call, gap, ordinary);
-          const group = choice(
-            alias(sym('preproc_if_in_table'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_table'), sym('preproc_ifdef'))
-          );
+          const group = choice(...conditionalForms('table'));
           return prec.dynamic(
             -2,
             seq(
@@ -2591,13 +2584,7 @@ module.exports = Object.assign(
           );
         },
         _header_invocation_successor: ($) => {
-          const between = repeat(
-            choice(
-              $._nonconditional_directive,
-              alias(sym('preproc_if_in_header'), sym('preproc_if')),
-              alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef'))
-            )
-          );
+          const between = repeat(choice($._nonconditional_directive, ...conditionalForms('header')));
           /** @param {import('@willbooster/web-tree-sitter/dsl').Rule} invocation */
           const item = (invocation) =>
             seq(alias(invocation, $.header_macro_invocation), optional(alias(token(/\r\n?|\n\r?/), '\n')), between);
@@ -2892,8 +2879,7 @@ module.exports = Object.assign(
         _header_raw_piece: ($) =>
           choice(
             $._nonconditional_directive,
-            alias(sym('preproc_if_in_raw_macro_group'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_raw_macro_group'), sym('preproc_ifdef')),
+            ...conditionalForms('raw_macro_group'),
             // oxlint-disable-next-line no-useless-escape -- The generator uses Rust regex character classes.
             alias(token(prec(-3, /[^\s{}()\[\]"'\/]+/)), $.preproc_arg),
             '/',
@@ -2914,8 +2900,7 @@ module.exports = Object.assign(
             choice(
               seq(alias('_Generic', $.identifier), alias($._header_token_group, $.argument_list)),
               seq(alias('sizeof', $.identifier), alias($._header_token_group, $.argument_list)),
-              alias(sym('preproc_if_in_call_argument'), sym('preproc_if')),
-              alias(sym('preproc_ifdef_in_call_argument'), sym('preproc_ifdef')),
+              ...conditionalForms('call_argument'),
               $._header_token_call,
               $.field_designator,
               $._nonconditional_directive,
@@ -2997,8 +2982,7 @@ module.exports = Object.assign(
 
         _block_directive_item: ($) =>
           choice(
-            alias(sym('preproc_if_in_statement'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_statement'), sym('preproc_ifdef')),
+            ...conditionalForms('statement'),
             $.preproc_include,
             $.preproc_def,
             $.preproc_function_def,
@@ -3173,28 +3157,16 @@ module.exports = Object.assign(
             )
           ),
         _known_call_suffix_directive: ($) =>
-          choice(
-            $._nonconditional_directive,
-            alias(sym('preproc_if_in_known_call_suffix'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_known_call_suffix'), sym('preproc_ifdef'))
-          ),
+          choice($._nonconditional_directive, ...conditionalForms('known_call_suffix')),
         _declarator_suffix_directive: ($) =>
-          choice(
-            $._nonconditional_directive,
-            alias(sym('preproc_if_in_declarator_suffix'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_declarator_suffix'), sym('preproc_ifdef'))
-          ),
+          choice($._nonconditional_directive, ...conditionalForms('declarator_suffix')),
         ...preprocIf(
           '_in_enumerator_list_no_comma',
           () =>
             choice(
               seq(
                 repeat(sym('_enumerator_list_item')),
-                choice(
-                  sym('enumerator'),
-                  alias(sym('preproc_if_in_enumerator_list_no_comma'), sym('preproc_if')),
-                  alias(sym('preproc_ifdef_in_enumerator_list_no_comma'), sym('preproc_ifdef'))
-                ),
+                choice(sym('enumerator'), ...conditionalForms('enumerator_list_no_comma')),
                 optional(sym('_enumerator_directives'))
               ),
               repeat1(sym('_enumerator_list_item'))
@@ -3212,8 +3184,7 @@ module.exports = Object.assign(
                 choice($.preproc_call, seq($.preproc_include, optional(',')), $.preproc_def, $.preproc_function_def)
               )
             ),
-            alias(sym('preproc_if_in_enumerator_list'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef'))
+            ...conditionalForms('enumerator_list')
           ),
 
         _declaration_directive: ($) =>
@@ -3222,8 +3193,7 @@ module.exports = Object.assign(
             $.preproc_include,
             $.preproc_def,
             $.preproc_function_def,
-            alias(sym('preproc_if_in_enumerator_directives'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_enumerator_directives'), sym('preproc_ifdef'))
+            ...conditionalForms('enumerator_directives')
           ),
 
         _enumerator_directives: ($) => prec.right(repeat1($._declaration_directive)),
@@ -4541,8 +4511,7 @@ module.exports = Object.assign(
               choice(
                 seq($.enumerator, ','),
                 $._enumerator_macro,
-                alias(sym('preproc_if_in_enumerator_list'), sym('preproc_if')),
-                alias(sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef')),
+                ...conditionalForms('enumerator_list'),
                 seq(choice($.preproc_call, $.preproc_include), ','),
                 $.preproc_def,
                 $.preproc_function_def,
@@ -4552,11 +4521,7 @@ module.exports = Object.assign(
             ),
             optional(
               seq(
-                choice(
-                  $.enumerator,
-                  alias(sym('preproc_if_in_enumerator_list_no_comma'), sym('preproc_if')),
-                  alias(sym('preproc_ifdef_in_enumerator_list_no_comma'), sym('preproc_ifdef'))
-                ),
+                choice($.enumerator, ...conditionalForms('enumerator_list_no_comma')),
                 optional($._enumerator_directives)
               )
             ),
@@ -4579,8 +4544,7 @@ module.exports = Object.assign(
             $.preproc_function_def,
             $.preproc_call,
             $.preproc_include,
-            alias(sym('preproc_if_in_field_declaration_list'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_field_declaration_list'), sym('preproc_ifdef'))
+            ...conditionalForms('field_declaration_list')
           ),
 
         field_declaration: ($) =>
@@ -4818,15 +4782,7 @@ module.exports = Object.assign(
               'if',
               field('condition', $.parenthesized_expression),
               field('consequence', $._single_statement),
-              repeat(
-                field(
-                  'alternative',
-                  choice(
-                    alias(sym('preproc_if_in_if_alternative'), sym('preproc_if')),
-                    alias(sym('preproc_ifdef_in_if_alternative'), sym('preproc_ifdef'))
-                  )
-                )
-              ),
+              repeat(field('alternative', choice(...conditionalForms('if_alternative')))),
               optional(field('alternative', $.else_clause))
             )
           ),
@@ -4890,8 +4846,7 @@ module.exports = Object.assign(
               $._single_statement,
               alias($._statement_declaration, $.declaration),
               alias($._statement_type_definition, $.type_definition),
-              alias(sym('preproc_if_in_single_case'), sym('preproc_if')),
-              alias(sym('preproc_ifdef_in_single_case'), sym('preproc_ifdef'))
+              ...conditionalForms('single_case')
             )
           ),
         _single_labeled_statement: ($) =>
@@ -5302,8 +5257,7 @@ module.exports = Object.assign(
               choice(
                 alias(sym('_conditional_function_signature'), sym('declaration')),
                 sym('header_macro_invocation'),
-                alias(sym('preproc_if_in_function_signature'), sym('preproc_if')),
-                alias(sym('preproc_ifdef_in_function_signature'), sym('preproc_ifdef'))
+                ...conditionalForms('function_signature')
               ),
               repeat(sym('_declarator_suffix_directive'))
             ),
@@ -5313,10 +5267,7 @@ module.exports = Object.assign(
         _shared_signature_definition: ($) =>
           seq(
             sym('_conditional_signatures_start'),
-            choice(
-              alias(sym('preproc_if_in_function_signature'), sym('preproc_if')),
-              alias(sym('preproc_ifdef_in_function_signature'), sym('preproc_ifdef'))
-            ),
+            choice(...conditionalForms('function_signature')),
             repeat(
               choice(
                 sym('_declarator_suffix_directive'),
@@ -5346,13 +5297,7 @@ module.exports = Object.assign(
             field('parameters', alias(sym('_shared_old_style_parameters'), $.parameter_list))
           ),
         _scoped_conditional_body: () =>
-          seq(
-            sym('_conditional_body_start'),
-            choice(
-              alias(sym('preproc_if_in_function_body'), sym('preproc_if')),
-              alias(sym('preproc_ifdef_in_function_body'), sym('preproc_ifdef'))
-            )
-          ),
+          seq(sym('_conditional_body_start'), choice(...conditionalForms('function_body'))),
         ...preprocIf(
           '_in_function_body',
           () =>
@@ -5360,11 +5305,7 @@ module.exports = Object.assign(
               repeat1(sym('_nonconditional_directive')),
               seq(
                 repeat(sym('_declarator_suffix_directive')),
-                choice(
-                  sym('compound_statement'),
-                  alias(sym('preproc_if_in_function_body'), sym('preproc_if')),
-                  alias(sym('preproc_ifdef_in_function_body'), sym('preproc_ifdef'))
-                ),
+                choice(sym('compound_statement'), ...conditionalForms('function_body')),
                 repeat(sym('_declarator_suffix_directive'))
               )
             ),
@@ -5462,8 +5403,7 @@ module.exports = Object.assign(
 
         _initializer_directive: ($) =>
           choice(
-            alias(sym('preproc_if_in_initializer_list'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_initializer_list'), sym('preproc_ifdef')),
+            ...conditionalForms('initializer_list'),
             $.preproc_def,
             $.preproc_function_def,
             $.preproc_include,
@@ -5827,8 +5767,7 @@ function headerItem($, statement) {
     sym('_independent_known_table_call'),
     alias(sym('_header_raw_statement'), sym('expression_statement')),
     $.header_macro_invocation,
-    alias(sym('preproc_if_in_header'), sym('preproc_if')),
-    alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef')),
+    ...conditionalForms('header'),
     $.preproc_include,
     $.preproc_def,
     $.preproc_function_def,
@@ -6628,13 +6567,7 @@ function conditionalStringArgumentList($) {
   return seq(
     '(',
     alias(
-      seq(
-        choice($.string_literal, $.raw_string_literal, $.concatenated_string),
-        choice(
-          alias(sym('preproc_if_in_string'), sym('preproc_if')),
-          alias(sym('preproc_ifdef_in_string'), sym('preproc_ifdef'))
-        )
-      ),
+      seq(choice($.string_literal, $.raw_string_literal, $.concatenated_string), choice(...conditionalForms('string'))),
       $.concatenated_string
     ),
     repeat(seq(',', $.expression)),
@@ -6717,6 +6650,11 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
     ...(opaqueType === undefined ? [] : [seq(field('type', opaqueType), modifier, modifiers)]),
     seq(modifier, modifiers, allowImplicitType ? optional(typedTail) : typedTail)
   );
+}
+
+/** @param {string} context */
+function conditionalForms(context) {
+  return ['preproc_if', 'preproc_ifdef'].map((form) => alias(sym(form + '_in_' + context), sym(form)));
 }
 
 /**
@@ -6809,10 +6747,7 @@ function guardedLogicalEdges(condition) {
 
 /** @param {'prefix' | 'suffix'} edge */
 function logicalDirective(edge) {
-  return choice(
-    alias(sym('preproc_if_in_logical_' + edge), sym('preproc_if')),
-    alias(sym('preproc_ifdef_in_logical_' + edge), sym('preproc_ifdef'))
-  );
+  return choice(...conditionalForms('logical_' + edge));
 }
 
 /**
