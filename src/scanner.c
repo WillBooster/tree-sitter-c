@@ -59,6 +59,7 @@ enum TokenType {
     TERMINATED_PREPROC_ARG,
     PREPROC_UNDEF,
     LINE_MARKER_BLOCK_START,
+    HEADER_MARKER_LINE,
     TOKEN_COUNT
 };
 
@@ -112,7 +113,7 @@ static bool guarded_else_follows(EmptyDirectives *state, TSLexer *lexer);
 static bool skip_directive_line(EmptyDirectives *state, TSLexer *lexer);
 static bool guarded_else_keyword(TSLexer *lexer);
 static bool guarded_else_skip_directive(EmptyDirectives *state, TSLexer *lexer, unsigned *depth);
-static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash);
+static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, const TSLexerCheckpoint *header_line);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool is_c_space(int32_t c);
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
@@ -273,11 +274,15 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
     int32_t peeked = peek_after_ascii_spaces(lexer);
     if (only_marked_pointer_starts(peeked, valid_symbols)) return scan_marked_pointer_start(state, lexer);
     if (peeked >= 0 && !active_token_can_start(state, peeked, valid_symbols)) return false;
+    TSLexerCheckpoint line_end;
+    bool marker = valid_symbols[HEADER_MARKER_LINE] && (lexer->lookahead == '\n' || lexer->lookahead == '\r');
+    if (marker) lexer->get_checkpoint(lexer, &line_end);
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
     if (!consumed_backslash && lexer->lookahead == '#') return scan_hash_directive(state, lexer, valid_symbols, false);
     if (!consumed_backslash && lexer->lookahead == '{' && valid_symbols[LINE_MARKER_BLOCK_START]) return scan_line_marker_block(lexer);
-    return scan_declaration_tokens(scanner, lexer, valid_symbols, consumed_backslash);
+    const TSLexerCheckpoint *header_line = marker && lexer->lookahead >= 'A' && lexer->lookahead <= 'Z' ? &line_end : NULL;
+    return scan_declaration_tokens(scanner, lexer, valid_symbols, consumed_backslash, header_line);
 }
 
 static bool scan_line_marker_block(TSLexer *lexer) {
@@ -358,7 +363,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 48, "update the extras mask and scanner dispatch when changing external tokens");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 49, "update the extras mask and scanner dispatch when changing external tokens");
     return !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
@@ -385,7 +390,7 @@ static bool scan_extras(CScanner *scanner, TSLexer *lexer, const bool *valid_sym
         return allow_directive && scan_hash_directive(state, lexer, valid_symbols, false);
     }
     if ((!allow_object && !allow_pragma) || at_line_end) return false;
-    return scan_declaration_tokens(scanner, lexer, valid_symbols, consumed_backslash);
+    return scan_declaration_tokens(scanner, lexer, valid_symbols, consumed_backslash, NULL);
 }
 
 static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery) {
@@ -556,7 +561,7 @@ static bool skip_directive_line(EmptyDirectives *state, TSLexer *lexer) {
 }
 
 // code-gauge-allow functionCognitiveComplexity -- This dispatch checks which declaration guards are valid.
-static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash) {
+static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, const TSLexerCheckpoint *header_line) {
     EmptyDirectives *state = scanner_directives(scanner);
     int32_t c = lexer->lookahead;
     bool can_start_braced = valid_symbols[BRACED_MACRO_TYPE_START] &&
@@ -577,6 +582,8 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
         .braced_start = BRACED_FUNCTION_ATTRIBUTE_START,
         .allow_braced_start = valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START],
         .structural_gnu_suffix = valid_symbols[STRUCTURAL_GNU_SUFFIX_START],
+        .header_line = header_line,
+        .header_line_symbol = HEADER_MARKER_LINE,
     };
     if (can_start_braced) {
         lexer->result_symbol = BRACED_MACRO_TYPE_START;

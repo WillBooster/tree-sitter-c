@@ -1789,3 +1789,30 @@ function verifyGuardedGroupComments(parser: Parser, tree: Tree, source: string, 
     }
   }
 }
+
+test('keeps fresh declarations after standalone header annotations inside their guard', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const source = `#ifndef HEADER_GUARD
+#define HEADER_GUARD
+BEGIN_HEADER
+SCOPE_NOTE("old", version(10.0, 13.0))
+extern void first(const T *arg);
+int second(void);
+END_HEADER
+#endif
+`;
+  const tree = parser.parse(source)!;
+  try {
+    const guard = tree.rootNode.namedChildren[0];
+    expect(guard?.type).toBe('preproc_ifdef');
+    expect(guard?.text).toBe(source.trimEnd());
+    expect(guard?.descendantsOfType('declaration').map((node) => node.text)).toEqual([
+      'extern void first(const T *arg);',
+      'int second(void);',
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});

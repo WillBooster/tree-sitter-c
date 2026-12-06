@@ -772,6 +772,7 @@ module.exports = Object.assign(
         [$._known_header_macro_name, $._terminated_header_macro_name],
         [sym('preproc_else_in_table'), $._header_marker_group, $._header_preproc_item],
         [sym('preproc_ifdef_in_table'), $._header_marker_group, $._header_preproc_item],
+        [$._header_annotations],
         [$._standalone_header_marker, $.concatenated_string],
         [$._standalone_header_marker, $.expression],
         [$._standalone_header_marker, $.type_specifier, $.expression],
@@ -2238,6 +2239,7 @@ module.exports = Object.assign(
         sym('_terminated_preproc_arg'),
         sym('_preproc_undef'),
         sym('_line_marker_block_start'),
+        sym('_header_marker_line'),
       ],
 
       mergeableExternals: () => [
@@ -2329,6 +2331,15 @@ module.exports = Object.assign(
         translation_unit: ($) => repeat($._top_level_item),
 
         header_macro_invocation: ($) => headerInvocation($, $._header_macro_name, -10),
+        _header_annotations: ($) => {
+          const marker = alias($._standalone_header_marker, $.macro_specifier);
+          return seq(
+            marker,
+            sym('_header_marker_line'),
+            $.header_macro_invocation,
+            optional(seq(repeat1($.declaration), marker, alias(token(/\r\n?|\n\r?/), '\n')))
+          );
+        },
         _header_line_invocation: ($) => seq($.header_macro_invocation, alias(token(/\r\n?|\n\r?/), '\n')),
         _header_split_invocation: ($) => headerInvocation($, $._header_split_name, 1),
         _literal_attribute_name: ($) => $.identifier,
@@ -5577,6 +5588,7 @@ function headerInvocation($, name, precedence) {
 function headerItem($, statement) {
   return choice(
     ordinaryHeaderItem($, statement),
+    sym('_header_annotations'),
     sym('_header_invocation_successor'),
     sym('_header_line_invocation'),
     sym('_header_marker_group'),

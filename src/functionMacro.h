@@ -35,6 +35,8 @@ typedef struct {
     TSSymbol braced_start;
     bool allow_braced_start;
     bool structural_gnu_suffix;
+    const TSLexerCheckpoint *header_line;
+    TSSymbol header_line_symbol;
 } MacroAttributeSymbols;
 
 typedef enum {
@@ -277,6 +279,15 @@ static bool scan_function_attribute_guard_from(TSLexer *lexer, bool prototype, b
     if (group == MACRO_GROUP_BRACED && symbols->allow_braced_start) {
         lexer->result_symbol = symbols->braced_start;
         return true;
+    }
+    if (symbols->header_line && group == MACRO_GROUP_BALANCED && literal) {
+        while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
+        if (lexer->lookahead == '\n' || lexer->lookahead == '\r') {
+            lexer->mark_start(lexer, symbols->header_line);
+            lexer->mark_end_at(lexer, symbols->header_line);
+            lexer->result_symbol = symbols->header_line_symbol;
+            return true;
+        }
     }
     if (braced_only) return false;
     if (unterminated_raw) return true;

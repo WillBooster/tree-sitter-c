@@ -58,6 +58,69 @@
         ]
       }
     },
+    "_header_annotations": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_standalone_header_marker"
+          },
+          "named": true,
+          "value": "macro_specifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_header_marker_line"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "header_macro_invocation"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "REPEAT1",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "declaration"
+                  }
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_standalone_header_marker"
+                  },
+                  "named": true,
+                  "value": "macro_specifier"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "\\r\\n?|\\n\\r?"
+                    }
+                  },
+                  "named": false,
+                  "value": "\n"
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
     "_header_line_invocation": {
       "type": "SEQ",
       "members": [
@@ -6405,6 +6468,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "_header_annotations"
+        },
+        {
+          "type": "SYMBOL",
           "name": "_header_invocation_successor"
         },
         {
@@ -6767,6 +6834,10 @@
               "name": "_empty_declaration"
             }
           ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_header_annotations"
         },
         {
           "type": "SYMBOL",
@@ -45627,6 +45698,9 @@
       "_header_preproc_item"
     ],
     [
+      "_header_annotations"
+    ],
+    [
       "_standalone_header_marker",
       "concatenated_string"
     ],
@@ -49480,6 +49554,10 @@
     {
       "type": "SYMBOL",
       "name": "_line_marker_block_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_header_marker_line"
     }
   ],
   "inline": [
