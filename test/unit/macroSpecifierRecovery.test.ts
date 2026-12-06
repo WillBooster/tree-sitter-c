@@ -1834,6 +1834,51 @@ test('retains conditional annotations after callback parameters', async () => {
   }
 });
 
+test('retains known call annotations inside conditional parameter groups', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const parameter of [
+      'int OUT\n#if FLAG\nconst TAIL(int)\n#else\nvolatile\n#endif\nOPT value',
+      'int callback(int)\n#if FLAG\nTAIL(int)\n#else\nOUT\n#endif\nOPT',
+    ]) {
+      const tree = parser.parse(`#define OUT\n#define OPT\n#define TAIL(t)\nvoid f(${parameter});`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parsed = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+        expect(parsed?.childForFieldName('declarator')?.text).toBe(
+          parameter.includes('callback') ? 'callback(int)' : 'value'
+        );
+        const group = parsed?.descendantsOfType('preproc_parameter_group')[0];
+        expect(group?.descendantsOfType('call_expression')[0]?.text).toBe('TAIL(int)');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
+test('retains conditional macro table boundaries after a bare marker', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(
+    'START(table)\nUNUSED\n#ifdef FLAG\nITEM(one)\n#else\nUNUSED\n#endif\n#if OTHER\nITEM(two)\n#endif\nEND(table)\nint following;'
+  )!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('preproc_ifdef')[0]?.text).toBe(
+      '#ifdef FLAG\nITEM(one)\n#else\nUNUSED\n#endif'
+    );
+    expect(tree.rootNode.descendantsOfType('preproc_if')[0]?.text).toBe('#if OTHER\nITEM(two)\n#endif');
+    expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following;');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('retains a tagged pointer parameter after an annotation', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

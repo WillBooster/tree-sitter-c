@@ -313,6 +313,11 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_call_or_markers_ifdef, $._header_preproc_item],
+        [$._header_call_or_markers_ifdef, $._header_marker_group, $._header_preproc_item],
+        [$._header_marker_group, $._header_preproc_item],
+        [$._header_marker_group, $._top_level_item],
+        [$._marked_parameter_abstract_specifiers, $._parameter_modifier_group],
         [$._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers, $._parameter_modifier_group],
         [$._known_parameter_initial, $.type_specifier],
         [$._known_parameter_initial, $._parameter_post_type_marker, $.type_specifier, $.macro_specifier],
@@ -1798,6 +1803,42 @@ module.exports = Object.assign(
             ')'
           );
         },
+        _standalone_header_marker: ($) => field('name', $.identifier),
+        _header_marker_else: ($) =>
+          seq(
+            preprocessor('else'),
+            repeat1(seq(alias($._standalone_header_marker, $.macro_specifier), alias(token(/\r\n?|\n\r?/), '\n')))
+          ),
+        _header_call_or_markers_if: ($) =>
+          seq(
+            preprocessor('if'),
+            field('condition', $._preproc_expression),
+            alias(token(/\r\n?|\n\r?/), '\n'),
+            repeat1($.header_macro_invocation),
+            field('alternative', alias($._header_marker_else, sym('preproc_else'))),
+            preprocessor('endif')
+          ),
+        _header_call_or_markers_ifdef: ($) =>
+          seq(
+            choice(preprocessor('ifdef'), preprocessor('ifndef')),
+            field('name', $.identifier),
+            repeat1($.header_macro_invocation),
+            field('alternative', alias($._header_marker_else, sym('preproc_else'))),
+            preprocessor('endif')
+          ),
+        _header_marker_group: ($) =>
+          prec.dynamic(
+            -2,
+            seq(
+              $._header_line_invocation,
+              alias($._standalone_header_marker, $.macro_specifier),
+              alias(token(/\r\n?|\n\r?/), '\n'),
+              choice(
+                alias(sym('preproc_if_in_header'), sym('preproc_if')),
+                alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef'))
+              )
+            )
+          ),
         _header_invocation_successor: ($) => {
           const between = repeat(
             choice(
@@ -2182,6 +2223,18 @@ module.exports = Object.assign(
           ),
 
         ...preprocIf('_in_header', () => sym('_header_preproc_item')),
+        preproc_if_in_header: ($) =>
+          choice(
+            /** @type {import('@willbooster/web-tree-sitter/dsl').RuleBuilder<string>} */
+            (preprocIf('_in_header', () => sym('_header_preproc_item')).preproc_if_in_header)($),
+            $._header_call_or_markers_if
+          ),
+        preproc_ifdef_in_header: ($) =>
+          choice(
+            /** @type {import('@willbooster/web-tree-sitter/dsl').RuleBuilder<string>} */
+            (preprocIf('_in_header', () => sym('_header_preproc_item')).preproc_ifdef_in_header)($),
+            $._header_call_or_markers_ifdef
+          ),
         ...preprocIf('', () => sym('_block_item')),
         ...preprocIf('_in_statement', () => sym('_block_item')),
         ...preprocIf('_in_logical_prefix', () =>
@@ -3668,6 +3721,7 @@ module.exports = Object.assign(
             choice(
               $._non_macro_declaration_modifiers,
               alias($._known_parameter_initial, $.macro_specifier),
+              prec.dynamic(-20, alias($._known_parameter_call, $.call_expression)),
               $._nonconditional_directive,
               alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'))
             )
@@ -4603,6 +4657,7 @@ function headerItem($, statement) {
     alias(sym('_macro_return_declaration'), $.declaration),
     sym('_header_invocation_successor'),
     sym('_header_line_invocation'),
+    sym('_header_marker_group'),
     alias(sym('_header_raw_statement'), sym('expression_statement')),
     $.header_macro_invocation,
     $.function_definition,
