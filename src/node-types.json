@@ -1742,6 +1742,14 @@
       "required": false,
       "types": [
         {
+          "type": "attribute_declaration",
+          "named": true
+        },
+        {
+          "type": "attribute_specifier",
+          "named": true
+        },
+        {
           "type": "attributed_statement",
           "named": true
         },
@@ -1779,6 +1787,10 @@
         },
         {
           "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "gnu_asm_expression",
           "named": true
         },
         {
@@ -5284,6 +5296,14 @@
       "required": false,
       "types": [
         {
+          "type": "attribute_declaration",
+          "named": true
+        },
+        {
+          "type": "attribute_specifier",
+          "named": true
+        },
+        {
           "type": "attributed_statement",
           "named": true
         },
@@ -5321,6 +5341,10 @@
         },
         {
           "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "gnu_asm_expression",
           "named": true
         },
         {

@@ -2133,7 +2133,7 @@ module.exports = Object.assign(
         _independent_known_table_call: ($) =>
           seq(
             alias($._independent_known_table_invocation, $.header_macro_invocation),
-            repeat($._declaration_directive),
+            repeat(choice($._declarator_suffix_directive, declaratorSuffixItem())),
             ';'
           ),
         _table_marker_name: ($) => field('name', $.identifier),
@@ -2142,7 +2142,7 @@ module.exports = Object.assign(
           const marker = alias($._leading_empty_marker, $.macro_specifier);
           const directive = $._declaration_directive;
           const call = alias($._visible_table_call, $.header_macro_invocation);
-          const terminated = seq(call, repeat(directive), ';');
+          const terminated = seq(call, repeat(choice($._declarator_suffix_directive, declaratorSuffixItem())), ';');
           return prec.right(seq(marker, repeat(choice(marker, directive, terminated)), terminated));
         },
         _table_terminated_name: ($) => $.identifier,

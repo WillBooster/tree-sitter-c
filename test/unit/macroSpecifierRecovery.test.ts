@@ -2206,6 +2206,16 @@ test('retains a conditional before a table marker', async () => {
         'DECL(last)\n#line 60\n#if FLAG\n/* note */\n#endif\n;',
         'UNUSED\nDECL(zero);\nDECL(other);\nEMPTY\nDECL(middle);\n#if FLAG\n/* gap */\n#endif',
       ],
+      [
+        '',
+        'DECL(last) [[maybe_unused]]\n#line 60\n#if FLAG\n/* note */\n#endif\n;',
+        'UNUSED\nDECL(zero);\nDECL(other);\nEMPTY\nDECL(middle);\n#if FLAG\n/* gap */\n#endif',
+      ],
+      [
+        '',
+        'DECL(last) __asm__("real_symbol")\n#line 60\n#if FLAG\n/* note */\n#endif\n;',
+        'UNUSED\nDECL(zero);\nDECL(other);\nEMPTY\nDECL(middle);\n#if FLAG\n/* gap */\n#endif',
+      ],
       ['', 'END(table)', 'UNUSED\nDECL(zero);\nEMPTY'],
     ] as const) {
       const tree = parser.parse(
@@ -2222,10 +2232,20 @@ test('retains a conditional before a table marker', async () => {
         if (close) {
           expect(
             tree.rootNode.descendantsOfType(['header_macro_invocation', 'call_expression']).map((node) => node.text)
-          ).toContain(close.split('\n')[0]!.replace(/;$/, ''));
+          ).toContain(close.startsWith('DECL(last)') ? 'DECL(last)' : close.split('\n')[0]!.replace(/;$/, ''));
         }
         if (markers.includes('WRAP_MARK')) {
           expect(tree.rootNode.descendantsOfType('macro_specifier').map((node) => node.text)).toContain('WRAP_MARK');
+        }
+        if (close.includes('[[maybe_unused]]')) {
+          expect(
+            tree.rootNode.descendantsOfType('attribute_declaration').some((node) => node.text === '[[maybe_unused]]')
+          ).toBe(true);
+        }
+        if (close.includes('__asm__')) {
+          expect(
+            tree.rootNode.descendantsOfType('gnu_asm_expression').some((node) => node.text === '__asm__("real_symbol")')
+          ).toBe(true);
         }
         if (close.includes('#line 60')) {
           expect(tree.rootNode.descendantsOfType('preproc_call').some((node) => node.text.trim() === '#line 60')).toBe(
