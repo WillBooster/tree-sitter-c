@@ -325,6 +325,8 @@ export type GrammarRuleName =
   | '_value_initializer_name'
   | '_valued_preproc_def'
   | '_variadic_macro_type_specifier'
+  | '_visible_annotation_call'
+  | '_visible_annotation_name'
   | 'abstract_array_declarator'
   | 'abstract_function_declarator'
   | 'abstract_parenthesized_declarator'

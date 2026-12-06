@@ -1865,18 +1865,50 @@ test('retains trailing annotations on abstract parameter groups', async () => {
   try {
     for (const declarator of ['(*)(int)', '[2]']) {
       for (const directive of ['', '#line 30\n']) {
-        const tree = parser.parse(
-          `typedef int WORD;\n#define OUT\n#define OPT\n#define TAIL(x)\nvoid f(WORD ${declarator}\n#if FLAG\nOUT\n#else\nOPT\n#endif\n${directive}TAIL(2), int next);`
-        )!;
-        try {
-          expect(tree.rootNode.hasError).toBe(false);
-          const parameters = tree.rootNode.descendantsOfType('parameter_declaration');
-          expect(parameters[0]?.childForFieldName('declarator')?.text).toBe(declarator);
-          expect(parameters[0]?.descendantsOfType('call_expression')[0]?.text).toBe('TAIL(2)');
-          expect(parameters.at(-1)?.childForFieldName('declarator')?.text).toBe('next');
-        } finally {
-          tree.delete();
+        for (const argument of ['2', 'const char *format']) {
+          const tree = parser.parse(
+            `typedef int WORD;\n#define OUT\n#define OPT\n#define TAIL(...)\nvoid f(WORD ${declarator}\n#if FLAG\nOUT\n#else\nOPT\n#endif\n${directive}TAIL(${argument}), int next);`
+          )!;
+          try {
+            expect(tree.rootNode.hasError).toBe(false);
+            const parameters = tree.rootNode.descendantsOfType('parameter_declaration');
+            expect(parameters[0]?.childForFieldName('declarator')?.text).toBe(declarator);
+            expect(parameters[0]?.descendantsOfType('call_expression')[0]?.text).toBe(`TAIL(${argument})`);
+            expect(parameters.at(-1)?.childForFieldName('declarator')?.text).toBe('next');
+          } finally {
+            tree.delete();
+          }
         }
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
+test('retains named parameters around declaration-shaped annotation calls', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const parameter of [
+      'TAIL(const char *format) OUT WORD value',
+      'WORD OUT TAIL(const char *format) OPT value',
+    ]) {
+      const tree = parser.parse(
+        `typedef long WORD;\n#define OUT\n#define OPT\n#define TAIL(...)\nvoid f(${parameter}, int next);`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parameters = tree.rootNode
+          .descendantsOfType('parameter_list')[0]
+          ?.namedChildren.filter((node) => node.type === 'parameter_declaration');
+        expect(parameters).toHaveLength(2);
+        expect(parameters?.[0]?.childForFieldName('type')?.text).toBe('WORD');
+        expect(parameters?.[0]?.childForFieldName('declarator')?.text).toBe('value');
+        expect(parameters?.[0]?.descendantsOfType('call_expression')[0]?.text).toBe('TAIL(const char *format)');
+        expect(parameters?.[1]?.childForFieldName('declarator')?.text).toBe('next');
+      } finally {
+        tree.delete();
       }
     }
   } finally {

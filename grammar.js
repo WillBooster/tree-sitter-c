@@ -199,13 +199,13 @@ module.exports = Object.assign(
       nameRoles: {
         identifiers: ['identifier', 'type_identifier', 'preproc_arg'],
         fileRoles: ['objectMacro', 'functionMacro', 'terminatedMacro'],
+        guardedUses: ['_visible_annotation_name', '_known_post_type_name'],
         requiredUses: [
           '_known_parameter_marker',
           '_known_parameter_initial',
           '_confirmed_type',
           '_confirmed_parameter_macro_case_type',
           '_known_header_macro_name',
-          '_known_post_type_name',
           '_terminated_header_macro_name',
         ],
         uses: {
@@ -219,7 +219,7 @@ module.exports = Object.assign(
             '_annotation_type_specifier',
           ],
           objectMacro: ['_known_parameter_marker', '_known_parameter_initial'],
-          functionMacro: ['_known_header_macro_name', '_known_post_type_name'],
+          functionMacro: ['_visible_annotation_name', '_known_header_macro_name', '_known_post_type_name'],
           terminatedMacro: ['_terminated_header_macro_name'],
           value: [
             'expression',
@@ -339,6 +339,50 @@ module.exports = Object.assign(
           $._macro_type_name,
         ],
         [$._standalone_header_marker, $._annotation_type_specifier, $.type_specifier, $.macro_specifier],
+        [$._known_post_type_name, $._visible_annotation_name],
+        [$._known_post_type_name, $._visible_annotation_name, $._trailing_macro_call_expression],
+        [
+          $._known_parameter_initial,
+          $._known_post_type_name,
+          $._visible_annotation_name,
+          $._later_macro_call_expression,
+          $.macro_specifier,
+        ],
+        [
+          $._known_parameter_marker,
+          $._known_post_type_name,
+          $._visible_annotation_name,
+          $._later_macro_call_expression,
+          $._macro_case_macro_specifier,
+        ],
+        [
+          $._known_header_macro_name,
+          $._visible_annotation_name,
+          $._declarator,
+          $._leading_macro_call_expression,
+          $.type_specifier,
+          $._macro_type_name,
+        ],
+        [$._known_parameter_initial, $._known_post_type_name, $._visible_annotation_name],
+        [$._known_parameter_marker, $._known_post_type_name, $._visible_annotation_name],
+        [$._visible_annotation_name, $._leading_macro_call_expression, $.type_specifier, $._macro_type_name],
+        [$._known_header_macro_name, $._visible_annotation_name, $._leading_macro_call_expression],
+        [$._known_post_type_name, $._visible_annotation_name, $._later_macro_call_expression],
+        [
+          $._known_post_type_name,
+          $._visible_annotation_name,
+          $._later_macro_call_expression,
+          $._macro_case_macro_specifier,
+        ],
+        [$._known_header_macro_name, $._visible_annotation_name],
+        [$._known_parameter_call, $._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers],
+        [
+          $._known_header_macro_name,
+          $._visible_annotation_name,
+          $._leading_macro_call_expression,
+          $.type_specifier,
+          $._macro_type_name,
+        ],
         [$._abstract_annotation_group],
         [$._known_parameter_initial, $._known_post_type_name],
         [$._known_parameter_marker, $._known_post_type_name],
@@ -2765,8 +2809,25 @@ module.exports = Object.assign(
           ),
         _known_post_type_name: ($) =>
           prec.dynamic(20, choice($.identifier, alias($._macro_case_identifier, $.identifier))),
-        _known_parameter_call: ($) => leadingMacroCallRule($, 0, $._known_header_macro_name),
-        _known_post_type_call: ($) => leadingMacroCallRule($, 0, $._known_post_type_name),
+        _visible_annotation_name: ($) => $.identifier,
+        _visible_annotation_call: ($) =>
+          seq(
+            field('function', $._visible_annotation_name),
+            field('arguments', alias($._header_token_arguments, $.argument_list))
+          ),
+        _known_parameter_call: ($) =>
+          choice(leadingMacroCallRule($, 0, $._known_header_macro_name), $._visible_annotation_call),
+        _known_post_type_call: ($) =>
+          prec.dynamic(
+            8,
+            seq(
+              field('function', $._known_post_type_name),
+              field(
+                'arguments',
+                alias(choice($._parameter_macro_argument_list, $._header_token_arguments), $.argument_list)
+              )
+            )
+          ),
         _marked_parameter_specifiers: ($) => markedParameterSpecifiers($, true),
         _marked_parameter_abstract_specifiers: ($) => markedParameterSpecifiers($, false),
         _parameter_post_type_marker: ($) => {
@@ -4830,7 +4891,7 @@ function identifierExcept(words, first, rest) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_annotation_marker' | '_nonconditional_directive' | '_non_macro_declaration_modifiers' | '_parameter_annotation_type' | '_parameter_macro_case_type' | '_declaration_modifiers' | 'macro_specifier' | '_known_parameter_initial' | '_leading_macro_call_expression' | '_later_macro_call_expression' | '_known_parameter_call' | '_confirmed_type' | '_confirmed_parameter_macro_case_type' | '_non_identifier_type_specifier' | 'call_expression'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_annotation_marker' | '_nonconditional_directive' | '_non_macro_declaration_modifiers' | '_parameter_annotation_type' | '_parameter_macro_case_type' | '_declaration_modifiers' | 'macro_specifier' | '_known_parameter_initial' | '_leading_macro_call_expression' | '_visible_annotation_call' | '_later_macro_call_expression' | '_known_parameter_call' | '_confirmed_type' | '_confirmed_parameter_macro_case_type' | '_non_identifier_type_specifier' | 'call_expression'>} $
  * @param {boolean} allowCall
  */
 function markedParameterSpecifiers($, allowCall) {
@@ -4858,6 +4919,7 @@ function markedParameterSpecifiers($, allowCall) {
       repeat(seq(choice($._declaration_modifiers, group), gap)),
       choice(
         alias($._leading_macro_call_expression, $.call_expression),
+        alias($._visible_annotation_call, $.call_expression),
         seq(
           choice($.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)),
           gap,

@@ -17437,39 +17437,78 @@
         ]
       }
     },
-    "_known_parameter_call": {
-      "type": "PREC_DYNAMIC",
-      "value": 0,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "FIELD",
-            "name": "function",
+    "_visible_annotation_name": {
+      "type": "SYMBOL",
+      "name": "identifier"
+    },
+    "_visible_annotation_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "function",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_visible_annotation_name"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "ALIAS",
             "content": {
               "type": "SYMBOL",
-              "name": "_known_header_macro_name"
-            }
-          },
-          {
-            "type": "FIELD",
-            "name": "arguments",
-            "content": {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_parameter_macro_argument_list"
-              },
-              "named": true,
-              "value": "argument_list"
-            }
+              "name": "_header_token_arguments"
+            },
+            "named": true,
+            "value": "argument_list"
           }
-        ]
-      }
+        }
+      ]
+    },
+    "_known_parameter_call": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PREC_DYNAMIC",
+          "value": 0,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "function",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_known_header_macro_name"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "arguments",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_parameter_macro_argument_list"
+                  },
+                  "named": true,
+                  "value": "argument_list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_visible_annotation_call"
+        }
+      ]
     },
     "_known_post_type_call": {
       "type": "PREC_DYNAMIC",
-      "value": 0,
+      "value": 8,
       "content": {
         "type": "SEQ",
         "members": [
@@ -17487,8 +17526,17 @@
             "content": {
               "type": "ALIAS",
               "content": {
-                "type": "SYMBOL",
-                "name": "_parameter_macro_argument_list"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_parameter_macro_argument_list"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_header_token_arguments"
+                  }
+                ]
               },
               "named": true,
               "value": "argument_list"
@@ -17782,6 +17830,15 @@
                   "content": {
                     "type": "SYMBOL",
                     "name": "_leading_macro_call_expression"
+                  },
+                  "named": true,
+                  "value": "call_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_visible_annotation_call"
                   },
                   "named": true,
                   "value": "call_expression"
@@ -18764,6 +18821,15 @@
                   "content": {
                     "type": "SYMBOL",
                     "name": "_leading_macro_call_expression"
+                  },
+                  "named": true,
+                  "value": "call_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_visible_annotation_call"
                   },
                   "named": true,
                   "value": "call_expression"
@@ -40778,6 +40844,85 @@
       "macro_specifier"
     ],
     [
+      "_known_post_type_name",
+      "_visible_annotation_name"
+    ],
+    [
+      "_known_post_type_name",
+      "_visible_annotation_name",
+      "_trailing_macro_call_expression"
+    ],
+    [
+      "_known_parameter_initial",
+      "_known_post_type_name",
+      "_visible_annotation_name",
+      "_later_macro_call_expression",
+      "macro_specifier"
+    ],
+    [
+      "_known_parameter_marker",
+      "_known_post_type_name",
+      "_visible_annotation_name",
+      "_later_macro_call_expression",
+      "_macro_case_macro_specifier"
+    ],
+    [
+      "_known_header_macro_name",
+      "_visible_annotation_name",
+      "_declarator",
+      "_leading_macro_call_expression",
+      "type_specifier",
+      "_macro_type_name"
+    ],
+    [
+      "_known_parameter_initial",
+      "_known_post_type_name",
+      "_visible_annotation_name"
+    ],
+    [
+      "_known_parameter_marker",
+      "_known_post_type_name",
+      "_visible_annotation_name"
+    ],
+    [
+      "_visible_annotation_name",
+      "_leading_macro_call_expression",
+      "type_specifier",
+      "_macro_type_name"
+    ],
+    [
+      "_known_header_macro_name",
+      "_visible_annotation_name",
+      "_leading_macro_call_expression"
+    ],
+    [
+      "_known_post_type_name",
+      "_visible_annotation_name",
+      "_later_macro_call_expression"
+    ],
+    [
+      "_known_post_type_name",
+      "_visible_annotation_name",
+      "_later_macro_call_expression",
+      "_macro_case_macro_specifier"
+    ],
+    [
+      "_known_header_macro_name",
+      "_visible_annotation_name"
+    ],
+    [
+      "_known_parameter_call",
+      "_marked_parameter_specifiers",
+      "_marked_parameter_abstract_specifiers"
+    ],
+    [
+      "_known_header_macro_name",
+      "_visible_annotation_name",
+      "_leading_macro_call_expression",
+      "type_specifier",
+      "_macro_type_name"
+    ],
+    [
       "_abstract_annotation_group"
     ],
     [
@@ -44510,13 +44655,16 @@
       "functionMacro",
       "terminatedMacro"
     ],
+    "guardedUses": [
+      "_visible_annotation_name",
+      "_known_post_type_name"
+    ],
     "requiredUses": [
       "_known_parameter_marker",
       "_known_parameter_initial",
       "_confirmed_type",
       "_confirmed_parameter_macro_case_type",
       "_known_header_macro_name",
-      "_known_post_type_name",
       "_terminated_header_macro_name"
     ],
     "uses": {
@@ -44534,6 +44682,7 @@
         "_known_parameter_initial"
       ],
       "functionMacro": [
+        "_visible_annotation_name",
         "_known_header_macro_name",
         "_known_post_type_name"
       ],
