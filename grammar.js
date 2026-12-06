@@ -312,6 +312,82 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [
+          $._confirmed_type,
+          $._parameter_annotation_type,
+          $._known_parameter_initial,
+          $._parameter_post_type_marker,
+          $._declarator,
+          $._parameter_declarator,
+          $._parameter_suffix_plain,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [
+          $._confirmed_type,
+          $._parameter_annotation_type,
+          $._known_parameter_initial,
+          $._parameter_suffix_plain,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [
+          $._confirmed_type,
+          $._parameter_annotation_type,
+          $._known_parameter_initial,
+          $._declarator,
+          $._parameter_suffix_plain,
+          $.attributed_declarator,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [
+          $._confirmed_type,
+          $._parameter_annotation_type,
+          $._parameter_post_type_marker,
+          $._declarator,
+          $._parameter_declarator,
+          $._parameter_suffix_plain,
+          $.type_specifier,
+        ],
+        [$._confirmed_type, $._parameter_annotation_type, $._parameter_suffix_plain, $.type_specifier],
+        [
+          $._confirmed_type,
+          $._parameter_annotation_type,
+          $._declarator,
+          $._parameter_suffix_plain,
+          $.attributed_declarator,
+          $.type_specifier,
+        ],
+        [$._known_parameter_initial, $._later_macro_call_expression, $.macro_specifier],
+        [$._known_parameter_marker, $._later_macro_call_expression, $._macro_case_macro_specifier],
+        [
+          $._confirmed_type,
+          $._parameter_annotation_type,
+          $._known_parameter_initial,
+          $._declarator,
+          $.attributed_declarator,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [$._confirmed_type, $._parameter_annotation_type, $._declarator, $.attributed_declarator, $.type_specifier],
+        [
+          $._confirmed_type,
+          $._parameter_annotation_type,
+          $._known_parameter_initial,
+          $._parameter_post_type_marker,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [
+          $._confirmed_type,
+          $._parameter_annotation_type,
+          $._known_parameter_initial,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [$._confirmed_type, $._parameter_annotation_type, $._parameter_post_type_marker, $.type_specifier],
+        [$._confirmed_type, $._parameter_annotation_type, $.type_specifier],
         [$._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers, $._sized_bit_int_specifier],
         [$._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers, $.sized_type_specifier],
         [
@@ -4576,6 +4652,8 @@ function markedParameterSpecifiers($, allowCall) {
   const gap = repeat($._nonconditional_directive);
   const group = alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'));
   const item = choice(marker, $._non_macro_declaration_modifiers, group);
+  const call = alias($._later_macro_call_expression, $.call_expression);
+  const callItem = choice(item, call);
   const first = [$.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)];
   if (allowCall) first.push(alias($._leading_macro_call_expression, $.call_expression));
   else first.push(alias($._known_parameter_call, $.call_expression));
@@ -4603,13 +4681,14 @@ function markedParameterSpecifiers($, allowCall) {
       ),
 
       gap,
-      repeat(seq(choice(item, alias($._later_macro_call_expression, $.call_expression)), gap)),
+      repeat(seq(callItem, gap)),
       field(
         'type',
         choice($._non_identifier_type_specifier, $._confirmed_type, $._confirmed_parameter_macro_case_type)
       ),
-      repeat(seq(gap, item))
+      repeat(seq(gap, callItem))
     ),
+    seq(field('type', $._confirmed_type), repeat(seq(gap, item)), gap, call, repeat(seq(gap, callItem))),
     seq(
       repeat($._non_macro_declaration_modifiers),
       field('type', $._parameter_annotation_type),

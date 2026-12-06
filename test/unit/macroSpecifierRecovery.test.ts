@@ -1759,6 +1759,34 @@ test('retains names after repeated call annotations', async () => {
   }
 });
 
+test('retains call annotations after a known parameter type', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const definitions of ['#define IN(n)\n#define SIZE(n)\n#define OUT', '#include "annotations.h"']) {
+      for (const [parameter, declarator] of [
+        ['IN(1) OUT WORD SIZE(2)', undefined],
+        ['WORD OUT IN(1) *', '*'],
+        ['WORD IN(1) OUT value', 'value'],
+      ]) {
+        const tree = parser.parse(`typedef long WORD;\n${definitions}\nvoid f(${parameter});\nint following;`)!;
+        try {
+          expect(tree.rootNode.hasError).toBe(false);
+          const parsed = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+          expect(parsed?.childForFieldName('type')?.text).toBe('WORD');
+          expect(parsed?.childForFieldName('declarator')?.text).toBe(declarator);
+          expect(parsed?.descendantsOfType('call_expression').length).toBeGreaterThan(0);
+          expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following;');
+        } finally {
+          tree.delete();
+        }
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test.each([
   ['int', ''],
   ['int', ' *'],
