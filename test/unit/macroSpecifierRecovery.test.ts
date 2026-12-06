@@ -2189,6 +2189,7 @@ test('retains a conditional before a table marker', async () => {
       ['', 'END(int (*callback)(int))', 'UNUSED\n#line 50\nEMPTY'],
       ['', 'END(table)', 'UNUSED ITEM(zero) EMPTY'],
       ['', 'DECL(last);', 'UNUSED\nstatic_assert(1, "ok");\nEMPTY'],
+      ['', 'DECL(last);', 'UNUSED\nstatic_assert(1, "a");\nstatic_assert(1, "b");\nEMPTY'],
       ['', 'END(table)', 'UNUSED\nDECL(zero);\nEMPTY'],
     ] as const) {
       const tree = parser.parse(

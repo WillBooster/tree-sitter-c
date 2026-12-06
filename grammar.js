@@ -324,6 +324,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._standalone_header_marker, $._table_marker_name, $.type_specifier, $.macro_specifier],
         [
           $._header_macro_name,
           $.type_specifier,
@@ -2117,6 +2118,13 @@ module.exports = Object.assign(
           );
         },
         _table_marker_name: ($) => field('name', $.identifier),
+        _leading_empty_marker: ($) => prec.dynamic(30, $._table_marker_name),
+        _after_empty_marker_call: ($) =>
+          seq(
+            alias($._leading_empty_marker, $.macro_specifier),
+            alias($._visible_table_call, $.header_macro_invocation),
+            ';'
+          ),
         _table_terminated_name: ($) => $.identifier,
         _table_function_name: ($) => $.identifier,
         _visible_table_call: ($) =>
@@ -5056,6 +5064,7 @@ function headerItem($, statement) {
     sym('_header_line_invocation'),
     sym('_header_marker_group'),
     sym('_known_table_group'),
+    sym('_after_empty_marker_call'),
     alias(sym('_header_raw_statement'), sym('expression_statement')),
     $.header_macro_invocation,
     alias(sym('preproc_if_in_header'), sym('preproc_if')),
