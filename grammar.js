@@ -324,6 +324,14 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [
+          $._header_macro_name,
+          $.type_specifier,
+          $.expression,
+          $._typed_initialized_macro_call,
+          $._empty_type_macro,
+          $._macro_type_name,
+        ],
         [sym('_known_table_group'), sym('expression_statement')],
         [
           sym('_table_terminated_name'),
@@ -2117,7 +2125,7 @@ module.exports = Object.assign(
             field('arguments', choice($.argument_list, alias($._header_token_arguments, $.argument_list)))
           ),
         _known_table_group: ($) => {
-          const marker = alias($._table_marker_name, $.macro_specifier);
+          const marker = prec.dynamic(8, alias($._table_marker_name, $.macro_specifier));
           const call = alias($._visible_table_call, $.header_macro_invocation);
           const gap = $._nonconditional_directive;
           const ordinary = ordinaryHeaderItem($, $.expression_statement);
@@ -2141,7 +2149,7 @@ module.exports = Object.assign(
                   group,
                   repeat(choice(call, gap, ordinary, group)),
                   marker,
-                  repeat(choice(marker, gap, call))
+                  repeat(seq(repeat(choice(gap, ordinary, group)), choice(marker, call)))
                 )
               ),
               repeat(seq(repeat(item), group))

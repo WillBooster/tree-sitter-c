@@ -2188,9 +2188,11 @@ test('retains a conditional before a table marker', async () => {
       ['', 'END(table)', 'UNUSED EMPTY'],
       ['', 'END(int (*callback)(int))', 'UNUSED\n#line 50\nEMPTY'],
       ['', 'END(table)', 'UNUSED ITEM(zero) EMPTY'],
+      ['', 'DECL(last);', 'UNUSED\nstatic_assert(1, "ok");\nEMPTY'],
+      ['', 'END(table)', 'UNUSED\nDECL(zero);\nEMPTY'],
     ] as const) {
       const tree = parser.parse(
-        `#define START(...)\n#define END(...)\n#define ITEM(n) extern int n;\n#define UNUSED\n#define EMPTY\nSTART(table)\n${group}\n${markers}\n${later}\n${close}\nint following(void) { return 0; }`
+        `#define START(...)\n#define END(...)\n#define ITEM(n) extern int n;\n#define DECL(n) extern int n\n#define UNUSED\n#define EMPTY\nSTART(table)\n${group}\n${markers}\n${later}\n${close}\nint following(void) { return 0; }`
       )!;
       try {
         expect(tree.rootNode.hasError).toBe(false);
@@ -2201,7 +2203,9 @@ test('retains a conditional before a table marker', async () => {
           );
         }
         if (close) {
-          expect(tree.rootNode.descendantsOfType('header_macro_invocation').map((node) => node.text)).toContain(close);
+          expect(
+            tree.rootNode.descendantsOfType(['header_macro_invocation', 'call_expression']).map((node) => node.text)
+          ).toContain(close.replace(/;$/, ''));
         }
         if (markers.includes('ITEM(zero)')) {
           expect(tree.rootNode.descendantsOfType('header_macro_invocation').map((node) => node.text)).toContain(
