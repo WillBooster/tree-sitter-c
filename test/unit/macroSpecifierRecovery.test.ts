@@ -1807,6 +1807,33 @@ test('retains a known annotation inside a conditional parameter qualifier', asyn
   }
 });
 
+test('retains conditional annotations after callback parameters', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const parameter of [
+      'int callback(int)\n#if FLAG\nOUT\n#else\nOPT\n#endif',
+      'int callback(int) OUT\n#if FLAG\nOPT\n#endif',
+    ]) {
+      const tree = parser.parse(`#define OUT\n#define OPT\nvoid f(${parameter});`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parsed = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+        const declarator = parsed?.childForFieldName('declarator');
+        expect(declarator?.text).toBe('callback(int)');
+        const group = parsed?.descendantsOfType('preproc_parameter_group')[0];
+        expect(group?.descendantsOfType('macro_specifier')[0]?.text).toBe(
+          parameter.includes('#if FLAG\nOUT') ? 'OUT' : 'OPT'
+        );
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('retains a tagged pointer parameter after an annotation', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));

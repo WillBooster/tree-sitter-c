@@ -3711,6 +3711,7 @@ module.exports = Object.assign(
                   gap,
                   choice(
                     $.attribute_specifier,
+                    alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group')),
                     alias($._trailing_macro_specifier, $.macro_specifier),
                     alias($._known_parameter_marker, $.macro_specifier),
                     alias($._known_parameter_initial, $.macro_specifier),

@@ -31788,6 +31788,15 @@
                         "type": "ALIAS",
                         "content": {
                           "type": "SYMBOL",
+                          "name": "_parameter_modifier_group"
+                        },
+                        "named": true,
+                        "value": "preproc_parameter_group"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
                           "name": "_trailing_macro_specifier"
                         },
                         "named": true,
