@@ -3782,7 +3782,15 @@ module.exports = Object.assign(
               ),
               gap,
               optional(field('declarator', $._abstract_declarator)),
-              repeat($.attribute_specifier),
+              repeat(
+                seq(
+                  choice(
+                    $.attribute_specifier,
+                    alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'))
+                  ),
+                  gap
+                )
+              ),
               gap
             )
           );

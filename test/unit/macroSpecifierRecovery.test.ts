@@ -1834,6 +1834,31 @@ test('retains conditional annotations after callback parameters', async () => {
   }
 });
 
+test('retains conditional annotations after abstract parameter declarators', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const declarator of ['(*)(int)', '[2]']) {
+      const tree = parser.parse(
+        `typedef int WORD;\n#define OUT\n#define OPT\nvoid f(WORD ${declarator}\n#if FLAG\nOUT\n#else\nOPT\n#endif\n);\nint following(void);`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+        expect(parameter?.childForFieldName('declarator')?.text).toBe(declarator);
+        expect(parameter?.descendantsOfType('preproc_parameter_group')[0]?.text).toBe(
+          '#if FLAG\nOUT\n#else\nOPT\n#endif'
+        );
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void);');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('retains known call annotations inside conditional parameter groups', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
