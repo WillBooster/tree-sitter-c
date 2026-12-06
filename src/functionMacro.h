@@ -3,11 +3,61 @@
 #define TREE_SITTER_C_FUNCTION_MACRO_H_
 
 #include "pragma.h"
+enum MacroKeywordCategory {
+    WORD_KEYWORD = 1,
+    WORD_GROUP_MODIFIER = 2,
+    WORD_TYPE_QUALIFIER = 4,
+    WORD_TYPE = 8,
+    WORD_TAGGED_TYPE = 16,
+    WORD_SCALAR_TYPE = 32,
+    WORD_OBJECT_PREFIX = 64,
+    WORD_TYPE_PREFIX_MODIFIER = 128,
+    WORD_DECLARATION_MODIFIER = 256,
+};
 #ifndef TREE_SITTER_C_KEYWORDS_HEADER
 #define TREE_SITTER_C_KEYWORDS_HEADER "keywords.h"
 #endif
 #include TREE_SITTER_C_KEYWORDS_HEADER
 #include "macroProof.h"
+
+#ifdef TREE_SITTER_C_PACKED_KEYWORDS
+static unsigned macro_keyword_categories(const char *word) {
+    unsigned low = 0, high = sizeof(macro_keywords) / sizeof(macro_keywords[0]);
+    while (low < high) {
+        unsigned mid = low + (high - low) / 2;
+        int order = strcmp(word, macro_keyword_spellings + macro_keywords[mid].offset);
+        if (!order) return macro_keywords[mid].categories;
+        if (order < 0) high = mid;
+        else low = mid + 1;
+    }
+    return 0;
+}
+#else
+static bool function_macro_word_in(const char *word, const char *const *words, unsigned count);
+
+static unsigned macro_keyword_categories(const char *word) {
+    unsigned categories = 0;
+#define CLASSIFY(words, flag) if (function_macro_word_in(word, words, sizeof(words) / sizeof(*words))) categories |= flag
+    CLASSIFY(function_macro_keywords, WORD_KEYWORD);
+    CLASSIFY(function_macro_group_modifiers, WORD_GROUP_MODIFIER);
+    CLASSIFY(conditional_macro_type_qualifiers, WORD_TYPE_QUALIFIER);
+    CLASSIFY(function_macro_type_keywords, WORD_TYPE);
+    CLASSIFY(function_macro_tagged_type_keywords, WORD_TAGGED_TYPE);
+    CLASSIFY(function_macro_scalar_type_keywords, WORD_SCALAR_TYPE);
+    CLASSIFY(function_macro_object_prefix_keywords, WORD_OBJECT_PREFIX);
+    CLASSIFY(function_macro_type_prefix_modifiers, WORD_TYPE_PREFIX_MODIFIER);
+    CLASSIFY(function_macro_declaration_modifiers, WORD_DECLARATION_MODIFIER);
+#undef CLASSIFY
+    return categories;
+}
+
+static inline bool peek_object_starter(uint16_t c) {
+    for (unsigned i = 0; i < sizeof(function_macro_scalar_type_keywords) / sizeof(*function_macro_scalar_type_keywords); i++) {
+        if ((unsigned char)function_macro_scalar_type_keywords[i][0] == c) return true;
+    }
+    return false;
+}
+#endif
 
 typedef enum {
     MACRO_ARGUMENT_PLAIN,
@@ -65,7 +115,7 @@ static bool function_macro_type_prefix_keyword(const MacroName *name, const char
 static bool function_macro_group(int32_t c, int32_t open, int32_t close, unsigned *depth, unsigned *nested, unsigned *braces);
 static void function_macro_note_literal(bool *literal, unsigned depth, unsigned nested, const MacroArgumentWord *word, int32_t c);
 static bool function_macro_tail_word(TSLexer *lexer, bool escaped, MacroPrototypeTail *tail);
-static bool function_macro_tail_modifier(const char *word, bool before_declarator);
+static bool function_macro_tail_modifier(unsigned categories, bool before_declarator);
 static MacroGroup function_macro_tail_group(TSLexer *lexer, int32_t c, MacroPrototypeTail *tail, const PragmaTrivia *trivia);
 static bool function_macro_tail_punctuator(TSLexer *lexer, int32_t c, MacroPrototypeTail *tail);
 static bool function_macro_declaration_continues(TSLexer *lexer, bool post_type, bool allow_braced, const PragmaTrivia *trivia, MacroProofMemo *memo);
@@ -248,7 +298,6 @@ static PeekExtrasKind peek_extras_first(uint16_t first, bool allow_directive, bo
 static PeekExtrasKind peek_extras_word(PeekUnitsView view, uint32_t i, bool allow_object, bool allow_pragma);
 static bool peek_object_declarator_units(PeekUnitsView view, uint32_t i);
 static uint32_t peek_skip_ident(PeekUnitsView view, uint32_t i, bool *non_plain);
-static inline bool peek_object_starter(uint16_t c);
 static inline uint16_t peek_unit_at(const char *units, uint32_t size, uint32_t index);
 static inline bool peek_ascii_space(uint16_t c);
 static inline bool peek_ascii_ident(uint16_t c, bool continuation);
@@ -310,13 +359,6 @@ static bool function_macro_bracket_attribute(TSLexer *lexer, const PragmaTrivia 
         !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != ']') return false;
     lexer->advance(lexer, false);
     return scan_pragma_spacing_with(lexer, trivia);
-}
-
-static bool function_macro_type_modifier_word(const MacroName *name) {
-    return name->ascii && function_macro_word_in(name->word, function_macro_group_modifiers,
-        sizeof(function_macro_group_modifiers) / sizeof(function_macro_group_modifiers[0])) &&
-        !function_macro_word_in(name->word, function_macro_type_keywords,
-            sizeof(function_macro_type_keywords) / sizeof(function_macro_type_keywords[0]));
 }
 
 typedef enum {
@@ -438,17 +480,16 @@ static MacroTypePrefix function_macro_type_prefix_item(TSLexer *lexer, const Mac
             ? MACRO_TYPE_PREFIX_MODIFIER : MACRO_TYPE_PREFIX_INVALID;
     }
     if (!scan_pragma_spacing_with(lexer, trivia)) return MACRO_TYPE_PREFIX_INVALID;
-    if (function_macro_type_modifier_word(name)) {
+    unsigned categories = name->ascii ? macro_keyword_categories(name->word) : 0;
+    if ((categories & WORD_GROUP_MODIFIER) && !(categories & WORD_TYPE)) {
         return lexer->lookahead == '(' && function_macro_modifier_balanced(lexer, '(', ')', trivia) && scan_pragma_spacing_with(lexer, trivia)
             ? MACRO_TYPE_PREFIX_MODIFIER : MACRO_TYPE_PREFIX_INVALID;
     }
     // Before a marker, function_macro_type_transition rejects every type, so its parentheses need not be scanned.
-    if (name->ascii && function_macro_word_in(name->word, function_macro_type_keywords,
-        sizeof(function_macro_type_keywords) / sizeof(function_macro_type_keywords[0]))) {
+    if (categories & WORD_TYPE) {
         return state->marker ? function_macro_known_type_item(lexer, name, trivia) : MACRO_TYPE_PREFIX_INVALID;
     }
-    if (name->ascii && function_macro_word_in(name->word, function_macro_type_prefix_modifiers,
-        sizeof(function_macro_type_prefix_modifiers) / sizeof(function_macro_type_prefix_modifiers[0]))) return MACRO_TYPE_PREFIX_MODIFIER;
+    if (categories & WORD_TYPE_PREFIX_MODIFIER) return MACRO_TYPE_PREFIX_MODIFIER;
     if (function_macro_type_prefix_keyword(name, reserved_words, reserved_count)) return MACRO_TYPE_PREFIX_INVALID;
     if (lexer->lookahead == '(') {
         return state->marker ? function_macro_macro_type_item(lexer, state, trivia) : MACRO_TYPE_PREFIX_INVALID;
@@ -458,8 +499,7 @@ static MacroTypePrefix function_macro_type_prefix_item(TSLexer *lexer, const Mac
 
 static MacroTypePrefix function_macro_known_type_item(TSLexer *lexer, const MacroName *name, const PragmaTrivia *trivia) {
     if (lexer->lookahead == '(' && (!function_macro_modifier_balanced(lexer, '(', ')', trivia) || !scan_pragma_spacing_with(lexer, trivia))) return MACRO_TYPE_PREFIX_INVALID;
-    if (function_macro_word_in(name->word, function_macro_tagged_type_keywords,
-        sizeof(function_macro_tagged_type_keywords) / sizeof(*function_macro_tagged_type_keywords))) return MACRO_TYPE_PREFIX_TAGGED_TYPE;
+    if (macro_keyword_categories(name->word) & WORD_TAGGED_TYPE) return MACRO_TYPE_PREFIX_TAGGED_TYPE;
     return MACRO_TYPE_PREFIX_KNOWN_TYPE;
 }
 
@@ -540,8 +580,7 @@ static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool esc
 }
 
 static bool function_macro_scalar_type_keyword(const char *word) {
-    return function_macro_word_in(word, function_macro_scalar_type_keywords,
-        sizeof(function_macro_scalar_type_keywords) / sizeof(function_macro_scalar_type_keywords[0]));
+    return (macro_keyword_categories(word) & WORD_SCALAR_TYPE);
 }
 
 // Conservative lookahead: rules out `#` directives, `_Pragma`, and scalar-typed object declarations from
@@ -619,18 +658,6 @@ static uint32_t peek_skip_ident(PeekUnitsView view, uint32_t i, bool *non_plain)
     return i;
 }
 
-static inline bool peek_object_starter(uint16_t c) {
-    unsigned low = 0, high = sizeof(function_macro_scalar_type_keywords) / sizeof(*function_macro_scalar_type_keywords);
-    if (c >= 128) return false;
-    while (low < high) {
-        unsigned mid = low + (high - low) / 2;
-        unsigned first = (unsigned char)function_macro_scalar_type_keywords[mid][0];
-        if (first == c) return true;
-        if (first < c) low = mid + 1;
-        else high = mid;
-    }
-    return false;
-}
 
 static inline uint16_t peek_unit_at(const char *units, uint32_t size, uint32_t index) {
     uint16_t c = (uint8_t)units[index * size];
@@ -648,14 +675,12 @@ static inline bool peek_ascii_ident(uint16_t c, bool continuation) {
 }
 
 static bool function_macro_object_prefix_keyword(const char *word) {
-    return function_macro_word_in(word, function_macro_object_prefix_keywords,
-        sizeof(function_macro_object_prefix_keywords) / sizeof(function_macro_object_prefix_keywords[0]));
+    return (macro_keyword_categories(word) & WORD_OBJECT_PREFIX);
 }
 
 static bool function_macro_attribute_keyword(const char *word, bool trailing) {
     if (!trailing) return function_macro_keyword(word);
-    return strcmp(word, pragma_word) == 0 || function_macro_word_in(word, function_macro_group_modifiers,
-        sizeof(function_macro_group_modifiers) / sizeof(function_macro_group_modifiers[0]));
+    return strcmp(word, pragma_word) == 0 || (macro_keyword_categories(word) & WORD_GROUP_MODIFIER);
 }
 
 static bool function_macro_balanced(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, const PragmaTrivia *trivia) {
@@ -817,26 +842,20 @@ static bool function_macro_tail_word(TSLexer *lexer, bool escaped, MacroPrototyp
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = !escaped};
     if (!function_macro_object_word(lexer, &name, escaped)) return false;
     bool pragma = name.ascii && strcmp(word, pragma_word) == 0;
-    bool keyword = name.ascii && function_macro_keyword(word);
+    unsigned categories = name.ascii ? macro_keyword_categories(word) : 0;
+    bool keyword = categories & WORD_KEYWORD;
     if (tail->post_type && !tail->declarator_group && !keyword && !pragma) {
         if (tail->declarator_name) return false;
         tail->declarator_name = true;
     }
-    tail->explicit_type |= name.ascii && function_macro_word_in(word, function_macro_type_keywords,
-        sizeof(function_macro_type_keywords) / sizeof(function_macro_type_keywords[0]));
-    tail->modifier = pragma || (name.ascii && function_macro_word_in(word, function_macro_group_modifiers,
-        sizeof(function_macro_group_modifiers) / sizeof(function_macro_group_modifiers[0])));
+    tail->explicit_type |= (categories & WORD_TYPE) != 0;
+    tail->modifier = pragma || (categories & WORD_GROUP_MODIFIER);
     return !tail->post_type || !keyword ||
-        function_macro_tail_modifier(word, !tail->declarator_name && !tail->declarator_group);
+        function_macro_tail_modifier(categories, !tail->declarator_name && !tail->declarator_group);
 }
 
-static bool function_macro_tail_modifier(const char *word, bool before_declarator) {
-    if (before_declarator) {
-        return function_macro_word_in(word, function_macro_type_prefix_modifiers,
-            sizeof(function_macro_type_prefix_modifiers) / sizeof(function_macro_type_prefix_modifiers[0]));
-    }
-    return function_macro_word_in(word, function_macro_declaration_modifiers,
-        sizeof(function_macro_declaration_modifiers) / sizeof(function_macro_declaration_modifiers[0]));
+static bool function_macro_tail_modifier(unsigned categories, bool before_declarator) {
+    return categories & (before_declarator ? WORD_TYPE_PREFIX_MODIFIER : WORD_DECLARATION_MODIFIER);
 }
 
 static bool function_macro_argument_escape(TSLexer *lexer, MacroArgumentWord *word) {
@@ -899,8 +918,7 @@ static bool function_macro_argument_slash(TSLexer *lexer, bool allow_division) {
 }
 
 static bool function_macro_keyword(const char *word) {
-    return function_macro_word_in(word, function_macro_keywords,
-        sizeof(function_macro_keywords) / sizeof(function_macro_keywords[0]));
+    return (macro_keyword_categories(word) & WORD_KEYWORD);
 }
 
 static bool function_macro_word_in(const char *word, const char *const *words, unsigned count) {

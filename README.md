@@ -166,12 +166,13 @@ When both post-type guards are valid, prefer the continuation suffix so annotati
 First prototype guards check the prototype tail; post-type continuation guards inspect only their own argument group.
 Regenerate Unicode and keyword tables from the derived grammar's metadata.
 Import `buildIdentifierTables` from `@willbooster/tree-sitter-c/script/buildIdentifierTables.mjs` and pass the text of the generated `src/parser.c` to obtain the C declarations for the identifier ranges and ASCII masks. Define `TREE_SITTER_C_IDENTIFIER_HEADER` and `TREE_SITTER_C_KEYWORDS_HEADER` as quoted header names before including the scanner headers to select the grammar’s own tables. The default headers are `identifier.h` and `keywords.h`. Add the selected header paths to the grammar’s `external-files` in `tree-sitter.json` so the CLI rebuilds its cached parser when either table changes.
-The keyword header declares sorted arrays of ASCII strings. Use bytewise `strcmp` order within each array and size
+A custom keyword header can declare sorted arrays of ASCII strings. Use bytewise `strcmp` order within each array and size
 `FUNCTION_MACRO_KEYWORD_MAX_LENGTH` for the longest spelling. The arrays have the following roles.
 
 | Array                                   | Words to include                                                                                                                                            |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `function_macro_keywords`               | All keyword spellings the scanner must distinguish from annotation names.                                                                                   |
+| `conditional_macro_type_qualifiers`     | Type qualifiers allowed in conditional macro prefixes.                                                                                                      |
 | `function_macro_type_keywords`          | Keywords that introduce a type specifier.                                                                                                                   |
 | `function_macro_tagged_type_keywords`   | Type introducers that admit a tag or a braced definition, such as C’s `struct`, `union`, and `enum`.                                                        |
 | `function_macro_scalar_type_keywords`   | Scalar primitive tokens recognized by this grammar, including typedef spellings such as `size_t` and `uint32_t` when the grammar treats them as primitives. |
