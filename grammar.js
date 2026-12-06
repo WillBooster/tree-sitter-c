@@ -313,6 +313,32 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._known_header_macro_name, $._terminated_header_macro_name],
+        [sym('preproc_else_in_table'), $._header_marker_group, $._header_preproc_item],
+        [sym('preproc_ifdef_in_table'), $._header_marker_group, $._header_preproc_item],
+        [$._standalone_header_marker, $.concatenated_string],
+        [$._standalone_header_marker, $.expression],
+        [$._standalone_header_marker, $.type_specifier, $.expression],
+        [$._header_marker_group],
+        [$._standalone_header_marker, $._header_macro_name, $.type_specifier, $._macro_type_name],
+        [$._standalone_header_marker, $._sized_type_identifier, $.macro_specifier],
+        [$._standalone_header_marker, $.type_specifier],
+        [$._standalone_header_marker, $._annotation_type_specifier, $.type_specifier, $.expression, $.macro_specifier],
+        [$._standalone_header_marker, $.macro_specifier],
+        [
+          $._known_header_macro_name,
+          $._terminated_header_macro_name,
+          $._header_run_name,
+          $._standalone_header_marker,
+          $._header_raw_name,
+          $._header_macro_name,
+          $._header_split_name,
+          $.type_specifier,
+          $.expression,
+          $._empty_type_macro,
+          $._macro_type_name,
+        ],
+        [$._standalone_header_marker, $._annotation_type_specifier, $.type_specifier, $.macro_specifier],
         [$._abstract_annotation_group],
         [$._known_parameter_initial, $._known_post_type_name],
         [$._known_parameter_marker, $._known_post_type_name],
@@ -1843,6 +1869,7 @@ module.exports = Object.assign(
           ),
         ...preprocIf('_in_table', () =>
           choice(
+            sym('_header_preproc_item'),
             sym('header_macro_invocation'),
             alias(sym('_standalone_header_marker'), sym('macro_specifier')),
             sym('_nonconditional_directive'),
@@ -1850,26 +1877,32 @@ module.exports = Object.assign(
             alias(sym('preproc_ifdef_in_table'), sym('preproc_ifdef'))
           )
         ),
-        _header_marker_group: ($) =>
-          prec.dynamic(
+        _table_end_call: ($) =>
+          seq(
+            field('name', choice($._terminated_header_macro_name, $._known_header_macro_name)),
+            field('arguments', $.argument_list)
+          ),
+        _header_marker_group: ($) => {
+          const marker = seq(
+            repeat1(alias($._standalone_header_marker, $.macro_specifier)),
+            alias(token(/\r\n?|\n\r?/), '\n')
+          );
+          const item = choice(marker, alias($._table_end_call, $.header_macro_invocation), $._nonconditional_directive);
+          const group = choice(
+            alias(sym('preproc_if_in_table'), sym('preproc_if')),
+            alias(sym('preproc_ifdef_in_table'), sym('preproc_ifdef'))
+          );
+          return prec.dynamic(
             -2,
             seq(
-              $._header_line_invocation,
-              repeat1(
-                seq(
-                  alias($._standalone_header_marker, $.macro_specifier),
-                  alias(token(/\r\n?|\n\r?/), '\n'),
-                  repeat($._nonconditional_directive)
-                )
-              ),
-              choice(
-                alias(sym('preproc_if_in_header'), sym('preproc_if')),
-                alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef')),
-                alias(sym('preproc_if_in_table'), sym('preproc_if')),
-                alias(sym('preproc_ifdef_in_table'), sym('preproc_ifdef'))
-              )
+              choice($._header_line_invocation, seq($.header_macro_invocation, repeat1($._nonconditional_directive))),
+              marker,
+              repeat(item),
+              group,
+              repeat(seq(repeat(choice(marker, $._nonconditional_directive)), group))
             )
-          ),
+          );
+        },
         _header_invocation_successor: ($) => {
           const between = repeat(
             choice(

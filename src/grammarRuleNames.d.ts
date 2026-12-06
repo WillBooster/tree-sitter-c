@@ -296,6 +296,7 @@ export type GrammarRuleName =
   | '_string'
   | '_structural_gnu_suffix'
   | '_suffix_pointer_group'
+  | '_table_end_call'
   | '_terminated_header_macro_name'
   | '_terminated_preproc_function_def'
   | '_top_level_expression_statement'
