@@ -298,7 +298,6 @@ static PeekExtrasKind peek_extras_first(uint16_t first, bool allow_directive, bo
 static PeekExtrasKind peek_extras_word(PeekUnitsView view, uint32_t i, bool allow_object, bool allow_pragma);
 static bool peek_object_declarator_units(PeekUnitsView view, uint32_t i);
 static uint32_t peek_skip_ident(PeekUnitsView view, uint32_t i, bool *non_plain);
-static inline bool peek_object_starter(uint16_t c);
 static inline uint16_t peek_unit_at(const char *units, uint32_t size, uint32_t index);
 static inline bool peek_ascii_space(uint16_t c);
 static inline bool peek_ascii_ident(uint16_t c, bool continuation);
