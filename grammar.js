@@ -313,6 +313,12 @@ module.exports = Object.assign(
 
       conflicts: ($) => [
         [
+          $._marked_parameter_specifiers,
+          $._marked_parameter_abstract_specifiers,
+          $._parameter_post_type_marker,
+          $.type_specifier,
+        ],
+        [
           $._parameter_declaration_specifiers,
           $._marked_parameter_specifiers,
           $._marked_parameter_abstract_specifiers,
@@ -2634,7 +2640,7 @@ module.exports = Object.assign(
           const tail = repeat(seq(gap, choice(marker, modifier)));
           return choice(
             seq(
-              field('type', choice($.primitive_type, $.sized_type_specifier, $._type_identifier)),
+              field('type', choice($._non_identifier_type_specifier, $._type_identifier)),
               alias($._macro_case_macro_specifier, $.macro_specifier)
             ),
             seq(field('type', $._type_identifier), gap, marker, tail),
@@ -4670,9 +4676,7 @@ function markedParameterSpecifiers($, allowCall) {
       field('type', $._non_identifier_type_specifier),
       repeat(seq(gap, $._non_macro_declaration_modifiers)),
       gap,
-      group,
-      repeat(seq(gap, choice($._non_macro_declaration_modifiers, group))),
-      repeat1(seq(gap, marker)),
+      choice(seq(group, repeat(seq(gap, item)), gap, marker), seq(marker, repeat(seq(gap, item)), gap, group)),
       repeat(seq(gap, item))
     ),
     seq(

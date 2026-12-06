@@ -381,7 +381,6 @@ examples/linux/kernel/bpf/stream.c
 examples/linux/kernel/bpf/syscall.c
 examples/linux/kernel/bpf/sysfs_btf.c
 examples/linux/kernel/bpf/task_iter.c
-examples/linux/kernel/bpf/tcx.c
 examples/linux/kernel/bpf/token.c
 examples/linux/kernel/bpf/trampoline.c
 examples/linux/kernel/bpf/verifier.c
@@ -395,7 +394,6 @@ examples/linux/kernel/cgroup/dmem.c
 examples/linux/kernel/cgroup/legacy_freezer.c
 examples/linux/kernel/cgroup/rdma.c
 examples/linux/kernel/cgroup/rstat.c
-examples/linux/kernel/compat.c
 examples/linux/kernel/context_tracking.c
 examples/linux/kernel/cpu.c
 examples/linux/kernel/crash_core.c
@@ -450,7 +448,6 @@ examples/linux/kernel/irq/spurious.c
 examples/linux/kernel/irq_work.c
 examples/linux/kernel/jump_label.c
 examples/linux/kernel/kallsyms.c
-examples/linux/kernel/kcmp.c
 examples/linux/kernel/kcov.c
 examples/linux/kernel/kcsan/core.c
 examples/linux/kernel/kcsan/debugfs.c
@@ -480,7 +477,6 @@ examples/linux/kernel/locking/lockdep.c
 examples/linux/kernel/locking/lockdep_internals.h
 examples/linux/kernel/locking/locktorture.c
 examples/linux/kernel/locking/mutex.c
-examples/linux/kernel/locking/qspinlock.h
 examples/linux/kernel/locking/qspinlock_paravirt.h
 examples/linux/kernel/locking/rtmutex.c
 examples/linux/kernel/locking/rtmutex_api.c
@@ -564,13 +560,11 @@ examples/linux/kernel/sched/membarrier.c
 examples/linux/kernel/sched/psi.c
 examples/linux/kernel/sched/rt.c
 examples/linux/kernel/sched/sched.h
-examples/linux/kernel/sched/syscalls.c
 examples/linux/kernel/sched/topology.c
 examples/linux/kernel/seccomp.c
 examples/linux/kernel/signal.c
 examples/linux/kernel/smp.c
 examples/linux/kernel/smpboot.c
-examples/linux/kernel/softirq.c
 examples/linux/kernel/static_call_inline.c
 examples/linux/kernel/stop_machine.c
 examples/linux/kernel/sys.c
@@ -581,9 +575,7 @@ examples/linux/kernel/time/alarmtimer.c
 examples/linux/kernel/time/clockevents.c
 examples/linux/kernel/time/clocksource.c
 examples/linux/kernel/time/hrtimer.c
-examples/linux/kernel/time/itimer.c
 examples/linux/kernel/time/jiffies.c
-examples/linux/kernel/time/posix-stubs.c
 examples/linux/kernel/time/posix-timers.c
 examples/linux/kernel/time/sched_clock.c
 examples/linux/kernel/time/test_udelay.c
@@ -591,7 +583,6 @@ examples/linux/kernel/time/tick-broadcast.c
 examples/linux/kernel/time/tick-common.c
 examples/linux/kernel/time/tick-internal.h
 examples/linux/kernel/time/tick-sched.c
-examples/linux/kernel/time/time.c
 examples/linux/kernel/time/timekeeping.c
 examples/linux/kernel/time/timekeeping_debug.c
 examples/linux/kernel/time/timer.c
@@ -662,7 +653,6 @@ examples/linux/kernel/user-return-notifier.c
 examples/linux/kernel/user.c
 examples/linux/kernel/user_namespace.c
 examples/linux/kernel/utsname_sysctl.c
-examples/linux/kernel/watch_queue.c
 examples/linux/kernel/watchdog.c
 examples/linux/kernel/watchdog_perf.c
 examples/linux/kernel/workqueue.c
@@ -689,7 +679,6 @@ examples/linux/mm/debug_page_alloc.c
 examples/linux/mm/dmapool.c
 examples/linux/mm/early_ioremap.c
 examples/linux/mm/execmem.c
-examples/linux/mm/filemap.c
 examples/linux/mm/folio.c
 examples/linux/mm/gup.c
 examples/linux/mm/gup_test.c
@@ -739,11 +728,9 @@ examples/linux/mm/migrate.c
 examples/linux/mm/mincore.c
 examples/linux/mm/mm_init.c
 examples/linux/mm/mm_init.h
-examples/linux/mm/mmap.c
 examples/linux/mm/mmap_lock.c
 examples/linux/mm/mmu_notifier.c
 examples/linux/mm/mmzone.c
-examples/linux/mm/nommu.c
 examples/linux/mm/numa_emulation.c
 examples/linux/mm/numa_memblks.c
 examples/linux/mm/oom_kill.c
@@ -754,7 +741,6 @@ examples/linux/mm/page_table_check.c
 examples/linux/mm/percpu-stats.c
 examples/linux/mm/percpu.c
 examples/linux/mm/pgtable-generic.c
-examples/linux/mm/process_vm_access.c
 examples/linux/mm/rmap.c
 examples/linux/mm/shmem.c
 examples/linux/mm/show_mem.c

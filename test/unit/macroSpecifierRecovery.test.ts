@@ -1760,6 +1760,44 @@ test('keeps guarded annotations on unnamed parameters', async () => {
   }
 });
 
+test('retains a qualifier group between parameter annotations', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const tail of ['', ' *', ' value']) {
+      const tree = parser.parse(
+        `#define OUT\n#define OPT\nvoid f(int OUT\n#if FLAG\nvolatile\n#else\nconst\n#endif\nOPT${tail});`
+      )!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+        expect(parameter?.childForFieldName('type')?.text).toBe('int');
+        expect(parameter?.childForFieldName('declarator')?.text).toBe(tail.trim() || undefined);
+        expect(parameter?.descendantsOfType('preproc_parameter_group')).toHaveLength(1);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
+test('retains a tagged pointer parameter after an annotation', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse('struct S { int member; }; void f(struct S __user *value);')!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
+    expect(parameter?.childForFieldName('type')?.text).toBe('struct S');
+    expect(parameter?.childForFieldName('declarator')?.text).toBe('*value');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('retains names after repeated call annotations', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
