@@ -2775,7 +2775,13 @@ module.exports = Object.assign(
         // Filled from the completed grammar in prepareCGrammar.
         _header_extra_token_keyword: () => 'case',
         _header_token_group: ($) =>
-          seq('(', optional($._header_token_argument), repeat(seq(',', optional($._header_token_argument))), ')'),
+          macroAttributeArgumentList(
+            choice(
+              $._header_token_argument,
+              alias(sym('preproc_if_in_call_argument'), sym('preproc_if')),
+              alias(sym('preproc_ifdef_in_call_argument'), sym('preproc_ifdef'))
+            )
+          ),
         _header_other_group: ($) =>
           seq('[', optional($._header_token_argument), repeat(seq(',', optional($._header_token_argument))), ']'),
         _header_loose_delimiter: () => prec.dynamic(-50, alias(choice('{', '}', '[', ']'), sym('preproc_arg'))),
@@ -2818,6 +2824,7 @@ module.exports = Object.assign(
               alias($._header_token_keyword, $.identifier),
               prec.dynamic(-20, alias($._header_extra_token_keyword, $.identifier)),
               alias(choice('sizeof', '_Generic'), $.identifier),
+              prec.dynamic(TYPE_ARGUMENT_PRECEDENCE - 1, alias(token(prec(-1, /\*+/)), $.preproc_arg)),
               // oxlint-disable-next-line no-useless-escape -- The generator uses Rust regex character classes.
               alias(token(prec(-2, /[!%&*+\-./:;<=>?\[\]^|~]+/)), $.preproc_arg),
               alias(
@@ -3178,6 +3185,17 @@ module.exports = Object.assign(
 
         function_definition: ($) =>
           choice(
+            seq(
+              declarationSpecifiers($, true),
+              field('declarator', $._declaration_declarator),
+              field(
+                'body',
+                choice(
+                  alias(sym('preproc_if_in_function_body'), sym('preproc_if')),
+                  alias(sym('preproc_ifdef_in_function_body'), sym('preproc_ifdef'))
+                )
+              )
+            ),
             ordinaryFunctionDefinition($, declarationSpecifiers($, true), sym('_function_declarator_with_directives')),
             prec.dynamic(
               4,
@@ -3532,7 +3550,7 @@ module.exports = Object.assign(
           ),
         _known_post_type_call: ($) =>
           prec.dynamic(
-            8,
+            20,
             seq(
               field('function', choice($._known_post_type_name, $._literal_parameter_attribute_name)),
               field(
@@ -5159,6 +5177,8 @@ module.exports = Object.assign(
         _extension_prefix: ($) => prec.right(seq('__extension__', optional($._extension_prefix))),
         extension_expression: ($) => seq($._extension_prefix, $.expression),
 
+        ...preprocIf('_in_call_argument', () => sym('expression'), 0, 'required'),
+        ...preprocIf('_in_function_body', () => sym('compound_statement'), 0, 'required'),
         ...preprocIf('_in_string', () => choice(sym('string_literal'), sym('raw_string_literal'))),
         argument_list: ($) =>
           choice(
@@ -6438,7 +6458,7 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleBuilder<string>} content
  *
  * @param {number} precedence
- * @param {boolean} repeatContent
+ * @param {boolean | 'required'} repeatContent
  * @param {(command: string) => import('@willbooster/web-tree-sitter/dsl').AliasRule} opener Creates the `#if`, `#ifdef`, and
  *   `#ifndef` tokens; the scanner emits a distinct opener for a conditional group that a grammar context recognizes
  *   before it reaches the group's content.
@@ -6446,6 +6466,9 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
  * @returns {import('@willbooster/web-tree-sitter/dsl').RuleBuilders<string, string>}
  */
 function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener = preprocessor) {
+  const branch = repeatContent === 'required' ? undefined : repeatContent ? repeat : optional;
+  /** @param {Parameters<typeof content>[0]} $ */
+  const items = ($) => (branch ? branch(content($)) : content($));
   function alternativeBlock() {
     return choice(
       ...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) =>
@@ -6462,7 +6485,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
           opener('if'),
           field('condition', sym('_preproc_expression')),
           alias(token(/\r\n?|\n\r?/), '\n'),
-          repeatContent ? repeat(content($)) : optional(content($)),
+          items($),
           field('alternative', optional(alternativeBlock())),
           preprocessor('endif')
         )
@@ -6474,14 +6497,13 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
         seq(
           choice(opener('ifdef'), opener('ifndef')),
           field('name', sym('identifier')),
-          repeatContent ? repeat(content($)) : optional(content($)),
+          items($),
           field('alternative', optional(alternativeBlock())),
           preprocessor('endif')
         )
       ),
 
-    ['preproc_else' + suffix]: ($) =>
-      prec(precedence, seq(preprocessor('else'), repeatContent ? repeat(content($)) : optional(content($)))),
+    ['preproc_else' + suffix]: ($) => prec(precedence, seq(preprocessor('else'), items($))),
 
     ['preproc_elif' + suffix]: ($) =>
       prec(
@@ -6490,7 +6512,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
           preprocessor('elif'),
           field('condition', sym('_preproc_expression')),
           alias(token(/\r\n?|\n\r?/), '\n'),
-          repeatContent ? repeat(content($)) : optional(content($)),
+          items($),
           field('alternative', optional(alternativeBlock()))
         )
       ),
@@ -6501,7 +6523,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
         seq(
           choice(preprocessor('elifdef'), preprocessor('elifndef')),
           field('name', sym('identifier')),
-          repeatContent ? repeat(content($)) : optional(content($)),
+          items($),
           field('alternative', optional(alternativeBlock()))
         )
       ),
