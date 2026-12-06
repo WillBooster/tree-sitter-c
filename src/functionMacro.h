@@ -253,6 +253,16 @@ static inline uint16_t peek_unit_at(const char *units, uint32_t size, uint32_t i
 static inline bool peek_ascii_space(uint16_t c);
 static inline bool peek_ascii_ident(uint16_t c, bool continuation);
 
+static bool scan_header_annotation_line(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool literal) {
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
+    if (lexer->lookahead != '\n' && lexer->lookahead != '\r') return false;
+    if (!literal && (!scan_pragma_spacing_with(lexer, &symbols->trivia) || !preproc_word(lexer->lookahead, false))) return false;
+    lexer->mark_start(lexer, symbols->header_line);
+    lexer->mark_end_at(lexer, symbols->header_line);
+    lexer->result_symbol = symbols->header_line_symbol;
+    return true;
+}
+
 // code-gauge-allow functionCognitiveComplexity -- Attribute roles share first-word dispatch, token ranges, and group results.
 // code-gauge-allow functionNcss -- Attribute roles share first-word dispatch, token ranges, and group results.
 static bool scan_function_attribute_guard_from(TSLexer *lexer, bool prototype, bool require_literal, bool trailing, bool consumed_backslash, const MacroAttributeSymbols *symbols) {
@@ -280,15 +290,7 @@ static bool scan_function_attribute_guard_from(TSLexer *lexer, bool prototype, b
         lexer->result_symbol = symbols->braced_start;
         return true;
     }
-    if (symbols->header_line && group == MACRO_GROUP_BALANCED && literal) {
-        while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
-        if (lexer->lookahead == '\n' || lexer->lookahead == '\r') {
-            lexer->mark_start(lexer, symbols->header_line);
-            lexer->mark_end_at(lexer, symbols->header_line);
-            lexer->result_symbol = symbols->header_line_symbol;
-            return true;
-        }
-    }
+    if (symbols->header_line && group == MACRO_GROUP_BALANCED && scan_header_annotation_line(lexer, symbols, literal)) return true;
     if (braced_only) return false;
     if (unterminated_raw) return true;
     if (group != MACRO_GROUP_BALANCED) return false;

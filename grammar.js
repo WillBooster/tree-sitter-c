@@ -774,6 +774,7 @@ module.exports = Object.assign(
         [sym('preproc_ifdef_in_table'), $._header_marker_group, $._header_preproc_item],
         [$._header_annotations],
         [sym('_header_token_group'), sym('_header_raw_piece'), sym('argument_list')],
+        [sym('preproc_ifdef_in_declarator_suffix'), sym('preproc_ifdef_in_function_body')],
         [$.header_macro_invocation, $._header_run_invocation],
         [$._standalone_header_marker, $.concatenated_string],
         [$._standalone_header_marker, $.expression],
@@ -2339,9 +2340,8 @@ module.exports = Object.assign(
         _table_row_call: ($) =>
           seq(
             field('name', alias(sym('_table_row_name'), $.identifier)),
-            field('arguments', alias($._table_row_arguments, $.argument_list))
+            field('arguments', choice($.argument_list, alias($._header_token_arguments, $.argument_list)))
           ),
-        _table_row_arguments: ($) => seq('(', $.identifier, ')'),
         _header_annotations: ($) => {
           const marker = alias($._standalone_header_marker, $.macro_specifier);
           return seq(
@@ -5203,7 +5203,21 @@ module.exports = Object.assign(
           1,
           false
         ),
-        ...preprocIf('_in_function_body', () => sym('compound_statement'), 0, 'required'),
+        ...preprocIf(
+          '_in_function_body',
+          () =>
+            seq(
+              repeat(sym('_declarator_suffix_directive')),
+              choice(
+                sym('compound_statement'),
+                alias(sym('preproc_if_in_function_body'), sym('preproc_if')),
+                alias(sym('preproc_ifdef_in_function_body'), sym('preproc_ifdef'))
+              ),
+              repeat(sym('_declarator_suffix_directive'))
+            ),
+          1,
+          'required'
+        ),
         ...preprocIf('_in_string', () => choice(sym('string_literal'), sym('raw_string_literal'))),
         argument_list: ($) =>
           choice(
