@@ -39,9 +39,46 @@ int following(void) { return 0; }
     expect(call?.text).toBe('DECL(last, 1)');
     expect(call?.childForFieldName('arguments')?.text).toBe('(last, 1)');
     expect(tree.rootNode.descendantsOfType('preproc_if').some((node) => node.text === group)).toBe(true);
+    expect(
+      tree.rootNode
+        .descendantsOfType('macro_specifier')
+        .find((node) => node.text === 'ATTR')
+        ?.childForFieldName('name')?.text
+    ).toBe('ATTR');
     expect(tree.rootNode.descendantsOfType('function_definition')[0]?.text).toBe('int following(void) { return 0; }');
   } finally {
     tree.delete();
+    parser.delete();
+  }
+});
+
+test('keeps called macro suffix arguments before directives', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const suffix of ['ATTR_ALIAS((unused))', 'ATTR_CALL(unused)']) {
+      const tree = parser.parse(`#define DECL(name, ...) int name
+#define ATTR_ALIAS __attribute__
+#define ATTR_CALL(...) __attribute__((__VA_ARGS__))
+DECL(last, 1) ${suffix}
+#line 60
+;
+int following(void) { return 0; }
+`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.descendantsOfType('header_macro_invocation')[0]?.text).toBe('DECL(last, 1)');
+        const call = tree.rootNode.descendantsOfType('call_expression').find((node) => node.text === suffix);
+        expect(call?.childForFieldName('function')?.text).toBe(suffix.slice(0, suffix.indexOf('(')));
+        expect(call?.childForFieldName('arguments')?.text).toBe(suffix.slice(suffix.indexOf('(')));
+        expect(tree.rootNode.descendantsOfType('function_definition')[0]?.text).toBe(
+          'int following(void) { return 0; }'
+        );
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
     parser.delete();
   }
 });

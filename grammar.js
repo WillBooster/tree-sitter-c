@@ -200,6 +200,7 @@ module.exports = Object.assign(
         identifiers: ['identifier', 'type_identifier', 'preproc_arg'],
         fileRoles: ['objectMacro', 'suffixObjectMacro', 'functionMacro', 'terminatedMacro'],
         guardedUses: [
+          '_empty_suffix_callee',
           '_visible_annotation_name',
           '_known_post_type_name',
           '_table_marker_name',
@@ -226,7 +227,12 @@ module.exports = Object.assign(
             '_annotation_type_specifier',
           ],
           suffixObjectMacro: ['_known_suffix_marker'],
-          objectMacro: ['_table_marker_name', '_known_parameter_marker', '_known_parameter_initial'],
+          objectMacro: [
+            '_table_marker_name',
+            '_empty_suffix_callee',
+            '_known_parameter_marker',
+            '_known_parameter_initial',
+          ],
           functionMacro: [
             '_table_function_name',
             '_visible_annotation_name',
@@ -328,6 +334,7 @@ module.exports = Object.assign(
       conflicts: ($) => [
         [$._leading_known_table_name, $._raw_known_table_name, $._visible_table_call],
         [$._known_suffix_marker, $._table_marker_name],
+        [$._empty_suffix_callee, $._table_function_name, $._known_suffix_marker],
         [$._standalone_header_marker, $._table_marker_name],
         [$._after_empty_marker_call],
         [$._standalone_header_marker, $._table_marker_name, $.type_specifier, $.macro_specifier],
@@ -2616,7 +2623,20 @@ module.exports = Object.assign(
           () => choice(sym('_known_call_suffix_directive'), knownCallSuffixItem()),
           -1
         ),
-        _known_suffix_marker: ($) => field('name', $.identifier),
+        _known_suffix_marker: ($) => $.identifier,
+        _empty_suffix_callee: ($) => $.identifier,
+        _known_suffix_macro: ($) => field('name', choice($._known_suffix_marker, $._table_marker_name)),
+        _known_suffix_call: ($) =>
+          prec.dynamic(
+            8,
+            seq(
+              field(
+                'function',
+                prec.dynamic(30, choice($._known_suffix_marker, $._empty_suffix_callee, $._table_function_name))
+              ),
+              field('arguments', choice($.argument_list, alias($._header_token_arguments, $.argument_list)))
+            )
+          ),
         _known_call_suffix_directive: ($) =>
           choice(
             $._nonconditional_directive,
@@ -5540,8 +5560,9 @@ function declaratorSuffixItem() {
 
 function knownCallSuffixItem() {
   return choice(
+    alias(sym('_known_suffix_call'), sym('call_expression')),
     declaratorSuffixItem(),
-    alias(choice(sym('_known_suffix_marker'), sym('_table_marker_name')), sym('macro_specifier'))
+    alias(sym('_known_suffix_macro'), sym('macro_specifier'))
   );
 }
 

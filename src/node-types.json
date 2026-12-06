@@ -1758,6 +1758,10 @@
           "named": true
         },
         {
+          "type": "call_expression",
+          "named": true
+        },
+        {
           "type": "case_statement",
           "named": true
         },
@@ -5309,6 +5313,10 @@
         },
         {
           "type": "break_statement",
+          "named": true
+        },
+        {
+          "type": "call_expression",
           "named": true
         },
         {
