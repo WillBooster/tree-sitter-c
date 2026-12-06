@@ -2120,7 +2120,7 @@ test('retains separate calls in a macro-declared initializer', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   const tree = parser.parse(
-    'struct X { int a[2]; };\n#define DEFINE_PER_CPU(type, name) type name\n#define BASE_INIT(a, b) {a, b}\nDEFINE_PER_CPU(struct X, table) = { BASE_INIT(1, 2), BASE_INIT(3, 4) };'
+    'struct X { int a[2]; int b[2]; };\n#define DEFINE_PER_CPU(type, name) type name\n#define BASE_INIT(a, b) {a, b}\nDEFINE_PER_CPU(struct X, table) = { BASE_INIT(1, 2), BASE_INIT(3, 4) };'
   )!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
