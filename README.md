@@ -68,13 +68,13 @@ parser.setLanguage(await Language.load(c));
 
 The package also ships `grammar.js`, scanner sources under `src/`,
 and the node types in `src/node-types.json` for grammars extending C (such as C++).
-For the complete list of scanner inputs, see the grammar's `external-files` in [tree-sitter.json](tree-sitter.json). The C scanner uses `tableRows.h` for `_table_row_name` and the zero-width `_table_rows_context` extra. A derived scanner that inherits these rules must port both tokens and their per-parse initialization.
+For the complete list of scanner inputs, see the grammar's `external-files` in [tree-sitter.json](tree-sitter.json). The zero-width `_table_rows_context` extra initializes the table-row names and header-marker line boundaries collected by `tableRows.h`. A derived scanner that inherits these rules must use those positions when emitting `_table_row_name` and `_header_marker_line`.
 
 A derived grammar that replaces the C scanner must implement each inherited external token in the order its grammar declares. Retain `_old_style_declarations_start`, `_typed_old_style_declarations_start`, and `_old_style_body_semicolon` in the inherited order and port their scanner dispatch for old-style function definitions.
 Generate derived parsers with the CLI version recorded in `Cargo.lock` and use the matching runtime.
 The grammar uses `conditionalList` for parameters. Pass `C.grammar.name_roles` as the derived grammar's
 `nameRoles` and adapt any rule names the derived grammar overrides. These rules keep shared parameter
-bindings visible in the function body and track macro definitions independently of C typedefs. A suffix
+bindings visible in the function body and track macro definitions independently of C typedefs. For a function with a body in each preprocessor branch, `_conditional_body_start` opens the parameter scope at the first directive and `_scoped_conditional_body` closes it after the group. A suffix
 call keeps its arguments when conditional branches define the name as different callable macro forms.
 Append `_directive_context` and `preproc_empty` in their inherited external-token slots and retain them as extras.
 Append `_preproc_include`, `_preproc_define`, `_preproc_if`, `_preproc_ifdef`, `_preproc_ifndef`, `_preproc_else`,
@@ -95,11 +95,12 @@ then reject external scans at `empty_directives_at_line_end` unless `PREPROC_NEW
 `empty_context` so declaration lookahead ignores null directives without moving the opening token's range.
 Keep preprocessor argument/newline handling ahead of annotation lookahead. Append `_unterminated_raw_arg` and `_raw_argument_boundary` after `preproc_directive`. Port `scan_argument_bounds`: where `scan_raw_boundary_end` accepts the position, it emits `_preproc_newline` whenever that newline or any directive argument token is valid, before dispatching `scan_recorded_directive_argument`, so every parse branch ends the malformed macro at its boundary. At the start of error recovery, dispatch `scan_recorded_directive_argument`, then emit `_preproc_newline` where `scan_raw_boundary_end` accepts the position. Pass the corresponding invalid-argument and boundary symbols and the valid text argument symbol, using zero for unavailable tokens. The fact pass records these spans only for an unclosed raw string in a `#define` replacement list: the scanner splits that token at its opening quote and consumes the recorded source range before the missing closing quote. Recovery can include unfinished comment text before a following directive. Include the boundary token in the body-token fast path.
 Append `_guarded_else_if`, `_guarded_else_ifdef`, and `_guarded_else_ifndef` after `_raw_argument_boundary`, keep them in
-`mergeableExternals`, and port `scan_guarded_else_opener` with its call in `scan_hash_directive`, which emits them for a
+`mergeableExternals`, and port the conditional lookahead in `scan_hash_directive`. It emits these tokens for a
 conditional group whose first C token is `else` so that the group attaches to the preceding if statement.
-`_block_item` is now a choice of `_block_code_item` (declarations and statements) and `_block_directive_item` (directives and
-nested conditional groups), and only the latter may precede an `else_clause` in a guarded arm; filter or override those two
-lists instead of `_block_item`'s members.
+In a derived grammar, filter declarations and statements in `_block_code_item` and directives and nested conditionals in
+`_block_directive_item`. Only `_block_directive_item` may precede an `else_clause` in a guarded arm.
+The third alternative of `_block_item`, `_terminated_call_line`, accepts a call to a macro whose replacement ends in a semicolon,
+followed by a newline. Override `_terminated_call_line` to change that form or omit it when overriding `_block_item`.
 Port `preproc_argument_mode` selection together with `scan_preproc_arg` so tokenized pragmas retain raw bodies.
 Append `_gnu_raw_string_body` and `_raw_macro_type_tail` in their inherited enum slots and port their dispatch from `src/scanner.c`.
 A derived grammar overriding `raw_string_literal` can keep its own body scanner, but must retain the inherited enum slots.
