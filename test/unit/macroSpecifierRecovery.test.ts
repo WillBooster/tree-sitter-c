@@ -1958,6 +1958,8 @@ test('retains bracket attributes and qualifiers in abstract annotation tails', a
       ['*', `${attribute} TAIL(3)`],
       ['[2]', `${attribute} OUT`],
       ['*', 'TAIL(2) const OUT'],
+      ['*', 'TAIL(2) const\n#line 50\nOUT TAIL(3)'],
+      ['*', 'const\n#line 50\nTAIL(2) OUT *'],
     ] as const) {
       const tree = parser.parse(
         `typedef long WORD;\n#define OUT\n#define OPT\n#define TAIL(...)\nint f(WORD ${declarator}\n#if FLAG\nOUT\n#else\nOPT\n#endif\n${tail}, int next);`

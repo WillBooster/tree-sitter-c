@@ -4070,6 +4070,7 @@ module.exports = Object.assign(
           prec.right(
             seq(
               choice(
+                $.type_qualifier,
                 $.attribute_specifier,
                 $.attribute_declaration,
                 alias($._known_post_type_call, $.call_expression),
@@ -4084,7 +4085,7 @@ module.exports = Object.assign(
             seq(
               alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group')),
               repeat($._nonconditional_directive),
-              repeat(choice($._abstract_annotation_tail, seq($.type_qualifier, repeat($._nonconditional_directive))))
+              repeat($._abstract_annotation_tail)
             )
           ),
         _abstract_annotation_group: ($) =>
