@@ -2143,6 +2143,8 @@ test('retains ordinary file-scope items among macro table groups', async () => {
   try {
     for (const [prefix, middle] of [
       ['extern int zero;', ''],
+      ['typedef int count_t;', ''],
+      ['', 'struct Count { int i; };'],
       ['', 'static inline int zero(void) { return 1; }'],
       ['', 'static_assert(1, "ok");'],
     ] as const) {
@@ -2153,6 +2155,15 @@ test('retains ordinary file-scope items among macro table groups', async () => {
         expect(tree.rootNode.hasError).toBe(false);
         expect(tree.rootNode.descendantsOfType('preproc_if').map((node) => node.text)).toEqual([first, second]);
         expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void) { return 0; }');
+        if (prefix.startsWith('typedef')) {
+          const definition = tree.rootNode.descendantsOfType('type_definition')[0];
+          expect(definition?.children.some((node) => node.type === 'typedef' && node.text === 'typedef')).toBe(true);
+          expect(definition?.childForFieldName('declarator')?.text).toBe('count_t');
+          expect(tree.rootNode.descendantsOfType('macro_specifier').some((node) => node.text === 'UNUSED')).toBe(true);
+        }
+        if (middle.startsWith('struct')) {
+          expect(tree.rootNode.descendantsOfType('struct_specifier')[0]?.text).toBe(middle.slice(0, -1));
+        }
         if (middle.startsWith('static inline')) {
           expect(tree.rootNode.descendantsOfType('function_definition').map((node) => node.text)).toContain(middle);
         }

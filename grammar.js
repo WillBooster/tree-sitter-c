@@ -324,6 +324,27 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [
+          sym('_table_terminated_name'),
+          sym('_table_function_name'),
+          sym('_header_macro_name'),
+          sym('type_specifier'),
+          sym('expression'),
+          sym('_typed_initialized_macro_call'),
+          sym('_empty_type_macro'),
+          sym('_macro_type_name'),
+        ],
+        [
+          sym('_table_marker_name'),
+          sym('_table_terminated_name'),
+          sym('_table_function_name'),
+          sym('_header_macro_name'),
+          sym('type_specifier'),
+          sym('expression'),
+          sym('_typed_initialized_macro_call'),
+          sym('_empty_type_macro'),
+          sym('_macro_type_name'),
+        ],
         [sym('_table_marker_name'), sym('concatenated_string')],
         [sym('_table_marker_name'), sym('type_specifier')],
         [sym('_table_marker_name'), sym('type_specifier'), sym('expression')],
@@ -2098,7 +2119,8 @@ module.exports = Object.assign(
           const marker = alias($._table_marker_name, $.macro_specifier);
           const call = alias($._visible_table_call, $.header_macro_invocation);
           const gap = $._nonconditional_directive;
-          const item = choice(marker, call, gap, $.declaration, $.function_definition, $.expression_statement);
+          const ordinary = ordinaryHeaderItem($, $.expression_statement);
+          const item = choice(marker, call, gap, ordinary);
           const group = choice(
             alias(sym('preproc_if_in_table'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_table'), sym('preproc_ifdef'))
@@ -2107,7 +2129,7 @@ module.exports = Object.assign(
             -2,
             seq(
               seq(call, optional(alias(token(/\r\n?|\n\r?/), '\n')), repeat(gap)),
-              repeat(choice(call, gap)),
+              repeat(choice(call, gap, ordinary)),
               marker,
               repeat(item),
               group,
@@ -5010,14 +5032,30 @@ function headerInvocation($, name, precedence) {
  */
 function headerItem($, statement) {
   return choice(
-    alias(sym('_macro_return_definition'), $.function_definition),
-    alias(sym('_macro_return_declaration'), $.declaration),
+    ordinaryHeaderItem($, statement),
     sym('_header_invocation_successor'),
     sym('_header_line_invocation'),
     sym('_header_marker_group'),
     sym('_known_table_group'),
     alias(sym('_header_raw_statement'), sym('expression_statement')),
     $.header_macro_invocation,
+    alias(sym('preproc_if_in_header'), sym('preproc_if')),
+    alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef')),
+    $.preproc_include,
+    $.preproc_def,
+    $.preproc_function_def,
+    $.preproc_call
+  );
+}
+
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'function_definition' | '_old_style_function_definition' | 'linkage_specification' | 'declaration' | 'type_definition' | '_empty_declaration'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} statement
+ */
+function ordinaryHeaderItem($, statement) {
+  return choice(
+    alias(sym('_macro_return_definition'), $.function_definition),
+    alias(sym('_macro_return_declaration'), $.declaration),
     $.function_definition,
     alias($._old_style_function_definition, $.function_definition),
     alias(sym('_conditional_function_definition'), $.function_definition),
@@ -5029,13 +5067,7 @@ function headerItem($, statement) {
     alias(sym('_conditional_declaration'), $.declaration),
     statement,
     $.type_definition,
-    $._empty_declaration,
-    alias(sym('preproc_if_in_header'), sym('preproc_if')),
-    alias(sym('preproc_ifdef_in_header'), sym('preproc_ifdef')),
-    $.preproc_include,
-    $.preproc_def,
-    $.preproc_function_def,
-    $.preproc_call
+    $._empty_declaration
   );
 }
 
