@@ -102,6 +102,7 @@ void run(int a, int b, int c, int d) {
     expect(tree.rootNode.descendantsOfType('macro_type_specifier').map((node) => node.text)).toEqual([
       'TYPE(int)',
       'TYPE(int)',
+      'TYPE(int)',
       'TYPE(struct { int member; })',
       'TYPE(struct { int member; })',
       'TYPE(struct { int member; })',
@@ -397,33 +398,6 @@ int following(void) { return 0; }
     }
   }
 );
-
-test('keeps fresh declarations after standalone header annotations inside their guard', async () => {
-  await Parser.init();
-  const parser = new Parser().setLanguage(await Language.load(wasmPath));
-  const source = `#ifndef HEADER_GUARD
-#define HEADER_GUARD
-BEGIN_HEADER
-SCOPE_NOTE("old", version(10.0, 13.0))
-extern void first(const T *arg);
-int second(void);
-END_HEADER
-#endif
-`;
-  const tree = parser.parse(source)!;
-  try {
-    const guard = tree.rootNode.namedChildren[0];
-    expect(guard?.type).toBe('preproc_ifdef');
-    expect(guard?.text).toBe(source.trimEnd());
-    expect(guard?.descendantsOfType('declaration').map((node) => node.text)).toEqual([
-      'extern void first(const T *arg);',
-      'int second(void);',
-    ]);
-  } finally {
-    tree.delete();
-    parser.delete();
-  }
-});
 
 test('retains declarations after annotated tag definitions', async () => {
   await Parser.init();
@@ -776,7 +750,7 @@ test.each([
   'inline Result lookup(void);',
   'Result *lookup(void);',
   'Result lookup(void);',
-])('parses alias-return prototypes: %s', async (prototype) => {
+])('retains alias-return prototypes: %s', async (prototype) => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
   const source = `${prototype}\nint following(void) { return 0; }\n`;
@@ -1815,3 +1789,40 @@ function verifyGuardedGroupComments(parser: Parser, tree: Tree, source: string, 
     }
   }
 }
+
+test.each([
+  ['BEGIN_HEADER', 'SCOPE_NOTE("old", version(10.0, 13.0))'],
+  [
+    'BEGIN_HEADER /* file scope */\n/* platform */ BEGIN_ANNOTATIONS // availability',
+    'AVAILABILITY(platform(10.12), other(10.0))',
+  ],
+])('keeps fresh declarations after %s and %s inside a header guard', async (markers, annotation) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const source = `#ifndef HEADER_GUARD
+#define HEADER_GUARD
+${markers}
+${annotation}
+extern void first(const T *arg);
+int second(void);
+typedef int header_word;
+END_HEADER
+int bytes(void) { return sizeof(header_word); }
+#endif
+`;
+  const tree = parser.parse(source)!;
+  try {
+    const guard = tree.rootNode.namedChildren[0];
+    expect(guard?.type).toBe('preproc_ifdef');
+    expect(guard?.text).toBe(source.trimEnd());
+    expect(guard?.descendantsOfType('declaration').map((node) => node.text)).toEqual([
+      'extern void first(const T *arg);',
+      'int second(void);',
+    ]);
+    expect(guard?.descendantsOfType('type_definition')[0]?.text).toBe('typedef int header_word;');
+    expect(guard?.descendantsOfType('sizeof_expression')[0]?.childForFieldName('type')?.text).toBe('header_word');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
