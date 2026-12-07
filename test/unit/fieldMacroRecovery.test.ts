@@ -148,13 +148,15 @@ test('keeps enclosing conditionals closed before following declarations', async 
   parser.delete();
 });
 
-test('keeps native conditional return types and enclosing directive boundaries', { timeout: 300_000 }, () => {
+test('keeps enclosing directive boundaries and functions following conditional types', { timeout: 300_000 }, () => {
   const captures = collectFieldMacroCaptures([
     'test/fixtures/conditionalType.c',
     'test/fixtures/conditionalOuter.c',
     'test/fixtures/conditionalDirective.c',
   ]);
+  expect(captures).toContainEqual({ name: 'conditional', start: [1, 0], end: [3, 6], text: '#ifdef A\nT\n#endif' });
   expect(captures).toContainEqual({ name: 'function', start: [4, 0], end: [4, 1], text: 'f' });
+  expect(captures).toContainEqual({ name: 'function', start: [5, 4], end: [5, 9], text: 'after' });
   expect(
     captures.filter(
       (capture) =>

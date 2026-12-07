@@ -112,7 +112,7 @@ typedef int V [[maybe_unused]] [3];
     type: (primitive_type)
     declarator: (array_declarator
       declarator: (attributed_declarator
-        (identifier)
+        declarator: (identifier)
         (attribute_declaration
           (attribute
             name: (identifier))))
@@ -129,7 +129,7 @@ typedef int V [[maybe_unused]] [3];
         type: (primitive_type)
         declarator: (array_declarator
           declarator: (attributed_declarator
-            (identifier)
+            declarator: (identifier)
             (attribute_declaration
               (attribute
                 name: (identifier))))
@@ -141,7 +141,7 @@ typedef int V [[maybe_unused]] [3];
         type: (primitive_type)
         declarator: (array_declarator
           declarator: (attributed_declarator
-            (field_identifier)
+            declarator: (field_identifier)
             (attribute_declaration
               (attribute
                 name: (identifier))))
@@ -150,7 +150,7 @@ typedef int V [[maybe_unused]] [3];
     type: (primitive_type)
     declarator: (array_declarator
       declarator: (attributed_declarator
-        (type_identifier)
+        declarator: (type_identifier)
         (attribute_declaration
           (attribute
             name: (identifier))))
@@ -195,9 +195,9 @@ typedef int Grid [[a]] [[b]] [2] [[c]] [[d]] [3];
     type: (primitive_type)
     declarator: (array_declarator
       declarator: (attributed_declarator
-        (array_declarator
+        declarator: (array_declarator
           declarator: (attributed_declarator
-            (identifier)
+            declarator: (identifier)
             (attribute_declaration
               (attribute
                 name: (identifier)))
@@ -219,9 +219,9 @@ typedef int Grid [[a]] [[b]] [2] [[c]] [[d]] [3];
         type: (primitive_type)
         declarator: (array_declarator
           declarator: (attributed_declarator
-            (array_declarator
+            declarator: (array_declarator
               declarator: (attributed_declarator
-                (field_identifier)
+                declarator: (field_identifier)
                 (attribute_declaration
                   (attribute
                     name: (identifier)))
@@ -240,9 +240,9 @@ typedef int Grid [[a]] [[b]] [2] [[c]] [[d]] [3];
     type: (primitive_type)
     declarator: (array_declarator
       declarator: (attributed_declarator
-        (array_declarator
+        declarator: (array_declarator
           declarator: (attributed_declarator
-            (type_identifier)
+            declarator: (type_identifier)
             (attribute_declaration
               (attribute
                 name: (identifier)))

@@ -325,10 +325,8 @@ const char *text = "\o{8}\o{A}";
       (pointer_declarator
         (identifier))
       (string_literal
-        (invalid_escape_sequence)
-        (string_content)
-        (invalid_escape_sequence)
-        (string_content)))))
+        (escape_sequence)
+        (escape_sequence)))))
 
 ================================================================================
 Typeof comma operands and enum bases
@@ -921,22 +919,13 @@ _Float64x convert(double value) { return (_Float64x)value; }
           (identifier))))))
 
 ================================================================================
-Attributes on enumeration constants
+Attributes stay with their enumerators and assigned values
 ================================================================================
 
-enum Color {
-  RED [[]] [[deprecated("use GREEN")]] [[maybe_unused]],
-  GREEN = 2,
-  BLUE [[,deprecated,,]] = 3,
-  YELLOW [[__exten\
-sion__ gnu:\
-:unused]] = 4,
-  ORANGE __attri\
-bute__((,deprec\
-ated("use GREEN"),,)),
-  PURPLE __attri\
-bute((deprec\
-ated)) = 5,
+enum Mode {
+  First [[]] [[deprecated("use Second")]] [[maybe_unused]],
+  Second [[,gnu::unused,,]] = 2,
+  Third __attribute__((deprecated)) = 3
 };
 
 --------------------------------------------------------------------------------
@@ -959,127 +948,14 @@ ated)) = 5,
             (identifier))))
       (enumerator
         (identifier)
-        (number_literal))
-      (enumerator
-        (identifier)
-        (attribute_declaration
-          (attribute
-            (identifier)))
-        (number_literal))
-      (enumerator
-        (identifier)
         (attribute_declaration
           (attribute
             (identifier)
             (identifier)))
         (number_literal))
-      (enumerator
-        (identifier)
-        (attribute_specifier
-          (argument_list
-            (call_expression
-              (identifier)
-              (argument_list
-                (string_literal
-                  (string_content)))))))
       (enumerator
         (identifier)
         (attribute_specifier
           (argument_list
             (identifier)))
         (number_literal)))))
-
-================================================================================
-An enumeration attribute name cannot be an integer
-:error
-================================================================================
-
-enum Color { ORANGE __attribute__((1)) = 4 };
-
---------------------------------------------------------------------------------
-
-================================================================================
-GNU attribute macros can take empty arguments
-================================================================================
-
-#define ATTR(name, ...) __##name##__(__VA_ARGS__)
-enum Color { ORANGE __attribute__((ATTR(deprecated,))) = 4 };
-int status(void) __attribute__((ATTR(deprecated,)));
-
---------------------------------------------------------------------------------
-
-(translation_unit
-  (preproc_function_def
-    (identifier)
-    (preproc_params
-      (identifier))
-    (preproc_arg))
-  (enum_specifier
-    (type_identifier)
-    (enumerator_list
-      (enumerator
-        (identifier)
-        (attribute_specifier
-          (argument_list
-            (call_expression
-              (identifier)
-              (argument_list
-                (identifier)))))
-        (number_literal))))
-  (declaration
-    (primitive_type)
-    (function_declarator
-      (identifier)
-      (parameter_list
-        (parameter_declaration
-          (primitive_type)))
-      (attribute_specifier
-        (argument_list
-          (call_expression
-            (identifier)
-            (argument_list
-              (identifier))))))))
-
-================================================================================
-Version spellings in enumerator attributes
-================================================================================
-
-enum Status {
-  READY __attribute__((availability(macos, introduced=10.15.\
-2))) = 1,
-  NEXT [[clang::availability(macos, introduced=10_15, deprecated=10.1\
-6)]],
-};
-
---------------------------------------------------------------------------------
-
-(translation_unit
-  (enum_specifier
-    (type_identifier)
-    (enumerator_list
-      (enumerator
-        (identifier)
-        (attribute_specifier
-          (argument_list
-            (call_expression
-              (identifier)
-              (argument_list
-                (identifier)
-                (assignment_expression
-                  (identifier)
-                  (version_number))))))
-        (number_literal))
-      (enumerator
-        (identifier)
-        (attribute_declaration
-          (attribute
-            (identifier)
-            (identifier)
-            (argument_list
-              (identifier)
-              (assignment_expression
-                (identifier)
-                (version_number))
-              (assignment_expression
-                (identifier)
-                (version_number)))))))))

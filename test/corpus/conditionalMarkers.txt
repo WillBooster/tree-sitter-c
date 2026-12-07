@@ -107,66 +107,6 @@ int after(void) { return 0; }
         (number_literal)))))
 
 ================================================================================
-Conditional object marker after an old-style return type
-================================================================================
-
-#define HEADER_MARKER
-#if ENABLE
-int
-#ifdef OPTION
-HEADER_MARKER
-#endif
-lookup(value)
-const char *value;
-{
-  (void)value;
-  return 0;
-}
-#endif
-int after(void) { return 0; }
-
---------------------------------------------------------------------------------
-
-(translation_unit
-  (preproc_def
-    (identifier))
-  (preproc_if
-    (identifier)
-    (function_definition
-      (primitive_type)
-      (preproc_ifdef
-        (identifier)
-        (macro_specifier
-          (identifier)))
-      (function_declarator
-        (identifier)
-        (parameter_list
-          (identifier)))
-      (declaration
-        (type_qualifier)
-        (primitive_type)
-        (pointer_declarator
-          (identifier)))
-      (compound_statement
-        (expression_statement
-          (cast_expression
-            (type_descriptor
-              (primitive_type))
-            (identifier)))
-        (return_statement
-          (number_literal)))))
-  (function_definition
-    (primitive_type)
-    (function_declarator
-      (identifier)
-      (parameter_list
-        (parameter_declaration
-          (primitive_type))))
-    (compound_statement
-      (return_statement
-        (number_literal)))))
-
-================================================================================
 Conditional object marker before a tag-only definition
 ================================================================================
 
@@ -280,3 +220,88 @@ int after(void) { return 0; }
     body: (compound_statement
       (return_statement
         (number_literal)))))
+
+================================================================================
+Conditional type qualifiers in declarations and pointers
+================================================================================
+
+static
+#ifndef UNITTESTS
+const
+#endif
+struct provider providers[] = { 0 };
+int *
+#ifdef __clang__
+_Nullable
+#endif
+pointer;
+
+---
+
+(translation_unit
+  (declaration
+    (storage_class_specifier)
+    (preproc_ifdef
+      (identifier)
+      (type_qualifier))
+    (struct_specifier
+      (type_identifier))
+    (init_declarator
+      (array_declarator
+        (identifier))
+      (initializer_list
+        (number_literal))))
+  (declaration
+    (primitive_type)
+    (pointer_declarator
+      (preproc_ifdef
+        (identifier)
+        (type_qualifier))
+      (identifier))))
+
+================================================================================
+Nested conditional parameters preserve separators in each branch
+================================================================================
+
+void send(int fd
+#if TRACE
+  , int trace
+# if DETAIL
+  , int detail
+# endif
+#elif defined(TIME)
+  , int timestamp
+#endif
+  , const char *message);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (preproc_parameter_group
+          (identifier)
+          (parameter_declaration
+            (primitive_type)
+            (identifier))
+          (preproc_parameter_group
+            (identifier)
+            (parameter_declaration
+              (primitive_type)
+              (identifier)))
+          (preproc_defined
+            (identifier))
+          (parameter_declaration
+            (primitive_type)
+            (identifier)))
+        (parameter_declaration
+          (type_qualifier)
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))))))

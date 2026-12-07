@@ -1,5 +1,5 @@
 ================================================================================
-Macro prefixes retain explicit primitive types during call recovery
+Macro prefixes retain explicit primitive types after standalone invocations
 ================================================================================
 
 FOO()
@@ -9,10 +9,9 @@ int after;
 --------------------------------------------------------------------------------
 
 (translation_unit
-  (ERROR
-    (call_expression
-      function: (identifier)
-      arguments: (argument_list)))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list))
   (declaration
     (macro_specifier
       name: (identifier))
@@ -28,7 +27,7 @@ int after;
     declarator: (identifier)))
 
 ================================================================================
-Macro prefixes retain implicit sized types during call recovery
+Macro prefixes retain implicit sized types after standalone invocations
 ================================================================================
 
 FOO()
@@ -38,10 +37,9 @@ int after;
 --------------------------------------------------------------------------------
 
 (translation_unit
-  (ERROR
-    (call_expression
-      function: (identifier)
-      arguments: (argument_list)))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list))
   (declaration
     (macro_specifier
       name: (identifier))
@@ -51,3 +49,190 @@ int after;
   (declaration
     type: (primitive_type)
     declarator: (identifier)))
+
+================================================================================
+A macro return type keeps its attributed callback definition after declaration macros
+================================================================================
+
+typedef int T;
+#define DECL(x) int x;
+#define WRAP(x) x
+#define LIMIT 2
+#define SCALE 3
+DECL(first)
+DECL(second)
+_Static_assert(sizeof LIMIT * SCALE > 0, "ok");
+WRAP(T)
+F(T (*cb)(int))
+[[gnu::cold]]
+_Pragma("GCC diagnostic push")
+# /* source */ line 12
+{ return 0; }
+WRAP(T)
+prototype(T (*cb)(int))
+#pragma once
+;
+int third
+#line 20
+;
+_Pragma("GCC diagnostic pop") ;
+DECL(seventh) _Pragma("GCC diagnostic push") int independent(void);
+#define ATTR(x) __attribute__((visibility("default")))
+ATTR(tag) extern ATTR(exported) int annotated(T (*cb)(int));
+ATTR(tag) T *annotated_body(void) { return 0; }
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (type_definition
+    (primitive_type)
+    (type_identifier))
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier))
+    (preproc_arg))
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier))
+    (preproc_arg))
+  (preproc_def
+    (identifier)
+    (preproc_arg))
+  (preproc_def
+    (identifier)
+    (preproc_arg))
+  (header_macro_invocation
+    (identifier)
+    (argument_list
+      (identifier)))
+  (header_macro_invocation
+    (identifier)
+    (argument_list
+      (identifier)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (binary_expression
+          (binary_expression
+            (sizeof_expression
+              (identifier))
+            (identifier))
+          (number_literal))
+        (string_literal
+          (string_content)))))
+  (function_definition
+    (macro_type_specifier
+      (identifier)
+      (type_descriptor
+        (type_identifier)))
+    (attributed_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (type_identifier)
+            (function_declarator
+              (parenthesized_declarator
+                (pointer_declarator
+                  (identifier)))
+              (parameter_list
+                (parameter_declaration
+                  (primitive_type)))))))
+      (attribute_declaration
+        (attribute
+          (identifier)
+          (identifier))))
+    (pragma_operator)
+    (preproc_call
+      (preproc_directive)
+      (preproc_arg))
+    (compound_statement
+      (return_statement
+        (number_literal))))
+  (declaration
+    (macro_type_specifier
+      (identifier)
+      (type_descriptor
+        (type_identifier)))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (function_declarator
+            (parenthesized_declarator
+              (pointer_declarator
+                (identifier)))
+            (parameter_list
+              (parameter_declaration
+                (primitive_type)))))))
+    (preproc_call
+      (preproc_directive)
+      (preproc_arg)))
+  (declaration
+    (primitive_type)
+    (identifier)
+    (preproc_call
+      (preproc_directive)
+      (preproc_arg)))
+  (pragma_operator)
+  (expression_statement)
+  (header_macro_invocation
+    (identifier)
+    (argument_list
+      (identifier)))
+  (pragma_operator)
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)))))
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier))
+    (preproc_arg))
+  (declaration
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (identifier)))
+    (storage_class_specifier)
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (identifier)))
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (function_declarator
+            (parenthesized_declarator
+              (pointer_declarator
+                (identifier)))
+            (parameter_list
+              (parameter_declaration
+                (primitive_type))))))))
+  (function_definition
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (identifier)))
+    (type_identifier)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type)))))
+    (compound_statement
+      (return_statement
+        (number_literal)))))
+

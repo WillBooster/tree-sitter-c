@@ -1,0 +1,144 @@
+#ifndef TREE_SITTER_C_TABLE_ROWS_H_
+#define TREE_SITTER_C_TABLE_ROWS_H_
+
+#include "directiveRaw.h"
+
+typedef struct {
+    DirectiveSpan marker;
+    int32_t first;
+} HeaderLine;
+
+typedef struct {
+    DirectiveSpans *markers;
+    uint32_t confirmed;
+    bool previous_marker, after_annotation;
+} HeaderAnnotations;
+
+static bool table_row_name_character(int32_t c) {
+    return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+}
+
+static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, DirectiveSpan *bare) {
+    if (lexer->lookahead < 'A' || lexer->lookahead > 'Z') return false;
+    TSLexerPosition start, end;
+    lexer->get_position(lexer, &start);
+    do lexer->advance(lexer, false); while (table_row_name_character(lexer->lookahead));
+    lexer->get_position(lexer, &end);
+    if (!scan_pragma_line_spacing(lexer)) return false;
+    if (directive_newline(lexer->lookahead)) {
+        TSLexerPosition newline;
+        lexer->get_position(lexer, &newline);
+        *bare = (DirectiveSpan){newline.bytes, newline.bytes + 1};
+    }
+    if (lexer->lookahead != '(' || !function_macro_modifier_balanced(lexer, '(', ')', NULL)) return false;
+    directive_spans_push(rows, start.bytes, end.bytes);
+    return true;
+}
+
+typedef struct {
+    DirectiveSpans open;
+    DirectiveSpans *groups;
+    uint32_t closed, last_code_end, directive_end;
+} SignatureGroups;
+
+static bool scan_signature_attribute(TSLexer *lexer) {
+    if (lexer->lookahead == '[') return function_macro_modifier_balanced(lexer, '[', ']', NULL);
+    if (lexer->lookahead != '_' && lexer->lookahead != 'a') return false;
+    char word[24] = {0};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+    if (!scan_macro_name_from(lexer, &name, false) || !name.ascii) return false;
+    static const char *const names[] = {"_Pragma", "__asm", "__asm__", "__attribute", "__attribute__", "__declspec", "asm"};
+    return function_macro_word_in(word, names, sizeof(names) / sizeof(names[0])) &&
+        scan_pragma_spacing(lexer) && lexer->lookahead == '(' && function_macro_modifier_balanced(lexer, '(', ')', NULL);
+}
+
+static void record_signature_directive(SignatureGroups *index, TSLexer *lexer) {
+    TSLexerPosition start;
+    lexer->get_position(lexer, &start);
+    char word[10] = {0};
+    uint32_t end = 0;
+    if (!empty_directives_scan_word(lexer, word, sizeof word, &end)) return;
+    if (strcmp(word, "endif") == 0 && index->open.count) {
+        DirectiveSpan frame = index->open.items[--index->open.count];
+        index->closed = index->last_code_end > index->groups->items[frame.start - 1].start ? frame.start : frame.end;
+    } else if (strcmp(word, "if") == 0 || strcmp(word, "ifdef") == 0 || strcmp(word, "ifndef") == 0) {
+        directive_spans_push(index->groups, start.bytes, start.bytes);
+        directive_spans_push(&index->open, index->groups->count, index->closed);
+        index->closed = 0;
+    } else if (strcmp(word, "else") == 0 || strncmp(word, "elif", 4) == 0) {
+        index->closed = 0;
+    }
+}
+
+static bool record_signature_group(SignatureGroups *index, EmptyDirectives *directives, TSLexer *lexer, int32_t first) {
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    if (position.bytes < index->directive_end) return false;
+    if (first == '#' && empty_directives_at_start(directives, lexer)) {
+        empty_directives_directive_end_after(directives, position.bytes, &index->directive_end);
+        record_signature_directive(index, lexer);
+        return false;
+    }
+    if ((index->closed || index->open.count) && scan_signature_attribute(lexer)) return true;
+    if (index->closed && first == '{') {
+        DirectiveSpan *group = &index->groups->items[index->closed - 1];
+        group->end = group->start + 1;
+    }
+    index->last_code_end = position.bytes + 1;
+    index->closed = 0;
+    return false;
+}
+
+static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *line, SignatureGroups *index, EmptyDirectives *directives) {
+    for (;;) {
+        if (!scan_pragma_line_spacing(lexer)) return false;
+        int32_t c = lexer->lookahead;
+        if (c == '\n' || c == '\r' || pragma_eof(lexer)) return true;
+        if (!line->first) {
+            line->first = c;
+            if (!index->open.failed && !index->groups->failed && record_signature_group(index, directives, lexer, c)) {
+                line->first = 0;
+                continue;
+            }
+        }
+        if (!scan_table_call(rows, lexer, &line->marker)) return false;
+    }
+}
+
+static void record_annotation_line(HeaderAnnotations *run, const HeaderLine *line, bool complete, uint32_t calls) {
+    if ((complete && !calls) || (run->after_annotation && line->first == '#')) return;
+    DirectiveSpans *markers = run->markers;
+    if (run->after_annotation && preproc_word(line->first, false)) run->confirmed = markers->count;
+    if (run->after_annotation) markers->count = run->confirmed;
+    run->after_annotation = complete && calls == 1 && run->previous_marker;
+    bool marker = !calls && line->marker.end;
+    if (marker) directive_spans_push(markers, line->marker.start, line->marker.end);
+    if (!marker && !run->after_annotation) markers->count = run->confirmed;
+    run->previous_marker = marker;
+}
+
+static void collect_table_rows(DirectiveSpans *rows, DirectiveSpans *markers, DirectiveSpans *groups, EmptyDirectives *directives, TSLexer *lexer) {
+    SignatureGroups index = {.groups = groups};
+    HeaderAnnotations annotations = {.markers = markers};
+    // A return-type macro and a function declarator can occupy the last two rows before a body.
+    uint32_t confirmed = 0, previous_start = 0;
+    while (!pragma_eof(lexer)) {
+        uint32_t before = rows->count;
+        HeaderLine line = {0};
+        bool complete = collect_table_line(rows, lexer, &line, &index, directives);
+        record_annotation_line(&annotations, &line, complete, rows->count - before);
+        if (!complete) {
+            rows->count = previous_start = confirmed;
+            while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !pragma_eof(lexer)) lexer->advance(lexer, false);
+        } else if (rows->count > before) {
+            confirmed = previous_start;
+            previous_start = before;
+        }
+        if (!pragma_eof(lexer)) lexer->advance(lexer, false);
+    }
+    rows->count = confirmed;
+    markers->count = annotations.confirmed;
+    free(index.open.items);
+}
+
+#endif

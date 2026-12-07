@@ -3,6 +3,317 @@ import { expect, test } from 'vitest';
 
 import { collectCaptures, hasSupertype } from '../helpers/ast.ts';
 
+test('keeps directives and parameters separate in conditional lists', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const source = `void f(
+#pragma once
+#if FEATURE
+#pragma GCC diagnostic push
+int x
+#define MARK 1
+#else
+long x
+#endif
+);`;
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const parameters = tree.rootNode.descendantsOfType('parameter_declaration');
+    expect(parameters.map((parameter) => parameter.text)).toEqual(['int x', 'long x']);
+    const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+    expect(group.text.startsWith('#if FEATURE')).toBe(true);
+    const directives = tree.rootNode.descendantsOfType(['preproc_call', 'preproc_def']);
+    expect(directives.map((directive) => directive.text.trim())).toEqual([
+      '#pragma once',
+      '#pragma GCC diagnostic push',
+      '#define MARK 1',
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test('keeps directives inside conditional parameter declarations', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const parameter of [
+      'long\n#line 50\nx',
+      'long *\n#pragma boundary\nx',
+      'unsigned\n#line 50\nlong x',
+      'long x\n#line 50\n[2]',
+    ]) {
+      const tree = parser.parse(`int f(
+#if WIDE
+${parameter}
+#else
+int x
+#endif
+) { return 0; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.descendantsOfType('parameter_declaration').map((node) => node.text)).toEqual([
+          parameter,
+          'int x',
+        ]);
+        const declarator = tree.rootNode.descendantsOfType('parameter_declaration')[0]?.childForFieldName('declarator');
+        const name = declarator?.type === 'identifier' ? declarator : declarator?.descendantsOfType('identifier')[0];
+        expect(name?.text).toBe('x');
+        expect(tree.rootNode.descendantsOfType('preproc_call')).toHaveLength(1);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
+test('keeps grouped conditional parameter names across directives', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const parameter of ['long (\n#line 50\nx)', 'long (\n#pragma boundary\nx)', 'long (*\n#line 50\nx)(void)']) {
+      const tree = parser.parse(`int f(\n#if WIDE\n${parameter}\n#else\nint x\n#endif\n) { return 0; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const group = tree.rootNode.descendantsOfType('preproc_parameter_group')[0]!;
+        const first = group.descendantsOfType('parameter_declaration')[0]!;
+        expect(
+          first
+            .childForFieldName('declarator')
+            ?.descendantsOfType('identifier')
+            .map((node) => node.text)
+        ).toEqual(['x']);
+        expect(first.descendantsOfType('preproc_call')).toHaveLength(1);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
+test('keeps function suffixes and following declarations across directives', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const ending of [';', '{ return 0; }']) {
+      const source = `int f(void)
+#define MARK 1
+__attribute__((unused))${ending}
+int g(void);`;
+      const tree = parser.parse(source)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.namedChildren.map((node) => node.type)).toEqual([
+          ending === ';' ? 'declaration' : 'function_definition',
+          'declaration',
+        ]);
+        expect(tree.rootNode.namedChildren[1]?.text).toBe('int g(void);');
+        expect(tree.rootNode.descendantsOfType('preproc_def')[0]?.text.trim()).toBe('#define MARK 1');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
+test('keeps directive-separated declarators and initializers together', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const source = `int f(void)
+#pragma boundary
+__attribute__((unused)),
+#pragma other
+__attribute__((unused)) g(void);
+int h(void);
+void test(void) {
+  int x
+#pragma boundary
+  __attribute__((unused)) =
+#pragma value
+  1,
+#pragma next
+  y = 2;
+}`;
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.namedChildren.map((node) => node.type)).toEqual([
+      'declaration',
+      'declaration',
+      'function_definition',
+    ]);
+    expect(tree.rootNode.namedChildren[0]!.childrenForFieldName('declarator').map((node) => node.type)).toEqual([
+      'function_declarator',
+      'function_declarator',
+    ]);
+    expect(tree.rootNode.descendantsOfType('init_declarator').map((node) => node.text)).toEqual([
+      'x\n#pragma boundary\n  __attribute__((unused)) =\n#pragma value\n  1',
+      'y = 2',
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test('keeps implicit-int function definitions together', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const [name, parameters, declarations] of [
+      ['main', '', ''],
+      ['main', 'void', ''],
+      ['(f)', 'void', '#pragma GCC diagnostic push'],
+      ['((f))', 'int x', '#pragma GCC diagnostic push'],
+      ['f', 'int x', ''],
+      ['f', 'x', 'char *x;'],
+      ['f', 'x', '/* comment */ _Pragma("GCC diagnostic push")'],
+      ['f', 'x, y', '_Pragma("GCC diagnostic push")'],
+      ['f', 'x', 'int x \\\n;'],
+      ['f', 'x', 'int x;\n_Pragma("GCC diagnostic push")'],
+      ['f', 'x', 'int x\n#line 42\n;'],
+      ['f', 'x', 'int x __attribute__((unused));'],
+      ['f', 'x, y', 'int x __attribute__((unused)), y __attribute__((unused));'],
+      ['f', 'x, y', 'int x,\n#pragma GCC diagnostic push\ny;'],
+      ['f', 'x, y', 'int x\n#pragma GCC diagnostic push\n,y;'],
+      ['f', 'x, y', 'int x\n#line 100\n,y;'],
+      ['f', 'x, y', 'int x\n#pragma GCC diagnostic push\n;\nint y;'],
+      ['main', 'argc, argv', 'int argc;\nchar **argv;'],
+    ]) {
+      const source = `${name}(${parameters})\n${declarations}\n{ return 0; }`;
+      const tree = parser.parse(source)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const definition = tree.rootNode.namedChildren[0];
+        expect(definition?.type).toBe('function_definition');
+        expect(definition?.childForFieldName('declarator')?.text).toBe(`${name}(${parameters})`);
+        expect(definition?.childForFieldName('body')?.text).toBe('{ return 0; }');
+        if (declarations?.includes('_Pragma')) {
+          expect(definition?.descendantsOfType('pragma_operator')[0]?.text).toBe('_Pragma("GCC diagnostic push")');
+        }
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
+test('keeps storage classes on implicit-int function definitions', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const [prefix, parameters, declarations] of [
+      ['static', 'int x', ''],
+      ['static', 'x', 'int x;'],
+      ['static __inline__', 'int x', ''],
+      ['static __attribute__((unused))', 'int x', ''],
+      ['__attribute__((unused))', 'int x', ''],
+      ['__attribute__((unused)) static', 'int x', ''],
+    ]) {
+      const tree = parser.parse(`${prefix} f(${parameters})
+#pragma boundary
+${declarations}
+{ return x; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const definition = tree.rootNode.descendantsOfType('function_definition')[0];
+        if (prefix?.includes('static'))
+          expect(definition?.descendantsOfType('storage_class_specifier')[0]?.text).toBe('static');
+        expect(definition?.childForFieldName('declarator')?.text).toBe(`f(${parameters})`);
+        expect(definition?.childForFieldName('body')?.text).toBe('{ return x; }');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
+test.each([
+  'f(int T)',
+  'f(int T)\n#pragma x\n',
+  'f(arg) enum { T } arg;',
+  'int f(arg)\n#pragma x\nenum { T } arg;',
+  'int f(arg) enum { T } arg;',
+  'int f(arg) enum { T } arg;\n#pragma x\n',
+  'int f(arg) enum { T } arg;\n#line 3\n',
+  'int f(arg)\n_Pragma("GCC diagnostic push")\nenum { T } arg;',
+  'int f(arg)\n#\nenum { T } arg;',
+  'int f(arg)\n#define MARK 1\nenum { T } arg;',
+])('keeps bindings local to %s', async (definition) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(`typedef int T; ${definition} { return sizeof(T); } int g(void) { return sizeof(T); }`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const uses = tree.rootNode.descendantsOfType('sizeof_expression');
+    expect(uses[0]?.childForFieldName('value')?.text).toBe('(T)');
+    expect(uses[1]?.childForFieldName('type')?.text).toBe('T');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test('keeps old-style enum bindings out of the following function', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse(`typedef char T[7], U[11];
+f(a,b)
+enum { T } a;
+enum { U } b;
+{ return sizeof(T)+sizeof(U); }
+int g(void) { return sizeof(T)+sizeof(U); }`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(
+      tree.rootNode.descendantsOfType('function_definition').map((node) => node.childForFieldName('declarator')?.text)
+    ).toEqual(['f(a,b)', 'g(void)']);
+    expect(
+      tree.rootNode
+        .descendantsOfType('sizeof_expression')
+        .map((node) => node.childForFieldName('type')?.text ?? 'value')
+    ).toEqual(['value', 'value', 'T', 'U']);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test('keeps separately declared old-style parameters with their function', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const count of [3, 8]) {
+      const names = Array.from({ length: count }, (_, index) => `a${index}`);
+      const source = `typedef int T;\nf(${names.join(', ')})\n${names.map((name) => `int ${name};`).join('\n')}\n{ return 0; }\nT v;`;
+      const tree = parser.parse(source)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.descendantsOfType('function_definition')[0]?.childForFieldName('declarator')?.text).toBe(
+          `f(${names.join(', ')})`
+        );
+        expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('T v;');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('preserves sized declaration and enum base types', async () => {
   await Parser.init();
   const language = await Language.load('tree-sitter-c.wasm');
@@ -55,6 +366,31 @@ test('preserves pointer declarators for old-style and prototype signatures', asy
   }
 });
 
+test('recognizes grouped old-style definitions after typedef return types', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    for (const [parameters, declarations] of [
+      ['x', 'int x;'],
+      ['x, y', 'int x, y;'],
+      ['x, y', 'int x;\n#line 7\nint y;'],
+      ['x, y', '#if WIDE\n#pragma once\n#else\n#line 7\n#endif\nint x; int y;'],
+    ]) {
+      const tree = parser.parse(`typedef int T;\nT (f(${parameters}))\n${declarations}\n{ return x; }`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const definition = tree.rootNode.descendantsOfType('function_definition')[0];
+        expect(definition?.childForFieldName('declarator')?.text).toBe(`(f(${parameters}))`);
+        expect(definition?.childForFieldName('body')?.text).toBe('{ return x; }');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('keeps control flow after macros followed by ordinary declarations', async () => {
   await Parser.init();
   const language = await Language.load('tree-sitter-c.wasm');
@@ -83,7 +419,7 @@ void f(void) {
   }
 });
 
-test('keeps assignments following malformed macro arguments', async () => {
+test('keeps assignments following macro arguments containing operators', async () => {
   await Parser.init();
   const language = await Language.load('tree-sitter-c.wasm');
   const parser = new Parser().setLanguage(language);
@@ -95,7 +431,6 @@ test('keeps assignments following malformed macro arguments', async () => {
 }`;
   const tree = parser.parse(source)!;
   try {
-    expect(tree.rootNode.hasError).toBe(true);
     expect(tree.rootNode.descendantsOfType('expression_statement')).toHaveLength(3);
     expect(tree.rootNode.descendantsOfType('assignment_expression').map((node) => node.text)).toEqual([
       'test_res = TEST(t_skip(), "test_skip()")',
@@ -107,7 +442,7 @@ test('keeps assignments following malformed macro arguments', async () => {
   }
 });
 
-test('keeps macro-decorated declaration names during recovery', async () => {
+test('keeps declarations following a macro-wrapped parameter list', async () => {
   await Parser.init();
   const language = await Language.load('tree-sitter-c.wasm');
   const parser = new Parser().setLanguage(language);
@@ -119,21 +454,6 @@ int after;
 void other(void);`;
   const tree = parser.parse(source)!;
   try {
-    expect(tree.rootNode.hasError).toBe(true);
-    const captures = collectCaptures(tree.rootNode, (node, emit) => {
-      if (node.type !== 'declaration') return;
-      const type = node.childForFieldName('type');
-      const macroName = type?.type === 'macro_type_specifier' ? type.childForFieldName('name') : undefined;
-      const declarator = node.childForFieldName('declarator');
-      if (macroName?.type === 'identifier' && declarator?.type === 'identifier') {
-        emit('macro', macroName);
-        emit('name', declarator);
-      }
-    });
-    expect(captures.map(({ name, node }) => [name, node.text])).toEqual([
-      ['macro', 'API_TYPE'],
-      ['name', 'read_value'],
-    ]);
     expect(
       tree.rootNode.namedChildren
         .filter((node) => node.type === 'declaration')

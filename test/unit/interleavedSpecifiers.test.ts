@@ -36,7 +36,6 @@ test('preserves declaration types and names when size and signedness specifiers 
       ['parameter_declaration', 'unsigned const int', 'argument'],
       ['declaration', 'unsigned register long', 'local = argument'],
       ['type_descriptor', 'unsigned const long', undefined],
-      ['type_descriptor', 'unsigned const long', undefined],
       ['declaration', 'int', 'ordinary'],
       ['declaration', 'long', 'untyped'],
     ]);

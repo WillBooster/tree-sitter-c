@@ -3,406 +3,319 @@
 #define TREE_SITTER_C_KEYWORDS_H_
 
 #define FUNCTION_MACRO_KEYWORD_MAX_LENGTH 19
-static const char *const function_macro_keywords[] = {
-  "NULL",
-  "_Alignas",
-  "_Alignof",
-  "_Atomic",
-  "_BitInt",
-  "_Bool",
-  "_Complex",
-  "_Countof",
-  "_Decimal128",
-  "_Decimal128x",
-  "_Decimal32",
-  "_Decimal64",
-  "_Decimal64x",
-  "_Decimal96",
-  "_Defer",
-  "_Float128",
-  "_Float128x",
-  "_Float16",
-  "_Float32",
-  "_Float32x",
-  "_Float64",
-  "_Float64x",
-  "_Generic",
-  "_Imaginary",
-  "_Nonnull",
-  "_Noreturn",
-  "_Thread_local",
-  "__alignof",
-  "__alignof__",
-  "__asm",
-  "__asm__",
-  "__attribute",
-  "__attribute__",
-  "__based",
-  "__builtin_available",
-  "__builtin_va_arg",
-  "__cdecl",
-  "__clrcall",
-  "__complex__",
-  "__declspec",
-  "__except",
-  "__extension__",
-  "__fastcall",
-  "__finally",
-  "__float128",
-  "__float80",
-  "__forceinline",
-  "__fp16",
-  "__ibm128",
-  "__inline",
-  "__inline__",
-  "__leave",
-  "__ptr32",
-  "__ptr64",
-  "__restrict",
-  "__restrict__",
-  "__sptr",
-  "__stdcall",
-  "__thiscall",
-  "__thread",
-  "__try",
-  "__typeof",
-  "__typeof__",
-  "__typeof_unqual",
-  "__typeof_unqual__",
-  "__unaligned",
-  "__uptr",
-  "__vectorcall",
-  "__volatile__",
-  "_alignof",
-  "_unaligned",
-  "alignas",
-  "alignof",
-  "asm",
-  "auto",
-  "bool",
-  "break",
-  "case",
-  "char",
-  "char16_t",
-  "char32_t",
-  "char64_t",
-  "char8_t",
-  "charptr_t",
-  "const",
-  "constexpr",
-  "continue",
-  "default",
-  "defined",
-  "do",
-  "double",
-  "else",
-  "enum",
-  "extern",
-  "false",
-  "float",
-  "for",
-  "goto",
-  "if",
-  "inline",
-  "int",
-  "int16_t",
-  "int32_t",
-  "int64_t",
-  "int8_t",
-  "intptr_t",
-  "long",
-  "max_align_t",
-  "noreturn",
-  "nullptr",
-  "nullptr_t",
-  "offsetof",
-  "ptrdiff_t",
-  "register",
-  "restrict",
-  "return",
-  "short",
-  "signed",
-  "size_t",
-  "sizeof",
-  "ssize_t",
-  "static",
-  "struct",
-  "switch",
-  "thread_local",
-  "true",
-  "typedef",
-  "typeof",
-  "typeof_unqual",
-  "uint16_t",
-  "uint32_t",
-  "uint64_t",
-  "uint8_t",
-  "uintptr_t",
-  "union",
-  "unsigned",
-  "va_arg",
-  "void",
-  "volatile",
-  "while",
+#define TREE_SITTER_C_PACKED_KEYWORDS
+
+static const char macro_keyword_spellings[] =
+  "NULL\0"
+  "_Alignas\0"
+  "_Alignof\0"
+  "_Atomic\0"
+  "_BitInt\0"
+  "_Bool\0"
+  "_Complex\0"
+  "_Countof\0"
+  "_Decimal128\0"
+  "_Decimal128x\0"
+  "_Decimal32\0"
+  "_Decimal64\0"
+  "_Decimal64x\0"
+  "_Decimal96\0"
+  "_Defer\0"
+  "_Float128\0"
+  "_Float128x\0"
+  "_Float16\0"
+  "_Float32\0"
+  "_Float32x\0"
+  "_Float64\0"
+  "_Float64x\0"
+  "_Generic\0"
+  "_Imaginary\0"
+  "_Nonnull\0"
+  "_Noreturn\0"
+  "_Null_unspecified\0"
+  "_Nullable\0"
+  "_Nullable_result\0"
+  "_Thread_local\0"
+  "__alignof\0"
+  "__alignof__\0"
+  "__asm\0"
+  "__asm__\0"
+  "__attribute\0"
+  "__attribute__\0"
+  "__based\0"
+  "__bf16\0"
+  "__builtin_available\0"
+  "__builtin_va_arg\0"
+  "__cdecl\0"
+  "__clrcall\0"
+  "__complex__\0"
+  "__const\0"
+  "__const__\0"
+  "__declspec\0"
+  "__except\0"
+  "__extension__\0"
+  "__fastcall\0"
+  "__finally\0"
+  "__float128\0"
+  "__float80\0"
+  "__forceinline\0"
+  "__fp16\0"
+  "__ibm128\0"
+  "__inline\0"
+  "__inline__\0"
+  "__int128\0"
+  "__int16\0"
+  "__int32\0"
+  "__int64\0"
+  "__int8\0"
+  "__leave\0"
+  "__ptr32\0"
+  "__ptr64\0"
+  "__restrict\0"
+  "__restrict__\0"
+  "__sptr\0"
+  "__stdcall\0"
+  "__thiscall\0"
+  "__thread\0"
+  "__try\0"
+  "__typeof\0"
+  "__typeof__\0"
+  "__typeof_unqual\0"
+  "__typeof_unqual__\0"
+  "__unaligned\0"
+  "__uptr\0"
+  "__vectorcall\0"
+  "__volatile\0"
+  "__volatile__\0"
+  "_alignof\0"
+  "_unaligned\0"
+  "alignas\0"
+  "alignof\0"
+  "asm\0"
+  "auto\0"
+  "bool\0"
+  "break\0"
+  "case\0"
+  "char\0"
+  "char16_t\0"
+  "char32_t\0"
+  "char64_t\0"
+  "char8_t\0"
+  "charptr_t\0"
+  "const\0"
+  "constexpr\0"
+  "continue\0"
+  "default\0"
+  "defined\0"
+  "do\0"
+  "double\0"
+  "else\0"
+  "enum\0"
+  "extern\0"
+  "false\0"
+  "float\0"
+  "for\0"
+  "goto\0"
+  "if\0"
+  "inline\0"
+  "int\0"
+  "int16_t\0"
+  "int32_t\0"
+  "int64_t\0"
+  "int8_t\0"
+  "intptr_t\0"
+  "long\0"
+  "max_align_t\0"
+  "noreturn\0"
+  "nullptr\0"
+  "nullptr_t\0"
+  "offsetof\0"
+  "ptrdiff_t\0"
+  "register\0"
+  "restrict\0"
+  "return\0"
+  "short\0"
+  "signed\0"
+  "size_t\0"
+  "sizeof\0"
+  "ssize_t\0"
+  "static\0"
+  "struct\0"
+  "switch\0"
+  "thread_local\0"
+  "true\0"
+  "typedef\0"
+  "typeof\0"
+  "typeof_unqual\0"
+  "uint16_t\0"
+  "uint32_t\0"
+  "uint64_t\0"
+  "uint8_t\0"
+  "uintptr_t\0"
+  "union\0"
+  "unsigned\0"
+  "va_arg\0"
+  "void\0"
+  "volatile\0"
+  "while\0";
+
+static const struct { uint16_t offset, categories; } macro_keywords[] = {
+  {0, WORD_KEYWORD},
+  {5, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {14, WORD_KEYWORD},
+  {23, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_TYPE_QUALIFIER | WORD_TYPE | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {31, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_TYPE},
+  {39, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {45, WORD_KEYWORD | WORD_TYPE | WORD_OBJECT_PREFIX},
+  {54, WORD_KEYWORD},
+  {63, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {75, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {88, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {99, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {110, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {122, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {133, WORD_KEYWORD},
+  {140, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {150, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {161, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {170, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {179, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {189, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {198, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {208, WORD_KEYWORD},
+  {217, WORD_KEYWORD | WORD_TYPE | WORD_OBJECT_PREFIX},
+  {228, WORD_KEYWORD | WORD_TYPE_QUALIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {237, WORD_KEYWORD | WORD_TYPE_QUALIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {247, WORD_KEYWORD | WORD_TYPE_QUALIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {265, WORD_KEYWORD | WORD_TYPE_QUALIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {275, WORD_KEYWORD | WORD_TYPE_QUALIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {292, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER},
+  {306, WORD_KEYWORD},
+  {316, WORD_KEYWORD},
+  {328, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {334, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {342, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {354, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {368, WORD_KEYWORD},
+  {376, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {383, WORD_KEYWORD},
+  {403, WORD_KEYWORD},
+  {420, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {428, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {438, WORD_KEYWORD | WORD_TYPE | WORD_OBJECT_PREFIX},
+  {450, WORD_KEYWORD | WORD_TYPE_QUALIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {458, WORD_KEYWORD | WORD_TYPE_QUALIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {468, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {479, WORD_KEYWORD},
+  {488, WORD_KEYWORD},
+  {502, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {513, WORD_KEYWORD},
+  {523, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {534, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {544, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER},
+  {558, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {565, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {574, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER},
+  {583, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER},
+  {594, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {603, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {611, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {619, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {627, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {634, WORD_KEYWORD},
+  {642, WORD_KEYWORD},
+  {650, WORD_KEYWORD},
+  {658, WORD_KEYWORD},
+  {669, WORD_KEYWORD | WORD_TYPE_QUALIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {682, WORD_KEYWORD},
+  {689, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {699, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {710, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER},
+  {719, WORD_KEYWORD},
+  {725, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_TYPE},
+  {734, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_TYPE},
+  {745, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_TYPE},
+  {761, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_TYPE},
+  {779, WORD_KEYWORD},
+  {791, WORD_KEYWORD},
+  {798, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {811, WORD_KEYWORD | WORD_TYPE_QUALIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {822, WORD_KEYWORD | WORD_TYPE_QUALIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {835, WORD_KEYWORD},
+  {844, WORD_KEYWORD},
+  {855, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {863, WORD_KEYWORD},
+  {871, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {875, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER},
+  {880, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {885, WORD_KEYWORD},
+  {891, WORD_KEYWORD},
+  {896, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {901, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {910, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {919, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {928, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {936, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {946, WORD_KEYWORD | WORD_TYPE_QUALIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {952, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER},
+  {962, WORD_KEYWORD},
+  {971, WORD_KEYWORD},
+  {979, WORD_KEYWORD},
+  {987, WORD_KEYWORD},
+  {990, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {997, WORD_KEYWORD},
+  {1002, WORD_KEYWORD | WORD_TYPE | WORD_TAGGED_TYPE},
+  {1007, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER},
+  {1014, WORD_KEYWORD},
+  {1020, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {1026, WORD_KEYWORD},
+  {1030, WORD_KEYWORD},
+  {1035, WORD_KEYWORD},
+  {1038, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER},
+  {1045, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {1049, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1057, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1065, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1073, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1080, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1089, WORD_KEYWORD | WORD_TYPE | WORD_OBJECT_PREFIX},
+  {1094, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1106, WORD_KEYWORD | WORD_TYPE_QUALIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {1115, WORD_KEYWORD},
+  {1123, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1133, WORD_KEYWORD},
+  {1142, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1152, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER},
+  {1161, WORD_KEYWORD | WORD_TYPE_QUALIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {1170, WORD_KEYWORD},
+  {1177, WORD_KEYWORD | WORD_TYPE | WORD_OBJECT_PREFIX},
+  {1183, WORD_KEYWORD | WORD_TYPE | WORD_OBJECT_PREFIX},
+  {1190, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1197, WORD_KEYWORD},
+  {1204, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1212, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER},
+  {1219, WORD_KEYWORD | WORD_TYPE | WORD_TAGGED_TYPE},
+  {1226, WORD_KEYWORD},
+  {1233, WORD_KEYWORD | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER},
+  {1246, WORD_KEYWORD},
+  {1251, WORD_KEYWORD | WORD_OBJECT_PREFIX},
+  {1259, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_TYPE},
+  {1266, WORD_KEYWORD | WORD_GROUP_MODIFIER | WORD_TYPE},
+  {1280, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1289, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1298, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1307, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1315, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE},
+  {1325, WORD_KEYWORD | WORD_TYPE | WORD_TAGGED_TYPE},
+  {1331, WORD_KEYWORD | WORD_TYPE | WORD_OBJECT_PREFIX},
+  {1340, WORD_KEYWORD},
+  {1347, WORD_KEYWORD | WORD_TYPE | WORD_SCALAR_TYPE | WORD_OBJECT_PREFIX},
+  {1352, WORD_KEYWORD | WORD_TYPE_QUALIFIER | WORD_OBJECT_PREFIX | WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER},
+  {1361, WORD_KEYWORD},
 };
-static const char *const function_macro_group_modifiers[] = {
-  "_Alignas",
-  "_Atomic",
-  "_BitInt",
-  "__asm",
-  "__asm__",
-  "__attribute",
-  "__attribute__",
-  "__declspec",
-  "__typeof",
-  "__typeof__",
-  "__typeof_unqual",
-  "__typeof_unqual__",
-  "alignas",
-  "asm",
-  "typeof",
-  "typeof_unqual",
-};
-static const char *const function_macro_type_keywords[] = {
-  "_Atomic",
-  "_BitInt",
-  "_Bool",
-  "_Complex",
-  "_Decimal128",
-  "_Decimal128x",
-  "_Decimal32",
-  "_Decimal64",
-  "_Decimal64x",
-  "_Decimal96",
-  "_Float128",
-  "_Float128x",
-  "_Float16",
-  "_Float32",
-  "_Float32x",
-  "_Float64",
-  "_Float64x",
-  "_Imaginary",
-  "__complex__",
-  "__float128",
-  "__float80",
-  "__fp16",
-  "__ibm128",
-  "__typeof",
-  "__typeof__",
-  "__typeof_unqual",
-  "__typeof_unqual__",
-  "bool",
-  "char",
-  "char16_t",
-  "char32_t",
-  "char64_t",
-  "char8_t",
-  "charptr_t",
-  "double",
-  "enum",
-  "float",
-  "int",
-  "int16_t",
-  "int32_t",
-  "int64_t",
-  "int8_t",
-  "intptr_t",
-  "long",
-  "max_align_t",
-  "nullptr_t",
-  "ptrdiff_t",
-  "short",
-  "signed",
-  "size_t",
-  "ssize_t",
-  "struct",
-  "typeof",
-  "typeof_unqual",
-  "uint16_t",
-  "uint32_t",
-  "uint64_t",
-  "uint8_t",
-  "uintptr_t",
-  "union",
-  "unsigned",
-  "void",
-};
-static const char *const function_macro_scalar_type_keywords[] = {
-  "_Bool",
-  "_Decimal128",
-  "_Decimal128x",
-  "_Decimal32",
-  "_Decimal64",
-  "_Decimal64x",
-  "_Decimal96",
-  "_Float128",
-  "_Float128x",
-  "_Float16",
-  "_Float32",
-  "_Float32x",
-  "_Float64",
-  "_Float64x",
-  "__float128",
-  "__float80",
-  "__fp16",
-  "__ibm128",
-  "bool",
-  "char",
-  "char16_t",
-  "char32_t",
-  "char64_t",
-  "char8_t",
-  "charptr_t",
-  "double",
-  "float",
-  "int",
-  "int16_t",
-  "int32_t",
-  "int64_t",
-  "int8_t",
-  "intptr_t",
-  "max_align_t",
-  "nullptr_t",
-  "ptrdiff_t",
-  "size_t",
-  "ssize_t",
-  "uint16_t",
-  "uint32_t",
-  "uint64_t",
-  "uint8_t",
-  "uintptr_t",
-  "void",
-};
-static const char *const function_macro_object_prefix_keywords[] = {
-  "_Alignas",
-  "_Atomic",
-  "_Bool",
-  "_Complex",
-  "_Decimal128",
-  "_Decimal128x",
-  "_Decimal32",
-  "_Decimal64",
-  "_Decimal64x",
-  "_Decimal96",
-  "_Float128",
-  "_Float128x",
-  "_Float16",
-  "_Float32",
-  "_Float32x",
-  "_Float64",
-  "_Float64x",
-  "_Imaginary",
-  "_Nonnull",
-  "_Noreturn",
-  "_Thread_local",
-  "__asm",
-  "__asm__",
-  "__attribute",
-  "__attribute__",
-  "__cdecl",
-  "__clrcall",
-  "__complex__",
-  "__declspec",
-  "__extension__",
-  "__fastcall",
-  "__float128",
-  "__float80",
-  "__forceinline",
-  "__fp16",
-  "__ibm128",
-  "__inline",
-  "__inline__",
-  "__restrict__",
-  "__stdcall",
-  "__thiscall",
-  "__thread",
-  "__vectorcall",
-  "alignas",
-  "asm",
-  "auto",
-  "bool",
-  "char",
-  "const",
-  "constexpr",
-  "double",
-  "extern",
-  "float",
-  "inline",
-  "int",
-  "long",
-  "noreturn",
-  "register",
-  "restrict",
-  "short",
-  "signed",
-  "static",
-  "thread_local",
-  "typedef",
-  "unsigned",
-  "void",
-  "volatile",
-};
-static const char *const function_macro_type_prefix_modifiers[] = {
-  "_Alignas",
-  "_Atomic",
-  "_Nonnull",
-  "_Noreturn",
-  "_Thread_local",
-  "__asm",
-  "__asm__",
-  "__attribute",
-  "__attribute__",
-  "__cdecl",
-  "__clrcall",
-  "__declspec",
-  "__extension__",
-  "__fastcall",
-  "__forceinline",
-  "__inline",
-  "__inline__",
-  "__restrict__",
-  "__stdcall",
-  "__thiscall",
-  "__thread",
-  "__vectorcall",
-  "alignas",
-  "asm",
-  "auto",
-  "const",
-  "constexpr",
-  "extern",
-  "inline",
-  "noreturn",
-  "register",
-  "restrict",
-  "static",
-  "thread_local",
-  "volatile",
-};
-static const char *const function_macro_declaration_modifiers[] = {
-  "_Alignas",
-  "_Atomic",
-  "_Nonnull",
-  "_Noreturn",
-  "__asm",
-  "__asm__",
-  "__attribute",
-  "__attribute__",
-  "__cdecl",
-  "__clrcall",
-  "__declspec",
-  "__extension__",
-  "__fastcall",
-  "__restrict__",
-  "__stdcall",
-  "__thiscall",
-  "__vectorcall",
-  "alignas",
-  "asm",
-  "const",
-  "noreturn",
-  "restrict",
-  "volatile",
-};
+
+static inline bool peek_object_starter(uint16_t c) {
+    return c == '_' || c == 'b' || c == 'c' || c == 'd' || c == 'f' || c == 'i' || c == 'm' || c == 'n' || c == 'p' || c == 's' || c == 'u' || c == 'v';
+}
 
 #endif

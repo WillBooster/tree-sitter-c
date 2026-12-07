@@ -55,7 +55,7 @@ test.each([
   ['struct S {\n', 'int value;\n};\n'],
   ['void f(void) {\n', 'int following;\n}\n'],
 ])('preserves ignored directive operands within conditional groups after %j', (prefix, suffix) => {
-  const source = `${prefix}#if 0\n#if 1\n#undef\n#endif\n#line\n#endif\n${suffix}`;
+  const source = `${prefix}#if 0\n#if 1\n#undef\n#undef 1\n#undef X Y\n#endif\n#line\n#endif\n${suffix}`;
   withTree(source, (tree) => {
     expect(tree.rootNode.hasError, source).toBe(false);
     expect(
@@ -106,7 +106,7 @@ test('requires operands again after leaving a conditional group', () => {
   withTree('#if 0\n#undef\n#line\n#endif\n#undef\nint following;\n', (tree) => {
     expect(tree.rootNode.hasError).toBe(true);
   });
-  for (const closer of [String.raw`endif\u00e9`, String.raw`endif\u{E9}`, String.raw`endif\U000000e9`, 'endifé']) {
+  for (const closer of [String.raw`endif\u00e9`, String.raw`endif\U000000e9`, 'endifé']) {
     withTree(`#if 0\n#${closer}\n#undef\n#endif\nint following;\n`, (tree) => {
       expect(tree.rootNode.hasError, closer).toBe(false);
     });

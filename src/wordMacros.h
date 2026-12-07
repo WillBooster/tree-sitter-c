@@ -1,0 +1,196 @@
+#ifndef TREE_SITTER_C_WORD_MACROS_H_
+#define TREE_SITTER_C_WORD_MACROS_H_
+
+#include "directiveRaw.h"
+
+typedef enum { WORD_LIST_NONE, WORD_LIST_HEADER, WORD_LIST_TYPE, WORD_LIST_VALUE, WORD_LIST_EXPRESSION } WordListKind;
+
+typedef struct {
+    uint32_t name, open, parent;
+    WordListKind kind;
+} WordList;
+
+typedef struct {
+    WordList *items;
+    uint32_t count, capacity;
+} WordLists;
+
+typedef struct {
+    uint32_t index, words, identifiers;
+    bool valid, call, keyword, pointer, adjacent_names;
+    bool simple_name, grouped_expression, adjacent_groups, operator_seen, ends_in_group;
+} WordGroup;
+
+typedef struct {
+    WordGroup *items;
+    uint32_t count, capacity;
+} WordGroups;
+
+typedef struct {
+    uint32_t name, pending;
+    bool named, word;
+    MacroArgumentWord token;
+} WordCursor;
+
+static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c);
+static bool collect_word_groups(WordLists *lists, WordGroups *groups, TSLexer *lexer);
+static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups);
+static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named);
+static uint32_t close_word_group(WordLists *lists, WordGroups *groups);
+static bool word_list_trivia(TSLexer *lexer, uint32_t *pending);
+static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry);
+
+static void collect_word_lists(WordLists *lists, TSLexer *lexer) {
+    WordGroups groups = {0};
+    bool ok = collect_word_groups(lists, &groups, lexer);
+    free(groups.items);
+    if (!ok) lists->count = 0;
+    for (uint32_t i = 0; i < lists->count; i++) {
+        WordList *item = &lists->items[i];
+        WordListKind parent = lists->items[item->parent].kind;
+        if (item->kind == WORD_LIST_VALUE && parent != WORD_LIST_EXPRESSION) item->kind = WORD_LIST_NONE;
+    }
+    uint32_t kept = 0;
+    for (uint32_t i = 0; i < lists->count; i++) {
+        if (lists->items[i].kind) lists->items[kept++] = lists->items[i];
+    }
+    lists->count = kept;
+}
+
+static bool collect_word_groups(WordLists *lists, WordGroups *groups, TSLexer *lexer) {
+    WordCursor cursor = {0};
+    while (!pragma_eof(lexer)) {
+        int32_t c = lexer->lookahead;
+        if (word_list_trivia(lexer, &cursor.pending)) {
+            cursor.token = (MacroArgumentWord){0};
+            continue;
+        }
+        bool identifier = preproc_word(c, false);
+        if (cursor.pending && (identifier || c == '*')) lists->items[cursor.pending - 1].kind = WORD_LIST_TYPE;
+        cursor.pending = 0;
+        if (identifier) word_list_identifier(lexer, &cursor, groups);
+        else if (!word_list_punctuation(lists, groups, &cursor, lexer, c)) return false;
+    }
+    return true;
+}
+
+static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c) {
+    WordGroup *group = groups->count ? &groups->items[groups->count - 1] : NULL;
+    if (c == '(') {
+        TSLexerPosition open;
+        lexer->get_position(lexer, &open);
+        bool called = group ? cursor->word : cursor->named;
+        if (!open_word_group(lists, groups, cursor->name, open.bytes, called)) return false;
+        groups->items[groups->count - 1].grouped_expression = cursor->named;
+    } else if (c == ')' && group) {
+        cursor->pending = close_word_group(lists, groups);
+    } else if (group) {
+        group->simple_name = false;
+        group->grouped_expression &= group->ends_in_group && c > 0 && c < 128 && strchr("+-*&=", (int)c);
+        group->ends_in_group = false;
+        group->operator_seen = true;
+        if (c == '*') group->pointer = true;
+        else group->valid = false;
+    }
+    cursor->named = cursor->word = false;
+    if (c == '/') return true;
+    if (function_macro_argument_token(lexer, &cursor->token, NULL) == MACRO_ARGUMENT_PLAIN) {
+        advance_macro_argument_word(&cursor->token, c);
+        lexer->advance(lexer, false);
+    }
+    return true;
+}
+
+static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups) {
+    TSLexerPosition start;
+    lexer->get_position(lexer, &start);
+    cursor->name = start.bytes;
+    char word[64] = {0};
+    MacroName spelling = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+    scan_macro_name_from(lexer, &spelling, false);
+    cursor->token = (MacroArgumentWord){0};
+    if (spelling.ascii && spelling.length <= 3) {
+        for (unsigned i = 0; i < spelling.length; i++) advance_macro_argument_word(&cursor->token, word[i]);
+    }
+    bool previous_name = cursor->named;
+    cursor->word = true;
+    cursor->named = !spelling.ascii || !function_macro_keyword(word);
+    if (groups->count) {
+        WordGroup *group = &groups->items[groups->count - 1];
+        group->grouped_expression = false;
+        group->words++;
+        group->identifiers += cursor->named;
+        group->keyword |= !cursor->named;
+        group->adjacent_names |= previous_name && cursor->named;
+    }
+}
+
+static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named) {
+    uint32_t parent_index = 0;
+    if (groups->count) {
+        WordGroup *parent = &groups->items[groups->count - 1];
+        parent->simple_name = false;
+        parent_index = parent->index;
+        parent->call |= named;
+        parent->valid &= named;
+    }
+    if (!directive_grow_items((void **)&groups->items, groups->count, &groups->capacity, sizeof(*groups->items))) return false;
+    WordGroup group = {.valid = named, .index = lists->count, .simple_name = !named};
+    if (!directive_grow_items((void **)&lists->items, lists->count, &lists->capacity, sizeof(*lists->items))) return false;
+    lists->items[lists->count++] = (WordList){.name = named ? name : open, .open = open, .parent = parent_index};
+    groups->items[groups->count++] = group;
+    return true;
+}
+
+static uint32_t close_word_group(WordLists *lists, WordGroups *groups) {
+    const WordGroup *group = &groups->items[--groups->count];
+    if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, &lists->items[group->index]);
+    if (group->grouped_expression && group->operator_seen && group->adjacent_groups && group->ends_in_group) {
+        lists->items[group->index].kind = WORD_LIST_EXPRESSION;
+        return 0;
+    }
+    if (!group->valid || group->words < (group->call ? 2u : 3u)) return 0;
+    // Leave products and a single tagged declarator such as struct S *p to ordinary C parsing.
+    if ((group->pointer && !group->keyword && !group->adjacent_names) || (group->keyword && group->identifiers < 3)) return 0;
+    lists->items[group->index].kind = WORD_LIST_HEADER;
+    return group->index + 1;
+}
+
+static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry) {
+    if (!child->simple_name || child->words != 1 || child->identifiers != 1) {
+        parent->grouped_expression = false;
+        return;
+    }
+    if (!parent->ends_in_group) entry->kind = WORD_LIST_VALUE;
+    parent->adjacent_groups |= parent->ends_in_group;
+    parent->ends_in_group = true;
+}
+
+static bool word_list_trivia(TSLexer *lexer, uint32_t *pending) {
+    int32_t c = lexer->lookahead;
+    if (pragma_space(c)) {
+        if (directive_newline(c)) *pending = 0;
+        lexer->advance(lexer, false);
+        return true;
+    }
+    if (c != '/') return false;
+    return scan_pragma_comment(lexer);
+}
+
+static WordListKind word_list_at(const WordLists *lists, TSLexer *lexer, bool name) {
+    if (!lists->count) return WORD_LIST_NONE;
+    TSLexerPosition pos;
+    lexer->get_position(lexer, &pos);
+    uint32_t low = 0, high = lists->count;
+    while (low < high) {
+        uint32_t mid = low + (high - low) / 2;
+        const WordList *list = &lists->items[mid];
+        uint32_t byte = name ? list->name : list->open;
+        if (byte == pos.bytes) return list->kind;
+        if (byte < pos.bytes) low = mid + 1;
+        else high = mid;
+    }
+    return WORD_LIST_NONE;
+}
+
+#endif

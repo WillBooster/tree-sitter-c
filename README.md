@@ -5,7 +5,7 @@
 [![Test](https://github.com/WillBooster/tree-sitter-c/actions/workflows/test.yml/badge.svg)](https://github.com/WillBooster/tree-sitter-c/actions/workflows/test.yml)
 [![Test rust](https://github.com/WillBooster/tree-sitter-c/actions/workflows/test-rust.yml/badge.svg)](https://github.com/WillBooster/tree-sitter-c/actions/workflows/test-rust.yml)
 [![semantic-release](https://img.shields.io/badge/%20%20%F0%9F%93%A6%F0%9F%9A%80-semantic--release-e10079.svg)](https://github.com/semantic-release/semantic-release)
-[![wbfy](https://img.shields.io/badge/wbfy-22.1.1-1e90ff.svg)](https://github.com/WillBooster/shared/tree/main/packages/wbfy)
+[![wbfy](https://img.shields.io/badge/wbfy-22.4.1-1e90ff.svg)](https://github.com/WillBooster/shared/tree/main/packages/wbfy)
 [![crates.io](https://img.shields.io/crates/v/willbooster-tree-sitter-c.svg)](https://crates.io/crates/willbooster-tree-sitter-c)
 
 C grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), forked from
@@ -17,14 +17,17 @@ This fork fixes parsing bugs and raises conformance with the ISO C standard
 
 ## Support Scope
 
-This fork maintains only full parsing: valid input yields a correct tree, and invalid input yields `ERROR` or `MISSING`
-nodes without crashing, hanging, or taking more than linear time. No queries (highlights, locals, injections, tags) are shipped. Node types, field names, and
-the trees that error recovery produces may change; such changes are released as new major versions.
+This fork maintains only full parsing, optimized for binary size and parse speed: valid code as found in real-world
+projects yields a correct tree, rare valid syntax whose support would noticeably grow the parser may instead yield
+`ERROR` or `MISSING` nodes, and valid code never yields an incorrect tree without them. Any input parses without
+crashing, hanging, or taking more than linear time. Invalid input may parse without `ERROR` or `MISSING` nodes.
+Incremental parsing is not supported, and no queries (highlights, locals, injections, tags) are shipped. Node types,
+field names, and the trees that error recovery produces may change; such changes are released as new major versions.
 
 ## Usage
 
 The npm package ships `tree-sitter-c.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 23.1.0 or later within 23.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x5742000e`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 33.1.0 or a compatible 33.x release, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420014`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -65,13 +68,14 @@ parser.setLanguage(await Language.load(c));
 
 The package also ships `grammar.js`, scanner sources under `src/`,
 and the node types in `src/node-types.json` for grammars extending C (such as C++).
-The scanner sources include `scanner.c`, `pragma.h`, `identifier.h`, `keywords.h`, `functionMacro.h`,
-`conditionalMacro.h`, `emptyDirectives.h`, `directiveFacts.h`, `directiveBuffer.h`, `directiveScan.h`,
-`directiveUnits.h`, `macroProof.h`, and `gnuRawString.h`.
+For the complete list of scanner inputs, see the grammar's `external-files` in [tree-sitter.json](tree-sitter.json). The zero-width `_table_rows_context` extra initializes the positions collected by `tableRows.h`. A derived scanner uses those positions for table-row names (`_table_row_name`), header-marker line boundaries (`_header_marker_line`) and conditionals whose closing directive precedes directives or attributes and a shared body (`_conditional_signatures_start`). Before a parameter list in a shared signature, `_shared_parameters_start` selects the parameter scope for that branch. The `_word_macro_context` extra indexes lists of adjacent identifiers and calls in one pass over the input. For a header invocation, `_macro_words_open` consumes the opening parenthesis of such a list. When a written declarator follows the list, `_word_type_name` selects its macro type at the callee.
 
-Derived grammars must port the inherited external-token dispatch from `src/scanner.c`.
-The headers call `peek_units` and `advance_units` of `TSLexer`, so generate the derived parser with the CLI of
-WillBooster/tree-sitter 23.1.0 or later, whose `src/tree_sitter/parser.h` declares them, and run it on that runtime.
+A derived grammar that replaces the C scanner must implement each inherited external token in the order its grammar declares. Retain `_old_style_declarations_start`, `_typed_old_style_declarations_start`, and `_old_style_body_semicolon` in the inherited order and port their scanner dispatch for old-style function definitions.
+Generate derived parsers with the CLI version recorded in `Cargo.lock` and use the matching runtime.
+The grammar uses `conditionalList` for function parameters and call arguments. A conditional group in a call is a `preproc_argument_group` inside its `argument_list`. Pass `C.grammar.name_roles` as the derived grammar's
+`nameRoles` and adapt any rule names the derived grammar overrides. These rules keep shared parameter
+bindings visible in the function body and track macro definitions independently of C typedefs. For a function with bodies in preprocessor branches, `_conditional_body_start` opens the parameter scope at the first directive and `_scoped_conditional_body` closes it after the group. Branches that contain only directives can flank the body. When signatures in alternative branches share a following body, the function definition spans the entire group and the body. Parameters declared in every branch remain visible in the body. A suffix
+call keeps its arguments when conditional branches define the name as different callable macro forms.
 Append `_directive_context` and `preproc_empty` in their inherited external-token slots and retain them as extras.
 Append `_preproc_include`, `_preproc_define`, `_preproc_if`, `_preproc_ifdef`, `_preproc_ifndef`, `_preproc_else`,
 `_preproc_elif`, `_preproc_elifdef`, `_preproc_elifndef`, `_preproc_endif`, `_preproc_pragma`, and `preproc_directive`
@@ -83,11 +87,20 @@ facts belong to one full parse and are freed by `empty_directives_release` in sc
 `can_start_spaced_c_token`, and the `peek_after_ascii_spaces` precheck in `scan_active_tokens` inspect only the inherited external-token slots
 and starter characters before `scan_c_token_slow` or token-specific lookahead runs; extend or bypass every one of those predicates for each
 external token the derived grammar adds (including unspaced tokens, error-recovery slots, and spaced punctuation or identifier starters), or
-those filters will reject the derived tokens before their scanner runs. When the scanner is ready and only extras, conditional markers,
-`_trailing_object_declaration_start`, or external directive tokens are valid, dispatch to `scan_extras` first. Otherwise check null-directive consumption before directive-body tokens,
+those filters will reject the derived tokens before their scanner runs. Follow the `scan_c_token_slow` dispatch order in `src/scanner.c`.
+When `_raw_argument_boundary` is valid, bypass `scan_extras`: the inherited extras mask does not inspect that slot.
+In other states, dispatch to `scan_extras` first when the scanner is ready and only extras, conditional markers,
+`_trailing_object_declaration_start`, or external directive tokens are valid. Otherwise check null-directive consumption before directive-body tokens,
 then reject external scans at `empty_directives_at_line_end` unless `PREPROC_NEWLINE` is valid. Pass `empty_directives_skip` and its state through `ConditionalMacroSymbols.skip_empty` and
 `empty_context` so declaration lookahead ignores null directives without moving the opening token's range.
-Keep preprocessor argument/newline handling ahead of annotation lookahead.
+Keep preprocessor argument/newline handling ahead of annotation lookahead. Append `_unterminated_raw_arg` and `_raw_argument_boundary` after `preproc_directive`. Port `scan_argument_bounds`: where `scan_raw_boundary_end` accepts the position, it emits `_preproc_newline` whenever that newline or any directive argument token is valid, before dispatching `scan_recorded_directive_argument`, so every parse branch ends the malformed macro at its boundary. At the start of error recovery, dispatch `scan_recorded_directive_argument`, then emit `_preproc_newline` where `scan_raw_boundary_end` accepts the position. Pass the corresponding invalid-argument and boundary symbols and the valid text argument symbol, using zero for unavailable tokens. The fact pass records these spans only for an unclosed raw string in a `#define` replacement list: the scanner splits that token at its opening quote and consumes the recorded source range before the missing closing quote. Recovery can include unfinished comment text before a following directive. Include the boundary token in the body-token fast path.
+Append `_guarded_else_if`, `_guarded_else_ifdef`, and `_guarded_else_ifndef` after `_raw_argument_boundary`, keep them in
+`mergeableExternals`, and port the conditional lookahead in `scan_hash_directive`. It emits these tokens for a
+conditional group whose first C token is `else` so that the group attaches to the preceding if statement.
+In a derived grammar, filter declarations and statements in `_block_code_item` and directives and nested conditionals in
+`_block_directive_item`. Only `_block_directive_item` may precede an `else_clause` in a guarded arm.
+The third alternative of `_block_item`, `_terminated_call_line`, accepts a call to a macro whose replacement ends in a semicolon,
+followed by a newline. Override `_terminated_call_line` to change that form or omit it when overriding `_block_item`.
 Port `preproc_argument_mode` selection together with `scan_preproc_arg` so tokenized pragmas retain raw bodies.
 Append `_gnu_raw_string_body` and `_raw_macro_type_tail` in their inherited enum slots and port their dispatch from `src/scanner.c`.
 A derived grammar overriding `raw_string_literal` can keep its own body scanner, but must retain the inherited enum slots.
@@ -116,11 +129,11 @@ starter words and the same `MacroAttributeSymbols` context to the guard helper; 
 The helper shares pragma and scalar-object dispatch with annotation guards. Copy `functionMacro.h`, `macroProof.h`, and `pragma.h`
 when porting this dispatch. Later pragma lookahead must preserve the zero-width token end.
 
-The C scanner owns a `MacroProofMemo` for each full parse and frees it on scanner destruction.
-Pass it as `MacroAttributeSymbols.proof_memo` to reuse continuation proofs by physical byte position and lexical state.
-The first-word dispatch stays uncached because it depends on the valid external tokens. The memo binds to one reserved-word table and trivia callback/context;
-a different table or trivia context disables reuse. Derived scanners can leave `proof_memo` unset, or own a memo with the same lifetime.
-These source facts need no serialized bytes.
+The C scanner owns `MacroProofMemo` caches for each full parse and frees them on scanner destruction.
+Pass one as `MacroAttributeSymbols.proof_memo` to reuse continuation proofs by physical byte position and lexical state.
+The first-word dispatch stays uncached because it depends on the valid external tokens. Each memo binds to one reserved-word table and trivia callback/context;
+a different table or trivia context disables reuse. Pass `tail_memo` a separate cache for each `allow_braced_start` value so repeated declaration-tail scans remain linear.
+Derived scanners can leave these fields unset, but repeated declaration tails may then take quadratic time. These source facts need no serialized bytes.
 
 When overriding declarations or function definitions, retain both guarded ordinary-type/declarator alternatives and
 annotation alternatives in ordinary, block, and for-declaration builders. Accept the matching passive guard after calling conventions and before ordinary, builtin,
@@ -140,13 +153,34 @@ unanchored macro types globally.
 Without these adapters, braced parameters, default arguments, or direct initializers can become annotations and lose
 their declaration boundaries. Copy the scanner headers from the same published C version
 as the grammar, update its external-token enum, then regenerate the derived parser.
+The `_gnu_suffix_start` guard recognizes a sequence of calls and macro-cased bare names before a literal GNU attribute or assembler label. ASCII bare names qualify when written in uppercase or when they begin with two underscores. An array, a parenthesized declarator or a declarator ending in a bracket attribute has a separate guard, `_structural_gnu_suffix_start`. It accepts any marker spelling because the brackets or parentheses establish the object boundary. Both guards use the same scanner and suffix grammar. A grouped function-pointer declarator without a marker inside its parentheses also accepts mixed-case bare markers between its parameter list and a GNU attribute; after a marked group such as `(CALLBACK *p)(void)`, a bare marker there must be macro-cased, while a call such as `markUsed(1)` keeps any spelling. When a call immediately follows the completed array or parenthesized declarator, the parser reads the argument list and checks the following GNU suffix directly. Other sequences use at most 128 speculative steps. When the scanner reaches that bound inside a call containing expression punctuation, the parser can read its arguments and require the following GNU suffix. A braced type in the outer argument group still needs a visible suffix after an ambiguous declarator. After a structural declarator, the parser can also take over a sequence of bare markers. After a plain name, a long bare identifier can still be the object itself. Identifiers, whitespace runs, quoted strings and comments inside argument groups each count as one step. A call following a physical attribute uses the argument grammar directly. Nested helper calls retain explicit C type operands, header names and empty argument slots. Qualifiers and a chain of pointer stars can establish a typedef operand. When an unqualified name and the following tokens also form a complete expression, subscripts, multiplication and nested calls keep their expression reading.
+
+The same block statement, `T(*p)(x);`, can declare a function pointer or call a returned function. Visible typedefs, variables, parameters and functions help the parser choose the reading for that scope. The GNU `__extension__` prefix preserves that distinction. A nested GNU C function can call itself when its name shadows an outer typedef. An object name shadows a typedef once its declarator is complete, including in its initializer. Names supplied by an unavailable header or changed by preprocessing can remain ambiguous.
+
+Scalar and array declarations can carry trailing GNU attributes in an `attributed_declarator`. An `init_declarator` holds the attributed declarator and its initializer, including in a comma-separated list. A call such as `ALIGN(8)` can precede or follow the GNU attribute. A bare marker after the attribute can also stay with the same object. A braced macro used as the complete declarator can own a trailing attribute and initializer. A function declarator can own its attributes directly.
+
 The `_trailing_object_declaration_start` guard checks an object prefix before declaration parsing;
 `_trailing_macro_attribute_name` consumes only the annotation name and preserves its ordinary identifier leaf.
 Keep the shared first-word dispatch so a failed lookahead never falls back from an advanced lexer cursor.
 When both post-type guards are valid, prefer the continuation suffix so annotation chains remain on their existing path.
 First prototype guards check the prototype tail; post-type continuation guards inspect only their own argument group.
 Regenerate Unicode and keyword tables from the derived grammar's metadata.
-The generation source is `script/generateIdentifierRanges.js` in this repository.
+Import `buildIdentifierTables` from `@willbooster/tree-sitter-c/script/buildIdentifierTables.mjs` and pass the text of the generated `src/parser.c` to obtain the C declarations for the identifier ranges and ASCII masks. Define `TREE_SITTER_C_IDENTIFIER_HEADER` and `TREE_SITTER_C_KEYWORDS_HEADER` as quoted header names before including the scanner headers to select the grammar’s own tables. The default headers are `identifier.h` and `keywords.h`. Add the selected header paths to the grammar’s `external-files` in `tree-sitter.json` so the CLI rebuilds its cached parser when either table changes.
+A custom keyword header can declare sorted arrays of ASCII strings. Use bytewise `strcmp` order within each array and size
+`FUNCTION_MACRO_KEYWORD_MAX_LENGTH` for the longest spelling. The arrays have the following roles.
+
+| Array                                   | Words to include                                                                                                                                            |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `function_macro_keywords`               | All keyword spellings the scanner must distinguish from annotation names.                                                                                   |
+| `conditional_macro_type_qualifiers`     | Type qualifiers allowed in conditional macro prefixes.                                                                                                      |
+| `function_macro_type_keywords`          | Keywords that introduce a type specifier.                                                                                                                   |
+| `function_macro_tagged_type_keywords`   | Type introducers that admit a tag or a braced definition, such as C’s `struct`, `union`, and `enum`.                                                        |
+| `function_macro_scalar_type_keywords`   | Scalar primitive tokens recognized by this grammar, including typedef spellings such as `size_t` and `uint32_t` when the grammar treats them as primitives. |
+| `function_macro_declaration_modifiers`  | Qualifiers, attributes and calling-convention words in declarations.                                                                                        |
+| `function_macro_type_prefix_modifiers`  | Declaration modifiers and storage classes that can precede a type.                                                                                          |
+| `function_macro_object_prefix_keywords` | Built-in type words, size modifiers, declaration modifiers, storage classes and typedef introducers that can start an object declaration.                   |
+| `function_macro_group_modifiers`        | Modifiers or type introducers whose following parenthesized group belongs to the same specifier.                                                            |
+
 The primitive keyword data shared by grammar generation and object-prefix classification is in `src/grammarKeywords.cjs`.
 The `_preproc_function_name` token ends before splices used to determine adjacency, so the `_preproc_lparen`
 scanner must skip those splices again to reach `(`.
@@ -179,7 +213,7 @@ terminates that role without absorbing the next declaration or statement. Retain
 `_declarator` supertype alias in custom declaration-item and function-definition builders. Derived grammars with
 constructor syntax keep their ordinary constructor preference; use guarded macro-call initializer/body alternatives
 where that ordinary route cannot complete. The call ends at its argument group; a following identifier still needs
-the annotation alternative. Normal and old-style GNU nested
+the annotation alternative. GNU nested
 function definitions retain the same guarded/marked type and annotation alternatives as top-level definitions. Macro calls and
 marked function headers remain structural; they do not resolve preprocessing or name bindings.
 
@@ -192,35 +226,30 @@ The separate `_trailing_macro_modified_declaration` route uses public declaratio
 `_trailing_macro_object_declarator` / `_trailing_macro_pointer_declarator`; adapt these header rules when
 overriding declaration or declarator behavior.
 
-Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier,
+Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier or a single-word type qualifier,
 followed by `#endif` and a declaration prefix. Comments, blank lines and line splices in trivia are accepted.
 Leading markers require a builtin type, or a type alias followed by another identifier or `*`; declaration
-modifiers alone do not establish a type. Known grouped modifiers, pragma extras and bracket attributes are
-checked once before the type. Groups with unquoted braces, semicolons or directives need separate support.
+modifiers alone do not establish a type. The scanner recognizes grouped modifiers, pragma operators and bracket attributes while locating the type.
+Balanced attribute arguments can contain compound literals and aggregate declarations.
 EOF, another directive and adjacent marker blocks retain ordinary preprocessor parsing. The scanner does not infer whether a conditional identifier expands to a type or annotation.
 
 Normal and old-style pointer declarators and typedef type prefixes also accept conditional markers. Post-type
-markers use `_conditional_declaration`, `_conditional_function_definition`, and
-`_conditional_old_style_function_definition`; adapt these header rules when overriding declarations or function
-definitions. The conditional remains a direct `preproc_ifdef` child of its annotated declaration or pointer,
+markers use `_conditional_declaration` and `_conditional_function_definition`; adapt these header rules when
+overriding declarations or function definitions. The conditional remains a direct `preproc_ifdef` child of its annotated declaration or pointer,
 with its physical directive range. Tag-only declarations retain their top-level tag node without inventing a
 declarator. The marker identifier has the ordinary `macro_specifier.name` field. A containing function or field starts at its first annotation.
-Other conditional forms, multiple-marker bodies, adjacent marker blocks, implicit-int prefixes and body-bearing
-modifier groups need separate annotation support.
+Other conditional forms, multiple-marker bodies, adjacent marker blocks and implicit-int prefixes need separate annotation support.
 
-Trailing object annotations support one complete `primitive_type` token, plain pointer stars and an identifier,
-for example `int *value ATTR((1));`. The first argument token after initial parentheses must be numeric,
-a string/character quote, a GNU raw-string encoding prefix or a comma. Comments and whitespace may separate the prefix tokens; the remaining
-arguments use the structural annotation-argument grammar. Sized-only starts such as `unsigned` or `long`,
-qualified/multiword/unknown-type prefixes,
-arrays, parenthesized/function declarators, initializers and multiple declarators need separate support.
+At file scope, a locally defined function-like macro whose complete replacement consists of GNU attributes can annotate a single uninitialized object. For example, with `#define ATTR(tag) __attribute__((unused))`, the declarations `ATTR(tag) int x;`, `int ATTR(tag) x;` and `int x ATTR(tag);` retain both the annotation and the declarator `x`. Typedef declarations use a separate rule and can interpret the same call as a macro type or function declarator. With an initializer, a leading call can detach and a later call can become the declarator. In a comma-separated declaration, a leading call can appear as a separate header invocation, and a call after the type or final declarator can produce an error. A bare object-like attribute macro after a declarator can be read as the declarator itself. Macro return types retain structured operands, including nested calls. Balanced token arguments preserve the written range when operands use preprocessing syntax. Macro arguments made up of adjacent identifiers and calls retain the individual identifiers, nested call expressions and intervening comments. Derived scanners that implement these paths must recognize `_literal_attribute_arg` in the C grammar's external-token order. The `_line_marker_block_start` guard also lets a function body retain a call statement enclosed by two standalone uppercase markers.
+
+For other trailing annotation calls without a literal GNU attribute or assembler label, the macro-only guard handles one uninitialized object with a single `primitive_type` token, optional plain pointer stars and an identifier, as in `int *value ATTR((1));`. Its argument must begin, after any opening parentheses, with a number, a quoted literal, a GNU raw-string prefix or a comma. The rest of the call uses the structural annotation-argument grammar. A literal GNU attribute or assembler label uses the ordinary declarator rules, including arrays, grouped declarators, initializers and comma-separated objects.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with, at 23.1 or later within 23.x (`Cargo.lock` records the exact version):
+fuzzed with, at 33.1.0 (`Cargo.lock` records the exact version):
 
 ```sh
-cargo add willbooster-tree-sitter@23.1 --rename tree-sitter
+cargo add willbooster-tree-sitter@33.1.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-c --rename tree-sitter-c
 ```
 
@@ -247,8 +276,8 @@ not the ones this package ships with. Its first run downloads that CLI from the 
 with `cargo` (whose build runs the CMake that `mise.toml` pins) when the download fails or the release has no binary that runs here. Run other CLI commands through it as
 well (e.g. `script/tree-sitter parse file.c`).
 
-`bun run generate` records a fresh generation profile from the applicable `test/corpus` cases and Git-tracked
-files in `examples/`, then generates compact parser tables. The parser also embeds metadata from `tree-sitter.json`. After changing a grammar,
+`bun run generate` records a fresh generation profile from the applicable `test/corpus` cases and the Git-tracked
+`.c` and `.h` files in `examples/`, whose origins and licenses `examples/README.md` records, then generates compact parser tables. The parser also embeds metadata from `tree-sitter.json`. After changing a grammar,
 `tree-sitter.json`, a corpus case, or a tracked example,
 regenerate and commit `src/`. Stage added or removed examples with `git add -A examples` before generation so the profile uses the intended file list.
 Profiles in `.tmp/generation-profiles/` are temporary and must not be committed. `bun run build-wasm`, `bun run build/ci`,
@@ -259,7 +288,9 @@ and the release build regenerate the parsers before compiling them.
 - the corpus in `test/corpus`, with the native build and with the Wasm build (the first run downloads the WASI SDK);
 - a check that the real-world C files in `examples/`, the checked-in ones and those of the cloned repositories, fail to
   parse exactly as listed in `script/known-failures.txt`. Many of the listed files use preprocessor conditionals or
-  macros that tree-sitter parses without expanding them. The first run clones the repositories. The example
+  macros that tree-sitter parses without expanding them. `script/known-misparses.txt` adds the files that parse without
+  errors but need a preprocessing form the grammar does not support; after a grammar change that supports the form,
+  or a pin change that moves or deletes a listed file, edit that list by hand before regenerating. The first run clones the repositories. The example
   repositories are pinned to commits in `script/parse-examples`. After a grammar change or a moved pin alters that
   list, `script/parse-examples` rewrites it; review its diff before committing;
 - a performance check (`test/unit/performance.test.ts`) that recovering from an error on each line takes linear

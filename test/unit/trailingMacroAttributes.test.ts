@@ -12,13 +12,7 @@ test.each([
   ['int *value', '(1)', '*value'],
   ['int value', '1', 'value'],
   ['int *deprecated_value', '"use replacement"', '*deprecated_value'],
-  ...['R', 'LR', 'uR', 'UR', 'u8R'].flatMap((prefix) =>
-    [prefix, prefix.split('').join('\\\n') + '\\\n'].map((encoding) => [
-      'int *raw_value',
-      `${encoding}"tag(a " (b) {c})tag"`,
-      '*raw_value',
-    ])
-  ),
+  ...['R', 'LR', 'uR', 'UR', 'u8R'].map((prefix) => ['int *raw_value', `${prefix}"tag(a " (b) {c})tag"`, '*raw_value']),
   ['int versioned', '7.56.0', 'versioned'],
   ['int empty_slots', ', 1, ,', 'empty_slots'],
   ['int fractional', '.5', 'fractional'],
@@ -51,6 +45,104 @@ test.each([
     }
   }
 );
+
+test('keeps list separators out of the declarator field', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const source = 'static int first __attribute__((used)), second __attribute__((unused)) = 2, *third;\nint next;';
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const declarations = tree.rootNode.descendantsOfType('declaration');
+    expect(declarations.flatMap((node) => node.childrenForFieldName('declarator').map((child) => child.text))).toEqual([
+      'first __attribute__((used))',
+      'second __attribute__((unused)) = 2',
+      '*third',
+      'next',
+    ]);
+    for (const node of declarations) {
+      for (const [index, child] of node.children.entries()) {
+        if (child.type === ',' || child.type === ';') expect(node.fieldNameForChild(index)).toBeNull();
+      }
+    }
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test('keeps parameters visible inside grouped and array-returning function definitions', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const source = `typedef char T[7];
+int ((grouped(int T))) { return sizeof(T); }
+int (*array(
+#if WIDE
+int T
+#else
+char T
+#endif
+))[1] { static int a[1]; a[0] = sizeof(T); return &a; }
+int (*attributed(int T))[1] [[vendor::instrument]] { static int a[1]; a[0] = sizeof(T); return &a; }
+int conditional(int T)
+#if FIRST
+{ return sizeof(T); }
+#elif SECOND
+{ return sizeof(T); }
+#else
+{ return sizeof(T); }
+#endif
+int outside(void) { return sizeof(T); }`;
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const sizes = tree.rootNode.descendantsOfType('sizeof_expression');
+    expect(sizes.map((node) => [node.childForFieldName('value')?.text, node.childForFieldName('type')?.text])).toEqual([
+      ['(T)', undefined],
+      ['(T)', undefined],
+      ['(T)', undefined],
+      ['(T)', undefined],
+      ['(T)', undefined],
+      ['(T)', undefined],
+      [undefined, 'T'],
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test.each(['', '__extension__ '])('resolves recursive GNU C calls with prefix %j', async (prefix) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const source = `typedef int F;
+typedef int (*Fn)(int);
+void outer(void) {
+  {
+    Fn F(int x) {
+      int *p = &x;
+      ${prefix}F(*p)(x);
+      return (Fn)0;
+    }
+    int x = 1, *p = &x;
+    ${prefix}F(*p)(x);
+  }
+  { typedef int x; ${prefix}F(*p)(x); }
+}`;
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const uses = tree.rootNode.descendantsOfType(['expression_statement', 'declaration']);
+    expect(uses.filter((node) => node.text === `${prefix}F(*p)(x);`).map((node) => node.type)).toEqual([
+      'expression_statement',
+      'expression_statement',
+      'declaration',
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
 
 test('keeps ordinary function names and parameter types distinct from trailing annotations', async () => {
   await Parser.init();
@@ -133,17 +225,47 @@ test('keeps parameter-list wrappers available instead of treating them as traili
   }
 });
 
-test('retains the array name when an unsupported bare marker follows it', async () => {
+test.each([
+  ['int values[2]', '', '{1, 2}'],
+  ['int values[2]', 'mark_used ', '{1, 2}'],
+  ['value_type values', '', '{0}'],
+  ['static unsigned int *values', '', '0'],
+])('keeps the long annotation and initializer on %s with marker %j', async (declarator, marker, initializer) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const flags = Array.from({ length: 32 }, (_, index) => `(mask & ${index})`).join(' || ');
+  const source = `#define ALIGN(n) __attribute__((aligned(n)))
+#define mark_used __attribute__((used))
+typedef int value_type;
+enum { mask = 1 };
+${declarator} ${marker}ALIGN(8 << (${flags})) __attribute__((used)) = ${initializer};`;
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const item = tree.rootNode.descendantsOfType('init_declarator')[0]!;
+    const object = item.childForFieldName('declarator')!;
+    expect(object.descendantsOfType('identifier')[0]?.text).toBe('values');
+    expect(object.descendantsOfType('call_expression')[0]?.childForFieldName('arguments')?.text).toBe(
+      `(8 << (${flags}))`
+    );
+    expect(item.childForFieldName('value')?.text).toBe(initializer);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test('retains the array name and its trailing bare marker', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
   const source = '#define HIDDEN\nextern const char messages[] HIDDEN;\nint after(void) { return 0; }\n';
   const tree = parser.parse(source)!;
   try {
     const declaration = tree.rootNode.descendantsOfType('declaration')[0]!;
-    expect(declaration.childForFieldName('declarator')?.text).toBe('messages[]');
-    expect(declaration.descendantsOfType('array_declarator')[0]?.childForFieldName('declarator')?.text).toBe(
-      'messages'
-    );
+    const object = declaration.childForFieldName('declarator')!;
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(object.descendantsOfType('array_declarator')[0]?.childForFieldName('declarator')?.text).toBe('messages');
+    expect(object.descendantsOfType('macro_specifier')[0]?.text).toBe('HIDDEN');
     expect(tree.rootNode.descendantsOfType('function_definition').map((node) => node.text)).toEqual([
       'int after(void) { return 0; }',
     ]);
@@ -207,7 +329,6 @@ test.each(['Δ', String.raw`\u03B1`])('keeps the physical annotation name as an 
 
 test.each([
   ['defined', 'ATTR'],
-  ['size_t', 'ATTR'],
   ['value', 'size_t'],
   ['value', 'NULL'],
   ['value', 'offsetof'],

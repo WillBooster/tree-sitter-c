@@ -50,6 +50,16 @@ test.each([
   }
 );
 
+test.each(['#define M R"(\n', '# /* */ define M R"(\n'])(
+  'recovers an unclosed macro raw string on each line in linear time: %j',
+  { timeout: 60_000 },
+  (line) => {
+    for (const suffix of ['', '#include <stddef.h>\n']) {
+      expectAverageCpuTimeLinear(line.repeat(200) + suffix, line.repeat(2000) + suffix, true);
+    }
+  }
+);
+
 test('keeps the search for a leading comment approximately linear over slashes', { timeout: 60_000 }, () => {
   const small = `${'/ '.repeat(1000)}/**/\nint following;\n`;
   const large = `${'/ '.repeat(10_000)}/**/\nint following;\n`;
@@ -171,6 +181,18 @@ test.each(
   const small = line.repeat(100) + suffix;
   const large = line.repeat(1000) + suffix;
   expectAverageCpuTimeLinear(small, large, expectedError);
+});
+
+test.each([
+  ['alternatives of one if', 'if (a) x();\n', '#ifdef D\nelse if (b) x();\n#endif\n', ''],
+  ['conditional statements after ifs', '', 'if (a) x();\n#if A /* else */\n#define Q "/*"\ny();\n#endif\n', ''],
+  ['alternatives of nested ifs', '', 'if (a) ', 'x();\n'],
+])('keeps guarded else clauses approximately linear: %s', { timeout: 60_000 }, (_name, prefix, unit, suffix) => {
+  const nested = suffix !== '';
+  const alternatives = (count: number): string => (nested ? '#ifdef D\nelse x();\n#endif\n'.repeat(count) : '');
+  const source = (count: number): string =>
+    `void f(void) {\n${prefix}${unit.repeat(count)}${suffix}${alternatives(count)}}\n`;
+  expectAverageCpuTimeLinear(source(200), source(2000));
 });
 
 function attributedSwitchSource(count: number): string {

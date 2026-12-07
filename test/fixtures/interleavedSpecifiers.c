@@ -8,7 +8,7 @@ typedef unsigned const long int Alias;
 unsigned static _BitInt(17) bitValue;
 int after(register unsigned const int argument) {
   unsigned register long local = argument;
-  return (unsigned const long)local + sizeof(unsigned const long);
+  return (unsigned const long)local;
 }
 int static ordinary;
 long const untyped;

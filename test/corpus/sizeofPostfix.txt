@@ -94,8 +94,8 @@ void f(void) {
           (number_literal)))
       (expression_statement
         (sizeof_expression
-          (parenthesized_expression
-            (identifier))))
+          (type_descriptor
+            (type_identifier))))
       (expression_statement
         (sizeof_expression
           (type_descriptor
