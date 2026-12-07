@@ -1339,6 +1339,8 @@ module.exports = Object.assign(
         ],
         [$._header_bracket_base, $._type_name_specifier, $.expression, $._macro_type_name],
         [$._header_bracket_base, $._header_other_group],
+        [$._header_other_group, $.attribute_declaration],
+        [$._header_raw_piece, $.attribute_declaration],
         [$._header_bracket_base, $._annotation_type_specifier, $.type_specifier, $.expression],
         [$._header_bracket_base, $.expression],
         [$._header_bracket_base, $._header_token_group],
@@ -3812,7 +3814,8 @@ module.exports = Object.assign(
             optional($.argument_list)
           ),
 
-        attribute_declaration: ($) => seq('[', '[', commaSep1($.attribute), ']', ']'),
+        attribute_declaration: ($) =>
+          seq('[', '[', optional($.attribute), repeat(seq(',', optional($.attribute))), ']', ']'),
 
         ms_declspec_modifier: ($) => seq('__declspec', '(', repeat(seq($.identifier, optional($.argument_list))), ')'),
 
@@ -4591,7 +4594,12 @@ module.exports = Object.assign(
             field('arguments', alias($._macro_attribute_argument_list, $.argument_list))
           ),
 
-        enumerator: ($) => seq(field('name', $.identifier), optional(seq('=', field('value', $.expression)))),
+        enumerator: ($) =>
+          seq(
+            field('name', $.identifier),
+            repeat(choice($.attribute_declaration, $.attribute_specifier)),
+            optional(seq('=', field('value', $.expression)))
+          ),
 
         variadic_parameter: () => '...',
 

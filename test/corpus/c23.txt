@@ -917,3 +917,45 @@ _Float64x convert(double value) { return (_Float64x)value; }
           (type_descriptor
             (primitive_type))
           (identifier))))))
+
+================================================================================
+Attributes stay with their enumerators and assigned values
+================================================================================
+
+enum Mode {
+  First [[]] [[deprecated("use Second")]] [[maybe_unused]],
+  Second [[,gnu::unused,,]] = 2,
+  Third __attribute__((deprecated)) = 3
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (enum_specifier
+    (type_identifier)
+    (enumerator_list
+      (enumerator
+        (identifier)
+        (attribute_declaration)
+        (attribute_declaration
+          (attribute
+            (identifier)
+            (argument_list
+              (string_literal
+                (string_content)))))
+        (attribute_declaration
+          (attribute
+            (identifier))))
+      (enumerator
+        (identifier)
+        (attribute_declaration
+          (attribute
+            (identifier)
+            (identifier)))
+        (number_literal))
+      (enumerator
+        (identifier)
+        (attribute_specifier
+          (argument_list
+            (identifier)))
+        (number_literal)))))
