@@ -246,10 +246,10 @@ For other trailing annotation calls without a literal GNU attribute or assembler
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with, at 33.1.0 (`Cargo.lock` records the exact version):
+fuzzed with, at 33.3.1 (`Cargo.lock` records the exact version):
 
 ```sh
-cargo add willbooster-tree-sitter@33.1.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@33.3.1 --rename tree-sitter
 cargo add willbooster-tree-sitter-c --rename tree-sitter-c
 ```
 
