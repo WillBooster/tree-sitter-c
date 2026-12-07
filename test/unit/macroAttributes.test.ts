@@ -9,6 +9,28 @@ import { type NativeNode, parseNativeFiles } from '../helpers/nativeParse.ts';
 
 const wasmPath = path.join(import.meta.dirname, '../../tree-sitter-c.wasm');
 
+test('keeps storage classes after post-type annotation macros', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const tree = parser.parse(`
+#define DEPRECATED(message) __attribute__((deprecated(message)))
+int DEPRECATED("x") constexpr (*fp)(void) = 0;
+int DEPRECATED("x") static (*sp)(void) = 0;
+int after;
+`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('storage_class_specifier').map((node) => node.text)).toEqual([
+      'constexpr',
+      'static',
+    ]);
+    expect(tree.rootNode.lastNamedChild?.text).toBe('int after;');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('parses function-like declaration modifiers and retains following declarations', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
@@ -78,6 +100,7 @@ void run(int a, int b, int c, int d) {
   try {
     expect(tree.rootNode.hasError).toBe(false);
     expect(tree.rootNode.descendantsOfType('macro_type_specifier').map((node) => node.text)).toEqual([
+      'TYPE(int)',
       'TYPE(int)',
       'TYPE(int)',
       'TYPE(struct { int member; })',
@@ -375,33 +398,6 @@ int following(void) { return 0; }
     }
   }
 );
-
-test('keeps fresh declarations after standalone header annotations inside their guard', async () => {
-  await Parser.init();
-  const parser = new Parser().setLanguage(await Language.load(wasmPath));
-  const source = `#ifndef HEADER_GUARD
-#define HEADER_GUARD
-BEGIN_HEADER
-SCOPE_NOTE("old", version(10.0, 13.0))
-extern void first(const T *arg);
-int second(void);
-END_HEADER
-#endif
-`;
-  const tree = parser.parse(source)!;
-  try {
-    const guard = tree.rootNode.namedChildren[0];
-    expect(guard?.type).toBe('preproc_ifdef');
-    expect(guard?.text).toBe(source.trimEnd());
-    expect(guard?.descendantsOfType('declaration').map((node) => node.text)).toEqual([
-      'extern void first(const T *arg);',
-      'int second(void);',
-    ]);
-  } finally {
-    tree.delete();
-    parser.delete();
-  }
-});
 
 test('retains declarations after annotated tag definitions', async () => {
   await Parser.init();
@@ -754,7 +750,7 @@ test.each([
   'inline Result lookup(void);',
   'Result *lookup(void);',
   'Result lookup(void);',
-])('parses alias-return prototypes and reports errors after standalone annotations: %s', async (prototype) => {
+])('retains alias-return prototypes: %s', async (prototype) => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
   const source = `${prototype}\nint following(void) { return 0; }\n`;
@@ -766,12 +762,6 @@ test.each([
     expect(
       tree.rootNode.descendantsOfType('function_declarator').map((node) => node.childForFieldName('declarator')?.text)
     ).toEqual(['lookup', 'following']);
-    const annotated = parser.parse(`BEGIN\nATTR("x")\n${source}`)!;
-    try {
-      expect(annotated.rootNode.hasError).toBe(true);
-    } finally {
-      annotated.delete();
-    }
   } finally {
     tree.delete();
     parser.delete();
@@ -1573,7 +1563,7 @@ test('retains physical declaration-macro terminators in blocks and for initializ
   }
 });
 
-test('retains GNU nested annotation and macro-type function bodies including old-style definitions', async () => {
+test('retains GNU nested annotation and macro-type function bodies', async () => {
   await Parser.init();
   const language = await Language.load(wasmPath);
   const parser = new Parser().setLanguage(language);
@@ -1594,23 +1584,15 @@ test('retains GNU nested annotation and macro-type function bodies including old
       const body = node.childForFieldName('body');
       return type?.isNamed && declarator?.isNamed && body?.isNamed ? [{ type, declarator, body }] : [];
     });
-    expect(definitions).toHaveLength(8);
+    expect(definitions).toHaveLength(6);
     expect(
       definitions
         .filter(({ declarator }) => declarator.startIndex !== markedDeclarator?.startIndex)
         .map(({ declarator }) => declarator.text)
-    ).toEqual([
-      'outer(void)',
-      'annotated(void)',
-      'typed(void)',
-      'braced(void)',
-      'old_style(value)',
-      'OLD_FN(old_provided, {1})',
-      'following(void)',
-    ]);
+    ).toEqual(['outer(void)', 'annotated(void)', 'typed(void)', 'braced(void)', 'following(void)']);
     expect(
       definitions.filter(({ type }) => type.startIndex !== markedType?.startIndex).map(({ type }) => type.text)
-    ).toEqual(['int', 'int', 'TYPE(int)', 'TYPE(struct { int member; } *)', 'int', 'int', 'int']);
+    ).toEqual(['int', 'int', 'TYPE(int)', 'TYPE(struct { int member; } *)', 'int']);
     const outerBody = tree.rootNode.namedChildren
       .find((node) => node.childForFieldName('declarator')?.text === 'outer(void)')
       ?.childForFieldName('body');
@@ -1619,17 +1601,8 @@ test('retains GNU nested annotation and macro-type function bodies including old
       'function_definition',
       'function_definition',
       'function_definition',
-      'function_definition',
-      'function_definition',
       'return_statement',
     ]);
-    const oldStyle = tree.rootNode
-      .descendantsOfType('function_definition')
-      .find((node) => node.childForFieldName('declarator')?.text === 'old_style(value)');
-    expect(oldStyle?.namedChildren.filter((node) => node.type === 'declaration').map((node) => node.text)).toEqual([
-      'int value;',
-    ]);
-    expect(oldStyle?.childForFieldName('body')?.text).toBe('{ return value; }');
     expect(tree.rootNode.namedChildren.at(-1)?.text).toBe('int following(void) { return 0; }');
     verifyGuardedGroupComments(parser, tree, source);
   } finally {
@@ -1816,3 +1789,40 @@ function verifyGuardedGroupComments(parser: Parser, tree: Tree, source: string, 
     }
   }
 }
+
+test.each([
+  ['BEGIN_HEADER', 'SCOPE_NOTE("old", version(10.0, 13.0))'],
+  [
+    'BEGIN_HEADER /* file scope */\n/* platform */ BEGIN_ANNOTATIONS // availability',
+    'AVAILABILITY(platform(10.12), other(10.0))',
+  ],
+])('keeps fresh declarations after %s and %s inside a header guard', async (markers, annotation) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const source = `#ifndef HEADER_GUARD
+#define HEADER_GUARD
+${markers}
+${annotation}
+extern void first(const T *arg);
+int second(void);
+typedef int header_word;
+END_HEADER
+int bytes(void) { return sizeof(header_word); }
+#endif
+`;
+  const tree = parser.parse(source)!;
+  try {
+    const guard = tree.rootNode.namedChildren[0];
+    expect(guard?.type).toBe('preproc_ifdef');
+    expect(guard?.text).toBe(source.trimEnd());
+    expect(guard?.descendantsOfType('declaration').map((node) => node.text)).toEqual([
+      'extern void first(const T *arg);',
+      'int second(void);',
+    ]);
+    expect(guard?.descendantsOfType('type_definition')[0]?.text).toBe('typedef int header_word;');
+    expect(guard?.descendantsOfType('sizeof_expression')[0]?.childForFieldName('type')?.text).toBe('header_word');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});

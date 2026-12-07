@@ -178,7 +178,9 @@ Call expressions vs empty declarations w/ macros as types
 
 int main() {
   int a = 1;
+  int values[2];
   b(a);
+  b(values[a]);
   A(A *);
 }
 
@@ -196,11 +198,23 @@ int main() {
         (init_declarator
           (identifier)
           (number_literal)))
+      (declaration
+        (primitive_type)
+        (array_declarator
+          (identifier)
+          (number_literal)))
       (expression_statement
         (call_expression
           (identifier)
           (argument_list
             (identifier))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (subscript_expression
+              (identifier)
+              (identifier)))))
       (macro_type_specifier
         (identifier)
         (type_descriptor
@@ -492,3 +506,84 @@ void example(Scalar in[], struct Holder *holder) {
               (call_expression
                 (identifier)
                 (argument_list)))))))))
+
+================================================================================
+Marked pointer groups vs chained calls with a multiplication
+================================================================================
+
+#define FACTOR 2
+HRESULT (WINAPI *pSetThreadDescription)(HANDLE, PCWSTR);
+
+void f(int A, int b, int x) {
+  resolve(FACTOR * b)(x);
+  resolve(A * b)(x);
+  int (CALLBACK *cb)(int) = 0;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_def
+    (identifier)
+    (preproc_arg))
+  (declaration
+    (type_identifier)
+    (function_declarator
+      (parenthesized_declarator
+        (macro_specifier
+          (identifier))
+        (pointer_declarator
+          (identifier)))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier))
+        (parameter_declaration
+          (type_identifier)))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (expression_statement
+        (call_expression
+          (call_expression
+            (identifier)
+            (argument_list
+              (binary_expression
+                (identifier)
+                (identifier))))
+          (argument_list
+            (identifier))))
+      (expression_statement
+        (call_expression
+          (call_expression
+            (identifier)
+            (argument_list
+              (binary_expression
+                (identifier)
+                (identifier))))
+          (argument_list
+            (identifier))))
+      (declaration
+        (primitive_type)
+        (init_declarator
+          (function_declarator
+            (parenthesized_declarator
+              (macro_specifier
+                (identifier))
+              (pointer_declarator
+                (identifier)))
+            (parameter_list
+              (parameter_declaration
+                (primitive_type))))
+          (number_literal))))))

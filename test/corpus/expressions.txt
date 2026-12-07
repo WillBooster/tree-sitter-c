@@ -1433,11 +1433,12 @@ foo(PRI "hello");
             (string_content)))))))
 
 ================================================================================
-Nonnull Type Qualifier
+Nullability qualifiers on nested pointer types
 ================================================================================
 
 void foo() {
-  int *_Nonnull n;
+  int *_Nonnull *_Nullable n;
+  int *_Null_unspecified a, *_Nullable_result b;
 }
 
 ---
@@ -1451,6 +1452,16 @@ void foo() {
     (compound_statement
       (declaration
         (primitive_type)
+        (pointer_declarator
+          (type_qualifier)
+          (pointer_declarator
+            (type_qualifier)
+            (identifier))))
+      (declaration
+        (primitive_type)
+        (pointer_declarator
+          (type_qualifier)
+          (identifier))
         (pointer_declarator
           (type_qualifier)
           (identifier))))))
@@ -1623,8 +1634,8 @@ int f(void) {
           declarator: (identifier)
           value: (compound_literal_expression
             storage_class: (storage_class_specifier)
+            storage_class: (storage_class_specifier)
             type: (type_descriptor
-              (type_qualifier)
               type: (primitive_type))
             value: (initializer_list
               (number_literal)))))

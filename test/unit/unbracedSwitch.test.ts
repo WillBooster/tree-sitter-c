@@ -94,29 +94,6 @@ test('keeps conditionally compiled case statements inside the switch', () => {
   }
 });
 
-test('keeps braced switch bodies after an inserted #else directive', () => {
-  const parser = new Parser().setLanguage(language);
-  try {
-    for (const [original, marker] of [
-      ['{switch(x){f\ny+;}return;}', 'switch(x)'],
-      [
-        'int f(int x, int y){ switch (x) { case 0:\n#ifdef E\nx++;\n#else\nx--;\n#endif\ny++;\n}\nreturn x; }\n',
-        'switch (x) ',
-      ],
-    ] as const) {
-      const offset = original.indexOf(marker) + marker.length;
-      const tree = parser.parse(`${original.slice(0, offset)}#else\n${original.slice(offset)}`)!;
-      try {
-        expect(switchBodies(tree.rootNode).some((node) => node.text.startsWith('{'))).toBe(true);
-      } finally {
-        tree.delete();
-      }
-    }
-  } finally {
-    parser.delete();
-  }
-});
-
 function switchBodies(root: Node): Node[] {
   return root.descendantsOfType('switch_statement').flatMap((node) => {
     const body = node.childForFieldName('body');

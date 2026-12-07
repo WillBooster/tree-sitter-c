@@ -15,11 +15,12 @@
   },
   "files": [
     "grammar.js",
-    "types/*",
     "src/node-types.json",
     "tree-sitter.json",
     "*.wasm",
     "src/grammarKeywords.cjs",
+    "src/grammarRuleNames.d.ts",
+    "script/buildIdentifierTables.mjs",
     "src/pragma.h",
     "src/identifier.h",
     "src/keywords.h",
@@ -27,11 +28,15 @@
     "src/macroProof.h",
     "src/conditionalMacro.h",
     "src/directiveFacts.h",
+    "src/directiveRaw.h",
     "src/emptyDirectives.h",
     "src/directiveScan.h",
     "src/directiveUnits.h",
     "src/directiveBuffer.h",
     "src/gnuRawString.h",
+    "src/tableRows.h",
+    "src/wordMacros.h",
+    "src/markedPointer.h",
     "src/scanner.c"
   ],
   "publishConfig": {
@@ -62,21 +67,20 @@
     "@semantic-release/release-notes-generator": "14.1.1",
     "@tsconfig/bun": "1.0.12",
     "@types/bun": "1.4.5",
-    "@vitest/browser-playwright": "5.1.1",
+    "@vitest/browser-playwright": "5.1.2",
     "@willbooster/oxlint-config": "1.4.9",
-    "@willbooster/wb": "24.3.1",
-    "@willbooster/web-tree-sitter": "23.1.1",
-    "conventional-changelog-conventionalcommits": "10.4.1",
-    "lefthook": "2.2.2",
-    "oxlint": "1.94.0",
-    "oxlint-tsgolint": "7.0.2008",
+    "@willbooster/wb": "24.3.5",
+    "@willbooster/web-tree-sitter": "33.1.0",
+    "lefthook": "2.2.4",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2009",
     "playwright": "1.65.1",
-    "semantic-release": "25.0.9",
-    "vitest": "5.1.1",
+    "semantic-release": "26.0.1",
+    "vitest": "5.1.2",
     "wrangler": "4.156.0"
   },
   "peerDependencies": {
-    "@willbooster/web-tree-sitter": "^23.1.0"
+    "@willbooster/web-tree-sitter": "^33.1.0"
   },
   "peerDependenciesMeta": {
     "@willbooster/web-tree-sitter": {
@@ -84,6 +88,6 @@
     }
   },
   "overrides": {
-    "cross-spawn": "7.1.0"
+    "cross-spawn": "7.1.1"
   }
 }

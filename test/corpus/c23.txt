@@ -278,7 +278,7 @@ auto int legacy = 5;
       (identifier)
       (number_literal)))
   (declaration
-    (type_qualifier)
+    (storage_class_specifier)
     (storage_class_specifier)
     (init_declarator
       (identifier)
@@ -325,10 +325,8 @@ const char *text = "\o{8}\o{A}";
       (pointer_declarator
         (identifier))
       (string_literal
-        (invalid_escape_sequence)
-        (string_content)
-        (invalid_escape_sequence)
-        (string_content)))))
+        (escape_sequence)
+        (escape_sequence)))))
 
 ================================================================================
 Typeof comma operands and enum bases

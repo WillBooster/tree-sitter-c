@@ -37,7 +37,7 @@ trap 'exit 130' INT
 trap 'exit 131' QUIT
 trap 'exit 143' TERM
 examples="$workspace/examples.z"
-git ls-files -z -- examples > "$examples"
+git ls-files -z -- 'examples/*.c' 'examples/*.h' > "$examples"
 
 training=(--corpus "$root/test/corpus")
 while IFS= read -r -d '' file; do
