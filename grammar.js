@@ -363,6 +363,39 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_typedef_base'), sym('type_specifier'), sym('_sized_bit_int_specifier')],
+        [sym('_typedef_base'), sym('type_specifier'), sym('sized_type_specifier')],
+        [
+          sym('_annotation_type_specifier'),
+          sym('_typedef_base'),
+          sym('type_specifier'),
+          sym('_sized_bit_int_specifier'),
+        ],
+        [sym('_annotation_type_specifier'), sym('_typedef_base'), sym('type_specifier'), sym('sized_type_specifier')],
+        [sym('_annotation_type_specifier'), sym('_typedef_base'), sym('type_specifier')],
+        [
+          sym('_evidenced_attribute_specs'),
+          sym('_annotation_type_specifier'),
+          sym('_typedef_base'),
+          sym('type_specifier'),
+          sym('_sized_bit_int_specifier'),
+        ],
+        [sym('_typedef_base'), sym('_sized_bit_int_specifier')],
+        [sym('_typedef_base'), sym('type_specifier')],
+        [
+          sym('_evidenced_attribute_specs'),
+          sym('_annotation_type_specifier'),
+          sym('_typedef_base'),
+          sym('type_specifier'),
+          sym('sized_type_specifier'),
+        ],
+        [sym('_typedef_base'), sym('sized_type_specifier')],
+        [
+          sym('_evidenced_attribute_specs'),
+          sym('_annotation_type_specifier'),
+          sym('_typedef_base'),
+          sym('type_specifier'),
+        ],
         [$._header_extra_token_keyword, $._typedef_keyword],
         [$._typedef_keyword],
         [$._typedef_marker],
@@ -3592,8 +3625,12 @@ module.exports = Object.assign(
         _conditional_function_specifiers: ($) =>
           seq(
             $._declaration_specifiers,
-            $._conditional_macro_specifier,
-            repeat(choice($._non_macro_declaration_modifiers, $._conditional_macro_specifier))
+            repeat1(
+              seq(
+                $._conditional_macro_specifier,
+                repeat(choice($._non_macro_declaration_modifiers, $._nonconditional_directive))
+              )
+            )
           ),
 
         _declaration_declarators: () => declaratorList(sym('_ordinary_item')),
@@ -3697,12 +3734,7 @@ module.exports = Object.assign(
           ),
 
         _conditional_declaration: ($) =>
-          declarationRule(
-            $,
-            seq(sym('_conditional_function_specifiers'), repeat($._nonconditional_directive)),
-            $._non_macro_declaration_modifiers,
-            false
-          ),
+          declarationRule($, sym('_conditional_function_specifiers'), $._non_macro_declaration_modifiers, false),
 
         _trailing_macro_modified_declaration: ($) =>
           seq(
@@ -3793,7 +3825,7 @@ module.exports = Object.assign(
         _known_annotation_type_specifier: ($) => $._non_identifier_type_specifier,
 
         ...preprocIf('_in_typedef', () => sym('_typedef_branch_item')),
-        _typedef_branch_item: ($) => choice($._typedef_gap_item, typedefSize(), typedefBase(), $.macro_specifier),
+        _typedef_branch_item: ($) => choice($._typedef_gap_item, typedefSize(), $._typedef_base, $.macro_specifier),
         _typedef_gap_item: ($) =>
           choice(
             typedefModifier(),
@@ -3801,6 +3833,7 @@ module.exports = Object.assign(
             $._conditional_macro_specifier,
             ...conditionalForms('typedef')
           ),
+        _typedef_base: () => typedefBase(),
         _typedef_keyword: () => seq('typedef', typedefGap()),
         _typedef_marker: ($) => seq($.macro_specifier, typedefGap()),
         _typedef_size: () => seq(typedefSize(), typedefGap()),
@@ -3808,7 +3841,7 @@ module.exports = Object.assign(
           const gap = typedefGap();
           const size = $._typedef_size;
           const sizes = repeat(size);
-          const base = seq(typedefBase(), gap);
+          const base = seq($._typedef_base, gap);
           const keyword = $._typedef_keyword;
           const named = field(
             'type',

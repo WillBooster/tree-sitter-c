@@ -17770,21 +17770,29 @@
           "name": "_declaration_specifiers"
         },
         {
-          "type": "SYMBOL",
-          "name": "_conditional_macro_specifier"
-        },
-        {
-          "type": "REPEAT",
+          "type": "REPEAT1",
           "content": {
-            "type": "CHOICE",
+            "type": "SEQ",
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_non_macro_declaration_modifiers"
+                "name": "_conditional_macro_specifier"
               },
               {
-                "type": "SYMBOL",
-                "name": "_conditional_macro_specifier"
+                "type": "REPEAT",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_non_macro_declaration_modifiers"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_nonconditional_directive"
+                    }
+                  ]
+                }
               }
             ]
           }
@@ -19750,20 +19758,8 @@
               "type": "PREC_DYNAMIC",
               "value": 1,
               "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_conditional_function_specifiers"
-                  },
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_nonconditional_directive"
-                    }
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_conditional_function_specifiers"
               }
             },
             {
@@ -20852,41 +20848,8 @@
           }
         },
         {
-          "type": "FIELD",
-          "name": "type",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "struct_specifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "union_specifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "enum_specifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "typeof_specifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "bit_int_specifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "atomic_type_specifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "primitive_type"
-              }
-            ]
-          }
+          "type": "SYMBOL",
+          "name": "_typedef_base"
         },
         {
           "type": "SYMBOL",
@@ -20949,6 +20912,43 @@
           "value": "preproc_ifdef"
         }
       ]
+    },
+    "_typedef_base": {
+      "type": "FIELD",
+      "name": "type",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "struct_specifier"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "union_specifier"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "enum_specifier"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "typeof_specifier"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "bit_int_specifier"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "atomic_type_specifier"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "primitive_type"
+          }
+        ]
+      }
     },
     "_typedef_keyword": {
       "type": "SEQ",
@@ -21059,41 +21059,8 @@
                       "type": "SEQ",
                       "members": [
                         {
-                          "type": "FIELD",
-                          "name": "type",
-                          "content": {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "SYMBOL",
-                                "name": "struct_specifier"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "union_specifier"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "enum_specifier"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "typeof_specifier"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "bit_int_specifier"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "atomic_type_specifier"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "primitive_type"
-                              }
-                            ]
-                          }
+                          "type": "SYMBOL",
+                          "name": "_typedef_base"
                         },
                         {
                           "type": "REPEAT",
@@ -21147,41 +21114,8 @@
                           "type": "SEQ",
                           "members": [
                             {
-                              "type": "FIELD",
-                              "name": "type",
-                              "content": {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "struct_specifier"
-                                  },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "union_specifier"
-                                  },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "enum_specifier"
-                                  },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "typeof_specifier"
-                                  },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "bit_int_specifier"
-                                  },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "atomic_type_specifier"
-                                  },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "primitive_type"
-                                  }
-                                ]
-                              }
+                              "type": "SYMBOL",
+                              "name": "_typedef_base"
                             },
                             {
                               "type": "REPEAT",
@@ -21215,41 +21149,8 @@
                     "type": "SEQ",
                     "members": [
                       {
-                        "type": "FIELD",
-                        "name": "type",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "SYMBOL",
-                              "name": "struct_specifier"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "union_specifier"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "enum_specifier"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "typeof_specifier"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "bit_int_specifier"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "atomic_type_specifier"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "primitive_type"
-                            }
-                          ]
-                        }
+                        "type": "SYMBOL",
+                        "name": "_typedef_base"
                       },
                       {
                         "type": "REPEAT",
@@ -51065,6 +50966,65 @@
     }
   ],
   "conflicts": [
+    [
+      "_typedef_base",
+      "type_specifier",
+      "_sized_bit_int_specifier"
+    ],
+    [
+      "_typedef_base",
+      "type_specifier",
+      "sized_type_specifier"
+    ],
+    [
+      "_annotation_type_specifier",
+      "_typedef_base",
+      "type_specifier",
+      "_sized_bit_int_specifier"
+    ],
+    [
+      "_annotation_type_specifier",
+      "_typedef_base",
+      "type_specifier",
+      "sized_type_specifier"
+    ],
+    [
+      "_annotation_type_specifier",
+      "_typedef_base",
+      "type_specifier"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "_annotation_type_specifier",
+      "_typedef_base",
+      "type_specifier",
+      "_sized_bit_int_specifier"
+    ],
+    [
+      "_typedef_base",
+      "_sized_bit_int_specifier"
+    ],
+    [
+      "_typedef_base",
+      "type_specifier"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "_annotation_type_specifier",
+      "_typedef_base",
+      "type_specifier",
+      "sized_type_specifier"
+    ],
+    [
+      "_typedef_base",
+      "sized_type_specifier"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "_annotation_type_specifier",
+      "_typedef_base",
+      "type_specifier"
+    ],
     [
       "_header_extra_token_keyword",
       "_typedef_keyword"
