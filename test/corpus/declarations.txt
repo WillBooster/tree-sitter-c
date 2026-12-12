@@ -1579,26 +1579,37 @@ void check(void) { __attribute__((aligned(16))) int typedef Local; Local *use; }
 Qualified type name before typedef
 ===========================================
 
-typedef int A;
-__extension__ const A
+__extension__ const volatile
 #define FEATURE 1
-typedef *Pointer;
+A typedef *Pointer;
 Pointer item;
+const A typedef F(int);
+A const typedef B;
 
 ---
 
 (translation_unit
   (type_definition
-    type: (primitive_type)
-    declarator: (type_identifier))
-  (type_definition
     (type_qualifier)
-    type: (type_identifier)
+    (type_qualifier)
     (preproc_def
       name: (identifier)
       value: (preproc_arg))
+    type: (type_identifier)
     declarator: (pointer_declarator
       declarator: (type_identifier)))
   (declaration
     type: (type_identifier)
-    declarator: (identifier)))
+    declarator: (identifier))
+  (type_definition
+    (type_qualifier)
+    type: (type_identifier)
+    declarator: (function_declarator
+      declarator: (type_identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))))
+  (type_definition
+    type: (type_identifier)
+    (type_qualifier)
+    declarator: (type_identifier)))

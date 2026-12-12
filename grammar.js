@@ -426,6 +426,9 @@ module.exports = Object.assign(
         ],
         [$._header_extra_token_keyword, $._typedef_keyword],
         [$._typedef_keyword],
+        [$._bare_post_type_markers, $._typedef_base],
+        [$.type_definition],
+        [$._header_bracket_base, $._annotation_type_specifier, $.type_specifier, $.expression, $.macro_specifier],
         [$._typedef_gap_item, $._statement_declaration_specifiers],
         [$._statement_type_definition, $._typedef_gap_item],
         [$.type_definition, $._typedef_gap_item],
@@ -3277,7 +3280,7 @@ module.exports = Object.assign(
           seq(
             commaSep1(sym('_role_typedef_item')),
             // A marker after a built-in type outranks a trailing annotation, as FAR in typedef char FAR charf.
-            repeat(choice($.attribute_specifier, prec.dynamic(-1, $.macro_specifier))),
+            repeat(choice($.attribute_specifier, prec.dynamic(-5, $.macro_specifier))),
             ';'
           ),
         _role_typedef_item: ($) => field('declarator', $._type_declarator),
@@ -3868,9 +3871,13 @@ module.exports = Object.assign(
             alias($.function_type_declarator, $.function_declarator),
             alias($.array_type_declarator, $.array_declarator),
             alias($.parenthesized_type_declarator, $.parenthesized_declarator),
-            $._type_identifier,
+            alias(choice(reserved('declarator', $.identifier), VA_ARG_KEYWORDS), sym('type_identifier')),
             alias('thread_local', sym('type_identifier')),
-            alias($.primitive_type, sym('type_identifier'))
+            alias($._primitive_alias, sym('type_identifier')),
+            alias(
+              token(choice(...primitiveTypeKeywords.filter((name) => name.startsWith('_') || name === 'bool'))),
+              sym('type_identifier')
+            )
           ),
 
         _abstract_declarator: ($) =>
@@ -6102,18 +6109,16 @@ function typeDefinitionRule($, allowPrefixMarkers) {
     ? seq(optional($._extension_prefix), $._declaration_specifiers)
     : $._statement_declaration_specifiers;
   const directives = seq(choice($._nonconditional_directive, ...conditionalForms('typedef')), typedefGap());
-  const prefix = seq(
-    allowPrefixMarkers ? choice(leading, $.macro_specifier) : leading,
-    allowPrefixMarkers ? typedefMarkedGap() : typedefGap()
-  );
+  const prefix = seq(choice(leading, $.macro_specifier), allowPrefixMarkers ? typedefMarkedGap() : typedefGap());
   return prec.dynamic(
     1,
     seq(
       choice(
-        // A leading marker (-2) and a parenthesized declarator must outrank a type inferred from that marker.
-        prec.dynamic(
-          PREC.PAREN_DECLARATOR - 3,
-          seq(optional(seq(leading, directives)), specifiers, optional(directives), $._typedef_keyword)
+        seq(
+          optional(seq(leading, repeat1(sym('_typedef_gap_item')))),
+          specifiers,
+          optional(directives),
+          $._typedef_keyword
         ),
         seq(optional(prefix), $._typedef_specifiers)
       ),

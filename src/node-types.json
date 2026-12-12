@@ -6155,11 +6155,6 @@
     }
   },
   {
-    "type": "type_identifier",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "type_qualifier",
     "named": true,
     "fields": {},
@@ -7036,6 +7031,10 @@
   {
     "type": "true",
     "named": false
+  },
+  {
+    "type": "type_identifier",
+    "named": true
   },
   {
     "type": "typedef",
