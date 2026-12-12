@@ -32429,6 +32429,32 @@
                   {
                     "type": "SYMBOL",
                     "name": "_nonconditional_directive"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "preproc_if_in_typedef"
+                    },
+                    "named": true,
+                    "value": "preproc_if"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "preproc_ifdef_in_typedef"
+                    },
+                    "named": true,
+                    "value": "preproc_ifdef"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_leading_conditional_macro_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_conditional_macro_specifier"
                   }
                 ]
               }
@@ -32490,6 +32516,32 @@
                             {
                               "type": "SYMBOL",
                               "name": "_nonconditional_directive"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "preproc_if_in_typedef"
+                              },
+                              "named": true,
+                              "value": "preproc_if"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "preproc_ifdef_in_typedef"
+                              },
+                              "named": true,
+                              "value": "preproc_ifdef"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_leading_conditional_macro_specifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_conditional_macro_specifier"
                             }
                           ]
                         }
@@ -32599,6 +32651,32 @@
                         {
                           "type": "SYMBOL",
                           "name": "_nonconditional_directive"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "preproc_if_in_typedef"
+                          },
+                          "named": true,
+                          "value": "preproc_if"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "preproc_ifdef_in_typedef"
+                          },
+                          "named": true,
+                          "value": "preproc_ifdef"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_leading_conditional_macro_specifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_conditional_macro_specifier"
                         }
                       ]
                     }
@@ -32701,6 +32779,32 @@
                             {
                               "type": "SYMBOL",
                               "name": "_nonconditional_directive"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "preproc_if_in_typedef"
+                              },
+                              "named": true,
+                              "value": "preproc_if"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "preproc_ifdef_in_typedef"
+                              },
+                              "named": true,
+                              "value": "preproc_ifdef"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_leading_conditional_macro_specifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_conditional_macro_specifier"
                             }
                           ]
                         }
@@ -32765,6 +32869,32 @@
                           {
                             "type": "SYMBOL",
                             "name": "_nonconditional_directive"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "preproc_if_in_typedef"
+                            },
+                            "named": true,
+                            "value": "preproc_if"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "preproc_ifdef_in_typedef"
+                            },
+                            "named": true,
+                            "value": "preproc_ifdef"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_leading_conditional_macro_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_conditional_macro_specifier"
                           }
                         ]
                       }
@@ -32807,6 +32937,32 @@
                                 {
                                   "type": "SYMBOL",
                                   "name": "_nonconditional_directive"
+                                },
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "preproc_if_in_typedef"
+                                  },
+                                  "named": true,
+                                  "value": "preproc_if"
+                                },
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "preproc_ifdef_in_typedef"
+                                  },
+                                  "named": true,
+                                  "value": "preproc_ifdef"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_leading_conditional_macro_specifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_conditional_macro_specifier"
                                 }
                               ]
                             }
@@ -32896,6 +33052,32 @@
                   {
                     "type": "SYMBOL",
                     "name": "_nonconditional_directive"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "preproc_if_in_typedef"
+                    },
+                    "named": true,
+                    "value": "preproc_if"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "preproc_ifdef_in_typedef"
+                    },
+                    "named": true,
+                    "value": "preproc_ifdef"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_leading_conditional_macro_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_conditional_macro_specifier"
                   }
                 ]
               }
@@ -32957,6 +33139,32 @@
                             {
                               "type": "SYMBOL",
                               "name": "_nonconditional_directive"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "preproc_if_in_typedef"
+                              },
+                              "named": true,
+                              "value": "preproc_if"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "preproc_ifdef_in_typedef"
+                              },
+                              "named": true,
+                              "value": "preproc_ifdef"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_leading_conditional_macro_specifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_conditional_macro_specifier"
                             }
                           ]
                         }
@@ -33061,6 +33269,32 @@
                             {
                               "type": "SYMBOL",
                               "name": "_nonconditional_directive"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "preproc_if_in_typedef"
+                              },
+                              "named": true,
+                              "value": "preproc_if"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "preproc_ifdef_in_typedef"
+                              },
+                              "named": true,
+                              "value": "preproc_ifdef"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_leading_conditional_macro_specifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_conditional_macro_specifier"
                             }
                           ]
                         }
@@ -33122,6 +33356,32 @@
                       {
                         "type": "SYMBOL",
                         "name": "_nonconditional_directive"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "preproc_if_in_typedef"
+                        },
+                        "named": true,
+                        "value": "preproc_if"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "preproc_ifdef_in_typedef"
+                        },
+                        "named": true,
+                        "value": "preproc_ifdef"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_leading_conditional_macro_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_conditional_macro_specifier"
                       }
                     ]
                   }
@@ -33155,6 +33415,32 @@
                             {
                               "type": "SYMBOL",
                               "name": "_nonconditional_directive"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "preproc_if_in_typedef"
+                              },
+                              "named": true,
+                              "value": "preproc_if"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "preproc_ifdef_in_typedef"
+                              },
+                              "named": true,
+                              "value": "preproc_ifdef"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_leading_conditional_macro_specifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_conditional_macro_specifier"
                             }
                           ]
                         }
@@ -51076,6 +51362,22 @@
     }
   ],
   "conflicts": [
+    [
+      "preproc_if_in_typedef",
+      "_parameter_if"
+    ],
+    [
+      "preproc_ifdef_in_typedef",
+      "_parameter_if"
+    ],
+    [
+      "sized_type_specifier",
+      "_explicit_macro_type_argument"
+    ],
+    [
+      "_sized_bit_int_specifier",
+      "_explicit_macro_type_argument"
+    ],
     [
       "_evidenced_attribute_specs",
       "_sized_bit_int_specifier"

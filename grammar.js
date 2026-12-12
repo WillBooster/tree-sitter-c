@@ -363,6 +363,10 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('preproc_if_in_typedef'), sym('_parameter_if')],
+        [sym('preproc_ifdef_in_typedef'), sym('_parameter_if')],
+        [sym('sized_type_specifier'), sym('_explicit_macro_type_argument')],
+        [sym('_sized_bit_int_specifier'), sym('_explicit_macro_type_argument')],
         [sym('_evidenced_attribute_specs'), sym('_sized_bit_int_specifier')],
         [sym('_typedef_specifiers'), sym('primitive_type')],
         [sym('_typedef_gap_item'), sym('_sized_bit_int_specifier')],
@@ -6975,7 +6979,16 @@ function unsizedTypes() {
 function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, allowStorage = true) {
   const type = opaqueType === undefined ? knownType : choice(opaqueType, knownType);
   const gap = allowStorage
-    ? repeat(choice(sym('type_qualifier'), sym('storage_class_specifier'), sym('_nonconditional_directive')))
+    ? repeat(
+        choice(
+          sym('type_qualifier'),
+          sym('storage_class_specifier'),
+          sym('_nonconditional_directive'),
+          ...conditionalForms('typedef'),
+          sym('_leading_conditional_macro_specifier'),
+          sym('_conditional_macro_specifier')
+        )
+      )
     : repeat(choice(sym('type_qualifier'), sym('_nonconditional_directive')));
   const { sizing, suffix, modifier } = sizingWords(gap);
   const typedTail = seq(gap, field('type', type), suffix);
