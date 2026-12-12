@@ -1473,6 +1473,9 @@ int typedef unsigned X;
 unsigned typedef long int Y;
 _Atomic(int) typedef AtomicInt;
 long typedef long ImplicitInt;
+long int typedef long ExplicitInt;
+int typedef __attribute__((aligned(16))) AlignedAfter;
+int __attribute__((aligned(16))) typedef AlignedBefore;
 unsigned typedef _BitInt(9) Bits;
 int typedef const After;
 int const typedef Before;
@@ -1497,6 +1500,28 @@ AtomicInt atomic_value;
     (type_identifier))
   (type_definition
     (sized_type_specifier)
+    (type_identifier))
+  (type_definition
+    (sized_type_specifier
+      (primitive_type))
+    (type_identifier))
+  (type_definition
+    (primitive_type)
+    (attribute_specifier
+      (argument_list
+        (call_expression
+          (identifier)
+          (argument_list
+            (number_literal)))))
+    (type_identifier))
+  (type_definition
+    (primitive_type)
+    (attribute_specifier
+      (argument_list
+        (call_expression
+          (identifier)
+          (argument_list
+            (number_literal)))))
     (type_identifier))
   (type_definition
     (sized_type_specifier

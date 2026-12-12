@@ -363,6 +363,9 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_extra_token_keyword, $._interleaved_typedef_type, $._sized_bit_int_specifier],
+        [$.type_definition, $._interleaved_typedef_type],
+        [$._interleaved_typedef_type, $._sized_bit_int_specifier],
         [$._statement_type_definition, $._interleaved_typedef_type, $.type_specifier, $._sized_bit_int_specifier],
         [$._statement_type_definition, $.type_specifier],
         [$._statement_type_definition, $._interleaved_typedef_type, $.type_specifier, $.sized_type_specifier],
@@ -3643,7 +3646,7 @@ module.exports = Object.assign(
           const base = field('type', choice($.primitive_type, $.bit_int_specifier));
           const typedef = seq(qualifiers, 'typedef', qualifiers);
           return choice(
-            seq(base, modifiers, typedef, modifier, modifiers),
+            seq(optional(seq(modifier, modifiers, qualifiers)), base, modifiers, typedef, modifier, modifiers),
             seq(
               modifier,
               modifiers,
@@ -6492,18 +6495,14 @@ function initDeclaratorRule($, declaratorField) {
  * @param {boolean} allowPrefixMarkers
  */
 function typeDefinitionRule($, allowPrefixMarkers) {
+  const modifiers = repeat(choice($.type_qualifier, $.attribute_specifier));
   return seq(
     optional(sym('_extension_prefix')),
     ...(allowPrefixMarkers ? [repeat(choice($.macro_specifier, $._leading_conditional_macro_specifier))] : []),
     repeat($.type_qualifier),
     choice(
       seq('typedef', $._type_definition_type),
-      seq(
-        field('type', $._non_identifier_type_specifier),
-        repeat($.type_qualifier),
-        'typedef',
-        repeat($.type_qualifier)
-      ),
+      seq(field('type', $._non_identifier_type_specifier), modifiers, 'typedef', modifiers),
       seq(field('type', alias($._interleaved_typedef_type, $.sized_type_specifier)), repeat($.type_qualifier))
     ),
     $._type_definition_declarators,
