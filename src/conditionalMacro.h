@@ -2,6 +2,7 @@
 #define TREE_SITTER_C_CONDITIONAL_MACRO_H_
 
 #include "functionMacro.h"
+#include "directiveFacts.h"
 
 typedef struct {
     TSSymbol ifdef, ifndef, leading_ifdef, leading_ifndef;
@@ -43,8 +44,20 @@ static bool scan_conditional_macro_after_marker(TSLexer *lexer, const char *word
     if (word && (conditional_macro_reserved_word(symbols, word) ||
         (function_macro_keyword(word) && !qualifier))) return false;
     if (!conditional_macro_next_line(lexer, symbols, &escaped) || !conditional_macro_closing(lexer) ||
-        !conditional_macro_skip_lines(lexer, symbols, &escaped) || pragma_eof(lexer) || (!qualifier && lexer->lookahead == '#')) return false;
-    if (valid_symbols[leading_symbol] && (lexer->lookahead == '#' || conditional_macro_type_prefix(lexer, symbols, escaped, qualifier))) {
+        !conditional_macro_skip_lines(lexer, symbols, &escaped) || pragma_eof(lexer)) return false;
+    if (lexer->lookahead == '#') {
+        static const PreprocDirectiveSymbols continuation = {
+            .include = 1, .define = 1, .pragma = 1, .undefine = 1, .directive = 1,
+            .preproc_if = 1, .ifdef = 1, .ifndef = 1,
+        };
+        char directive[10] = {0};
+        MacroName name = {.word = directive, .capacity = sizeof(directive) - 1, .ascii = true};
+        if (!qualifier || !valid_symbols[leading_symbol] || !conditional_macro_directive(lexer, &name) ||
+            !name.ascii || !empty_directives_keyword_symbol(directive, &continuation)) return false;
+        lexer->result_symbol = leading_symbol;
+        return true;
+    }
+    if (valid_symbols[leading_symbol] && conditional_macro_type_prefix(lexer, symbols, escaped, qualifier)) {
         lexer->result_symbol = leading_symbol;
         return true;
     }

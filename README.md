@@ -72,6 +72,18 @@ For the complete list of scanner inputs, see the grammar's `external-files` in [
 
 A derived grammar that replaces the C scanner must implement each inherited external token in the order its grammar declares. Retain `_old_style_declarations_start`, `_typed_old_style_declarations_start`, and `_old_style_body_semicolon` in the inherited order and port their scanner dispatch for old-style function definitions.
 Generate derived parsers with the CLI version recorded in `Cargo.lock` and use the matching runtime.
+
+Both `type_definition` and `_statement_type_definition` wrap their specifiers and declarators in dynamic precedence.
+To change the terminator in both contexts, override `_type_definition_declarators`. Its sequence ends with a literal
+semicolon. For example, `($, original) => seq(...original.members.slice(0, -1), choice(';', 'END_TYPE'))` adds
+a second terminator. To reuse a head without its terminator, omit the final member there and use the inherited
+`type_definition` and `_statement_type_definition` as separate heads. Supply the terminator in each enclosing
+rule and adapt conflicts that reference the new heads.
+
+`primitive_type` chooses between two lexical rules. Read the built-in keywords from
+`C.grammar.rules._declarator_keyword` and the typedef spellings such as `size_t` from
+`C.grammar.rules._primitive_alias`. Each is a token with its alternatives in `content.members`.
+
 The grammar uses `conditionalList` for function parameters and call arguments. A conditional group in a call is a `preproc_argument_group` inside its `argument_list`. Pass `C.grammar.name_roles` as the derived grammar's
 `nameRoles` and adapt any rule names the derived grammar overrides. These rules keep shared parameter
 bindings visible in the function body and track macro definitions independently of C typedefs. For a function with bodies in preprocessor branches, `_conditional_body_start` opens the parameter scope at the first directive and `_scoped_conditional_body` closes it after the group. Branches that contain only directives can flank the body. When signatures in alternative branches share a following body, the function definition spans the entire group and the body. Parameters declared in every branch remain visible in the body. A suffix
@@ -107,8 +119,8 @@ A derived grammar overriding `raw_string_literal` can keep its own body scanner,
 Port `_conditional_marker_ifdef`, `_conditional_marker_ifndef`, `_leading_conditional_marker_ifdef`, and
 `_leading_conditional_marker_ifndef` with `scan_conditional_macro_after_keyword`. Require `empty_directives_at_start` at the opening
 `#` before this dispatch, including after skipped whitespace. When both contexts are valid, prefer the leading
-role if a type prefix follows or if a guarded single-word qualifier precedes another directive. In the latter
-case, let `_leading_conditional_macro_specifier` consume intervening nonconditional directives before the type.
+role if a type prefix follows or if a guarded single-word qualifier precedes a nonconditional directive or another opening guard.
+Leave closing directives and alternate arms to the surrounding group. Let `_leading_conditional_macro_specifier` consume intervening nonconditional directives before the type.
 Otherwise use the valid post-type role. Each token consumes only its opening directive keyword; the directive body, closing directive and following prefix are lookahead. Keep this dispatch ahead of
 the function-annotation guards and fall back to the inherited directive token when the marker proof fails.
 The hidden `_function_attribute_start`, `_post_type_function_attribute_start`,
@@ -230,7 +242,7 @@ overriding declaration or declarator behavior.
 Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier or a single-word type qualifier,
 followed by `#endif` and a declaration prefix. Comments, blank lines and line splices in trivia are accepted.
 A leading marker normally requires a builtin type or a type alias followed by another identifier or `*`.
-A guarded qualifier can also precede a directive, as in a guarded `const` followed by `#line` and a type.
+A guarded qualifier can also precede an opening guard or a nonconditional directive, as in a guarded `const` followed by `#line` and a type.
 Other declaration modifiers alone do not establish a type. The scanner recognizes grouped modifiers, pragma operators and bracket attributes while locating the type.
 Balanced attribute arguments can contain compound literals and aggregate declarations.
 At EOF or when another directive follows a guarded bare identifier, the scanner leaves the group to ordinary preprocessor parsing. The scanner does not infer whether a conditional identifier expands to a type or annotation.
