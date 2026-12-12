@@ -183,16 +183,20 @@ static bool conditional_macro_skip_lines(TSLexer *lexer, const ConditionalMacroS
     }
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Follow recorded directive spans and count nested groups in one pass to keep the enclosing arm intact.
 static bool conditional_macro_continuation(TSLexer *lexer, const ConditionalMacroSymbols *symbols) {
     static const PreprocDirectiveSymbols boundary = {
-        .preproc_if = 2, .ifdef = 2, .ifndef = 2, .preproc_else = 1, .elif = 1, .elifdef = 1, .elifndef = 1, .endif = 1,
+        .preproc_if = 2, .ifdef = 2, .ifndef = 2, .preproc_else = 1, .elif = 1, .elifdef = 1, .elifndef = 1, .endif = 3,
     };
+    unsigned depth = 0;
     do {
         char directive[sizeof("elifndef")] = {0};
         MacroName name = {.word = directive, .capacity = sizeof(directive) - 1, .ascii = true};
         if (!conditional_macro_directive(lexer, &name)) return false;
         TSSymbol kind = name.ascii ? empty_directives_keyword_symbol(directive, &boundary) : 0;
-        if (kind) return kind == boundary.preproc_if;
+        if (kind == boundary.preproc_if) depth++;
+        else if (kind && !depth) return false;
+        else if (kind == boundary.endif) depth--;
         TSLexerPosition pos;
         lexer->get_position(lexer, &pos);
         uint32_t end;
