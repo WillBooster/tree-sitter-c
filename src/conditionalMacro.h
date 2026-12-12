@@ -19,9 +19,9 @@ static bool conditional_macro_word(TSLexer *lexer, MacroName *name, bool escaped
 static bool conditional_macro_spacing(TSLexer *lexer, bool *separated, bool *escaped, bool directive);
 static bool conditional_macro_space(int32_t c, bool directive);
 static bool conditional_macro_next_line(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
-static bool conditional_macro_directive(TSLexer *lexer, char directive[7]);
+static bool conditional_macro_directive(TSLexer *lexer, char directive[sizeof("elifndef")]);
 static bool conditional_macro_closing(TSLexer *lexer);
-static bool adjacent_qualifier(TSLexer *lexer, const ConditionalMacroSymbols *symbols);
+static bool conditional_macro_gap(TSLexer *lexer, const ConditionalMacroSymbols *symbols);
 static bool conditional_macro_qualifier_declarator(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped);
 static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped, bool qualifier);
 static bool conditional_macro_skip_lines(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
@@ -46,7 +46,7 @@ static bool scan_conditional_macro_after_marker(TSLexer *lexer, const char *word
     if (!conditional_macro_next_line(lexer, symbols, &escaped) || !conditional_macro_closing(lexer) ||
         !conditional_macro_skip_lines(lexer, symbols, &escaped) || pragma_eof(lexer)) return false;
     bool directive = lexer->lookahead == '#';
-    if (directive && (!qualifier || !valid_symbols[generic_symbol] || !adjacent_qualifier(lexer, symbols))) return false;
+    if (directive && (!qualifier || !valid_symbols[generic_symbol] || !conditional_macro_gap(lexer, symbols))) return false;
     lexer->result_symbol = valid_symbols[leading_symbol] && !directive &&
         conditional_macro_type_prefix(lexer, symbols, escaped, qualifier) ? leading_symbol : generic_symbol;
     return valid_symbols[lexer->result_symbol];
@@ -61,17 +61,19 @@ static inline bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifd
     return scan_conditional_macro_after_marker(lexer, marker.ascii ? word : NULL, ifdef, symbols, valid_symbols, escaped);
 }
 
-static bool adjacent_qualifier(TSLexer *lexer, const ConditionalMacroSymbols *symbols) {
-    char directive[7] = {0}, word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+static bool conditional_macro_gap(TSLexer *lexer, const ConditionalMacroSymbols *symbols) {
+    char directive[sizeof("elifndef")] = {0}, word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
     bool escaped = false;
-    return conditional_macro_directive(lexer, directive) && (!strcmp(directive, "ifdef") || !strcmp(directive, "ifndef")) &&
-        conditional_macro_condition(lexer, symbols, &escaped) && (lexer->lookahead == '#' ||
+    if (!conditional_macro_directive(lexer, directive)) return true;
+    if (!strcmp(directive, "else") || !strcmp(directive, "endif") || !strncmp(directive, "elif", 4)) return false;
+    if (strcmp(directive, "if") && strcmp(directive, "ifdef") && strcmp(directive, "ifndef")) return true;
+    return conditional_macro_condition(lexer, symbols, &escaped) && (lexer->lookahead == '#' ||
         (conditional_macro_word(lexer, &name, escaped) && name.ascii && (macro_keyword_categories(word) & WORD_TYPE_QUALIFIER)));
 }
 
 static bool conditional_macro_closing(TSLexer *lexer) {
-    char directive[7] = {0};
+    char directive[sizeof("elifndef")] = {0};
     if (!conditional_macro_directive(lexer, directive) || strcmp(directive, "endif")) return false;
     bool separated = false;
     bool escaped = false;
@@ -188,12 +190,12 @@ static bool conditional_macro_skip_lines(TSLexer *lexer, const ConditionalMacroS
     }
 }
 
-static bool conditional_macro_directive(TSLexer *lexer, char directive[7]) {
+static bool conditional_macro_directive(TSLexer *lexer, char directive[sizeof("elifndef")]) {
     if (lexer->lookahead != '#') return false;
     lexer->advance(lexer, false);
     bool separated = false;
     bool escaped = false;
-    MacroName name = {.word = directive, .capacity = 6, .ascii = true};
+    MacroName name = {.word = directive, .capacity = sizeof("elifndef") - 1, .ascii = true};
     return conditional_macro_spacing(lexer, &separated, &escaped, true) && !escaped &&
         conditional_macro_word(lexer, &name, false) && name.ascii;
 }
