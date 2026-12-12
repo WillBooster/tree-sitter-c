@@ -19,6 +19,9 @@ test('parses typedefs after an unexpanded header macro', async () => {
       ['STACK_OF(X509) certs;', 'STACK_OF(X509)', 'certs'],
       ['void (*Fn)(int);', 'void', '(*Fn)(int)'],
       ['unsigned long Wide;', 'unsigned long', 'Wide'],
+      ['gboolean (GFunc)(gpointer);', 'gboolean', '(GFunc)(gpointer)'],
+      ['long long __int64;', 'long long', '__int64'],
+      ['BOOL bool;', 'BOOL', 'bool'],
       ['Existing Alias;', 'Existing', 'Alias'],
     ]) {
       const source = `#ifndef HEADER_H\n#define HEADER_H\nBEGIN_DECLS\ntypedef ${declaration}\nint after(void);\n#endif\n`;

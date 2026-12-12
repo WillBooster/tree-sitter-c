@@ -80,9 +80,11 @@ a second terminator. To reuse a head without its terminator, omit the final memb
 `type_definition` and `_statement_type_definition` as separate heads. Supply the terminator in each enclosing
 rule and adapt conflicts that reference the new heads.
 
-`primitive_type` chooses between two lexical rules. Read the built-in keywords from
-`C.grammar.rules._declarator_keyword` and the typedef spellings such as `size_t` from
-`C.grammar.rules._primitive_alias`. Each is a token with its alternatives in `content.members`.
+Read the built-in keywords from both `C.grammar.rules._declarator_keyword` and
+`C.grammar.rules._extended_type_keyword`. The latter covers `bool` and underscore-prefixed
+spellings that can also name typedefs. Read typedef spellings such as `size_t` from
+`C.grammar.rules._primitive_alias`. Each token lists its alternatives in `content.members`.
+Extend `_non_function_type_declarator` for declarators that can take an array or function suffix.
 
 The grammar uses `conditionalList` for function parameters and call arguments. A conditional group in a call is a `preproc_argument_group` inside its `argument_list`. Pass `C.grammar.name_roles` as the derived grammar's
 `nameRoles` and adapt any rule names the derived grammar overrides. These rules keep shared parameter

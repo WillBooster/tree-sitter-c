@@ -911,7 +911,7 @@
             "named": true
           },
           {
-            "type": "_type_declarator",
+            "type": "type_identifier",
             "named": true
           }
         ]
@@ -2638,7 +2638,7 @@
             "named": true
           },
           {
-            "type": "_type_declarator",
+            "type": "type_identifier",
             "named": true
           }
         ]

@@ -177,6 +177,8 @@ const MACRO_CASE_KEYWORDS = [
   '__typeof_unqual',
   '__typeof_unqual__',
 ];
+const extendedTypeKeywords = primitiveTypeKeywords.filter((name) => name.startsWith('_') || name === 'bool');
+const coreTypeKeywords = primitiveTypeKeywords.filter((name) => !extendedTypeKeywords.includes(name));
 const UPPER_CASE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const IDENTIFIER_CHARACTERS = `${UPPER_CASE}abcdefghijklmnopqrstuvwxyz0123456789_`;
 const MACRO_CASE_IDENTIFIER = new RegExp(
@@ -427,6 +429,54 @@ module.exports = Object.assign(
         ],
         [$._header_extra_token_keyword, $._typedef_keyword],
         [$._typedef_keyword],
+        [$._standalone_header_marker, $._table_marker_name, $._confirmed_type, $._pre_typedef_type, $.macro_specifier],
+        [$._standalone_header_marker, $._confirmed_type, $._pre_typedef_type, $.type_specifier, $.macro_specifier],
+        [$._standalone_header_marker, $._confirmed_type, $._pre_typedef_type, $.macro_specifier],
+        [$._evidenced_attribute_specs, $._typedef_gap_item],
+        [
+          $._table_marker_name,
+          $._confirmed_type,
+          $._annotation_type_specifier,
+          $._pre_typedef_type,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [
+          $._table_marker_name,
+          $._confirmed_type,
+          $._annotation_type_specifier,
+          $._pre_typedef_type,
+          $.type_specifier,
+          $.expression,
+          $.macro_specifier,
+        ],
+        [$._table_marker_name, $._confirmed_type, $._pre_typedef_type, $.macro_specifier],
+        [$._confirmed_type, $._pre_typedef_type, $.expression],
+        [$._confirmed_type, $._pre_typedef_type, $.type_specifier, $.macro_specifier],
+        [$._confirmed_type, $._pre_typedef_type, $.type_specifier, $.expression, $.macro_specifier],
+        [$._confirmed_type, $._pre_typedef_type, $.type_specifier, $.expression],
+        [$._confirmed_type, $.macro_specifier],
+        [$._confirmed_type, $._pre_typedef_type, $.macro_specifier],
+        [$._confirmed_type, $._pre_typedef_type],
+        [$._header_extra_token_keyword, $._typedef_specifiers, $.expression],
+        [$._header_extra_token_keyword, $._typedef_specifiers, $.storage_class_specifier, $.type_specifier],
+        [
+          $._header_extra_token_keyword,
+          $._typedef_specifiers,
+          $.storage_class_specifier,
+          $.type_specifier,
+          $.expression,
+        ],
+        [$._typedef_specifiers, $.expression],
+        [$._macro_object_call, $._macro_type_name],
+        [$._header_macro_name, $._macro_type_name],
+        [$._typedef_specifiers, $.storage_class_specifier],
+        [$._typedef_specifiers, $._guarded_macro_type_specifier, $.type_specifier],
+        [$._table_marker_name, $._confirmed_type, $._pre_typedef_type, $.type_specifier, $.macro_specifier],
+        [$._typedef_specifiers, $.type_specifier],
+        [$._typedef_specifiers, $.storage_class_specifier, $.type_specifier],
+        [$._typedef_specifiers, $.storage_class_specifier, $.type_specifier, $.expression],
+        [$._confirmed_type, $._pre_typedef_type, $.type_specifier],
         [
           $._statement_type_definition,
           $._macro_declaration_specifiers,
@@ -454,8 +504,6 @@ module.exports = Object.assign(
           $.type_specifier,
           $.expression,
         ],
-        [$._standalone_header_marker, $._table_marker_name, $._pre_typedef_type, $.macro_specifier],
-        [$._standalone_header_marker, $._pre_typedef_type, $.type_specifier, $.macro_specifier],
         [
           $._standalone_header_marker,
           $._confirmed_type,
@@ -512,18 +560,6 @@ module.exports = Object.assign(
         ],
         [$._annotation_type_specifier, $._pre_typedef_type, $.type_specifier, $.macro_specifier],
         [$._annotation_type_specifier, $._pre_typedef_type, $.type_specifier, $.expression, $.macro_specifier],
-        [$._pre_typedef_type, $.type_specifier, $.expression, $.macro_specifier],
-        [$._pre_typedef_type, $.type_specifier, $.expression],
-        [$._table_marker_name, $._pre_typedef_type, $.type_specifier, $.macro_specifier],
-        [$._table_marker_name, $._annotation_type_specifier, $._pre_typedef_type, $.type_specifier, $.macro_specifier],
-        [
-          $._table_marker_name,
-          $._annotation_type_specifier,
-          $._pre_typedef_type,
-          $.type_specifier,
-          $.expression,
-          $.macro_specifier,
-        ],
         [$._annotation_type_specifier, $._pre_typedef_type, $.type_specifier],
         [$._annotation_type_specifier, $._pre_typedef_type, $.type_specifier, $.expression],
         [$._table_marker_name, $._pre_typedef_type, $.macro_specifier],
@@ -2108,6 +2144,8 @@ module.exports = Object.assign(
         $._unattributed_declarator,
         $._unattributed_field_declarator,
         $._unattributed_type_declarator,
+        $._non_function_type_declarator,
+        $._type_suffix_operand,
         $._type_identifier,
         $._field_identifier,
         $._statement_identifier,
@@ -2149,10 +2187,11 @@ module.exports = Object.assign(
 
       reserved: {
         global: () => [],
-        marker: ($) => [$._declarator_keyword, $._primitive_alias],
+        marker: ($) => [$._declarator_keyword, $._extended_type_keyword, $._primitive_alias],
         declarator: ($) => [
           'typedef',
           $._declarator_keyword,
+          $._extended_type_keyword,
           ...SIZED_TYPE_MODIFIERS,
           ...TYPEOF_KEYWORDS,
           '_Atomic',
@@ -3337,7 +3376,6 @@ module.exports = Object.assign(
             typedefModifier(),
             $._nonconditional_directive,
             $._conditional_macro_specifier,
-            $._leading_conditional_macro_specifier,
             ...conditionalForms('typedef')
           ),
         _pre_typedef_type: ($) => $._type_identifier,
@@ -3354,16 +3392,27 @@ module.exports = Object.assign(
           const keyword = $._typedef_keyword;
           const continuation = prec.dynamic(
             1,
-            seq(field('type', choice(alias($._declarator_keyword, $.primitive_type), $.bit_int_specifier)), gap)
-          );
-          const named = field(
-            'type',
-            choice(
-              $.macro_type_specifier,
-              $._type_identifier,
-              prec.dynamic(-1, alias('thread_local', sym('type_identifier')))
+            seq(
+              field(
+                'type',
+                choice(
+                  alias(choice($._declarator_keyword, $._extended_type_keyword), $.primitive_type),
+                  $.bit_int_specifier
+                )
+              ),
+              gap
             )
           );
+          /** @param {import('@willbooster/web-tree-sitter/dsl').Rule} identifier */
+          const named = (identifier) =>
+            field(
+              'type',
+              choice(
+                $.macro_type_specifier,
+                identifier,
+                prec.dynamic(-1, alias('thread_local', sym('type_identifier')))
+              )
+            );
           return choice(
             seq(
               choice(
@@ -3375,11 +3424,14 @@ module.exports = Object.assign(
               sizes,
               markers
             ),
-            seq(field('type', $._pre_typedef_type), gap, keyword),
+            seq(named($._pre_typedef_type), gap, keyword),
             seq(
               keyword,
               markers,
-              choice(named, field('type', alias($._typedef_sized_identifier, $.sized_type_specifier))),
+              choice(
+                named($._type_identifier),
+                field('type', alias($._typedef_sized_identifier, $.sized_type_specifier))
+              ),
               gap
             )
           );
@@ -3976,18 +4028,20 @@ module.exports = Object.assign(
           ),
 
         _unattributed_type_declarator: ($) =>
+          choice(alias($.function_type_declarator, $.function_declarator), $._non_function_type_declarator),
+
+        _type_suffix_operand: ($) =>
+          choice(alias($.attributed_type_declarator, $.attributed_declarator), $._non_function_type_declarator),
+
+        _non_function_type_declarator: ($) =>
           choice(
             alias($.pointer_type_declarator, $.pointer_declarator),
-            alias($.function_type_declarator, $.function_declarator),
             alias($.array_type_declarator, $.array_declarator),
             alias($.parenthesized_type_declarator, $.parenthesized_declarator),
             alias(choice(reserved('declarator', $.identifier), VA_ARG_KEYWORDS), sym('type_identifier')),
             alias('thread_local', sym('type_identifier')),
             alias($._primitive_alias, sym('type_identifier')),
-            alias(
-              token(choice(...primitiveTypeKeywords.filter((name) => name.startsWith('_') || name === 'bool'))),
-              sym('type_identifier')
-            )
+            alias($._extended_type_keyword, sym('type_identifier'))
           ),
 
         _abstract_declarator: ($) =>
@@ -4003,7 +4057,13 @@ module.exports = Object.assign(
         parenthesized_field_declarator: ($) =>
           prec.dynamic(PREC.PAREN_DECLARATOR, parenthesizedDeclaratorRule($, $._field_declarator)),
         parenthesized_type_declarator: ($) =>
-          prec.dynamic(PREC.PAREN_DECLARATOR, parenthesizedDeclaratorRule($, $._type_declarator)),
+          prec.dynamic(
+            PREC.PAREN_DECLARATOR,
+            choice(
+              parenthesizedDeclaratorRule($, $._type_declarator),
+              markedParenthesizedPointerRule($, alias($.pointer_type_declarator, $.pointer_declarator))
+            )
+          ),
         abstract_parenthesized_declarator: ($) =>
           prec.dynamic(PREC.PAREN_DECLARATOR, prec(1, parenthesizedDeclaratorRule($, $._abstract_declarator, true))),
 
@@ -4165,7 +4225,7 @@ module.exports = Object.assign(
         function_field_declarator: ($) =>
           prec(1, seq(field('declarator', $._field_declarator), field('parameters', $.parameter_list))),
         function_type_declarator: ($) =>
-          prec(1, seq(field('declarator', $._type_declarator), field('parameters', $.parameter_list))),
+          prec(1, seq(field('declarator', $._type_suffix_operand), field('parameters', $.parameter_list))),
         abstract_function_declarator: ($) =>
           prec(
             1,
@@ -4187,7 +4247,7 @@ module.exports = Object.assign(
 
         array_declarator: ($) => prec(1, seq(field('declarator', $._declarator), arraySuffix($))),
         array_field_declarator: ($) => prec(1, seq(field('declarator', $._field_declarator), arraySuffix($))),
-        array_type_declarator: ($) => prec(1, seq(field('declarator', $._type_declarator), arraySuffix($))),
+        array_type_declarator: ($) => prec(1, seq(field('declarator', $._type_suffix_operand), arraySuffix($))),
         abstract_array_declarator: ($) =>
           prec(1, seq(field('declarator', optional($._abstract_declarator)), arraySuffix($))),
 
@@ -4282,8 +4342,9 @@ module.exports = Object.assign(
 
         _sized_type_identifier: ($) => prec.dynamic(-3, $._type_identifier),
 
-        _declarator_keyword: () => token(choice(...primitiveTypeKeywords)),
-        primitive_type: ($) => choice($._declarator_keyword, $._primitive_alias),
+        _declarator_keyword: () => token(choice(...coreTypeKeywords)),
+        _extended_type_keyword: () => token(choice(...extendedTypeKeywords)),
+        primitive_type: ($) => choice($._declarator_keyword, $._extended_type_keyword, $._primitive_alias),
         _primitive_alias: () =>
           token(
             choice(
@@ -6210,16 +6271,25 @@ function initDeclaratorRule($, declaratorField) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | '_typedef_specifiers' | '_type_definition_declarators'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_typedef_specifiers' | '_type_definition_declarators'>} $
  * @param {boolean} allowPrefixMarkers
  */
 function typeDefinitionRule($, allowPrefixMarkers) {
-  const leading = choice(typedefModifier(), $._leading_conditional_macro_specifier, $.macro_specifier);
+  const leading = choice(typedefModifier(), $.macro_specifier);
+  const marked = seq(
+    field('type', sym('_confirmed_type')),
+    typedefGap(),
+    repeat1(sym('_typedef_marker')),
+    sym('_typedef_keyword')
+  );
+  const specifiers = choice($._typedef_specifiers, marked);
   return prec.dynamic(
     1,
     seq(
-      optional(seq(leading, allowPrefixMarkers ? typedefMarkedGap() : typedefGap())),
-      $._typedef_specifiers,
+      choice(
+        allowPrefixMarkers ? specifiers : $._typedef_specifiers,
+        seq(leading, allowPrefixMarkers ? typedefMarkedGap() : typedefGap(), specifiers)
+      ),
       $._type_definition_declarators
     )
   );
@@ -6243,6 +6313,7 @@ function typedefGap() {
 
 function typedefModifier() {
   return choice(
+    sym('_leading_conditional_macro_specifier'),
     sym('_extension_prefix'),
     sym('type_qualifier'),
     sym('attribute_specifier'),
@@ -6253,13 +6324,14 @@ function typedefModifier() {
 
 /**
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_parenthesized_marker' | 'pointer_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} [pointer]
  */
-function markedParenthesizedPointerRule($) {
+function markedParenthesizedPointerRule($, pointer = $.pointer_declarator) {
   return seq(
     '(',
     sym('_marked_pointer_start'),
     alias($._parenthesized_marker, $.macro_specifier),
-    field('declarator', $.pointer_declarator),
+    field('declarator', pointer),
     ')'
   );
 }
