@@ -2644,7 +2644,14 @@ module.exports = Object.assign(
       reserved: {
         global: () => [],
         marker: ($) => [$._declarator_keyword, $._primitive_alias],
-        declarator: ($) => [$._declarator_keyword, ...SIZED_TYPE_MODIFIERS, ...TYPEOF_KEYWORDS, '_Atomic', '_BitInt'],
+        declarator: ($) => [
+          'typedef',
+          $._declarator_keyword,
+          ...SIZED_TYPE_MODIFIERS,
+          ...TYPEOF_KEYWORDS,
+          '_Atomic',
+          '_BitInt',
+        ],
       },
 
       word: ($) => $.identifier,

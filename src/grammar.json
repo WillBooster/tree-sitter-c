@@ -56661,6 +56661,10 @@
     ],
     "declarator": [
       {
+        "type": "STRING",
+        "value": "typedef"
+      },
+      {
         "type": "SYMBOL",
         "name": "_declarator_keyword"
       },
