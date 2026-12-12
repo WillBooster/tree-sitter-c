@@ -546,6 +546,14 @@ module.exports = Object.assign(
           $._guarded_type_specifiers,
         ],
         [$._typedef_gap_item, $._statement_declaration_modifiers],
+        [$._typedef_gap_item, $._declaration_modifiers, $._statement_empty_declaration, $._macro_object_declaration],
+        [$._typedef_gap_item, $.extension_expression],
+        [
+          $._typedef_gap_item,
+          $._statement_declaration_modifiers,
+          $._statement_empty_declaration,
+          $._macro_object_declaration,
+        ],
         [$._interleaved_typedef_type],
         [
           $._statement_type_definition,
@@ -3811,7 +3819,7 @@ module.exports = Object.assign(
         _annotation_type_specifier: ($) => choice($._non_identifier_type_specifier, $._type_identifier),
         _known_annotation_type_specifier: ($) => $._non_identifier_type_specifier,
 
-        _typedef_gap_item: () => choice(typedefModifier(), sym('_nonconditional_directive'), sym('_extension_prefix')),
+        _typedef_gap_item: () => choice(typedefModifier(), sym('_nonconditional_directive')),
         _type_definition_type: ($) =>
           seq(
             repeat(choice($.type_qualifier, $.macro_specifier, $._leading_conditional_macro_specifier)),
@@ -6675,8 +6683,16 @@ function typeDefinitionRule($, allowPrefixMarkers) {
   return prec.dynamic(
     1,
     seq(
-      optional(sym('_extension_prefix')),
-      ...(allowPrefixMarkers ? [repeat(choice($.macro_specifier, $._leading_conditional_macro_specifier))] : []),
+      ...(allowPrefixMarkers
+        ? [
+            optional(
+              seq(
+                optional(sym('_extension_prefix')),
+                repeat1(choice($.macro_specifier, $._leading_conditional_macro_specifier))
+              )
+            ),
+          ]
+        : []),
       optional(seq(typedefModifier(), gap)),
       choice(
         seq('typedef', $._type_definition_type),
@@ -6698,6 +6714,7 @@ function typedefGap() {
 
 function typedefModifier() {
   return choice(
+    sym('_extension_prefix'),
     sym('type_qualifier'),
     sym('attribute_specifier'),
     sym('attribute_declaration'),
