@@ -2561,6 +2561,7 @@ module.exports = Object.assign(
       ],
 
       inline: ($) => [
+        $._typedef_size,
         sym('_call_operand'),
         $._block_code_item,
         $._block_directive_item,
@@ -3791,9 +3792,10 @@ module.exports = Object.assign(
             $._conditional_macro_specifier,
             ...conditionalForms('typedef')
           ),
+        _typedef_size: () => seq(typedefSize(), typedefGap()),
         _typedef_specifiers: ($) => {
           const gap = typedefGap();
-          const size = seq(typedefSize(), gap);
+          const size = $._typedef_size;
           const sizes = repeat(size);
           const base = seq(field('type', choice(...unsizedTypes())), gap);
           const keyword = seq('typedef', gap);
@@ -3813,7 +3815,7 @@ module.exports = Object.assign(
                 seq(keyword, size)
               ),
               sizes,
-              repeat($.macro_specifier)
+              repeat(seq($.macro_specifier, gap))
             ),
             seq(keyword, choice(named, field('type', alias($._typedef_sized_identifier, $.sized_type_specifier))), gap),
             seq(keyword, repeat1(seq($.macro_specifier, gap)), field('type', $.type_specifier), gap)
