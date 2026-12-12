@@ -1574,3 +1574,22 @@ void check(void) { __attribute__((aligned(16))) int typedef Local; Local *use; }
         (type_identifier)
         (pointer_declarator
           (identifier))))))
+
+===========================================
+Qualified type name before typedef
+===========================================
+
+typedef int A;
+const A typedef *Pointer;
+
+---
+
+(translation_unit
+  (type_definition
+    type: (primitive_type)
+    declarator: (type_identifier))
+  (type_definition
+    (type_qualifier)
+    type: (type_identifier)
+    declarator: (pointer_declarator
+      declarator: (type_identifier))))

@@ -6089,21 +6089,20 @@ function initDeclaratorRule($, declaratorField) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | '_typedef_specifiers' | '_type_definition_declarators'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | '_typedef_specifiers' | '_declaration_specifiers' | '_statement_declaration_specifiers' | '_typedef_keyword' | '_type_definition_declarators'>} $
  * @param {boolean} allowPrefixMarkers
  */
 function typeDefinitionRule($, allowPrefixMarkers) {
   const leading = choice(typedefModifier(), $._leading_conditional_macro_specifier);
+  const specifiers = allowPrefixMarkers ? $._declaration_specifiers : $._statement_declaration_specifiers;
+  const prefix = seq(
+    allowPrefixMarkers ? choice(leading, $.macro_specifier) : leading,
+    allowPrefixMarkers ? typedefMarkedGap() : typedefGap()
+  );
   return prec.dynamic(
     1,
     seq(
-      optional(
-        seq(
-          allowPrefixMarkers ? choice(leading, $.macro_specifier) : leading,
-          allowPrefixMarkers ? typedefMarkedGap() : typedefGap()
-        )
-      ),
-      $._typedef_specifiers,
+      choice(seq(specifiers, $._typedef_keyword), seq(optional(prefix), $._typedef_specifiers)),
       $._type_definition_declarators
     )
   );
