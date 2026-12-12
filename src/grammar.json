@@ -20950,6 +20950,22 @@
         ]
       }
     },
+    "_postfix_typedef": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_typedef_keyword"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_typedef_marker"
+          }
+        }
+      ]
+    },
     "_typedef_keyword": {
       "type": "SEQ",
       "members": [
@@ -21030,8 +21046,17 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "_typedef_gap_item"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_typedef_gap_item"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "macro_specifier"
+              }
+            ]
           }
         }
       ]
@@ -21065,8 +21090,17 @@
                         {
                           "type": "REPEAT",
                           "content": {
-                            "type": "SYMBOL",
-                            "name": "_typedef_gap_item"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "_typedef_gap_item"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "macro_specifier"
+                              }
+                            ]
                           }
                         }
                       ]
@@ -21080,7 +21114,7 @@
                     },
                     {
                       "type": "SYMBOL",
-                      "name": "_typedef_keyword"
+                      "name": "_postfix_typedef"
                     }
                   ]
                 },
@@ -21096,7 +21130,52 @@
                     },
                     {
                       "type": "SYMBOL",
-                      "name": "_typedef_keyword"
+                      "name": "_postfix_typedef"
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "REPEAT",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_typedef_size"
+                              }
+                            },
+                            {
+                              "type": "SEQ",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_typedef_base"
+                                },
+                                {
+                                  "type": "REPEAT",
+                                  "content": {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "_typedef_gap_item"
+                                      },
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "macro_specifier"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -21120,15 +21199,74 @@
                             {
                               "type": "REPEAT",
                               "content": {
-                                "type": "SYMBOL",
-                                "name": "_typedef_gap_item"
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_typedef_gap_item"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "macro_specifier"
+                                  }
+                                ]
                               }
                             }
                           ]
                         },
                         {
-                          "type": "SYMBOL",
-                          "name": "_typedef_size"
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_typedef_size"
+                            },
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SEQ",
+                                  "members": [
+                                    {
+                                      "type": "REPEAT",
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "_typedef_size"
+                                      }
+                                    },
+                                    {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "_typedef_base"
+                                        },
+                                        {
+                                          "type": "REPEAT",
+                                          "content": {
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "SYMBOL",
+                                                "name": "_typedef_gap_item"
+                                              },
+                                              {
+                                                "type": "SYMBOL",
+                                                "name": "macro_specifier"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "BLANK"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -21139,33 +21277,8 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_typedef_size"
-                  },
-                  {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "_typedef_base"
-                      },
-                      {
-                        "type": "REPEAT",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_typedef_gap_item"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "_typedef_marker"
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_typedef_size"
               }
             }
           ]
@@ -50966,6 +51079,27 @@
     }
   ],
   "conflicts": [
+    [
+      "_postfix_typedef"
+    ],
+    [
+      "_bare_post_type_markers",
+      "_typedef_base",
+      "type_specifier"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "_evidenced_attribute_declarator",
+      "_typedef_base",
+      "type_specifier"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "_evidenced_attribute_declarator",
+      "_bare_post_type_markers",
+      "_typedef_base",
+      "type_specifier"
+    ],
     [
       "_typedef_base",
       "type_specifier",

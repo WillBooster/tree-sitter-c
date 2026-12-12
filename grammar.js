@@ -363,6 +363,21 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_postfix_typedef')],
+        [sym('_bare_post_type_markers'), sym('_typedef_base'), sym('type_specifier')],
+        [
+          sym('_evidenced_attribute_specs'),
+          sym('_evidenced_attribute_declarator'),
+          sym('_typedef_base'),
+          sym('type_specifier'),
+        ],
+        [
+          sym('_evidenced_attribute_specs'),
+          sym('_evidenced_attribute_declarator'),
+          sym('_bare_post_type_markers'),
+          sym('_typedef_base'),
+          sym('type_specifier'),
+        ],
         [sym('_typedef_base'), sym('type_specifier'), sym('_sized_bit_int_specifier')],
         [sym('_typedef_base'), sym('type_specifier'), sym('sized_type_specifier')],
         [
@@ -3834,15 +3849,17 @@ module.exports = Object.assign(
             ...conditionalForms('typedef')
           ),
         _typedef_base: () => typedefBase(),
+        _postfix_typedef: ($) => seq($._typedef_keyword, repeat($._typedef_marker)),
         _typedef_keyword: () => seq('typedef', typedefGap()),
         _typedef_marker: ($) => seq($.macro_specifier, typedefGap()),
-        _typedef_size: () => seq(typedefSize(), typedefGap()),
+        _typedef_size: () => seq(typedefSize(), typedefMarkedGap()),
         _typedef_specifiers: ($) => {
           const gap = typedefGap();
           const size = $._typedef_size;
           const sizes = repeat(size);
-          const base = seq($._typedef_base, gap);
+          const base = seq($._typedef_base, typedefMarkedGap());
           const keyword = $._typedef_keyword;
+          const postfix = $._postfix_typedef;
           const named = field(
             'type',
             choice(
@@ -3853,8 +3870,12 @@ module.exports = Object.assign(
           );
           return choice(
             seq(
-              choice(seq(sizes, base, sizes, keyword), seq(repeat1(size), keyword), seq(keyword, choice(base, size))),
-              repeat(choice(size, base, $._typedef_marker))
+              choice(
+                seq(sizes, base, sizes, postfix),
+                seq(repeat1(size), postfix, optional(seq(sizes, base))),
+                seq(keyword, choice(base, seq(size, optional(seq(sizes, base)))))
+              ),
+              sizes
             ),
             seq(keyword, choice(named, field('type', alias($._typedef_sized_identifier, $.sized_type_specifier))), gap),
             seq(keyword, repeat1($._typedef_marker), field('type', $.type_specifier), gap)
@@ -6700,7 +6721,7 @@ function typeDefinitionRule($, allowPrefixMarkers) {
       optional(
         seq(
           allowPrefixMarkers ? choice(leading, $.macro_specifier) : leading,
-          allowPrefixMarkers ? repeat(choice(sym('_typedef_gap_item'), $.macro_specifier)) : typedefGap()
+          allowPrefixMarkers ? typedefMarkedGap() : typedefGap()
         )
       ),
       $._typedef_specifiers,
@@ -6715,6 +6736,10 @@ function typedefBase() {
 
 function typedefSize() {
   return field('type', alias(choice(...SIZED_TYPE_MODIFIERS), sym('sized_type_specifier')));
+}
+
+function typedefMarkedGap() {
+  return repeat(choice(sym('_typedef_gap_item'), sym('macro_specifier')));
 }
 
 function typedefGap() {
