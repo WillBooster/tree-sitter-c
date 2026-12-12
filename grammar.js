@@ -363,6 +363,63 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._statement_type_definition, $._interleaved_typedef_type, $.type_specifier, $._sized_bit_int_specifier],
+        [$._statement_type_definition, $.type_specifier],
+        [$._statement_type_definition, $._interleaved_typedef_type, $.type_specifier, $.sized_type_specifier],
+        [$._interleaved_typedef_type],
+        [
+          $._statement_type_definition,
+          $._annotation_type_specifier,
+          $._interleaved_typedef_type,
+          $.type_specifier,
+          $._sized_bit_int_specifier,
+        ],
+        [$._statement_type_definition, $._annotation_type_specifier, $.type_specifier],
+        [
+          $._statement_type_definition,
+          $._annotation_type_specifier,
+          $._interleaved_typedef_type,
+          $.type_specifier,
+          $.sized_type_specifier,
+        ],
+        [$.type_definition, $._interleaved_typedef_type, $.type_specifier, $._sized_bit_int_specifier],
+        [$.type_definition, $.type_specifier],
+        [$.type_definition, $._interleaved_typedef_type, $.type_specifier, $.sized_type_specifier],
+        [$._evidenced_attribute_specs, $.type_definition],
+        [
+          $.type_definition,
+          $._annotation_type_specifier,
+          $._interleaved_typedef_type,
+          $.type_specifier,
+          $._sized_bit_int_specifier,
+        ],
+        [$.type_definition, $._annotation_type_specifier, $.type_specifier],
+        [
+          $.type_definition,
+          $._annotation_type_specifier,
+          $._interleaved_typedef_type,
+          $.type_specifier,
+          $.sized_type_specifier,
+        ],
+        [$._evidenced_attribute_specs, $.type_definition, $._interleaved_typedef_type, $.sized_type_specifier],
+        [$.type_definition, $._interleaved_typedef_type, $.sized_type_specifier],
+        [
+          $._evidenced_attribute_specs,
+          $.type_definition,
+          $._annotation_type_specifier,
+          $._interleaved_typedef_type,
+          $.type_specifier,
+          $._sized_bit_int_specifier,
+        ],
+        [$._evidenced_attribute_specs, $.type_definition, $._annotation_type_specifier, $.type_specifier],
+        [
+          $._evidenced_attribute_specs,
+          $.type_definition,
+          $._annotation_type_specifier,
+          $._interleaved_typedef_type,
+          $.type_specifier,
+          $.sized_type_specifier,
+        ],
         [$._interleaved_typedef_type, $.sized_type_specifier],
         [$._header_extra_token_keyword, $._interleaved_typedef_type, $.sized_type_specifier],
         [
@@ -3581,10 +3638,18 @@ module.exports = Object.assign(
           ),
         _interleaved_typedef_type: ($) => {
           const modifier = choice(...SIZED_TYPE_MODIFIERS);
-          const primitive = field('type', $.primitive_type);
+          const qualifiers = repeat($.type_qualifier);
+          const modifiers = repeat(seq(qualifiers, modifier));
+          const base = field('type', choice($.primitive_type, $.bit_int_specifier));
+          const typedef = seq(qualifiers, 'typedef', qualifiers);
           return choice(
-            seq(primitive, 'typedef', repeat1(modifier)),
-            seq(repeat1(modifier), 'typedef', repeat(modifier), primitive, repeat(modifier))
+            seq(base, modifiers, typedef, modifier, modifiers),
+            seq(
+              modifier,
+              modifiers,
+              typedef,
+              choice(seq(base, modifiers), seq(modifier, modifiers, optional(seq(qualifiers, base, modifiers))))
+            )
           );
         },
         _type_definition_declarators: () => commaSep1(sym('_role_typedef_item')),
@@ -6433,8 +6498,13 @@ function typeDefinitionRule($, allowPrefixMarkers) {
     repeat($.type_qualifier),
     choice(
       seq('typedef', $._type_definition_type),
-      seq(field('type', $._non_identifier_type_specifier), 'typedef'),
-      field('type', alias($._interleaved_typedef_type, $.sized_type_specifier))
+      seq(
+        field('type', $._non_identifier_type_specifier),
+        repeat($.type_qualifier),
+        'typedef',
+        repeat($.type_qualifier)
+      ),
+      seq(field('type', alias($._interleaved_typedef_type, $.sized_type_specifier)), repeat($.type_qualifier))
     ),
     $._type_definition_declarators,
     // A marker after a built-in type outranks a trailing annotation, as `FAR` in `typedef char FAR charf;`.

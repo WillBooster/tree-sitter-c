@@ -1472,6 +1472,10 @@ Interleaved typedef specifiers
 int typedef unsigned X;
 unsigned typedef long int Y;
 _Atomic(int) typedef AtomicInt;
+long typedef long ImplicitInt;
+unsigned typedef _BitInt(9) Bits;
+int typedef const After;
+int const typedef Before;
 X value;
 AtomicInt atomic_value;
 
@@ -1490,6 +1494,22 @@ AtomicInt atomic_value;
     (atomic_type_specifier
       (type_descriptor
         (primitive_type)))
+    (type_identifier))
+  (type_definition
+    (sized_type_specifier)
+    (type_identifier))
+  (type_definition
+    (sized_type_specifier
+      (bit_int_specifier
+        (number_literal)))
+    (type_identifier))
+  (type_definition
+    (primitive_type)
+    (type_qualifier)
+    (type_identifier))
+  (type_definition
+    (primitive_type)
+    (type_qualifier)
     (type_identifier))
   (declaration
     (type_identifier)
