@@ -4,7 +4,7 @@
 #include "functionMacro.h"
 
 typedef struct {
-    TSSymbol ifdef, ifndef, leading_ifdef, leading_ifndef, guarded_else;
+    TSSymbol ifdef, ifndef, leading_ifdef, leading_ifndef;
     // Optional, unordered ASCII words of at most FUNCTION_MACRO_KEYWORD_MAX_LENGTH bytes.
     // Excludes unknown type aliases and marker names; recognized C type/modifier prefixes are unchanged.
     const char *const *reserved_words;
@@ -14,7 +14,7 @@ typedef struct {
 } ConditionalMacroSymbols;
 
 static bool conditional_macro_condition(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
-static bool scan_conditional_macro_after_condition(TSLexer *lexer, bool ifdef, const ConditionalMacroSymbols *symbols, const bool *valid_symbols, bool escaped);
+static bool scan_conditional_macro_after_marker(TSLexer *lexer, const char *word, bool ifdef, const ConditionalMacroSymbols *symbols, const bool *valid_symbols, bool escaped);
 static bool conditional_macro_word(TSLexer *lexer, MacroName *name, bool escaped);
 static bool conditional_macro_spacing(TSLexer *lexer, bool *separated, bool *escaped, bool directive);
 static bool conditional_macro_space(int32_t c, bool directive);
@@ -35,20 +35,12 @@ static bool conditional_macro_condition(TSLexer *lexer, const ConditionalMacroSy
         conditional_macro_word(lexer, &condition, *escaped) && conditional_macro_next_line(lexer, symbols, escaped);
 }
 
-// code-gauge-allow functionCognitiveComplexity -- Guarded else and marker alternatives must inspect the same first word before the lexer advances.
-static bool scan_conditional_macro_after_condition(TSLexer *lexer, bool ifdef, const ConditionalMacroSymbols *symbols, const bool *valid_symbols, bool escaped) {
+static bool scan_conditional_macro_after_marker(TSLexer *lexer, const char *word, bool ifdef, const ConditionalMacroSymbols *symbols, const bool *valid_symbols, bool escaped) {
     TSSymbol leading_symbol = ifdef ? symbols->leading_ifdef : symbols->leading_ifndef;
     TSSymbol generic_symbol = ifdef ? symbols->ifdef : symbols->ifndef;
 
-    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
-    MacroName marker = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
-    if (!conditional_macro_word(lexer, &marker, escaped)) return false;
-    if (marker.ascii && symbols->guarded_else && valid_symbols[symbols->guarded_else] && strcmp(word, "else") == 0) {
-        lexer->result_symbol = symbols->guarded_else;
-        return true;
-    }
-    bool qualifier = marker.ascii && (macro_keyword_categories(word) & WORD_TYPE_QUALIFIER);
-    if (marker.ascii && (conditional_macro_reserved_word(symbols, word) ||
+    bool qualifier = word && (macro_keyword_categories(word) & WORD_TYPE_QUALIFIER);
+    if (word && (conditional_macro_reserved_word(symbols, word) ||
         (function_macro_keyword(word) && !qualifier))) return false;
     if (!conditional_macro_next_line(lexer, symbols, &escaped) || !conditional_macro_closing(lexer) ||
         !conditional_macro_skip_lines(lexer, symbols, &escaped) || pragma_eof(lexer) || (!qualifier && lexer->lookahead == '#')) return false;
@@ -62,8 +54,11 @@ static bool scan_conditional_macro_after_condition(TSLexer *lexer, bool ifdef, c
 
 static inline bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifdef, const ConditionalMacroSymbols *symbols, const bool *valid_symbols) {
     bool escaped = false;
-    return conditional_macro_condition(lexer, symbols, &escaped) &&
-        scan_conditional_macro_after_condition(lexer, ifdef, symbols, valid_symbols, escaped);
+    if (!conditional_macro_condition(lexer, symbols, &escaped)) return false;
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    MacroName marker = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
+    if (!conditional_macro_word(lexer, &marker, escaped)) return false;
+    return scan_conditional_macro_after_marker(lexer, marker.ascii ? word : NULL, ifdef, symbols, valid_symbols, escaped);
 }
 
 static bool conditional_macro_closing(TSLexer *lexer) {
