@@ -3781,7 +3781,9 @@ module.exports = Object.assign(
         _annotation_type_specifier: ($) => choice($._non_identifier_type_specifier, $._type_identifier),
         _known_annotation_type_specifier: ($) => $._non_identifier_type_specifier,
 
-        ...preprocIf('_in_typedef', () => choice(sym('_typedef_gap_item'), sym('macro_specifier'))),
+        ...preprocIf('_in_typedef', () => sym('_typedef_branch_item')),
+        _typedef_branch_item: ($) =>
+          choice($._typedef_gap_item, typedefSize(), field('type', $.primitive_type), $.macro_specifier),
         _typedef_gap_item: ($) =>
           choice(
             typedefModifier(),
@@ -3791,7 +3793,7 @@ module.exports = Object.assign(
           ),
         _typedef_specifiers: ($) => {
           const gap = typedefGap();
-          const size = seq(field('type', alias(choice(...SIZED_TYPE_MODIFIERS), $.sized_type_specifier)), gap);
+          const size = seq(typedefSize(), gap);
           const sizes = repeat(size);
           const base = seq(field('type', choice(...unsizedTypes())), gap);
           const keyword = seq('typedef', gap);
@@ -6656,6 +6658,10 @@ function typeDefinitionRule($, allowPrefixMarkers) {
       ';'
     )
   );
+}
+
+function typedefSize() {
+  return field('type', alias(choice(...SIZED_TYPE_MODIFIERS), sym('sized_type_specifier')));
 }
 
 function typedefGap() {
