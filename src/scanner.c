@@ -579,7 +579,7 @@ static bool scan_conditional_marker(EmptyDirectives *state, TSLexer *lexer, cons
     const ConditionalMacroSymbols symbols = {
         .ifdef = CONDITIONAL_MARKER_IFDEF, .ifndef = CONDITIONAL_MARKER_IFNDEF,
         .leading_ifdef = LEADING_CONDITIONAL_MARKER_IFDEF, .leading_ifndef = LEADING_CONDITIONAL_MARKER_IFNDEF,
-        .skip_empty = empty_directives_skip, .empty_context = state,
+        .skip_empty = empty_directives_skip, .empty_context = state, .directives = state,
     };
     bool escaped = false;
     if (!conditional_macro_condition(lexer, &symbols, &escaped)) goto fallback;

@@ -75,7 +75,7 @@ Generate derived parsers with the CLI version recorded in `Cargo.lock` and use t
 
 Both `type_definition` and `_statement_type_definition` wrap their specifiers and declarators in dynamic precedence.
 To change the terminator in both contexts, override `_type_definition_declarators`. Its sequence ends with a literal
-semicolon. For example, `($, original) => seq(...original.members.slice(0, -1), choice(';', 'END_TYPE'))` adds
+semicolon. For example, `($, original) => seq(...original.members.slice(0, -1), choice(';', 'end_type'))` adds
 a second terminator. To reuse a head without its terminator, omit the final member there and use the inherited
 `type_definition` and `_statement_type_definition` as separate heads. Supply the terminator in each enclosing
 rule and adapt conflicts that reference the new heads.
@@ -104,7 +104,7 @@ When `_raw_argument_boundary` is valid, bypass `scan_extras`: the inherited extr
 In other states, dispatch to `scan_extras` first when the scanner is ready and only extras, conditional markers,
 `_trailing_object_declaration_start`, or external directive tokens are valid. Otherwise check null-directive consumption before directive-body tokens,
 then reject external scans at `empty_directives_at_line_end` unless `PREPROC_NEWLINE` is valid. Pass `empty_directives_skip` and its state through `ConditionalMacroSymbols.skip_empty` and
-`empty_context` so declaration lookahead ignores null directives without moving the opening token's range.
+`empty_context` so declaration lookahead ignores null directives without moving the opening token’s range. Set `directives` to that state so a qualifier guard can see branch boundaries beyond intervening directives.
 Keep preprocessor argument/newline handling ahead of annotation lookahead. Append `_unterminated_raw_arg` and `_raw_argument_boundary` after `preproc_directive`. Port `scan_argument_bounds`: where `scan_raw_boundary_end` accepts the position, it emits `_preproc_newline` whenever that newline or any directive argument token is valid, before dispatching `scan_recorded_directive_argument`, so every parse branch ends the malformed macro at its boundary. At the start of error recovery, dispatch `scan_recorded_directive_argument`, then emit `_preproc_newline` where `scan_raw_boundary_end` accepts the position. Pass the corresponding invalid-argument and boundary symbols and the valid text argument symbol, using zero for unavailable tokens. The fact pass records these spans only for an unclosed raw string in a `#define` replacement list: the scanner splits that token at its opening quote and consumes the recorded source range before the missing closing quote. Recovery can include unfinished comment text before a following directive. Include the boundary token in the body-token fast path.
 Append `_guarded_else_if`, `_guarded_else_ifdef`, and `_guarded_else_ifndef` after `_raw_argument_boundary`, keep them in
 `mergeableExternals`, and port the conditional lookahead in `scan_hash_directive`. It emits these tokens for a
