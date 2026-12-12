@@ -143,7 +143,7 @@ static ConditionalMacroPrefix conditional_macro_prefix(TSLexer *lexer, const Con
 }
 
 static ConditionalMacroPrefix conditional_macro_prefix_kind(const ConditionalMacroSymbols *symbols, const MacroName *name, const char *word) {
-    if (name->ascii && (strcmp(word, pragma_word) == 0 || strcmp(word, "typedef") == 0)) return CONDITIONAL_MODIFIER;
+    if (name->ascii && strcmp(word, pragma_word) == 0) return CONDITIONAL_MODIFIER;
     if (!name->ascii) return CONDITIONAL_ALIAS;
     unsigned categories = macro_keyword_categories(word);
     if (!(categories & WORD_KEYWORD)) {
