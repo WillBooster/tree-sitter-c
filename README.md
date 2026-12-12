@@ -106,9 +106,10 @@ Append `_gnu_raw_string_body` and `_raw_macro_type_tail` in their inherited enum
 A derived grammar overriding `raw_string_literal` can keep its own body scanner, but must retain the inherited enum slots.
 Port `_conditional_marker_ifdef`, `_conditional_marker_ifndef`, `_leading_conditional_marker_ifdef`, and
 `_leading_conditional_marker_ifndef` with `scan_conditional_macro_after_keyword`. Require `empty_directives_at_start` at the opening
-`#` before this dispatch, including after skipped whitespace. The leading pair checks a following type prefix;
-when both contexts are valid, choose the leading role if its type proof succeeds, otherwise use the valid
-post-type role. Each token consumes only its opening directive keyword; the directive body, closing directive and following prefix are lookahead. Keep this dispatch ahead of
+`#` before this dispatch, including after skipped whitespace. When both contexts are valid, prefer the leading
+role if a type prefix follows or if a guarded single-word qualifier precedes another directive. In the latter
+case, let `_leading_conditional_macro_specifier` consume intervening nonconditional directives before the type.
+Otherwise use the valid post-type role. Each token consumes only its opening directive keyword; the directive body, closing directive and following prefix are lookahead. Keep this dispatch ahead of
 the function-annotation guards and fall back to the inherited directive token when the marker proof fails.
 The hidden `_function_attribute_start`, `_post_type_function_attribute_start`,
 `_post_type_function_attribute_suffix`, and `_braced_function_attribute_start` guards look ahead before the ordinary
@@ -228,17 +229,18 @@ overriding declaration or declarator behavior.
 
 Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier or a single-word type qualifier,
 followed by `#endif` and a declaration prefix. Comments, blank lines and line splices in trivia are accepted.
-Leading markers require a builtin type, or a type alias followed by another identifier or `*`; declaration
-modifiers alone do not establish a type. The scanner recognizes grouped modifiers, pragma operators and bracket attributes while locating the type.
+A leading marker normally requires a builtin type or a type alias followed by another identifier or `*`.
+A guarded qualifier can also precede a directive, as in a guarded `const` followed by `#line` and a type.
+Other declaration modifiers alone do not establish a type. The scanner recognizes grouped modifiers, pragma operators and bracket attributes while locating the type.
 Balanced attribute arguments can contain compound literals and aggregate declarations.
-EOF, another directive and adjacent marker blocks retain ordinary preprocessor parsing. The scanner does not infer whether a conditional identifier expands to a type or annotation.
+At EOF or when another directive follows a guarded bare identifier, the scanner leaves the group to ordinary preprocessor parsing. The scanner does not infer whether a conditional identifier expands to a type or annotation.
 
 Normal and old-style pointer declarators and typedef type prefixes also accept conditional markers. Post-type
 markers use `_conditional_declaration` and `_conditional_function_definition`; adapt these header rules when
 overriding declarations or function definitions. The conditional remains a direct `preproc_ifdef` child of its annotated declaration or pointer,
 with its physical directive range. Tag-only declarations retain their top-level tag node without inventing a
 declarator. The marker identifier has the ordinary `macro_specifier.name` field. A containing function or field starts at its first annotation.
-Other conditional forms, multiple-marker bodies, adjacent marker blocks and implicit-int prefixes need separate annotation support.
+After a post-type guard, declarations and function definitions accept further modifiers and directive-only groups. Multiple-marker bodies and implicit-int prefixes need separate annotation support.
 
 At file scope, a locally defined function-like macro whose complete replacement consists of GNU attributes can annotate a single uninitialized object. For example, with `#define ATTR(tag) __attribute__((unused))`, the declarations `ATTR(tag) int x;`, `int ATTR(tag) x;` and `int x ATTR(tag);` retain both the annotation and the declarator `x`. Typedef declarations use a separate rule and can interpret the same call as a macro type or function declarator. With an initializer, a leading call can detach and a later call can become the declarator. In a comma-separated declaration, a leading call can appear as a separate header invocation, and a call after the type or final declarator can produce an error. A bare object-like attribute macro after a declarator can be read as the declarator itself. Macro return types retain structured operands, including nested calls. Balanced token arguments preserve the written range when operands use preprocessing syntax. Macro arguments made up of adjacent identifiers and calls retain the individual identifiers, nested call expressions and intervening comments. Derived scanners that implement these paths must recognize `_literal_attribute_arg` in the C grammar's external-token order. The `_line_marker_block_start` guard also lets a function body retain a call statement enclosed by two standalone uppercase markers.
 

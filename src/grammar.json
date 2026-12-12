@@ -17775,8 +17775,17 @@
             "type": "SEQ",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "_conditional_macro_specifier"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_conditional_macro_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_leading_conditional_macro_specifier"
+                  }
+                ]
               },
               {
                 "type": "REPEAT",
@@ -20892,6 +20901,10 @@
         {
           "type": "SYMBOL",
           "name": "_conditional_macro_specifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_leading_conditional_macro_specifier"
         },
         {
           "type": "ALIAS",

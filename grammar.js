@@ -3626,7 +3626,7 @@ module.exports = Object.assign(
             $._declaration_specifiers,
             repeat1(
               seq(
-                $._conditional_macro_specifier,
+                choice($._conditional_macro_specifier, $._leading_conditional_macro_specifier),
                 repeat(choice($._non_macro_declaration_modifiers, $._declaration_directive))
               )
             )
@@ -3830,6 +3830,7 @@ module.exports = Object.assign(
             typedefModifier(),
             $._nonconditional_directive,
             $._conditional_macro_specifier,
+            $._leading_conditional_macro_specifier,
             ...conditionalForms('typedef')
           ),
         _typedef_base: () => typedefBase(),
