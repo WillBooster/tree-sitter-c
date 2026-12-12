@@ -5445,6 +5445,10 @@
       "required": false,
       "types": [
         {
+          "type": "attribute_specifier",
+          "named": true
+        },
+        {
           "type": "preproc_call",
           "named": true
         },

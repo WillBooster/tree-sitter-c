@@ -369,6 +369,18 @@ module.exports = Object.assign(
         [$._statement_type_definition, $._interleaved_typedef_type, $.type_specifier, $._sized_bit_int_specifier],
         [$._statement_type_definition, $.type_specifier],
         [$._statement_type_definition, $._interleaved_typedef_type, $.type_specifier, $.sized_type_specifier],
+        [
+          $._evidenced_attribute_specs,
+          $.type_definition,
+          $._annotation_type_specifier,
+          $._interleaved_typedef_type,
+          $.type_specifier,
+        ],
+        [$._evidenced_attribute_specs, $.type_definition, $._interleaved_typedef_type],
+        [$.type_definition, $._annotation_type_specifier, $._interleaved_typedef_type, $.type_specifier],
+        [$.type_definition, $._interleaved_typedef_type, $.type_specifier],
+        [$._statement_type_definition, $._annotation_type_specifier, $._interleaved_typedef_type, $.type_specifier],
+        [$._statement_type_definition, $._interleaved_typedef_type, $.type_specifier],
         [$._interleaved_typedef_type],
         [
           $._statement_type_definition,
@@ -3641,17 +3653,17 @@ module.exports = Object.assign(
           ),
         _interleaved_typedef_type: ($) => {
           const modifier = choice(...SIZED_TYPE_MODIFIERS);
-          const qualifiers = repeat($.type_qualifier);
-          const modifiers = repeat(seq(qualifiers, modifier));
+          const gap = repeat(choice($.type_qualifier, $.attribute_specifier, $._nonconditional_directive));
+          const modifiers = repeat(seq(gap, modifier));
           const base = field('type', choice($.primitive_type, $.bit_int_specifier));
-          const typedef = seq(qualifiers, 'typedef', repeat(choice($.type_qualifier, $._nonconditional_directive)));
+          const typedef = seq(gap, 'typedef', gap);
           return choice(
-            seq(optional(seq(modifier, modifiers, qualifiers)), base, modifiers, typedef, modifier, modifiers),
+            seq(optional(seq(modifier, modifiers, gap)), base, modifiers, typedef, modifier, modifiers),
             seq(
               modifier,
               modifiers,
               typedef,
-              choice(seq(base, modifiers), seq(modifier, modifiers, optional(seq(qualifiers, base, modifiers))))
+              choice(seq(base, modifiers), seq(modifier, modifiers, optional(seq(gap, base, modifiers))))
             )
           );
         },
@@ -6503,7 +6515,7 @@ function typeDefinitionRule($, allowPrefixMarkers) {
     choice(
       seq('typedef', $._type_definition_type),
       seq(field('type', $._non_identifier_type_specifier), modifiers, 'typedef', modifiers),
-      seq(field('type', alias($._interleaved_typedef_type, $.sized_type_specifier)), repeat($.type_qualifier))
+      seq(field('type', alias($._interleaved_typedef_type, $.sized_type_specifier)), modifiers)
     ),
     $._type_definition_declarators,
     // A marker after a built-in type outranks a trailing annotation, as `FAR` in `typedef char FAR charf;`.
