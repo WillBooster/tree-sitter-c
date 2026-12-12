@@ -429,13 +429,30 @@ module.exports = Object.assign(
         ],
         [$._header_extra_token_keyword, $._typedef_keyword],
         [$._typedef_keyword],
+        [$._typedef_marker, $._declaration_modifiers],
+        [
+          $.declaration,
+          $._macro_only_declaration,
+          $._macro_declaration_specifiers,
+          $._prefixed_typedef_specifiers,
+          $._declaration_modifiers,
+          $._guarded_type_specifiers,
+          $._statement_empty_declaration,
+          $._macro_object_declaration,
+        ],
+        [
+          $.declaration,
+          $._macro_declaration_specifiers,
+          $._prefixed_typedef_specifiers,
+          $._declaration_modifiers,
+          $._statement_empty_declaration,
+          $._macro_object_declaration,
+        ],
         [$._confirmed_type, $._pre_typedef_type, $.expression, $.macro_specifier],
-        [$._statement_type_definition, $.type_specifier],
-        [$._statement_type_definition, $._typedef_specifiers, $.type_specifier],
+        [$._all_typedef_specifiers, $.type_specifier],
+        [$._all_typedef_specifiers, $._typedef_specifiers, $.type_specifier],
         [$._literal_attribute_name, $._visible_annotation_name, $._declarator],
-        [$.type_definition, $._typedef_specifiers, $.type_specifier],
-        [$.type_definition, $.type_specifier],
-        [$.type_definition, $._typedef_specifiers, $._guarded_macro_type_specifier, $.type_specifier],
+        [$._all_typedef_specifiers, $._typedef_specifiers, $._guarded_macro_type_specifier, $.type_specifier],
         [$._standalone_header_marker, $._table_marker_name, $._confirmed_type, $._pre_typedef_type, $.macro_specifier],
         [$._standalone_header_marker, $._confirmed_type, $._pre_typedef_type, $.type_specifier, $.macro_specifier],
         [$._standalone_header_marker, $._confirmed_type, $._pre_typedef_type, $.macro_specifier],
@@ -485,14 +502,6 @@ module.exports = Object.assign(
         [$._typedef_specifiers, $.storage_class_specifier, $.type_specifier, $.expression],
         [$._confirmed_type, $._pre_typedef_type, $.type_specifier],
         [
-          $._statement_type_definition,
-          $._macro_declaration_specifiers,
-          $._statement_declaration_modifiers,
-          $.case_statement,
-          $._case_body_attributed_statement,
-          $._case_label_attributes,
-        ],
-        [
           $._header_bracket_base,
           $._annotation_type_specifier,
           $._pre_typedef_type,
@@ -529,16 +538,9 @@ module.exports = Object.assign(
           $.expression,
           $.macro_specifier,
         ],
-        [
-          $._statement_type_definition,
-          $._macro_declaration_specifiers,
-          $._statement_declaration_modifiers,
-          $._single_case_statement,
-          $._single_attributed_statement,
-        ],
         [$._pre_typedef_type, $.expression],
         [
-          $._statement_type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_declaration_specifiers,
           $._statement_declaration_modifiers,
           $._case_body_attributed_statement,
@@ -546,20 +548,20 @@ module.exports = Object.assign(
         ],
         [
           $._statement_declaration,
-          $._statement_type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_declaration_specifiers,
           $._statement_declaration_modifiers,
         ],
         [
           $._statement_declaration,
-          $._statement_type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_declaration_specifiers,
           $._statement_declaration_modifiers,
           $._statement_empty_declaration,
           $._macro_object_declaration,
         ],
         [
-          $._statement_type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_declaration_specifiers,
           $._statement_declaration_modifiers,
           $.attributed_statement,
@@ -585,17 +587,22 @@ module.exports = Object.assign(
         [$._confirmed_type, $._annotation_type_specifier, $._pre_typedef_type, $.type_specifier],
         [$._confirmed_type, $._annotation_type_specifier, $._pre_typedef_type, $.type_specifier, $.expression],
         [$._typedef_marker],
-        [$.type_definition, $._macro_declaration_specifiers, $._declaration_modifiers],
-        [$.type_definition, $._macro_declaration_specifiers, $._declaration_modifiers, $._guarded_type_specifiers],
+        [$._prefixed_typedef_specifiers, $._macro_declaration_specifiers, $._declaration_modifiers],
         [
-          $.function_definition,
-          $.type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_declaration_specifiers,
           $._declaration_modifiers,
           $._guarded_type_specifiers,
         ],
         [
-          $.type_definition,
+          $.function_definition,
+          $._prefixed_typedef_specifiers,
+          $._macro_declaration_specifiers,
+          $._declaration_modifiers,
+          $._guarded_type_specifiers,
+        ],
+        [
+          $._prefixed_typedef_specifiers,
           $._macro_declaration_specifiers,
           $._declaration_modifiers,
           $._guarded_type_specifiers,
@@ -603,7 +610,7 @@ module.exports = Object.assign(
           $.case_statement,
         ],
         [
-          $.type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_declaration_specifiers,
           $._declaration_modifiers,
           $._empty_declaration,
@@ -611,14 +618,14 @@ module.exports = Object.assign(
           $._macro_object_declaration,
         ],
         [
-          $.type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_only_declaration,
           $._macro_declaration_specifiers,
           $._declaration_modifiers,
           $._guarded_type_specifiers,
         ],
         [
-          $.type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_only_declaration,
           $._macro_declaration_specifiers,
           $._declaration_modifiers,
@@ -628,7 +635,7 @@ module.exports = Object.assign(
           $._macro_object_declaration,
         ],
         [
-          $.type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_only_declaration,
           $._macro_declaration_specifiers,
           $._declaration_modifiers,
@@ -644,21 +651,21 @@ module.exports = Object.assign(
           $._macro_object_declaration,
         ],
         [
-          $.type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_declaration_specifiers,
           $._declaration_modifiers,
           $._statement_empty_declaration,
           $._macro_object_declaration,
         ],
-        [$._statement_type_definition, $._macro_declaration_specifiers, $._statement_declaration_modifiers],
+        [$._prefixed_typedef_specifiers, $._macro_declaration_specifiers, $._statement_declaration_modifiers],
         [
-          $._statement_type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_declaration_specifiers,
           $._statement_declaration_modifiers,
           $._guarded_type_specifiers,
         ],
         [
-          $._statement_type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_declaration_specifiers,
           $._statement_declaration_modifiers,
           $._guarded_type_specifiers,
@@ -666,21 +673,21 @@ module.exports = Object.assign(
           $.case_statement,
         ],
         [
-          $._statement_type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_declaration_specifiers,
           $._statement_declaration_modifiers,
           $._statement_empty_declaration,
           $._macro_object_declaration,
         ],
         [
-          $._statement_type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_only_declaration,
           $._macro_declaration_specifiers,
           $._statement_declaration_modifiers,
           $._guarded_type_specifiers,
         ],
         [
-          $._statement_type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_only_declaration,
           $._macro_declaration_specifiers,
           $._statement_declaration_modifiers,
@@ -696,7 +703,7 @@ module.exports = Object.assign(
           $._macro_object_declaration,
         ],
         [
-          $._statement_type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_declaration_specifiers,
           $._statement_declaration_modifiers,
           $._guarded_type_specifiers,
@@ -706,14 +713,6 @@ module.exports = Object.assign(
         [
           $._macro_declaration_specifiers,
           $._statement_declaration_modifiers,
-          $._single_case_statement,
-          $._single_attributed_statement,
-        ],
-        [
-          $._statement_type_definition,
-          $._macro_declaration_specifiers,
-          $._statement_declaration_modifiers,
-          $._guarded_type_specifiers,
           $._single_case_statement,
           $._single_attributed_statement,
         ],
@@ -761,7 +760,6 @@ module.exports = Object.assign(
           $._case_label_attributes,
         ],
         [
-          $._statement_type_definition,
           $._macro_declaration_specifiers,
           $._statement_declaration_modifiers,
           $._guarded_type_specifiers,
@@ -770,14 +768,11 @@ module.exports = Object.assign(
           $._case_label_attributes,
         ],
         [
+          $.function_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_declaration_specifiers,
-          $._statement_declaration_modifiers,
-          $._guarded_type_specifiers,
-          $.case_statement,
-          $._case_body_attributed_statement,
-          $._case_label_attributes,
+          $._declaration_modifiers,
         ],
-        [$.function_definition, $.type_definition, $._macro_declaration_specifiers, $._declaration_modifiers],
         [$.function_definition, $._typedef_gap_item],
         [$._standalone_header_marker, $._table_marker_name, $.macro_specifier],
         [$.declaration, $.union_specifier],
@@ -1677,12 +1672,12 @@ module.exports = Object.assign(
         [$._macro_return_type, $.type_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
         [
           $.declaration,
-          $.type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_declaration_specifiers,
           $._declaration_modifiers,
           $._guarded_type_specifiers,
         ],
-        [$.declaration, $.type_definition, $._macro_declaration_specifiers, $._declaration_modifiers],
+        [$.declaration, $._prefixed_typedef_specifiers, $._macro_declaration_specifiers, $._declaration_modifiers],
         [$.function_definition, $._macro_declaration_specifiers, $._declaration_modifiers],
         [
           $.function_definition,
@@ -1722,7 +1717,7 @@ module.exports = Object.assign(
         [sym('_declaration_modifiers'), sym('_statement_empty_declaration'), sym('_macro_object_declaration')],
         [
           sym('_statement_declaration'),
-          sym('_statement_type_definition'),
+          sym('_prefixed_typedef_specifiers'),
           sym('_macro_only_declaration'),
           sym('_macro_declaration_specifiers'),
           sym('_statement_declaration_modifiers'),
@@ -1741,24 +1736,6 @@ module.exports = Object.assign(
           sym('_macro_declaration_specifiers'),
           sym('_statement_declaration_modifiers'),
           sym('_guarded_type_specifiers'),
-          sym('_statement_empty_declaration'),
-          sym('_macro_object_declaration'),
-        ],
-        [
-          sym('declaration'),
-          sym('type_definition'),
-          sym('_macro_only_declaration'),
-          sym('_macro_declaration_specifiers'),
-          sym('_declaration_modifiers'),
-          sym('_guarded_type_specifiers'),
-          sym('_statement_empty_declaration'),
-          sym('_macro_object_declaration'),
-        ],
-        [
-          sym('declaration'),
-          sym('type_definition'),
-          sym('_macro_declaration_specifiers'),
-          sym('_declaration_modifiers'),
           sym('_statement_empty_declaration'),
           sym('_macro_object_declaration'),
         ],
@@ -1830,10 +1807,10 @@ module.exports = Object.assign(
         [sym('_bare_post_type_markers'), $.type_specifier],
         [sym('_parameter_post_type_marker'), $.type_specifier],
         [$._declaration_modifiers, $._empty_declaration],
-        [$.type_definition, $._declaration_modifiers, $._empty_declaration],
+        [$._prefixed_typedef_specifiers, $._declaration_modifiers, $._empty_declaration],
         [
           $._statement_declaration,
-          $._statement_type_definition,
+          $._prefixed_typedef_specifiers,
           $._macro_only_declaration,
           $._macro_declaration_specifiers,
           $._statement_declaration_modifiers,
@@ -1977,7 +1954,7 @@ module.exports = Object.assign(
         [$._implicit_parameter_list, $.parameter_list],
         [$._implicit_parameter_list, $.type_specifier],
         [$.va_arg_expression, $.expression],
-        [$.type_definition, $._declaration_modifiers],
+        [$._prefixed_typedef_specifiers, $._declaration_modifiers],
         [$._statement_declaration_modifiers, $._statement_empty_declaration],
         [$.declaration, $.storage_class_specifier],
         [$._statement_declaration, $.storage_class_specifier],
@@ -2043,7 +2020,7 @@ module.exports = Object.assign(
           sym('_statement_empty_declaration'),
         ],
         [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_statement_empty_declaration')],
-        [sym('_statement_type_definition'), sym('_statement_declaration_modifiers')],
+        [sym('_prefixed_typedef_specifiers'), sym('_statement_declaration_modifiers')],
         [sym('_declaration_specifiers')],
       ],
 
@@ -3390,6 +3367,28 @@ module.exports = Object.assign(
         _typedef_keyword: () => seq('typedef', typedefGap()),
         _typedef_marker: ($) => seq($.macro_specifier, typedefGap()),
         _typedef_size: () => seq(typedefSize(), typedefGap()),
+        _prefixed_typedef_specifiers: ($) =>
+          seq(
+            choice(typedefModifier(), $.macro_specifier),
+            typedefGap(),
+            repeat($._typedef_marker),
+            $._all_typedef_specifiers
+          ),
+        _all_typedef_specifiers: ($) =>
+          choice(
+            $._typedef_specifiers,
+            seq(
+              field('type', choice($._confirmed_type, $.macro_type_specifier)),
+              typedefGap(),
+              repeat1(
+                choice(
+                  $._typedef_marker,
+                  seq(prec.dynamic(2, alias($._visible_annotation_call, $.call_expression)), typedefGap())
+                )
+              ),
+              $._typedef_keyword
+            )
+          ),
         _typedef_specifiers: ($) => {
           const gap = typedefGap();
           const size = $._typedef_size;
@@ -6279,27 +6278,14 @@ function initDeclaratorRule($, declaratorField) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_typedef_specifiers' | '_type_definition_declarators'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_prefixed_typedef_specifiers' | '_all_typedef_specifiers' | '_typedef_specifiers' | '_type_definition_declarators'>} $
  * @param {boolean} allowBareMarkedType
  */
 function typeDefinitionRule($, allowBareMarkedType) {
-  const leading = choice(typedefModifier(), $.macro_specifier);
-  const marked = seq(
-    field('type', choice(sym('_confirmed_type'), sym('macro_type_specifier'))),
-    typedefGap(),
-    repeat1(
-      choice(
-        sym('_typedef_marker'),
-        seq(prec.dynamic(2, alias(sym('_visible_annotation_call'), sym('call_expression'))), typedefGap())
-      )
-    ),
-    sym('_typedef_keyword')
-  );
-  const specifiers = choice($._typedef_specifiers, marked);
   return prec.dynamic(
     1,
     seq(
-      choice(allowBareMarkedType ? specifiers : $._typedef_specifiers, seq(leading, typedefMarkedGap(), specifiers)),
+      choice(allowBareMarkedType ? $._all_typedef_specifiers : $._typedef_specifiers, $._prefixed_typedef_specifiers),
       $._type_definition_declarators
     )
   );
@@ -6311,10 +6297,6 @@ function typedefBase() {
 
 function typedefSize() {
   return field('type', alias(choice(...SIZED_TYPE_MODIFIERS), sym('sized_type_specifier')));
-}
-
-function typedefMarkedGap() {
-  return repeat(choice(sym('_typedef_gap_item'), sym('macro_specifier')));
 }
 
 function typedefGap() {
