@@ -366,6 +366,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._typedef_continuation, $.sized_type_specifier],
+        [$._typedef_continuation, $.primitive_type],
         [$._confirmed_type, $._header_extra_token_keyword, $._pre_typedef_type],
         [$._confirmed_type, $._header_extra_token_keyword, $._pre_typedef_type, $.expression],
         [
@@ -553,7 +555,6 @@ module.exports = Object.assign(
         [sym('preproc_if_in_typedef'), sym('_parameter_if')],
         [sym('preproc_ifdef_in_typedef'), sym('_parameter_if')],
         [sym('sized_type_specifier'), sym('_explicit_macro_type_argument')],
-        [sym('_typedef_specifiers'), sym('primitive_type')],
         [sym('_bare_post_type_markers'), sym('_typedef_base'), sym('type_specifier')],
         [
           sym('_evidenced_attribute_specs'),
@@ -3464,14 +3465,8 @@ module.exports = Object.assign(
             $._typedef_specifiers,
             seq(field('type', $._confirmed_type), typedefGap(), repeat1($._typedef_marker), $._typedef_keyword)
           ),
-        _typedef_specifiers: ($) => {
-          const gap = typedefGap();
-          const size = $._typedef_size;
-          const markers = repeat($._typedef_marker);
-          const sizesAndMarkers = repeat(choice($._typedef_marker, size));
-          const base = seq($._typedef_base, gap);
-          const keyword = $._typedef_keyword;
-          const continuation = prec.dynamic(
+        _typedef_continuation: ($) =>
+          prec.dynamic(
             1,
             seq(
               field(
@@ -3481,9 +3476,17 @@ module.exports = Object.assign(
                   $.bit_int_specifier
                 )
               ),
-              gap
+              typedefGap()
             )
-          );
+          ),
+        _typedef_specifiers: ($) => {
+          const gap = typedefGap();
+          const size = $._typedef_size;
+          const markers = repeat($._typedef_marker);
+          const sizesAndMarkers = repeat(choice($._typedef_marker, size));
+          const base = seq($._typedef_base, gap);
+          const keyword = $._typedef_keyword;
+          const continuation = $._typedef_continuation;
           /** @param {import('@willbooster/web-tree-sitter/dsl').Rule} identifier */
           const named = (identifier) =>
             field('type', choice(identifier, prec.dynamic(-1, alias('thread_local', sym('type_identifier')))));
