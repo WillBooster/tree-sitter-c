@@ -840,7 +840,6 @@ module.exports = Object.assign(
           $._table_function_name,
           $._known_suffix_marker,
         ],
-        [$._standalone_header_marker, $._table_marker_name],
         [$._after_empty_marker_call],
         [$._standalone_header_marker, $._table_marker_name, $.type_specifier, $.macro_specifier],
         [
