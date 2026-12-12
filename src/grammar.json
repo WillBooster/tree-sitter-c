@@ -19195,30 +19195,6 @@
           {
             "type": "SYMBOL",
             "name": "_type_definition_declarators"
-          },
-          {
-            "type": "REPEAT",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "attribute_specifier"
-                },
-                {
-                  "type": "PREC_DYNAMIC",
-                  "value": -1,
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "macro_specifier"
-                  }
-                }
-              ]
-            }
-          },
-          {
-            "type": "STRING",
-            "value": ";"
           }
         ]
       }
@@ -19290,30 +19266,6 @@
           {
             "type": "SYMBOL",
             "name": "_type_definition_declarators"
-          },
-          {
-            "type": "REPEAT",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "attribute_specifier"
-                },
-                {
-                  "type": "PREC_DYNAMIC",
-                  "value": -1,
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "macro_specifier"
-                  }
-                }
-              ]
-            }
-          },
-          {
-            "type": "STRING",
-            "value": ";"
           }
         ]
       }
@@ -20909,8 +20861,37 @@
           "type": "FIELD",
           "name": "type",
           "content": {
-            "type": "SYMBOL",
-            "name": "primitive_type"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "struct_specifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "union_specifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "enum_specifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "typeof_specifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "bit_int_specifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "atomic_type_specifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "primitive_type"
+              }
+            ]
           }
         },
         {
@@ -21556,24 +21537,53 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_role_typedef_item"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_role_typedef_item"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": ","
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_role_typedef_item"
+                  }
+                ]
+              }
+            }
+          ]
         },
         {
           "type": "REPEAT",
           "content": {
-            "type": "SEQ",
+            "type": "CHOICE",
             "members": [
               {
-                "type": "STRING",
-                "value": ","
+                "type": "SYMBOL",
+                "name": "attribute_specifier"
               },
               {
-                "type": "SYMBOL",
-                "name": "_role_typedef_item"
+                "type": "PREC_DYNAMIC",
+                "value": -1,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "macro_specifier"
+                }
               }
             ]
           }
+        },
+        {
+          "type": "STRING",
+          "value": ";"
         }
       ]
     },

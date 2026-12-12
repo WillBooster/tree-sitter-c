@@ -3787,8 +3787,7 @@ module.exports = Object.assign(
         _known_annotation_type_specifier: ($) => $._non_identifier_type_specifier,
 
         ...preprocIf('_in_typedef', () => sym('_typedef_branch_item')),
-        _typedef_branch_item: ($) =>
-          choice($._typedef_gap_item, typedefSize(), field('type', $.primitive_type), $.macro_specifier),
+        _typedef_branch_item: ($) => choice($._typedef_gap_item, typedefSize(), typedefBase(), $.macro_specifier),
         _typedef_gap_item: ($) =>
           choice(
             typedefModifier(),
@@ -3801,7 +3800,7 @@ module.exports = Object.assign(
           const gap = typedefGap();
           const size = $._typedef_size;
           const sizes = repeat(size);
-          const base = seq(field('type', choice(...unsizedTypes())), gap);
+          const base = seq(typedefBase(), gap);
           const keyword = seq('typedef', gap);
           const named = field(
             'type',
@@ -3830,7 +3829,13 @@ module.exports = Object.assign(
           const name = field('type', $._sized_type_identifier);
           return choice(seq(repeat1(size), name), seq(name, repeat1(size)));
         },
-        _type_definition_declarators: () => commaSep1(sym('_role_typedef_item')),
+        _type_definition_declarators: ($) =>
+          seq(
+            commaSep1(sym('_role_typedef_item')),
+            // A marker after a built-in type outranks a trailing annotation, as FAR in typedef char FAR charf.
+            repeat(choice($.attribute_specifier, prec.dynamic(-1, $.macro_specifier))),
+            ';'
+          ),
         _role_typedef_item: ($) => field('declarator', $._type_declarator),
 
         _declaration_modifiers: ($) =>
@@ -6648,7 +6653,7 @@ function initDeclaratorRule($, declaratorField) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | '_typedef_specifiers' | '_type_definition_declarators' | 'attribute_specifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | '_typedef_specifiers' | '_type_definition_declarators'>} $
  * @param {boolean} allowPrefixMarkers
  */
 function typeDefinitionRule($, allowPrefixMarkers) {
@@ -6663,12 +6668,13 @@ function typeDefinitionRule($, allowPrefixMarkers) {
         )
       ),
       $._typedef_specifiers,
-      $._type_definition_declarators,
-      // A marker after a built-in type outranks a trailing annotation, as `FAR` in `typedef char FAR charf;`.
-      repeat(choice($.attribute_specifier, prec.dynamic(-1, $.macro_specifier))),
-      ';'
+      $._type_definition_declarators
     )
   );
+}
+
+function typedefBase() {
+  return field('type', choice(...unsizedTypes()));
 }
 
 function typedefSize() {
