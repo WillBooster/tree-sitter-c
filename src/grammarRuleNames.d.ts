@@ -218,6 +218,7 @@ export type GrammarRuleName =
   | '_initializer_directives'
   | '_initializer_element'
   | '_initializer_sequence'
+  | '_interleaved_typedef_type'
   | '_invalid_raw_argument'
   | '_joined_suffix_callee'
   | '_known_annotation_type_specifier'

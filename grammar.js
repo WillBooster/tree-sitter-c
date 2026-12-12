@@ -363,6 +363,15 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._interleaved_typedef_type, $.sized_type_specifier],
+        [$._header_extra_token_keyword, $._interleaved_typedef_type, $.sized_type_specifier],
+        [
+          $._header_extra_token_keyword,
+          $._interleaved_typedef_type,
+          $.sized_type_specifier,
+          $._sized_bit_int_specifier,
+        ],
+        [$._interleaved_typedef_type, $.sized_type_specifier, $._sized_bit_int_specifier],
         [$.declaration, $.union_specifier],
         [$.union_specifier],
         [$.declaration, $.struct_specifier],
@@ -3570,6 +3579,14 @@ module.exports = Object.assign(
             choice(field('type', $.type_specifier), sym('_bare_post_type_markers')),
             repeat(choice($.type_qualifier, $.attribute_specifier, $.attribute_declaration))
           ),
+        _interleaved_typedef_type: ($) => {
+          const modifier = choice(...SIZED_TYPE_MODIFIERS);
+          const primitive = field('type', $.primitive_type);
+          return choice(
+            seq(primitive, 'typedef', repeat1(modifier)),
+            seq(repeat1(modifier), 'typedef', repeat(modifier), primitive, repeat(modifier))
+          );
+        },
         _type_definition_declarators: () => commaSep1(sym('_role_typedef_item')),
         _role_typedef_item: ($) => field('declarator', $._type_declarator),
 
@@ -6406,7 +6423,7 @@ function initDeclaratorRule($, declaratorField) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | 'type_qualifier' | '_type_definition_type' | '_type_definition_declarators' | 'attribute_specifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | 'type_qualifier' | '_type_definition_type' | '_type_definition_declarators' | 'attribute_specifier' | '_non_identifier_type_specifier' | '_interleaved_typedef_type' | 'sized_type_specifier'>} $
  * @param {boolean} allowPrefixMarkers
  */
 function typeDefinitionRule($, allowPrefixMarkers) {
@@ -6414,8 +6431,11 @@ function typeDefinitionRule($, allowPrefixMarkers) {
     optional(sym('_extension_prefix')),
     ...(allowPrefixMarkers ? [repeat(choice($.macro_specifier, $._leading_conditional_macro_specifier))] : []),
     repeat($.type_qualifier),
-    'typedef',
-    $._type_definition_type,
+    choice(
+      seq('typedef', $._type_definition_type),
+      seq(field('type', $._non_identifier_type_specifier), 'typedef'),
+      field('type', alias($._interleaved_typedef_type, $.sized_type_specifier))
+    ),
     $._type_definition_declarators,
     // A marker after a built-in type outranks a trailing annotation, as `FAR` in `typedef char FAR charf;`.
     repeat(choice($.attribute_specifier, prec.dynamic(-1, $.macro_specifier))),

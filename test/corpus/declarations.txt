@@ -1464,3 +1464,36 @@ __extension__ struct S { int x; };
       (field_declaration
         (primitive_type)
         (field_identifier)))))
+
+============================
+Interleaved typedef specifiers
+============================
+
+int typedef unsigned X;
+unsigned typedef long int Y;
+_Atomic(int) typedef AtomicInt;
+X value;
+AtomicInt atomic_value;
+
+---
+
+(translation_unit
+  (type_definition
+    (sized_type_specifier
+      (primitive_type))
+    (type_identifier))
+  (type_definition
+    (sized_type_specifier
+      (primitive_type))
+    (type_identifier))
+  (type_definition
+    (atomic_type_specifier
+      (type_descriptor
+        (primitive_type)))
+    (type_identifier))
+  (declaration
+    (type_identifier)
+    (identifier))
+  (declaration
+    (type_identifier)
+    (identifier)))
