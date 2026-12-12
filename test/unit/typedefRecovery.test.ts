@@ -103,7 +103,7 @@ FFI_AVAILABLE_APPLE_2019 FFI_API void ffi_raw_to_ptrarray (ffi_cif *cif, ffi_raw
 __declspec(align(8))
 #endif
 typedef struct {
-} ffi_closure
+} ffi_closure;
 #endif
 #endif
 #endif
@@ -119,7 +119,7 @@ typedef struct {
       expect(alignment.text).toBe('#ifdef _MSC_VER\n__declspec(align(8))\n#endif');
       const definition = alignment.parent!.namedChildren.find((node) => node.type === 'type_definition')!;
       expect(definition?.childForFieldName('declarator')?.text).toBe('ffi_closure');
-      expect(definition?.text).toBe('typedef struct {\n} ffi_closure');
+      expect(definition?.text).toBe('typedef struct {\n} ffi_closure;');
       expect(alignment.descendantsOfType('ms_declspec_modifier').map((node) => node.text)).toEqual([
         '__declspec(align(8))',
       ]);

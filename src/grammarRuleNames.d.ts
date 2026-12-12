@@ -153,6 +153,7 @@ export type GrammarRuleName =
   | '_guarded_init_declarator'
   | '_guarded_initialized_declarator'
   | '_guarded_macro_type_specifier'
+  | '_guarded_specifier'
   | '_guarded_type_specifier'
   | '_guarded_type_specifiers'
   | '_header_annotations'

@@ -20807,6 +20807,19 @@
         ]
       }
     },
+    "_guarded_specifier": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "storage_class_specifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "macro_specifier"
+        }
+      ]
+    },
     "_typedef_branch_item": {
       "type": "CHOICE",
       "members": [
@@ -20862,7 +20875,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "macro_specifier"
+          "name": "_guarded_specifier"
         }
       ]
     },
@@ -49936,7 +49949,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "macro_specifier"
+              "name": "_guarded_specifier"
             }
           ]
         },
@@ -49994,7 +50007,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "macro_specifier"
+              "name": "_guarded_specifier"
             }
           ]
         },
@@ -51338,10 +51351,6 @@
       "_known_suffix_name"
     ],
     [
-      "_known_suffix_macro",
-      "_known_suffix_call"
-    ],
-    [
       "_table_marker_name",
       "_table_function_name",
       "_known_suffix_marker",
@@ -51600,11 +51609,6 @@
     ],
     [
       "_literal_attribute_name",
-      "_header_macro_name",
-      "_macro_object_call"
-    ],
-    [
-      "_literal_attribute_name",
       "_visible_return_name",
       "type_specifier",
       "_macro_type_name"
@@ -51621,17 +51625,6 @@
       "_literal_attribute_name",
       "_declarator",
       "macro_specifier"
-    ],
-    [
-      "_evidenced_attribute_specs",
-      "_evidenced_attribute_declarator",
-      "_evidenced_attribute_definition",
-      "type_specifier"
-    ],
-    [
-      "_evidenced_attribute_specs",
-      "_evidenced_attribute_declarator",
-      "type_specifier"
     ],
     [
       "_evidenced_attribute_specs",
@@ -51746,12 +51739,6 @@
       "_after_empty_marker_call"
     ],
     [
-      "_standalone_header_marker",
-      "_table_marker_name",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
       "_header_macro_name",
       "type_specifier",
       "expression",
@@ -51806,15 +51793,6 @@
     ],
     [
       "_table_marker_name",
-      "_table_terminated_name",
-      "_table_function_name",
-      "_header_macro_name",
-      "type_specifier",
-      "expression",
-      "_macro_type_name"
-    ],
-    [
-      "_table_marker_name",
       "_annotation_type_specifier",
       "type_specifier",
       "macro_specifier"
@@ -51822,43 +51800,6 @@
     [
       "_table_marker_name",
       "expression"
-    ],
-    [
-      "_table_marker_name",
-      "_table_terminated_name",
-      "_table_function_name"
-    ],
-    [
-      "_confirmed_type",
-      "_parameter_annotation_type",
-      "_known_post_type_name",
-      "_later_macro_call_expression"
-    ],
-    [
-      "_confirmed_parameter_macro_case_type",
-      "_parameter_macro_case_type",
-      "_known_post_type_name",
-      "_later_macro_call_expression"
-    ],
-    [
-      "_confirmed_type",
-      "_known_post_type_name",
-      "_later_macro_call_expression"
-    ],
-    [
-      "_confirmed_parameter_macro_case_type",
-      "_known_post_type_name",
-      "_later_macro_call_expression"
-    ],
-    [
-      "_parameter_annotation_type",
-      "_known_post_type_name",
-      "_later_macro_call_expression"
-    ],
-    [
-      "_parameter_macro_case_type",
-      "_known_post_type_name",
-      "_later_macro_call_expression"
     ],
     [
       "_abstract_pointer_annotation_group"
@@ -51873,64 +51814,9 @@
       "_typed_initialized_macro_call"
     ],
     [
-      "_known_header_macro_name",
-      "_terminated_header_macro_name",
-      "_header_run_name",
-      "_standalone_header_marker",
-      "_table_terminated_name",
-      "_table_function_name",
-      "_header_raw_name",
-      "_header_macro_name",
-      "_header_split_name",
       "type_specifier",
       "expression",
       "_typed_initialized_macro_call",
-      "_empty_type_macro",
-      "_macro_type_name"
-    ],
-    [
-      "_header_keyword_evidence",
-      "_header_bracket_base",
-      "type_specifier",
-      "expression",
-      "_typed_initialized_macro_call",
-      "_empty_type_macro",
-      "_macro_type_name"
-    ],
-    [
-      "type_specifier",
-      "expression",
-      "_typed_initialized_macro_call",
-      "_empty_type_macro",
-      "_macro_type_name"
-    ],
-    [
-      "_known_header_macro_name",
-      "_terminated_header_macro_name",
-      "_header_run_name",
-      "_table_terminated_name",
-      "_table_function_name",
-      "_header_raw_name",
-      "_header_macro_name",
-      "_header_split_name",
-      "type_specifier",
-      "expression",
-      "_typed_initialized_macro_call",
-      "_empty_type_macro",
-      "_macro_type_name"
-    ],
-    [
-      "_known_header_macro_name",
-      "_terminated_header_macro_name",
-      "_header_run_name",
-      "_standalone_header_marker",
-      "_table_terminated_name",
-      "_table_function_name",
-      "_header_raw_name",
-      "_header_macro_name",
-      "_header_split_name",
-      "type_specifier",
-      "expression",
       "_empty_type_macro",
       "_macro_type_name"
     ],
@@ -51944,12 +51830,6 @@
       "macro_specifier"
     ],
     [
-      "_table_terminated_name",
-      "_table_function_name",
-      "type_specifier",
-      "_macro_type_name"
-    ],
-    [
       "_table_marker_name",
       "type_specifier",
       "macro_specifier"
@@ -51960,26 +51840,6 @@
     [
       "_table_terminated_name",
       "_table_function_name"
-    ],
-    [
-      "_known_header_macro_name",
-      "_terminated_header_macro_name",
-      "_header_run_name",
-      "_table_terminated_name",
-      "_table_function_name",
-      "_header_raw_name",
-      "_header_macro_name",
-      "_header_split_name",
-      "type_specifier",
-      "expression",
-      "_empty_type_macro",
-      "_macro_type_name"
-    ],
-    [
-      "_known_header_macro_name",
-      "_terminated_header_macro_name",
-      "type_specifier",
-      "_macro_type_name"
     ],
     [
       "_known_header_macro_name",
@@ -52096,24 +51956,8 @@
       "_declaration_modifiers"
     ],
     [
-      "_known_header_macro_name",
-      "_terminated_header_macro_name",
-      "_header_run_name",
-      "_table_terminated_name",
-      "_table_function_name",
-      "_visible_return_name",
-      "_header_macro_name",
-      "_header_split_name"
-    ],
-    [
       "_raw_known_table_name",
       "_visible_table_call"
-    ],
-    [
-      "_known_header_macro_name",
-      "_terminated_header_macro_name",
-      "_header_run_name",
-      "_header_split_name"
     ],
     [
       "_visible_return_name",
@@ -52171,115 +52015,18 @@
     ],
     [
       "_standalone_header_marker",
-      "_header_macro_name",
-      "type_specifier",
-      "_macro_type_name"
-    ],
-    [
-      "_standalone_header_marker",
       "_sized_type_identifier",
       "macro_specifier"
     ],
     [
       "_standalone_header_marker",
-      "type_specifier"
-    ],
-    [
-      "_standalone_header_marker",
-      "_annotation_type_specifier",
-      "type_specifier",
-      "expression",
       "macro_specifier"
-    ],
-    [
-      "_standalone_header_marker",
-      "macro_specifier"
-    ],
-    [
-      "_known_header_macro_name",
-      "_terminated_header_macro_name",
-      "_header_run_name",
-      "_standalone_header_marker",
-      "_header_raw_name",
-      "_header_macro_name",
-      "_header_split_name",
-      "type_specifier",
-      "expression",
-      "_empty_type_macro",
-      "_macro_type_name"
     ],
     [
       "_standalone_header_marker",
       "_annotation_type_specifier",
       "type_specifier",
       "macro_specifier"
-    ],
-    [
-      "_known_post_type_name",
-      "_visible_annotation_name"
-    ],
-    [
-      "_known_post_type_name",
-      "_visible_annotation_name",
-      "_trailing_macro_call_expression"
-    ],
-    [
-      "_known_parameter_initial",
-      "_known_post_type_name",
-      "_visible_annotation_name",
-      "_later_macro_call_expression",
-      "macro_specifier"
-    ],
-    [
-      "_known_parameter_marker",
-      "_known_post_type_name",
-      "_visible_annotation_name",
-      "_later_macro_call_expression",
-      "_macro_case_macro_specifier"
-    ],
-    [
-      "_known_header_macro_name",
-      "_visible_annotation_name",
-      "_declarator",
-      "_leading_macro_call_expression",
-      "type_specifier",
-      "_macro_type_name"
-    ],
-    [
-      "_known_parameter_initial",
-      "_known_post_type_name",
-      "_visible_annotation_name"
-    ],
-    [
-      "_known_parameter_marker",
-      "_known_post_type_name",
-      "_visible_annotation_name"
-    ],
-    [
-      "_visible_annotation_name",
-      "_leading_macro_call_expression",
-      "type_specifier",
-      "_macro_type_name"
-    ],
-    [
-      "_known_header_macro_name",
-      "_visible_annotation_name",
-      "_leading_macro_call_expression"
-    ],
-    [
-      "_known_post_type_name",
-      "_visible_annotation_name",
-      "_later_macro_call_expression"
-    ],
-    [
-      "_known_post_type_name",
-      "_visible_annotation_name",
-      "_later_macro_call_expression",
-      "_macro_case_macro_specifier"
-    ],
-    [
-      "_known_header_macro_name",
-      "_visible_annotation_name"
     ],
     [
       "_known_parameter_call",
@@ -52287,22 +52034,7 @@
       "_marked_parameter_abstract_specifiers"
     ],
     [
-      "_known_header_macro_name",
-      "_visible_annotation_name",
-      "_leading_macro_call_expression",
-      "type_specifier",
-      "_macro_type_name"
-    ],
-    [
       "_abstract_annotation_group"
-    ],
-    [
-      "_known_parameter_initial",
-      "_known_post_type_name"
-    ],
-    [
-      "_known_parameter_marker",
-      "_known_post_type_name"
     ],
     [
       "preproc_elifdef_in_table",
@@ -52355,21 +52087,7 @@
       "_parameter_macro_argument_list"
     ],
     [
-      "_known_header_macro_name",
-      "_header_token_group",
-      "_header_token_call",
-      "_type_name_specifier",
-      "expression",
-      "_macro_type_name"
-    ],
-    [
       "_evidenced_attribute_specs"
-    ],
-    [
-      "_literal_attribute_name",
-      "_known_header_macro_name",
-      "type_specifier",
-      "_macro_type_name"
     ],
     [
       "_macro_return_type",
@@ -52377,25 +52095,7 @@
       "macro_type_specifier"
     ],
     [
-      "_literal_attribute_name",
-      "_known_header_macro_name",
-      "_terminated_header_macro_name",
-      "_header_run_name",
-      "_header_raw_name",
-      "_header_macro_name",
-      "_header_split_name",
-      "type_specifier",
-      "expression",
-      "_empty_type_macro",
-      "_macro_type_name"
-    ],
-    [
       "_header_call_or_markers_ifdef",
-      "_header_preproc_item"
-    ],
-    [
-      "_header_call_or_markers_ifdef",
-      "_header_marker_group",
       "_header_preproc_item"
     ],
     [
@@ -52424,31 +52124,6 @@
       "_parameter_post_type_marker",
       "type_specifier",
       "macro_specifier"
-    ],
-    [
-      "_known_post_type_name",
-      "_later_macro_call_expression",
-      "_macro_case_macro_specifier"
-    ],
-    [
-      "_known_post_type_name",
-      "_trailing_macro_call_expression"
-    ],
-    [
-      "_known_parameter_initial",
-      "_known_post_type_name",
-      "_later_macro_call_expression",
-      "macro_specifier"
-    ],
-    [
-      "_known_parameter_marker",
-      "_known_post_type_name",
-      "_later_macro_call_expression",
-      "_macro_case_macro_specifier"
-    ],
-    [
-      "_known_post_type_name",
-      "_later_macro_call_expression"
     ],
     [
       "_known_parameter_initial",
@@ -52523,16 +52198,6 @@
       "type_specifier"
     ],
     [
-      "_known_parameter_initial",
-      "_later_macro_call_expression",
-      "macro_specifier"
-    ],
-    [
-      "_known_parameter_marker",
-      "_later_macro_call_expression",
-      "_macro_case_macro_specifier"
-    ],
-    [
       "_confirmed_type",
       "_parameter_annotation_type",
       "_known_parameter_initial",
@@ -52597,39 +52262,9 @@
       "_parameter_modifier_group"
     ],
     [
-      "_parameter_annotation_type",
-      "_later_macro_call_expression"
-    ],
-    [
-      "_parameter_macro_case_type",
-      "_later_macro_call_expression"
-    ],
-    [
-      "_confirmed_type",
-      "_later_macro_call_expression"
-    ],
-    [
-      "_confirmed_parameter_macro_case_type",
-      "_later_macro_call_expression"
-    ],
-    [
-      "_confirmed_type",
-      "_parameter_annotation_type",
-      "_later_macro_call_expression"
-    ],
-    [
-      "_confirmed_parameter_macro_case_type",
-      "_parameter_macro_case_type",
-      "_later_macro_call_expression"
-    ],
-    [
       "_known_parameter_initial",
       "_sized_type_identifier",
       "macro_specifier"
-    ],
-    [
-      "_marked_parameter_abstract_specifiers",
-      "sized_type_specifier"
     ],
     [
       "_header_keyword_evidence",
@@ -52644,19 +52279,6 @@
       "type_specifier",
       "_type_name_specifier",
       "expression"
-    ],
-    [
-      "_marked_parameter_specifiers",
-      "sized_type_specifier"
-    ],
-    [
-      "_marked_parameter_specifiers",
-      "type_specifier"
-    ],
-    [
-      "_marked_parameter_specifiers",
-      "type_specifier",
-      "sized_type_specifier"
     ],
     [
       "_confirmed_type",
@@ -52689,24 +52311,7 @@
       "_parameter_annotation_type"
     ],
     [
-      "_known_header_macro_name",
-      "_declarator",
-      "_leading_macro_call_expression",
-      "type_specifier",
-      "_macro_type_name"
-    ],
-    [
-      "_known_header_macro_name",
-      "_leading_macro_call_expression"
-    ],
-    [
       "_marked_parameter_abstract_specifiers"
-    ],
-    [
-      "_known_header_macro_name",
-      "_leading_macro_call_expression",
-      "type_specifier",
-      "_macro_type_name"
     ],
     [
       "_declarator",
@@ -52718,58 +52323,6 @@
       "_parameter_annotation_type",
       "_known_parameter_initial",
       "macro_specifier"
-    ],
-    [
-      "_parameter_annotation_type",
-      "_known_parameter_initial",
-      "_parameter_suffix_plain",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
-      "_parameter_annotation_type",
-      "_known_parameter_initial",
-      "_declarator",
-      "_parameter_suffix_plain",
-      "attributed_declarator",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
-      "_parameter_annotation_type",
-      "_parameter_suffix_plain",
-      "type_specifier"
-    ],
-    [
-      "_parameter_annotation_type",
-      "_declarator",
-      "_parameter_suffix_plain",
-      "attributed_declarator",
-      "type_specifier"
-    ],
-    [
-      "_parameter_annotation_type",
-      "_known_parameter_initial",
-      "_declarator",
-      "attributed_declarator",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
-      "_parameter_annotation_type",
-      "_declarator",
-      "attributed_declarator",
-      "type_specifier"
-    ],
-    [
-      "_parameter_annotation_type",
-      "_known_parameter_initial",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
-      "_parameter_annotation_type",
-      "type_specifier"
     ],
     [
       "_marked_parameter_specifiers",
@@ -52786,45 +52339,7 @@
       "_marked_parameter_abstract_specifiers"
     ],
     [
-      "_parameter_annotation_type",
       "_known_parameter_initial",
-      "_parameter_post_type_marker",
-      "_declarator",
-      "_parameter_declarator",
-      "_parameter_suffix_plain",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
-      "_known_parameter_initial",
-      "_parameter_suffix_plain",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
-      "_known_parameter_initial",
-      "_declarator",
-      "_parameter_suffix_plain",
-      "attributed_declarator",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
-      "_known_parameter_initial",
-      "_declarator",
-      "attributed_declarator",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
-      "_known_parameter_initial",
-      "macro_specifier"
-    ],
-    [
-      "_parameter_annotation_type",
-      "_known_parameter_initial",
-      "_parameter_post_type_marker",
-      "type_specifier",
       "macro_specifier"
     ],
     [
@@ -52840,19 +52355,6 @@
     [
       "_known_parameter_marker",
       "_macro_case_macro_specifier"
-    ],
-    [
-      "_parameter_annotation_type",
-      "_parameter_post_type_marker",
-      "_declarator",
-      "_parameter_declarator",
-      "_parameter_suffix_plain",
-      "type_specifier"
-    ],
-    [
-      "_parameter_annotation_type",
-      "_parameter_post_type_marker",
-      "type_specifier"
     ],
     [
       "_header_named_parameter",
@@ -52896,65 +52398,6 @@
       "_macro_type_name"
     ],
     [
-      "_known_header_macro_name",
-      "_terminated_header_macro_name",
-      "_header_run_name",
-      "_header_raw_name",
-      "_header_macro_name",
-      "_header_split_name",
-      "type_specifier",
-      "expression",
-      "_empty_type_macro",
-      "_macro_type_name"
-    ],
-    [
-      "_header_run_name",
-      "_header_raw_name",
-      "_header_macro_name",
-      "_header_split_name",
-      "type_specifier",
-      "expression",
-      "_macro_type_name"
-    ],
-    [
-      "_header_run_name",
-      "_header_raw_name",
-      "_header_macro_name",
-      "_header_split_name",
-      "type_specifier",
-      "expression",
-      "_empty_type_macro",
-      "_macro_type_name"
-    ],
-    [
-      "_gnu_suffix_body",
-      "function_declarator",
-      "_parameter_function_declarator"
-    ],
-    [
-      "_parameter_pointer_declarator",
-      "pointer_declarator",
-      "_initialized_pointer_declarator"
-    ],
-    [
-      "_parameter_pointer_with_directive",
-      "_parameter_pointer_declarator",
-      "pointer_declarator",
-      "abstract_pointer_declarator",
-      "_initialized_pointer_declarator"
-    ],
-    [
-      "_parameter_pointer_with_directive",
-      "_parameter_pointer_declarator",
-      "pointer_declarator",
-      "_initialized_pointer_declarator"
-    ],
-    [
-      "_declarator",
-      "_parameter_suffix_plain",
-      "macro_specifier"
-    ],
-    [
       "_header_variadic_arguments",
       "_header_following_keyword_arguments"
     ],
@@ -52992,81 +52435,19 @@
       "_parameter_post_type_marker"
     ],
     [
-      "_declarator",
-      "_leading_macro_call_expression",
-      "type_specifier",
-      "_macro_type_name"
-    ],
-    [
-      "_leading_macro_call_expression",
-      "type_specifier",
-      "_macro_type_name"
-    ],
-    [
-      "_parameter_annotation_type",
-      "macro_specifier"
-    ],
-    [
       "_marked_parameter_specifiers"
-    ],
-    [
-      "_declaration_modifiers",
-      "_marked_parameter_specifiers"
-    ],
-    [
-      "_parameter_declaration_specifiers",
-      "_marked_parameter_specifiers"
-    ],
-    [
-      "_parameter_post_type_marker",
-      "_declarator",
-      "_parameter_declarator",
-      "_parameter_suffix_plain",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
-      "_parameter_post_type_marker",
-      "_declarator",
-      "_parameter_declarator",
-      "_parameter_suffix_plain",
-      "type_specifier"
-    ],
-    [
-      "_parameter_declaration_specifiers",
-      "macro_specifier"
-    ],
-    [
-      "_parameter_macro_case_type",
-      "_macro_case_macro_specifier"
     ],
     [
       "_parameter_post_type_marker"
     ],
     [
-      "_declaration_modifiers",
-      "_parameter_declaration_specifiers"
-    ],
-    [
       "_parameter_post_type_marker",
       "type_specifier",
       "macro_specifier"
     ],
     [
-      "_parameter_post_type_marker",
-      "macro_specifier"
-    ],
-    [
       "preproc_if_in_enumerator_directives",
       "_parameter_if"
-    ],
-    [
-      "_parameter_declaration_specifiers",
-      "_parameter_modifier_group"
-    ],
-    [
-      "_declaration_modifiers",
-      "_parameter_modifier_group"
     ],
     [
       "_parameter_modifier_group",
@@ -53081,24 +52462,11 @@
       "_nonconditional_directive"
     ],
     [
-      "_declarator",
-      "_parameter_declarator",
-      "_parameter_suffix_plain",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
       "type_specifier",
       "_sized_type_name",
       "sized_type_specifier"
     ],
     [
-      "_header_token_group",
-      "_header_token_call",
-      "_type_name_specifier",
-      "_macro_type_name"
-    ],
-    [
       "_header_bracket_base",
       "_header_token_call"
     ],
@@ -53106,13 +52474,6 @@
       "_header_bracket_base",
       "_header_other_group",
       "_header_token_call"
-    ],
-    [
-      "_header_bracket_base",
-      "type_specifier",
-      "expression",
-      "_empty_type_macro",
-      "_macro_type_name"
     ],
     [
       "_header_bracket_base",
@@ -53140,14 +52501,6 @@
     [
       "_header_keyword_evidence",
       "_header_bracket_base",
-      "type_specifier",
-      "expression",
-      "_empty_type_macro",
-      "_macro_type_name"
-    ],
-    [
-      "_header_keyword_evidence",
-      "_header_bracket_base",
       "expression"
     ],
     [
@@ -53162,20 +52515,6 @@
       "_header_bracket_base",
       "_header_token_group",
       "_header_token_call",
-      "_type_name_specifier",
-      "expression",
-      "_macro_type_name"
-    ],
-    [
-      "_header_bracket_base",
-      "_header_token_group",
-      "_header_token_call",
-      "_type_name_specifier",
-      "expression",
-      "_macro_type_name"
-    ],
-    [
-      "_header_bracket_base",
       "_type_name_specifier",
       "expression",
       "_macro_type_name"
@@ -53221,14 +52560,6 @@
       "expression"
     ],
     [
-      "_header_raw_name",
-      "_header_macro_name",
-      "_header_split_name",
-      "type_specifier",
-      "expression",
-      "_macro_type_name"
-    ],
-    [
       "_header_following_piece",
       "_header_other_group"
     ],
@@ -53245,12 +52576,6 @@
     [
       "_header_following_piece",
       "_header_token_group"
-    ],
-    [
-      "_header_keyword_evidence",
-      "_header_token_group",
-      "_type_name_specifier",
-      "expression"
     ],
     [
       "_header_following_keyword_arguments",
@@ -53271,10 +52596,6 @@
       "comma_expression"
     ],
     [
-      "_header_keyword_operand",
-      "_type_name_specifier"
-    ],
-    [
       "_header_call_operand",
       "argument_list"
     ],
@@ -53283,31 +52604,12 @@
       "_header_call_operand"
     ],
     [
-      "_header_keyword_operand",
-      "_explicit_macro_type_argument"
-    ],
-    [
       "_header_following_keyword_arguments",
       "argument_list"
     ],
     [
       "_header_keyword_evidence",
-      "_annotation_type_specifier",
-      "type_specifier",
       "expression"
-    ],
-    [
-      "_header_keyword_evidence",
-      "expression"
-    ],
-    [
-      "_header_keyword_evidence",
-      "_type_name_specifier",
-      "expression"
-    ],
-    [
-      "_header_following_keyword_arguments",
-      "_type_name_specifier"
     ],
     [
       "_header_following_keyword_arguments",
@@ -53325,34 +52627,6 @@
     [
       "_parameter_suffix_plain",
       "macro_specifier"
-    ],
-    [
-      "_parameter_suffix_plain",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
-      "_declarator",
-      "_parameter_suffix_plain",
-      "attributed_declarator",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
-      "_declarator",
-      "_parameter_declarator",
-      "_parameter_suffix_plain",
-      "type_specifier"
-    ],
-    [
-      "_parameter_suffix_plain",
-      "type_specifier"
-    ],
-    [
-      "_declarator",
-      "_parameter_suffix_plain",
-      "attributed_declarator",
-      "type_specifier"
     ],
     [
       "_parameter_plain_attributed_suffix"
@@ -53387,16 +52661,6 @@
       "_declarator",
       "_parameter_suffix_plain",
       "attributed_declarator"
-    ],
-    [
-      "_declarator",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
-      "_declarator",
-      "_parameter_declarator",
-      "macro_specifier"
     ],
     [
       "_header_extra_token_keyword",
@@ -53560,36 +52824,6 @@
       "subscript_range_designator"
     ],
     [
-      "_header_raw_name",
-      "_header_macro_name",
-      "type_specifier",
-      "expression",
-      "_macro_type_name"
-    ],
-    [
-      "_header_raw_name",
-      "_header_macro_name",
-      "_header_split_name",
-      "type_specifier",
-      "expression",
-      "_empty_type_macro",
-      "_macro_type_name"
-    ],
-    [
-      "_macro_return_type",
-      "_header_raw_name",
-      "_header_macro_name",
-      "_header_split_name",
-      "type_specifier",
-      "expression",
-      "_empty_type_macro",
-      "_macro_type_name"
-    ],
-    [
-      "_parameter_declarator",
-      "_parameter_attributed_with_directive"
-    ],
-    [
       "_header_following_raw_call",
       "_implicit_function_name"
     ],
@@ -53631,25 +52865,8 @@
       "_parameter_pointer_with_directive"
     ],
     [
-      "_header_macro_name",
-      "type_specifier",
-      "expression",
-      "_macro_type_name"
-    ],
-    [
-      "_header_macro_name",
-      "type_specifier",
-      "expression",
-      "macro_type_specifier"
-    ],
-    [
       "_header_following_keyword_arguments",
       "_header_token_group"
-    ],
-    [
-      "_declarator",
-      "type_specifier",
-      "_macro_type_name"
     ],
     [
       "type_specifier",
@@ -53706,18 +52923,6 @@
     [
       "type_specifier",
       "expression",
-      "_empty_type_macro",
-      "_macro_type_name"
-    ],
-    [
-      "type_specifier",
-      "expression",
-      "_macro_type_name"
-    ],
-    [
-      "_header_following_raw_call",
-      "type_specifier",
-      "expression",
       "_macro_type_name"
     ],
     [
@@ -53732,15 +52937,6 @@
     ],
     [
       "type_specifier",
-      "_macro_type_name"
-    ],
-    [
-      "_macro_return_type",
-      "_header_macro_name",
-      "_header_split_name",
-      "type_specifier",
-      "expression",
-      "_empty_type_macro",
       "_macro_type_name"
     ],
     [
@@ -53790,24 +52986,6 @@
       "subscript_range_designator"
     ],
     [
-      "_parameter_declarator",
-      "_parameter_declarator_with_directive",
-      "_parameter_array_with_directive"
-    ],
-    [
-      "_parameter_declarator_with_directive",
-      "_parameter_array_with_directive"
-    ],
-    [
-      "_parameter_function_with_directive",
-      "_parameter_function_declarator"
-    ],
-    [
-      "_declarator",
-      "_parameter_declarator",
-      "attributed_declarator"
-    ],
-    [
       "_parameter_pointer_with_directive",
       "_parameter_pointer_declarator",
       "abstract_pointer_declarator"
@@ -53819,10 +52997,6 @@
     [
       "_parameter_declarator",
       "_parameter_declarator_with_directive"
-    ],
-    [
-      "_parameter_declarator",
-      "_parameter_array_with_directive"
     ],
     [
       "_parameter_pointer_with_directive"
@@ -53864,25 +53038,6 @@
       "_header_brace_group",
       "compound_statement",
       "initializer_list"
-    ],
-    [
-      "_header_following_raw_call",
-      "type_specifier",
-      "expression",
-      "macro_type_specifier"
-    ],
-    [
-      "_header_extra_token_keyword",
-      "atomic_type_specifier"
-    ],
-    [
-      "_header_extra_token_keyword",
-      "attribute_specifier"
-    ],
-    [
-      "_header_extra_token_keyword",
-      "_type_name_specifier",
-      "macro_type_specifier"
     ],
     [
       "_header_extra_token_keyword",
@@ -54202,12 +53357,6 @@
       "macro_specifier"
     ],
     [
-      "_annotation_type_specifier",
-      "type_specifier",
-      "_type_name_specifier",
-      "macro_specifier"
-    ],
-    [
       "_header_token_group",
       "_annotation_type_specifier",
       "type_specifier",
@@ -54218,27 +53367,12 @@
     [
       "_header_token_group",
       "macro_specifier"
-    ],
-    [
-      "_header_token_group",
-      "_header_token_call",
-      "type_specifier",
-      "_type_name_specifier",
-      "expression",
-      "macro_type_specifier"
     ],
     [
       "_header_token_group",
       "_bare_post_type_markers",
       "type_specifier",
       "_macro_initialized_declaration"
-    ],
-    [
-      "_annotation_type_specifier",
-      "type_specifier",
-      "_type_name_specifier",
-      "_sized_type_name",
-      "sized_type_specifier"
     ],
     [
       "type_specifier",
@@ -54268,12 +53402,6 @@
       "_annotation_type_specifier",
       "type_specifier",
       "_type_name_specifier"
-    ],
-    [
-      "_annotation_type_specifier",
-      "type_specifier",
-      "_type_name_specifier",
-      "expression"
     ],
     [
       "_header_other_group",
@@ -54319,12 +53447,6 @@
       "_guarded_type_specifiers"
     ],
     [
-      "function_definition",
-      "_macro_only_declaration",
-      "_macro_declaration_specifiers",
-      "_guarded_type_specifiers"
-    ],
-    [
       "_parameter_pointer_with_directive",
       "_parameter_pointer_declarator",
       "pointer_declarator",
@@ -54339,31 +53461,8 @@
       "_parameter_pointer_declarator"
     ],
     [
-      "_declarator",
-      "_parameter_declarator",
-      "_later_macro_call_expression",
-      "macro_specifier"
-    ],
-    [
       "_parameter_declarator",
       "type_specifier"
-    ],
-    [
-      "_declarator",
-      "_parameter_declarator",
-      "type_specifier"
-    ],
-    [
-      "_declarator",
-      "_parameter_declarator",
-      "type_specifier",
-      "macro_type_specifier"
-    ],
-    [
-      "_declarator",
-      "_parameter_declarator",
-      "_leading_macro_call_expression",
-      "macro_specifier"
     ],
     [
       "_declarator",
@@ -54410,15 +53509,6 @@
     ],
     [
       "_header_macro_name",
-      "type_specifier",
-      "macro_type_specifier"
-    ],
-    [
-      "_header_macro_name",
-      "_macro_object_call"
-    ],
-    [
-      "_header_macro_name",
       "_type_name_specifier",
       "expression"
     ],
@@ -54427,34 +53517,8 @@
       "_implicit_function_name"
     ],
     [
-      "_macro_return_type",
-      "_header_macro_name",
-      "_header_split_name",
-      "type_specifier",
-      "expression",
-      "_empty_type_macro",
-      "macro_type_specifier"
-    ],
-    [
-      "_header_token_group",
-      "_raw_string_type_argument"
-    ],
-    [
-      "_header_token_group",
-      "_header_token_call",
-      "_type_name_specifier",
-      "macro_type_specifier"
-    ],
-    [
       "_header_token_group",
       "_header_token_call"
-    ],
-    [
-      "_header_token_group",
-      "_header_token_call",
-      "_type_name_specifier",
-      "expression",
-      "macro_type_specifier"
     ],
     [
       "_header_token_group",
@@ -54511,10 +53575,6 @@
       "macro_type_specifier"
     ],
     [
-      "_header_explicit_function_definition",
-      "_initialized_declarator"
-    ],
-    [
       "declaration",
       "type_definition",
       "_macro_declaration_specifiers",
@@ -54533,10 +53593,6 @@
       "_declaration_modifiers"
     ],
     [
-      "_implicit_function_name",
-      "_macro_object_call"
-    ],
-    [
       "function_definition",
       "_macro_declaration_specifiers",
       "_declaration_modifiers",
@@ -54549,11 +53605,6 @@
     ],
     [
       "parameter_declaration"
-    ],
-    [
-      "_implicit_function_name",
-      "_type_name_specifier",
-      "expression"
     ],
     [
       "_statement_declaration_declarator",
@@ -54610,10 +53661,6 @@
       "_ordinary_item"
     ],
     [
-      "_statement_function_declarator_with_directives",
-      "_statement_ordinary_item"
-    ],
-    [
       "_statement_function_definition",
       "_statement_ordinary_item"
     ],
@@ -54624,14 +53671,6 @@
     [
       "_conditional_function_definition",
       "_ordinary_item"
-    ],
-    [
-      "preproc_argument_list",
-      "_raw_string_type_argument"
-    ],
-    [
-      "_preproc_expression",
-      "_type_name_specifier"
     ],
     [
       "preproc_argument_list",
@@ -54651,30 +53690,11 @@
       "_macro_attribute_argument_list"
     ],
     [
-      "_macro_declaration_specifiers",
-      "_declaration_modifiers",
-      "_guarded_type_specifiers",
-      "_file_attributed_statement",
-      "case_statement"
-    ],
-    [
-      "_statement_type_definition",
       "_statement_declaration_modifiers",
       "_statement_empty_declaration",
       "_macro_object_declaration"
     ],
     [
-      "_statement_declaration_modifiers",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
-    ],
-    [
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
-    ],
-    [
-      "type_definition",
-      "_declaration_modifiers",
       "_statement_empty_declaration",
       "_macro_object_declaration"
     ],
@@ -54690,14 +53710,6 @@
       "_macro_declaration_specifiers",
       "_statement_declaration_modifiers",
       "_guarded_type_specifiers",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
-    ],
-    [
-      "_statement_declaration",
-      "_statement_type_definition",
-      "_macro_declaration_specifiers",
-      "_statement_declaration_modifiers",
       "_statement_empty_declaration",
       "_macro_object_declaration"
     ],
@@ -54847,12 +53859,6 @@
       "_explicit_macro_type_argument"
     ],
     [
-      "type_specifier",
-      "expression",
-      "_empty_type_macro",
-      "macro_type_specifier"
-    ],
-    [
       "_type_name_specifier",
       "_explicit_macro_type_argument"
     ],
@@ -54874,9 +53880,6 @@
     [
       "_gnu_suffix_body",
       "function_declarator"
-    ],
-    [
-      "_braced_macro_function_declarator"
     ],
     [
       "macro_specifier",
@@ -54995,12 +53998,6 @@
     [
       "type_specifier",
       "_type_name_specifier",
-      "expression",
-      "macro_type_specifier"
-    ],
-    [
-      "type_specifier",
-      "_type_name_specifier",
       "_sized_type_name",
       "sized_type_specifier"
     ],
@@ -55042,10 +54039,6 @@
     [
       "_braced_macro_attribute_argument_list",
       "_variadic_macro_type_specifier"
-    ],
-    [
-      "_braced_macro_attribute_argument_list",
-      "macro_type_specifier"
     ],
     [
       "_annotation_type_specifier",
@@ -55190,28 +54183,12 @@
       "_guarded_type_specifiers"
     ],
     [
-      "_macro_attribute_specifier",
-      "type_specifier",
-      "macro_type_specifier"
-    ],
-    [
       "type_specifier",
       "macro_type_specifier",
       "_variadic_macro_type_specifier"
     ],
     [
       "_macro_declaration_specifiers"
-    ],
-    [
-      "_macro_attribute_argument_list",
-      "macro_type_specifier"
-    ],
-    [
-      "_macro_attribute_specifier",
-      "_braced_leading_macro_attribute_specifier",
-      "type_specifier",
-      "macro_type_specifier",
-      "_variadic_macro_type_specifier"
     ],
     [
       "declaration",
@@ -55262,11 +54239,6 @@
     ],
     [
       "_type_name_specifier",
-      "expression",
-      "macro_type_specifier"
-    ],
-    [
-      "_type_name_specifier",
       "macro_type_specifier"
     ],
     [
@@ -55303,15 +54275,6 @@
       "_enum_underlying_type"
     ],
     [
-      "type_specifier",
-      "_sized_type_identifier",
-      "macro_specifier"
-    ],
-    [
-      "type_specifier",
-      "_sized_type_identifier"
-    ],
-    [
       "_sized_type_identifier",
       "macro_specifier"
     ],
@@ -55330,12 +54293,6 @@
     [
       "macro_specifier",
       "_declarator"
-    ],
-    [
-      "macro_specifier",
-      "_declarator",
-      "attributed_declarator",
-      "type_specifier"
     ],
     [
       "macro_specifier",
@@ -55404,19 +54361,6 @@
       "macro_type_specifier"
     ],
     [
-      "_header_macro_name",
-      "_implicit_function_name",
-      "type_specifier",
-      "expression",
-      "_empty_type_macro",
-      "macro_type_specifier"
-    ],
-    [
-      "_implicit_function_name",
-      "type_specifier",
-      "macro_type_specifier"
-    ],
-    [
       "_old_style_parameter",
       "_last_old_style_parameter",
       "_declaration_modifiers"
@@ -55469,11 +54413,6 @@
       "type_specifier",
       "expression",
       "macro_specifier"
-    ],
-    [
-      "type_specifier",
-      "expression",
-      "macro_type_specifier"
     ],
     [
       "type_specifier",
@@ -55574,11 +54513,6 @@
       "macro_specifier"
     ],
     [
-      "_parameter_pointer_declarator",
-      "pointer_declarator",
-      "abstract_pointer_declarator"
-    ],
-    [
       "_parameter_declarator",
       "macro_specifier"
     ],
@@ -55626,11 +54560,6 @@
       "_declarator"
     ],
     [
-      "attributed_declarator",
-      "_declarator",
-      "type_specifier"
-    ],
-    [
       "attributed_field_declarator"
     ],
     [
@@ -55665,11 +54594,6 @@
       "_known_annotation_type_specifier",
       "type_specifier",
       "sized_type_specifier"
-    ],
-    [
-      "_annotation_type_specifier",
-      "_macro_attribute_suffix",
-      "macro_type_specifier"
     ],
     [
       "_annotation_type_specifier",
