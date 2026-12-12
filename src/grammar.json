@@ -51320,19 +51320,6 @@
       "_sized_bit_int_specifier"
     ],
     [
-      "_evidenced_attribute_specs",
-      "_typedef_gap_item"
-    ],
-    [
-      "_typedef_gap_item",
-      "sized_type_specifier"
-    ],
-    [
-      "_evidenced_attribute_specs",
-      "_typedef_gap_item",
-      "sized_type_specifier"
-    ],
-    [
       "_typedef_gap_item",
       "_guarded_type_specifiers"
     ],
@@ -51391,30 +51378,6 @@
       "_sized_bit_int_specifier"
     ],
     [
-      "_evidenced_attribute_specs",
-      "_annotation_type_specifier",
-      "_typedef_specifiers",
-      "type_specifier"
-    ],
-    [
-      "_evidenced_attribute_specs",
-      "_annotation_type_specifier",
-      "_typedef_specifiers",
-      "type_specifier",
-      "sized_type_specifier"
-    ],
-    [
-      "_typedef_specifiers",
-      "type_specifier"
-    ],
-    [
-      "_evidenced_attribute_specs",
-      "_annotation_type_specifier",
-      "_typedef_specifiers",
-      "type_specifier",
-      "_sized_bit_int_specifier"
-    ],
-    [
       "_typedef_specifiers"
     ],
     [
@@ -51428,33 +51391,6 @@
     [
       "_typedef_specifiers",
       "macro_specifier"
-    ],
-    [
-      "_annotation_type_specifier",
-      "_typedef_specifiers",
-      "type_specifier"
-    ],
-    [
-      "_annotation_type_specifier",
-      "_typedef_specifiers",
-      "type_specifier",
-      "sized_type_specifier"
-    ],
-    [
-      "_annotation_type_specifier",
-      "_typedef_specifiers",
-      "type_specifier",
-      "_sized_bit_int_specifier"
-    ],
-    [
-      "_typedef_specifiers",
-      "type_specifier",
-      "sized_type_specifier"
-    ],
-    [
-      "_typedef_specifiers",
-      "type_specifier",
-      "_sized_bit_int_specifier"
     ],
     [
       "_typedef_sized_identifier"
