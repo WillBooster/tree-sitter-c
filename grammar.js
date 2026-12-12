@@ -375,7 +375,6 @@ module.exports = Object.assign(
           $._interleaved_typedef_type,
           $.type_specifier,
         ],
-        [$._evidenced_attribute_specs, $.type_definition, $._interleaved_typedef_type],
         [$.type_definition, $._annotation_type_specifier, $._interleaved_typedef_type, $.type_specifier],
         [$.type_definition, $._interleaved_typedef_type, $.type_specifier],
         [$._statement_type_definition, $._annotation_type_specifier, $._interleaved_typedef_type, $.type_specifier],
@@ -445,8 +444,6 @@ module.exports = Object.assign(
           $._statement_empty_declaration,
           $._macro_object_declaration,
         ],
-        [$.type_definition, $._guarded_type_specifiers],
-        [$.function_definition, $.type_definition, $._guarded_type_specifiers],
         [$._statement_type_definition, $._macro_declaration_specifiers, $._statement_declaration_modifiers],
         [
           $._statement_type_definition,
@@ -554,6 +551,33 @@ module.exports = Object.assign(
           $._statement_empty_declaration,
           $._macro_object_declaration,
         ],
+        [
+          $._macro_declaration_specifiers,
+          $._statement_declaration_modifiers,
+          $.case_statement,
+          $._case_body_attributed_statement,
+          $._case_label_attributes,
+        ],
+        [
+          $._statement_type_definition,
+          $._macro_declaration_specifiers,
+          $._statement_declaration_modifiers,
+          $._guarded_type_specifiers,
+          $.case_statement,
+          $._case_body_attributed_statement,
+          $._case_label_attributes,
+        ],
+        [
+          $._macro_declaration_specifiers,
+          $._statement_declaration_modifiers,
+          $._guarded_type_specifiers,
+          $.case_statement,
+          $._case_body_attributed_statement,
+          $._case_label_attributes,
+        ],
+        [$.function_definition, $.type_definition, $._macro_declaration_specifiers, $._declaration_modifiers],
+        [$.function_definition, $._typedef_gap_item],
+        [$._standalone_header_marker, $._table_marker_name, $.macro_specifier],
         [$._interleaved_typedef_type],
         [
           $._statement_type_definition,
@@ -573,7 +597,6 @@ module.exports = Object.assign(
         [$.type_definition, $._interleaved_typedef_type, $.type_specifier, $._sized_bit_int_specifier],
         [$.type_definition, $.type_specifier],
         [$.type_definition, $._interleaved_typedef_type, $.type_specifier, $.sized_type_specifier],
-        [$._evidenced_attribute_specs, $.type_definition],
         [
           $.type_definition,
           $._annotation_type_specifier,
@@ -589,8 +612,6 @@ module.exports = Object.assign(
           $.type_specifier,
           $.sized_type_specifier,
         ],
-        [$._evidenced_attribute_specs, $.type_definition, $._interleaved_typedef_type, $.sized_type_specifier],
-        [$.type_definition, $._interleaved_typedef_type, $.sized_type_specifier],
         [
           $._evidenced_attribute_specs,
           $.type_definition,
@@ -3230,9 +3251,8 @@ module.exports = Object.assign(
           choice(
             alias($._statement_function_definition, $.function_definition),
             $.linkage_specification,
-            alias($._statement_declaration, $.declaration),
+            blockDeclaration(),
             $.statement,
-            alias($._statement_type_definition, $.type_definition),
             $._statement_empty_declaration
           ),
 
@@ -3819,10 +3839,11 @@ module.exports = Object.assign(
         _annotation_type_specifier: ($) => choice($._non_identifier_type_specifier, $._type_identifier),
         _known_annotation_type_specifier: ($) => $._non_identifier_type_specifier,
 
-        _typedef_gap_item: () => choice(typedefModifier(), sym('_nonconditional_directive')),
+        _typedef_gap_item: ($) =>
+          choice(typedefModifier(), $._nonconditional_directive, $._conditional_macro_specifier),
         _type_definition_type: ($) =>
           seq(
-            repeat(choice($.type_qualifier, $.macro_specifier, $._leading_conditional_macro_specifier)),
+            repeat(choice($._typedef_gap_item, $.macro_specifier)),
             choice(field('type', $.type_specifier), sym('_bare_post_type_markers'))
           ),
         _interleaved_typedef_type: ($) => {
@@ -5042,11 +5063,7 @@ module.exports = Object.assign(
           ),
 
         labeled_statement: ($) =>
-          seq(
-            field('label', $._statement_identifier),
-            ':',
-            choice(alias($._statement_declaration, $.declaration), $.statement)
-          ),
+          seq(field('label', $._statement_identifier), ':', choice(blockDeclaration(), $.statement)),
 
         // This is missing binary expressions, others were kept so that macro code can be parsed better and code examples
         _top_level_expression_statement: ($) => seq(optional($._expression_not_binary), ';'),
@@ -5117,21 +5134,9 @@ module.exports = Object.assign(
             )
           ),
         _single_case_body: ($) =>
-          prec.dynamic(
-            1,
-            choice(
-              $._single_statement,
-              alias($._statement_declaration, $.declaration),
-              alias($._statement_type_definition, $.type_definition),
-              ...conditionalForms('single_case')
-            )
-          ),
+          prec.dynamic(1, choice($._single_statement, blockDeclaration(), ...conditionalForms('single_case'))),
         _single_labeled_statement: ($) =>
-          seq(
-            field('label', $._statement_identifier),
-            ':',
-            choice($._single_statement, alias($._statement_declaration, $.declaration))
-          ),
+          seq(field('label', $._statement_identifier), ':', choice($._single_statement, blockDeclaration())),
         _single_attributed_statement: ($) =>
           seq(
             repeat1($.attribute_declaration),
@@ -5153,14 +5158,7 @@ module.exports = Object.assign(
           ),
 
         _case_statement_item: ($) =>
-          prec.dynamic(
-            1,
-            choice(
-              alias($._case_body_statement, $.statement),
-              alias($._statement_declaration, $.declaration),
-              alias($._statement_type_definition, $.type_definition)
-            )
-          ),
+          prec.dynamic(1, choice(alias($._case_body_statement, $.statement), blockDeclaration())),
 
         _case_body_statement: ($) =>
           choice(
@@ -5173,7 +5171,7 @@ module.exports = Object.assign(
           seq(
             field('label', $._statement_identifier),
             ':',
-            choice(alias($._statement_declaration, $.declaration), alias($._case_body_statement, $.statement))
+            choice(blockDeclaration(), alias($._case_body_statement, $.statement))
           ),
         _case_body_attributed_statement: ($) =>
           prec(1, seq(repeat1($.attribute_declaration), alias($._case_body_unattributed_statement, $.statement))),
@@ -6683,17 +6681,14 @@ function typeDefinitionRule($, allowPrefixMarkers) {
   return prec.dynamic(
     1,
     seq(
-      ...(allowPrefixMarkers
-        ? [
-            optional(
-              seq(
-                optional(sym('_extension_prefix')),
-                repeat1(choice($.macro_specifier, $._leading_conditional_macro_specifier))
-              )
-            ),
-          ]
-        : []),
-      optional(seq(typedefModifier(), gap)),
+      optional(
+        seq(
+          allowPrefixMarkers
+            ? choice(typedefModifier(), $.macro_specifier, $._leading_conditional_macro_specifier)
+            : typedefModifier(),
+          allowPrefixMarkers ? repeat(choice(sym('_typedef_gap_item'), $.macro_specifier)) : gap
+        )
+      ),
       choice(
         seq('typedef', $._type_definition_type),
         seq(field('type', choice(...unsizedTypes())), gap, 'typedef'),
@@ -7125,5 +7120,12 @@ function arraySuffix($) {
     repeat(choice($.type_qualifier, 'static', $._nonconditional_directive)),
     optional(seq(field('size', choice($.expression, '*')), repeat($._nonconditional_directive))),
     ']'
+  );
+}
+
+function blockDeclaration() {
+  return choice(
+    alias(sym('_statement_declaration'), sym('declaration')),
+    alias(sym('_statement_type_definition'), sym('type_definition'))
   );
 }
