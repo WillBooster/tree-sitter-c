@@ -401,6 +401,7 @@ export type GrammarRuleName =
   | '_type_name_specifier'
   | '_typed_initialized_macro_call'
   | '_typed_old_style_body'
+  | '_typedef_gap_item'
   | '_unattributed_declarator'
   | '_unattributed_field_declarator'
   | '_unattributed_non_case_statement'

@@ -445,7 +445,6 @@ module.exports = Object.assign(
           $._statement_empty_declaration,
           $._macro_object_declaration,
         ],
-        [$._type_definition_type],
         [$.type_definition, $._guarded_type_specifiers],
         [$.function_definition, $.type_definition, $._guarded_type_specifiers],
         [$._statement_type_definition, $._macro_declaration_specifiers, $._statement_declaration_modifiers],
@@ -530,6 +529,23 @@ module.exports = Object.assign(
           $._guarded_type_specifiers,
           $._case_body_attributed_statement,
         ],
+        [$._typedef_gap_item, $.sized_type_specifier, $._sized_bit_int_specifier],
+        [$._evidenced_attribute_specs, $._typedef_gap_item],
+        [$._typedef_gap_item, $.sized_type_specifier],
+        [$._evidenced_attribute_specs, $._typedef_gap_item, $.sized_type_specifier],
+        [$._typedef_gap_item, $._guarded_type_specifiers],
+        [$.function_definition, $._typedef_gap_item, $._guarded_type_specifiers],
+        [$._macro_declaration_specifiers, $._typedef_gap_item, $._declaration_modifiers],
+        [$._macro_declaration_specifiers, $._typedef_gap_item, $._declaration_modifiers, $._guarded_type_specifiers],
+        [$._typedef_gap_item, $._declaration_modifiers],
+        [$._macro_declaration_specifiers, $._typedef_gap_item, $._statement_declaration_modifiers],
+        [
+          $._macro_declaration_specifiers,
+          $._typedef_gap_item,
+          $._statement_declaration_modifiers,
+          $._guarded_type_specifiers,
+        ],
+        [$._typedef_gap_item, $._statement_declaration_modifiers],
         [$._interleaved_typedef_type],
         [
           $._statement_type_definition,
@@ -3221,7 +3237,8 @@ module.exports = Object.assign(
             $.preproc_call
           ),
 
-        _header_preproc_item: ($) => headerItem($, alias($._header_statement, $.statement)),
+        _header_preproc_item: ($) =>
+          choice(prec(-1, $.ms_declspec_modifier), headerItem($, alias($._header_statement, $.statement))),
 
         // Derived grammars that replace externals still need this lexical fallback. Comment-rich spacing makes the
         // lexer too large for the pinned Node Wasm optimizer; the external scanner handles those forms.
@@ -3794,11 +3811,11 @@ module.exports = Object.assign(
         _annotation_type_specifier: ($) => choice($._non_identifier_type_specifier, $._type_identifier),
         _known_annotation_type_specifier: ($) => $._non_identifier_type_specifier,
 
+        _typedef_gap_item: () => choice(typedefModifier(), sym('_nonconditional_directive'), sym('_extension_prefix')),
         _type_definition_type: ($) =>
           seq(
             repeat(choice($.type_qualifier, $.macro_specifier, $._leading_conditional_macro_specifier)),
-            choice(field('type', $.type_specifier), sym('_bare_post_type_markers')),
-            repeat(choice($.type_qualifier, $.attribute_specifier, $.attribute_declaration))
+            choice(field('type', $.type_specifier), sym('_bare_post_type_markers'))
           ),
         _interleaved_typedef_type: ($) => {
           const gap = typedefGap();
@@ -6655,25 +6672,28 @@ function initDeclaratorRule($, declaratorField) {
  */
 function typeDefinitionRule($, allowPrefixMarkers) {
   const gap = typedefGap();
-  return seq(
-    optional(sym('_extension_prefix')),
-    ...(allowPrefixMarkers ? [repeat(choice($.macro_specifier, $._leading_conditional_macro_specifier))] : []),
-    optional(seq(typedefModifier(), gap)),
-    choice(
-      seq('typedef', $._type_definition_type),
-      seq(field('type', choice(...unsizedTypes())), gap, 'typedef'),
-      field('type', alias($._interleaved_typedef_type, $.sized_type_specifier))
-    ),
-    gap,
-    $._type_definition_declarators,
-    // A marker after a built-in type outranks a trailing annotation, as `FAR` in `typedef char FAR charf;`.
-    repeat(choice($.attribute_specifier, prec.dynamic(-1, $.macro_specifier))),
-    ';'
+  return prec.dynamic(
+    1,
+    seq(
+      optional(sym('_extension_prefix')),
+      ...(allowPrefixMarkers ? [repeat(choice($.macro_specifier, $._leading_conditional_macro_specifier))] : []),
+      optional(seq(typedefModifier(), gap)),
+      choice(
+        seq('typedef', $._type_definition_type),
+        seq(field('type', choice(...unsizedTypes())), gap, 'typedef'),
+        field('type', alias($._interleaved_typedef_type, $.sized_type_specifier))
+      ),
+      gap,
+      $._type_definition_declarators,
+      // A marker after a built-in type outranks a trailing annotation, as `FAR` in `typedef char FAR charf;`.
+      repeat(choice($.attribute_specifier, prec.dynamic(-1, $.macro_specifier))),
+      ';'
+    )
   );
 }
 
 function typedefGap() {
-  return repeat(choice(typedefModifier(), sym('_nonconditional_directive')));
+  return repeat(sym('_typedef_gap_item'));
 }
 
 function typedefModifier() {

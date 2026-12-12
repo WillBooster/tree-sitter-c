@@ -115,7 +115,9 @@ typedef struct {
       const definition = alignment.parent!.namedChildren.find((node) => node.type === 'type_definition')!;
       expect(definition?.childForFieldName('declarator')?.text).toBe('ffi_closure');
       expect(definition?.text).toBe('typedef struct {\n} ffi_closure');
-      expect(tree.rootNode.descendantsOfType('ERROR').map((node) => node.text)).toEqual(['__declspec(align(8))']);
+      expect(alignment.descendantsOfType('ms_declspec_modifier').map((node) => node.text)).toEqual([
+        '__declspec(align(8))',
+      ]);
     } finally {
       tree.delete();
     }
