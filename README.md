@@ -123,6 +123,14 @@ role if a type prefix follows or if a guarded single-word qualifier precedes a n
 Leave closing directives and alternate arms to the surrounding group. Let `_leading_conditional_macro_specifier` consume intervening nonconditional directives before the type.
 Otherwise use the valid post-type role. Each token consumes only its opening directive keyword; the directive body, closing directive and following prefix are lookahead. Keep this dispatch ahead of
 the function-annotation guards and fall back to the inherited directive token when the marker proof fails.
+
+If the scanner already consumed the condition, start at its line end with `bool escaped = false`.
+Call `conditional_macro_next_line(lexer, symbols, &escaped)`, then read a `MacroName` with
+`conditional_macro_word(lexer, &marker, escaped)`. Initialize its `ascii` flag to true and give it a zeroed
+`FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1` byte buffer with the last byte reserved for the terminator.
+On success, return the result of
+`scan_conditional_macro_after_marker(lexer, marker.ascii ? marker.word : NULL, ifdef, symbols, valid_symbols, escaped)`.
+Restore the opening keyword’s end checkpoint with `mark_end_at` after lookahead on either outcome.
 The hidden `_function_attribute_start`, `_post_type_function_attribute_start`,
 `_post_type_function_attribute_suffix`, and `_braced_function_attribute_start` guards look ahead before the ordinary
 identifier token. Keep them outside the name field so identifier leaves and ordinary C lexing retain their shape.
