@@ -68,7 +68,17 @@ static bool conditional_macro_gap(TSLexer *lexer, const ConditionalMacroSymbols 
     if (!conditional_macro_directive(lexer, directive)) return true;
     if (!strcmp(directive, "else") || !strcmp(directive, "endif") || !strncmp(directive, "elif", 4)) return false;
     if (strcmp(directive, "if") && strcmp(directive, "ifdef") && strcmp(directive, "ifndef")) return true;
-    return conditional_macro_condition(lexer, symbols, &escaped) && (lexer->lookahead == '#' ||
+    MacroArgumentWord condition = {0};
+    while (!pragma_eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
+        bool raw = false;
+        MacroArgumentToken token = function_macro_argument_token(lexer, &condition, &raw);
+        if (token == MACRO_ARGUMENT_INVALID) return false;
+        if (token == MACRO_ARGUMENT_PLAIN) {
+            advance_macro_argument_word(&condition, lexer->lookahead);
+            lexer->advance(lexer, false);
+        }
+    }
+    return conditional_macro_next_line(lexer, symbols, &escaped) && (lexer->lookahead == '#' ||
         (conditional_macro_word(lexer, &name, escaped) && name.ascii && (macro_keyword_categories(word) & WORD_TYPE_QUALIFIER) &&
          conditional_macro_next_line(lexer, symbols, &escaped) && conditional_macro_closing(lexer)));
 }
