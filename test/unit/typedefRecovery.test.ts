@@ -15,6 +15,8 @@ test('parses typedefs after an unexpanded header macro', async () => {
       ['struct { int value; } Value;', 'struct { int value; }', 'Value'],
       ['union { int value; } Value;', 'union { int value; }', 'Value'],
       ['int Foo;', 'int', 'Foo'],
+      ['void (Callback)(int);', 'void', '(Callback)(int)'],
+      ['STACK_OF(X509) certs;', 'STACK_OF(X509)', 'certs'],
       ['void (*Fn)(int);', 'void', '(*Fn)(int)'],
       ['unsigned long Wide;', 'unsigned long', 'Wide'],
       ['Existing Alias;', 'Existing', 'Alias'],

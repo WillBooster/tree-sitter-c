@@ -1580,7 +1580,10 @@ Qualified type name before typedef
 ===========================================
 
 typedef int A;
-const A typedef *Pointer;
+__extension__ const A
+#define FEATURE 1
+typedef *Pointer;
+Pointer item;
 
 ---
 
@@ -1591,5 +1594,11 @@ const A typedef *Pointer;
   (type_definition
     (type_qualifier)
     type: (type_identifier)
+    (preproc_def
+      name: (identifier)
+      value: (preproc_arg))
     declarator: (pointer_declarator
-      declarator: (type_identifier))))
+      declarator: (type_identifier)))
+  (declaration
+    type: (type_identifier)
+    declarator: (identifier)))

@@ -426,6 +426,10 @@ module.exports = Object.assign(
         ],
         [$._header_extra_token_keyword, $._typedef_keyword],
         [$._typedef_keyword],
+        [$._typedef_gap_item, $._statement_declaration_specifiers],
+        [$._statement_type_definition, $._typedef_gap_item],
+        [$.type_definition, $._typedef_gap_item],
+        [$._standalone_header_marker, $._table_marker_name, $.type_specifier, $.macro_specifier],
         [$._typedef_marker],
         [$.type_definition, $._macro_declaration_specifiers, $._declaration_modifiers],
         [$.type_definition, $._macro_declaration_specifiers, $._declaration_modifiers, $._guarded_type_specifiers],
@@ -6089,12 +6093,15 @@ function initDeclaratorRule($, declaratorField) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | '_typedef_specifiers' | '_declaration_specifiers' | '_statement_declaration_specifiers' | '_typedef_keyword' | '_type_definition_declarators'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_extension_prefix' | '_nonconditional_directive' | 'macro_specifier' | '_leading_conditional_macro_specifier' | '_typedef_specifiers' | '_declaration_specifiers' | '_statement_declaration_specifiers' | '_typedef_keyword' | '_type_definition_declarators'>} $
  * @param {boolean} allowPrefixMarkers
  */
 function typeDefinitionRule($, allowPrefixMarkers) {
   const leading = choice(typedefModifier(), $._leading_conditional_macro_specifier);
-  const specifiers = allowPrefixMarkers ? $._declaration_specifiers : $._statement_declaration_specifiers;
+  const specifiers = allowPrefixMarkers
+    ? seq(optional($._extension_prefix), $._declaration_specifiers)
+    : $._statement_declaration_specifiers;
+  const directives = seq(choice($._nonconditional_directive, ...conditionalForms('typedef')), typedefGap());
   const prefix = seq(
     allowPrefixMarkers ? choice(leading, $.macro_specifier) : leading,
     allowPrefixMarkers ? typedefMarkedGap() : typedefGap()
@@ -6102,7 +6109,14 @@ function typeDefinitionRule($, allowPrefixMarkers) {
   return prec.dynamic(
     1,
     seq(
-      choice(seq(specifiers, $._typedef_keyword), seq(optional(prefix), $._typedef_specifiers)),
+      choice(
+        // A leading marker (-2) and a parenthesized declarator must outrank a type inferred from that marker.
+        prec.dynamic(
+          PREC.PAREN_DECLARATOR - 3,
+          seq(optional(seq(leading, directives)), specifiers, optional(directives), $._typedef_keyword)
+        ),
+        seq(optional(prefix), $._typedef_specifiers)
+      ),
       $._type_definition_declarators
     )
   );
