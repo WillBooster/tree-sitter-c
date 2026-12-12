@@ -2963,7 +2963,7 @@ module.exports = Object.assign(
             )
           ),
         _header_explicit_function_definition: ($) =>
-          ordinaryFunctionDefinition($, declarationSpecifiers($, true), sym('_function_declarator_with_directives')),
+          ordinaryFunctionDefinition($, $._braced_declaration_specifiers, sym('_function_declarator_with_directives')),
         _header_raw_name: ($) => prec.dynamic(8, $.identifier),
         _header_raw_statement: ($) =>
           prec.dynamic(12, seq(alias($._header_following_raw_call, $.call_expression), ';')),
@@ -3481,11 +3481,15 @@ module.exports = Object.assign(
           choice(
             sym('_shared_signature_definition'),
             seq(
-              declarationSpecifiers($, true),
+              $._braced_declaration_specifiers,
               field('declarator', $._declaration_declarator),
               field('body', sym('_scoped_conditional_body'))
             ),
-            ordinaryFunctionDefinition($, declarationSpecifiers($, true), sym('_function_declarator_with_directives')),
+            ordinaryFunctionDefinition(
+              $,
+              $._braced_declaration_specifiers,
+              sym('_function_declarator_with_directives')
+            ),
             prec.dynamic(
               4,
               seq(
@@ -3542,7 +3546,7 @@ module.exports = Object.assign(
         _statement_function_declarator_with_directives: ($) =>
           declaratorWithDirectives($._statement_declaration_declarator),
         _old_style_function_definition: ($) =>
-          functionDefinitionRule($, functionDefinitionSpecifiers($, declarationSpecifiers($, true)), true),
+          functionDefinitionRule($, functionDefinitionSpecifiers($, $._braced_declaration_specifiers), true),
 
         _old_style_declarator: ($) =>
           field(
@@ -3635,7 +3639,7 @@ module.exports = Object.assign(
             ),
             declarationRule(
               $,
-              choice(declarationSpecifiers($, true), $._guarded_type_specifiers, $._marked_macro_type_specifiers),
+              choice($._braced_declaration_specifiers, $._guarded_type_specifiers, $._marked_macro_type_specifiers),
               $._declaration_modifiers
             ),
             sym('_bare_marker_initializer_declaration')
@@ -3697,7 +3701,7 @@ module.exports = Object.assign(
         _trailing_macro_modified_declaration: ($) =>
           seq(
             sym('_trailing_object_declaration_start'),
-            declarationSpecifiers($, true),
+            $._braced_declaration_specifiers,
             choice(
               seq(
                 field('declarator', $._trailing_macro_object_declarator),
@@ -3845,6 +3849,7 @@ module.exports = Object.assign(
             $.ms_declspec_modifier
           ),
 
+        _braced_declaration_specifiers: ($) => declarationSpecifiers($, true),
         _declaration_specifiers: ($) => declarationSpecifiers($),
         _marked_declaration_specifiers: ($) =>
           seq(optional($._extension_prefix), declarationSpecifiers($, false, true)),
@@ -3967,7 +3972,7 @@ module.exports = Object.assign(
                   repeat($._non_macro_declaration_modifiers)
                 )
               ),
-              declarationSpecifiers($, true),
+              $._braced_declaration_specifiers,
               $._guarded_type_specifiers,
               $._macro_declaration_specifiers,
               seq(
@@ -5523,7 +5528,7 @@ module.exports = Object.assign(
           ),
         _conditional_function_signature: ($) =>
           seq(
-            declarationSpecifiers($, true),
+            $._braced_declaration_specifiers,
             choice(
               field('declarator', alias(sym('_shared_signature_declarator'), $.function_declarator)),
               seq(

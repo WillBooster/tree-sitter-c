@@ -73,6 +73,7 @@ export type GrammarRuleName =
   | '_block_code_item'
   | '_block_directive_item'
   | '_block_item'
+  | '_braced_declaration_specifiers'
   | '_braced_leading_macro_attribute_specifier'
   | '_braced_macro_attribute_argument_list'
   | '_braced_macro_declarator'
