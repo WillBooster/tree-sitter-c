@@ -576,22 +576,23 @@ static bool scan_conditional_marker(EmptyDirectives *state, TSLexer *lexer, cons
     TSLexerCheckpoint end;
     lexer->get_mark_end_checkpoint(lexer, &end);
     const ConditionalMacroSymbols symbols = {
+        .guarded_else = ifdef ? GUARDED_ELSE_IFDEF : GUARDED_ELSE_IFNDEF,
         .ifdef = CONDITIONAL_MARKER_IFDEF, .ifndef = CONDITIONAL_MARKER_IFNDEF,
         .leading_ifdef = LEADING_CONDITIONAL_MARKER_IFDEF, .leading_ifndef = LEADING_CONDITIONAL_MARKER_IFNDEF,
         .skip_empty = empty_directives_skip, .empty_context = state,
     };
-    if (!body_start) {
-        if (scan_conditional_macro_after_keyword(lexer, ifdef, &symbols, valid_symbols)) return true;
-    } else {
-        bool escaped = false;
-        if (conditional_macro_condition(lexer, &symbols, &escaped)) {
-            if (preproc_word(lexer->lookahead, false) || escaped) {
-                if (scan_conditional_macro_after_condition(lexer, ifdef, &symbols, valid_symbols, escaped)) return true;
-            } else if (conditional_content_follows(state, lexer, true)) {
-                lexer->mark_end_at(lexer, body_start);
-                lexer->result_symbol = CONDITIONAL_BODY_START;
-                return true;
-            }
+    bool escaped = false;
+    if (conditional_macro_condition(lexer, &symbols, &escaped)) {
+        if (preproc_word(lexer->lookahead, false) || escaped) {
+            if (scan_conditional_macro_after_condition(lexer, ifdef, &symbols, valid_symbols, escaped)) return true;
+        } else if (!body_start && valid_symbols[symbols.guarded_else] && conditional_content_follows(state, lexer, false)) {
+            lexer->mark_end_at(lexer, &end);
+            lexer->result_symbol = symbols.guarded_else;
+            return true;
+        } else if (body_start && conditional_content_follows(state, lexer, true)) {
+            lexer->mark_end_at(lexer, body_start);
+            lexer->result_symbol = CONDITIONAL_BODY_START;
+            return true;
         }
     }
     lexer->mark_end_at(lexer, &end);

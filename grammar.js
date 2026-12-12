@@ -3782,7 +3782,7 @@ module.exports = Object.assign(
         _annotation_type_specifier: ($) => choice($._non_identifier_type_specifier, $._type_identifier),
         _known_annotation_type_specifier: ($) => $._non_identifier_type_specifier,
 
-        ...preprocIf('_in_typedef', () => choice(typedefModifier(), sym('macro_specifier'))),
+        ...preprocIf('_in_typedef', () => choice(sym('_typedef_gap_item'), sym('macro_specifier'))),
         _typedef_gap_item: ($) =>
           choice(
             typedefModifier(),
@@ -6640,16 +6640,14 @@ function initDeclaratorRule($, declaratorField) {
  * @param {boolean} allowPrefixMarkers
  */
 function typeDefinitionRule($, allowPrefixMarkers) {
-  const gap = typedefGap();
+  const leading = choice(typedefModifier(), $._leading_conditional_macro_specifier);
   return prec.dynamic(
     1,
     seq(
       optional(
         seq(
-          allowPrefixMarkers
-            ? choice(typedefModifier(), $.macro_specifier, $._leading_conditional_macro_specifier)
-            : typedefModifier(),
-          allowPrefixMarkers ? repeat(choice(sym('_typedef_gap_item'), $.macro_specifier)) : gap
+          allowPrefixMarkers ? choice(leading, $.macro_specifier) : leading,
+          allowPrefixMarkers ? repeat(choice(sym('_typedef_gap_item'), $.macro_specifier)) : typedefGap()
         )
       ),
       $._typedef_specifiers,

@@ -19381,34 +19381,39 @@
                         "type": "CHOICE",
                         "members": [
                           {
-                            "type": "SYMBOL",
-                            "name": "_extension_prefix"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "_extension_prefix"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "type_qualifier"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "attribute_specifier"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "attribute_declaration"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "ms_declspec_modifier"
+                              }
+                            ]
                           },
                           {
                             "type": "SYMBOL",
-                            "name": "type_qualifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "attribute_declaration"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "ms_declspec_modifier"
+                            "name": "_leading_conditional_macro_specifier"
                           }
                         ]
                       },
                       {
                         "type": "SYMBOL",
                         "name": "macro_specifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "_leading_conditional_macro_specifier"
                       }
                     ]
                   },
@@ -19486,24 +19491,33 @@
                     "type": "CHOICE",
                     "members": [
                       {
-                        "type": "SYMBOL",
-                        "name": "_extension_prefix"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "_extension_prefix"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "type_qualifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_declaration"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "ms_declspec_modifier"
+                          }
+                        ]
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "type_qualifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "attribute_specifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "attribute_declaration"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "ms_declspec_modifier"
+                        "name": "_leading_conditional_macro_specifier"
                       }
                     ]
                   },
@@ -20768,29 +20782,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_extension_prefix"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "type_qualifier"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "attribute_specifier"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "attribute_declaration"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "ms_declspec_modifier"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_typedef_gap_item"
                 },
                 {
                   "type": "SYMBOL",
@@ -20898,29 +20891,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_extension_prefix"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "type_qualifier"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "attribute_specifier"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "attribute_declaration"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "ms_declspec_modifier"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_typedef_gap_item"
                 },
                 {
                   "type": "SYMBOL",
@@ -21006,29 +20978,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_extension_prefix"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "type_qualifier"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "attribute_specifier"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "attribute_declaration"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "ms_declspec_modifier"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_typedef_gap_item"
                 },
                 {
                   "type": "SYMBOL",
@@ -21081,29 +21032,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_extension_prefix"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "type_qualifier"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "attribute_specifier"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "attribute_declaration"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "ms_declspec_modifier"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_typedef_gap_item"
                 },
                 {
                   "type": "SYMBOL",
@@ -21202,29 +21132,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_extension_prefix"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "type_qualifier"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "attribute_specifier"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "attribute_declaration"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "ms_declspec_modifier"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_typedef_gap_item"
                 },
                 {
                   "type": "SYMBOL",
