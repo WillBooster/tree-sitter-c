@@ -39528,6 +39528,52 @@
         }
       ]
     },
+    "_label_body_item": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_statement_declaration"
+              },
+              "named": true,
+              "value": "declaration"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_statement_type_definition"
+              },
+              "named": true,
+              "value": "type_definition"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "preproc_if_in_statement"
+          },
+          "named": true,
+          "value": "preproc_if"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "preproc_ifdef_in_statement"
+          },
+          "named": true,
+          "value": "preproc_ifdef"
+        }
+      ]
+    },
     "labeled_statement": {
       "type": "PREC_RIGHT",
       "value": 0,
@@ -39553,49 +39599,12 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_statement_declaration"
-                        },
-                        "named": true,
-                        "value": "declaration"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_statement_type_definition"
-                        },
-                        "named": true,
-                        "value": "type_definition"
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "_label_body_item"
                   },
                   {
                     "type": "SYMBOL",
                     "name": "statement"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "preproc_if_in_statement"
-                    },
-                    "named": true,
-                    "value": "preproc_if"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "preproc_ifdef_in_statement"
-                    },
-                    "named": true,
-                    "value": "preproc_ifdef"
                   }
                 ]
               },
@@ -40311,27 +40320,8 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_statement_declaration"
-                        },
-                        "named": true,
-                        "value": "declaration"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_statement_type_definition"
-                        },
-                        "named": true,
-                        "value": "type_definition"
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "_label_body_item"
                   },
                   {
                     "type": "ALIAS",

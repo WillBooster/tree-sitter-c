@@ -4807,14 +4807,8 @@ module.exports = Object.assign(
             $.goto_statement
           ),
 
-        labeled_statement: ($) =>
-          prec.right(
-            seq(
-              field('label', $._statement_identifier),
-              ':',
-              optional(choice(blockDeclaration(), $.statement, ...conditionalForms('statement')))
-            )
-          ),
+        _label_body_item: () => choice(blockDeclaration(), ...conditionalForms('statement')),
+        labeled_statement: ($) => labeledStatement($.statement),
 
         // This is missing binary expressions, others were kept so that macro code can be parsed better and code examples
         _top_level_expression_statement: ($) => seq(optional($._expression_not_binary), ';'),
@@ -4917,14 +4911,7 @@ module.exports = Object.assign(
           ),
         _case_body_unattributed_statement: ($) =>
           choice($._unlabeled_non_case_statement, alias($._case_body_labeled_statement, $.labeled_statement)),
-        _case_body_labeled_statement: ($) =>
-          prec.right(
-            seq(
-              field('label', $._statement_identifier),
-              ':',
-              optional(choice(blockDeclaration(), alias($._case_body_statement, $.statement)))
-            )
-          ),
+        _case_body_labeled_statement: ($) => labeledStatement(alias($._case_body_statement, $.statement)),
         _case_body_attributed_statement: ($) =>
           prec(1, seq(repeat1($.attribute_declaration), alias($._case_body_unattributed_statement, $.statement))),
         _case_label_tail: ($) =>
@@ -6845,6 +6832,13 @@ function arraySuffix($) {
     repeat(choice($.type_qualifier, 'static', $._nonconditional_directive)),
     optional(seq(field('size', choice($.expression, '*')), repeat($._nonconditional_directive))),
     ']'
+  );
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').Rule} statement */
+function labeledStatement(statement) {
+  return prec.right(
+    seq(field('label', sym('_statement_identifier')), ':', optional(choice(sym('_label_body_item'), statement)))
   );
 }
 
