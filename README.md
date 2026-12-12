@@ -72,6 +72,18 @@ For the complete list of scanner inputs, see the grammar's `external-files` in [
 
 A derived grammar that replaces the C scanner must implement each inherited external token in the order its grammar declares. Retain `_old_style_declarations_start`, `_typed_old_style_declarations_start`, and `_old_style_body_semicolon` in the inherited order and port their scanner dispatch for old-style function definitions.
 Generate derived parsers with the CLI version recorded in `Cargo.lock` and use the matching runtime.
+
+Both `type_definition` and `_statement_type_definition` wrap their specifiers and declarators in dynamic precedence.
+To change the terminator in both contexts, override `_type_definition_declarators`. Its sequence ends with a literal
+semicolon. For example, `($, original) => seq(...original.members.slice(0, -1), choice(';', 'end_type'))` adds
+a second terminator. To reuse a head without its terminator, omit the final member there and use the inherited
+`type_definition` and `_statement_type_definition` as separate heads. Supply the terminator in each enclosing
+rule and adapt conflicts that reference the new heads.
+
+`primitive_type` chooses between two lexical rules. Read the built-in keywords from
+`C.grammar.rules._declarator_keyword` and the typedef spellings such as `size_t` from
+`C.grammar.rules._primitive_alias`. Each is a token with its alternatives in `content.members`.
+
 The grammar uses `conditionalList` for function parameters and call arguments. A conditional group in a call is a `preproc_argument_group` inside its `argument_list`. Pass `C.grammar.name_roles` as the derived grammar's
 `nameRoles` and adapt any rule names the derived grammar overrides. These rules keep shared parameter
 bindings visible in the function body and track macro definitions independently of C typedefs. For a function with bodies in preprocessor branches, `_conditional_body_start` opens the parameter scope at the first directive and `_scoped_conditional_body` closes it after the group. Branches that contain only directives can flank the body. When signatures in alternative branches share a following body, the function definition spans the entire group and the body. Parameters declared in every branch remain visible in the body. A suffix
@@ -92,7 +104,7 @@ When `_raw_argument_boundary` is valid, bypass `scan_extras`: the inherited extr
 In other states, dispatch to `scan_extras` first when the scanner is ready and only extras, conditional markers,
 `_trailing_object_declaration_start`, or external directive tokens are valid. Otherwise check null-directive consumption before directive-body tokens,
 then reject external scans at `empty_directives_at_line_end` unless `PREPROC_NEWLINE` is valid. Pass `empty_directives_skip` and its state through `ConditionalMacroSymbols.skip_empty` and
-`empty_context` so declaration lookahead ignores null directives without moving the opening token's range.
+`empty_context` so declaration lookahead ignores null directives without moving the opening token’s range.
 Keep preprocessor argument/newline handling ahead of annotation lookahead. Append `_unterminated_raw_arg` and `_raw_argument_boundary` after `preproc_directive`. Port `scan_argument_bounds`: where `scan_raw_boundary_end` accepts the position, it emits `_preproc_newline` whenever that newline or any directive argument token is valid, before dispatching `scan_recorded_directive_argument`, so every parse branch ends the malformed macro at its boundary. At the start of error recovery, dispatch `scan_recorded_directive_argument`, then emit `_preproc_newline` where `scan_raw_boundary_end` accepts the position. Pass the corresponding invalid-argument and boundary symbols and the valid text argument symbol, using zero for unavailable tokens. The fact pass records these spans only for an unclosed raw string in a `#define` replacement list: the scanner splits that token at its opening quote and consumes the recorded source range before the missing closing quote. Recovery can include unfinished comment text before a following directive. Include the boundary token in the body-token fast path.
 Append `_guarded_else_if`, `_guarded_else_ifdef`, and `_guarded_else_ifndef` after `_raw_argument_boundary`, keep them in
 `mergeableExternals`, and port the conditional lookahead in `scan_hash_directive`. It emits these tokens for a
@@ -106,10 +118,18 @@ Append `_gnu_raw_string_body` and `_raw_macro_type_tail` in their inherited enum
 A derived grammar overriding `raw_string_literal` can keep its own body scanner, but must retain the inherited enum slots.
 Port `_conditional_marker_ifdef`, `_conditional_marker_ifndef`, `_leading_conditional_marker_ifdef`, and
 `_leading_conditional_marker_ifndef` with `scan_conditional_macro_after_keyword`. Require `empty_directives_at_start` at the opening
-`#` before this dispatch, including after skipped whitespace. The leading pair checks a following type prefix;
-when both contexts are valid, choose the leading role if its type proof succeeds, otherwise use the valid
-post-type role. Each token consumes only its opening directive keyword; the directive body, closing directive and following prefix are lookahead. Keep this dispatch ahead of
+`#` before this dispatch, including after skipped whitespace. When both contexts are valid, prefer the leading
+role only when a type prefix follows directly after trivia. Before another directive, accept a guarded
+qualifier only where a post-type marker is already valid. Each token consumes only its opening directive keyword; the directive body, closing directive and following prefix are lookahead. Keep this dispatch ahead of
 the function-annotation guards and fall back to the inherited directive token when the marker proof fails.
+
+If the scanner already consumed the condition, start at its line end with `bool escaped = false`.
+Call `conditional_macro_next_line(lexer, symbols, &escaped)`, then read a `MacroName` with
+`conditional_macro_word(lexer, &marker, escaped)`. Initialize its `ascii` flag to true and give it a zeroed
+`FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1` byte buffer with the last byte reserved for the terminator.
+On success, return the result of
+`scan_conditional_macro_after_marker(lexer, marker.ascii ? marker.word : NULL, ifdef, symbols, valid_symbols, escaped)`.
+Restore the opening keyword’s end checkpoint with `mark_end_at` after lookahead on either outcome.
 The hidden `_function_attribute_start`, `_post_type_function_attribute_start`,
 `_post_type_function_attribute_suffix`, and `_braced_function_attribute_start` guards look ahead before the ordinary
 identifier token. Keep them outside the name field so identifier leaves and ordinary C lexing retain their shape.
@@ -228,17 +248,18 @@ overriding declaration or declarator behavior.
 
 Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier or a single-word type qualifier,
 followed by `#endif` and a declaration prefix. Comments, blank lines and line splices in trivia are accepted.
-Leading markers require a builtin type, or a type alias followed by another identifier or `*`; declaration
-modifiers alone do not establish a type. The scanner recognizes grouped modifiers, pragma operators and bracket attributes while locating the type.
+A leading marker normally requires a builtin type or a type alias followed by another identifier or `*`.
+A further non-null directive before the type can leave a leading qualifier guard separate with local error recovery. Within a pointer declarator, adjacent qualifier guards remain part of the pointer.
+Other declaration modifiers alone do not establish a type. The scanner recognizes grouped modifiers, pragma operators and bracket attributes while locating the type.
 Balanced attribute arguments can contain compound literals and aggregate declarations.
-EOF, another directive and adjacent marker blocks retain ordinary preprocessor parsing. The scanner does not infer whether a conditional identifier expands to a type or annotation.
+At EOF or when another directive follows a guarded bare identifier, the scanner leaves the group to ordinary preprocessor parsing. The scanner does not infer whether a conditional identifier expands to a type or annotation.
 
 Normal and old-style pointer declarators and typedef type prefixes also accept conditional markers. Post-type
 markers use `_conditional_declaration` and `_conditional_function_definition`; adapt these header rules when
 overriding declarations or function definitions. The conditional remains a direct `preproc_ifdef` child of its annotated declaration or pointer,
 with its physical directive range. Tag-only declarations retain their top-level tag node without inventing a
 declarator. The marker identifier has the ordinary `macro_specifier.name` field. A containing function or field starts at its first annotation.
-Other conditional forms, multiple-marker bodies, adjacent marker blocks and implicit-int prefixes need separate annotation support.
+After a post-type guard, declarations and function definitions accept further modifiers and directive-only groups. Multiple-marker bodies and implicit-int prefixes need separate annotation support.
 
 At file scope, a locally defined function-like macro whose complete replacement consists of GNU attributes can annotate a single uninitialized object. For example, with `#define ATTR(tag) __attribute__((unused))`, the declarations `ATTR(tag) int x;`, `int ATTR(tag) x;` and `int x ATTR(tag);` retain both the annotation and the declarator `x`. Typedef declarations use a separate rule and can interpret the same call as a macro type or function declarator. With an initializer, a leading call can detach and a later call can become the declarator. In a comma-separated declaration, a leading call can appear as a separate header invocation, and a call after the type or final declarator can produce an error. A bare object-like attribute macro after a declarator can be read as the declarator itself. Macro return types retain structured operands, including nested calls. Balanced token arguments preserve the written range when operands use preprocessing syntax. Macro arguments made up of adjacent identifiers and calls retain the individual identifiers, nested call expressions and intervening comments. Derived scanners that implement these paths must recognize `_literal_attribute_arg` in the C grammar's external-token order. The `_line_marker_block_start` guard also lets a function body retain a call statement enclosed by two standalone uppercase markers.
 

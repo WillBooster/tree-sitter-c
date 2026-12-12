@@ -44,13 +44,12 @@ for (const rule of [
 ])
   collectKeywords(grammar.rules[rule], declarationModifiers);
 /** @type {Set<string>} */
-const typeKeywords = new Set();
-/** @type {Set<string>} */
 const scalarTypeKeywords = new Set();
-collectKeywords(grammar.rules.primitive_type, scalarTypeKeywords);
+collectTypeKeywords(grammar.rules.primitive_type, scalarTypeKeywords);
+const typeKeywords = new Set(scalarTypeKeywords);
 /** @type {Set<string>} */
 const objectPrefixKeywords = new Set(grammarKeywords.primitiveTypeKeywords);
-for (const rule of ['sized_type_specifier', 'storage_class_specifier', 'type_definition'])
+for (const rule of ['sized_type_specifier', 'storage_class_specifier', '_typedef_keyword'])
   collectKeywords(grammar.rules[rule], objectPrefixKeywords);
 for (const keyword of declarationModifiers) objectPrefixKeywords.add(keyword);
 /** @type {Set<string>} */

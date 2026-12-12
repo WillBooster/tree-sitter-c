@@ -21,7 +21,11 @@ test('preserves declaration types and names when size and signedness specifiers 
           'parameter_declaration',
           'type_descriptor',
         ])
-        .map((node) => [node.type, node.childForFieldName('type')?.text, node.childForFieldName('declarator')?.text])
+        .map((node) => {
+          const types = node.childrenForFieldName('type');
+          const type = original.slice(types[0]!.startIndex, types.at(-1)!.endIndex);
+          return [node.type, type, node.childForFieldName('declarator')?.text];
+        })
     ).toEqual([
       ['declaration', 'long static int', 'x'],
       ['declaration', 'int static long', 'y'],
@@ -38,6 +42,10 @@ test('preserves declaration types and names when size and signedness specifiers 
       ['type_descriptor', 'unsigned const long', undefined],
       ['declaration', 'int', 'ordinary'],
       ['declaration', 'long', 'untyped'],
+      ['type_definition', 'unsigned', 'uint32_t'],
+      ['type_definition', 'unsigned typedef long', '*Name'],
+      ['declaration', 'int', 'value'],
+      ['declaration', 'int', 'following'],
     ]);
     for (const replacement of ['long int', 'int static long', 'long static int']) {
       const variant = parser.parse(replacement + original.slice(original.indexOf(' x;')))!;

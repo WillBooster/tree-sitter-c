@@ -63,6 +63,7 @@ int (CALLING_CONVENTION *slot)(int, storage_t *) __attribute__((used));
 (translation_unit
   (type_definition
     (sized_type_specifier)
+    (sized_type_specifier)
     (type_identifier))
   (declaration
     (storage_class_specifier)

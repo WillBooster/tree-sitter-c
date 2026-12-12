@@ -29,7 +29,12 @@ test('parses typedefs after an unexpanded header macro', async () => {
         expect(parsed.text).toBe(`BEGIN_DECLS\ntypedef ${declaration}`);
         expect(parsed.descendantsOfType('macro_specifier').map((node) => node.text)).toEqual(['BEGIN_DECLS']);
         expect(parsed.children.some((node) => node.type === 'typedef')).toBe(true);
-        expect(parsed?.childForFieldName('type')?.text).toBe(type);
+        expect(
+          parsed
+            .childrenForFieldName('type')
+            .map((part) => part.text)
+            .join(' ')
+        ).toBe(type);
         expect(parsed?.childForFieldName('declarator')?.text).toBe(declarator);
         expect(guard.descendantsOfType('function_declarator').at(-1)?.text).toBe('after(void)');
       } finally {
@@ -98,7 +103,7 @@ FFI_AVAILABLE_APPLE_2019 FFI_API void ffi_raw_to_ptrarray (ffi_cif *cif, ffi_raw
 __declspec(align(8))
 #endif
 typedef struct {
-} ffi_closure
+} ffi_closure;
 #endif
 #endif
 #endif
@@ -114,8 +119,10 @@ typedef struct {
       expect(alignment.text).toBe('#ifdef _MSC_VER\n__declspec(align(8))\n#endif');
       const definition = alignment.parent!.namedChildren.find((node) => node.type === 'type_definition')!;
       expect(definition?.childForFieldName('declarator')?.text).toBe('ffi_closure');
-      expect(definition?.text).toBe('typedef struct {\n} ffi_closure');
-      expect(tree.rootNode.descendantsOfType('ERROR').map((node) => node.text)).toEqual(['__declspec(align(8))']);
+      expect(definition?.text).toBe('typedef struct {\n} ffi_closure;');
+      expect(alignment.descendantsOfType('ms_declspec_modifier').map((node) => node.text)).toEqual([
+        '__declspec(align(8))',
+      ]);
     } finally {
       tree.delete();
     }

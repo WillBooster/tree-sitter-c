@@ -572,6 +572,7 @@ static bool scan_conditional_lookahead(EmptyDirectives *state, TSLexer *lexer, c
     return found;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- The first word must decide between a marker, guarded else and function body before lookahead consumes it.
 static bool scan_conditional_marker(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool ifdef, const TSLexerCheckpoint *body_start) {
     TSLexerCheckpoint end;
     lexer->get_mark_end_checkpoint(lexer, &end);
@@ -580,20 +581,26 @@ static bool scan_conditional_marker(EmptyDirectives *state, TSLexer *lexer, cons
         .leading_ifdef = LEADING_CONDITIONAL_MARKER_IFDEF, .leading_ifndef = LEADING_CONDITIONAL_MARKER_IFNDEF,
         .skip_empty = empty_directives_skip, .empty_context = state,
     };
-    if (!body_start) {
-        if (scan_conditional_macro_after_keyword(lexer, ifdef, &symbols, valid_symbols)) return true;
-    } else {
-        bool escaped = false;
-        if (conditional_macro_condition(lexer, &symbols, &escaped)) {
-            if (preproc_word(lexer->lookahead, false) || escaped) {
-                if (scan_conditional_macro_after_condition(lexer, ifdef, &symbols, valid_symbols, escaped)) return true;
-            } else if (conditional_content_follows(state, lexer, true)) {
-                lexer->mark_end_at(lexer, body_start);
-                lexer->result_symbol = CONDITIONAL_BODY_START;
-                return true;
-            }
-        }
+    bool escaped = false;
+    if (!conditional_macro_condition(lexer, &symbols, &escaped)) goto fallback;
+    TSSymbol alternative = ifdef ? GUARDED_ELSE_IFDEF : GUARDED_ELSE_IFNDEF;
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    MacroName marker = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
+    bool named = conditional_macro_word(lexer, &marker, escaped);
+    bool pragma = marker.ascii && !strcmp(word, pragma_word);
+    bool otherwise = marker.ascii && !strcmp(word, "else");
+    if (named && !pragma && !otherwise) {
+        if (scan_conditional_macro_after_marker(lexer, marker.ascii ? word : NULL, ifdef, &symbols, valid_symbols, escaped)) return true;
+        goto fallback;
     }
+    if (!body_start && !valid_symbols[alternative]) goto fallback;
+    const PragmaTrivia trivia = {empty_directives_skip, state};
+    if (pragma && !scan_pragma_suffix_end_with(lexer, false, &trivia)) goto fallback;
+    if (otherwise ? body_start != NULL : !conditional_content_follows(state, lexer, body_start != NULL)) goto fallback;
+    lexer->mark_end_at(lexer, body_start ? body_start : &end);
+    lexer->result_symbol = body_start ? CONDITIONAL_BODY_START : alternative;
+    return true;
+fallback:
     lexer->mark_end_at(lexer, &end);
     return false;
 }

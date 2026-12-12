@@ -12,3 +12,16 @@ int after(register unsigned const int argument) {
 }
 int static ordinary;
 long const untyped;
+#define API __attribute__((deprecated))
+#define FAR
+unsigned typedef uint32_t API;
+unsigned typedef long FAR *Name;
+int
+#ifdef READ_ONLY
+const
+#endif
+#ifdef A
+#define B 2
+#endif
+value;
+int following;
