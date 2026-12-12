@@ -3820,13 +3820,8 @@ module.exports = Object.assign(
           );
           return choice(
             seq(
-              choice(
-                seq(sizes, choice(seq(base, sizes, keyword), seq(keyword, sizes, base))),
-                seq(repeat1(size), keyword),
-                seq(keyword, size)
-              ),
-              sizes,
-              repeat($._typedef_marker)
+              choice(seq(sizes, base, sizes, keyword), seq(repeat1(size), keyword), seq(keyword, choice(base, size))),
+              repeat(choice(size, base, $._typedef_marker))
             ),
             seq(keyword, choice(named, field('type', alias($._typedef_sized_identifier, $.sized_type_specifier))), gap),
             seq(keyword, repeat1($._typedef_marker), field('type', $.type_specifier), gap)
