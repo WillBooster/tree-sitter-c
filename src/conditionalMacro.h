@@ -184,6 +184,7 @@ static bool conditional_macro_skip_lines(TSLexer *lexer, const ConditionalMacroS
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Follow recorded directive spans and count nested groups in one pass to keep the enclosing arm intact.
+// code-gauge-allow functionNcss -- Nested code and directive gaps advance the same lexer cursor up to the first same-depth continuation.
 static bool conditional_macro_continuation(TSLexer *lexer, const ConditionalMacroSymbols *symbols) {
     static const PreprocDirectiveSymbols boundary = {
         .preproc_if = 2, .ifdef = 2, .ifndef = 2, .preproc_else = 1, .elif = 1, .elifdef = 1, .elifndef = 1, .endif = 3,
@@ -205,7 +206,10 @@ static bool conditional_macro_continuation(TSLexer *lexer, const ConditionalMacr
             lexer->advance(lexer, false);
             lexer->get_position(lexer, &pos);
         }
-        if (!conditional_macro_skip_lines(lexer, symbols, &(bool){false})) return false;
+        if (depth) {
+            while (!pragma_eof(lexer) && (lexer->lookahead != '#' ||
+                   !empty_directives_at_start(symbols->directives, lexer))) lexer->advance(lexer, false);
+        } else if (!conditional_macro_skip_lines(lexer, symbols, &(bool){false})) return false;
     } while (lexer->lookahead == '#');
     return !pragma_eof(lexer);
 }
