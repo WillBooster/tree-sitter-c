@@ -19376,11 +19376,71 @@
           }
         },
         {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "type_qualifier"
-          }
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "type_qualifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute_specifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute_declaration"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "ms_declspec_modifier"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "type_qualifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_declaration"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "ms_declspec_modifier"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_nonconditional_directive"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "CHOICE",
@@ -19405,8 +19465,37 @@
                   "type": "FIELD",
                   "name": "type",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_non_identifier_type_specifier"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "struct_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "union_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "enum_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "typeof_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "bit_int_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "atomic_type_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "primitive_type"
+                      }
+                    ]
                   }
                 },
                 {
@@ -19415,12 +19504,29 @@
                     "type": "CHOICE",
                     "members": [
                       {
-                        "type": "SYMBOL",
-                        "name": "type_qualifier"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "type_qualifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_declaration"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "ms_declspec_modifier"
+                          }
+                        ]
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "attribute_specifier"
+                        "name": "_nonconditional_directive"
                       }
                     ]
                   }
@@ -19428,60 +19534,56 @@
                 {
                   "type": "STRING",
                   "value": "typedef"
-                },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "type_qualifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "attribute_specifier"
-                      }
-                    ]
-                  }
                 }
               ]
             },
             {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "FIELD",
-                  "name": "type",
-                  "content": {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_interleaved_typedef_type"
-                    },
-                    "named": true,
-                    "value": "sized_type_specifier"
-                  }
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_interleaved_typedef_type"
                 },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "type_qualifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "attribute_specifier"
-                      }
-                    ]
-                  }
-                }
-              ]
+                "named": true,
+                "value": "sized_type_specifier"
+              }
             }
           ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "type_qualifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_declaration"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "ms_declspec_modifier"
+                  }
+                ]
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_nonconditional_directive"
+              }
+            ]
+          }
         },
         {
           "type": "SYMBOL",
@@ -19529,11 +19631,71 @@
           ]
         },
         {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "type_qualifier"
-          }
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "type_qualifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute_specifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute_declaration"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "ms_declspec_modifier"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "type_qualifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_declaration"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "ms_declspec_modifier"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_nonconditional_directive"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "CHOICE",
@@ -19558,8 +19720,37 @@
                   "type": "FIELD",
                   "name": "type",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_non_identifier_type_specifier"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "struct_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "union_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "enum_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "typeof_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "bit_int_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "atomic_type_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "primitive_type"
+                      }
+                    ]
                   }
                 },
                 {
@@ -19568,12 +19759,29 @@
                     "type": "CHOICE",
                     "members": [
                       {
-                        "type": "SYMBOL",
-                        "name": "type_qualifier"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "type_qualifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_declaration"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "ms_declspec_modifier"
+                          }
+                        ]
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "attribute_specifier"
+                        "name": "_nonconditional_directive"
                       }
                     ]
                   }
@@ -19581,60 +19789,56 @@
                 {
                   "type": "STRING",
                   "value": "typedef"
-                },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "type_qualifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "attribute_specifier"
-                      }
-                    ]
-                  }
                 }
               ]
             },
             {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "FIELD",
-                  "name": "type",
-                  "content": {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_interleaved_typedef_type"
-                    },
-                    "named": true,
-                    "value": "sized_type_specifier"
-                  }
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_interleaved_typedef_type"
                 },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "type_qualifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "attribute_specifier"
-                      }
-                    ]
-                  }
-                }
-              ]
+                "named": true,
+                "value": "sized_type_specifier"
+              }
             }
           ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "type_qualifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_declaration"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "ms_declspec_modifier"
+                  }
+                ]
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_nonconditional_directive"
+              }
+            ]
+          }
         },
         {
           "type": "SYMBOL",
@@ -20906,726 +21110,49 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "STRING",
-                          "value": "signed"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "unsigned"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "long"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "short"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "_Complex"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "_Imaginary"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "__complex__"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "type_qualifier"
-                                },
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "attribute_specifier"
-                                },
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "_nonconditional_directive"
-                                }
-                              ]
-                            }
-                          },
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "STRING",
-                                "value": "signed"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "unsigned"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "long"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "short"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Complex"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Imaginary"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "__complex__"
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "type_qualifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "_nonconditional_directive"
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "BLANK"
-                }
-              ]
-            },
-            {
-              "type": "FIELD",
-              "name": "type",
-              "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "primitive_type"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "bit_int_specifier"
-                  }
-                ]
-              }
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "type_qualifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "attribute_specifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_nonconditional_directive"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "signed"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "unsigned"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "long"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
               "type": "SEQ",
               "members": [
                 {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "type_qualifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "attribute_specifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "_nonconditional_directive"
-                      }
-                    ]
-                  }
-                },
-                {
-                  "type": "STRING",
-                  "value": "typedef"
-                },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "type_qualifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "attribute_specifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "_nonconditional_directive"
-                      }
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "signed"
-                },
-                {
-                  "type": "STRING",
-                  "value": "unsigned"
-                },
-                {
-                  "type": "STRING",
-                  "value": "long"
-                },
-                {
-                  "type": "STRING",
-                  "value": "short"
-                },
-                {
-                  "type": "STRING",
-                  "value": "_Complex"
-                },
-                {
-                  "type": "STRING",
-                  "value": "_Imaginary"
-                },
-                {
-                  "type": "STRING",
-                  "value": "__complex__"
-                }
-              ]
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "type_qualifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "attribute_specifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_nonconditional_directive"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "signed"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "unsigned"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "long"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "signed"
-                },
-                {
-                  "type": "STRING",
-                  "value": "unsigned"
-                },
-                {
-                  "type": "STRING",
-                  "value": "long"
-                },
-                {
-                  "type": "STRING",
-                  "value": "short"
-                },
-                {
-                  "type": "STRING",
-                  "value": "_Complex"
-                },
-                {
-                  "type": "STRING",
-                  "value": "_Imaginary"
-                },
-                {
-                  "type": "STRING",
-                  "value": "__complex__"
-                }
-              ]
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "type_qualifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "attribute_specifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_nonconditional_directive"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "signed"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "unsigned"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "long"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "type_qualifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "attribute_specifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "_nonconditional_directive"
-                      }
-                    ]
-                  }
-                },
-                {
-                  "type": "STRING",
-                  "value": "typedef"
-                },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "type_qualifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "attribute_specifier"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "_nonconditional_directive"
-                      }
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
+                  "type": "CHOICE",
                   "members": [
                     {
-                      "type": "FIELD",
-                      "name": "type",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "primitive_type"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "bit_int_specifier"
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "type_qualifier"
-                                },
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "attribute_specifier"
-                                },
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "_nonconditional_directive"
-                                }
-                              ]
-                            }
-                          },
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "STRING",
-                                "value": "signed"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "unsigned"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "long"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "short"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Complex"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Imaginary"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "__complex__"
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "STRING",
-                          "value": "signed"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "unsigned"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "long"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "short"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "_Complex"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "_Imaginary"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "__complex__"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "type_qualifier"
-                                },
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "attribute_specifier"
-                                },
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "_nonconditional_directive"
-                                }
-                              ]
-                            }
-                          },
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "STRING",
-                                "value": "signed"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "unsigned"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "long"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "short"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Complex"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "_Imaginary"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "__complex__"
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "CHOICE",
+                      "type": "SEQ",
                       "members": [
                         {
                           "type": "SEQ",
                           "members": [
                             {
-                              "type": "REPEAT",
-                              "content": {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "type_qualifier"
-                                  },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "attribute_specifier"
-                                  },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "_nonconditional_directive"
-                                  }
-                                ]
-                              }
-                            },
-                            {
-                              "type": "FIELD",
-                              "name": "type",
-                              "content": {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "primitive_type"
-                                  },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "bit_int_specifier"
-                                  }
-                                ]
-                              }
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "STRING",
+                                  "value": "signed"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "unsigned"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "long"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "short"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "_Complex"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "_Imaginary"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "__complex__"
+                                }
+                              ]
                             },
                             {
                               "type": "REPEAT",
@@ -21638,12 +21165,25 @@
                                       "type": "CHOICE",
                                       "members": [
                                         {
-                                          "type": "SYMBOL",
-                                          "name": "type_qualifier"
-                                        },
-                                        {
-                                          "type": "SYMBOL",
-                                          "name": "attribute_specifier"
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "type_qualifier"
+                                            },
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "attribute_specifier"
+                                            },
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "attribute_declaration"
+                                            },
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "ms_declspec_modifier"
+                                            }
+                                          ]
                                         },
                                         {
                                           "type": "SYMBOL",
@@ -21691,13 +21231,1523 @@
                           ]
                         },
                         {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "type_qualifier"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "attribute_specifier"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "attribute_declaration"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "ms_declspec_modifier"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "_nonconditional_directive"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                },
+                {
+                  "type": "FIELD",
+                  "name": "type",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "primitive_type"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "bit_int_specifier"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_declaration"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "ms_declspec_modifier"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "type_qualifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_declaration"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "ms_declspec_modifier"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_nonconditional_directive"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "STRING",
+                  "value": "typedef"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "type_qualifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_declaration"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "ms_declspec_modifier"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_nonconditional_directive"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "signed"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unsigned"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "long"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "short"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Complex"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Imaginary"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__complex__"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_declaration"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "ms_declspec_modifier"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "signed"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unsigned"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "long"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "short"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Complex"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Imaginary"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__complex__"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_declaration"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "ms_declspec_modifier"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "type_qualifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_declaration"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "ms_declspec_modifier"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_nonconditional_directive"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "STRING",
+                  "value": "typedef"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "type_qualifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_specifier"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "attribute_declaration"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "ms_declspec_modifier"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_nonconditional_directive"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "signed"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "unsigned"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "long"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "short"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "_Complex"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "_Imaginary"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "__complex__"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "REPEAT",
+                            "content": {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "type_qualifier"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "attribute_specifier"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "attribute_declaration"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "ms_declspec_modifier"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_nonconditional_directive"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": "signed"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "unsigned"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "long"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "short"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "_Complex"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "_Imaginary"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "__complex__"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "SEQ",
+                              "members": [
+                                {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "signed"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "unsigned"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "long"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "short"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Complex"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "_Imaginary"
+                                    },
+                                    {
+                                      "type": "STRING",
+                                      "value": "__complex__"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "REPEAT",
+                                  "content": {
+                                    "type": "SEQ",
+                                    "members": [
+                                      {
+                                        "type": "REPEAT",
+                                        "content": {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "CHOICE",
+                                              "members": [
+                                                {
+                                                  "type": "SYMBOL",
+                                                  "name": "type_qualifier"
+                                                },
+                                                {
+                                                  "type": "SYMBOL",
+                                                  "name": "attribute_specifier"
+                                                },
+                                                {
+                                                  "type": "SYMBOL",
+                                                  "name": "attribute_declaration"
+                                                },
+                                                {
+                                                  "type": "SYMBOL",
+                                                  "name": "ms_declspec_modifier"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_nonconditional_directive"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "type": "CHOICE",
+                                        "members": [
+                                          {
+                                            "type": "STRING",
+                                            "value": "signed"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "unsigned"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "long"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "short"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "_Complex"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "_Imaginary"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": "__complex__"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "REPEAT",
+                              "content": {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "type_qualifier"
+                                      },
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "attribute_specifier"
+                                      },
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "attribute_declaration"
+                                      },
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "ms_declspec_modifier"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_nonconditional_directive"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        {
                           "type": "BLANK"
                         }
                       ]
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "type",
+                      "content": {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "primitive_type"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "bit_int_specifier"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "REPEAT",
+                            "content": {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "type_qualifier"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "attribute_specifier"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "attribute_declaration"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "ms_declspec_modifier"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_nonconditional_directive"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": "signed"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "unsigned"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "long"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "short"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "_Complex"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "_Imaginary"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "__complex__"
+                              }
+                            ]
+                          }
+                        ]
+                      }
                     }
                   ]
                 }
               ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "signed"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unsigned"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "long"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "short"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Complex"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Imaginary"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__complex__"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_declaration"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "ms_declspec_modifier"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "type_qualifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_nonconditional_directive"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "primitive_type"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "bit_int_specifier"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "attribute_specifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "attribute_declaration"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "ms_declspec_modifier"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_nonconditional_directive"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "signed"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "unsigned"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "long"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "short"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "_Complex"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "_Imaginary"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "__complex__"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "type_qualifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_nonconditional_directive"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "typedef"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "primitive_type"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "bit_int_specifier"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "type_qualifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_nonconditional_directive"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "signed"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unsigned"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "long"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "short"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Complex"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Imaginary"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__complex__"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_declaration"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "ms_declspec_modifier"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "type_qualifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_nonconditional_directive"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "typedef"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "signed"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unsigned"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "long"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "short"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Complex"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Imaginary"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__complex__"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "type_qualifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_specifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "attribute_declaration"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "ms_declspec_modifier"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "type_qualifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_nonconditional_directive"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "typedef"
             }
           ]
         }
@@ -31416,6 +32466,10 @@
               "name": "atomic_type_specifier"
             },
             {
+              "type": "SYMBOL",
+              "name": "primitive_type"
+            },
+            {
               "type": "ALIAS",
               "content": {
                 "type": "SYMBOL",
@@ -31432,10 +32486,6 @@
               },
               "named": true,
               "value": "sized_type_specifier"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "primitive_type"
             }
           ]
         },
@@ -31493,6 +32543,10 @@
               "name": "atomic_type_specifier"
             },
             {
+              "type": "SYMBOL",
+              "name": "primitive_type"
+            },
+            {
               "type": "ALIAS",
               "content": {
                 "type": "SYMBOL",
@@ -31509,10 +32563,6 @@
               },
               "named": true,
               "value": "sized_type_specifier"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "primitive_type"
             }
           ]
         },
@@ -31567,6 +32617,10 @@
           "name": "atomic_type_specifier"
         },
         {
+          "type": "SYMBOL",
+          "name": "primitive_type"
+        },
+        {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
@@ -31583,10 +32637,6 @@
           },
           "named": true,
           "value": "sized_type_specifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "primitive_type"
         }
       ]
     },
@@ -31605,61 +32655,115 @@
               }
             },
             {
-              "type": "REPEAT1",
+              "type": "REPEAT",
               "content": {
-                "type": "SEQ",
+                "type": "CHOICE",
                 "members": [
                   {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "type_qualifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_nonconditional_directive"
-                        }
-                      ]
-                    }
+                    "type": "SYMBOL",
+                    "name": "type_qualifier"
                   },
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "signed"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "unsigned"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "long"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "_nonconditional_directive"
                   }
                 ]
               }
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "signed"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unsigned"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "long"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "short"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Complex"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Imaginary"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__complex__"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },
@@ -31770,94 +32874,99 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "CHOICE",
+              "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "signed"
-                },
-                {
-                  "type": "STRING",
-                  "value": "unsigned"
-                },
-                {
-                  "type": "STRING",
-                  "value": "long"
-                },
-                {
-                  "type": "STRING",
-                  "value": "short"
-                },
-                {
-                  "type": "STRING",
-                  "value": "_Complex"
-                },
-                {
-                  "type": "STRING",
-                  "value": "_Imaginary"
-                },
-                {
-                  "type": "STRING",
-                  "value": "__complex__"
-                }
-              ]
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "type_qualifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_nonconditional_directive"
-                        }
-                      ]
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "signed"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unsigned"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "long"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "short"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Complex"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Imaginary"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__complex__"
                     }
-                  },
-                  {
-                    "type": "CHOICE",
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
                     "members": [
                       {
-                        "type": "STRING",
-                        "value": "signed"
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "unsigned"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "long"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
                       }
                     ]
                   }
-                ]
-              }
+                }
+              ]
             },
             {
               "type": "CHOICE",
@@ -31981,61 +33090,115 @@
               }
             },
             {
-              "type": "REPEAT1",
+              "type": "REPEAT",
               "content": {
-                "type": "SEQ",
+                "type": "CHOICE",
                 "members": [
                   {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "type_qualifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_nonconditional_directive"
-                        }
-                      ]
-                    }
+                    "type": "SYMBOL",
+                    "name": "type_qualifier"
                   },
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "signed"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "unsigned"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "long"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "_nonconditional_directive"
                   }
                 ]
               }
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "signed"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unsigned"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "long"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "short"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Complex"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Imaginary"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__complex__"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },
@@ -32043,94 +33206,99 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "CHOICE",
+              "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "signed"
-                },
-                {
-                  "type": "STRING",
-                  "value": "unsigned"
-                },
-                {
-                  "type": "STRING",
-                  "value": "long"
-                },
-                {
-                  "type": "STRING",
-                  "value": "short"
-                },
-                {
-                  "type": "STRING",
-                  "value": "_Complex"
-                },
-                {
-                  "type": "STRING",
-                  "value": "_Imaginary"
-                },
-                {
-                  "type": "STRING",
-                  "value": "__complex__"
-                }
-              ]
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "type_qualifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_nonconditional_directive"
-                        }
-                      ]
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "signed"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unsigned"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "long"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "short"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Complex"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Imaginary"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__complex__"
                     }
-                  },
-                  {
-                    "type": "CHOICE",
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
                     "members": [
                       {
-                        "type": "STRING",
-                        "value": "signed"
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "unsigned"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "long"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
                       }
                     ]
                   }
-                ]
-              }
+                }
+              ]
             },
             {
               "type": "SEQ",
@@ -32342,65 +33510,123 @@
               }
             },
             {
-              "type": "REPEAT1",
+              "type": "REPEAT",
               "content": {
-                "type": "SEQ",
+                "type": "CHOICE",
                 "members": [
                   {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "type_qualifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "storage_class_specifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_nonconditional_directive"
-                        }
-                      ]
-                    }
+                    "type": "SYMBOL",
+                    "name": "type_qualifier"
                   },
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "signed"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "unsigned"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "long"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "storage_class_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_nonconditional_directive"
                   }
                 ]
               }
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "signed"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unsigned"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "long"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "short"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Complex"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Imaginary"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__complex__"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "storage_class_specifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },
@@ -32515,98 +33741,103 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "CHOICE",
+              "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "signed"
-                },
-                {
-                  "type": "STRING",
-                  "value": "unsigned"
-                },
-                {
-                  "type": "STRING",
-                  "value": "long"
-                },
-                {
-                  "type": "STRING",
-                  "value": "short"
-                },
-                {
-                  "type": "STRING",
-                  "value": "_Complex"
-                },
-                {
-                  "type": "STRING",
-                  "value": "_Imaginary"
-                },
-                {
-                  "type": "STRING",
-                  "value": "__complex__"
-                }
-              ]
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "type_qualifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "storage_class_specifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_nonconditional_directive"
-                        }
-                      ]
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "signed"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unsigned"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "long"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "short"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Complex"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Imaginary"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__complex__"
                     }
-                  },
-                  {
-                    "type": "CHOICE",
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
                     "members": [
                       {
-                        "type": "STRING",
-                        "value": "signed"
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "storage_class_specifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "unsigned"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "long"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
                       }
                     ]
                   }
-                ]
-              }
+                }
+              ]
             },
             {
               "type": "CHOICE",
@@ -32746,65 +33977,123 @@
               }
             },
             {
-              "type": "REPEAT1",
+              "type": "REPEAT",
               "content": {
-                "type": "SEQ",
+                "type": "CHOICE",
                 "members": [
                   {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "type_qualifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "storage_class_specifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_nonconditional_directive"
-                        }
-                      ]
-                    }
+                    "type": "SYMBOL",
+                    "name": "type_qualifier"
                   },
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "signed"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "unsigned"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "long"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "storage_class_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_nonconditional_directive"
                   }
                 ]
               }
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "signed"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unsigned"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "long"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "short"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Complex"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Imaginary"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__complex__"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "storage_class_specifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },
@@ -32812,98 +34101,103 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "CHOICE",
+              "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "signed"
-                },
-                {
-                  "type": "STRING",
-                  "value": "unsigned"
-                },
-                {
-                  "type": "STRING",
-                  "value": "long"
-                },
-                {
-                  "type": "STRING",
-                  "value": "short"
-                },
-                {
-                  "type": "STRING",
-                  "value": "_Complex"
-                },
-                {
-                  "type": "STRING",
-                  "value": "_Imaginary"
-                },
-                {
-                  "type": "STRING",
-                  "value": "__complex__"
-                }
-              ]
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "type_qualifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "storage_class_specifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_nonconditional_directive"
-                        }
-                      ]
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "signed"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unsigned"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "long"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "short"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Complex"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Imaginary"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__complex__"
                     }
-                  },
-                  {
-                    "type": "CHOICE",
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
                     "members": [
                       {
-                        "type": "STRING",
-                        "value": "signed"
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "type_qualifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "storage_class_specifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_nonconditional_directive"
+                            }
+                          ]
+                        }
                       },
                       {
-                        "type": "STRING",
-                        "value": "unsigned"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "long"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Complex"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "_Imaginary"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "__complex__"
+                          }
+                        ]
                       }
                     ]
                   }
-                ]
-              }
+                }
+              ]
             },
             {
               "type": "SEQ",
@@ -50963,10 +52257,6 @@
       "_sized_bit_int_specifier"
     ],
     [
-      "type_definition",
-      "_interleaved_typedef_type"
-    ],
-    [
       "_interleaved_typedef_type",
       "_sized_bit_int_specifier"
     ],
@@ -51019,6 +52309,185 @@
       "_statement_type_definition",
       "_interleaved_typedef_type",
       "type_specifier"
+    ],
+    [
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers"
+    ],
+    [
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers"
+    ],
+    [
+      "function_definition",
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers"
+    ],
+    [
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_file_attributed_statement",
+      "case_statement"
+    ],
+    [
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_empty_declaration",
+      "_statement_empty_declaration",
+      "_macro_object_declaration"
+    ],
+    [
+      "type_definition",
+      "_macro_only_declaration",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers"
+    ],
+    [
+      "type_definition",
+      "_macro_only_declaration",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_empty_declaration",
+      "_statement_empty_declaration",
+      "_macro_object_declaration"
+    ],
+    [
+      "type_definition",
+      "_macro_only_declaration",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_statement_empty_declaration",
+      "_macro_object_declaration"
+    ],
+    [
+      "declaration",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_statement_empty_declaration",
+      "_macro_object_declaration"
+    ],
+    [
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_statement_empty_declaration",
+      "_macro_object_declaration"
+    ],
+    [
+      "_type_definition_type"
+    ],
+    [
+      "type_definition",
+      "_guarded_type_specifiers"
+    ],
+    [
+      "function_definition",
+      "type_definition",
+      "_guarded_type_specifiers"
+    ],
+    [
+      "_statement_type_definition",
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers"
+    ],
+    [
+      "_statement_type_definition",
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_guarded_type_specifiers"
+    ],
+    [
+      "_statement_type_definition",
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "attributed_statement",
+      "case_statement"
+    ],
+    [
+      "_statement_type_definition",
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_statement_empty_declaration",
+      "_macro_object_declaration"
+    ],
+    [
+      "_statement_type_definition",
+      "_macro_only_declaration",
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_guarded_type_specifiers"
+    ],
+    [
+      "_statement_type_definition",
+      "_macro_only_declaration",
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_statement_empty_declaration",
+      "_macro_object_declaration"
+    ],
+    [
+      "_statement_declaration",
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_statement_empty_declaration",
+      "_macro_object_declaration"
+    ],
+    [
+      "_statement_type_definition",
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_case_body_attributed_statement",
+      "_case_label_attributes"
+    ],
+    [
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_single_case_statement",
+      "_single_attributed_statement"
+    ],
+    [
+      "_statement_type_definition",
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_single_case_statement",
+      "_single_attributed_statement"
+    ],
+    [
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_single_case_statement",
+      "_single_attributed_statement"
+    ],
+    [
+      "_header_extra_token_keyword",
+      "_interleaved_typedef_type"
+    ],
+    [
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_case_body_attributed_statement"
+    ],
+    [
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_case_body_attributed_statement"
     ],
     [
       "_interleaved_typedef_type"

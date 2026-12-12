@@ -1481,6 +1481,7 @@ int typedef const After;
 int const typedef Before;
 X value;
 AtomicInt atomic_value;
+void check(void) { __attribute__((aligned(16))) int typedef Local; Local *use; }
 
 ---
 
@@ -1541,4 +1542,25 @@ AtomicInt atomic_value;
     (identifier))
   (declaration
     (type_identifier)
-    (identifier)))
+    (identifier))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement
+      (type_definition
+        (attribute_specifier
+          (argument_list
+            (call_expression
+              (identifier)
+              (argument_list
+                (number_literal)))))
+        (primitive_type)
+        (type_identifier))
+      (declaration
+        (type_identifier)
+        (pointer_declarator
+          (identifier))))))
