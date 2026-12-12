@@ -246,6 +246,7 @@ module.exports = Object.assign(
             '_confirmed_parameter_macro_case_type',
             '_parameter_annotation_type',
             '_parameter_macro_case_type',
+            '_pre_typedef_type',
             'type_specifier',
             '_type_name_specifier',
             '_annotation_type_specifier',
@@ -426,13 +427,120 @@ module.exports = Object.assign(
         ],
         [$._header_extra_token_keyword, $._typedef_keyword],
         [$._typedef_keyword],
-        [$._bare_post_type_markers, $._typedef_base],
-        [$.type_definition],
-        [$._header_bracket_base, $._annotation_type_specifier, $.type_specifier, $.expression, $.macro_specifier],
-        [$._typedef_gap_item, $._statement_declaration_specifiers],
-        [$._statement_type_definition, $._typedef_gap_item],
-        [$.type_definition, $._typedef_gap_item],
-        [$._standalone_header_marker, $._table_marker_name, $.type_specifier, $.macro_specifier],
+        [
+          $._statement_type_definition,
+          $._macro_declaration_specifiers,
+          $._statement_declaration_modifiers,
+          $.case_statement,
+          $._case_body_attributed_statement,
+          $._case_label_attributes,
+        ],
+        [
+          $._header_bracket_base,
+          $._annotation_type_specifier,
+          $._pre_typedef_type,
+          $.type_specifier,
+          $.expression,
+          $.macro_specifier,
+        ],
+        [$._pre_typedef_type, $.expression, $.macro_specifier],
+        [$._header_extra_token_keyword, $._pre_typedef_type, $.expression],
+        [$._header_extra_token_keyword, $._annotation_type_specifier, $._pre_typedef_type, $.type_specifier],
+        [$._header_extra_token_keyword, $._pre_typedef_type],
+        [
+          $._header_extra_token_keyword,
+          $._annotation_type_specifier,
+          $._pre_typedef_type,
+          $.type_specifier,
+          $.expression,
+        ],
+        [$._standalone_header_marker, $._table_marker_name, $._pre_typedef_type, $.macro_specifier],
+        [$._standalone_header_marker, $._pre_typedef_type, $.type_specifier, $.macro_specifier],
+        [
+          $._standalone_header_marker,
+          $._confirmed_type,
+          $._annotation_type_specifier,
+          $._pre_typedef_type,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [$._standalone_header_marker, $._pre_typedef_type, $.macro_specifier],
+        [
+          $._standalone_header_marker,
+          $._confirmed_type,
+          $._annotation_type_specifier,
+          $._pre_typedef_type,
+          $.type_specifier,
+          $.expression,
+          $.macro_specifier,
+        ],
+        [
+          $._statement_type_definition,
+          $._macro_declaration_specifiers,
+          $._statement_declaration_modifiers,
+          $._single_case_statement,
+          $._single_attributed_statement,
+        ],
+        [$._pre_typedef_type, $.expression],
+        [
+          $._statement_type_definition,
+          $._macro_declaration_specifiers,
+          $._statement_declaration_modifiers,
+          $._case_body_attributed_statement,
+          $._case_label_attributes,
+        ],
+        [
+          $._statement_declaration,
+          $._statement_type_definition,
+          $._macro_declaration_specifiers,
+          $._statement_declaration_modifiers,
+        ],
+        [
+          $._statement_declaration,
+          $._statement_type_definition,
+          $._macro_declaration_specifiers,
+          $._statement_declaration_modifiers,
+          $._statement_empty_declaration,
+          $._macro_object_declaration,
+        ],
+        [
+          $._statement_type_definition,
+          $._macro_declaration_specifiers,
+          $._statement_declaration_modifiers,
+          $.attributed_statement,
+          $.case_statement,
+        ],
+        [$._annotation_type_specifier, $._pre_typedef_type, $.type_specifier, $.macro_specifier],
+        [$._annotation_type_specifier, $._pre_typedef_type, $.type_specifier, $.expression, $.macro_specifier],
+        [$._pre_typedef_type, $.type_specifier, $.expression, $.macro_specifier],
+        [$._pre_typedef_type, $.type_specifier, $.expression],
+        [$._table_marker_name, $._pre_typedef_type, $.type_specifier, $.macro_specifier],
+        [$._table_marker_name, $._annotation_type_specifier, $._pre_typedef_type, $.type_specifier, $.macro_specifier],
+        [
+          $._table_marker_name,
+          $._annotation_type_specifier,
+          $._pre_typedef_type,
+          $.type_specifier,
+          $.expression,
+          $.macro_specifier,
+        ],
+        [$._annotation_type_specifier, $._pre_typedef_type, $.type_specifier],
+        [$._annotation_type_specifier, $._pre_typedef_type, $.type_specifier, $.expression],
+        [$._table_marker_name, $._pre_typedef_type, $.macro_specifier],
+        [$._pre_typedef_type, $.type_specifier, $.macro_specifier],
+        [$._confirmed_type, $._annotation_type_specifier, $._pre_typedef_type, $.type_specifier, $.macro_specifier],
+        [$._pre_typedef_type, $.macro_specifier],
+        [
+          $._confirmed_type,
+          $._annotation_type_specifier,
+          $._pre_typedef_type,
+          $.type_specifier,
+          $.expression,
+          $.macro_specifier,
+        ],
+        [$._pre_typedef_type, $.type_specifier],
+        [$._confirmed_type, $._annotation_type_specifier, $._pre_typedef_type, $.type_specifier],
+        [$._confirmed_type, $._annotation_type_specifier, $._pre_typedef_type, $.type_specifier, $.expression],
         [$._typedef_marker],
         [$.type_definition, $._macro_declaration_specifiers, $._declaration_modifiers],
         [$.type_definition, $._macro_declaration_specifiers, $._declaration_modifiers, $._guarded_type_specifiers],
@@ -3232,6 +3340,7 @@ module.exports = Object.assign(
             $._leading_conditional_macro_specifier,
             ...conditionalForms('typedef')
           ),
+        _pre_typedef_type: ($) => $._type_identifier,
         _typedef_base: () => typedefBase(),
         _typedef_keyword: () => seq('typedef', typedefGap()),
         _typedef_marker: ($) => seq($.macro_specifier, typedefGap()),
@@ -3266,6 +3375,7 @@ module.exports = Object.assign(
               sizes,
               markers
             ),
+            seq(field('type', $._pre_typedef_type), gap, keyword),
             seq(
               keyword,
               markers,
@@ -6100,28 +6210,16 @@ function initDeclaratorRule($, declaratorField) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_extension_prefix' | '_nonconditional_directive' | 'macro_specifier' | '_leading_conditional_macro_specifier' | '_typedef_specifiers' | '_declaration_specifiers' | '_statement_declaration_specifiers' | '_typedef_keyword' | '_type_definition_declarators'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_leading_conditional_macro_specifier' | '_typedef_specifiers' | '_type_definition_declarators'>} $
  * @param {boolean} allowPrefixMarkers
  */
 function typeDefinitionRule($, allowPrefixMarkers) {
-  const leading = choice(typedefModifier(), $._leading_conditional_macro_specifier);
-  const specifiers = allowPrefixMarkers
-    ? seq(optional($._extension_prefix), $._declaration_specifiers)
-    : $._statement_declaration_specifiers;
-  const directives = seq(choice($._nonconditional_directive, ...conditionalForms('typedef')), typedefGap());
-  const prefix = seq(choice(leading, $.macro_specifier), allowPrefixMarkers ? typedefMarkedGap() : typedefGap());
+  const leading = choice(typedefModifier(), $._leading_conditional_macro_specifier, $.macro_specifier);
   return prec.dynamic(
     1,
     seq(
-      choice(
-        seq(
-          optional(seq(leading, repeat1(sym('_typedef_gap_item')))),
-          specifiers,
-          optional(directives),
-          $._typedef_keyword
-        ),
-        seq(optional(prefix), $._typedef_specifiers)
-      ),
+      optional(seq(leading, allowPrefixMarkers ? typedefMarkedGap() : typedefGap())),
+      $._typedef_specifiers,
       $._type_definition_declarators
     )
   );
