@@ -366,6 +366,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._confirmed_type, $._header_extra_token_keyword, $._pre_typedef_type],
+        [$._confirmed_type, $._header_extra_token_keyword, $._pre_typedef_type, $.expression],
         [
           $._literal_attribute_name,
           $._header_macro_name,
@@ -3286,8 +3288,10 @@ module.exports = Object.assign(
             ),
             sym('_bare_marker_initializer_declaration')
           ),
+        ...preprocIf('_in_declarators', () => seq(sym('_statement_declaration_declarators'), ';'), 0, 'required'),
         _statement_declaration: ($) =>
           choice(
+            seq(field('type', $._confirmed_type), choice(...conditionalForms('declarators'))),
             declarationRule(
               $,
               choice($._statement_declaration_specifiers, $._guarded_type_specifiers, $._marked_macro_type_specifiers),
