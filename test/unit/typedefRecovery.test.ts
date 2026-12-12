@@ -19,6 +19,7 @@ test('parses typedefs after an unexpanded header macro', async () => {
       ['STACK_OF(X509) certs;', 'STACK_OF(X509)', 'certs'],
       ['void (*Fn)(int);', 'void', '(*Fn)(int)'],
       ['unsigned long Wide;', 'unsigned long', 'Wide'],
+      ['INT_PTR (FAR WINAPI *FARPROC)();', 'INT_PTR', '(FAR WINAPI *FARPROC)()'],
       ['gboolean (GFunc)(gpointer);', 'gboolean', '(GFunc)(gpointer)'],
       ['long long __int64;', 'long long', '__int64'],
       ['BOOL bool;', 'BOOL', 'bool'],
@@ -32,7 +33,9 @@ test('parses typedefs after an unexpanded header macro', async () => {
         expect(tree.rootNode.hasError).toBe(false);
         const parsed = guard.descendantsOfType('type_definition')[0]!;
         expect(parsed.text).toBe(`BEGIN_DECLS\ntypedef ${declaration}`);
-        expect(parsed.descendantsOfType('macro_specifier').map((node) => node.text)).toEqual(['BEGIN_DECLS']);
+        expect(parsed.namedChildren.filter((node) => node.type === 'macro_specifier').map((node) => node.text)).toEqual(
+          ['BEGIN_DECLS']
+        );
         expect(parsed.children.some((node) => node.type === 'typedef')).toBe(true);
         expect(
           parsed
