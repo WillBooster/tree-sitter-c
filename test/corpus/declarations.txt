@@ -427,8 +427,6 @@ __extension__ typedef struct {
       declarator: (type_identifier)))
   (type_definition
     type: (sized_type_specifier)
-    declarator: (type_identifier))
-  (type_definition
     type: (sized_type_specifier)
     declarator: (type_identifier))
   (type_definition
@@ -442,8 +440,13 @@ __extension__ typedef struct {
     declarator: (type_identifier))
   (type_definition
     type: (sized_type_specifier)
+    type: (sized_type_specifier)
     declarator: (type_identifier))
   (type_definition
+    type: (sized_type_specifier)
+    declarator: (type_identifier))
+  (type_definition
+    type: (sized_type_specifier)
     type: (sized_type_specifier)
     declarator: (type_identifier))
   (type_definition
@@ -456,15 +459,18 @@ __extension__ typedef struct {
     type: (sized_type_specifier)
     declarator: (type_identifier))
   (type_definition
-    type: (sized_type_specifier
-      type: (primitive_type))
+    type: (sized_type_specifier)
+    type: (primitive_type)
     declarator: (type_identifier))
   (type_definition
     type: (sized_type_specifier)
+    type: (sized_type_specifier)
     declarator: (type_identifier))
   (type_definition
-    type: (sized_type_specifier
-      type: (primitive_type))
+    type: (sized_type_specifier)
+    type: (sized_type_specifier)
+    type: (primitive_type)
+    type: (sized_type_specifier)
     declarator: (type_identifier))
   (type_definition
     type: (primitive_type)
@@ -476,8 +482,8 @@ __extension__ typedef struct {
           arguments: (argument_list
             (identifier))))))
   (type_definition
-    type: (sized_type_specifier
-      type: (primitive_type))
+    type: (sized_type_specifier)
+    type: (primitive_type)
     declarator: (type_identifier))
   (type_definition
     type: (struct_specifier
@@ -1396,6 +1402,7 @@ typedef unsigned long __attribute__((aligned(4))) packed_ulong;
 (translation_unit
   (type_definition
     (sized_type_specifier)
+    (sized_type_specifier)
     (attribute_specifier
       (argument_list
         (call_expression
@@ -1487,12 +1494,13 @@ void check(void) { __attribute__((aligned(16))) int typedef Local; Local *use; }
 
 (translation_unit
   (type_definition
-    (sized_type_specifier
-      (primitive_type))
+    (primitive_type)
+    (sized_type_specifier)
     (type_identifier))
   (type_definition
-    (sized_type_specifier
-      (primitive_type))
+    (sized_type_specifier)
+    (sized_type_specifier)
+    (primitive_type)
     (type_identifier))
   (type_definition
     (atomic_type_specifier
@@ -1501,10 +1509,12 @@ void check(void) { __attribute__((aligned(16))) int typedef Local; Local *use; }
     (type_identifier))
   (type_definition
     (sized_type_specifier)
+    (sized_type_specifier)
     (type_identifier))
   (type_definition
-    (sized_type_specifier
-      (primitive_type))
+    (sized_type_specifier)
+    (primitive_type)
+    (sized_type_specifier)
     (type_identifier))
   (type_definition
     (primitive_type)
@@ -1525,9 +1535,9 @@ void check(void) { __attribute__((aligned(16))) int typedef Local; Local *use; }
             (number_literal)))))
     (type_identifier))
   (type_definition
-    (sized_type_specifier
-      (bit_int_specifier
-        (number_literal)))
+    (sized_type_specifier)
+    (bit_int_specifier
+      (number_literal))
     (type_identifier))
   (type_definition
     (primitive_type)

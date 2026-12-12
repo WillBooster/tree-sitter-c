@@ -29,7 +29,12 @@ test('parses typedefs after an unexpanded header macro', async () => {
         expect(parsed.text).toBe(`BEGIN_DECLS\ntypedef ${declaration}`);
         expect(parsed.descendantsOfType('macro_specifier').map((node) => node.text)).toEqual(['BEGIN_DECLS']);
         expect(parsed.children.some((node) => node.type === 'typedef')).toBe(true);
-        expect(parsed?.childForFieldName('type')?.text).toBe(type);
+        expect(
+          parsed
+            .childrenForFieldName('type')
+            .map((part) => part.text)
+            .join(' ')
+        ).toBe(type);
         expect(parsed?.childForFieldName('declarator')?.text).toBe(declarator);
         expect(guard.descendantsOfType('function_declarator').at(-1)?.text).toBe('after(void)');
       } finally {

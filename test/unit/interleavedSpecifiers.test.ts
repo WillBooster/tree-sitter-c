@@ -21,7 +21,11 @@ test('preserves declaration types and names when size and signedness specifiers 
           'parameter_declaration',
           'type_descriptor',
         ])
-        .map((node) => [node.type, node.childForFieldName('type')?.text, node.childForFieldName('declarator')?.text])
+        .map((node) => {
+          const types = node.childrenForFieldName('type');
+          const type = original.slice(types[0]!.startIndex, types.at(-1)!.endIndex);
+          return [node.type, type, node.childForFieldName('declarator')?.text];
+        })
     ).toEqual([
       ['declaration', 'long static int', 'x'],
       ['declaration', 'int static long', 'y'],
