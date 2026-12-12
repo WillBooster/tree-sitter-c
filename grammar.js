@@ -366,6 +366,13 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_extra_token_keyword, $._typedef_size],
+        [$._header_extra_token_keyword, $._typedef_size, $.sized_type_specifier],
+        [$._typedef_size, $.sized_type_specifier],
+        [$._header_extra_token_keyword, $._typedef_specifiers, $.expression],
+        [$._header_extra_token_keyword, $._pre_typedef_type, $.expression, $._visible_type_name],
+        [$._typedef_specifiers, $.expression],
+        [$._pre_typedef_type, $.expression, $._visible_type_name],
         [$._block_directive_item, $._nonconditional_directive],
         [$._block_directive_item, $._initializer_directive],
         [$._block_directive_item, $._nonconditional_directive, $._initializer_directive],
@@ -512,8 +519,6 @@ module.exports = Object.assign(
         [$._all_typedef_specifiers, $._typedef_specifiers, $._guarded_macro_type_specifier, $.type_specifier],
         [$._header_invocation_successor],
         [$._evidenced_attribute_specs, $._typedef_attribute],
-        [$._typedef_continuation, $.sized_type_specifier],
-        [$._typedef_continuation, $.primitive_type],
         [
           $._literal_attribute_name,
           $._header_macro_name,
@@ -749,7 +754,6 @@ module.exports = Object.assign(
         [$._literal_attribute_name, $._header_macro_name, $._visible_annotation_name, $._macro_type_name],
         [$._literal_attribute_name, $._visible_annotation_name, $._macro_type_name],
         [$._literal_attribute_name, $._typedef_specifiers, $._visible_annotation_name, $._macro_type_name],
-        [$._literal_attribute_name, $._visible_annotation_name, $._sized_type_identifier],
         [$._literal_attribute_name, $._visible_annotation_name, $._declarator],
         [
           $.declaration,
@@ -969,12 +973,10 @@ module.exports = Object.assign(
         ],
         [$._typedef_gap_item, $._statement_declaration_modifiers],
         [$._typedef_gap_item, $._declaration_modifiers, $._statement_empty_declaration, $._macro_object_declaration],
-        [$._typedef_specifiers, $.sized_type_specifier],
         [$._typedef_specifiers],
         [$._typedef_specifiers, $.macro_type_specifier],
         [$._typedef_specifiers, $.macro_specifier],
         [$._typedef_sized_identifier],
-        [$._header_extra_token_keyword, $._typedef_specifiers, $.sized_type_specifier],
         [$._header_extra_token_keyword, $._typedef_specifiers],
         [$._typedef_gap_item, $.extension_expression],
         [
@@ -2241,7 +2243,6 @@ module.exports = Object.assign(
       ],
 
       inline: ($) => [
-        $._typedef_size,
         sym('_call_operand'),
         $._bare_marker_initializer_declaration,
         $._unattributed_non_case_statement,
@@ -3552,7 +3553,11 @@ module.exports = Object.assign(
               ),
               sizesAndMarkers
             ),
-            seq(named($._pre_typedef_type), optional(seq(typedefModifier(), gap)), keyword),
+            seq(
+              named($._pre_typedef_type),
+              optional(seq(choice(typedefModifier(), $._nonconditional_directive), gap)),
+              keyword
+            ),
             seq(field('type', $._visible_type_name), repeat1($._typedef_gap_item), keyword),
             seq(field('type', $.macro_type_specifier), gap, keyword),
             seq(
