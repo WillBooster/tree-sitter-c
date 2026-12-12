@@ -187531,7 +187531,7 @@ static const uint32_t ts_parse_actions[] = {
   [51856] = REDUCE_RECORD(sym__gnu_attribute_list, 2, 0, 0),
 };
 
-#define LANGUAGE_VERSION 0x57420014
+#define LANGUAGE_VERSION 0x57420015
 enum ts_external_scanner_symbol_identifiers {
   ts_external_token_pragma_operator = 0,
   ts_external_token_preproc_arg = 1,
@@ -191119,9 +191119,9 @@ void tree_sitter_c_external_scanner_deserialize(void *, const char *, unsigned);
 TS_PUBLIC const TSLanguage *tree_sitter_c(void) {
   static const TSLanguage language = {
     .abi_version = LANGUAGE_VERSION,
-    .flags = TS_LANGUAGE_FLAG_ROLE_SITE_OFFSETS | TS_LANGUAGE_FLAG_WIDE_ACTIONS,
     .name_roles = ts_name_roles,
     .name_role_word_count = sizeof(ts_name_roles) / sizeof(ts_name_roles[0]),
+    .flags = TS_LANGUAGE_FLAG_WIDE_ACTIONS | TS_LANGUAGE_FLAG_ROLE_SITE_OFFSETS,
     .symbol_count = SYMBOL_COUNT,
     .alias_count = ALIAS_COUNT,
     .token_count = TOKEN_COUNT,
