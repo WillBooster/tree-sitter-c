@@ -3832,7 +3832,8 @@ module.exports = Object.assign(
         _declaration_modifiers: ($) =>
           choice($._non_macro_declaration_modifiers, $.macro_specifier, $._leading_conditional_macro_specifier),
 
-        _statement_declaration_modifiers: ($) => $._non_macro_declaration_modifiers,
+        _statement_declaration_modifiers: ($) =>
+          choice($._non_macro_declaration_modifiers, $._leading_conditional_macro_specifier),
 
         _non_macro_declaration_modifiers: ($) =>
           choice(
@@ -5858,7 +5859,10 @@ module.exports = Object.assign(
           ),
 
         _conditional_macro_specifier: () => alias(sym('_marker_preproc_ifdef'), sym('preproc_ifdef')),
-        _leading_conditional_macro_specifier: () => alias(sym('_leading_marker_preproc_ifdef'), sym('preproc_ifdef')),
+        _leading_conditional_macro_specifier: ($) =>
+          prec.right(
+            seq(alias(sym('_leading_marker_preproc_ifdef'), sym('preproc_ifdef')), repeat($._nonconditional_directive))
+          ),
 
         _marker_preproc_ifdef: ($) =>
           conditionalMacroRule($, sym('_conditional_marker_ifdef'), sym('_conditional_marker_ifndef')),

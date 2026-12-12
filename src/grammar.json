@@ -21891,8 +21891,17 @@
       ]
     },
     "_statement_declaration_modifiers": {
-      "type": "SYMBOL",
-      "name": "_non_macro_declaration_modifiers"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_non_macro_declaration_modifiers"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_leading_conditional_macro_specifier"
+        }
+      ]
     },
     "_non_macro_declaration_modifiers": {
       "type": "CHOICE",
@@ -50373,13 +50382,29 @@
       "value": "preproc_ifdef"
     },
     "_leading_conditional_macro_specifier": {
-      "type": "ALIAS",
+      "type": "PREC_RIGHT",
+      "value": 0,
       "content": {
-        "type": "SYMBOL",
-        "name": "_leading_marker_preproc_ifdef"
-      },
-      "named": true,
-      "value": "preproc_ifdef"
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_leading_marker_preproc_ifdef"
+            },
+            "named": true,
+            "value": "preproc_ifdef"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_nonconditional_directive"
+            }
+          }
+        ]
+      }
     },
     "_marker_preproc_ifdef": {
       "type": "SEQ",
