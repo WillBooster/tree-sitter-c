@@ -413,7 +413,6 @@ export type GrammarRuleName =
   | '_typedef_gap_item'
   | '_typedef_keyword'
   | '_typedef_marker'
-  | '_typedef_name_arguments'
   | '_typedef_name_call'
   | '_typedef_size'
   | '_typedef_sized_identifier'

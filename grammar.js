@@ -366,6 +366,49 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [
+          $._header_token_group,
+          $._marked_parameter_specifiers,
+          $._marked_parameter_abstract_specifiers,
+          $.type_specifier,
+        ],
+        [
+          $._header_token_group,
+          $._marked_parameter_specifiers,
+          $._marked_parameter_abstract_specifiers,
+          $.type_specifier,
+          $.sized_type_specifier,
+        ],
+        [
+          $._confirmed_type,
+          $._header_token_group,
+          $._parameter_annotation_type,
+          $._known_parameter_initial,
+          $._parameter_post_type_marker,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [$._header_token_group, $._known_parameter_initial, $.type_specifier, $.macro_specifier],
+        [
+          $._literal_attribute_name,
+          $._known_header_macro_name,
+          $._header_token_group,
+          $._header_token_call,
+          $._visible_annotation_name,
+          $._leading_macro_call_expression,
+          $.type_specifier,
+          $._macro_type_name,
+        ],
+        [
+          $._confirmed_type,
+          $._header_token_group,
+          $._parameter_annotation_type,
+          $._known_parameter_initial,
+          $.type_specifier,
+          $.macro_specifier,
+        ],
+        [$._header_token_group, $.parameter_list],
+        [$._header_token_group, $.variadic_parameter],
         [sym('type_specifier'), sym('_sized_bit_int_type_name'), sym('sized_type_specifier')],
         [
           sym('type_specifier'),
@@ -433,52 +476,6 @@ module.exports = Object.assign(
         [$._type_declarator, $.attributed_type_declarator, $.array_type_declarator],
         [$._typedef_name_call, $.function_type_declarator, $.macro_specifier],
         [$._block_item, $._typedef_annotation],
-        [$._typedef_name_arguments, $.parameter_list],
-        [$._typedef_name_arguments, $.sized_type_specifier],
-        [
-          $._marked_parameter_specifiers,
-          $._marked_parameter_abstract_specifiers,
-          $._typedef_name_arguments,
-          $.type_specifier,
-        ],
-        [
-          $._marked_parameter_specifiers,
-          $._marked_parameter_abstract_specifiers,
-          $._typedef_name_arguments,
-          $.type_specifier,
-          $.sized_type_specifier,
-        ],
-        [
-          $._confirmed_type,
-          $._parameter_annotation_type,
-          $._known_parameter_initial,
-          $._parameter_post_type_marker,
-          $._typedef_name_arguments,
-          $.type_specifier,
-          $.macro_specifier,
-        ],
-        [$._typedef_name_arguments, $._sized_type_identifier, $.macro_specifier],
-        [$._typedef_name_arguments, $.macro_specifier],
-        [$._known_parameter_initial, $._typedef_name_arguments, $.type_specifier, $.macro_specifier],
-        [$._typedef_name_arguments, $.type_specifier],
-        [
-          $._literal_attribute_name,
-          $._known_header_macro_name,
-          $._header_token_call,
-          $._visible_annotation_name,
-          $._leading_macro_call_expression,
-          $._typedef_name_arguments,
-          $.type_specifier,
-          $._macro_type_name,
-        ],
-        [
-          $._confirmed_type,
-          $._parameter_annotation_type,
-          $._known_parameter_initial,
-          $._typedef_name_arguments,
-          $.type_specifier,
-          $.macro_specifier,
-        ],
         [$._header_extra_token_keyword, $.atomic_type_specifier],
         [$._header_extra_token_keyword, $.attribute_specifier],
         [
@@ -490,7 +487,6 @@ module.exports = Object.assign(
         ],
         [$._header_extra_token_keyword, $.type_specifier, $.macro_type_specifier],
         [$._confirmed_type, $._header_extra_token_keyword, $._parameter_annotation_type, $.type_specifier],
-        [$._typedef_name_arguments, $.variadic_parameter],
         [
           $._literal_attribute_name,
           $._header_macro_name,
@@ -4132,9 +4128,10 @@ module.exports = Object.assign(
           ),
 
         _typedef_name_call: ($) =>
-          seq(field('function', $.identifier), field('arguments', alias($._typedef_name_arguments, $.argument_list))),
-        _typedef_name_arguments: ($) =>
-          seq('(', $._header_token_argument, repeat1(seq(',', $._header_token_argument)), ')'),
+          prec.dynamic(
+            PREC.PAREN_DECLARATOR - 3,
+            seq(field('function', $.identifier), field('arguments', alias($._header_token_group, $.argument_list)))
+          ),
         _type_suffix_operand: ($) =>
           choice(
             alias($._typedef_name_call, $.call_expression),
