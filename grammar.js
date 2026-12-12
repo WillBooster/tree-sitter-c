@@ -3644,7 +3644,7 @@ module.exports = Object.assign(
           const qualifiers = repeat($.type_qualifier);
           const modifiers = repeat(seq(qualifiers, modifier));
           const base = field('type', choice($.primitive_type, $.bit_int_specifier));
-          const typedef = seq(qualifiers, 'typedef', qualifiers);
+          const typedef = seq(qualifiers, 'typedef', repeat(choice($.type_qualifier, $._nonconditional_directive)));
           return choice(
             seq(optional(seq(modifier, modifiers, qualifiers)), base, modifiers, typedef, modifier, modifiers),
             seq(
