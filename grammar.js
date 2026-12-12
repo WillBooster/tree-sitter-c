@@ -363,7 +363,9 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
-        [sym('_postfix_typedef')],
+        [sym('_evidenced_attribute_specs'), sym('_sized_bit_int_specifier')],
+        [sym('_typedef_specifiers'), sym('primitive_type')],
+        [sym('_typedef_gap_item'), sym('_sized_bit_int_specifier')],
         [sym('_bare_post_type_markers'), sym('_typedef_base'), sym('type_specifier')],
         [
           sym('_evidenced_attribute_specs'),
@@ -2666,7 +2668,7 @@ module.exports = Object.assign(
 
       reserved: {
         global: () => [],
-        marker: ($) => [$.primitive_type],
+        marker: ($) => [$._declarator_keyword, $._primitive_alias],
         declarator: ($) => [$._declarator_keyword, ...SIZED_TYPE_MODIFIERS, ...TYPEOF_KEYWORDS, '_Atomic', '_BitInt'],
       },
 
@@ -3643,7 +3645,7 @@ module.exports = Object.assign(
             repeat1(
               seq(
                 $._conditional_macro_specifier,
-                repeat(choice($._non_macro_declaration_modifiers, $._nonconditional_directive))
+                repeat(choice($._non_macro_declaration_modifiers, $._declaration_directive))
               )
             )
           ),
@@ -3849,17 +3851,20 @@ module.exports = Object.assign(
             ...conditionalForms('typedef')
           ),
         _typedef_base: () => typedefBase(),
-        _postfix_typedef: ($) => seq($._typedef_keyword, repeat($._typedef_marker)),
         _typedef_keyword: () => seq('typedef', typedefGap()),
         _typedef_marker: ($) => seq($.macro_specifier, typedefGap()),
-        _typedef_size: () => seq(typedefSize(), typedefMarkedGap()),
+        _typedef_size: () => seq(typedefSize(), typedefGap()),
         _typedef_specifiers: ($) => {
           const gap = typedefGap();
           const size = $._typedef_size;
-          const sizes = repeat(size);
-          const base = seq($._typedef_base, typedefMarkedGap());
+          const markers = repeat($._typedef_marker);
+          const sizes = repeat(seq(markers, size));
+          const base = seq($._typedef_base, gap);
           const keyword = $._typedef_keyword;
-          const postfix = $._postfix_typedef;
+          const continuation = prec.dynamic(
+            1,
+            seq(field('type', choice(alias($._declarator_keyword, $.primitive_type), $.bit_int_specifier)), gap)
+          );
           const named = field(
             'type',
             choice(
@@ -3871,11 +3876,13 @@ module.exports = Object.assign(
           return choice(
             seq(
               choice(
-                seq(sizes, base, sizes, postfix),
-                seq(repeat1(size), postfix, optional(seq(sizes, base))),
-                seq(keyword, choice(base, seq(size, optional(seq(sizes, base)))))
+                seq(base, sizes, markers, keyword),
+                seq(size, sizes, markers, continuation, sizes, markers, keyword),
+                seq(size, sizes, markers, keyword, optional(seq(sizes, markers, continuation))),
+                seq(keyword, choice(base, seq(size, optional(seq(sizes, markers, continuation)))))
               ),
-              sizes
+              sizes,
+              markers
             ),
             seq(keyword, choice(named, field('type', alias($._typedef_sized_identifier, $.sized_type_specifier))), gap),
             seq(keyword, repeat1($._typedef_marker), field('type', $.type_specifier), gap)
@@ -4780,10 +4787,10 @@ module.exports = Object.assign(
         _sized_bit_int_specifier: ($) => sizedTypeSpecifier($.bit_int_specifier),
 
         _declarator_keyword: () => token(choice(...primitiveTypeKeywords)),
-        primitive_type: () =>
+        primitive_type: ($) => choice($._declarator_keyword, $._primitive_alias),
+        _primitive_alias: () =>
           token(
             choice(
-              ...primitiveTypeKeywords,
               'size_t',
               'ssize_t',
               'ptrdiff_t',

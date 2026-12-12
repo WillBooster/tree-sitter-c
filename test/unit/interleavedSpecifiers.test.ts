@@ -42,6 +42,10 @@ test('preserves declaration types and names when size and signedness specifiers 
       ['type_descriptor', 'unsigned const long', undefined],
       ['declaration', 'int', 'ordinary'],
       ['declaration', 'long', 'untyped'],
+      ['type_definition', 'unsigned', 'uint32_t'],
+      ['type_definition', 'unsigned typedef long', '*Name'],
+      ['declaration', 'int', 'value'],
+      ['declaration', 'int', 'following'],
     ]);
     for (const replacement of ['long int', 'int static long', 'long static int']) {
       const variant = parser.parse(replacement + original.slice(original.indexOf(' x;')))!;
