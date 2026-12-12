@@ -49882,29 +49882,13 @@
       "value": "preproc_ifdef"
     },
     "_leading_conditional_macro_specifier": {
-      "type": "PREC_RIGHT",
-      "value": 0,
+      "type": "ALIAS",
       "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_leading_marker_preproc_ifdef"
-            },
-            "named": true,
-            "value": "preproc_ifdef"
-          },
-          {
-            "type": "REPEAT",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_nonconditional_directive"
-            }
-          }
-        ]
-      }
+        "type": "SYMBOL",
+        "name": "_leading_marker_preproc_ifdef"
+      },
+      "named": true,
+      "value": "preproc_ifdef"
     },
     "_marker_preproc_ifdef": {
       "type": "SEQ",

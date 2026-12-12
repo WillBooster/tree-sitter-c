@@ -5308,10 +5308,7 @@ module.exports = Object.assign(
           ),
 
         _conditional_macro_specifier: () => alias(sym('_marker_preproc_ifdef'), sym('preproc_ifdef')),
-        _leading_conditional_macro_specifier: ($) =>
-          prec.right(
-            seq(alias(sym('_leading_marker_preproc_ifdef'), sym('preproc_ifdef')), repeat($._nonconditional_directive))
-          ),
+        _leading_conditional_macro_specifier: () => alias(sym('_leading_marker_preproc_ifdef'), sym('preproc_ifdef')),
 
         _marker_preproc_ifdef: ($) =>
           conditionalMacroRule($, sym('_conditional_marker_ifdef'), sym('_conditional_marker_ifndef')),

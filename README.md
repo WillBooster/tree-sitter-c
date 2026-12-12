@@ -104,7 +104,7 @@ When `_raw_argument_boundary` is valid, bypass `scan_extras`: the inherited extr
 In other states, dispatch to `scan_extras` first when the scanner is ready and only extras, conditional markers,
 `_trailing_object_declaration_start`, or external directive tokens are valid. Otherwise check null-directive consumption before directive-body tokens,
 then reject external scans at `empty_directives_at_line_end` unless `PREPROC_NEWLINE` is valid. Pass `empty_directives_skip` and its state through `ConditionalMacroSymbols.skip_empty` and
-`empty_context` so declaration lookahead ignores null directives without moving the opening token’s range. Set `directives` to that state so a qualifier guard can see branch boundaries beyond intervening directives.
+`empty_context` so declaration lookahead ignores null directives without moving the opening token’s range.
 Keep preprocessor argument/newline handling ahead of annotation lookahead. Append `_unterminated_raw_arg` and `_raw_argument_boundary` after `preproc_directive`. Port `scan_argument_bounds`: where `scan_raw_boundary_end` accepts the position, it emits `_preproc_newline` whenever that newline or any directive argument token is valid, before dispatching `scan_recorded_directive_argument`, so every parse branch ends the malformed macro at its boundary. At the start of error recovery, dispatch `scan_recorded_directive_argument`, then emit `_preproc_newline` where `scan_raw_boundary_end` accepts the position. Pass the corresponding invalid-argument and boundary symbols and the valid text argument symbol, using zero for unavailable tokens. The fact pass records these spans only for an unclosed raw string in a `#define` replacement list: the scanner splits that token at its opening quote and consumes the recorded source range before the missing closing quote. Recovery can include unfinished comment text before a following directive. Include the boundary token in the body-token fast path.
 Append `_guarded_else_if`, `_guarded_else_ifdef`, and `_guarded_else_ifndef` after `_raw_argument_boundary`, keep them in
 `mergeableExternals`, and port the conditional lookahead in `scan_hash_directive`. It emits these tokens for a
@@ -119,9 +119,8 @@ A derived grammar overriding `raw_string_literal` can keep its own body scanner,
 Port `_conditional_marker_ifdef`, `_conditional_marker_ifndef`, `_leading_conditional_marker_ifdef`, and
 `_leading_conditional_marker_ifndef` with `scan_conditional_macro_after_keyword`. Require `empty_directives_at_start` at the opening
 `#` before this dispatch, including after skipped whitespace. When both contexts are valid, prefer the leading
-role if a type prefix follows or if a guarded single-word qualifier precedes a nonconditional directive or another opening guard.
-Leave closing directives and alternate arms to the surrounding group. Let `_leading_conditional_macro_specifier` consume intervening nonconditional directives before the type.
-Otherwise use the valid post-type role. Each token consumes only its opening directive keyword; the directive body, closing directive and following prefix are lookahead. Keep this dispatch ahead of
+role only when a type prefix follows directly after trivia. Before another directive, accept a guarded
+qualifier only where a post-type marker is already valid. Each token consumes only its opening directive keyword; the directive body, closing directive and following prefix are lookahead. Keep this dispatch ahead of
 the function-annotation guards and fall back to the inherited directive token when the marker proof fails.
 
 If the scanner already consumed the condition, start at its line end with `bool escaped = false`.
@@ -250,7 +249,7 @@ overriding declaration or declarator behavior.
 Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier or a single-word type qualifier,
 followed by `#endif` and a declaration prefix. Comments, blank lines and line splices in trivia are accepted.
 A leading marker normally requires a builtin type or a type alias followed by another identifier or `*`.
-A guarded qualifier can also precede an opening guard or a nonconditional directive, as in a guarded `const` followed by `#line` and a type.
+A further non-null directive before the type can leave a leading qualifier guard separate with local error recovery. Within a pointer declarator, adjacent qualifier guards remain part of the pointer.
 Other declaration modifiers alone do not establish a type. The scanner recognizes grouped modifiers, pragma operators and bracket attributes while locating the type.
 Balanced attribute arguments can contain compound literals and aggregate declarations.
 At EOF or when another directive follows a guarded bare identifier, the scanner leaves the group to ordinary preprocessor parsing. The scanner does not infer whether a conditional identifier expands to a type or annotation.
