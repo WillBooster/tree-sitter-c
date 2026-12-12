@@ -594,7 +594,6 @@ module.exports = Object.assign(
         ],
         [$._typedef_specifiers],
         [$._typedef_specifiers, $.macro_type_specifier],
-        [$._typedef_specifiers, $._typedef_sized_identifier],
         [$._typedef_specifiers, $._macro_type_name],
         [$._typedef_specifiers, $.macro_specifier],
         [$._annotation_type_specifier, $._typedef_specifiers, $.type_specifier],
@@ -3879,20 +3878,21 @@ module.exports = Object.assign(
                 seq(base, sizes, markers, keyword),
                 seq(size, sizes, markers, continuation, sizes, markers, keyword),
                 seq(size, sizes, markers, keyword, optional(seq(sizes, markers, continuation))),
-                seq(keyword, choice(base, seq(size, optional(seq(sizes, markers, continuation)))))
+                seq(keyword, markers, choice(base, seq(size, optional(seq(sizes, markers, continuation)))))
               ),
               sizes,
               markers
             ),
-            seq(keyword, choice(named, field('type', alias($._typedef_sized_identifier, $.sized_type_specifier))), gap),
-            seq(keyword, repeat1($._typedef_marker), field('type', $.type_specifier), gap)
+            seq(
+              keyword,
+              markers,
+              choice(named, field('type', alias($._typedef_sized_identifier, $.sized_type_specifier))),
+              gap
+            )
           );
         },
-        _typedef_sized_identifier: ($) => {
-          const size = seq(choice(...SIZED_TYPE_MODIFIERS), typedefGap());
-          const name = field('type', $._sized_type_identifier);
-          return choice(seq(repeat1(size), name), seq(name, repeat1(size)));
-        },
+        _typedef_sized_identifier: ($) =>
+          seq(field('type', $._sized_type_identifier), repeat1(seq(choice(...SIZED_TYPE_MODIFIERS), typedefGap()))),
         _type_definition_declarators: ($) =>
           seq(
             commaSep1(sym('_role_typedef_item')),

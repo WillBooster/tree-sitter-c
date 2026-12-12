@@ -442,11 +442,15 @@ static bool scan_preproc_quote_step(TSLexer *lexer, PreprocQuoteState *state, in
 // code-gauge-allow functionCognitiveComplexity -- Unterminated quote recovery tracks line splices alongside comment fallback boundaries.
 static bool scan_preproc_quote(TSLexer *lexer, int32_t quote, bool escaped, bool directive_text) {
     lexer->mark_end(lexer);
+    TSLexerCheckpoint line_end;
     PreprocQuoteState state = {.literal = true, .directive_text = directive_text};
     while (!pragma_eof(lexer) && (state.block || (lexer->lookahead != '\n' && lexer->lookahead != '\r'))) {
         int32_t c = lexer->lookahead;
+        if (state.literal && (c == '\n' || c == '\r')) {
+            lexer->get_checkpoint(lexer, &line_end);
+            state.literal = false;
+        }
         lexer->advance(lexer, false);
-        if (c == '\n' || c == '\r') state.literal = false;
         if (state.literal && c == quote && !escaped) {
             lexer->mark_end(lexer);
             return true;
@@ -459,7 +463,8 @@ static bool scan_preproc_quote(TSLexer *lexer, int32_t quote, bool escaped, bool
         escaped = c == '\\' && !escaped;
         if (!scan_preproc_quote_step(lexer, &state, c)) return false;
     }
-    if (state.slash) lexer->mark_end(lexer);
+    if (state.block && !state.literal) lexer->mark_end_at(lexer, &line_end);
+    else if (state.slash) lexer->mark_end(lexer);
     return false;
 }
 

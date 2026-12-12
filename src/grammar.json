@@ -21323,6 +21323,13 @@
                       "name": "_typedef_keyword"
                     },
                     {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_typedef_marker"
+                      }
+                    },
+                    {
                       "type": "CHOICE",
                       "members": [
                         {
@@ -21469,6 +21476,13 @@
               "name": "_typedef_keyword"
             },
             {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_typedef_marker"
+              }
+            },
+            {
               "type": "CHOICE",
               "members": [
                 {
@@ -21524,164 +21538,67 @@
               }
             }
           ]
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_typedef_keyword"
-            },
-            {
-              "type": "REPEAT1",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_typedef_marker"
-              }
-            },
-            {
-              "type": "FIELD",
-              "name": "type",
-              "content": {
-                "type": "SYMBOL",
-                "name": "type_specifier"
-              }
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_typedef_gap_item"
-              }
-            }
-          ]
         }
       ]
     },
     "_typedef_sized_identifier": {
-      "type": "CHOICE",
+      "type": "SEQ",
       "members": [
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "REPEAT1",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "signed"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "unsigned"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "long"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_typedef_gap_item"
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "type": "FIELD",
-              "name": "type",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_sized_type_identifier"
-              }
-            }
-          ]
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_sized_type_identifier"
+          }
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "FIELD",
-              "name": "type",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_sized_type_identifier"
-              }
-            },
-            {
-              "type": "REPEAT1",
-              "content": {
-                "type": "SEQ",
+          "type": "REPEAT1",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "CHOICE",
                 "members": [
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "signed"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "unsigned"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "long"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "short"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Complex"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "_Imaginary"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__complex__"
-                      }
-                    ]
+                    "type": "STRING",
+                    "value": "signed"
                   },
                   {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_typedef_gap_item"
-                    }
+                    "type": "STRING",
+                    "value": "unsigned"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "long"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "short"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "_Complex"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "_Imaginary"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "__complex__"
                   }
                 ]
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_typedef_gap_item"
+                }
               }
-            }
-          ]
+            ]
+          }
         }
       ]
     },
@@ -51503,10 +51420,6 @@
     [
       "_typedef_specifiers",
       "macro_type_specifier"
-    ],
-    [
-      "_typedef_specifiers",
-      "_typedef_sized_identifier"
     ],
     [
       "_typedef_specifiers",

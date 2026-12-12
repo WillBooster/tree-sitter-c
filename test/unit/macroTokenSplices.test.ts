@@ -370,7 +370,7 @@ test('preserves declarations and trailing comments after quotes cross physical n
         `#define OPEN "/*${newline}int x = 1;${newline}const char *s = "hi";${newline}int y;${newline}`
       )!;
       try {
-        expect(broken.rootNode.hasError).toBe(true);
+        expect(broken.rootNode.firstNamedChild?.text).toBe(`#define OPEN "/*${newline}`);
         expect(
           broken.rootNode.namedChildren.filter((node) => node.type === 'declaration').map((node) => node.text)
         ).toEqual(['int x = 1;', 'const char *s = "hi";', 'int y;']);
