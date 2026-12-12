@@ -30,7 +30,6 @@ examples/curl/lib/curlx/snprintf.h
 examples/curl/lib/curlx/strerr.c
 examples/curl/lib/curlx/timeval.c
 examples/curl/lib/dict.c
-examples/curl/lib/easy.c
 examples/curl/lib/ftp.c
 examples/curl/lib/getinfo.c
 examples/curl/lib/http.c
@@ -40,7 +39,6 @@ examples/curl/lib/imap.c
 examples/curl/lib/ldap.c
 examples/curl/lib/memdebug.c
 examples/curl/lib/mime.h
-examples/curl/lib/multi.c
 examples/curl/lib/multiif.h
 examples/curl/lib/netrc.c
 examples/curl/lib/peer.c
@@ -63,7 +61,6 @@ examples/curl/lib/vauth/gsasl.c
 examples/curl/lib/vdns/dnscache.c
 examples/curl/lib/vdns/hostip.c
 examples/curl/lib/vdns/hostip4.c
-examples/curl/lib/vquic/cf-quiche.c
 examples/curl/lib/vquic/vquic.c
 examples/curl/lib/vssh/libssh.c
 examples/curl/lib/vtls/apple.c
@@ -92,7 +89,6 @@ examples/curl/tests/libtest/lib1398.c
 examples/curl/tests/libtest/lib1451.c
 examples/curl/tests/libtest/lib1605.c
 examples/curl/tests/libtest/lib1989.c
-examples/curl/tests/libtest/lib2380.c
 examples/curl/tests/libtest/lib3595.c
 examples/curl/tests/libtest/lib3596.c
 examples/curl/tests/libtest/lib537.c
@@ -247,7 +243,6 @@ examples/git/repack-filtered.c
 examples/git/repack-midx.c
 examples/git/repository.c
 examples/git/revision.c
-examples/git/run-command.c
 examples/git/send-pack.c
 examples/git/sha1dc/sha1.h
 examples/git/sha1dc/ubc_check.h
@@ -276,7 +271,6 @@ examples/git/utf8.c
 examples/git/wt-status.c
 examples/git/xdiff/xdiff.h
 examples/libuv/include/uv.h
-examples/libuv/src/thread-common.c
 examples/libuv/src/threadpool.c
 examples/libuv/src/unix/async.c
 examples/libuv/src/unix/core.c
@@ -676,7 +670,6 @@ examples/linux/mm/kmsan/report.c
 examples/linux/mm/kmsan/shadow.c
 examples/linux/mm/ksm.c
 examples/linux/mm/list_lru.c
-examples/linux/mm/madvise.c
 examples/linux/mm/memblock.c
 examples/linux/mm/memcontrol-v1.c
 examples/linux/mm/memcontrol.c
@@ -741,21 +734,14 @@ examples/nginx/src/event/ngx_event.c
 examples/nginx/src/event/ngx_event_connect.c
 examples/nginx/src/event/ngx_event_connect.h
 examples/nginx/src/event/ngx_event_openssl.c
-examples/nginx/src/event/ngx_event_pipe.c
 examples/nginx/src/event/quic/bpf/ngx_quic_reuseport_helper.c
 examples/nginx/src/event/quic/ngx_event_quic_output.c
 examples/nginx/src/http/modules/ngx_http_access_module.c
 examples/nginx/src/http/modules/ngx_http_dav_module.c
-examples/nginx/src/http/modules/ngx_http_fastcgi_module.c
 examples/nginx/src/http/modules/ngx_http_grpc_module.c
 examples/nginx/src/http/modules/ngx_http_proxy_module.c
 examples/nginx/src/http/modules/ngx_http_proxy_v2_module.c
 examples/nginx/src/http/modules/ngx_http_ssl_module.c
-examples/nginx/src/http/modules/ngx_http_upstream_hash_module.c
-examples/nginx/src/http/modules/ngx_http_upstream_ip_hash_module.c
-examples/nginx/src/http/modules/ngx_http_upstream_least_conn_module.c
-examples/nginx/src/http/modules/ngx_http_upstream_least_time_module.c
-examples/nginx/src/http/modules/ngx_http_upstream_random_module.c
 examples/nginx/src/http/modules/perl/ngx_http_perl_module.c
 examples/nginx/src/http/ngx_http.c
 examples/nginx/src/http/ngx_http_core_module.c
@@ -769,14 +755,10 @@ examples/nginx/src/http/v2/ngx_http_v2_filter_module.c
 examples/nginx/src/mail/ngx_mail_parse.c
 examples/nginx/src/os/win32/ngx_service.c
 examples/nginx/src/os/win32/ngx_socket.h
-examples/nginx/src/os/win32/ngx_win32_init.c
 examples/nginx/src/stream/ngx_stream_access_module.c
 examples/nginx/src/stream/ngx_stream_core_module.c
 examples/nginx/src/stream/ngx_stream_proxy_module.c
 examples/nginx/src/stream/ngx_stream_upstream.h
-examples/nginx/src/stream/ngx_stream_upstream_least_conn_module.c
-examples/nginx/src/stream/ngx_stream_upstream_least_time_module.c
-examples/nginx/src/stream/ngx_stream_upstream_round_robin.c
 examples/nginx/src/stream/ngx_stream_upstream_round_robin.h
 examples/valkey/src/allocator_defrag.c
 examples/valkey/src/bitops.c
@@ -840,10 +822,8 @@ examples/windows-driver-samples/usb/usbview/uvcview.c
 examples/windows-driver-samples/usb/usbview/vndrlist.h
 examples/windows-driver-samples/usb/wdf_osrfx2_lab/kmdf/exe/testapp.c
 examples/zephyr/drivers/gpio/gpio_ambiq.c
-examples/zephyr/drivers/gpio/gpio_aw9523b.c
 examples/zephyr/drivers/gpio/gpio_bee.c
 examples/zephyr/drivers/gpio/gpio_dw.h
-examples/zephyr/drivers/gpio/gpio_em32.c
 examples/zephyr/drivers/gpio/gpio_emul.c
 examples/zephyr/drivers/gpio/gpio_emul_sdl_bottom.h
 examples/zephyr/drivers/gpio/gpio_esp32.c
@@ -880,7 +860,6 @@ examples/zephyr/drivers/serial/uart_native_tty_bottom.h
 examples/zephyr/drivers/serial/uart_npcx.c
 examples/zephyr/drivers/serial/uart_nrfx_uarte.c
 examples/zephyr/drivers/serial/uart_ns16550.c
-examples/zephyr/drivers/serial/uart_renesas_ra8_sci_b.c
 examples/zephyr/drivers/serial/uart_renesas_ra_sci.c
 examples/zephyr/drivers/serial/uart_sam0.c
 examples/zephyr/drivers/serial/uart_silabs_eusart.c

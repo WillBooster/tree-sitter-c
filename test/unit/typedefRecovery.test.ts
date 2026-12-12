@@ -138,3 +138,37 @@ typedef struct {
     parser.delete();
   }
 });
+
+test('keeps the type and enclosing directive when qualifier macros surround the type', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const guard = '#if 1\nATTR(unused)\n#endif';
+  const declaration = `ATTR(unused) const A
+${guard}
+QUAL(tag) typedef *Pointer;`;
+  try {
+    const tree = parser.parse(`#define ATTR(x) __attribute__((x))
+#define QUAL(x) volatile
+typedef int A;
+${declaration}
+Pointer item;`)!;
+    try {
+      expect(tree.rootNode.hasError).toBe(false);
+      const definition = tree.rootNode.descendantsOfType('type_definition').at(-1)!;
+      expect(definition.text).toBe(declaration);
+      expect(definition.childForFieldName('type')?.text).toBe('A');
+      expect(definition.childForFieldName('declarator')?.text).toBe('*Pointer');
+      expect(definition.descendantsOfType('preproc_if')[0]?.text).toBe(guard);
+      expect(definition.descendantsOfType('argument_list').map((node) => node.text)).toEqual([
+        '(unused)',
+        '(unused)',
+        '(tag)',
+      ]);
+      expect(tree.rootNode.lastNamedChild?.text).toBe('Pointer item;');
+    } finally {
+      tree.delete();
+    }
+  } finally {
+    parser.delete();
+  }
+});

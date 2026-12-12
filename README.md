@@ -84,7 +84,7 @@ Read the built-in keywords from both `C.grammar.rules._declarator_keyword` and
 `C.grammar.rules._extended_type_keyword`. The latter covers `bool` and underscore-prefixed
 spellings that can also name typedefs. Read typedef spellings such as `size_t` from
 `C.grammar.rules._primitive_alias`. Each token lists its alternatives in `content.members`.
-Extend `_non_function_type_declarator` for declarators that can take an array or function suffix.
+Extend `_direct_type_declarator` for declarators that can take an array or function suffix.
 
 The grammar uses `conditionalList` for function parameters and call arguments. A conditional group in a call is a `preproc_argument_group` inside its `argument_list`. Pass `C.grammar.name_roles` as the derived grammar's
 `nameRoles` and adapt any rule names the derived grammar overrides. These rules keep shared parameter
