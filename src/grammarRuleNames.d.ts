@@ -402,6 +402,8 @@ export type GrammarRuleName =
   | '_typed_old_style_body'
   | '_typedef_branch_item'
   | '_typedef_gap_item'
+  | '_typedef_keyword'
+  | '_typedef_marker'
   | '_typedef_size'
   | '_typedef_sized_identifier'
   | '_typedef_specifiers'

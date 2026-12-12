@@ -363,6 +363,9 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_extra_token_keyword, $._typedef_keyword],
+        [$._typedef_keyword],
+        [$._typedef_marker],
         [$.type_definition, $._macro_declaration_specifiers, $._declaration_modifiers],
         [$.type_definition, $._macro_declaration_specifiers, $._declaration_modifiers, $._guarded_type_specifiers],
         [
@@ -2327,13 +2330,13 @@ module.exports = Object.assign(
         [$._macro_declaration_specifiers, $._declaration_modifiers, $._guarded_type_specifiers],
         [$._string, $._raw_string_type_argument],
         [
-          $._conditional_function_specifiers,
+          $._declaration_specifiers,
           sym('_marked_declaration_specifiers'),
           $._empty_declaration,
           $._statement_empty_declaration,
         ],
         [$._empty_declaration, $._statement_empty_declaration],
-        [$._conditional_function_specifiers, sym('_marked_declaration_specifiers'), $._statement_empty_declaration],
+        [$._declaration_specifiers, sym('_marked_declaration_specifiers'), $._statement_empty_declaration],
         [$.macro_specifier, $._type_name_specifier],
         [$._type_name_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
         [$._type_name_specifier, $.expression],
@@ -3588,9 +3591,7 @@ module.exports = Object.assign(
           functionDefinitionRule($, sym('_conditional_function_specifiers'), false),
         _conditional_function_specifiers: ($) =>
           seq(
-            repeat($._declaration_modifiers),
-            field('type', $.type_specifier),
-            repeat($._non_macro_declaration_modifiers),
+            $._declaration_specifiers,
             $._conditional_macro_specifier,
             repeat(choice($._non_macro_declaration_modifiers, $._conditional_macro_specifier))
           ),
@@ -3696,7 +3697,12 @@ module.exports = Object.assign(
           ),
 
         _conditional_declaration: ($) =>
-          declarationRule($, sym('_conditional_function_specifiers'), $._non_macro_declaration_modifiers, false),
+          declarationRule(
+            $,
+            seq(sym('_conditional_function_specifiers'), repeat($._nonconditional_directive)),
+            $._non_macro_declaration_modifiers,
+            false
+          ),
 
         _trailing_macro_modified_declaration: ($) =>
           seq(
@@ -3795,13 +3801,15 @@ module.exports = Object.assign(
             $._conditional_macro_specifier,
             ...conditionalForms('typedef')
           ),
+        _typedef_keyword: () => seq('typedef', typedefGap()),
+        _typedef_marker: ($) => seq($.macro_specifier, typedefGap()),
         _typedef_size: () => seq(typedefSize(), typedefGap()),
         _typedef_specifiers: ($) => {
           const gap = typedefGap();
           const size = $._typedef_size;
           const sizes = repeat(size);
           const base = seq(typedefBase(), gap);
-          const keyword = seq('typedef', gap);
+          const keyword = $._typedef_keyword;
           const named = field(
             'type',
             choice(
@@ -3818,10 +3826,10 @@ module.exports = Object.assign(
                 seq(keyword, size)
               ),
               sizes,
-              repeat(seq($.macro_specifier, gap))
+              repeat($._typedef_marker)
             ),
             seq(keyword, choice(named, field('type', alias($._typedef_sized_identifier, $.sized_type_specifier))), gap),
-            seq(keyword, repeat1(seq($.macro_specifier, gap)), field('type', $.type_specifier), gap)
+            seq(keyword, repeat1($._typedef_marker), field('type', $.type_specifier), gap)
           );
         },
         _typedef_sized_identifier: ($) => {
