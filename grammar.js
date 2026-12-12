@@ -429,6 +429,13 @@ module.exports = Object.assign(
         ],
         [$._header_extra_token_keyword, $._typedef_keyword],
         [$._typedef_keyword],
+        [$._confirmed_type, $._pre_typedef_type, $.expression, $.macro_specifier],
+        [$._statement_type_definition, $.type_specifier],
+        [$._statement_type_definition, $._typedef_specifiers, $.type_specifier],
+        [$._literal_attribute_name, $._visible_annotation_name, $._declarator],
+        [$.type_definition, $._typedef_specifiers, $.type_specifier],
+        [$.type_definition, $.type_specifier],
+        [$.type_definition, $._typedef_specifiers, $._guarded_macro_type_specifier, $.type_specifier],
         [$._standalone_header_marker, $._table_marker_name, $._confirmed_type, $._pre_typedef_type, $.macro_specifier],
         [$._standalone_header_marker, $._confirmed_type, $._pre_typedef_type, $.type_specifier, $.macro_specifier],
         [$._standalone_header_marker, $._confirmed_type, $._pre_typedef_type, $.macro_specifier],
@@ -4061,6 +4068,7 @@ module.exports = Object.assign(
             PREC.PAREN_DECLARATOR,
             choice(
               parenthesizedDeclaratorRule($, $._type_declarator),
+              seq('(', $.macro_specifier, field('declarator', $._type_identifier), ')'),
               markedParenthesizedPointerRule($, alias($.pointer_type_declarator, $.pointer_declarator))
             )
           ),
@@ -6272,24 +6280,26 @@ function initDeclaratorRule($, declaratorField) {
 
 /**
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'macro_specifier' | '_typedef_specifiers' | '_type_definition_declarators'>} $
- * @param {boolean} allowPrefixMarkers
+ * @param {boolean} allowBareMarkedType
  */
-function typeDefinitionRule($, allowPrefixMarkers) {
+function typeDefinitionRule($, allowBareMarkedType) {
   const leading = choice(typedefModifier(), $.macro_specifier);
   const marked = seq(
-    field('type', sym('_confirmed_type')),
+    field('type', choice(sym('_confirmed_type'), sym('macro_type_specifier'))),
     typedefGap(),
-    repeat1(sym('_typedef_marker')),
+    repeat1(
+      choice(
+        sym('_typedef_marker'),
+        seq(prec.dynamic(2, alias(sym('_visible_annotation_call'), sym('call_expression'))), typedefGap())
+      )
+    ),
     sym('_typedef_keyword')
   );
   const specifiers = choice($._typedef_specifiers, marked);
   return prec.dynamic(
     1,
     seq(
-      choice(
-        allowPrefixMarkers ? specifiers : $._typedef_specifiers,
-        seq(leading, allowPrefixMarkers ? typedefMarkedGap() : typedefGap(), specifiers)
-      ),
+      choice(allowBareMarkedType ? specifiers : $._typedef_specifiers, seq(leading, typedefMarkedGap(), specifiers)),
       $._type_definition_declarators
     )
   );
