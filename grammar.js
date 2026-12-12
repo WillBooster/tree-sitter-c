@@ -366,6 +366,11 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._block_directive_item, $._nonconditional_directive],
+        [$._block_directive_item, $._initializer_directive],
+        [$._block_directive_item, $._nonconditional_directive, $._initializer_directive],
+        [$._header_invocation_successor],
+        [$._evidenced_attribute_specs, $._typedef_attribute],
         [$._typedef_continuation, $.sized_type_specifier],
         [$._typedef_continuation, $.primitive_type],
         [$._confirmed_type, $._header_extra_token_keyword, $._pre_typedef_type],
@@ -465,7 +470,6 @@ module.exports = Object.assign(
         ],
         [$._typedef_prefix_marker, $._declaration_modifiers],
         [$._typedef_prefix_marker, $._declaration_modifiers, $._empty_declaration],
-        [$._evidenced_attribute_specs, $._typedef_prefix_marker],
         [
           $._literal_attribute_name,
           $._known_header_macro_name,
@@ -1541,8 +1545,6 @@ module.exports = Object.assign(
         [$._parameter_declarator, $._parameter_declarator_with_directive],
         [$._parameter_pointer_with_directive],
         [$._parameter_pointer_with_directive, $._parameter_pointer_declarator],
-        [$._block_item, $._nonconditional_directive],
-        [$._block_item, $._nonconditional_directive, $._initializer_directive],
         [$._header_token_group, $.initializer_pair],
         [$._header_brace_group, $.compound_statement],
         [$._header_raw_piece, $.expression],
@@ -2016,7 +2018,6 @@ module.exports = Object.assign(
         [$.compound_statement, $.initializer_list],
         [$.comma_expression, $._initializer_element],
         [$.comma_expression, $.initializer_pair],
-        [$._block_item, $._initializer_directive],
         [sym('preproc_if_in_statement'), sym('preproc_if_in_initializer_list')],
         [sym('preproc_ifdef_in_statement'), sym('preproc_ifdef_in_initializer_list')],
         [sym('preproc_else_in_statement'), sym('preproc_else_in_initializer_list')],
@@ -2191,8 +2192,6 @@ module.exports = Object.assign(
       inline: ($) => [
         $._typedef_size,
         sym('_call_operand'),
-        $._block_code_item,
-        $._block_directive_item,
         $._bare_marker_initializer_declaration,
         $._unattributed_non_case_statement,
         $._single_unattributed_non_case_statement,
@@ -3449,13 +3448,14 @@ module.exports = Object.assign(
         _typedef_keyword: () => seq('typedef', typedefGap()),
         _typedef_annotation: ($) =>
           choice($._typedef_prefix_marker, alias($._visible_annotation_call, $.call_expression)),
-        _typedef_prefix_marker: ($) =>
-          choice($.macro_specifier, alias($._evidenced_attribute_call, $.attribute_specifier)),
+        ...preprocIf('_in_typedef_prefix', () => sym('_typedef_attribute'), 0, 'required'),
+        _typedef_attribute: ($) => alias($._evidenced_attribute_call, $.attribute_specifier),
+        _typedef_prefix_marker: ($) => choice($.macro_specifier, $._typedef_attribute),
         _typedef_marker: ($) => seq($._typedef_annotation, typedefGap()),
         _typedef_size: () => seq(typedefSize(), typedefGap()),
         _prefixed_typedef_specifiers: ($) =>
           seq(
-            choice(typedefModifier(), $._typedef_prefix_marker),
+            choice(typedefModifier(), $._typedef_prefix_marker, ...conditionalForms('typedef_prefix')),
             typedefGap(),
             repeat($._typedef_marker),
             $._all_typedef_specifiers
@@ -4729,7 +4729,11 @@ module.exports = Object.assign(
 
         labeled_statement: ($) =>
           prec.right(
-            seq(field('label', $._statement_identifier), ':', optional(choice(blockDeclaration(), $.statement)))
+            seq(
+              field('label', $._statement_identifier),
+              ':',
+              optional(choice(blockDeclaration(), $.statement, ...conditionalForms('statement')))
+            )
           ),
 
         // This is missing binary expressions, others were kept so that macro code can be parsed better and code examples
