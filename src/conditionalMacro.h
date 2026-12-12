@@ -21,6 +21,7 @@ static bool conditional_macro_spacing(TSLexer *lexer, bool *separated, bool *esc
 static bool conditional_macro_space(int32_t c, bool directive);
 static bool conditional_macro_next_line(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool *escaped);
 static bool conditional_macro_directive(TSLexer *lexer, MacroName *name);
+static bool conditional_macro_continuation(TSLexer *lexer);
 static bool conditional_macro_closing(TSLexer *lexer);
 static bool conditional_macro_qualifier_declarator(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped);
 static bool conditional_macro_type_prefix(TSLexer *lexer, const ConditionalMacroSymbols *symbols, bool escaped, bool qualifier);
@@ -45,24 +46,11 @@ static bool scan_conditional_macro_after_marker(TSLexer *lexer, const char *word
         (function_macro_keyword(word) && !qualifier))) return false;
     if (!conditional_macro_next_line(lexer, symbols, &escaped) || !conditional_macro_closing(lexer) ||
         !conditional_macro_skip_lines(lexer, symbols, &escaped) || pragma_eof(lexer)) return false;
-    if (lexer->lookahead == '#') {
-        static const PreprocDirectiveSymbols continuation = {
-            .include = 1, .define = 1, .pragma = 1, .undefine = 1, .directive = 1,
-            .preproc_if = 1, .ifdef = 1, .ifndef = 1,
-        };
-        char directive[10] = {0};
-        MacroName name = {.word = directive, .capacity = sizeof(directive) - 1, .ascii = true};
-        if (!qualifier || !valid_symbols[leading_symbol] || !conditional_macro_directive(lexer, &name) ||
-            !name.ascii || !empty_directives_keyword_symbol(directive, &continuation)) return false;
-        lexer->result_symbol = leading_symbol;
-        return true;
-    }
-    if (valid_symbols[leading_symbol] && conditional_macro_type_prefix(lexer, symbols, escaped, qualifier)) {
-        lexer->result_symbol = leading_symbol;
-        return true;
-    }
-    lexer->result_symbol = generic_symbol;
-    return valid_symbols[generic_symbol];
+    bool directive = lexer->lookahead == '#';
+    if (directive && (!qualifier || !conditional_macro_continuation(lexer))) return false;
+    lexer->result_symbol = valid_symbols[leading_symbol] &&
+        (directive || conditional_macro_type_prefix(lexer, symbols, escaped, qualifier)) ? leading_symbol : generic_symbol;
+    return valid_symbols[lexer->result_symbol];
 }
 
 static inline bool scan_conditional_macro_after_keyword(TSLexer *lexer, bool ifdef, const ConditionalMacroSymbols *symbols, const bool *valid_symbols) {
@@ -193,6 +181,16 @@ static bool conditional_macro_skip_lines(TSLexer *lexer, const ConditionalMacroS
         if (symbols->skip_empty && symbols->skip_empty(lexer, symbols->empty_context)) continue;
         if (*escaped || !scan_preproc_newline(lexer, false)) return true;
     }
+}
+
+static bool conditional_macro_continuation(TSLexer *lexer) {
+    static const PreprocDirectiveSymbols boundary = {
+        .preproc_else = 1, .elif = 1, .elifdef = 1, .elifndef = 1, .endif = 1,
+    };
+    char directive[sizeof("elifndef")] = {0};
+    MacroName name = {.word = directive, .capacity = sizeof(directive) - 1, .ascii = true};
+    return conditional_macro_directive(lexer, &name) &&
+        (!name.ascii || !empty_directives_keyword_symbol(directive, &boundary));
 }
 
 static bool conditional_macro_directive(TSLexer *lexer, MacroName *name) {
