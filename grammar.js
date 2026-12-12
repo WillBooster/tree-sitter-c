@@ -366,6 +366,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._bare_marker_initializer_declaration, $._declaration_modifiers, $._marked_macro_type_specifiers],
         [
           $._macro_declaration_specifiers,
           $._typedef_modifier,
@@ -2013,7 +2014,6 @@ module.exports = Object.assign(
         [$._macro_declaration_specifiers, $._statement_declaration_modifiers],
         [$._macro_declaration_specifiers, $._statement_declaration_modifiers, $.attributed_statement, $.case_statement],
         [$._bare_initializer_type, $.macro_specifier],
-        [$.declaration, $._declaration_modifiers, $._marked_macro_type_specifiers],
         [$._bare_initializer_type, $.type_specifier, $.macro_specifier],
         [$._bare_initializer_type, $.type_specifier, $.macro_type_specifier],
         [$._bare_initializer_type, $.type_specifier],
@@ -2249,7 +2249,6 @@ module.exports = Object.assign(
 
       inline: ($) => [
         sym('_call_operand'),
-        $._bare_marker_initializer_declaration,
         $._unattributed_non_case_statement,
         $._single_unattributed_non_case_statement,
         $._unlabeled_non_case_statement,
@@ -3574,7 +3573,7 @@ module.exports = Object.assign(
             ),
             seq(
               named($._pre_typedef_type),
-              optional(seq(choice($._typedef_modifier, $._nonconditional_directive), gap)),
+              optional(seq(repeat($._nonconditional_directive), $._typedef_modifier, gap)),
               keyword
             ),
             seq(
