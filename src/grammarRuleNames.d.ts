@@ -414,6 +414,7 @@ export type GrammarRuleName =
   | '_typedef_keyword'
   | '_typedef_marker'
   | '_typedef_name_call'
+  | '_typedef_prefix_marker'
   | '_typedef_size'
   | '_typedef_sized_identifier'
   | '_typedef_specifiers'
