@@ -354,7 +354,6 @@ export type GrammarRuleName =
   | '_single_noncompound_statement'
   | '_single_statement'
   | '_single_unattributed_non_case_statement'
-  | '_sized_bit_int_specifier'
   | '_sized_bit_int_type_name'
   | '_sized_type_identifier'
   | '_sized_type_name'

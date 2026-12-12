@@ -363,13 +363,35 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('type_specifier'), sym('_sized_bit_int_type_name'), sym('sized_type_specifier')],
+        [
+          sym('type_specifier'),
+          sym('_type_name_specifier'),
+          sym('_sized_bit_int_type_name'),
+          sym('sized_type_specifier'),
+        ],
+        [sym('_sized_bit_int_type_name'), sym('sized_type_specifier')],
+        [
+          sym('_annotation_type_specifier'),
+          sym('type_specifier'),
+          sym('_type_name_specifier'),
+          sym('_sized_bit_int_type_name'),
+          sym('sized_type_specifier'),
+        ],
+        [sym('_sized_type_name'), sym('_sized_bit_int_type_name'), sym('sized_type_specifier')],
+        [sym('_type_name_specifier'), sym('_sized_bit_int_type_name'), sym('sized_type_specifier')],
+        [sym('_header_extra_token_keyword'), sym('_sized_bit_int_type_name'), sym('sized_type_specifier')],
+        [
+          sym('_header_extra_token_keyword'),
+          sym('_sized_type_name'),
+          sym('_sized_bit_int_type_name'),
+          sym('sized_type_specifier'),
+        ],
+        [sym('_typedef_gap_item'), sym('sized_type_specifier')],
         [sym('preproc_if_in_typedef'), sym('_parameter_if')],
         [sym('preproc_ifdef_in_typedef'), sym('_parameter_if')],
         [sym('sized_type_specifier'), sym('_explicit_macro_type_argument')],
-        [sym('_sized_bit_int_specifier'), sym('_explicit_macro_type_argument')],
-        [sym('_evidenced_attribute_specs'), sym('_sized_bit_int_specifier')],
         [sym('_typedef_specifiers'), sym('primitive_type')],
-        [sym('_typedef_gap_item'), sym('_sized_bit_int_specifier')],
         [sym('_bare_post_type_markers'), sym('_typedef_base'), sym('type_specifier')],
         [
           sym('_evidenced_attribute_specs'),
@@ -384,24 +406,9 @@ module.exports = Object.assign(
           sym('_typedef_base'),
           sym('type_specifier'),
         ],
-        [sym('_typedef_base'), sym('type_specifier'), sym('_sized_bit_int_specifier')],
         [sym('_typedef_base'), sym('type_specifier'), sym('sized_type_specifier')],
-        [
-          sym('_annotation_type_specifier'),
-          sym('_typedef_base'),
-          sym('type_specifier'),
-          sym('_sized_bit_int_specifier'),
-        ],
         [sym('_annotation_type_specifier'), sym('_typedef_base'), sym('type_specifier'), sym('sized_type_specifier')],
         [sym('_annotation_type_specifier'), sym('_typedef_base'), sym('type_specifier')],
-        [
-          sym('_evidenced_attribute_specs'),
-          sym('_annotation_type_specifier'),
-          sym('_typedef_base'),
-          sym('type_specifier'),
-          sym('_sized_bit_int_specifier'),
-        ],
-        [sym('_typedef_base'), sym('_sized_bit_int_specifier')],
         [sym('_typedef_base'), sym('type_specifier')],
         [
           sym('_evidenced_attribute_specs'),
@@ -559,7 +566,6 @@ module.exports = Object.assign(
           $._single_case_statement,
           $._single_attributed_statement,
         ],
-        [$._typedef_gap_item, $.sized_type_specifier, $._sized_bit_int_specifier],
         [$._typedef_gap_item, $._guarded_type_specifiers],
         [$.function_definition, $._typedef_gap_item, $._guarded_type_specifiers],
         [$._macro_declaration_specifiers, $._typedef_gap_item, $._declaration_modifiers],
@@ -575,17 +581,13 @@ module.exports = Object.assign(
         [$._typedef_gap_item, $._statement_declaration_modifiers],
         [$._typedef_gap_item, $._declaration_modifiers, $._statement_empty_declaration, $._macro_object_declaration],
         [$._typedef_specifiers, $.sized_type_specifier],
-        [$._typedef_specifiers, $.sized_type_specifier, $._sized_bit_int_specifier],
-        [$._typedef_specifiers, $._sized_bit_int_specifier],
         [$._typedef_specifiers],
         [$._typedef_specifiers, $.macro_type_specifier],
         [$._typedef_specifiers, $._macro_type_name],
         [$._typedef_specifiers, $.macro_specifier],
         [$._typedef_sized_identifier],
         [$._header_extra_token_keyword, $._typedef_specifiers, $.sized_type_specifier],
-        [$._header_extra_token_keyword, $._typedef_specifiers, $.sized_type_specifier, $._sized_bit_int_specifier],
         [$._header_extra_token_keyword, $._typedef_specifiers],
-        [$._header_extra_token_keyword, $._typedef_specifiers, $._sized_bit_int_specifier],
         [$._typedef_gap_item, $.extension_expression],
         [
           $._typedef_gap_item,
@@ -816,7 +818,6 @@ module.exports = Object.assign(
           $._evidenced_attribute_definition,
           $.type_specifier,
         ],
-        [$._evidenced_attribute_specs, $._annotation_type_specifier, $.type_specifier, $._sized_bit_int_specifier],
         [$._evidenced_attribute_specs, $._evidenced_attribute_declarator, $.type_specifier],
         [
           $._evidenced_attribute_specs,
@@ -1304,14 +1305,7 @@ module.exports = Object.assign(
         ],
         [$._confirmed_type, $._parameter_annotation_type, $._parameter_post_type_marker, $.type_specifier],
         [$._confirmed_type, $._parameter_annotation_type, $.type_specifier],
-        [$._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers, $._sized_bit_int_specifier],
         [$._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers, $.sized_type_specifier],
-        [
-          $._marked_parameter_specifiers,
-          $._marked_parameter_abstract_specifiers,
-          $.type_specifier,
-          $._sized_bit_int_specifier,
-        ],
         [$._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers, $.type_specifier],
         [
           $._marked_parameter_specifiers,
@@ -1331,7 +1325,6 @@ module.exports = Object.assign(
         [$._confirmed_parameter_macro_case_type, $._later_macro_call_expression],
         [$._confirmed_type, $._parameter_annotation_type, $._later_macro_call_expression],
         [$._confirmed_parameter_macro_case_type, $._parameter_macro_case_type, $._later_macro_call_expression],
-        [$._marked_parameter_abstract_specifiers, $._sized_bit_int_specifier],
         [$._known_parameter_initial, $._sized_type_identifier, $.macro_specifier],
         [$._marked_parameter_abstract_specifiers, $.sized_type_specifier],
         [
@@ -1344,7 +1337,6 @@ module.exports = Object.assign(
         ],
         [$._header_bracket_base, $.type_specifier, $._type_name_specifier, $.expression],
         [$._marked_parameter_specifiers, $.sized_type_specifier],
-        [$._marked_parameter_specifiers, $.type_specifier, $._sized_bit_int_specifier],
         [$._marked_parameter_specifiers, $.type_specifier],
         [$._marked_parameter_specifiers, $.type_specifier, $.sized_type_specifier],
         [$._confirmed_type, $._known_parameter_initial, $.macro_specifier],
@@ -1556,7 +1548,6 @@ module.exports = Object.assign(
         [sym('preproc_ifdef_in_enumerator_directives'), $._parameter_if],
         [$._declaration_directive, $._nonconditional_directive],
         [$._declarator, $._parameter_declarator, $._parameter_suffix_plain, $.type_specifier, $.macro_specifier],
-        [$.type_specifier, $._sized_bit_int_type_name, $._sized_bit_int_specifier],
         [$.type_specifier, $._sized_type_name, $.sized_type_specifier],
         [$._header_token_group, $._header_token_call, $._type_name_specifier, $._macro_type_name],
         [$._header_bracket_base, $._header_token_call],
@@ -1653,7 +1644,6 @@ module.exports = Object.assign(
         [$._header_extra_token_keyword, $.seh_try_statement],
         [$._header_extra_token_keyword, $.defer_statement],
         [$._header_extra_token_keyword, $.type_qualifier, $.atomic_type_specifier, $.expression],
-        [$._header_extra_token_keyword, $._sized_bit_int_specifier],
         [$._header_extra_token_keyword, $.storage_class_specifier, $.type_specifier, $.expression],
         [$._header_extra_token_keyword, $.type_specifier, $.expression],
         [$._header_extra_token_keyword, $.linkage_specification],
@@ -1857,15 +1847,6 @@ module.exports = Object.assign(
         [$._header_extra_token_keyword, $.atomic_type_specifier, $.expression],
         [$._header_extra_token_keyword, $.type_qualifier, $.expression],
         [$._header_extra_token_keyword, $.type_qualifier],
-        [$._header_extra_token_keyword, $._sized_bit_int_type_name, $._sized_bit_int_specifier],
-        [
-          $._header_extra_token_keyword,
-          $._sized_type_name,
-          $._sized_bit_int_type_name,
-          $.sized_type_specifier,
-          $._sized_bit_int_specifier,
-        ],
-        [$._header_extra_token_keyword, $.sized_type_specifier, $._sized_bit_int_specifier],
         [$._header_extra_token_keyword, $.sized_type_specifier],
         [$._header_extra_token_keyword, $._sized_type_name, $.sized_type_specifier],
         [
@@ -1909,13 +1890,6 @@ module.exports = Object.assign(
         [$._guarded_macro_type_specifier, $.type_specifier, $._type_name_specifier],
         [$._annotation_type_specifier, $.type_specifier, $._explicit_macro_type_argument],
         [$.type_specifier, $._explicit_macro_type_argument],
-        [
-          $._annotation_type_specifier,
-          $.type_specifier,
-          $._type_name_specifier,
-          $._sized_bit_int_type_name,
-          $._sized_bit_int_specifier,
-        ],
         [$._annotation_type_specifier, $.type_specifier, $._type_name_specifier, $._explicit_macro_type_argument],
         [$.type_specifier, $._type_name_specifier, $._explicit_macro_type_argument],
         [
@@ -2221,7 +2195,6 @@ module.exports = Object.assign(
         [$.abstract_pointer_declarator, sym('_macro_pointer_chain')],
         [$.type_descriptor, sym('_explicit_macro_type_argument')],
         [$.type_specifier, $.expression, sym('_empty_type_macro'), $.macro_type_specifier],
-        [sym('_type_name_specifier'), sym('_sized_bit_int_type_name'), sym('_sized_bit_int_specifier')],
         [sym('_type_name_specifier'), sym('_explicit_macro_type_argument')],
         [sym('_type_name_specifier'), sym('_sized_type_name'), $.sized_type_specifier],
         [sym('_type_name_specifier'), sym('_macro_initialized_declaration'), sym('_explicit_macro_type_argument')],
@@ -2279,14 +2252,11 @@ module.exports = Object.assign(
         ],
         [$._macro_declaration_specifiers, $._statement_declaration_modifiers, $._guarded_type_specifiers],
         [$._declarator, sym('_braced_macro_function_declarator')],
-        [$._sized_bit_int_type_name, $._sized_bit_int_specifier],
-        [$.type_specifier, $._type_name_specifier, $._sized_bit_int_type_name, $._sized_bit_int_specifier],
         [$._declaration_modifiers, $.type_descriptor],
         [$.type_specifier, $._type_name_specifier, $.macro_specifier],
         [$.type_specifier, $._type_name_specifier, $.expression, $.macro_specifier],
         [$.type_specifier, $._type_name_specifier, $.expression, $.macro_type_specifier],
         [$.type_specifier, $._type_name_specifier, $._sized_type_name, $.sized_type_specifier],
-        [$._sized_type_name, $._sized_bit_int_type_name, $.sized_type_specifier, $._sized_bit_int_specifier],
         [$._sized_type_name, $.sized_type_specifier],
         [$.storage_class_specifier, $.type_specifier, $._type_name_specifier, $.expression],
         [$.storage_class_specifier, $.type_specifier, $._type_name_specifier],
@@ -2294,19 +2264,16 @@ module.exports = Object.assign(
         [$.type_specifier, $._type_name_specifier],
         [$.type_specifier, $._type_name_specifier, $.expression],
         [$._known_annotation_type_specifier, $.sized_type_specifier],
-        [$._known_annotation_type_specifier, $._sized_bit_int_specifier],
         [$._braced_macro_attribute_argument_list, $._variadic_macro_type_specifier],
         [$._braced_macro_attribute_argument_list, $.macro_type_specifier],
         [$._annotation_type_specifier, $.macro_specifier],
         [$._macro_attribute_specifier, $._braced_leading_macro_attribute_specifier],
         [$._annotation_type_specifier, $.sized_type_specifier],
-        [$._annotation_type_specifier, $._sized_bit_int_specifier],
         [$._bare_initializer_type, $._annotation_type_specifier, $.type_specifier],
         [$._bare_initializer_type, $._annotation_type_specifier, $.type_specifier, $.macro_specifier],
         [$._annotation_type_specifier, $.type_specifier, $.macro_specifier],
         [$._annotation_type_specifier, $.type_specifier, $.expression, $.macro_specifier],
         [$._annotation_type_specifier, $.type_specifier, $.sized_type_specifier],
-        [$._annotation_type_specifier, $.type_specifier, $._sized_bit_int_specifier],
         [$._annotation_type_specifier, $.type_specifier, $.expression],
         [$._annotation_type_specifier, $.type_specifier],
         [
@@ -2429,10 +2396,7 @@ module.exports = Object.assign(
         [$.type_specifier, $.expression, $.macro_type_specifier],
         [$.type_specifier, $.macro_type_specifier],
         [$.type_specifier, $.sized_type_specifier],
-        [$.type_specifier, $._sized_bit_int_specifier],
         [$.sized_type_specifier],
-        [$._sized_bit_int_specifier],
-        [$.sized_type_specifier, $._sized_bit_int_specifier],
         [$.type_qualifier, $.atomic_type_specifier],
         [$.case_statement],
         [$.enum_specifier],
@@ -2477,18 +2441,11 @@ module.exports = Object.assign(
         [$._declaration_modifiers, $._field_declaration_list_item],
         [$._marked_macro_type_specifiers],
         [$._braced_leading_macro_attribute_specifier, $._post_type_macro_attribute_specifier],
-        [
-          $._annotation_type_specifier,
-          $._known_annotation_type_specifier,
-          $.type_specifier,
-          $._sized_bit_int_specifier,
-        ],
         [$._annotation_type_specifier, $._known_annotation_type_specifier, $.type_specifier],
         [$._annotation_type_specifier, $._known_annotation_type_specifier, $.type_specifier, $.sized_type_specifier],
         [$._annotation_type_specifier, $._macro_attribute_suffix, $.macro_type_specifier],
         [$._annotation_type_specifier, $.macro_type_specifier],
         [$._known_annotation_type_specifier, $.type_specifier, $.sized_type_specifier],
-        [$._known_annotation_type_specifier, $.type_specifier, $._sized_bit_int_specifier],
         [$._known_annotation_type_specifier, $.type_specifier],
         // Unnecessary in C alone; derived C++ declarations inherit them.
         [
@@ -4751,16 +4708,16 @@ module.exports = Object.assign(
 
         alignas_qualifier: ($) => seq(choice('alignas', '_Alignas'), '(', choice($.expression, $.type_descriptor), ')'),
 
-        type_specifier: ($) => typeSpecifier($, $.sized_type_specifier, $._sized_bit_int_specifier),
+        type_specifier: ($) => typeSpecifier($, $.sized_type_specifier),
 
-        _type_name_specifier: ($) => typeSpecifier($, $._sized_type_name, $._sized_bit_int_type_name),
+        _type_name_specifier: ($) =>
+          choice(typeSpecifier($, $._sized_type_name), alias($._sized_bit_int_type_name, $.sized_type_specifier)),
 
-        _non_identifier_type_specifier: ($) =>
-          nonIdentifierTypeSpecifier($.sized_type_specifier, $._sized_bit_int_specifier),
+        _non_identifier_type_specifier: ($) => nonIdentifierTypeSpecifier($.sized_type_specifier),
 
-        _sized_type_name: ($) => sizedTypeSpecifier($.primitive_type, true, $._sized_type_identifier, false),
+        _sized_type_name: ($) => sizedTypeSpecifier($.primitive_type, $._sized_type_identifier, false),
 
-        _sized_bit_int_type_name: ($) => sizedTypeSpecifier($.bit_int_specifier, false, undefined, false),
+        _sized_bit_int_type_name: ($) => sizedTypeSpecifier($.bit_int_specifier, undefined, false),
 
         typeof_specifier: ($) =>
           seq(choice(...TYPEOF_KEYWORDS), '(', choice($.type_descriptor, $.expression, $.comma_expression), ')'),
@@ -4768,11 +4725,10 @@ module.exports = Object.assign(
 
         bit_int_specifier: ($) => seq('_BitInt', '(', $.expression, ')'),
 
-        sized_type_specifier: ($) => sizedTypeSpecifier($.primitive_type, true, $._sized_type_identifier),
+        sized_type_specifier: ($) =>
+          sizedTypeSpecifier(choice($.primitive_type, $.bit_int_specifier), $._sized_type_identifier),
 
         _sized_type_identifier: ($) => prec.dynamic(-3, $._type_identifier),
-
-        _sized_bit_int_specifier: ($) => sizedTypeSpecifier($.bit_int_specifier),
 
         _declarator_keyword: () => token(choice(...primitiveTypeKeywords)),
         primitive_type: ($) => choice($._declarator_keyword, $._primitive_alias),
@@ -6935,11 +6891,10 @@ function aggregateSpecifier($, keyword, anonymous) {
 /**
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'struct_specifier' | 'union_specifier' | 'enum_specifier' | 'typeof_specifier' | 'bit_int_specifier' | 'atomic_type_specifier' | 'primitive_type' | 'macro_type_specifier' | '_type_identifier'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} sized
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} bitInt
  */
-function typeSpecifier($, sized, bitInt) {
+function typeSpecifier($, sized) {
   return choice(
-    nonIdentifierTypeSpecifier(sized, bitInt),
+    nonIdentifierTypeSpecifier(sized),
     $.macro_type_specifier,
     $._type_identifier,
     prec.dynamic(-1, alias('thread_local', sym('type_identifier')))
@@ -6948,14 +6903,9 @@ function typeSpecifier($, sized, bitInt) {
 
 /**
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} sized
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} bitInt
  */
-function nonIdentifierTypeSpecifier(sized, bitInt) {
-  return choice(
-    ...unsizedTypes(),
-    alias(sized, sym('sized_type_specifier')),
-    alias(bitInt, sym('sized_type_specifier'))
-  );
+function nonIdentifierTypeSpecifier(sized) {
+  return choice(...unsizedTypes(), alias(sized, sym('sized_type_specifier')));
 }
 
 function unsizedTypes() {
@@ -6972,11 +6922,10 @@ function unsizedTypes() {
 
 /**
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} knownType
- * @param {boolean} allowImplicitType
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [opaqueType]
- * @param {boolean} allowStorage
+ * @param {boolean} [allowStorage]
  */
-function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, allowStorage = true) {
+function sizedTypeSpecifier(knownType, opaqueType, allowStorage = true) {
   const type = opaqueType === undefined ? knownType : choice(opaqueType, knownType);
   const gap = allowStorage
     ? repeat(
@@ -6995,7 +6944,7 @@ function sizedTypeSpecifier(knownType, allowImplicitType = false, opaqueType, al
   return choice(
     seq(field('type', knownType), gap, sizing),
     ...(opaqueType === undefined ? [] : [seq(field('type', opaqueType), modifier, suffix)]),
-    seq(sizing, allowImplicitType ? optional(typedTail) : typedTail)
+    seq(sizing, opaqueType === undefined ? typedTail : optional(typedTail))
   );
 }
 
