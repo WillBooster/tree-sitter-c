@@ -222,8 +222,10 @@ test('preserves functions around a file-scope attribute call after a qualifier',
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
   const tree = parser.parse(`#define ATTR(x) __attribute__((x))
+#define MARK __attribute__((unused))
+#define ALIGNED(x) __attribute__((aligned(x)))
 const ATTR(unused) int first(void) { return 1; }
-int second(void) { return first(); }`)!;
+const MARK ALIGNED(8) int second(void) { return first(); }`)!;
   try {
     const functions = tree.rootNode.descendantsOfType('function_definition');
     expect(functions.map((node) => node.childForFieldName('body')?.text)).toEqual([
