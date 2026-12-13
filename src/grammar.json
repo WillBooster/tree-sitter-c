@@ -8817,11 +8817,8 @@
             "value": "\n"
           },
           {
-            "type": "REPEAT",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_block_item"
-            }
+            "type": "SYMBOL",
+            "name": "_single_case_body"
           },
           {
             "type": "FIELD",
@@ -8902,11 +8899,8 @@
             }
           },
           {
-            "type": "REPEAT",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_block_item"
-            }
+            "type": "SYMBOL",
+            "name": "_single_case_body"
           },
           {
             "type": "FIELD",
@@ -8965,11 +8959,8 @@
             "value": "#else"
           },
           {
-            "type": "REPEAT",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_block_item"
-            }
+            "type": "SYMBOL",
+            "name": "_single_case_body"
           }
         ]
       }
@@ -9010,11 +9001,8 @@
             "value": "\n"
           },
           {
-            "type": "REPEAT",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_block_item"
-            }
+            "type": "SYMBOL",
+            "name": "_single_case_body"
           },
           {
             "type": "FIELD",
@@ -9086,11 +9074,8 @@
             }
           },
           {
-            "type": "REPEAT",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_block_item"
-            }
+            "type": "SYMBOL",
+            "name": "_single_case_body"
           },
           {
             "type": "FIELD",
@@ -40001,29 +39986,6 @@
                 "name": "_single_statement"
               },
               {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_statement_declaration"
-                    },
-                    "named": true,
-                    "value": "declaration"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_statement_type_definition"
-                    },
-                    "named": true,
-                    "value": "type_definition"
-                  }
-                ]
-              },
-              {
                 "type": "SYMBOL",
                 "name": "preproc_if"
               },
@@ -51726,6 +51688,10 @@
   ],
   "conflicts": [
     [
+      "preproc_ifdef_in_enumerator_directives",
+      "_single_case_body"
+    ],
+    [
       "_marked_parameter_specifiers",
       "_marked_parameter_abstract_specifiers",
       "type_specifier",
@@ -51847,50 +51813,6 @@
       "_marked_parameter_specifiers",
       "_marked_parameter_abstract_specifiers",
       "_explicit_macro_type_argument"
-    ],
-    [
-      "preproc_elif_in_statement",
-      "preproc_elif_in_enumerator_directives"
-    ],
-    [
-      "preproc_elifdef_in_statement",
-      "preproc_elifdef_in_enumerator_directives"
-    ],
-    [
-      "preproc_if_in_statement",
-      "preproc_if_in_enumerator_directives"
-    ],
-    [
-      "preproc_elif",
-      "preproc_elif_in_enumerator_directives"
-    ],
-    [
-      "preproc_ifdef_in_statement",
-      "preproc_ifdef_in_enumerator_directives"
-    ],
-    [
-      "preproc_else_in_statement",
-      "preproc_else_in_enumerator_directives"
-    ],
-    [
-      "preproc_elifdef",
-      "preproc_elifdef_in_enumerator_directives"
-    ],
-    [
-      "preproc_if",
-      "preproc_if_in_enumerator_directives"
-    ],
-    [
-      "_block_directive_item",
-      "_declaration_directive"
-    ],
-    [
-      "preproc_ifdef",
-      "preproc_ifdef_in_enumerator_directives"
-    ],
-    [
-      "preproc_else",
-      "preproc_else_in_enumerator_directives"
     ],
     [
       "type_specifier",

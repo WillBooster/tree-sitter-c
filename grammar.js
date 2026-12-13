@@ -367,6 +367,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('preproc_ifdef_in_enumerator_directives'), $._single_case_body],
         [
           $._marked_parameter_specifiers,
           $._marked_parameter_abstract_specifiers,
@@ -454,17 +455,6 @@ module.exports = Object.assign(
           $._marked_parameter_abstract_specifiers,
           $._explicit_macro_type_argument,
         ],
-        [sym('preproc_elif_in_statement'), sym('preproc_elif_in_enumerator_directives')],
-        [sym('preproc_elifdef_in_statement'), sym('preproc_elifdef_in_enumerator_directives')],
-        [sym('preproc_if_in_statement'), sym('preproc_if_in_enumerator_directives')],
-        [sym('preproc_elif'), sym('preproc_elif_in_enumerator_directives')],
-        [sym('preproc_ifdef_in_statement'), sym('preproc_ifdef_in_enumerator_directives')],
-        [sym('preproc_else_in_statement'), sym('preproc_else_in_enumerator_directives')],
-        [sym('preproc_elifdef'), sym('preproc_elifdef_in_enumerator_directives')],
-        [sym('preproc_if'), sym('preproc_if_in_enumerator_directives')],
-        [$._block_directive_item, $._declaration_directive],
-        [sym('preproc_ifdef'), sym('preproc_ifdef_in_enumerator_directives')],
-        [sym('preproc_else'), sym('preproc_else_in_enumerator_directives')],
         [$.type_specifier, $.expression, $._typed_initialized_macro_call, $._empty_type_macro, $._macro_type_name],
         [
           $._header_keyword_evidence,
@@ -3054,7 +3044,7 @@ module.exports = Object.assign(
             (preprocIf('_in_header', () => sym('_header_preproc_item')).preproc_ifdef_in_header)($),
             $._header_call_or_markers_ifdef
           ),
-        ...preprocIf('', () => sym('_block_item')),
+        ...preprocIf('', () => sym('_single_case_body'), 0, 'required'),
         ...preprocIf('_in_statement', () => sym('_block_item')),
         ...preprocIf('_in_logical_prefix', () =>
           choice(seq(sym('expression'), field('operator', choice('&&', '||'))), logicalDirective('prefix'))
@@ -4933,7 +4923,7 @@ module.exports = Object.assign(
             1,
             seq(
               repeat(prec.dynamic(1, $._declaration_directive)),
-              choice($._single_statement, blockDeclaration(), sym('preproc_if'), sym('preproc_ifdef'))
+              choice($._single_statement, sym('preproc_if'), sym('preproc_ifdef'))
             )
           ),
         _single_labeled_statement: ($) => seq(field('label', $._statement_identifier), ':', $._single_case_body),
