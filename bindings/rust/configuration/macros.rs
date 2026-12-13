@@ -8,6 +8,16 @@ use std::rc::Rc;
 /// by its bytes plus one plus the bytes of the names hidden from it.
 const MAX_BYTES: usize = 1 << 20;
 const TOO_LARGE: &str = "Macro expansion is too large";
+/// Operators that `defined` and `#ifdef` treat as defined macros, as the standard specifies.
+const OPERATORS: [&str; 3] = [
+    "__has_include",
+    "__has_embed",
+    if CPLUSPLUS {
+        "__has_cpp_attribute"
+    } else {
+        "__has_c_attribute"
+    },
+];
 const MAX_DEPTH: usize = 256;
 
 #[derive(Clone, Debug)]
@@ -89,10 +99,10 @@ impl Macros {
     }
 
     pub(super) fn defined(&mut self, name: &str) -> bool {
-        self.lookup(name).is_some()
+        OPERATORS.contains(&name) || self.lookup(name).is_some()
     }
 
-    /// Expands a `#if` condition, replacing `defined` operators and `__has_*` queries with numbers.
+    /// Expands a `#if` condition, replacing `defined` operators and invocations of undefined names with numbers.
     pub(super) fn expand(&mut self, tokens: &[Token]) -> Result<Vec<Token>, String> {
         let input = tokens
             .iter()
@@ -149,7 +159,7 @@ impl Macros {
                     let body = self.replace(&item, &definition, &mut input, budget, depth)?;
                     prepend(&mut input, body);
                 }
-                None if invoked && token.text.starts_with("__has_") => {
+                None if invoked => {
                     output.push(unknown(token, &mut input)?);
                 }
                 _ => output.push(item),
@@ -497,10 +507,10 @@ fn charge<'a>(budget: &mut usize, items: impl IntoIterator<Item = &'a Item>) -> 
     Ok(())
 }
 
-/// Replaces a `__has_*` query that no macro defines with `0`.
+/// Replaces an invocation of a name that no macro defines, such as a `__has_*` query or a macro from an
+/// included file, with `0`.
 fn unknown(name: &Token, input: &mut VecDeque<Item>) -> Result<Item, String> {
-    let close =
-        matching(input.iter().map(|item| &item.token)).ok_or("Unterminated __has_ operand")?;
+    let close = matching(input.iter().map(|item| &item.token)).ok_or("Unterminated arguments")?;
     input.drain(..=close);
     Ok(number(false, name))
 }
