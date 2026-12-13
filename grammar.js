@@ -377,7 +377,6 @@ module.exports = Object.assign(
         ],
         [$.type_definition, $._typedef_specifiers],
         [$.type_definition],
-        [sym('preproc_ifdef_in_enumerator_directives'), $._single_case_body],
         [
           $._marked_parameter_specifiers,
           $._marked_parameter_abstract_specifiers,
@@ -3021,7 +3020,7 @@ module.exports = Object.assign(
             (preprocIf('_in_header', () => sym('_header_preproc_item')).preproc_ifdef_in_header)($),
             $._header_call_or_markers_ifdef
           ),
-        ...preprocIf('', () => sym('_single_case_body'), 0, 'required'),
+        ...preprocIf('', () => seq(sym('_single_case_body'), repeat(sym('_declaration_directive'))), 0, 'required'),
         ...preprocIf('_in_statement', () => sym('_block_item')),
         ...preprocIf('_in_logical_prefix', () =>
           choice(seq(sym('expression'), field('operator', choice('&&', '||'))), logicalDirective('prefix'))
@@ -4893,10 +4892,7 @@ module.exports = Object.assign(
         _single_case_body: ($) =>
           prec.dynamic(
             1,
-            seq(
-              repeat(prec.dynamic(1, $._declaration_directive)),
-              choice($._single_statement, sym('preproc_if'), sym('preproc_ifdef'))
-            )
+            seq(repeat($._declaration_directive), choice($._single_statement, sym('preproc_if'), sym('preproc_ifdef')))
           ),
         _single_labeled_statement: ($) => seq(field('label', $._statement_identifier), ':', $._single_case_body),
         _single_attributed_statement: ($) =>

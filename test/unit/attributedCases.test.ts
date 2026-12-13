@@ -289,3 +289,27 @@ test('keeps the labeled statement under its condition across preprocessing direc
     parser.delete();
   }
 });
+
+test('keeps a C else with a labeled conditional whose arms end in directives', () => {
+  const parser = new Parser().setLanguage(language);
+  const source = `void f(int x) {
+  if (x) again:
+#if FLAG
+    x++;
+#undef FLAG
+#else
+    x--;
+#define DONE
+#endif
+  else x = 5;
+}`;
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const statement = tree.rootNode.descendantsOfType('if_statement')[0]!;
+    expect(statement.childForFieldName('alternative')?.text).toBe('else x = 5;');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
