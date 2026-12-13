@@ -22528,11 +22528,19 @@
                 "members": [
                   {
                     "type": "SYMBOL",
-                    "name": "_typedef_marker"
+                    "name": "_typedef_size"
                   },
                   {
                     "type": "SYMBOL",
-                    "name": "_typedef_size"
+                    "name": "_typedef_base_marker"
+                  },
+                  {
+                    "type": "PREC_DYNAMIC",
+                    "value": -10,
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_typedef_marker"
+                    }
                   }
                 ]
               }
@@ -52015,6 +52023,15 @@
   ],
   "conflicts": [
     [
+      "_typedef_annotation",
+      "_typedef_base_marker"
+    ],
+    [
+      "_literal_attribute_name",
+      "_modifier_call",
+      "macro_specifier"
+    ],
+    [
       "_declaration_modifiers",
       "_marked_parameter_specifiers",
       "_marked_parameter_abstract_specifiers",
@@ -52113,10 +52130,6 @@
     [
       "_literal_attribute_name",
       "_modifier_call"
-    ],
-    [
-      "_modifier_call",
-      "macro_specifier"
     ],
     [
       "_modifier_call",

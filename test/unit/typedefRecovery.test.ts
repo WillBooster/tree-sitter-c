@@ -212,8 +212,11 @@ test('keeps whole macro arguments in a function typedef name', async () => {
 typedef int OP(a+b, c*d)(void);
 typedef void NAME(alloc)(unsigned long);
 typedef int NAME(size_t)(int);
-typedef void *APIENTRY (*PFN)(void);`)!;
+typedef void *APIENTRY (*PFN)(void);
+typedef void fatal_fn(const char *) NORETURN;`)!;
   try {
+    const handler = tree.rootNode.descendantsOfType('type_definition').at(-1);
+    expect(handler?.childForFieldName('declarator')?.text).toBe('fatal_fn(const char *)');
     const calls = tree.rootNode.descendantsOfType('call_expression');
     expect(calls.map((node) => node.text)).toEqual(['OP(a+b, c*d)', 'NAME(alloc)', 'NAME(size_t)']);
     expect(calls[0]?.childForFieldName('arguments')?.namedChildren.map((node) => node.text)).toEqual(['a+b', 'c*d']);

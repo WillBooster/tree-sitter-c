@@ -367,6 +367,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._typedef_annotation, $._typedef_base_marker],
+        [$._literal_attribute_name, $._modifier_call, $.macro_specifier],
         [
           $._declaration_modifiers,
           $._marked_parameter_specifiers,
@@ -400,7 +402,6 @@ module.exports = Object.assign(
         [$._confirmed_type, $.type_specifier, $.macro_type_specifier],
         [$._literal_attribute_name, $.macro_specifier],
         [$._literal_attribute_name, $._modifier_call],
-        [$._modifier_call, $.macro_specifier],
         [$._modifier_call, $._typedef_specifiers, $._macro_type_name],
         [$._evidenced_attribute_specs, $._guarded_type_specifiers],
         [
@@ -3736,7 +3737,7 @@ module.exports = Object.assign(
                 seq(size, modifiers, keyword, optional(seq(sizesAndMarkers, continuation))),
                 seq(leadingKeyword, markers, choice(base, seq(size, optional(seq(sizesAndMarkers, continuation)))))
               ),
-              sizesAndMarkers
+              repeat(choice(size, $._typedef_base_marker, prec.dynamic(-10, $._typedef_marker)))
             ),
             seq(named($._pre_typedef_type), optional(seq($._typedef_modifier, gap)), keyword),
             seq(
