@@ -28,7 +28,7 @@ field names, and the trees that error recovery produces may change; such changes
 ## Usage
 
 The npm package ships `tree-sitter-c.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 33.4.0 or a compatible 33.x release, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420015`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 34.1.0 or a compatible 34.x release, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420015`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -81,9 +81,11 @@ a second terminator. To reuse a head without its terminator, omit the final memb
 `type_definition` and `_statement_type_definition` as separate heads. Supply the terminator in each enclosing
 rule and adapt conflicts that reference the new heads.
 
-`primitive_type` chooses between two lexical rules. Read the built-in keywords from
-`C.grammar.rules._declarator_keyword` and the typedef spellings such as `size_t` from
-`C.grammar.rules._primitive_alias`. Each is a token with its alternatives in `content.members`.
+Read the built-in keywords from both `C.grammar.rules._declarator_keyword` and
+`C.grammar.rules._extended_type_keyword`. The latter covers `bool` and underscore-prefixed
+spellings that can also name typedefs. Read typedef spellings such as `size_t` from
+`C.grammar.rules._primitive_alias`. Each token lists its alternatives in `content.members`.
+Extend `_direct_type_declarator` for declarators that can take an array or function suffix.
 
 The grammar uses `conditionalList` for function parameters and call arguments. A conditional group in a call is a `preproc_argument_group` inside its `argument_list`. Pass `C.grammar.name_roles` as the derived grammar's
 `nameRoles` and adapt any rule names the derived grammar overrides. These rules keep shared parameter
@@ -268,10 +270,10 @@ For other trailing annotation calls without a literal GNU attribute or assembler
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with, at 33.4.0 (`Cargo.lock` records the exact version):
+fuzzed with, at 34.1.0 (`Cargo.lock` records the exact version):
 
 ```sh
-cargo add willbooster-tree-sitter@33.4.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@34.1.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-c --rename tree-sitter-c
 ```
 
