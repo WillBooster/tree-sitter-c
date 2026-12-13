@@ -96,8 +96,8 @@ fn scan<'a>(source: &'a str, symbols: Option<&[&str]>) -> Result<Selection<'a>, 
         let conditional = projection
             .directive(&mut groups, &mut macros, &mut active, &line)
             .map_err(|error| format!("{error} at byte {}", line.content.start))?;
-        if (!active || conditional) && !line.content.is_empty() {
-            excluded.push(line.content);
+        if !active || conditional {
+            exclude(&mut excluded, source, line.content);
         }
     }
     if !groups.is_empty() {
@@ -184,6 +184,22 @@ impl Projection<'_> {
     }
 }
 
+/// Excludes a logical line except the physical line terminators that splices, comments or
+/// raw string literals leave inside it.
+fn exclude(excluded: &mut Vec<Range<usize>>, source: &str, range: Range<usize>) {
+    let mut start = range.start;
+    for (offset, _) in source[range.clone()].match_indices(['\r', '\n']) {
+        let at = range.start + offset;
+        if start < at {
+            excluded.push(start..at);
+        }
+        start = at + 1;
+    }
+    if start < range.end {
+        excluded.push(start..range.end);
+    }
+}
+
 fn condition(macros: &mut Macros, kind: &str, arguments: &[Token]) -> Result<bool, String> {
     if matches!(kind, "if" | "elif") {
         return condition::evaluate(&macros.expand(arguments)?);
@@ -228,7 +244,8 @@ mod tests {
 
         let empty = select(source, Some(&[])).unwrap();
         assert_eq!(empty.view.source(), source);
-        assert_eq!(empty.view.code().len(), source.len());
+        let lines = |code: &str| (code.len(), code.matches("\r\n").count());
+        assert_eq!(lines(empty.view.code()), lines(source));
         let tree = parser().parse(&empty.view).unwrap();
         let root = tree.root_node();
         assert!(!root.has_error(), "{}", root.to_sexp());
