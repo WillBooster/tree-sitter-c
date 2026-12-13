@@ -329,7 +329,12 @@ impl Macros {
         }
         if definition.variadic && token.is("__VA_OPT__") && next.is_some_and(|t| t.is("(")) {
             let close = matching(&body[i + 1..]).ok_or("Unterminated __VA_OPT__")? + i + 1;
-            if !args.last().is_some_and(|arg| !arg.is_empty()) {
+            // The variable arguments count as empty when they expand to no tokens.
+            let variable = args.last().map_or(&[][..], Vec::as_slice);
+            if self
+                .rescan(variable.iter().cloned().collect(), budget, depth + 1)?
+                .is_empty()
+            {
                 return Ok((Vec::new(), close));
             }
             let inner = Macro {

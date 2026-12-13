@@ -285,6 +285,11 @@ mod tests {
             ("SELF == 0", &["SELF=SELF"], true),
             ("HAS_A", &["HAS_A=defined(A)", "A"], true),
             ("OPT() + OPT(x) == 1", &["OPT(...)=__VA_OPT__(1)+0"], true),
+            (
+                "OPT(EMPTY) == 0",
+                &["OPT(...)=__VA_OPT__(1)+0", "EMPTY="],
+                true,
+            ),
             ("1'000 == 1000 && 0b101 == 5 && 10ULL == 10", &[], true),
         ];
         for &(condition, symbols, expected) in cases {
