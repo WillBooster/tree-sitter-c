@@ -239,11 +239,14 @@ __declspec(noinline) ALIGN_FROM_HEADER(8) int fourth(void) { return third(); }
 ATTR(unused) ATTR(unused) ALIGNED(8) unsigned long fifth(void) { return fourth(); }
 const ATTR(unused) int WINAPI sixth(void) { return fifth(); }
 __declspec(dllexport) API Result seventh(void) { return sixth(); }
-[[maybe_unused]] unsigned const typedef *Index;`;
+[[maybe_unused]] unsigned const typedef *Index;
+typedef MARK _Atomic struct S AtomicS;`;
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.descendantsOfType('init_declarator')[0]?.text).toBe('y1 = h()');
-    const [definition, index] = tree.rootNode.descendantsOfType('type_definition');
+    const [definition, index, atomic] = tree.rootNode.descendantsOfType('type_definition');
+    expect(atomic?.childForFieldName('type')?.text).toBe('struct S');
+    expect(atomic?.childForFieldName('declarator')?.text).toBe('AtomicS');
     expect(index?.childForFieldName('declarator')?.text).toBe('*Index');
     expect(definition!.childForFieldName('type')?.text).toBe('int');
     expect(definition!.childForFieldName('declarator')?.text).toBe('*Pointer');

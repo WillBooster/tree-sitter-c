@@ -22420,20 +22420,8 @@
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "_typedef_annotation"
-                          },
-                          {
-                            "type": "REPEAT",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_typedef_gap_item"
-                            }
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "_typedef_marker"
                       }
                     },
                     {
@@ -22699,20 +22687,8 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_typedef_annotation"
-                  },
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_typedef_gap_item"
-                    }
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_typedef_marker"
               }
             },
             {
@@ -52003,6 +51979,9 @@
     }
   ],
   "conflicts": [
+    [
+      "_typedef_marker"
+    ],
     [
       "preproc_elif_in_enumerator_directives",
       "preproc_elif_in_typedef"

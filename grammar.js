@@ -367,6 +367,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._typedef_marker],
         [sym('preproc_elif_in_enumerator_directives'), sym('preproc_elif_in_typedef')],
         [sym('preproc_elifdef_in_enumerator_directives'), sym('preproc_elifdef_in_typedef')],
         [sym('preproc_if_in_enumerator_directives'), sym('preproc_if_in_typedef')],
@@ -3730,7 +3731,7 @@ module.exports = Object.assign(
           const gap = typedefGap();
           const bareModifier = choice($._typedef_gap_item, $.macro_specifier);
           const size = $._typedef_size;
-          const markers = repeat(seq($._typedef_annotation, gap));
+          const markers = repeat($._typedef_marker);
           const sizesAndMarkers = repeat(choice($._typedef_marker, size));
           const modifiers = repeat(choice(size, $._typedef_base_marker));
           const base = seq($._typedef_base, gap);
