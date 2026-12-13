@@ -224,24 +224,30 @@ test('distinguishes functions from typedefs after qualified attribute calls', as
   const tree = parser.parse(`#define ATTR(x) __attribute__((x))
 #define MARK __attribute__((unused))
 #define ALIGNED(x) __attribute__((aligned(x)))
-const ATTR(unused) volatile ALIGNED(8) int typedef *Pointer;
+const ATTR(unused) volatile ANNOTATE(f(a,b), c ? d : e) int typedef *Pointer;
 const ATTR(unused) NONNULL(1) int first(T a) { return 1; }
 int y1 = h();
 const MARK ALIGNED(8) int second(void) { return first(0); }
 [[maybe_unused]] IMPORTED(unused) static int third(void) { return second(); }
-__declspec(noinline) ALIGN_FROM_HEADER(8) int fourth(void) { return third(); }`)!;
+__declspec(noinline) ALIGN_FROM_HEADER(8) int fourth(void) { return third(); }
+ATTR(unused) ATTR(unused) ALIGNED(8) unsigned long fifth(void) { return fourth(); }
+const ATTR(unused) int WINAPI sixth(void) { return fifth(); }`)!;
   try {
     expect(tree.rootNode.descendantsOfType('init_declarator')[0]?.text).toBe('y1 = h()');
     const definition = tree.rootNode.descendantsOfType('type_definition')[0]!;
     expect(definition.childForFieldName('type')?.text).toBe('int');
     expect(definition.childForFieldName('declarator')?.text).toBe('*Pointer');
-    expect(definition.descendantsOfType('argument_list').map((node) => node.text)).toEqual(['(unused)', '(8)']);
+    const argumentsList = definition.descendantsOfType('argument_list')[1]!;
+    expect(argumentsList.namedChildren.map((argument) => argument?.text)).toEqual(['f(a,b)', 'c ? d : e']);
     const functions = tree.rootNode.descendantsOfType('function_definition');
+    expect(functions[4]?.childForFieldName('declarator')?.text).toBe('fifth(void)');
     expect(functions.map((node) => node.childForFieldName('body')?.text)).toEqual([
       '{ return 1; }',
       '{ return first(0); }',
       '{ return second(); }',
       '{ return third(); }',
+      '{ return fourth(); }',
+      '{ return fifth(); }',
     ]);
   } finally {
     tree.delete();

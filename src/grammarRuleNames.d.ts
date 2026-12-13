@@ -286,6 +286,7 @@ export type GrammarRuleName =
   | '_marked_parameter_specifiers'
   | '_marked_parenthesized_pointer'
   | '_marker_preproc_ifdef'
+  | '_modifier_call'
   | '_nested_return_call'
   | '_nested_return_operand'
   | '_non_case_statement'

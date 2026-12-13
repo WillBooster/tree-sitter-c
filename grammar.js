@@ -367,19 +367,14 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._literal_attribute_name, $.macro_specifier],
+        [$._literal_attribute_name, $._modifier_call],
+        [$._literal_attribute_name, $._visible_return_name, $._modifier_call, $.type_specifier, $._macro_type_name],
+        [$._modifier_call, $._declarator],
+        [$._modifier_call, $.macro_specifier],
+        [$._modifier_call, $._typedef_specifiers, $._macro_type_name],
         [$._typedef_annotation, $._typedef_specifiers],
         [$._evidenced_attribute_specs, $._guarded_type_specifiers],
-        [$._braced_leading_macro_attribute_specifier, $._macro_attribute_suffix],
-        [$._macro_attribute_specifier, $._braced_leading_macro_attribute_specifier, $._macro_attribute_suffix],
-        [
-          $._macro_attribute_specifier,
-          $._braced_leading_macro_attribute_specifier,
-          $._macro_attribute_suffix,
-          $.type_specifier,
-          $._macro_type_name,
-          $._variadic_macro_type_specifier,
-        ],
-        [$._macro_attribute_suffix, $.type_specifier, $._macro_type_name, $._variadic_macro_type_specifier],
         [
           $.declaration,
           $.type_definition,
@@ -756,7 +751,6 @@ module.exports = Object.assign(
           $._declaration_modifiers,
           $._guarded_type_specifiers,
         ],
-        [$._visible_return_name, $._macro_attribute_suffix, $.type_specifier, $._macro_type_name],
         [$._literal_attribute_name, $._macro_type_name],
         [
           $._literal_attribute_name,
@@ -1321,9 +1315,6 @@ module.exports = Object.assign(
         [$._type_declarator, $.array_type_declarator],
         [$._type_declarator, $.attributed_type_declarator, $.array_type_declarator],
         [$._typedef_name_call, $.function_type_declarator, $.macro_specifier],
-        [$._literal_attribute_name, $._visible_annotation_name, $.macro_specifier],
-        [$._literal_attribute_name, $._typedef_specifiers, $._visible_annotation_name, $._macro_type_name],
-        [$._literal_attribute_name, $._visible_annotation_name, $._declarator],
         [$._header_extra_token_keyword, $._typedef_specifiers, $.storage_class_specifier, $.type_specifier],
         [
           $._header_extra_token_keyword,
@@ -2466,7 +2457,15 @@ module.exports = Object.assign(
 
       reserved: {
         global: () => [],
-        marker: ($) => [$._declarator_keyword, $._extended_type_keyword, $._primitive_alias, 'struct', 'enum', 'union'],
+        marker: ($) => [
+          'typedef',
+          $._declarator_keyword,
+          $._extended_type_keyword,
+          $._primitive_alias,
+          'struct',
+          'enum',
+          'union',
+        ],
         declarator: ($) => [
           'typedef',
           $._declarator_keyword,
@@ -2718,11 +2717,9 @@ module.exports = Object.assign(
                 $.attribute_declaration,
                 $.ms_declspec_modifier
               ),
-              repeat(
-                choice($._non_macro_declaration_modifiers, alias($._macro_attribute_suffix, $.attribute_specifier))
-              ),
+              repeat(choice(modifier, $.macro_specifier, alias($._modifier_call, $.attribute_specifier))),
               type,
-              repeat(modifier)
+              repeat(choice(modifier, $.macro_specifier))
             ),
             seq(visibleType, repeat($._non_macro_declaration_modifiers), attr, repeat(modifier))
           );
@@ -2731,7 +2728,7 @@ module.exports = Object.assign(
           const attr = alias($._evidenced_attribute_suffix, $.attribute_specifier);
           const declarator = field('declarator', $._declarator);
           return choice(
-            seq($._evidenced_attribute_specs, declarator, repeat(attr)),
+            seq($._evidenced_attribute_specs, optional($.ms_call_modifier), declarator, repeat(attr)),
             seq(
               field(
                 'type',
@@ -3687,8 +3684,8 @@ module.exports = Object.assign(
         _parenthesized_type_specifier: () => choice(...parenthesizedTypeSpecifiers()),
         _typedef_base: () => typedefBase(),
         _typedef_keyword: () => seq('typedef', typedefGap()),
-        _typedef_annotation: ($) =>
-          choice($.macro_specifier, $._typedef_attribute, alias($._visible_annotation_call, $.call_expression)),
+        _typedef_annotation: ($) => choice($.macro_specifier, alias($._modifier_call, $.attribute_specifier)),
+        _modifier_call: ($) => seq(field('name', $.identifier), field('arguments', $.argument_list)),
         _typedef_qualifier_name: ($) => field('name', $.identifier),
         _typedef_attribute: ($) => alias($._evidenced_attribute_call, $.attribute_specifier),
         _typedef_base_marker: ($) => seq(choice($.macro_specifier, $._typedef_attribute), typedefGap()),
@@ -3748,7 +3745,14 @@ module.exports = Object.assign(
             seq(named($._pre_typedef_type), optional(seq($._typedef_modifier, gap)), keyword),
             seq(
               field('type', $._visible_type_name),
-              repeat1(choice($._typedef_gap_item, $._typedef_annotation)),
+              repeat1(
+                choice(
+                  $._typedef_gap_item,
+                  $.macro_specifier,
+                  $._typedef_attribute,
+                  alias($._visible_annotation_call, $.call_expression)
+                )
+              ),
               keyword
             ),
             seq(

@@ -317,7 +317,6 @@ examples/linux/kernel/bpf/cpumap.c
 examples/linux/kernel/bpf/devmap.c
 examples/linux/kernel/bpf/diagnostics.c
 examples/linux/kernel/bpf/diagnostics.h
-examples/linux/kernel/bpf/disasm.h
 examples/linux/kernel/bpf/dmabuf_iter.c
 examples/linux/kernel/bpf/fixups.c
 examples/linux/kernel/bpf/hashtab.c
