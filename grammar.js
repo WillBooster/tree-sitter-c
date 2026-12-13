@@ -3629,7 +3629,10 @@ module.exports = Object.assign(
                 named(choice($.macro_type_specifier, $._type_identifier)),
                 field('type', alias($._typedef_sized_identifier, $.sized_type_specifier))
               ),
-              gap
+              gap,
+              // A marker after a type that an earlier typedef names, as FAR in typedef Byte FAR Bytef. It ranks below a
+              // marker before the type, so two unconfirmed words keep the last one as the type.
+              repeat(prec.dynamic(-1, seq($.macro_specifier, gap)))
             )
           );
         },

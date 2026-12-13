@@ -92,6 +92,10 @@ clone windows-driver-samples https://github.com/microsoft/Windows-driver-samples
   '!/general/toaster/toastDrv/exe/wmi/**' '!/general/tracing/SystemTraceControl/**' '!/usb/UcmCxUcsi/**' \
   '!/usb/UcmTcpciCxClientSample/**' '!/usb/UcmUcsiAcpiSample/UcmUcsiAcpiSample/**' & # MS-PL
 pids+=($!)
+# The excluded directories hold C++ sources, so their headers are C++.
+clone zlib https://github.com/madler/zlib 3a4e51569cbdf19726935cd308e69d395d051935 \
+  '/*.[ch]' '/**/*.[ch]' '!/contrib/iostream/**' '!/contrib/iostream2/**' '!/contrib/iostream3/**' & # Zlib
+pids+=($!)
 for pid in "${pids[@]}"; do
   wait "$pid"
 done

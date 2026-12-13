@@ -22060,6 +22060,29 @@
                 "type": "SYMBOL",
                 "name": "_typedef_gap_item"
               }
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "PREC_DYNAMIC",
+                "value": -1,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "macro_specifier"
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_typedef_gap_item"
+                      }
+                    }
+                  ]
+                }
+              }
             }
           ]
         }
