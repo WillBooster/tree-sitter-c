@@ -63,7 +63,8 @@ pub fn project<'a>(source: &'a str, symbols: &[&str]) -> Result<Projection<'a>, 
 /// `NAME=value` and `NAME(params)=body` define it as written. Predefined macros such as
 /// `__STDC_VERSION__` are defined only when supplied. A `__has_*` query that no macro defines
 /// yields `0` unless answered with a `?` entry such as `?__has_include(<stdio.h>)` or
-/// `?__has_c_attribute(nodiscard)=202003L`, spelled as `external_symbols` reports it.
+/// `?__has_c_attribute(nodiscard)=202003L`, spelled as `external_symbols` reports it. Any `?` entry,
+/// including a bare `?__has_include`, also makes `defined` hold for its operator.
 /// Parsing `&projection.view` retains the original UTF-8 byte positions in either case.
 /// Use the written view for round trips. It has no build metadata.
 pub fn select<'a>(source: &'a str, symbols: Option<&[&str]>) -> Result<Projection<'a>, String> {
@@ -386,7 +387,7 @@ mod tests {
         let selected = project(source, &["A"]).unwrap();
         assert!(selected.tested_symbols.contains("B"));
         // Expansion of the whole condition precedes short-circuit evaluation.
-        let query = ["__has_include".into(), "?__has_include(<stdio.h>)".into()];
+        let query = ["?__has_include(<stdio.h>)".into()];
         let reads = |names: &[&str]| {
             let mut reads: HashSet<String> = names.iter().map(|&name| name.into()).collect();
             reads.extend(query.clone());
@@ -401,6 +402,17 @@ mod tests {
         let operand = "#define H <stdio.h>\n#if __has_include(H)\nint x;\n#endif\n";
         let expanded = project(operand, &["?__has_include(<stdio.h>)"]).unwrap();
         assert!(expanded.view.code().contains("int x;"));
+        let guarded = "#ifndef __has_include\n#define __has_include(x) 0\n#endif\n#if __has_include(<a.h>)\nint x;\n#endif\n";
+        let fallback = project(guarded, &[]).unwrap();
+        assert!(fallback.external_symbols.contains("?__has_include"));
+        assert!(!fallback.view.code().contains("int x;"));
+        assert!(
+            project(guarded, &["?__has_include(<a.h>)"])
+                .unwrap()
+                .view
+                .code()
+                .contains("int x;")
+        );
         let embed = "#define LIM 0\n#if __has_embed(\"LICENSE\" limit(LIM)) == 2\nint x;\n#endif\n";
         let empty = project(embed, &["?__has_embed(\"LICENSE\" limit(0))=2"]).unwrap();
         assert!(empty.view.code().contains("int x;"));
