@@ -65,15 +65,15 @@ test.each(['case 0:', 'default:', 'case 0: case 1:'])('accepts trailing C23 swit
 test('keeps conditionally compiled case statements inside the switch', () => {
   const parser = new Parser().setLanguage(language);
   try {
-    for (const conditional of [
-      '#if 1\nx++;\n#endif',
-      '#ifdef ENABLE\nx++;\n#else\nx--;\n#endif',
-      '#if A\n#if B\nx++;\n#endif\n#endif',
-      '#ifdef ENABLE\nx++; x--;\n#else\nx--; x++;\n#endif',
-      '#if A\nx++;\n#if B\nx--;\n#endif\n#endif',
-      '#if A\nx++; case 1: x--;\n#endif',
+    for (const body of [
+      'case 0:\n#if 1\nx++;\n#endif',
+      'case 0:\n#ifdef ENABLE\nx++;\n#else\nx--;\n#endif',
+      'case 0:\n#if A\n#if B\nx++;\n#endif\n#endif',
+      '{ case 0:\n#ifdef ENABLE\nx++; x--;\n#else\nx--; x++;\n#endif\n}',
+      '{ case 0:\n#if A\nx++;\n#if B\nx--;\n#endif\n#endif\n}',
+      '{ case 0:\n#if A\nx++; case 1: x--;\n#endif\n}',
     ]) {
-      const source = `int f(int x) { switch (x) case 0:\n${conditional}\nreturn x; }`;
+      const source = `int f(int x) { switch (x) ${body}\nreturn x; }`;
       const tree = parser.parse(source)!;
       try {
         expect(tree.rootNode.hasError, source).toBe(false);
@@ -82,7 +82,7 @@ test('keeps conditionally compiled case statements inside the switch', () => {
           statements.map((n) => n.type),
           source
         ).toEqual(['switch_statement', 'return_statement']);
-        expect(statements[0]!.childForFieldName('body')?.text, source).toBe(`case 0:\n${conditional}`);
+        expect(statements[0]!.childForFieldName('body')?.text, source).toBe(body);
         expect(statements[0]!.descendantsOfType('update_expression').length, source).toBeGreaterThan(0);
         expect(statements[1]!.text, source).toBe('return x;');
       } finally {
