@@ -3735,7 +3735,7 @@ module.exports = Object.assign(
           const modifiers = repeat(choice(size, $._typedef_base_marker));
           const base = seq($._typedef_base, gap);
           const keyword = $._typedef_keyword;
-          const leadingKeyword = seq(optional($.macro_specifier), keyword);
+          const leadingKeyword = seq(optional(prec.dynamic(2, $.macro_specifier)), keyword);
           const continuation = $._typedef_continuation;
           /** @param {import('@willbooster/web-tree-sitter/dsl').Rule} identifier */
           const named = (identifier) =>
@@ -4373,7 +4373,7 @@ module.exports = Object.assign(
 
         _typedef_name_call: ($) =>
           prec.dynamic(
-            PREC.PAREN_DECLARATOR - 3,
+            PREC.PAREN_DECLARATOR - 1,
             seq(field('function', $.identifier), field('arguments', $.argument_list))
           ),
         _type_suffix_operand: ($) =>
@@ -4509,7 +4509,7 @@ module.exports = Object.assign(
               )
             )
           ),
-        pointer_type_declarator: ($) => prec.dynamic(1, pointerDeclaratorRule($, $._type_declarator)),
+        pointer_type_declarator: ($) => prec.dynamic(3, pointerDeclaratorRule($, $._type_declarator)),
         abstract_pointer_declarator: ($) => abstractPointerDeclaratorRule($, $._abstract_declarator),
         _macro_pointer_chain: ($) =>
           abstractPointerDeclaratorRule($, alias(sym('_macro_pointer_chain'), $.abstract_pointer_declarator)),

@@ -22399,8 +22399,12 @@
                           "type": "CHOICE",
                           "members": [
                             {
-                              "type": "SYMBOL",
-                              "name": "macro_specifier"
+                              "type": "PREC_DYNAMIC",
+                              "value": 2,
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "macro_specifier"
+                              }
                             },
                             {
                               "type": "BLANK"
@@ -22674,8 +22678,12 @@
                   "type": "CHOICE",
                   "members": [
                     {
-                      "type": "SYMBOL",
-                      "name": "macro_specifier"
+                      "type": "PREC_DYNAMIC",
+                      "value": 2,
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "macro_specifier"
+                      }
                     },
                     {
                       "type": "BLANK"
@@ -29464,7 +29472,7 @@
     },
     "_typedef_name_call": {
       "type": "PREC_DYNAMIC",
-      "value": -13,
+      "value": -11,
       "content": {
         "type": "SEQ",
         "members": [
@@ -30671,7 +30679,7 @@
     },
     "pointer_type_declarator": {
       "type": "PREC_DYNAMIC",
-      "value": 1,
+      "value": 3,
       "content": {
         "type": "PREC_RIGHT",
         "value": 0,

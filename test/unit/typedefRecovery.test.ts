@@ -208,10 +208,15 @@ void check(void) {
 test('keeps whole macro arguments in a function typedef name', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
-  const tree = parser.parse('#define OP(x,y) Func\ntypedef int OP(a+b, c*d)(void);')!;
+  const tree = parser.parse(`#define OP(x,y) Func
+typedef int OP(a+b, c*d)(void);
+typedef void NAME(alloc)(unsigned long);
+typedef void *APIENTRY (*PFN)(void);`)!;
   try {
-    const call = tree.rootNode.descendantsOfType('call_expression')[0]!;
-    expect(call.childForFieldName('arguments')?.namedChildren.map((node) => node.text)).toEqual(['a+b', 'c*d']);
+    const calls = tree.rootNode.descendantsOfType('call_expression');
+    expect(calls.map((node) => node.text)).toEqual(['OP(a+b, c*d)', 'NAME(alloc)']);
+    expect(calls[0]?.childForFieldName('arguments')?.namedChildren.map((node) => node.text)).toEqual(['a+b', 'c*d']);
+    expect(tree.rootNode.descendantsOfType('parenthesized_declarator')[0]?.text).toBe('(*PFN)');
   } finally {
     tree.delete();
     parser.delete();
