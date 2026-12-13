@@ -421,6 +421,6 @@ mod tests {
             assert!(project(source, &[]).is_err(), "{source:?}");
         }
         assert!(project("#if 1\n#elif 1 / 0\n#endif\n#if 0\n#define\n#endif\n", &[]).is_ok());
-        assert!(project("", &["1A"]).is_err());
+        assert!(project("", &["1A"]).is_err() && project("", &["?__has_include)"]).is_err());
     }
 }

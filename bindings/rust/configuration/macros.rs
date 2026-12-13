@@ -453,7 +453,7 @@ fn arguments(
 fn query(tokens: &[Token]) -> Option<String> {
     let (name, rest) = tokens.split_first()?;
     let close = matching(rest)?;
-    (name.text.starts_with("__has_") && rest[0].is("(") && close + 1 == rest.len())
+    (name.text.starts_with("__has_") && close + 1 == rest.len())
         .then(|| spell_query(&name.text, &rest[1..close]))
 }
 
@@ -464,6 +464,9 @@ fn spell_query(name: &str, operand: &[Token]) -> String {
 
 /// Index of the parenthesis closing the one at the start of `tokens`.
 fn matching(tokens: &[Token]) -> Option<usize> {
+    if !tokens.first()?.is("(") {
+        return None;
+    }
     let mut depth = 0usize;
     for (i, token) in tokens.iter().enumerate() {
         if token.is("(") {
