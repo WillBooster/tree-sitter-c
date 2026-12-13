@@ -258,3 +258,30 @@ __declspec(dllexport) API Result seventh(void) { return sixth(); }`)!;
     parser.delete();
   }
 });
+
+test('keeps assignments after a shared type in their conditional arms', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const tree = parser.parse(`typedef int T;
+int f(void) {
+  T
+#if FLAG
+  x;
+  x = 1;
+#else
+  x;
+  x = 2;
+#endif
+  return x;
+}`)!;
+  try {
+    const branch = tree.rootNode.descendantsOfType('preproc_if')[0]!;
+    const alternative = branch.childForFieldName('alternative')!;
+    expect(branch.descendantsOfType('assignment_expression').map((node) => node.text)).toEqual(['x = 1', 'x = 2']);
+    expect(alternative.descendantsOfType('assignment_expression')[0]?.text).toBe('x = 2');
+    expect(tree.rootNode.hasError).toBe(false);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});

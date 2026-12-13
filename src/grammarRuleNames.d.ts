@@ -111,6 +111,7 @@ export type GrammarRuleName =
   | '_declaration_modifiers'
   | '_declaration_specifiers'
   | '_declarator'
+  | '_declarator_branch'
   | '_declarator_keyword'
   | '_declarator_suffix_directive'
   | '_direct_type_declarator'
