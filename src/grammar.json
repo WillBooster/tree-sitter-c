@@ -34078,8 +34078,35 @@
       "type": "PREC_DYNAMIC",
       "value": -3,
       "content": {
-        "type": "SYMBOL",
-        "name": "_type_identifier"
+        "type": "ALIAS",
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "RESERVED",
+              "content": {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              "context_name": "typeName"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "va_arg"
+                },
+                {
+                  "type": "STRING",
+                  "value": "__builtin_va_arg"
+                }
+              ]
+            }
+          ]
+        },
+        "named": true,
+        "value": "type_identifier"
       }
     },
     "_declarator_keyword": {
@@ -57007,6 +57034,12 @@
   ],
   "reserved": {
     "global": [],
+    "typeName": [
+      {
+        "type": "STRING",
+        "value": "typedef"
+      }
+    ],
     "marker": [
       {
         "type": "STRING",

@@ -233,14 +233,16 @@ const MARK ALIGNED(8) int second(void) { return first(0); }
 __declspec(noinline) ALIGN_FROM_HEADER(8) int fourth(void) { return third(); }
 ATTR(unused) ATTR(unused) ALIGNED(8) unsigned long fifth(void) { return fourth(); }
 const ATTR(unused) int WINAPI sixth(void) { return fifth(); }
-__declspec(dllexport) API Result seventh(void) { return sixth(); }`;
+__declspec(dllexport) API Result seventh(void) { return sixth(); }
+[[maybe_unused]] unsigned const typedef *Index;`;
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.descendantsOfType('init_declarator')[0]?.text).toBe('y1 = h()');
-    const definition = tree.rootNode.descendantsOfType('type_definition')[0]!;
-    expect(definition.childForFieldName('type')?.text).toBe('int');
-    expect(definition.childForFieldName('declarator')?.text).toBe('*Pointer');
-    const argumentsList = definition.descendantsOfType('argument_list')[1]!;
+    const [definition, index] = tree.rootNode.descendantsOfType('type_definition');
+    expect(index?.childForFieldName('declarator')?.text).toBe('*Index');
+    expect(definition!.childForFieldName('type')?.text).toBe('int');
+    expect(definition!.childForFieldName('declarator')?.text).toBe('*Pointer');
+    const argumentsList = definition!.descendantsOfType('argument_list')[1]!;
     expect(argumentsList.namedChildren.map((argument) => argument?.text)).toEqual(['f(a,b)', 'c ? d : e']);
     const functions = tree.rootNode.descendantsOfType('function_definition');
     expect(functions[4]?.childForFieldName('declarator')?.text).toBe('fifth(void)');

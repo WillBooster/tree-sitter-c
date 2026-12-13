@@ -2454,6 +2454,7 @@ module.exports = Object.assign(
 
       reserved: {
         global: () => [],
+        typeName: () => ['typedef'],
         marker: ($) => [
           'typedef',
           $._declarator_keyword,
@@ -4666,7 +4667,8 @@ module.exports = Object.assign(
         sized_type_specifier: ($) =>
           sizedTypeSpecifier(choice($.primitive_type, $.bit_int_specifier), $._sized_type_identifier),
 
-        _sized_type_identifier: ($) => prec.dynamic(-3, $._type_identifier),
+        _sized_type_identifier: ($) =>
+          prec.dynamic(-3, alias(choice(reserved('typeName', $.identifier), VA_ARG_KEYWORDS), sym('type_identifier'))),
 
         _declarator_keyword: () => token(choice(...coreTypeKeywords)),
         _extended_type_keyword: () => token(choice(...extendedTypeKeywords)),
