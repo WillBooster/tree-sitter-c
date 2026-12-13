@@ -3479,51 +3479,12 @@
                   ]
                 },
                 {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "attribute_declaration"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "ms_declspec_modifier"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_macro_attribute_suffix"
-                      },
-                      "named": true,
-                      "value": "attribute_specifier"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "\\r\\n?|\\n\\r?"
-                    }
-                  },
-                  "named": false,
-                  "value": "\n"
+                  "type": "SYMBOL",
+                  "name": "attribute_declaration"
                 },
                 {
-                  "type": "BLANK"
+                  "type": "SYMBOL",
+                  "name": "ms_declspec_modifier"
                 }
               ]
             },
@@ -51734,6 +51695,10 @@
     }
   ],
   "conflicts": [
+    [
+      "_evidenced_attribute_specs",
+      "_guarded_type_specifiers"
+    ],
     [
       "_braced_leading_macro_attribute_specifier",
       "_macro_attribute_suffix"

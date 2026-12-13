@@ -367,6 +367,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._evidenced_attribute_specs, $._guarded_type_specifiers],
         [$._braced_leading_macro_attribute_specifier, $._macro_attribute_suffix],
         [$._macro_attribute_specifier, $._braced_leading_macro_attribute_specifier, $._macro_attribute_suffix],
         [
@@ -2715,12 +2716,9 @@ module.exports = Object.assign(
             seq(
               choice(
                 seq(repeat($._non_macro_declaration_modifiers), attr),
-                seq(
-                  choice($.attribute_declaration, $.ms_declspec_modifier),
-                  alias($._macro_attribute_suffix, $.attribute_specifier)
-                )
+                $.attribute_declaration,
+                $.ms_declspec_modifier
               ),
-              optional(alias(token(/\r\n?|\n\r?/), '\n')),
               repeat(
                 choice($._non_macro_declaration_modifiers, alias($._macro_attribute_suffix, $.attribute_specifier))
               ),
