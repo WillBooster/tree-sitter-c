@@ -2311,7 +2311,7 @@ module.exports = Object.assign(
 
       reserved: {
         global: () => [],
-        marker: ($) => [$._declarator_keyword, $._extended_type_keyword, $._primitive_alias],
+        marker: ($) => [$._declarator_keyword, $._extended_type_keyword, $._primitive_alias, 'struct', 'enum', 'union'],
         declarator: ($) => [
           'typedef',
           $._declarator_keyword,
@@ -3583,7 +3583,7 @@ module.exports = Object.assign(
           const size = $._typedef_size;
           const markers = repeat($._typedef_marker);
           const sizesAndMarkers = repeat(choice($._typedef_marker, size));
-          const modifiers = repeat(choice(size, seq($._typedef_known_marker, gap)));
+          const modifiers = repeat(choice(size, seq(choice($.macro_specifier, $._typedef_attribute), gap)));
           const base = seq($._typedef_base, gap);
           const keyword = $._typedef_keyword;
           const leadingKeyword = seq(optional($.macro_specifier), keyword);

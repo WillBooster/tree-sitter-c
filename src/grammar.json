@@ -22469,8 +22469,17 @@
                             "type": "SEQ",
                             "members": [
                               {
-                                "type": "SYMBOL",
-                                "name": "_typedef_known_marker"
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "macro_specifier"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_typedef_attribute"
+                                  }
+                                ]
                               },
                               {
                                 "type": "REPEAT",
@@ -22510,8 +22519,17 @@
                             "type": "SEQ",
                             "members": [
                               {
-                                "type": "SYMBOL",
-                                "name": "_typedef_known_marker"
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "macro_specifier"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_typedef_attribute"
+                                  }
+                                ]
                               },
                               {
                                 "type": "REPEAT",
@@ -22542,8 +22560,17 @@
                             "type": "SEQ",
                             "members": [
                               {
-                                "type": "SYMBOL",
-                                "name": "_typedef_known_marker"
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "macro_specifier"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_typedef_attribute"
+                                  }
+                                ]
                               },
                               {
                                 "type": "REPEAT",
@@ -22583,8 +22610,17 @@
                             "type": "SEQ",
                             "members": [
                               {
-                                "type": "SYMBOL",
-                                "name": "_typedef_known_marker"
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "macro_specifier"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_typedef_attribute"
+                                  }
+                                ]
                               },
                               {
                                 "type": "REPEAT",
@@ -57010,6 +57046,18 @@
       {
         "type": "SYMBOL",
         "name": "_primitive_alias"
+      },
+      {
+        "type": "STRING",
+        "value": "struct"
+      },
+      {
+        "type": "STRING",
+        "value": "enum"
+      },
+      {
+        "type": "STRING",
+        "value": "union"
       }
     ],
     "declarator": [
