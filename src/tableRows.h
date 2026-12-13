@@ -153,6 +153,14 @@ static void skip_table_line(TSLexer *lexer, HeaderLine *line) {
     }
 }
 
+// A CRLF pair ends one line, so that only a blank line ends a run of specifier lines.
+static void skip_line_terminator(TSLexer *lexer) {
+    if (pragma_eof(lexer)) return;
+    bool carriage_return = lexer->lookahead == '\r';
+    lexer->advance(lexer, false);
+    if (carriage_return && lexer->lookahead == '\n') lexer->advance(lexer, false);
+}
+
 static void collect_table_rows(DirectiveSpans *rows, DirectiveSpans *markers, DirectiveSpans *groups, DirectiveSpans *declarators, EmptyDirectives *directives, TSLexer *lexer) {
     SignatureGroups index = {.groups = groups, .declarators = declarators};
     HeaderAnnotations annotations = {.markers = markers};
@@ -171,7 +179,7 @@ static void collect_table_rows(DirectiveSpans *rows, DirectiveSpans *markers, Di
             previous_start = before;
         }
         record_signature_prefix(&index, &line);
-        if (!pragma_eof(lexer)) lexer->advance(lexer, false);
+        skip_line_terminator(lexer);
     }
     rows->count = confirmed;
     markers->count = annotations.confirmed;
