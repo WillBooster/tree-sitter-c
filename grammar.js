@@ -367,12 +367,11 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._header_extra_token_keyword, $._annotation_type_specifier, $.type_specifier, $._visible_type_name],
+        [$._annotation_type_specifier, $.type_specifier, $.expression, $._visible_type_name],
+        [$._conditional_declaration_specifiers, $._typedef_specifiers],
+        [$._annotation_type_specifier, $.type_specifier, $._visible_type_name],
         [$._typedef_marker],
-        [sym('preproc_elif_in_enumerator_directives'), sym('preproc_elif_in_typedef')],
-        [sym('preproc_elifdef_in_enumerator_directives'), sym('preproc_elifdef_in_typedef')],
-        [sym('preproc_if_in_enumerator_directives'), sym('preproc_if_in_typedef')],
-        [sym('preproc_ifdef_in_enumerator_directives'), sym('preproc_ifdef_in_typedef')],
-        [sym('preproc_else_in_enumerator_directives'), sym('preproc_else_in_typedef')],
         [$._evidenced_attribute_specs, $.type_definition, $._declaration_modifiers, $._empty_declaration],
         [$._evidenced_attribute_specs, $.type_definition, $._declaration_modifiers],
         [$._evidenced_attribute_specs, $._declaration_modifiers],
@@ -394,7 +393,6 @@ module.exports = Object.assign(
         [$._confirmed_type, $.type_specifier, $.macro_type_specifier],
         [$._literal_attribute_name, $.macro_specifier],
         [$._literal_attribute_name, $._modifier_call],
-        [$._modifier_call, $._declarator],
         [$._modifier_call, $.macro_specifier],
         [$._modifier_call, $._typedef_specifiers, $._macro_type_name],
         [$._evidenced_attribute_specs, $._guarded_type_specifiers],
@@ -1253,7 +1251,6 @@ module.exports = Object.assign(
           $.expression,
           $._visible_type_name,
         ],
-        [$._declarator, $._declaration_declarator, $._statement_declaration_declarator, $.macro_specifier],
         [$._typedef_gap_item, $._typedef_specifiers],
         [$._evidenced_attribute_specs, $._typedef_attribute],
         [sym('type_specifier'), sym('_sized_bit_int_type_name'), sym('sized_type_specifier')],
@@ -2172,7 +2169,6 @@ module.exports = Object.assign(
         [$._bare_initializer_type, $._annotation_type_specifier, $.type_specifier, $.macro_specifier],
         [$._annotation_type_specifier, $.type_specifier, $.macro_specifier],
         [$._annotation_type_specifier, $.type_specifier, $.sized_type_specifier],
-        [$._annotation_type_specifier, $.type_specifier, $.expression],
         [$._annotation_type_specifier, $.type_specifier],
         [
           $._macro_declaration_specifiers,
@@ -3519,9 +3515,15 @@ module.exports = Object.assign(
             ),
             repeat($._block_item)
           ),
+        _conditional_declaration_specifiers: ($) =>
+          seq(
+            repeat($._statement_declaration_modifiers),
+            field('type', $._visible_type_name),
+            repeat($._statement_declaration_modifiers)
+          ),
         _statement_declaration: ($) =>
           choice(
-            seq(field('type', $._visible_type_name), $._conditional_declarators),
+            seq($._conditional_declaration_specifiers, $._conditional_declarators),
             declarationRule(
               $,
               choice($._statement_declaration_specifiers, $._guarded_type_specifiers, $._marked_macro_type_specifiers),

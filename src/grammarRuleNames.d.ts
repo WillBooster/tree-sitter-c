@@ -97,6 +97,7 @@ export type GrammarRuleName =
   | '_conditional_call_operand'
   | '_conditional_call_operands'
   | '_conditional_declaration'
+  | '_conditional_declaration_specifiers'
   | '_conditional_declarators'
   | '_conditional_function_definition'
   | '_conditional_function_signature'

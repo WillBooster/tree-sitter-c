@@ -269,7 +269,7 @@ test('keeps assignments after a shared type in their conditional arms', async ()
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
   const tree = parser.parse(`typedef int T;
 int f(void) {
-  T
+  volatile T
 #define INITIAL 0
 #if FLAG
 #define FAST_INIT INITIAL

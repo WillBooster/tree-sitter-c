@@ -19512,6 +19512,33 @@
         }
       ]
     },
+    "_conditional_declaration_specifiers": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_statement_declaration_modifiers"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_visible_type_name"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_statement_declaration_modifiers"
+          }
+        }
+      ]
+    },
     "_statement_declaration": {
       "type": "CHOICE",
       "members": [
@@ -19519,12 +19546,8 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "FIELD",
-              "name": "type",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_visible_type_name"
-              }
+              "type": "SYMBOL",
+              "name": "_conditional_declaration_specifiers"
             },
             {
               "type": "SYMBOL",
@@ -51982,27 +52005,28 @@
   ],
   "conflicts": [
     [
+      "_header_extra_token_keyword",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "_visible_type_name"
+    ],
+    [
+      "_annotation_type_specifier",
+      "type_specifier",
+      "expression",
+      "_visible_type_name"
+    ],
+    [
+      "_conditional_declaration_specifiers",
+      "_typedef_specifiers"
+    ],
+    [
+      "_annotation_type_specifier",
+      "type_specifier",
+      "_visible_type_name"
+    ],
+    [
       "_typedef_marker"
-    ],
-    [
-      "preproc_elif_in_enumerator_directives",
-      "preproc_elif_in_typedef"
-    ],
-    [
-      "preproc_elifdef_in_enumerator_directives",
-      "preproc_elifdef_in_typedef"
-    ],
-    [
-      "preproc_if_in_enumerator_directives",
-      "preproc_if_in_typedef"
-    ],
-    [
-      "preproc_ifdef_in_enumerator_directives",
-      "preproc_ifdef_in_typedef"
-    ],
-    [
-      "preproc_else_in_enumerator_directives",
-      "preproc_else_in_typedef"
     ],
     [
       "_evidenced_attribute_specs",
@@ -52069,10 +52093,6 @@
     [
       "_literal_attribute_name",
       "_modifier_call"
-    ],
-    [
-      "_modifier_call",
-      "_declarator"
     ],
     [
       "_modifier_call",
@@ -53283,12 +53303,6 @@
       "type_specifier",
       "expression",
       "_visible_type_name"
-    ],
-    [
-      "_declarator",
-      "_declaration_declarator",
-      "_statement_declaration_declarator",
-      "macro_specifier"
     ],
     [
       "_typedef_gap_item",
@@ -55836,11 +55850,6 @@
       "_annotation_type_specifier",
       "type_specifier",
       "sized_type_specifier"
-    ],
-    [
-      "_annotation_type_specifier",
-      "type_specifier",
-      "expression"
     ],
     [
       "_annotation_type_specifier",
