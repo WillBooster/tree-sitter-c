@@ -172,3 +172,30 @@ Pointer item;`)!;
     parser.delete();
   }
 });
+
+test('keeps imported types and does not absorb a later initializer into a typedef', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const declaration = 'const T item = read_item();';
+  const tree = parser.parse(`#include "types.h"
+#define QUAL const
+Ext QUAL typedef T;
+void check(void) {
+  QUAL T typedef U;
+  BEGIN
+#define COUNT 1
+  ${declaration}
+}`)!;
+  try {
+    const root = tree.rootNode;
+    expect(root.descendantsOfType('type_definition').map((node) => node.childForFieldName('type')?.text)).toEqual([
+      'Ext',
+      'T',
+    ]);
+    expect(root.descendantsOfType('declaration').at(-1)?.text).toBe(declaration);
+    expect(root.descendantsOfType('call_expression').at(-1)?.text).toBe('read_item()');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
