@@ -37,14 +37,15 @@
     "src/tableRows.h",
     "src/wordMacros.h",
     "src/markedPointer.h",
-    "src/scanner.c"
+    "src/scanner.c",
+    "configuration"
   ],
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "build-wasm": "script/generate --build-wasm",
+    "build-wasm": "script/generate --build-wasm && script/build-configuration",
     "build/ci": "bun run build-wasm",
     "cleanup": "bun wb lint --fix --format",
     "format": "bun wb lint --format",

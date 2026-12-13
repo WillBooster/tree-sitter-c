@@ -20,6 +20,8 @@
 //! [`Parser`]: https://docs.rs/willbooster-tree-sitter/34.1.0/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
 
+pub mod configuration;
+
 use tree_sitter_language::LanguageFn;
 
 unsafe extern "C" {
