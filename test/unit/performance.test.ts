@@ -106,34 +106,12 @@ test.each(['leading', 'post-type', 'trailing', 'object'])(
   }
 );
 
-// Use thread CPU time: wall time includes competing tests, while process CPU time includes the engine's background
-// Wasm compilation and garbage collection. A tenfold input takes about 10x locally; 18 leaves a margin while excluding
-// growth faster than roughly n^1.25, without depending on a machine's absolute speed.
 test('recovers from an error on each line in linear time', { timeout: 60_000 }, () => {
-  const small = '$ a\n'.repeat(2000);
-  const large = '$ a\n'.repeat(20_000);
-  parseCpuTime(large);
-  parseCpuTime(large);
-  let smallFastest = Infinity;
-  let largeFastest = Infinity;
-  for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, parseCpuTime(small));
-    largeFastest = Math.min(largeFastest, parseCpuTime(large));
-  }
-  expect(largeFastest / smallFastest).toBeLessThan(18);
+  expectAverageCpuTimeLinear('$ a\n'.repeat(2000), '$ a\n'.repeat(20_000), true);
 });
 
 test('keeps attributed switch statement parsing approximately linear', { timeout: 60_000 }, () => {
-  const small = attributedSwitchSource(200);
-  const large = attributedSwitchSource(1000);
-  parseCpuTime(large, false);
-  let smallFastest = Infinity;
-  let largeFastest = Infinity;
-  for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, parseCpuTime(small, false));
-    largeFastest = Math.min(largeFastest, parseCpuTime(large, false));
-  }
-  expect(largeFastest / smallFastest).toBeLessThan(10);
+  expectAverageCpuTimeLinear(attributedSwitchSource(200), attributedSwitchSource(1000));
 });
 
 test.each([
@@ -146,7 +124,7 @@ test.each([
   (_name, prefix, suffix) => {
     const small = `${prefix}${'[[a]] '.repeat(200)}${suffix}`;
     const large = `${prefix}${'[[a]] '.repeat(1000)}${suffix}`;
-    expectAverageCpuTimeLinear(small, large, false, 10);
+    expectAverageCpuTimeLinear(small, large);
   }
 );
 
@@ -199,26 +177,27 @@ function attributedSwitchSource(count: number): string {
   return `void f(int x){switch(x){${Array.from({ length: count }, (_, index) => `case ${index}: [[a]] x++; break;`).join('')}}}`;
 }
 
-function expectAverageCpuTimeLinear(small: string, large: string, expectedError = false, limit = 18): void {
+// Linear growth gives exponent 1 and the quadratic growth these tests guard against gives 2. A shared CI runner has
+// measured a linear parse at exponent 1.28, so a limit near 1 fails without a regression.
+const MaxGrowthExponent = 1.5;
+const MinRounds = 5;
+const MaxRounds = 20;
+
+// Use thread CPU time: wall time includes competing tests, while process CPU time includes the engine's background
+// Wasm compilation and garbage collection. Contention only adds CPU time, so the fastest sample of each size estimates
+// the undisturbed parse; sampling continues while the estimate is over the limit, so that one undisturbed sample of the
+// large input is enough to pass and superlinear growth still fails.
+function expectAverageCpuTimeLinear(small: string, large: string, expectedError = false): void {
+  const limit = (large.length / small.length) ** MaxGrowthExponent;
   parseAverageCpuTime(large, expectedError);
   let smallFastest = Infinity;
   let largeFastest = Infinity;
-  for (let run = 0; run < 5; run++) {
+  for (let round = 0; round < MaxRounds; round++) {
     smallFastest = Math.min(smallFastest, parseAverageCpuTime(small, expectedError));
     largeFastest = Math.min(largeFastest, parseAverageCpuTime(large, expectedError));
+    if (round + 1 >= MinRounds && largeFastest / smallFastest < limit) break;
   }
   expect(largeFastest / smallFastest).toBeLessThan(limit);
-}
-
-function parseCpuTime(source: string, expectedError = true): number {
-  const start = process.threadCpuUsage();
-  const tree = parser.parse(source);
-  const { system, user } = process.threadCpuUsage(start);
-  if (!tree) throw new Error('The parser returned no tree');
-  const { hasError } = tree.rootNode;
-  tree.delete();
-  expect(hasError).toBe(expectedError);
-  return system + user;
 }
 
 // Linux CPU accounting can report zero for a short parse. Accumulate enough CPU time before normalizing per parse.
