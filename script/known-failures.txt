@@ -223,7 +223,6 @@ examples/git/daemon.c
 examples/git/diff-no-index.c
 examples/git/environment.c
 examples/git/fsck.c
-examples/git/gettext.h
 examples/git/hook.c
 examples/git/http-walker.c
 examples/git/http.c

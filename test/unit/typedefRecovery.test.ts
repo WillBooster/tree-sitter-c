@@ -225,12 +225,16 @@ test('preserves functions around a file-scope attribute call after a qualifier',
 #define MARK __attribute__((unused))
 #define ALIGNED(x) __attribute__((aligned(x)))
 const ATTR(unused) int first(void) { return 1; }
-const MARK ALIGNED(8) int second(void) { return first(); }`)!;
+const MARK ALIGNED(8) int second(void) { return first(); }
+[[maybe_unused]] ATTR(unused) static int third(void) { return second(); }
+__declspec(noinline) ALIGNED(8) int fourth(void) { return third(); }`)!;
   try {
     const functions = tree.rootNode.descendantsOfType('function_definition');
     expect(functions.map((node) => node.childForFieldName('body')?.text)).toEqual([
       '{ return 1; }',
       '{ return first(); }',
+      '{ return second(); }',
+      '{ return third(); }',
     ]);
   } finally {
     tree.delete();
