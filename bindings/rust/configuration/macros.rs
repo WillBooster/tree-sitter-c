@@ -269,15 +269,9 @@ impl Macros {
         Ok(output
             .into_iter()
             .flatten()
-            .map(|mut item| {
-                let mut names = (*item.hidden).clone();
-                for name in hidden.iter() {
-                    if !names.contains(name) {
-                        names.push(name.clone());
-                    }
-                }
-                item.hidden = Rc::new(names);
-                item
+            .map(|item| Item {
+                hidden: union(&item.hidden, &hidden),
+                ..item
             })
             .collect())
     }
@@ -496,6 +490,12 @@ fn glue(left: Option<Item>, right: Option<Item>) -> Result<Option<Item>, String>
         },
         hidden: Rc::default(),
     }))
+}
+
+fn union(left: &[Rc<str>], right: &[Rc<str>]) -> Names {
+    let mut names = left.to_vec();
+    names.extend(right.iter().filter(|name| !left.contains(name)).cloned());
+    Rc::new(names)
 }
 
 fn prepend(input: &mut VecDeque<Item>, items: Vec<Item>) {
