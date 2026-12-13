@@ -22027,6 +22027,15 @@
                   {
                     "type": "SYMBOL",
                     "name": "_typedef_known_marker"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_table_marker_name"
+                    },
+                    "named": true,
+                    "value": "macro_specifier"
                   }
                 ]
               }
@@ -51743,6 +51752,10 @@
     }
   ],
   "conflicts": [
+    [
+      "_table_marker_name",
+      "_typedef_qualifier_name"
+    ],
     [
       "_typedef_qualifier_name",
       "type_specifier",

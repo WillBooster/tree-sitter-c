@@ -367,6 +367,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._table_marker_name, $._typedef_qualifier_name],
         [$._typedef_qualifier_name, $.type_specifier, $._visible_type_name],
         [
           $._header_bracket_base,
@@ -3633,7 +3634,9 @@ module.exports = Object.assign(
             $._typedef_specifiers,
             seq(
               field('type', $._pre_typedef_type),
-              repeat1(choice($._typedef_gap_item, $._typedef_known_marker)),
+              repeat1(
+                choice($._typedef_gap_item, $._typedef_known_marker, alias($._table_marker_name, $.macro_specifier))
+              ),
               $._typedef_keyword
             ),
             seq(field('type', $.macro_type_specifier), typedefGap(), repeat1($._typedef_marker), $._typedef_keyword)
