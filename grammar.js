@@ -367,6 +367,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._typedef_after_size, $._typedef_specifiers],
         [$._typedef_annotation, $._typedef_base_marker],
         [$._literal_attribute_name, $._modifier_call, $.macro_specifier],
         [
@@ -3701,6 +3702,7 @@ module.exports = Object.assign(
               $._typedef_keyword
             )
           ),
+        _typedef_after_size: ($) => seq(repeat(choice($._typedef_marker, $._typedef_size)), $._typedef_continuation),
         _typedef_continuation: ($) =>
           prec.dynamic(
             1,
@@ -3720,7 +3722,6 @@ module.exports = Object.assign(
           const bareModifier = choice($._typedef_gap_item, $.macro_specifier);
           const size = $._typedef_size;
           const markers = repeat($._typedef_marker);
-          const sizesAndMarkers = repeat(choice($._typedef_marker, size));
           const modifiers = repeat(choice(size, $._typedef_base_marker));
           const base = seq($._typedef_base, gap);
           const keyword = $._typedef_keyword;
@@ -3734,8 +3735,8 @@ module.exports = Object.assign(
               choice(
                 seq(base, modifiers, keyword),
                 seq(size, modifiers, continuation, modifiers, keyword),
-                seq(size, modifiers, keyword, optional(seq(sizesAndMarkers, continuation))),
-                seq(leadingKeyword, markers, choice(base, seq(size, optional(seq(sizesAndMarkers, continuation)))))
+                seq(size, modifiers, keyword, optional($._typedef_after_size)),
+                seq(leadingKeyword, markers, choice(base, seq(size, optional($._typedef_after_size))))
               ),
               repeat(choice(size, $._typedef_base_marker, prec.dynamic(-10, $._typedef_marker)))
             ),

@@ -413,6 +413,7 @@ export type GrammarRuleName =
   | '_type_suffix_operand'
   | '_typed_initialized_macro_call'
   | '_typed_old_style_body'
+  | '_typedef_after_size'
   | '_typedef_annotation'
   | '_typedef_attribute'
   | '_typedef_base'
