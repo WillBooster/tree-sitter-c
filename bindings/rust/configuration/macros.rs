@@ -34,8 +34,6 @@ pub(super) struct Macros {
     supplied: HashMap<String, Rc<Macro>>,
     /// Answers keyed by query spellings such as `?__has_include(<stdio.h>)`.
     queries: HashMap<String, Vec<Token>>,
-    /// `__has_*` operators that the build provides, as `defined` and `#ifdef` see them.
-    operators: HashSet<String>,
     /// `None` records a local `#undef`.
     local: HashMap<String, Option<Rc<Macro>>>,
     pub tested: HashSet<String>,
@@ -50,13 +48,11 @@ struct Item {
 
 impl Macros {
     /// Reads definitions spelled as `-D` option arguments: `NAME`, `NAME=value` or `NAME(params)=body`,
-    /// and `__has_*` operators spelled as `?__has_include`, `?__has_include(<stdio.h>)` or
-    /// `?__has_c_attribute(nodiscard)=202003L`; each declares the operator, and one with an operand answers it.
+    /// and query answers spelled as `?__has_include(<stdio.h>)` or `?__has_c_attribute(nodiscard)=202003L`.
     pub(super) fn supplied(symbols: &[&str]) -> Result<Self, String> {
         let mut macros = Self {
             supplied: HashMap::new(),
             queries: HashMap::new(),
-            operators: HashSet::new(),
             local: HashMap::new(),
             tested: HashSet::new(),
             external: HashSet::new(),
@@ -75,13 +71,9 @@ impl Macros {
                 _ => return Err(invalid()),
             };
             if answer {
-                if head.len() > 1 {
-                    let query = query(&head).ok_or_else(invalid)?;
-                    macros.queries.insert(query, value);
-                } else if !name.starts_with("__has_") || definition.contains('=') {
-                    return Err(invalid());
-                }
-                macros.operators.insert(name);
+                let bare = head.len() == 1 && name.starts_with("__has_");
+                let key = bare.then(|| format!("?{name}")).or_else(|| query(&head));
+                macros.queries.insert(key.ok_or_else(invalid)?, value);
                 continue;
             }
             let mut definition = parse(&head).ok_or_else(invalid)?;
@@ -114,8 +106,9 @@ impl Macros {
         }
         let operator = format!("?{name}");
         self.tested.insert(operator.clone());
-        self.external.insert(operator);
-        self.operators.contains(name) || self.supplied.contains_key(name)
+        self.external.insert(operator.clone());
+        let mut keys = self.queries.keys().map(|key| key.split('(').next());
+        self.supplied.contains_key(name) || keys.any(|key| key == Some(&operator))
     }
 
     /// Expands a `#if` condition, replacing `defined` operators and `__has_*` queries with numbers.
@@ -169,12 +162,7 @@ impl Macros {
                 continue;
             }
             let invoked = input.front().is_some_and(|next| next.token.is("("));
-            let definition = if invoked && token.text.starts_with("__has_") {
-                self.operator_macro(&token.text)
-            } else {
-                self.lookup(&token.text)
-            };
-            match definition {
+            match self.lookup(&token.text) {
                 Some(definition) if invoked || definition.params.is_none() => {
                     let body = self.replace(&item, &definition, &mut input, budget, depth)?;
                     prepend(&mut input, body);
@@ -186,15 +174,6 @@ impl Macros {
             }
         }
         Ok(output)
-    }
-
-    /// A macro replacing an invoked `__has_*` operator. Only the query, not the name, depends on the build.
-    fn operator_macro(&mut self, name: &str) -> Option<Rc<Macro>> {
-        self.tested.insert(name.to_owned());
-        match self.local.get(name) {
-            Some(local) => local.clone(),
-            None => self.supplied.get(name).cloned(),
-        }
     }
 
     fn replace(
