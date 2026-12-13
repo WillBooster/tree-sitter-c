@@ -367,6 +367,14 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('preproc_elif_in_enumerator_directives'), sym('preproc_elif_in_typedef')],
+        [sym('preproc_elifdef_in_enumerator_directives'), sym('preproc_elifdef_in_typedef')],
+        [sym('preproc_if_in_enumerator_directives'), sym('preproc_if_in_typedef')],
+        [sym('preproc_ifdef_in_enumerator_directives'), sym('preproc_ifdef_in_typedef')],
+        [sym('preproc_else_in_enumerator_directives'), sym('preproc_else_in_typedef')],
+        [$._evidenced_attribute_specs, $.type_definition, $._declaration_modifiers, $._empty_declaration],
+        [$._evidenced_attribute_specs, $.type_definition, $._declaration_modifiers],
+        [$._evidenced_attribute_specs, $._declaration_modifiers],
         [$._literal_attribute_name, $._table_marker_name],
         [$._literal_attribute_name, $._table_marker_name, $.macro_specifier],
         [$._conditional_call_operand, $.field_designator],
@@ -576,15 +584,6 @@ module.exports = Object.assign(
         ],
         [
           $._evidenced_attribute_specs,
-          $.type_definition,
-          $._macro_declaration_specifiers,
-          $._typedef_modifier,
-          $._declaration_modifiers,
-          $._statement_empty_declaration,
-          $._macro_object_declaration,
-        ],
-        [
-          $._evidenced_attribute_specs,
           $.declaration,
           $.type_definition,
           $._macro_declaration_specifiers,
@@ -613,14 +612,6 @@ module.exports = Object.assign(
         ],
         [
           $._evidenced_attribute_specs,
-          $.type_definition,
-          $._macro_declaration_specifiers,
-          $._declaration_modifiers,
-          $._statement_empty_declaration,
-          $._macro_object_declaration,
-        ],
-        [
-          $._evidenced_attribute_specs,
           $.function_definition,
           $.type_definition,
           $._macro_only_declaration,
@@ -645,13 +636,6 @@ module.exports = Object.assign(
           $._macro_only_declaration,
           $._macro_declaration_specifiers,
           $._declaration_modifiers,
-          $._guarded_type_specifiers,
-        ],
-        [
-          $._evidenced_attribute_specs,
-          $.type_definition,
-          $._macro_only_declaration,
-          $._macro_declaration_specifiers,
           $._guarded_type_specifiers,
         ],
         [
@@ -724,7 +708,6 @@ module.exports = Object.assign(
           $._declaration_modifiers,
           $._guarded_type_specifiers,
         ],
-        [$._evidenced_attribute_specs, $.type_definition, $._macro_declaration_specifiers, $._guarded_type_specifiers],
         [
           $._evidenced_attribute_specs,
           $.function_definition,
@@ -2727,7 +2710,7 @@ module.exports = Object.assign(
           return choice(
             seq(
               choice(
-                seq(repeat($._non_macro_declaration_modifiers), attr),
+                seq(repeat(choice($._non_macro_declaration_modifiers, $.macro_specifier)), attr),
                 $.attribute_declaration,
                 $.ms_declspec_modifier
               ),
@@ -3524,7 +3507,12 @@ module.exports = Object.assign(
             sym('_bare_marker_initializer_declaration')
           ),
         ...preprocIf('_in_declarators', () => sym('_declarator_branch'), 0, 'required'),
-        _declarator_branch: ($) => seq($._statement_declaration_declarators, ';', repeat($._block_item)),
+        _declarator_branch: ($) =>
+          seq(
+            repeat($._declaration_directive),
+            choice(seq($._statement_declaration_declarators, ';'), ...conditionalForms('declarators')),
+            repeat($._block_item)
+          ),
         _statement_declaration: ($) =>
           choice(
             seq(field('type', $._visible_type_name), choice(...conditionalForms('declarators'))),

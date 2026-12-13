@@ -221,7 +221,7 @@ test('keeps whole macro arguments in a function typedef name', async () => {
 test('distinguishes functions from typedefs after qualified attribute calls', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
-  const tree = parser.parse(`#define ATTR(x) __attribute__((x))
+  const source = `#define ATTR(x) __attribute__((x))
 #define MARK __attribute__((unused))
 #define ALIGNED(x) __attribute__((aligned(x)))
 #define Result int
@@ -233,7 +233,8 @@ const MARK ALIGNED(8) int second(void) { return first(0); }
 __declspec(noinline) ALIGN_FROM_HEADER(8) int fourth(void) { return third(); }
 ATTR(unused) ATTR(unused) ALIGNED(8) unsigned long fifth(void) { return fourth(); }
 const ATTR(unused) int WINAPI sixth(void) { return fifth(); }
-__declspec(dllexport) API Result seventh(void) { return sixth(); }`)!;
+__declspec(dllexport) API Result seventh(void) { return sixth(); }`;
+  const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.descendantsOfType('init_declarator')[0]?.text).toBe('y1 = h()');
     const definition = tree.rootNode.descendantsOfType('type_definition')[0]!;
@@ -244,15 +245,9 @@ __declspec(dllexport) API Result seventh(void) { return sixth(); }`)!;
     const functions = tree.rootNode.descendantsOfType('function_definition');
     expect(functions[4]?.childForFieldName('declarator')?.text).toBe('fifth(void)');
     expect(functions[6]?.childForFieldName('type')?.text).toBe('Result');
-    expect(functions.map((node) => node.childForFieldName('body')?.text)).toEqual([
-      '{ return 1; }',
-      '{ return first(0); }',
-      '{ return second(); }',
-      '{ return third(); }',
-      '{ return fourth(); }',
-      '{ return fifth(); }',
-      '{ return sixth(); }',
-    ]);
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(functions.map((node) => node.text)).toEqual(source.split('\n').filter((line) => line.endsWith('}')));
+    expect(functions[1]?.descendantsOfType('attribute_specifier').map((node) => node.text)).toEqual(['ALIGNED(8)']);
   } finally {
     tree.delete();
     parser.delete();
@@ -266,7 +261,12 @@ test('keeps assignments after a shared type in their conditional arms', async ()
 int f(void) {
   T
 #if FLAG
+#define INITIAL 0
+#if FAST
+  x = INITIAL;
+#else
   x;
+#endif
   x = 1;
 #else
   x;
@@ -276,6 +276,8 @@ int f(void) {
 }`)!;
   try {
     const branch = tree.rootNode.descendantsOfType('preproc_if')[0]!;
+    expect(branch.descendantsOfType('init_declarator')[0]?.text).toBe('x = INITIAL');
+    expect(tree.rootNode.descendantsOfType('return_statement')[0]?.text).toBe('return x;');
     const alternative = branch.childForFieldName('alternative')!;
     expect(branch.descendantsOfType('assignment_expression').map((node) => node.text)).toEqual(['x = 1', 'x = 2']);
     expect(alternative.descendantsOfType('assignment_expression')[0]?.text).toBe('x = 2');

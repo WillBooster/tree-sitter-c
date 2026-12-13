@@ -3463,8 +3463,17 @@
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SYMBOL",
-                        "name": "_non_macro_declaration_modifiers"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "_non_macro_declaration_modifiers"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "macro_specifier"
+                          }
+                        ]
                       }
                     },
                     {
@@ -19431,12 +19440,47 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_statement_declaration_declarators"
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_declaration_directive"
+          }
         },
         {
-          "type": "STRING",
-          "value": ";"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_statement_declaration_declarators"
+                },
+                {
+                  "type": "STRING",
+                  "value": ";"
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_if_in_declarators"
+              },
+              "named": true,
+              "value": "preproc_if"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_ifdef_in_declarators"
+              },
+              "named": true,
+              "value": "preproc_ifdef"
+            }
+          ]
         },
         {
           "type": "REPEAT",
@@ -51925,6 +51969,41 @@
   ],
   "conflicts": [
     [
+      "preproc_elif_in_enumerator_directives",
+      "preproc_elif_in_typedef"
+    ],
+    [
+      "preproc_elifdef_in_enumerator_directives",
+      "preproc_elifdef_in_typedef"
+    ],
+    [
+      "preproc_if_in_enumerator_directives",
+      "preproc_if_in_typedef"
+    ],
+    [
+      "preproc_ifdef_in_enumerator_directives",
+      "preproc_ifdef_in_typedef"
+    ],
+    [
+      "preproc_else_in_enumerator_directives",
+      "preproc_else_in_typedef"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "type_definition",
+      "_declaration_modifiers",
+      "_empty_declaration"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "type_definition",
+      "_declaration_modifiers"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "_declaration_modifiers"
+    ],
+    [
       "_literal_attribute_name",
       "_table_marker_name"
     ],
@@ -52207,15 +52286,6 @@
     ],
     [
       "_evidenced_attribute_specs",
-      "type_definition",
-      "_macro_declaration_specifiers",
-      "_typedef_modifier",
-      "_declaration_modifiers",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
-    ],
-    [
-      "_evidenced_attribute_specs",
       "declaration",
       "type_definition",
       "_macro_declaration_specifiers",
@@ -52244,14 +52314,6 @@
     ],
     [
       "_evidenced_attribute_specs",
-      "type_definition",
-      "_macro_declaration_specifiers",
-      "_declaration_modifiers",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
-    ],
-    [
-      "_evidenced_attribute_specs",
       "function_definition",
       "type_definition",
       "_macro_only_declaration",
@@ -52276,13 +52338,6 @@
       "_macro_only_declaration",
       "_macro_declaration_specifiers",
       "_declaration_modifiers",
-      "_guarded_type_specifiers"
-    ],
-    [
-      "_evidenced_attribute_specs",
-      "type_definition",
-      "_macro_only_declaration",
-      "_macro_declaration_specifiers",
       "_guarded_type_specifiers"
     ],
     [
@@ -52358,12 +52413,6 @@
       "type_definition",
       "_macro_declaration_specifiers",
       "_declaration_modifiers",
-      "_guarded_type_specifiers"
-    ],
-    [
-      "_evidenced_attribute_specs",
-      "type_definition",
-      "_macro_declaration_specifiers",
       "_guarded_type_specifiers"
     ],
     [
