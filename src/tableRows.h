@@ -41,9 +41,9 @@ static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, DirectiveSpan 
     return true;
 }
 
-// A group can supply only the declarators after a line of declaration specifiers, so each group keeps the start of a
-// line of words that directly precedes it, plus one, and a group that a shared body confirms publishes that start in
-// `declarators`.
+// A group can supply only the declarators after lines of declaration specifiers, so each group keeps the start of the
+// run of lines of words that directly precedes it, plus one, and a group that a shared body confirms publishes that
+// start in `declarators`.
 typedef struct {
     DirectiveSpans open, prefixes;
     DirectiveSpans *groups, *declarators;
@@ -141,8 +141,9 @@ static void record_annotation_line(HeaderAnnotations *run, const HeaderLine *lin
 }
 
 static void record_signature_prefix(SignatureGroups *index, const HeaderLine *line) {
-    if (!line->first || line->first == '#') return;
-    index->prefix = line->words ? line->start + 1 : 0;
+    if (line->first == '#') return;
+    if (!line->words) index->prefix = 0;
+    else if (!index->prefix) index->prefix = line->start + 1;
 }
 
 static void skip_table_line(TSLexer *lexer, HeaderLine *line) {
