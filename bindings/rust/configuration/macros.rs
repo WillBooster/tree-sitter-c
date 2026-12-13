@@ -101,14 +101,15 @@ impl Macros {
     }
 
     pub(super) fn defined(&mut self, name: &str) -> bool {
-        if !name.starts_with("__has_") || self.local.contains_key(name) {
-            return self.lookup(name).is_some();
+        let found = self.lookup(name).is_some();
+        if found || !name.starts_with("__has_") || self.local.contains_key(name) {
+            return found;
         }
         let operator = format!("?{name}");
         self.tested.insert(operator.clone());
         self.external.insert(operator.clone());
         let mut keys = self.queries.keys().map(|key| key.split('(').next());
-        self.supplied.contains_key(name) || keys.any(|key| key == Some(&operator))
+        keys.any(|key| key == Some(&operator))
     }
 
     /// Expands a `#if` condition, replacing `defined` operators and `__has_*` queries with numbers.

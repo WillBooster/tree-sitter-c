@@ -423,6 +423,11 @@ mod tests {
             assert!(project(source, &[]).is_err(), "{source:?}");
         }
         assert!(project("#if 1\n#elif 1 / 0\n#endif\n#if 0\n#define\n#endif\n", &[]).is_ok());
+        let feature = project(
+            "#if defined(__has_feature)\n#endif\n",
+            &["__has_feature(x)=1"],
+        );
+        assert!(feature.unwrap().external_symbols.contains("__has_feature"));
         assert!(project("", &["1A"]).is_err() && project("", &["?__has_include)"]).is_err());
     }
 }
