@@ -719,6 +719,7 @@ examples/linux/mm/vmstat.c
 examples/linux/mm/workingset.c
 examples/linux/mm/zsmalloc.c
 examples/linux/mm/zswap.c
+examples/mingw-w64/mingw-w64-headers/include/clusapi.h
 examples/mingw-w64/mingw-w64-headers/include/minwindef.h
 examples/mingw-w64/mingw-w64-headers/include/winnt.h
 examples/nginx/src/core/nginx.c

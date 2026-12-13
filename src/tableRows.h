@@ -80,6 +80,8 @@ static void record_signature_directive(SignatureGroups *index, TSLexer *lexer) {
     }
 }
 
+static void drop_open_signature_prefixes(SignatureGroups *index);
+
 static bool record_signature_group(SignatureGroups *index, EmptyDirectives *directives, TSLexer *lexer, int32_t first) {
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
@@ -99,9 +101,17 @@ static bool record_signature_group(SignatureGroups *index, EmptyDirectives *dire
         if (prefix && (!declarators->count || declarators->items[declarators->count - 1].end < prefix))
             directive_spans_push(declarators, prefix - 1, prefix);
     }
+    if (!preproc_word(first, false)) drop_open_signature_prefixes(index);
     index->last_code_end = position.bytes + 1;
     index->closed = 0;
     return false;
+}
+
+// Only a group whose branches start each code line with a word can supply declarators alone, unlike a base clause
+// such as `: public Base` between a struct header and its body.
+static void drop_open_signature_prefixes(SignatureGroups *index) {
+    if (index->prefixes.failed) return;
+    for (uint32_t i = 0; i < index->open.count; i++) index->prefixes.items[index->open.items[i].start - 1].start = 0;
 }
 
 static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *line, SignatureGroups *index, EmptyDirectives *directives) {

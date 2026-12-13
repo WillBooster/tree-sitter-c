@@ -97,7 +97,8 @@ clone zlib https://github.com/madler/zlib 3a4e51569cbdf19726935cd308e69d395d0519
   '/*.[ch]' '/**/*.[ch]' '!/contrib/iostream/**' '!/contrib/iostream2/**' '!/contrib/iostream3/**' & # Zlib
 pids+=($!)
 clone mingw-w64 https://github.com/mingw-w64/mingw-w64 6bbf64ca2c67b4571e8bd46024f6cdfe2f9c4875 \
-  '/mingw-w64-headers/include/winnt.h' '/mingw-w64-headers/include/minwindef.h' '/mingw-w64-crt/crt/dllargv.c' & # ZPL-2.1
+  '/mingw-w64-headers/include/winnt.h' '/mingw-w64-headers/include/minwindef.h' '/mingw-w64-crt/crt/dllargv.c' \
+  '/mingw-w64-headers/include/clusapi.h' & # ZPL-2.1
 pids+=($!)
 clone glibc https://github.com/bminor/glibc 04e750e75b73957cf1c791535a3f4319534a52fc '/sysdeps/m68k/setjmp.c' & # LGPL-2.1-or-later
 pids+=($!)
