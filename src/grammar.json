@@ -21838,6 +21838,32 @@
         ]
       }
     },
+    "_typedef_qualifier_name": {
+      "type": "FIELD",
+      "name": "name",
+      "content": {
+        "type": "SYMBOL",
+        "name": "identifier"
+      }
+    },
+    "_typedef_known_marker": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_typedef_attribute"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_typedef_qualifier_name"
+          },
+          "named": true,
+          "value": "macro_specifier"
+        }
+      ]
+    },
     "_typedef_attribute": {
       "type": "ALIAS",
       "content": {
@@ -21929,7 +21955,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "_typedef_attribute"
+              "name": "_typedef_known_marker"
             },
             {
               "type": "ALIAS",
@@ -21992,8 +22018,17 @@
             {
               "type": "REPEAT1",
               "content": {
-                "type": "SYMBOL",
-                "name": "_typedef_gap_item"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_typedef_gap_item"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_typedef_known_marker"
+                  }
+                ]
               }
             },
             {
@@ -22394,13 +22429,6 @@
                 {
                   "type": "SEQ",
                   "members": [
-                    {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_nonconditional_directive"
-                      }
-                    },
                     {
                       "type": "SYMBOL",
                       "name": "_typedef_modifier"
@@ -51716,6 +51744,324 @@
   ],
   "conflicts": [
     [
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "_visible_type_name"
+    ],
+    [
+      "_header_bracket_base",
+      "_annotation_type_specifier",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "expression",
+      "_visible_type_name"
+    ],
+    [
+      "_standalone_header_marker",
+      "_table_marker_name",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_standalone_header_marker",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_standalone_header_marker",
+      "_table_marker_name",
+      "_confirmed_type",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_standalone_header_marker",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_standalone_header_marker",
+      "_confirmed_type",
+      "_annotation_type_specifier",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_standalone_header_marker",
+      "_confirmed_type",
+      "_annotation_type_specifier",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_standalone_header_marker",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "macro_specifier"
+    ],
+    [
+      "_standalone_header_marker",
+      "_typedef_qualifier_name",
+      "_sized_type_identifier",
+      "macro_specifier"
+    ],
+    [
+      "_standalone_header_marker",
+      "_confirmed_type",
+      "_annotation_type_specifier",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "expression",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_standalone_header_marker",
+      "_typedef_qualifier_name",
+      "macro_specifier"
+    ],
+    [
+      "_standalone_header_marker",
+      "_confirmed_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_typedef_qualifier_name",
+      "expression",
+      "_visible_type_name"
+    ],
+    [
+      "_typedef_qualifier_name",
+      "_visible_type_name"
+    ],
+    [
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "_visible_type_name"
+    ],
+    [
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "_visible_type_name"
+    ],
+    [
+      "_annotation_type_specifier",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "_visible_type_name"
+    ],
+    [
+      "_annotation_type_specifier",
+      "_typedef_qualifier_name",
+      "type_specifier"
+    ],
+    [
+      "_typedef_qualifier_name",
+      "_sized_type_identifier"
+    ],
+    [
+      "_annotation_type_specifier",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "expression",
+      "_visible_type_name"
+    ],
+    [
+      "_typedef_qualifier_name",
+      "type_specifier"
+    ],
+    [
+      "_annotation_type_specifier",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_annotation_type_specifier",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_annotation_type_specifier",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "expression",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_table_marker_name",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_table_marker_name",
+      "_annotation_type_specifier",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_table_marker_name",
+      "_annotation_type_specifier",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_table_marker_name",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "macro_specifier"
+    ],
+    [
+      "_table_marker_name",
+      "_typedef_qualifier_name",
+      "_sized_type_identifier",
+      "macro_specifier"
+    ],
+    [
+      "_table_marker_name",
+      "_annotation_type_specifier",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "expression",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_table_marker_name",
+      "_typedef_qualifier_name",
+      "macro_specifier"
+    ],
+    [
+      "_table_marker_name",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_typedef_annotation",
+      "_typedef_known_marker"
+    ],
+    [
+      "_table_marker_name",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_table_marker_name",
+      "_confirmed_type",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_confirmed_type",
+      "_annotation_type_specifier",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_confirmed_type",
+      "_annotation_type_specifier",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "macro_specifier"
+    ],
+    [
+      "_typedef_qualifier_name",
+      "_sized_type_identifier",
+      "macro_specifier"
+    ],
+    [
+      "_confirmed_type",
+      "_annotation_type_specifier",
+      "_pre_typedef_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "expression",
+      "_visible_type_name",
+      "macro_specifier"
+    ],
+    [
+      "_typedef_qualifier_name",
+      "macro_specifier"
+    ],
+    [
+      "_confirmed_type",
+      "_typedef_qualifier_name",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_confirmed_type",
+      "_pre_typedef_type",
+      "type_specifier",
+      "_visible_type_name"
+    ],
+    [
       "_bare_marker_initializer_declaration",
       "_declaration_modifiers",
       "_marked_macro_type_specifiers"
@@ -52038,119 +52384,13 @@
       "_visible_type_name"
     ],
     [
-      "_standalone_header_marker",
-      "_table_marker_name",
-      "_pre_typedef_type",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_standalone_header_marker",
-      "_pre_typedef_type",
-      "type_specifier",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_standalone_header_marker",
-      "_table_marker_name",
-      "_confirmed_type",
-      "type_specifier",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_standalone_header_marker",
-      "_pre_typedef_type",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_annotation_type_specifier",
-      "_pre_typedef_type",
-      "type_specifier",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_annotation_type_specifier",
-      "_pre_typedef_type",
-      "type_specifier",
-      "expression",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "type_specifier",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_table_marker_name",
-      "_pre_typedef_type",
-      "type_specifier",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_table_marker_name",
-      "type_specifier",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_table_marker_name",
-      "_annotation_type_specifier",
-      "_pre_typedef_type",
-      "type_specifier",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_table_marker_name",
-      "_annotation_type_specifier",
-      "_pre_typedef_type",
-      "type_specifier",
-      "expression",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
       "type_specifier",
       "_visible_type_name"
     ],
     [
-      "_table_marker_name",
       "_pre_typedef_type",
       "_visible_type_name",
       "macro_specifier"
-    ],
-    [
-      "_pre_typedef_type",
-      "type_specifier",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_table_marker_name",
-      "_confirmed_type",
-      "type_specifier",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_pre_typedef_type",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_confirmed_type",
-      "type_specifier",
-      "_visible_type_name"
     ],
     [
       "_literal_attribute_name",
@@ -52226,10 +52466,6 @@
       "_empty_declaration"
     ],
     [
-      "_typedef_annotation",
-      "_prefixed_typedef_specifiers"
-    ],
-    [
       "_literal_attribute_name",
       "_known_header_macro_name",
       "_terminated_header_macro_name",
@@ -52262,26 +52498,6 @@
       "sized_type_specifier"
     ],
     [
-      "_header_extra_token_keyword",
-      "_typedef_specifiers",
-      "expression"
-    ],
-    [
-      "_header_extra_token_keyword",
-      "_pre_typedef_type",
-      "expression",
-      "_visible_type_name"
-    ],
-    [
-      "_typedef_specifiers",
-      "expression"
-    ],
-    [
-      "_pre_typedef_type",
-      "expression",
-      "_visible_type_name"
-    ],
-    [
       "_block_directive_item",
       "_nonconditional_directive"
     ],
@@ -52307,14 +52523,6 @@
       "_visible_type_name"
     ],
     [
-      "_header_bracket_base",
-      "_annotation_type_specifier",
-      "_pre_typedef_type",
-      "type_specifier",
-      "expression",
-      "_visible_type_name"
-    ],
-    [
       "_header_extra_token_keyword",
       "expression",
       "_visible_type_name"
@@ -52340,25 +52548,6 @@
       "_visible_type_name"
     ],
     [
-      "_standalone_header_marker",
-      "_confirmed_type",
-      "_annotation_type_specifier",
-      "_pre_typedef_type",
-      "type_specifier",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_standalone_header_marker",
-      "_confirmed_type",
-      "_annotation_type_specifier",
-      "_pre_typedef_type",
-      "type_specifier",
-      "expression",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
       "_pre_typedef_type",
       "type_specifier",
       "_visible_type_name"
@@ -52379,23 +52568,6 @@
       "type_specifier",
       "expression",
       "_visible_type_name"
-    ],
-    [
-      "_confirmed_type",
-      "_annotation_type_specifier",
-      "_pre_typedef_type",
-      "type_specifier",
-      "_visible_type_name",
-      "macro_specifier"
-    ],
-    [
-      "_confirmed_type",
-      "_annotation_type_specifier",
-      "_pre_typedef_type",
-      "type_specifier",
-      "expression",
-      "_visible_type_name",
-      "macro_specifier"
     ],
     [
       "_confirmed_type",
@@ -52756,16 +52928,6 @@
       "_pre_typedef_type"
     ],
     [
-      "_standalone_header_marker",
-      "_pre_typedef_type",
-      "macro_specifier"
-    ],
-    [
-      "_table_marker_name",
-      "_pre_typedef_type",
-      "macro_specifier"
-    ],
-    [
       "_pre_typedef_type",
       "macro_specifier"
     ],
@@ -53037,12 +53199,6 @@
     [
       "_standalone_header_marker",
       "_confirmed_type",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
-      "_standalone_header_marker",
-      "_confirmed_type",
       "_annotation_type_specifier",
       "type_specifier",
       "macro_specifier"
@@ -53102,11 +53258,6 @@
       "_annotation_type_specifier",
       "type_specifier",
       "expression",
-      "macro_specifier"
-    ],
-    [
-      "_confirmed_type",
-      "type_specifier",
       "macro_specifier"
     ],
     [
@@ -53228,20 +53379,6 @@
     [
       "_header_call_operand",
       "_typed_initialized_macro_call"
-    ],
-    [
-      "_table_marker_name",
-      "_sized_type_identifier",
-      "macro_specifier"
-    ],
-    [
-      "_table_marker_name",
-      "macro_specifier"
-    ],
-    [
-      "_table_marker_name",
-      "type_specifier",
-      "macro_specifier"
     ],
     [
       "_known_table_group"
@@ -53421,15 +53558,6 @@
     ],
     [
       "_header_marker_group"
-    ],
-    [
-      "_standalone_header_marker",
-      "_sized_type_identifier",
-      "macro_specifier"
-    ],
-    [
-      "_standalone_header_marker",
-      "macro_specifier"
     ],
     [
       "_standalone_header_marker",
@@ -56244,6 +56372,7 @@
       ]
     },
     "guardedUses": [
+      "_typedef_qualifier_name",
       "_visible_type_name",
       "_joined_suffix_callee",
       "_literal_suffix_callee",
@@ -56290,7 +56419,8 @@
         "_annotation_type_specifier"
       ],
       "suffixObjectMacro": [
-        "_known_suffix_marker"
+        "_known_suffix_marker",
+        "_typedef_qualifier_name"
       ],
       "objectMacro": [
         "_empty_suffix_callee",
