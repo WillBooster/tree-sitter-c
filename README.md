@@ -314,7 +314,9 @@ The selector evaluates `#if`, `#ifdef`, `#ifndef`, `#elif`, `#elifdef`, `#elifnd
 standard specifies, with `defined`, object-like and function-like macro expansion (including `#`, `##` and
 `__VA_OPT__`), and integer arithmetic in `intmax_t` and `uintmax_t`. Identifiers left after expansion evaluate to `0`
 and `true` to `1`. Character constants follow GCC on x86-64 Linux, where `char` and `wchar_t` are signed. Active
-`#define` and `#undef` directives apply in source order. Line splices, comments, string and raw string literals and the
+`#define` and `#undef` directives apply in source order. Included files are not read, so supply the macros a
+build gets from them, function-like ones included: a missing one evaluates to `0`, and invoking it makes selection fail
+with an error. Line splices, comments, string and raw string literals and the
 `%:` digraph delimit directives as in translation phases 1 to 3, in active and skipped groups alike, so branch
 boundaries do not depend on the build.
 
