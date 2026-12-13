@@ -4305,28 +4305,6 @@
           }
         ]
       },
-      "declarator": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "_declarator",
-            "named": true
-          },
-          {
-            "type": "gnu_asm_expression",
-            "named": true
-          },
-          {
-            "type": "init_declarator",
-            "named": true
-          },
-          {
-            "type": "ms_call_modifier",
-            "named": true
-          }
-        ]
-      },
       "operator": {
         "multiple": true,
         "required": false,
@@ -4525,28 +4503,6 @@
           }
         ]
       },
-      "declarator": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "_declarator",
-            "named": true
-          },
-          {
-            "type": "gnu_asm_expression",
-            "named": true
-          },
-          {
-            "type": "init_declarator",
-            "named": true
-          },
-          {
-            "type": "ms_call_modifier",
-            "named": true
-          }
-        ]
-      },
       "name": {
         "multiple": false,
         "required": true,
@@ -4737,28 +4693,6 @@
     "type": "preproc_else",
     "named": true,
     "fields": {
-      "declarator": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "_declarator",
-            "named": true
-          },
-          {
-            "type": "gnu_asm_expression",
-            "named": true
-          },
-          {
-            "type": "init_declarator",
-            "named": true
-          },
-          {
-            "type": "ms_call_modifier",
-            "named": true
-          }
-        ]
-      },
       "operator": {
         "multiple": true,
         "required": false,
@@ -5049,28 +4983,6 @@
           }
         ]
       },
-      "declarator": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "_declarator",
-            "named": true
-          },
-          {
-            "type": "gnu_asm_expression",
-            "named": true
-          },
-          {
-            "type": "init_declarator",
-            "named": true
-          },
-          {
-            "type": "ms_call_modifier",
-            "named": true
-          }
-        ]
-      },
       "operator": {
         "multiple": true,
         "required": false,
@@ -5265,28 +5177,6 @@
           },
           {
             "type": "preproc_else",
-            "named": true
-          }
-        ]
-      },
-      "declarator": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "_declarator",
-            "named": true
-          },
-          {
-            "type": "gnu_asm_expression",
-            "named": true
-          },
-          {
-            "type": "init_declarator",
-            "named": true
-          },
-          {
-            "type": "ms_call_modifier",
             "named": true
           }
         ]
