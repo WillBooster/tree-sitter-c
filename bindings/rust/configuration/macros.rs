@@ -174,7 +174,7 @@ impl Macros {
                 None | Some(Definition::Operator)
                     if invoked && token.text.starts_with("__has_") =>
                 {
-                    output.extend(self.answer(token, &mut input)?);
+                    output.extend(self.answer(token, &mut input, budget, depth)?);
                 }
                 _ => output.push(item),
             }
@@ -220,9 +220,25 @@ impl Macros {
     }
 
     /// Replaces a `__has_*` query with its supplied value, or `0`.
-    fn answer(&mut self, name: &Token, input: &mut VecDeque<Item>) -> Result<Vec<Item>, String> {
-        let (query, used) = query_items(&name.text, input).ok_or("Unterminated __has_ operand")?;
-        input.drain(..used);
+    fn answer(
+        &mut self,
+        name: &Token,
+        input: &mut VecDeque<Item>,
+        budget: &mut usize,
+        depth: usize,
+    ) -> Result<Vec<Item>, String> {
+        let tokens: Vec<Token> = input.iter().map(|item| item.token.clone()).collect();
+        let close = matching(&tokens).ok_or("Unterminated __has_ operand")?;
+        let mut operand: Vec<Item> = input.drain(..=close).skip(1).take(close - 1).collect();
+        // A header name or string operand is used as written; other operands are macro-expanded.
+        if !operand
+            .first()
+            .is_some_and(|item| matches!(item.token.kind, Kind::Header | Kind::String))
+        {
+            operand = self.rescan(operand.into(), budget, depth + 1)?;
+        }
+        let operand: Vec<Token> = operand.into_iter().map(|item| item.token).collect();
+        let query = spell_query(&name.text, &operand);
         self.tested.insert(query.clone());
         self.external.insert(query.clone());
         let Some(value) = self.queries.get(&query) else {
@@ -469,12 +485,6 @@ fn query(tokens: &[Token]) -> Option<(String, &[Token])> {
         spell_query(&tokens[0].text, &tokens[2..close]),
         &tokens[close + 1..],
     ))
-}
-
-fn query_items(name: &str, input: &VecDeque<Item>) -> Option<(String, usize)> {
-    let tokens: Vec<Token> = input.iter().map(|item| item.token.clone()).collect();
-    let close = matching(&tokens)?;
-    Some((spell_query(name, &tokens[1..close]), close + 1))
 }
 
 fn spell_query(name: &str, operand: &[Token]) -> String {

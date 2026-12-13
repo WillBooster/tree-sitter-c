@@ -387,6 +387,9 @@ mod tests {
         assert!(!other.view.code().contains("int x;"));
         let found = project(source, &["__has_include(<stdio.h>)"]).unwrap();
         assert!(found.view.code().contains("int x;"));
+        let operand = "#define H <stdio.h>\n#if __has_include(H)\nint x;\n#endif\n";
+        let expanded = project(operand, &["__has_include(<stdio.h>)"]).unwrap();
+        assert!(expanded.view.code().contains("int x;"));
     }
 
     #[test]
