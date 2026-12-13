@@ -3701,7 +3701,7 @@ module.exports = Object.assign(
         _typedef_qualifier_name: ($) => field('name', $.identifier),
         _typedef_attribute: ($) => alias($._evidenced_attribute_call, $.attribute_specifier),
         _typedef_base_marker: ($) => seq(choice($.macro_specifier, $._typedef_attribute), typedefGap()),
-        _typedef_marker: ($) => seq($._typedef_annotation, typedefGap()),
+        _typedef_marker: ($) => prec.dynamic(-10, seq($._typedef_annotation, typedefGap())),
         _typedef_size: () => seq(typedefSize(), typedefGap()),
         _all_typedef_specifiers: ($) =>
           choice(
@@ -3712,7 +3712,8 @@ module.exports = Object.assign(
               $._typedef_keyword
             )
           ),
-        _typedef_after_size: ($) => seq(repeat(choice($._typedef_marker, $._typedef_size)), $._typedef_continuation),
+        _typedef_after_size: ($) =>
+          seq(repeat(choice($._typedef_size, $._typedef_base_marker, $._typedef_marker)), $._typedef_continuation),
         _typedef_continuation: ($) =>
           prec.dynamic(
             1,
@@ -3746,9 +3747,9 @@ module.exports = Object.assign(
                 seq(base, modifiers, keyword),
                 seq(size, modifiers, continuation, modifiers, keyword),
                 seq(size, modifiers, keyword, optional($._typedef_after_size)),
-                seq(leadingKeyword, markers, choice(base, seq(size, optional($._typedef_after_size))))
+                prec.dynamic(10, seq(leadingKeyword, markers, choice(base, seq(size, optional($._typedef_after_size)))))
               ),
-              modifiers
+              repeat(choice(size, $._typedef_base_marker, $._typedef_marker))
             ),
             seq(named($._pre_typedef_type), optional(seq($._typedef_modifier, gap)), keyword),
             seq(
@@ -3775,8 +3776,8 @@ module.exports = Object.assign(
         _type_definition_declarators: ($) =>
           seq(
             commaSep1(sym('_role_typedef_item')),
-            // A marker after a built-in type outranks a trailing annotation, as FAR in typedef char FAR charf.
-            repeat(choice($.attribute_specifier, prec.dynamic(-5, $.macro_specifier))),
+            // Rank the whole suffix once so extra annotations cannot turn a function declarator into a modifier.
+            optional(prec.dynamic(-5, repeat1(choice($.attribute_specifier, $.macro_specifier)))),
             ';'
           ),
         _role_typedef_item: ($) => field('declarator', $._type_declarator),

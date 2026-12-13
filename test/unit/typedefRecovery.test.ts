@@ -213,10 +213,17 @@ typedef int OP(a+b, c*d)(void);
 typedef void NAME(alloc)(unsigned long);
 typedef int NAME(size_t)(int);
 typedef void *APIENTRY (*PFN)(void);
-typedef void fatal_fn(const char *) NORETURN COLD;`)!;
+typedef void fatal_fn(const char *) NORETURN COLD;
+typedef err_t handler_t(int) NORETURN COLD;
+typedef struct { int x; } ALIGNED(16) Record;`)!;
   try {
-    const handler = tree.rootNode.descendantsOfType('type_definition').at(-1);
-    expect(handler?.childForFieldName('declarator')?.text).toBe('fatal_fn(const char *)');
+    expect(tree.rootNode.hasError).toBe(false);
+    const definitions = tree.rootNode.descendantsOfType('type_definition').slice(-3);
+    expect(definitions.map((node) => node.childForFieldName('declarator')?.text)).toEqual([
+      'fatal_fn(const char *)',
+      'handler_t(int)',
+      'Record',
+    ]);
     const calls = tree.rootNode.descendantsOfType('call_expression');
     expect(calls.map((node) => node.text)).toEqual(['OP(a+b, c*d)', 'NAME(alloc)', 'NAME(size_t)']);
     expect(calls[0]?.childForFieldName('arguments')?.namedChildren.map((node) => node.text)).toEqual(['a+b', 'c*d']);
