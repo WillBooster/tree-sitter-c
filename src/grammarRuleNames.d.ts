@@ -329,7 +329,6 @@ export type GrammarRuleName =
   | '_post_type_macro_attribute_specifier'
   | '_post_type_macro_attribute_suffix'
   | '_pre_typedef_type'
-  | '_prefixed_typedef_specifiers'
   | '_preproc_directive_arg'
   | '_preproc_expression'
   | '_preproc_include_path'

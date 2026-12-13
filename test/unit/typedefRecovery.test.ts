@@ -180,6 +180,7 @@ test('keeps imported types and does not absorb a later initializer into a typede
   const tree = parser.parse(`#include "types.h"
 #define QUAL const
 #define MARK __attribute__((unused))
+const MARK int typedef Result;
 Ext QUAL typedef T;
 void check(void) {
   T QUAL typedef U;
@@ -191,6 +192,7 @@ void check(void) {
   try {
     const root = tree.rootNode;
     expect(root.descendantsOfType('type_definition').map((node) => node.childForFieldName('type')?.text)).toEqual([
+      'int',
       'Ext',
       'T',
     ]);

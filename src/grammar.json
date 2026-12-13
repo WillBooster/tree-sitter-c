@@ -19847,22 +19847,34 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "SYMBOL",
-              "name": "_typedef_marker"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_typedef_annotation"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_typedef_modifier"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_typedef_gap_item"
+                  }
+                }
+              ]
             }
           },
           {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_all_typedef_specifiers"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_prefixed_typedef_specifiers"
-              }
-            ]
+            "type": "SYMBOL",
+            "name": "_all_typedef_specifiers"
           },
           {
             "type": "SYMBOL",
@@ -19881,14 +19893,29 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "_typedef_specifiers"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_typedef_modifier"
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_typedef_gap_item"
+                    }
+                  }
+                ]
               },
               {
-                "type": "SYMBOL",
-                "name": "_prefixed_typedef_specifiers"
+                "type": "BLANK"
               }
             ]
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_typedef_specifiers"
           },
           {
             "type": "SYMBOL",
@@ -21821,26 +21848,6 @@
             "type": "SYMBOL",
             "name": "_typedef_gap_item"
           }
-        }
-      ]
-    },
-    "_prefixed_typedef_specifiers": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_typedef_modifier"
-        },
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_typedef_gap_item"
-          }
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_typedef_specifiers"
         }
       ]
     },
@@ -51688,6 +51695,9 @@
   ],
   "conflicts": [
     [
+      "type_definition"
+    ],
+    [
       "preproc_ifdef_in_enumerator_directives",
       "_single_case_body"
     ],
@@ -52813,20 +52823,6 @@
     ],
     [
       "_typedef_marker"
-    ],
-    [
-      "declaration",
-      "_macro_declaration_specifiers",
-      "_declaration_modifiers",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
-    ],
-    [
-      "_statement_declaration",
-      "_macro_declaration_specifiers",
-      "_statement_declaration_modifiers",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
     ],
     [
       "_macro_declaration_specifiers",
@@ -55100,22 +55096,6 @@
     [
       "_macro_declaration_specifiers",
       "_declaration_modifiers",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
-    ],
-    [
-      "_macro_declaration_specifiers",
-      "_declaration_modifiers",
-      "_empty_declaration",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
-    ],
-    [
-      "_macro_only_declaration",
-      "_macro_declaration_specifiers",
-      "_declaration_modifiers",
-      "_guarded_type_specifiers",
-      "_empty_declaration",
       "_statement_empty_declaration",
       "_macro_object_declaration"
     ],

@@ -367,6 +367,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$.type_definition],
         [sym('preproc_ifdef_in_enumerator_directives'), $._single_case_body],
         [
           $._marked_parameter_specifiers,
@@ -1041,20 +1042,6 @@ module.exports = Object.assign(
         [$._header_extra_token_keyword, $._pre_typedef_type],
         [$._pre_typedef_type, $.macro_specifier],
         [$._typedef_marker],
-        [
-          $.declaration,
-          $._macro_declaration_specifiers,
-          $._declaration_modifiers,
-          $._statement_empty_declaration,
-          $._macro_object_declaration,
-        ],
-        [
-          $._statement_declaration,
-          $._macro_declaration_specifiers,
-          $._statement_declaration_modifiers,
-          $._statement_empty_declaration,
-          $._macro_object_declaration,
-        ],
         [
           $._macro_declaration_specifiers,
           $._statement_declaration_modifiers,
@@ -1923,22 +1910,6 @@ module.exports = Object.assign(
         [
           sym('_macro_declaration_specifiers'),
           sym('_declaration_modifiers'),
-          sym('_statement_empty_declaration'),
-          sym('_macro_object_declaration'),
-        ],
-        [
-          sym('_macro_declaration_specifiers'),
-          sym('_declaration_modifiers'),
-          sym('_empty_declaration'),
-          sym('_statement_empty_declaration'),
-          sym('_macro_object_declaration'),
-        ],
-        [
-          sym('_macro_only_declaration'),
-          sym('_macro_declaration_specifiers'),
-          sym('_declaration_modifiers'),
-          sym('_guarded_type_specifiers'),
-          sym('_empty_declaration'),
           sym('_statement_empty_declaration'),
           sym('_macro_object_declaration'),
         ],
@@ -3564,7 +3535,6 @@ module.exports = Object.assign(
         _typedef_attribute: ($) => alias($._evidenced_attribute_call, $.attribute_specifier),
         _typedef_marker: ($) => seq($._typedef_annotation, typedefGap()),
         _typedef_size: () => seq(typedefSize(), typedefGap()),
-        _prefixed_typedef_specifiers: ($) => seq($._typedef_modifier, typedefGap(), $._typedef_specifiers),
         _all_typedef_specifiers: ($) =>
           choice(
             $._typedef_specifiers,
@@ -6459,17 +6429,16 @@ function initDeclaratorRule($, declaratorField) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_typedef_marker' | '_prefixed_typedef_specifiers' | '_all_typedef_specifiers' | '_typedef_specifiers' | '_type_definition_declarators'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_typedef_annotation' | '_typedef_modifier' | '_all_typedef_specifiers' | '_typedef_specifiers' | '_type_definition_declarators'>} $
  * @param {boolean} allowBareMarkedType
  */
 function typeDefinitionRule($, allowBareMarkedType) {
+  const prefix = allowBareMarkedType
+    ? repeat(seq(choice($._typedef_annotation, $._typedef_modifier), typedefGap()))
+    : optional(seq($._typedef_modifier, typedefGap()));
   return prec.dynamic(
     1,
-    seq(
-      ...(allowBareMarkedType ? [repeat($._typedef_marker)] : []),
-      choice(allowBareMarkedType ? $._all_typedef_specifiers : $._typedef_specifiers, $._prefixed_typedef_specifiers),
-      $._type_definition_declarators
-    )
+    seq(prefix, allowBareMarkedType ? $._all_typedef_specifiers : $._typedef_specifiers, $._type_definition_declarators)
   );
 }
 
