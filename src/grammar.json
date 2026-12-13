@@ -52796,14 +52796,6 @@
       "expression"
     ],
     [
-      "_macro_object_call",
-      "_macro_type_name"
-    ],
-    [
-      "_header_macro_name",
-      "_macro_type_name"
-    ],
-    [
       "_typedef_specifiers",
       "storage_class_specifier",
       "type_specifier"

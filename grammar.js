@@ -1034,8 +1034,6 @@ module.exports = Object.assign(
           $.type_specifier,
           $.expression,
         ],
-        [$._macro_object_call, $._macro_type_name],
-        [$._header_macro_name, $._macro_type_name],
         [$._typedef_specifiers, $.storage_class_specifier, $.type_specifier],
         [$._typedef_specifiers, $.storage_class_specifier, $.type_specifier, $.expression],
         [$._header_extra_token_keyword, $._pre_typedef_type],
