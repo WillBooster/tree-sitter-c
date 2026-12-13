@@ -218,21 +218,27 @@ test('keeps whole macro arguments in a function typedef name', async () => {
   }
 });
 
-test('preserves functions around a file-scope attribute call after a qualifier', async () => {
+test('distinguishes functions from typedefs after qualified attribute calls', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
   const tree = parser.parse(`#define ATTR(x) __attribute__((x))
 #define MARK __attribute__((unused))
 #define ALIGNED(x) __attribute__((aligned(x)))
-const ATTR(unused) int first(void) { return 1; }
-const MARK ALIGNED(8) int second(void) { return first(); }
+const ATTR(unused) int volatile typedef *Pointer;
+const ATTR(unused) NONNULL(1) int first(T a) { return 1; }
+int y1 = h();
+const MARK ALIGNED(8) int second(void) { return first(0); }
 [[maybe_unused]] ATTR(unused) static int third(void) { return second(); }
 __declspec(noinline) ALIGNED(8) int fourth(void) { return third(); }`)!;
   try {
+    expect(tree.rootNode.descendantsOfType('init_declarator')[0]?.text).toBe('y1 = h()');
+    const definition = tree.rootNode.descendantsOfType('type_definition')[0]!;
+    expect(definition.childForFieldName('type')?.text).toBe('int');
+    expect(definition.childForFieldName('declarator')?.text).toBe('*Pointer');
     const functions = tree.rootNode.descendantsOfType('function_definition');
     expect(functions.map((node) => node.childForFieldName('body')?.text)).toEqual([
       '{ return 1; }',
-      '{ return first(); }',
+      '{ return first(0); }',
       '{ return second(); }',
       '{ return third(); }',
     ]);
