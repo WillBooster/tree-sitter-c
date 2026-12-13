@@ -179,9 +179,11 @@ test('keeps imported types and does not absorb a later initializer into a typede
   const declaration = 'const T item = read_item();';
   const tree = parser.parse(`#include "types.h"
 #define QUAL const
+#define MARK __attribute__((unused))
 Ext QUAL typedef T;
 void check(void) {
   T QUAL typedef U;
+  const MARK int n = init();
   BEGIN
 #define COUNT 1
   ${declaration}
@@ -193,7 +195,8 @@ void check(void) {
       'T',
     ]);
     expect(root.descendantsOfType('declaration').at(-1)?.text).toBe(declaration);
-    expect(root.descendantsOfType('call_expression').at(-1)?.text).toBe('read_item()');
+    const body = root.descendantsOfType('function_definition')[0]?.childForFieldName('body');
+    expect(body?.descendantsOfType('call_expression').map((node) => node.text)).toEqual(['init()', 'read_item()']);
   } finally {
     tree.delete();
     parser.delete();

@@ -876,18 +876,7 @@ module.exports = Object.assign(
         ],
         [$._declarator, $._declaration_declarator, $._statement_declaration_declarator, $.macro_specifier],
         [$._typedef_gap_item, $._typedef_specifiers],
-        [$._header_invocation_successor],
         [$._evidenced_attribute_specs, $._typedef_attribute],
-        [$._literal_attribute_name, $.type_specifier, $.expression, $._macro_type_name],
-        [
-          $._literal_attribute_name,
-          $._visible_terminated_name,
-          $.type_specifier,
-          $.expression,
-          $._typed_initialized_macro_call,
-          $._empty_type_macro,
-          $._macro_type_name,
-        ],
         [
           $._header_token_group,
           $._marked_parameter_specifiers,
@@ -3536,19 +3525,12 @@ module.exports = Object.assign(
         _typedef_keyword: () => seq('typedef', typedefGap()),
         _typedef_annotation: ($) =>
           choice($.macro_specifier, $._typedef_attribute, alias($._visible_annotation_call, $.call_expression)),
-        ...preprocIf('_in_typedef_prefix', () => sym('_typedef_attribute'), 0, 'required'),
         _typedef_qualifier_name: ($) => field('name', $.identifier),
         _typedef_known_marker: ($) => choice($._typedef_attribute, alias($._typedef_qualifier_name, $.macro_specifier)),
         _typedef_attribute: ($) => alias($._evidenced_attribute_call, $.attribute_specifier),
         _typedef_marker: ($) => seq($._typedef_annotation, typedefGap()),
         _typedef_size: () => seq(typedefSize(), typedefGap()),
-        _prefixed_typedef_specifiers: ($) =>
-          seq(
-            choice($._typedef_modifier, ...conditionalForms('typedef_prefix')),
-            typedefGap(),
-            repeat($._typedef_marker),
-            $._all_typedef_specifiers
-          ),
+        _prefixed_typedef_specifiers: ($) => seq($._typedef_modifier, typedefGap(), $._typedef_specifiers),
         _all_typedef_specifiers: ($) =>
           choice(
             $._typedef_specifiers,
