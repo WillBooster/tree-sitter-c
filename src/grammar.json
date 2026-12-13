@@ -21570,24 +21570,20 @@
       ]
     },
     "_typedef_marker": {
-      "type": "PREC_DYNAMIC",
-      "value": -10,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_typedef_annotation"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
             "type": "SYMBOL",
-            "name": "_typedef_annotation"
-          },
-          {
-            "type": "REPEAT",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_typedef_gap_item"
-            }
+            "name": "_typedef_gap_item"
           }
-        ]
-      }
+        }
+      ]
     },
     "_typedef_size": {
       "type": "SEQ",

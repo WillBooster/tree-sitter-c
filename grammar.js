@@ -3582,7 +3582,7 @@ module.exports = Object.assign(
           ),
         _typedef_attribute: ($) => alias($._evidenced_attribute_call, $.attribute_specifier),
         _typedef_base_marker: ($) => seq(choice($.macro_specifier, $._typedef_attribute), typedefGap()),
-        _typedef_marker: ($) => prec.dynamic(-10, seq($._typedef_annotation, typedefGap())),
+        _typedef_marker: ($) => seq($._typedef_annotation, typedefGap()),
         _typedef_size: () => seq(typedefSize(), typedefGap()),
         _typedef_after_size: ($) =>
           seq(repeat(choice($._typedef_size, $._typedef_base_marker, $._typedef_marker)), $._typedef_continuation),
@@ -3630,8 +3630,8 @@ module.exports = Object.assign(
                 field('type', alias($._typedef_sized_identifier, $.sized_type_specifier))
               ),
               gap,
-              // A marker after an identifier-named type, as FAR in typedef Byte FAR Bytef. It outranks a marker before the
-              // type, so the first of several unconfirmed words is the type.
+              // A marker after an identifier-named type, as FAR in typedef Byte FAR Bytef. It ranks below a marker before
+              // the type, as CONST in typedef CONST WCHAR *PCWCH, so only a visible typedef name moves the type forward.
               repeat(prec.dynamic(-1, seq($.macro_specifier, gap)))
             )
           );
