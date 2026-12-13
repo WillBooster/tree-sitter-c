@@ -320,7 +320,7 @@ boundaries do not depend on the build.
 
 A `__has_*` operator followed by a parenthesized operand, such as `__has_include(<stdio.h>)` or
 `__has_c_attribute(nodiscard)`, queries the build environment unless a local or supplied macro of that name is
-defined, which expands as usual. The selector expands the operand unless it is a header name or string literal. A
+defined, which expands as usual. The selector macro-expands the operand after any leading header name or string literal. A
 query yields `0` unless the configuration answers it with an entry starting with `?`, spelled as `external_symbols`
 reports it, with an optional value: `?__has_include(<stdio.h>)` or `?__has_c_attribute(nodiscard)=202003L`. No `-D`
 definition can start with `?`, so `__has_feature(x)=0` still defines a function-like macro.

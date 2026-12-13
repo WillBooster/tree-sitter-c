@@ -201,15 +201,17 @@ impl Macros {
     ) -> Result<Vec<Item>, String> {
         let tokens: Vec<Token> = input.iter().map(|item| item.token.clone()).collect();
         let close = matching(&tokens).ok_or("Unterminated __has_ operand")?;
-        let mut operand: Vec<Item> = input.drain(..=close).skip(1).take(close - 1).collect();
-        // A header name or string operand is used as written; other operands are macro-expanded.
-        if !operand
-            .first()
-            .is_some_and(|item| matches!(item.token.kind, Kind::Header | Kind::String))
-        {
-            operand = self.rescan(operand.into(), budget, depth + 1)?;
-        }
-        let operand: Vec<Token> = operand.into_iter().map(|item| item.token).collect();
+        let mut operand: VecDeque<Item> = input.drain(..=close).skip(1).take(close - 1).collect();
+        // A leading header name or string is used as written; the remaining tokens are macro-expanded.
+        let literal = operand
+            .front()
+            .is_some_and(|item| matches!(item.token.kind, Kind::Header | Kind::String));
+        let resource = if literal { operand.pop_front() } else { None };
+        let operand: Vec<Token> = resource
+            .into_iter()
+            .chain(self.rescan(operand, budget, depth + 1)?)
+            .map(|item| item.token)
+            .collect();
         let query = spell_query(&name.text, &operand);
         self.tested.insert(query.clone());
         self.external.insert(query.clone());

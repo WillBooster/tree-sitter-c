@@ -401,6 +401,9 @@ mod tests {
         let operand = "#define H <stdio.h>\n#if __has_include(H)\nint x;\n#endif\n";
         let expanded = project(operand, &["?__has_include(<stdio.h>)"]).unwrap();
         assert!(expanded.view.code().contains("int x;"));
+        let embed = "#define LIM 0\n#if __has_embed(\"LICENSE\" limit(LIM)) == 2\nint x;\n#endif\n";
+        let empty = project(embed, &["?__has_embed(\"LICENSE\" limit(0))=2"]).unwrap();
+        assert!(empty.view.code().contains("int x;"));
     }
 
     #[test]
