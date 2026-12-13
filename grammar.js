@@ -367,6 +367,33 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        ...[
+          [
+            $._header_bracket_base,
+            $._annotation_type_specifier,
+            $._pre_typedef_type,
+            $.type_specifier,
+            $.expression,
+            $._visible_type_name,
+          ],
+          [$.macro_specifier],
+          [$.expression, $._visible_type_name],
+          [$._annotation_type_specifier, $.type_specifier, $._visible_type_name],
+          [$._annotation_type_specifier, $.type_specifier, $.expression, $._visible_type_name],
+          [$._pre_typedef_type, $.type_specifier, $._visible_type_name],
+          [$._visible_type_name],
+          [$.type_specifier, $._visible_type_name],
+          [$._pre_typedef_type, $._visible_type_name],
+          [$._annotation_type_specifier, $._pre_typedef_type, $.type_specifier, $._visible_type_name],
+          [$._annotation_type_specifier, $._pre_typedef_type, $.type_specifier, $.expression, $._visible_type_name],
+          [$.type_specifier],
+        ].map((rules) => [$._table_marker_name, $._typedef_qualifier_name, ...rules]),
+        [$._header_extra_token_keyword, $.storage_class_specifier, $.expression],
+        [$._header_extra_token_keyword, $._typedef_specifiers, $.storage_class_specifier],
+        [$.storage_class_specifier, $.expression],
+        [$._conditional_declaration_specifiers],
+        [$._conditional_declaration_specifiers, $._statement_declaration, $._statement_declaration_specifiers],
+        [$._typedef_specifiers, $.storage_class_specifier],
         [$._typedef_after_size, $._typedef_specifiers],
         [$._typedef_annotation, $._typedef_base_marker],
         [$._literal_attribute_name, $._modifier_call, $.macro_specifier],
@@ -377,7 +404,6 @@ module.exports = Object.assign(
           $.type_descriptor,
         ],
         [$._macro_attribute_argument_list, $.parameter_list],
-        [$._header_extra_token_keyword, $._annotation_type_specifier, $.type_specifier, $._visible_type_name],
         [$._annotation_type_specifier, $.type_specifier, $.expression, $._visible_type_name],
         [$._conditional_declaration_specifiers, $._typedef_specifiers],
         [$._annotation_type_specifier, $.type_specifier, $._visible_type_name],
@@ -937,14 +963,6 @@ module.exports = Object.assign(
         [$._evidenced_attribute_specs, $._evidenced_attribute_declarator, $._typedef_base],
         [$._evidenced_attribute_specs, $._annotation_type_specifier, $._typedef_base],
         [$._evidenced_attribute_specs, $._annotation_type_specifier],
-        [
-          $._header_bracket_base,
-          $._annotation_type_specifier,
-          $._pre_typedef_type,
-          $.type_specifier,
-          $.expression,
-          $._visible_type_name,
-        ],
         [
           $._standalone_header_marker,
           $._table_marker_name,
@@ -3484,25 +3502,22 @@ module.exports = Object.assign(
             sym('_bare_marker_initializer_declaration')
           ),
         ...preprocIf('_in_declarators', () => sym('_declarator_branch'), 0, 'required'),
-        _conditional_declarators: ($) =>
-          seq(repeat($._declaration_directive), choice(...conditionalForms('declarators'))),
         _declarator_branch: ($) =>
           seq(
-            choice(
-              seq(repeat($._declaration_directive), $._statement_declaration_declarators, ';'),
-              $._conditional_declarators
-            ),
+            repeat($._declaration_directive),
+            choice(seq($._statement_declaration_declarators, ';'), ...conditionalForms('declarators')),
             repeat($._block_item)
           ),
         _conditional_declaration_specifiers: ($) =>
           seq(
-            repeat($._statement_declaration_modifiers),
+            optional(seq(choice($._statement_declaration_modifiers, $._object_modifier), typedefGap())),
             field('type', $._visible_type_name),
-            repeat($._statement_declaration_modifiers)
+            repeat(choice($._typedef_gap_item, $._object_modifier))
           ),
+        _object_modifier: ($) => alias(choice($._typedef_qualifier_name, $._table_marker_name), $.macro_specifier),
         _statement_declaration: ($) =>
           choice(
-            seq($._conditional_declaration_specifiers, $._conditional_declarators),
+            seq($._conditional_declaration_specifiers, choice(...conditionalForms('declarators'))),
             declarationRule(
               $,
               choice($._statement_declaration_specifiers, $._guarded_type_specifiers, $._marked_macro_type_specifiers),
@@ -3693,12 +3708,7 @@ module.exports = Object.assign(
             $._typedef_specifiers,
             seq(
               field('type', $._pre_typedef_type),
-              repeat1(
-                choice(
-                  $._typedef_gap_item,
-                  alias(choice($._typedef_qualifier_name, $._table_marker_name), $.macro_specifier)
-                )
-              ),
+              repeat1(choice($._typedef_gap_item, $._object_modifier)),
               $._typedef_keyword
             )
           ),
