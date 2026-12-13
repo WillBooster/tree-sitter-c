@@ -3643,7 +3643,7 @@
                             "type": "ALIAS",
                             "content": {
                               "type": "SYMBOL",
-                              "name": "_known_suffix_macro"
+                              "name": "_leading_empty_marker"
                             },
                             "named": true,
                             "value": "macro_specifier"
@@ -51950,28 +51950,21 @@
   ],
   "conflicts": [
     [
+      "_literal_attribute_name",
+      "_table_marker_name"
+    ],
+    [
+      "_literal_attribute_name",
+      "_table_marker_name",
+      "macro_specifier"
+    ],
+    [
       "_conditional_call_operand",
       "field_designator"
     ],
     [
       "_header_other_group",
       "field_designator"
-    ],
-    [
-      "_literal_attribute_name",
-      "_table_marker_name",
-      "_known_suffix_marker"
-    ],
-    [
-      "_literal_attribute_name",
-      "_table_marker_name",
-      "_known_suffix_marker",
-      "macro_specifier"
-    ],
-    [
-      "_table_marker_name",
-      "_known_suffix_marker",
-      "macro_specifier"
     ],
     [
       "_header_token_group",

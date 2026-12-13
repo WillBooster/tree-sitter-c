@@ -224,6 +224,7 @@ test('distinguishes functions from typedefs after qualified attribute calls', as
   const tree = parser.parse(`#define ATTR(x) __attribute__((x))
 #define MARK __attribute__((unused))
 #define ALIGNED(x) __attribute__((aligned(x)))
+#define Result int
 const ATTR(unused) volatile ANNOTATE(f(a,b), c ? d : e) int typedef *Pointer;
 const ATTR(unused) NONNULL(1) int first(T a) { return 1; }
 int y1 = h();

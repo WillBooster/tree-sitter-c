@@ -367,11 +367,10 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._literal_attribute_name, $._table_marker_name],
+        [$._literal_attribute_name, $._table_marker_name, $.macro_specifier],
         [$._conditional_call_operand, $.field_designator],
         [$._header_other_group, $.field_designator],
-        [$._literal_attribute_name, $._table_marker_name, $._known_suffix_marker],
-        [$._literal_attribute_name, $._table_marker_name, $._known_suffix_marker, $.macro_specifier],
-        [$._table_marker_name, $._known_suffix_marker, $.macro_specifier],
         [$._header_token_group, $.field_designator],
         [$._evidenced_attribute_specs, $.type_specifier, $.sized_type_specifier],
         [$._evidenced_attribute_specs, $.type_specifier],
@@ -2735,7 +2734,7 @@ module.exports = Object.assign(
               repeat(choice(modifier, $.macro_specifier, alias($._modifier_call, $.attribute_specifier))),
               choice(
                 seq(visibleType, repeat(choice(modifier, $.macro_specifier))),
-                seq(type, repeat(choice(modifier, alias($._known_suffix_macro, $.macro_specifier))))
+                seq(type, repeat(choice(modifier, alias($._leading_empty_marker, $.macro_specifier))))
               )
             ),
             seq(visibleType, repeat($._non_macro_declaration_modifiers), attr, repeat(modifier))
