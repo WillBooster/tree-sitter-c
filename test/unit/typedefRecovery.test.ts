@@ -213,7 +213,7 @@ typedef int OP(a+b, c*d)(void);
 typedef void NAME(alloc)(unsigned long);
 typedef int NAME(size_t)(int);
 typedef void *APIENTRY (*PFN)(void);
-typedef void fatal_fn(const char *) NORETURN;`)!;
+typedef void fatal_fn(const char *) NORETURN COLD;`)!;
   try {
     const handler = tree.rootNode.descendantsOfType('type_definition').at(-1);
     expect(handler?.childForFieldName('declarator')?.text).toBe('fatal_fn(const char *)');

@@ -3748,7 +3748,7 @@ module.exports = Object.assign(
                 seq(size, modifiers, keyword, optional($._typedef_after_size)),
                 seq(leadingKeyword, markers, choice(base, seq(size, optional($._typedef_after_size))))
               ),
-              repeat(choice(size, $._typedef_base_marker, prec.dynamic(-10, $._typedef_marker)))
+              modifiers
             ),
             seq(named($._pre_typedef_type), optional(seq($._typedef_modifier, gap)), keyword),
             seq(

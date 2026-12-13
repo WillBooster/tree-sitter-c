@@ -22553,14 +22553,6 @@
                   {
                     "type": "SYMBOL",
                     "name": "_typedef_base_marker"
-                  },
-                  {
-                    "type": "PREC_DYNAMIC",
-                    "value": -10,
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_typedef_marker"
-                    }
                   }
                 ]
               }
