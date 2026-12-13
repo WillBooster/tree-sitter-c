@@ -367,6 +367,17 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._braced_leading_macro_attribute_specifier, $._macro_attribute_suffix],
+        [$._macro_attribute_specifier, $._braced_leading_macro_attribute_specifier, $._macro_attribute_suffix],
+        [
+          $._macro_attribute_specifier,
+          $._braced_leading_macro_attribute_specifier,
+          $._macro_attribute_suffix,
+          $.type_specifier,
+          $._macro_type_name,
+          $._variadic_macro_type_specifier,
+        ],
+        [$._macro_attribute_suffix, $.type_specifier, $._macro_type_name, $._variadic_macro_type_specifier],
         [
           $.declaration,
           $.type_definition,
@@ -2702,8 +2713,13 @@ module.exports = Object.assign(
           );
           return choice(
             seq(
-              repeat($._non_macro_declaration_modifiers),
-              attr,
+              choice(
+                seq(repeat($._non_macro_declaration_modifiers), attr),
+                seq(
+                  choice($.attribute_declaration, $.ms_declspec_modifier),
+                  alias($._macro_attribute_suffix, $.attribute_specifier)
+                )
+              ),
               optional(alias(token(/\r\n?|\n\r?/), '\n')),
               repeat(
                 choice($._non_macro_declaration_modifiers, alias($._macro_attribute_suffix, $.attribute_specifier))

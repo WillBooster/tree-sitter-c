@@ -228,8 +228,8 @@ const ATTR(unused) int volatile typedef *Pointer;
 const ATTR(unused) NONNULL(1) int first(T a) { return 1; }
 int y1 = h();
 const MARK ALIGNED(8) int second(void) { return first(0); }
-[[maybe_unused]] ATTR(unused) static int third(void) { return second(); }
-__declspec(noinline) ALIGNED(8) int fourth(void) { return third(); }`)!;
+[[maybe_unused]] IMPORTED(unused) static int third(void) { return second(); }
+__declspec(noinline) ALIGN_FROM_HEADER(8) int fourth(void) { return third(); }`)!;
   try {
     expect(tree.rootNode.descendantsOfType('init_declarator')[0]?.text).toBe('y1 = h()');
     const definition = tree.rootNode.descendantsOfType('type_definition')[0]!;
