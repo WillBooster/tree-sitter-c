@@ -366,6 +366,11 @@ mod tests {
             &source[projection.branches[0].directive.clone()],
             "/*\n#endif\n*/ %: if A"
         );
+        selects(
+            "\u{feff}#ifndef GUARD_H\nint a;\n#endif\n",
+            &["GUARD_H"],
+            "",
+        );
         assert!(
             !parser()
                 .parse(&projection.view)
