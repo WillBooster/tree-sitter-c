@@ -33,6 +33,7 @@ test('selects a C build in a browser, mapping parser indices to original bytes',
   expect(build.branches[0]!.condition).toEqual({ start: 4, end: 13 });
   expect(build.branches[1]!.condition).toBeUndefined();
   expect(build.externalSymbols).toEqual(['LEVEL']);
+  expect(project('#if \\\n0\n#endif\n', []).code).toBe('     \n \n      \n');
   const tree = parser.parse(build.code)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
