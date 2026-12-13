@@ -22077,8 +22077,17 @@
                             "type": "SEQ",
                             "members": [
                               {
-                                "type": "SYMBOL",
-                                "name": "macro_specifier"
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "macro_specifier"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_typedef_attribute"
+                                  }
+                                ]
                               },
                               {
                                 "type": "REPEAT",
@@ -22118,8 +22127,17 @@
                             "type": "SEQ",
                             "members": [
                               {
-                                "type": "SYMBOL",
-                                "name": "macro_specifier"
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "macro_specifier"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_typedef_attribute"
+                                  }
+                                ]
                               },
                               {
                                 "type": "REPEAT",
@@ -22150,8 +22168,17 @@
                             "type": "SEQ",
                             "members": [
                               {
-                                "type": "SYMBOL",
-                                "name": "macro_specifier"
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "macro_specifier"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_typedef_attribute"
+                                  }
+                                ]
                               },
                               {
                                 "type": "REPEAT",
@@ -22191,8 +22218,17 @@
                             "type": "SEQ",
                             "members": [
                               {
-                                "type": "SYMBOL",
-                                "name": "macro_specifier"
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "macro_specifier"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_typedef_attribute"
+                                  }
+                                ]
                               },
                               {
                                 "type": "REPEAT",
