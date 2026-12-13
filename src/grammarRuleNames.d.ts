@@ -240,7 +240,6 @@ export type GrammarRuleName =
   | '_known_suffix_marker'
   | '_known_suffix_name'
   | '_known_table_group'
-  | '_label_body_item'
   | '_last_old_style_parameter'
   | '_later_macro_call_expression'
   | '_leading_conditional_macro_specifier'

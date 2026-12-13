@@ -3041,7 +3041,14 @@ module.exports = Object.assign(
           false,
           (command) => alias(sym('_guarded_else_' + command), '#' + command)
         ),
-        ...preprocIf('_in_single_case', () => sym('_single_case_body'), 0, true),
+        ...preprocIf('_in_single_case', () =>
+          choice(
+            alias(sym('_case_body_statement'), sym('statement')),
+            blockDeclaration(),
+            sym('_nonconditional_directive'),
+            ...conditionalForms('single_case')
+          )
+        ),
         ...preprocIf('_in_field_declaration_list', () => sym('_field_declaration_list_item')),
         ...preprocIf('_in_enumerator_list', () => sym('_enumerator_list_item')),
         ...preprocIf('_in_enumerator_directives', () => sym('_declaration_directive')),
@@ -4826,8 +4833,7 @@ module.exports = Object.assign(
             $.goto_statement
           ),
 
-        _label_body_item: () => choice(blockDeclaration(), ...conditionalForms('statement')),
-        labeled_statement: ($) => labeledStatement($.statement),
+        labeled_statement: ($) => labeledStatement($.statement, 'statement'),
 
         // This is missing binary expressions, others were kept so that macro code can be parsed better and code examples
         _top_level_expression_statement: ($) => seq(optional($._expression_not_binary), ';'),
@@ -4898,7 +4904,7 @@ module.exports = Object.assign(
             )
           ),
         _single_case_body: ($) =>
-          prec.dynamic(1, choice($._single_statement, blockDeclaration(), ...conditionalForms('single_case'))),
+          prec.dynamic(1, choice($._single_statement, blockDeclaration(), sym('preproc_if'), sym('preproc_ifdef'))),
         _single_labeled_statement: ($) => seq(field('label', $._statement_identifier), ':', $._single_case_body),
         _single_attributed_statement: ($) =>
           seq(
@@ -4913,7 +4919,7 @@ module.exports = Object.assign(
             repeat($.attribute_declaration),
             choice(
               seq('case', field('value', $.expression), optional(seq('...', field('end_value', $.expression)))),
-              'default'
+              prec.dynamic(2, 'default')
             ),
             ':',
             repeat($._case_statement_item),
@@ -4930,7 +4936,8 @@ module.exports = Object.assign(
           ),
         _case_body_unattributed_statement: ($) =>
           choice($._unlabeled_non_case_statement, alias($._case_body_labeled_statement, $.labeled_statement)),
-        _case_body_labeled_statement: ($) => labeledStatement(alias($._case_body_statement, $.statement)),
+        _case_body_labeled_statement: ($) =>
+          labeledStatement(alias($._case_body_statement, $.statement), 'single_case'),
         _case_body_attributed_statement: ($) =>
           prec(1, seq(repeat1($.attribute_declaration), alias($._case_body_unattributed_statement, $.statement))),
         _case_label_tail: ($) =>
@@ -6859,10 +6866,17 @@ function arraySuffix($) {
   );
 }
 
-/** @param {import('@willbooster/web-tree-sitter/dsl').Rule} statement */
-function labeledStatement(statement) {
+/**
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule} statement
+ * @param {'single_case' | 'statement'} context
+ */
+function labeledStatement(statement, context) {
   return prec.right(
-    seq(field('label', sym('_statement_identifier')), ':', optional(choice(sym('_label_body_item'), statement)))
+    seq(
+      field('label', sym('_statement_identifier')),
+      ':',
+      optional(choice(blockDeclaration(), statement, ...conditionalForms(context)))
+    )
   );
 }
 
