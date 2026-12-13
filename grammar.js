@@ -5328,7 +5328,12 @@ module.exports = Object.assign(
         ),
         ...preprocIf(
           '_in_function_declarator',
-          () => alias(sym('_shared_signature_declarator'), sym('function_declarator')),
+          () =>
+            seq(
+              repeat(sym('_declarator_suffix_directive')),
+              alias(sym('_shared_signature_declarator'), sym('function_declarator')),
+              repeat(sym('_declarator_suffix_directive'))
+            ),
           0,
           'required'
         ),
