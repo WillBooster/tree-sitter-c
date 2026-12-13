@@ -32,8 +32,6 @@ impl Macro {
 
 pub(super) struct Macros {
     supplied: HashMap<String, Rc<Macro>>,
-    /// Answers keyed by query spellings such as `?__has_include(<stdio.h>)`.
-    queries: HashMap<String, Vec<Token>>,
     /// `None` records a local `#undef`.
     local: HashMap<String, Option<Rc<Macro>>>,
     pub tested: HashSet<String>,
@@ -47,35 +45,23 @@ struct Item {
 }
 
 impl Macros {
-    /// Reads definitions spelled as `-D` option arguments: `NAME`, `NAME=value` or `NAME(params)=body`,
-    /// and query answers spelled as `?__has_include(<stdio.h>)` or `?__has_c_attribute(nodiscard)=202003L`.
+    /// Reads definitions spelled as `-D` option arguments: `NAME`, `NAME=value` or `NAME(params)=body`.
     pub(super) fn supplied(symbols: &[&str]) -> Result<Self, String> {
         let mut macros = Self {
             supplied: HashMap::new(),
-            queries: HashMap::new(),
             local: HashMap::new(),
             tested: HashSet::new(),
             external: HashSet::new(),
         };
         for symbol in symbols {
             let invalid = || format!("Invalid symbol definition: {symbol}");
-            let (answer, definition) = match symbol.strip_prefix('?') {
-                Some(answer) => (true, answer),
-                None => (false, *symbol),
-            };
-            let (head, value) = definition.split_once('=').unwrap_or((definition, "1"));
+            let (head, value) = symbol.split_once('=').unwrap_or((symbol, "1"));
             let head = Lexer::new(head).tokens();
             let value = Lexer::new(value).tokens();
             let name = match head.first() {
                 Some(name) if name.kind == Kind::Identifier => name.text.clone(),
                 _ => return Err(invalid()),
             };
-            if answer {
-                let bare = head.len() == 1 && name.starts_with("__has_");
-                let key = bare.then(|| format!("?{name}")).or_else(|| query(&head));
-                macros.queries.insert(key.ok_or_else(invalid)?, value);
-                continue;
-            }
             let mut definition = parse(&head).ok_or_else(invalid)?;
             if !definition.body.is_empty() {
                 return Err(invalid());
@@ -101,15 +87,7 @@ impl Macros {
     }
 
     pub(super) fn defined(&mut self, name: &str) -> bool {
-        let found = self.lookup(name).is_some();
-        if found || !name.starts_with("__has_") || self.local.contains_key(name) {
-            return found;
-        }
-        let operator = format!("?{name}");
-        self.tested.insert(operator.clone());
-        self.external.insert(operator.clone());
-        let mut keys = self.queries.keys().map(|key| key.split('(').next());
-        keys.any(|key| key == Some(&operator))
+        self.lookup(name).is_some()
     }
 
     /// Expands a `#if` condition, replacing `defined` operators and `__has_*` queries with numbers.
@@ -169,7 +147,7 @@ impl Macros {
                     prepend(&mut input, body);
                 }
                 None if invoked && token.text.starts_with("__has_") => {
-                    output.extend(self.answer(token, &mut input, budget, depth)?);
+                    output.push(unknown(token, &mut input)?);
                 }
                 _ => output.push(item),
             }
@@ -199,45 +177,6 @@ impl Macros {
         };
         hidden.push(item.token.text.clone());
         self.substitute(definition, &args, Rc::new(hidden), budget, depth)
-    }
-
-    /// Replaces a `__has_*` query with its supplied value, or `0`.
-    fn answer(
-        &mut self,
-        name: &Token,
-        input: &mut VecDeque<Item>,
-        budget: &mut usize,
-        depth: usize,
-    ) -> Result<Vec<Item>, String> {
-        let tokens: Vec<Token> = input.iter().map(|item| item.token.clone()).collect();
-        let close = matching(&tokens).ok_or("Unterminated __has_ operand")?;
-        let mut operand: VecDeque<Item> = input.drain(..=close).skip(1).take(close - 1).collect();
-        // A leading header name or string is used as written; the remaining tokens are macro-expanded.
-        let literal = operand
-            .front()
-            .is_some_and(|item| matches!(item.token.kind, Kind::Header | Kind::String));
-        let resource = if literal { operand.pop_front() } else { None };
-        let operand: Vec<Token> = resource
-            .into_iter()
-            .chain(self.rescan(operand, budget, depth + 1)?)
-            .map(|item| item.token)
-            .collect();
-        let query = spell_query(&name.text, &operand);
-        self.tested.insert(query.clone());
-        self.external.insert(query.clone());
-        let Some(value) = self.queries.get(&query) else {
-            return Ok(vec![number(false, name)]);
-        };
-        Ok(value
-            .iter()
-            .map(|token| Item {
-                token: Token {
-                    range: name.range.clone(),
-                    ..token.clone()
-                },
-                hidden: Rc::default(),
-            })
-            .collect())
     }
 
     fn defined_operator(&mut self, input: &mut VecDeque<Item>) -> Result<bool, String> {
@@ -467,24 +406,8 @@ fn arguments(
     Ok((args, close))
 }
 
-/// Spells a complete `__has_*(operand)` answer head as its query key.
-fn query(tokens: &[Token]) -> Option<String> {
-    let (name, rest) = tokens.split_first()?;
-    let close = matching(rest)?;
-    (name.text.starts_with("__has_") && close + 1 == rest.len())
-        .then(|| spell_query(&name.text, &rest[1..close]))
-}
-
-/// Query keys start with `?` so that no `-D` definition can spell one.
-fn spell_query(name: &str, operand: &[Token]) -> String {
-    format!("?{name}({})", spell(operand))
-}
-
 /// Index of the parenthesis closing the one at the start of `tokens`.
 fn matching(tokens: &[Token]) -> Option<usize> {
-    if !tokens.first()?.is("(") {
-        return None;
-    }
     let mut depth = 0usize;
     for (i, token) in tokens.iter().enumerate() {
         if token.is("(") {
@@ -497,17 +420,6 @@ fn matching(tokens: &[Token]) -> Option<usize> {
         }
     }
     None
-}
-
-fn spell(tokens: &[Token]) -> String {
-    let mut text = String::new();
-    for (i, token) in tokens.iter().enumerate() {
-        if i > 0 && token.space {
-            text.push(' ');
-        }
-        text.push_str(&token.text);
-    }
-    text
 }
 
 fn stringify(arg: &[Item], hash: &Token) -> Token {
@@ -558,6 +470,14 @@ fn prepend(input: &mut VecDeque<Item>, items: Vec<Item>) {
     for item in items.into_iter().rev() {
         input.push_front(item);
     }
+}
+
+/// Replaces a `__has_*` query that no macro defines with `0`.
+fn unknown(name: &Token, input: &mut VecDeque<Item>) -> Result<Item, String> {
+    let tokens: Vec<Token> = input.iter().map(|item| item.token.clone()).collect();
+    let close = matching(&tokens).ok_or("Unterminated __has_ operand")?;
+    input.drain(..=close);
+    Ok(number(false, name))
 }
 
 fn number(value: bool, at: &Token) -> Item {
