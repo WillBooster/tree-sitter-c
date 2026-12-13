@@ -4399,6 +4399,10 @@
           "named": true
         },
         {
+          "type": "function_declarator",
+          "named": true
+        },
+        {
           "type": "function_definition",
           "named": true
         },
@@ -4607,6 +4611,10 @@
           "named": true
         },
         {
+          "type": "function_declarator",
+          "named": true
+        },
+        {
           "type": "function_definition",
           "named": true
         },
@@ -4784,6 +4792,10 @@
         },
         {
           "type": "field_designator",
+          "named": true
+        },
+        {
+          "type": "function_declarator",
           "named": true
         },
         {
@@ -5077,6 +5089,10 @@
           "named": true
         },
         {
+          "type": "function_declarator",
+          "named": true
+        },
+        {
           "type": "function_definition",
           "named": true
         },
@@ -5282,6 +5298,10 @@
         },
         {
           "type": "field_designator",
+          "named": true
+        },
+        {
+          "type": "function_declarator",
           "named": true
         },
         {

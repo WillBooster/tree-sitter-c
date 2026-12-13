@@ -5326,10 +5326,28 @@ module.exports = Object.assign(
           0,
           'required'
         ),
+        ...preprocIf(
+          '_in_function_declarator',
+          () =>
+            seq(
+              repeat(sym('_declarator_suffix_directive')),
+              alias(sym('_shared_signature_declarator'), sym('function_declarator')),
+              repeat(sym('_declarator_suffix_directive'))
+            ),
+          0,
+          'required'
+        ),
         _shared_signature_definition: ($) =>
           seq(
             sym('_conditional_signatures_start'),
-            choice(...conditionalForms('function_signature')),
+            choice(
+              ...conditionalForms('function_signature'),
+              seq($._braced_declaration_specifiers, choice(...conditionalForms('function_declarator')))
+            ),
+            sym('_shared_signature_body')
+          ),
+        _shared_signature_body: ($) =>
+          seq(
             repeat(
               choice(
                 sym('_declarator_suffix_directive'),
