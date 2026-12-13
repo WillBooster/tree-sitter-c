@@ -4,7 +4,8 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 
 /// Bounds the work of one condition so that recursive definitions cannot exhaust memory or the stack.
-const MAX_TOKENS: usize = 1 << 16;
+/// Counts bytes of replacement text, plus one per token, so that pasting and stringizing count by length.
+const MAX_BYTES: usize = 1 << 20;
 const MAX_DEPTH: usize = 256;
 
 #[derive(Clone, Debug)]
@@ -111,7 +112,7 @@ impl Macros {
                 hidden: Rc::default(),
             })
             .collect();
-        let mut budget = MAX_TOKENS;
+        let mut budget = MAX_BYTES;
         Ok(self
             .rescan(input, &mut budget, 0)?
             .into_iter()
@@ -254,6 +255,9 @@ impl Macros {
         budget: &mut usize,
         depth: usize,
     ) -> Result<Vec<Item>, String> {
+        if depth > MAX_DEPTH {
+            return Err("Macro replacement is nested too deeply".into());
+        }
         let body = &definition.body;
         // `None` is a placemarker for an empty argument.
         let mut output: Vec<Option<Item>> = Vec::new();
@@ -277,8 +281,13 @@ impl Macros {
             output.extend(segment);
             i = last + 1;
         }
+        let size: usize = output
+            .iter()
+            .flatten()
+            .map(|item| item.token.text.len() + 1)
+            .sum();
         *budget = budget
-            .checked_sub(output.len())
+            .checked_sub(size)
             .ok_or("Macro expansion is too large")?;
         Ok(output
             .into_iter()
@@ -331,7 +340,7 @@ impl Macros {
                 body: body[i + 2..close].to_vec(),
                 ..definition.clone()
             };
-            let items = self.substitute(&inner, args, Rc::default(), budget, depth)?;
+            let items = self.substitute(&inner, args, Rc::default(), budget, depth + 1)?;
             return Ok((items.into_iter().map(Some).collect(), close));
         }
         let Some(index) = definition.param(token) else {
