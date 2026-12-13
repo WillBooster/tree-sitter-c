@@ -29,15 +29,9 @@ impl Macro {
     }
 }
 
-enum Definition {
-    Macro(Rc<Macro>),
-    /// A `__has_*` operator named without an operand: defined, but expanded as a query.
-    Operator,
-}
-
 pub(super) struct Macros {
-    supplied: HashMap<String, Definition>,
-    /// Query spellings such as `__has_include(<stdio.h>)` and their values.
+    supplied: HashMap<String, Rc<Macro>>,
+    /// Answers keyed by query spellings such as `?__has_include(<stdio.h>)`.
     queries: HashMap<String, Vec<Token>>,
     /// `None` records a local `#undef`.
     local: HashMap<String, Option<Rc<Macro>>>,
@@ -52,7 +46,8 @@ struct Item {
 }
 
 impl Macros {
-    /// Reads definitions spelled as `-D` option arguments: `NAME`, `NAME=value` or `NAME(params)=body`.
+    /// Reads definitions spelled as `-D` option arguments: `NAME`, `NAME=value` or `NAME(params)=body`,
+    /// and query answers spelled as `?__has_include(<stdio.h>)` or `?__has_c_attribute(nodiscard)=202003L`.
     pub(super) fn supplied(symbols: &[&str]) -> Result<Self, String> {
         let mut macros = Self {
             supplied: HashMap::new(),
@@ -63,22 +58,19 @@ impl Macros {
         };
         for symbol in symbols {
             let invalid = || format!("Invalid symbol definition: {symbol}");
-            let (head, value) = symbol.split_once('=').unwrap_or((symbol, "1"));
+            let (answer, definition) = match symbol.strip_prefix('?') {
+                Some(answer) => (true, answer),
+                None => (false, *symbol),
+            };
+            let (head, value) = definition.split_once('=').unwrap_or((definition, "1"));
             let head = Lexer::new(head).tokens();
             let value = Lexer::new(value).tokens();
             let name = match head.first() {
                 Some(name) if name.kind == Kind::Identifier => name.text.clone(),
                 _ => return Err(invalid()),
             };
-            if name.starts_with("__has_") {
-                if head.len() == 1 {
-                    macros.supplied.insert(name, Definition::Operator);
-                    continue;
-                }
-                let (query, rest) = query(&head).ok_or_else(invalid)?;
-                if !rest.is_empty() {
-                    return Err(invalid());
-                }
+            if answer {
+                let query = query(&head).ok_or_else(invalid)?;
                 macros.queries.insert(query, value);
                 continue;
             }
@@ -87,9 +79,7 @@ impl Macros {
                 return Err(invalid());
             }
             definition.body = value;
-            macros
-                .supplied
-                .insert(name, Definition::Macro(Rc::new(definition)));
+            macros.supplied.insert(name, Rc::new(definition));
         }
         Ok(macros)
     }
@@ -129,16 +119,13 @@ impl Macros {
             .collect())
     }
 
-    fn lookup(&mut self, name: &str) -> Option<Definition> {
+    fn lookup(&mut self, name: &str) -> Option<Rc<Macro>> {
         self.tested.insert(name.to_owned());
         if let Some(local) = self.local.get(name) {
-            return local.clone().map(Definition::Macro);
+            return local.clone();
         }
         self.external.insert(name.to_owned());
-        match self.supplied.get(name)? {
-            Definition::Macro(definition) => Some(Definition::Macro(definition.clone())),
-            Definition::Operator => Some(Definition::Operator),
-        }
+        self.supplied.get(name).cloned()
     }
 
     fn rescan(
@@ -166,33 +153,18 @@ impl Macros {
                 continue;
             }
             let invoked = input.front().is_some_and(|next| next.token.is("("));
-            match self.resolve(&token.text, invoked) {
-                Some(Definition::Macro(definition)) if invoked || definition.params.is_none() => {
+            match self.lookup(&token.text) {
+                Some(definition) if invoked || definition.params.is_none() => {
                     let body = self.replace(&item, &definition, &mut input, budget, depth)?;
                     prepend(&mut input, body);
                 }
-                None | Some(Definition::Operator)
-                    if invoked && token.text.starts_with("__has_") =>
-                {
+                None if invoked && token.text.starts_with("__has_") => {
                     output.extend(self.answer(token, &mut input, budget, depth)?);
                 }
                 _ => output.push(item),
             }
         }
         Ok(output)
-    }
-
-    fn resolve(&mut self, name: &str, invoked: bool) -> Option<Definition> {
-        if !(invoked && name.starts_with("__has_")) {
-            return self.lookup(name);
-        }
-        // The configuration supplies `__has_*` operators only as queries.
-        self.tested.insert(name.to_owned());
-        self.local
-            .get(name)
-            .cloned()
-            .flatten()
-            .map(Definition::Macro)
     }
 
     fn replace(
@@ -475,20 +447,17 @@ fn arguments(
     Ok((args, close))
 }
 
-/// Spells `name(operand)` from tokens following a `__has_*` name, returning the tokens it used.
-fn query(tokens: &[Token]) -> Option<(String, &[Token])> {
-    if !tokens.get(1)?.is("(") {
-        return None;
-    }
-    let close = matching(&tokens[1..])? + 1;
-    Some((
-        spell_query(&tokens[0].text, &tokens[2..close]),
-        &tokens[close + 1..],
-    ))
+/// Spells a complete `__has_*(operand)` answer head as its query key.
+fn query(tokens: &[Token]) -> Option<String> {
+    let (name, rest) = tokens.split_first()?;
+    let close = matching(rest)?;
+    (name.text.starts_with("__has_") && rest[0].is("(") && close + 1 == rest.len())
+        .then(|| spell_query(&name.text, &rest[1..close]))
 }
 
+/// Query keys start with `?` so that no `-D` definition can spell one.
 fn spell_query(name: &str, operand: &[Token]) -> String {
-    format!("{name}({})", spell(operand))
+    format!("?{name}({})", spell(operand))
 }
 
 /// Index of the parenthesis closing the one at the start of `tokens`.

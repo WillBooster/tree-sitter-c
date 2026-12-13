@@ -319,10 +319,11 @@ and `true` to `1`. Character constants follow GCC on x86-64 Linux, where `char` 
 boundaries do not depend on the build.
 
 A `__has_*` operator followed by a parenthesized operand, such as `__has_include(<stdio.h>)` or
-`__has_c_attribute(nodiscard)`, queries the build environment. It yields `0` unless the configuration supplies the
-query spelled as reported in `external_symbols`, with an optional value: `__has_include(<stdio.h>)` or
-`__has_c_attribute(nodiscard)=202003L`. A locally defined macro of the same name takes precedence. Supplying a plain
-`__has_include` makes `defined __has_include` true.
+`__has_c_attribute(nodiscard)`, queries the build environment unless a local or supplied macro of that name is
+defined, which expands as usual. The selector expands the operand unless it is a header name or string literal. A
+query yields `0` unless the configuration answers it with an entry starting with `?`, spelled as `external_symbols`
+reports it, with an optional value: `?__has_include(<stdio.h>)` or `?__has_c_attribute(nodiscard)=202003L`. No `-D`
+definition can start with `?`, so `__has_feature(x)=0` still defines a function-like macro.
 
 The selector masks conditional directives and inactive text with spaces, preserving line breaks and UTF-8 byte
 offsets. Other active directives, including `#define`, `#undef` and `#include`, stay in the view, and `definitions`
