@@ -367,6 +367,15 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._declaration_modifiers, $._empty_declaration],
+        [
+          $._macro_declaration_specifiers,
+          $._declaration_modifiers,
+          $._empty_declaration,
+          $._statement_empty_declaration,
+          $._macro_object_declaration,
+        ],
+        [$.type_definition, $._typedef_specifiers],
         [$.type_definition],
         [sym('preproc_ifdef_in_enumerator_directives'), $._single_case_body],
         [
@@ -493,8 +502,6 @@ module.exports = Object.assign(
         [$._evidenced_attribute_specs, $._evidenced_attribute_declarator, $._typedef_base],
         [$._evidenced_attribute_specs, $._annotation_type_specifier, $._typedef_base],
         [$._evidenced_attribute_specs, $._annotation_type_specifier],
-        [$._typedef_macro_type, $.type_specifier],
-        [$._typedef_macro_type, $._guarded_macro_type_specifier, $.type_specifier],
         [
           $._header_bracket_base,
           $._annotation_type_specifier,
@@ -1024,7 +1031,6 @@ module.exports = Object.assign(
         [$._type_declarator, $.attributed_type_declarator, $.array_type_declarator],
         [$._typedef_name_call, $.function_type_declarator, $.macro_specifier],
         [$._literal_attribute_name, $._visible_annotation_name, $.macro_specifier],
-        [$._literal_attribute_name, $._visible_annotation_name, $._macro_type_name],
         [$._literal_attribute_name, $._typedef_specifiers, $._visible_annotation_name, $._macro_type_name],
         [$._literal_attribute_name, $._visible_annotation_name, $._declarator],
         [$._header_extra_token_keyword, $._typedef_specifiers, $.storage_class_specifier, $.type_specifier],
@@ -3544,11 +3550,8 @@ module.exports = Object.assign(
                 choice($._typedef_gap_item, $._typedef_known_marker, alias($._table_marker_name, $.macro_specifier))
               ),
               $._typedef_keyword
-            ),
-            seq($._typedef_macro_type, repeat1($._typedef_marker), $._typedef_keyword)
+            )
           ),
-        _typedef_macro_type: ($) =>
-          seq(field('type', $.macro_type_specifier), repeat(choice($._typedef_modifier, $._nonconditional_directive))),
         _typedef_continuation: ($) =>
           prec.dynamic(
             1,
@@ -3568,7 +3571,7 @@ module.exports = Object.assign(
           const size = $._typedef_size;
           const markers = repeat($._typedef_marker);
           const sizesAndMarkers = repeat(choice($._typedef_marker, size));
-          const modifiers = repeat(choice(size, seq(choice($.macro_specifier, $._typedef_attribute), gap)));
+          const modifiers = repeat(choice(size, seq($.macro_specifier, gap)));
           const base = seq($._typedef_base, gap);
           const keyword = $._typedef_keyword;
           const leadingKeyword = seq(optional($.macro_specifier), keyword);
@@ -3592,7 +3595,6 @@ module.exports = Object.assign(
               repeat1(choice($._typedef_gap_item, $._typedef_annotation)),
               keyword
             ),
-            seq($._typedef_macro_type, keyword),
             seq(
               leadingKeyword,
               markers,
@@ -6429,12 +6431,15 @@ function initDeclaratorRule($, declaratorField) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_typedef_annotation' | '_typedef_modifier' | '_all_typedef_specifiers' | '_typedef_specifiers' | '_type_definition_declarators'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_typedef_marker' | 'macro_specifier' | '_typedef_modifier' | '_all_typedef_specifiers' | '_typedef_specifiers' | '_type_definition_declarators'>} $
  * @param {boolean} allowBareMarkedType
  */
 function typeDefinitionRule($, allowBareMarkedType) {
   const prefix = allowBareMarkedType
-    ? repeat(seq(choice($._typedef_annotation, $._typedef_modifier), typedefGap()))
+    ? seq(
+        repeat($._typedef_marker),
+        optional(seq($._typedef_modifier, typedefGap(), repeat(seq($.macro_specifier, typedefGap()))))
+      )
     : optional(seq($._typedef_modifier, typedefGap()));
   return prec.dynamic(
     1,
