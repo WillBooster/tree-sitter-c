@@ -202,3 +202,16 @@ void check(void) {
     parser.delete();
   }
 });
+
+test('keeps whole macro arguments in a function typedef name', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const tree = parser.parse('#define OP(x,y) Func\ntypedef int OP(a+b, c*d)(void);')!;
+  try {
+    const call = tree.rootNode.descendantsOfType('call_expression')[0]!;
+    expect(call.childForFieldName('arguments')?.namedChildren.map((node) => node.text)).toEqual(['a+b', 'c*d']);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
