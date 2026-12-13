@@ -3,8 +3,9 @@ use super::lexical::{Kind, Lexer, Token};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 
-/// Bounds the work of one condition so that recursive definitions cannot exhaust memory or the stack.
-/// Counts bytes of replacement text, plus one per token, so that pasting and stringizing count by length.
+/// Bounds the work of one condition so that recursive or nested definitions cannot exhaust memory or the stack.
+/// Counts bytes, plus one per token, of every replacement and of every sequence rescanned, so that pasting,
+/// stringizing and copies of nested arguments count by length.
 const MAX_BYTES: usize = 1 << 20;
 const MAX_DEPTH: usize = 256;
 
@@ -125,6 +126,7 @@ impl Macros {
         if depth > MAX_DEPTH {
             return Err("Macro arguments are nested too deeply".into());
         }
+        charge(budget, &input)?;
         let mut output = Vec::new();
         while let Some(item) = input.pop_front() {
             let token = &item.token;
@@ -229,17 +231,10 @@ impl Macros {
             output.extend(segment);
             i = last + 1;
         }
-        let size: usize = output
-            .iter()
-            .flatten()
-            .map(|item| item.token.text.len() + 1)
-            .sum();
-        *budget = budget
-            .checked_sub(size)
-            .ok_or("Macro expansion is too large")?;
+        let output: Vec<Item> = output.into_iter().flatten().collect();
+        charge(budget, &output)?;
         Ok(output
             .into_iter()
-            .flatten()
             .map(|mut item| {
                 let mut names = (*item.hidden).clone();
                 names.extend(hidden.iter().cloned());
@@ -470,6 +465,17 @@ fn prepend(input: &mut VecDeque<Item>, items: Vec<Item>) {
     for item in items.into_iter().rev() {
         input.push_front(item);
     }
+}
+
+fn charge<'a>(budget: &mut usize, items: impl IntoIterator<Item = &'a Item>) -> Result<(), String> {
+    let size: usize = items
+        .into_iter()
+        .map(|item| item.token.text.len() + 1)
+        .sum();
+    *budget = budget
+        .checked_sub(size)
+        .ok_or("Macro expansion is too large")?;
+    Ok(())
 }
 
 /// Replaces a `__has_*` query that no macro defines with `0`.
