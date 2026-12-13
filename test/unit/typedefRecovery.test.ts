@@ -181,7 +181,7 @@ test('keeps imported types and does not absorb a later initializer into a typede
 #define QUAL const
 Ext QUAL typedef T;
 void check(void) {
-  QUAL T typedef U;
+  T QUAL typedef U;
   BEGIN
 #define COUNT 1
   ${declaration}
