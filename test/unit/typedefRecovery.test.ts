@@ -270,10 +270,11 @@ test('keeps assignments after a shared type in their conditional arms', async ()
   const tree = parser.parse(`typedef int T;
 int f(void) {
   T
-#if FLAG
 #define INITIAL 0
+#if FLAG
+#define FAST_INIT INITIAL
 #if FAST
-  x = INITIAL;
+  x = FAST_INIT;
 #else
   x;
 #endif
@@ -286,7 +287,7 @@ int f(void) {
 }`)!;
   try {
     const branch = tree.rootNode.descendantsOfType('preproc_if')[0]!;
-    expect(branch.descendantsOfType('init_declarator')[0]?.text).toBe('x = INITIAL');
+    expect(branch.descendantsOfType('init_declarator')[0]?.text).toBe('x = FAST_INIT');
     expect(tree.rootNode.descendantsOfType('return_statement')[0]?.text).toBe('return x;');
     const alternative = branch.childForFieldName('alternative')!;
     expect(branch.descendantsOfType('assignment_expression').map((node) => node.text)).toEqual(['x = 1', 'x = 2']);

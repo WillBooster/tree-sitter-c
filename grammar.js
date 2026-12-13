@@ -3509,15 +3509,19 @@ module.exports = Object.assign(
             sym('_bare_marker_initializer_declaration')
           ),
         ...preprocIf('_in_declarators', () => sym('_declarator_branch'), 0, 'required'),
+        _conditional_declarators: ($) =>
+          seq(repeat($._declaration_directive), choice(...conditionalForms('declarators'))),
         _declarator_branch: ($) =>
           seq(
-            repeat($._declaration_directive),
-            choice(seq($._statement_declaration_declarators, ';'), ...conditionalForms('declarators')),
+            choice(
+              seq(repeat($._declaration_directive), $._statement_declaration_declarators, ';'),
+              $._conditional_declarators
+            ),
             repeat($._block_item)
           ),
         _statement_declaration: ($) =>
           choice(
-            seq(field('type', $._visible_type_name), choice(...conditionalForms('declarators'))),
+            seq(field('type', $._visible_type_name), $._conditional_declarators),
             declarationRule(
               $,
               choice($._statement_declaration_specifiers, $._guarded_type_specifiers, $._marked_macro_type_specifiers),
