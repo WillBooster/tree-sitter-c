@@ -39980,42 +39980,58 @@
       "type": "PREC_DYNAMIC",
       "value": 1,
       "content": {
-        "type": "CHOICE",
+        "type": "SEQ",
         "members": [
           {
-            "type": "SYMBOL",
-            "name": "_single_statement"
+            "type": "REPEAT",
+            "content": {
+              "type": "PREC_DYNAMIC",
+              "value": 1,
+              "content": {
+                "type": "SYMBOL",
+                "name": "_declaration_directive"
+              }
+            }
           },
           {
             "type": "CHOICE",
             "members": [
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_statement_declaration"
-                },
-                "named": true,
-                "value": "declaration"
+                "type": "SYMBOL",
+                "name": "_single_statement"
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_statement_type_definition"
-                },
-                "named": true,
-                "value": "type_definition"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_statement_declaration"
+                    },
+                    "named": true,
+                    "value": "declaration"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_statement_type_definition"
+                    },
+                    "named": true,
+                    "value": "type_definition"
+                  }
+                ]
+              },
+              {
+                "type": "SYMBOL",
+                "name": "preproc_if"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "preproc_ifdef"
               }
             ]
-          },
-          {
-            "type": "SYMBOL",
-            "name": "preproc_if"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "preproc_ifdef"
           }
         ]
       }
@@ -51710,29 +51726,6 @@
   ],
   "conflicts": [
     [
-      "_type_name_gap_item",
-      "_sized_type_gap_item",
-      "_marked_parameter_specifiers",
-      "_marked_parameter_abstract_specifiers"
-    ],
-    [
-      "_known_parameter_initial",
-      "_declarator",
-      "macro_specifier"
-    ],
-    [
-      "_known_parameter_initial",
-      "_declarator",
-      "attributed_declarator",
-      "macro_specifier"
-    ],
-    [
-      "_literal_parameter_attribute_name",
-      "_known_post_type_name",
-      "_declarator",
-      "_later_macro_call_expression"
-    ],
-    [
       "_marked_parameter_specifiers",
       "_marked_parameter_abstract_specifiers",
       "type_specifier",
@@ -51752,41 +51745,6 @@
       "_type_name_specifier",
       "_sized_type_name",
       "sized_type_specifier"
-    ],
-    [
-      "_marked_parameter_specifiers",
-      "_marked_parameter_abstract_specifiers",
-      "type_specifier",
-      "_type_name_specifier"
-    ],
-    [
-      "_marked_parameter_specifiers",
-      "_marked_parameter_abstract_specifiers",
-      "type_specifier",
-      "_type_name_specifier",
-      "_explicit_macro_type_argument"
-    ],
-    [
-      "_marked_parameter_specifiers",
-      "_marked_parameter_abstract_specifiers",
-      "type_specifier",
-      "_explicit_macro_type_argument"
-    ],
-    [
-      "_parenthesized_type_specifier",
-      "type_specifier",
-      "_sized_bit_int_type_name",
-      "sized_type_specifier"
-    ],
-    [
-      "_declaration_modifiers",
-      "_explicit_macro_type_argument"
-    ],
-    [
-      "_declaration_modifiers",
-      "_marked_parameter_specifiers",
-      "_marked_parameter_abstract_specifiers",
-      "_explicit_macro_type_argument"
     ],
     [
       "_confirmed_type",
@@ -51829,8 +51787,110 @@
       "expression"
     ],
     [
+      "_type_name_gap_item",
+      "_sized_type_gap_item",
+      "_marked_parameter_specifiers",
+      "_marked_parameter_abstract_specifiers"
+    ],
+    [
+      "_known_parameter_initial",
+      "_declarator",
+      "macro_specifier"
+    ],
+    [
+      "_known_parameter_initial",
+      "_declarator",
+      "attributed_declarator",
+      "macro_specifier"
+    ],
+    [
+      "_literal_parameter_attribute_name",
+      "_known_post_type_name",
+      "_declarator",
+      "_later_macro_call_expression"
+    ],
+    [
       "parameter_list",
       "argument_list"
+    ],
+    [
+      "_marked_parameter_specifiers",
+      "_marked_parameter_abstract_specifiers",
+      "type_specifier",
+      "_type_name_specifier"
+    ],
+    [
+      "_marked_parameter_specifiers",
+      "_marked_parameter_abstract_specifiers",
+      "type_specifier",
+      "_type_name_specifier",
+      "_explicit_macro_type_argument"
+    ],
+    [
+      "_marked_parameter_specifiers",
+      "_marked_parameter_abstract_specifiers",
+      "type_specifier",
+      "_explicit_macro_type_argument"
+    ],
+    [
+      "_parenthesized_type_specifier",
+      "type_specifier",
+      "_sized_bit_int_type_name",
+      "sized_type_specifier"
+    ],
+    [
+      "_declaration_modifiers",
+      "_explicit_macro_type_argument"
+    ],
+    [
+      "_declaration_modifiers",
+      "_marked_parameter_specifiers",
+      "_marked_parameter_abstract_specifiers",
+      "_explicit_macro_type_argument"
+    ],
+    [
+      "preproc_elif_in_statement",
+      "preproc_elif_in_enumerator_directives"
+    ],
+    [
+      "preproc_elifdef_in_statement",
+      "preproc_elifdef_in_enumerator_directives"
+    ],
+    [
+      "preproc_if_in_statement",
+      "preproc_if_in_enumerator_directives"
+    ],
+    [
+      "preproc_elif",
+      "preproc_elif_in_enumerator_directives"
+    ],
+    [
+      "preproc_ifdef_in_statement",
+      "preproc_ifdef_in_enumerator_directives"
+    ],
+    [
+      "preproc_else_in_statement",
+      "preproc_else_in_enumerator_directives"
+    ],
+    [
+      "preproc_elifdef",
+      "preproc_elifdef_in_enumerator_directives"
+    ],
+    [
+      "preproc_if",
+      "preproc_if_in_enumerator_directives"
+    ],
+    [
+      "_block_directive_item",
+      "_declaration_directive"
+    ],
+    [
+      "preproc_ifdef",
+      "preproc_ifdef_in_enumerator_directives"
+    ],
+    [
+      "preproc_else",
+      "preproc_else_in_enumerator_directives"
     ],
     [
       "type_specifier",

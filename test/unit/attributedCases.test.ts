@@ -270,3 +270,22 @@ test('keeps consecutive statement attributes in one node across case and control
     parser.delete();
   }
 });
+
+test('keeps the labeled statement under its condition across preprocessing directives', () => {
+  const parser = new Parser().setLanguage(language);
+  try {
+    for (const branch of ['#undef FLAG', 'x--;']) {
+      const prefix = `if (x) again:\n#if FLAG\n${branch}\n#endif`;
+      const tree = parser.parse(`void f(int x) {\n${prefix}\nx++;\nafter();\n}`)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        const control = tree.rootNode.descendantsOfType('if_statement')[0]!;
+        expect(control.text).toBe(branch === 'x--;' ? prefix : `${prefix}\nx++;`);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
