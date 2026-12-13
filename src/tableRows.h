@@ -43,8 +43,7 @@ static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, DirectiveSpan 
 
 // A group can supply only the declarators after lines of declaration specifiers, so each group keeps the start of the
 // run of lines of words that directly precedes it, plus one, and a group that a shared body confirms publishes that
-// start in `declarators`. Only a group whose every branch starts with a call-shaped line can supply declarators, unlike
-// an initializer target such as `NAME =` or a base clause such as `: public Base` before a body.
+// start in `declarators` when the first code line of each of its branches is call-shaped, such as `name(`.
 typedef struct {
     DirectiveSpans open, prefixes;
     DirectiveSpans *groups, *declarators;
@@ -110,15 +109,26 @@ static bool record_signature_group(SignatureGroups *index, EmptyDirectives *dire
     return false;
 }
 
-static bool start_table_line(TSLexer *lexer, HeaderLine *line, SignatureGroups *index, EmptyDirectives *directives, bool *after_word);
-
+// code-gauge-allow functionCognitiveComplexity -- the first-token bookkeeping restarts this loop, so a helper only moves it out.
 static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *line, SignatureGroups *index, EmptyDirectives *directives) {
     for (;;) {
         if (!scan_pragma_line_spacing(lexer)) return false;
         int32_t c = lexer->lookahead;
         if (c == '\n' || c == '\r' || pragma_eof(lexer)) return true;
         bool first = !line->first, after_word = false;
-        if (first && start_table_line(lexer, line, index, directives, &after_word)) continue;
+        if (first) {
+            line->first = c;
+            TSLexerPosition start, after;
+            lexer->get_position(lexer, &start);
+            line->start = start.bytes;
+            if (!index->open.failed && !index->groups->failed && record_signature_group(index, directives, lexer, c)) {
+                line->first = 0;
+                continue;
+            }
+            // A failed attribute check can consume the first word of the line.
+            lexer->get_position(lexer, &after);
+            after_word = after.bytes > start.bytes && preproc_word(c, false);
+        }
         bool words;
         if (!scan_table_call(rows, lexer, &line->marker, &words)) {
             line->words = first && (words || after_word);
@@ -126,23 +136,6 @@ static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine 
         }
         if (first) line->call = true;
     }
-}
-
-// Returns true when the line start was recorded as a signature-group line, so the line must start again.
-static bool start_table_line(TSLexer *lexer, HeaderLine *line, SignatureGroups *index, EmptyDirectives *directives, bool *after_word) {
-    int32_t c = lexer->lookahead;
-    line->first = c;
-    TSLexerPosition start, after;
-    lexer->get_position(lexer, &start);
-    line->start = start.bytes;
-    if (!index->open.failed && !index->groups->failed && record_signature_group(index, directives, lexer, c)) {
-        line->first = 0;
-        return true;
-    }
-    // A failed attribute check can consume the first word of the line.
-    lexer->get_position(lexer, &after);
-    *after_word = after.bytes > start.bytes && preproc_word(c, false);
-    return false;
 }
 
 static void record_annotation_line(HeaderAnnotations *run, const HeaderLine *line, bool complete, uint32_t calls) {
