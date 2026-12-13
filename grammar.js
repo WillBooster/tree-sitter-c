@@ -2238,7 +2238,6 @@ module.exports = Object.assign(
         [$._annotation_type_specifier, $.macro_type_specifier],
         [$._known_annotation_type_specifier, $.type_specifier, $.sized_type_specifier],
         [$._known_annotation_type_specifier, $.type_specifier],
-        // Unnecessary in C alone; derived C++ declarations inherit them.
       ],
 
       externals: () => [
