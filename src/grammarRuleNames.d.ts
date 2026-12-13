@@ -436,6 +436,8 @@ export type GrammarRuleName =
   | '_visible_annotation_call'
   | '_visible_annotation_name'
   | '_visible_cast_name'
+  | '_visible_modifier'
+  | '_visible_modifier_invocation'
   | '_visible_return_name'
   | '_visible_table_call'
   | '_visible_terminated_name'

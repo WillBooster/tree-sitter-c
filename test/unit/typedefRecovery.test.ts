@@ -231,7 +231,8 @@ const MARK ALIGNED(8) int second(void) { return first(0); }
 [[maybe_unused]] IMPORTED(unused) static int third(void) { return second(); }
 __declspec(noinline) ALIGN_FROM_HEADER(8) int fourth(void) { return third(); }
 ATTR(unused) ATTR(unused) ALIGNED(8) unsigned long fifth(void) { return fourth(); }
-const ATTR(unused) int WINAPI sixth(void) { return fifth(); }`)!;
+const ATTR(unused) int WINAPI sixth(void) { return fifth(); }
+__declspec(dllexport) API Result seventh(void) { return sixth(); }`)!;
   try {
     expect(tree.rootNode.descendantsOfType('init_declarator')[0]?.text).toBe('y1 = h()');
     const definition = tree.rootNode.descendantsOfType('type_definition')[0]!;
@@ -241,6 +242,7 @@ const ATTR(unused) int WINAPI sixth(void) { return fifth(); }`)!;
     expect(argumentsList.namedChildren.map((argument) => argument?.text)).toEqual(['f(a,b)', 'c ? d : e']);
     const functions = tree.rootNode.descendantsOfType('function_definition');
     expect(functions[4]?.childForFieldName('declarator')?.text).toBe('fifth(void)');
+    expect(functions[6]?.childForFieldName('type')?.text).toBe('Result');
     expect(functions.map((node) => node.childForFieldName('body')?.text)).toEqual([
       '{ return 1; }',
       '{ return first(0); }',
@@ -248,6 +250,7 @@ const ATTR(unused) int WINAPI sixth(void) { return fifth(); }`)!;
       '{ return third(); }',
       '{ return fourth(); }',
       '{ return fifth(); }',
+      '{ return sixth(); }',
     ]);
   } finally {
     tree.delete();

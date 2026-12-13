@@ -367,13 +367,28 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._conditional_call_operand, $.field_designator],
+        [$._header_other_group, $.field_designator],
+        [$._literal_attribute_name, $._table_marker_name, $._known_suffix_marker],
+        [$._literal_attribute_name, $._table_marker_name, $._known_suffix_marker, $.macro_specifier],
+        [$._table_marker_name, $._known_suffix_marker, $.macro_specifier],
+        [$._header_token_group, $.field_designator],
+        [$._evidenced_attribute_specs, $.type_specifier, $.sized_type_specifier],
+        [$._evidenced_attribute_specs, $.type_specifier],
+        [
+          $._literal_attribute_name,
+          $._confirmed_type,
+          $._visible_return_name,
+          $._modifier_call,
+          $.type_specifier,
+          $._macro_type_name,
+        ],
+        [$._confirmed_type, $.type_specifier, $.macro_type_specifier],
         [$._literal_attribute_name, $.macro_specifier],
         [$._literal_attribute_name, $._modifier_call],
-        [$._literal_attribute_name, $._visible_return_name, $._modifier_call, $.type_specifier, $._macro_type_name],
         [$._modifier_call, $._declarator],
         [$._modifier_call, $.macro_specifier],
         [$._modifier_call, $._typedef_specifiers, $._macro_type_name],
-        [$._typedef_annotation, $._typedef_specifiers],
         [$._evidenced_attribute_specs, $._guarded_type_specifiers],
         [
           $.declaration,
@@ -2718,8 +2733,10 @@ module.exports = Object.assign(
                 $.ms_declspec_modifier
               ),
               repeat(choice(modifier, $.macro_specifier, alias($._modifier_call, $.attribute_specifier))),
-              type,
-              repeat(choice(modifier, $.macro_specifier))
+              choice(
+                seq(visibleType, repeat(choice(modifier, $.macro_specifier))),
+                seq(type, repeat(choice(modifier, alias($._known_suffix_macro, $.macro_specifier))))
+              )
             ),
             seq(visibleType, repeat($._non_macro_declaration_modifiers), attr, repeat(modifier))
           );
@@ -2991,6 +3008,7 @@ module.exports = Object.assign(
               alias(token(prec(-2, /[!%&*+\-./:;<=>?\[\]^|~]+/)), $.preproc_arg),
               alias(
                 choice(
+                  '.',
                   '...',
                   '->',
                   '++',
@@ -3721,6 +3739,7 @@ module.exports = Object.assign(
           ),
         _typedef_specifiers: ($) => {
           const gap = typedefGap();
+          const bareModifier = choice($._typedef_gap_item, $.macro_specifier);
           const size = $._typedef_size;
           const markers = repeat(seq($._typedef_annotation, gap));
           const sizesAndMarkers = repeat(choice($._typedef_marker, size));
@@ -3745,13 +3764,9 @@ module.exports = Object.assign(
             seq(named($._pre_typedef_type), optional(seq($._typedef_modifier, gap)), keyword),
             seq(
               field('type', $._visible_type_name),
-              repeat1(
-                choice(
-                  $._typedef_gap_item,
-                  $.macro_specifier,
-                  $._typedef_attribute,
-                  alias($._visible_annotation_call, $.call_expression)
-                )
+              choice(
+                repeat1(bareModifier),
+                seq(repeat(bareModifier), $._visible_modifier, repeat(choice(bareModifier, $.header_macro_invocation)))
               ),
               keyword
             ),
@@ -3815,6 +3830,9 @@ module.exports = Object.assign(
         _known_post_type_name: ($) =>
           prec.dynamic(20, choice($.identifier, alias($._macro_case_identifier, $.identifier))),
         _visible_annotation_name: ($) => $.identifier,
+        _visible_modifier: ($) => alias($._visible_modifier_invocation, $.header_macro_invocation),
+        _visible_modifier_invocation: ($) =>
+          headerInvocation($, choice($._visible_annotation_name, $._literal_attribute_name), -10),
         _visible_annotation_call: ($) =>
           seq(
             field('function', choice($._visible_annotation_name, $._literal_attribute_name)),
@@ -6588,7 +6606,7 @@ function initDeclaratorRule($, declaratorField) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_non_macro_declaration_modifiers' | '_typedef_attribute' | '_typedef_annotation' | 'macro_specifier' | '_typedef_modifier' | '_all_typedef_specifiers' | '_typedef_specifiers' | '_type_definition_declarators'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_non_macro_declaration_modifiers' | '_typedef_attribute' | 'header_macro_invocation' | 'macro_specifier' | '_typedef_modifier' | '_all_typedef_specifiers' | '_typedef_specifiers' | '_type_definition_declarators'>} $
  * @param {boolean} allowBareMarkedType
  */
 function typeDefinitionRule($, allowBareMarkedType) {
@@ -6599,7 +6617,7 @@ function typeDefinitionRule($, allowBareMarkedType) {
           optional(sym('_function_attribute_start')),
           $._typedef_attribute,
           typedefGap(),
-          repeat(seq($._typedef_annotation, typedefGap()))
+          repeat(seq(choice($.macro_specifier, $.header_macro_invocation), typedefGap()))
         ),
         repeat(seq(choice($.macro_specifier, $._typedef_modifier), typedefGap()))
       )

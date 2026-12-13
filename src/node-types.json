@@ -6270,7 +6270,7 @@
           "named": true
         },
         {
-          "type": "call_expression",
+          "type": "header_macro_invocation",
           "named": true
         },
         {
