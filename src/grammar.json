@@ -22032,8 +22032,13 @@
           "type": "FIELD",
           "name": "arguments",
           "content": {
-            "type": "SYMBOL",
-            "name": "argument_list"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_macro_attribute_argument_list"
+            },
+            "named": true,
+            "value": "argument_list"
           }
         }
       ]
@@ -29489,8 +29494,13 @@
             "type": "FIELD",
             "name": "arguments",
             "content": {
-              "type": "SYMBOL",
-              "name": "argument_list"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_macro_attribute_argument_list"
+              },
+              "named": true,
+              "value": "argument_list"
             }
           }
         ]
@@ -52005,6 +52015,16 @@
   ],
   "conflicts": [
     [
+      "_declaration_modifiers",
+      "_marked_parameter_specifiers",
+      "_marked_parameter_abstract_specifiers",
+      "type_descriptor"
+    ],
+    [
+      "_macro_attribute_argument_list",
+      "parameter_list"
+    ],
+    [
       "_header_extra_token_keyword",
       "_annotation_type_specifier",
       "type_specifier",
@@ -52607,12 +52627,6 @@
       "_marked_parameter_specifiers",
       "_marked_parameter_abstract_specifiers",
       "type_specifier",
-      "_macro_initialized_declaration"
-    ],
-    [
-      "_marked_parameter_specifiers",
-      "_marked_parameter_abstract_specifiers",
-      "type_specifier",
       "_type_name_specifier",
       "_sized_type_name",
       "sized_type_specifier"
@@ -52664,60 +52678,16 @@
       "_marked_parameter_abstract_specifiers"
     ],
     [
-      "_known_parameter_initial",
-      "_declarator",
-      "macro_specifier"
-    ],
-    [
-      "_known_parameter_initial",
-      "_declarator",
-      "attributed_declarator",
-      "macro_specifier"
-    ],
-    [
-      "_literal_parameter_attribute_name",
-      "_known_post_type_name",
-      "_declarator",
-      "_later_macro_call_expression"
-    ],
-    [
-      "parameter_list",
-      "argument_list"
-    ],
-    [
       "_marked_parameter_specifiers",
       "_marked_parameter_abstract_specifiers",
       "type_specifier",
       "_type_name_specifier"
     ],
     [
-      "_marked_parameter_specifiers",
-      "_marked_parameter_abstract_specifiers",
-      "type_specifier",
-      "_type_name_specifier",
-      "_explicit_macro_type_argument"
-    ],
-    [
-      "_marked_parameter_specifiers",
-      "_marked_parameter_abstract_specifiers",
-      "type_specifier",
-      "_explicit_macro_type_argument"
-    ],
-    [
       "_parenthesized_type_specifier",
       "type_specifier",
       "_sized_bit_int_type_name",
       "sized_type_specifier"
-    ],
-    [
-      "_declaration_modifiers",
-      "_explicit_macro_type_argument"
-    ],
-    [
-      "_declaration_modifiers",
-      "_marked_parameter_specifiers",
-      "_marked_parameter_abstract_specifiers",
-      "_explicit_macro_type_argument"
     ],
     [
       "type_specifier",

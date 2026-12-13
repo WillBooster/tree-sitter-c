@@ -211,10 +211,11 @@ test('keeps whole macro arguments in a function typedef name', async () => {
   const tree = parser.parse(`#define OP(x,y) Func
 typedef int OP(a+b, c*d)(void);
 typedef void NAME(alloc)(unsigned long);
+typedef int NAME(size_t)(int);
 typedef void *APIENTRY (*PFN)(void);`)!;
   try {
     const calls = tree.rootNode.descendantsOfType('call_expression');
-    expect(calls.map((node) => node.text)).toEqual(['OP(a+b, c*d)', 'NAME(alloc)']);
+    expect(calls.map((node) => node.text)).toEqual(['OP(a+b, c*d)', 'NAME(alloc)', 'NAME(size_t)']);
     expect(calls[0]?.childForFieldName('arguments')?.namedChildren.map((node) => node.text)).toEqual(['a+b', 'c*d']);
     expect(tree.rootNode.descendantsOfType('parenthesized_declarator')[0]?.text).toBe('(*PFN)');
   } finally {

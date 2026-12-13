@@ -367,6 +367,13 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [
+          $._declaration_modifiers,
+          $._marked_parameter_specifiers,
+          $._marked_parameter_abstract_specifiers,
+          $.type_descriptor,
+        ],
+        [$._macro_attribute_argument_list, $.parameter_list],
         [$._header_extra_token_keyword, $._annotation_type_specifier, $.type_specifier, $._visible_type_name],
         [$._annotation_type_specifier, $.type_specifier, $.expression, $._visible_type_name],
         [$._conditional_declaration_specifiers, $._typedef_specifiers],
@@ -845,12 +852,6 @@ module.exports = Object.assign(
           $._marked_parameter_specifiers,
           $._marked_parameter_abstract_specifiers,
           $.type_specifier,
-          $._macro_initialized_declaration,
-        ],
-        [
-          $._marked_parameter_specifiers,
-          $._marked_parameter_abstract_specifiers,
-          $.type_specifier,
           $._type_name_specifier,
           $._sized_type_name,
           $.sized_type_specifier,
@@ -890,37 +891,13 @@ module.exports = Object.assign(
           $._marked_parameter_specifiers,
           $._marked_parameter_abstract_specifiers,
         ],
-        [$._known_parameter_initial, $._declarator, $.macro_specifier],
-        [$._known_parameter_initial, $._declarator, $.attributed_declarator, $.macro_specifier],
-        [$._literal_parameter_attribute_name, $._known_post_type_name, $._declarator, $._later_macro_call_expression],
-        [$.parameter_list, $.argument_list],
         [
           $._marked_parameter_specifiers,
           $._marked_parameter_abstract_specifiers,
           $.type_specifier,
           $._type_name_specifier,
-        ],
-        [
-          $._marked_parameter_specifiers,
-          $._marked_parameter_abstract_specifiers,
-          $.type_specifier,
-          $._type_name_specifier,
-          $._explicit_macro_type_argument,
-        ],
-        [
-          $._marked_parameter_specifiers,
-          $._marked_parameter_abstract_specifiers,
-          $.type_specifier,
-          $._explicit_macro_type_argument,
         ],
         [$._parenthesized_type_specifier, $.type_specifier, $._sized_bit_int_type_name, $.sized_type_specifier],
-        [$._declaration_modifiers, $._explicit_macro_type_argument],
-        [
-          $._declaration_modifiers,
-          $._marked_parameter_specifiers,
-          $._marked_parameter_abstract_specifiers,
-          $._explicit_macro_type_argument,
-        ],
         [$.type_specifier, $.expression, $._typed_initialized_macro_call, $._empty_type_macro, $._macro_type_name],
         [
           $._header_keyword_evidence,
@@ -3699,7 +3676,11 @@ module.exports = Object.assign(
         _typedef_base: () => typedefBase(),
         _typedef_keyword: () => seq('typedef', typedefGap()),
         _typedef_annotation: ($) => choice($.macro_specifier, alias($._modifier_call, $.attribute_specifier)),
-        _modifier_call: ($) => seq(field('name', $.identifier), field('arguments', $.argument_list)),
+        _modifier_call: ($) =>
+          seq(
+            field('name', $.identifier),
+            field('arguments', alias($._macro_attribute_argument_list, $.argument_list))
+          ),
         _typedef_qualifier_name: ($) => field('name', $.identifier),
         _typedef_attribute: ($) => alias($._evidenced_attribute_call, $.attribute_specifier),
         _typedef_base_marker: ($) => seq(choice($.macro_specifier, $._typedef_attribute), typedefGap()),
@@ -4381,7 +4362,10 @@ module.exports = Object.assign(
         _typedef_name_call: ($) =>
           prec.dynamic(
             PREC.PAREN_DECLARATOR - 1,
-            seq(field('function', $.identifier), field('arguments', $.argument_list))
+            seq(
+              field('function', $.identifier),
+              field('arguments', alias($._macro_attribute_argument_list, $.argument_list))
+            )
           ),
         _type_suffix_operand: ($) =>
           choice(
