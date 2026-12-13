@@ -19889,36 +19889,59 @@
         "type": "SEQ",
         "members": [
           {
-            "type": "SEQ",
+            "type": "CHOICE",
             "members": [
               {
-                "type": "CHOICE",
+                "type": "SEQ",
                 "members": [
                   {
-                    "type": "SEQ",
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_non_macro_declaration_modifiers"
+                    }
+                  },
+                  {
+                    "type": "CHOICE",
                     "members": [
                       {
-                        "type": "REPEAT",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_non_macro_declaration_modifiers"
-                        }
-                      },
-                      {
                         "type": "SYMBOL",
-                        "name": "_typedef_attribute"
+                        "name": "_function_attribute_start"
                       },
                       {
-                        "type": "REPEAT",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_typedef_gap_item"
-                        }
+                        "type": "BLANK"
                       }
                     ]
                   },
                   {
-                    "type": "BLANK"
+                    "type": "SYMBOL",
+                    "name": "_typedef_attribute"
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_typedef_gap_item"
+                    }
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_typedef_annotation"
+                        },
+                        {
+                          "type": "REPEAT",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_typedef_gap_item"
+                          }
+                        }
+                      ]
+                    }
                   }
                 ]
               },
@@ -21843,6 +21866,31 @@
       "named": true,
       "value": "attribute_specifier"
     },
+    "_typedef_base_marker": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "macro_specifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_typedef_attribute"
+            }
+          ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_typedef_gap_item"
+          }
+        }
+      ]
+    },
     "_typedef_marker": {
       "type": "SEQ",
       "members": [
@@ -22054,29 +22102,8 @@
                             "name": "_typedef_size"
                           },
                           {
-                            "type": "SEQ",
-                            "members": [
-                              {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "macro_specifier"
-                                  },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "_typedef_attribute"
-                                  }
-                                ]
-                              },
-                              {
-                                "type": "REPEAT",
-                                "content": {
-                                  "type": "SYMBOL",
-                                  "name": "_typedef_gap_item"
-                                }
-                              }
-                            ]
+                            "type": "SYMBOL",
+                            "name": "_typedef_base_marker"
                           }
                         ]
                       }
@@ -22104,29 +22131,8 @@
                             "name": "_typedef_size"
                           },
                           {
-                            "type": "SEQ",
-                            "members": [
-                              {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "macro_specifier"
-                                  },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "_typedef_attribute"
-                                  }
-                                ]
-                              },
-                              {
-                                "type": "REPEAT",
-                                "content": {
-                                  "type": "SYMBOL",
-                                  "name": "_typedef_gap_item"
-                                }
-                              }
-                            ]
+                            "type": "SYMBOL",
+                            "name": "_typedef_base_marker"
                           }
                         ]
                       }
@@ -22145,29 +22151,8 @@
                             "name": "_typedef_size"
                           },
                           {
-                            "type": "SEQ",
-                            "members": [
-                              {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "macro_specifier"
-                                  },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "_typedef_attribute"
-                                  }
-                                ]
-                              },
-                              {
-                                "type": "REPEAT",
-                                "content": {
-                                  "type": "SYMBOL",
-                                  "name": "_typedef_gap_item"
-                                }
-                              }
-                            ]
+                            "type": "SYMBOL",
+                            "name": "_typedef_base_marker"
                           }
                         ]
                       }
@@ -22195,29 +22180,8 @@
                             "name": "_typedef_size"
                           },
                           {
-                            "type": "SEQ",
-                            "members": [
-                              {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "macro_specifier"
-                                  },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "_typedef_attribute"
-                                  }
-                                ]
-                              },
-                              {
-                                "type": "REPEAT",
-                                "content": {
-                                  "type": "SYMBOL",
-                                  "name": "_typedef_gap_item"
-                                }
-                              }
-                            ]
+                            "type": "SYMBOL",
+                            "name": "_typedef_base_marker"
                           }
                         ]
                       }
@@ -22288,8 +22252,20 @@
                     {
                       "type": "REPEAT",
                       "content": {
-                        "type": "SYMBOL",
-                        "name": "_typedef_marker"
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "_typedef_annotation"
+                          },
+                          {
+                            "type": "REPEAT",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_typedef_gap_item"
+                            }
+                          }
+                        ]
                       }
                     },
                     {
@@ -22496,8 +22472,20 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "SYMBOL",
-                "name": "_typedef_marker"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_typedef_annotation"
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_typedef_gap_item"
+                    }
+                  }
+                ]
               }
             },
             {
@@ -51696,6 +51684,10 @@
   ],
   "conflicts": [
     [
+      "_typedef_annotation",
+      "_typedef_specifiers"
+    ],
+    [
       "_evidenced_attribute_specs",
       "_guarded_type_specifiers"
     ],
@@ -52196,10 +52188,6 @@
       "type_specifier",
       "expression",
       "_macro_type_name"
-    ],
-    [
-      "type_definition",
-      "_typedef_gap_item"
     ],
     [
       "_literal_attribute_name",
@@ -53144,9 +53132,6 @@
     [
       "_pre_typedef_type",
       "macro_specifier"
-    ],
-    [
-      "_typedef_marker"
     ],
     [
       "_typedef_specifiers"

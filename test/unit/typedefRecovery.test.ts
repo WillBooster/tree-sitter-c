@@ -224,7 +224,7 @@ test('distinguishes functions from typedefs after qualified attribute calls', as
   const tree = parser.parse(`#define ATTR(x) __attribute__((x))
 #define MARK __attribute__((unused))
 #define ALIGNED(x) __attribute__((aligned(x)))
-const ATTR(unused) int volatile typedef *Pointer;
+const ATTR(unused) volatile ALIGNED(8) int typedef *Pointer;
 const ATTR(unused) NONNULL(1) int first(T a) { return 1; }
 int y1 = h();
 const MARK ALIGNED(8) int second(void) { return first(0); }
@@ -235,6 +235,7 @@ __declspec(noinline) ALIGN_FROM_HEADER(8) int fourth(void) { return third(); }`)
     const definition = tree.rootNode.descendantsOfType('type_definition')[0]!;
     expect(definition.childForFieldName('type')?.text).toBe('int');
     expect(definition.childForFieldName('declarator')?.text).toBe('*Pointer');
+    expect(definition.descendantsOfType('argument_list').map((node) => node.text)).toEqual(['(unused)', '(8)']);
     const functions = tree.rootNode.descendantsOfType('function_definition');
     expect(functions.map((node) => node.childForFieldName('body')?.text)).toEqual([
       '{ return 1; }',

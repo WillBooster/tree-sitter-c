@@ -412,6 +412,7 @@ export type GrammarRuleName =
   | '_typedef_annotation'
   | '_typedef_attribute'
   | '_typedef_base'
+  | '_typedef_base_marker'
   | '_typedef_branch_item'
   | '_typedef_continuation'
   | '_typedef_gap_item'

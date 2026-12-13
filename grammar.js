@@ -367,6 +367,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$._typedef_annotation, $._typedef_specifiers],
         [$._evidenced_attribute_specs, $._guarded_type_specifiers],
         [$._braced_leading_macro_attribute_specifier, $._macro_attribute_suffix],
         [$._macro_attribute_specifier, $._braced_leading_macro_attribute_specifier, $._macro_attribute_suffix],
@@ -808,7 +809,6 @@ module.exports = Object.assign(
           $.expression,
           $._macro_type_name,
         ],
-        [$.type_definition, $._typedef_gap_item],
         [
           $._literal_attribute_name,
           $._table_marker_name,
@@ -1336,7 +1336,6 @@ module.exports = Object.assign(
         [$._typedef_specifiers, $.storage_class_specifier, $.type_specifier, $.expression],
         [$._header_extra_token_keyword, $._pre_typedef_type],
         [$._pre_typedef_type, $.macro_specifier],
-        [$._typedef_marker],
         [$._typedef_specifiers],
         [$._typedef_specifiers, $.macro_type_specifier],
         [$._typedef_specifiers, $.macro_specifier],
@@ -3692,6 +3691,7 @@ module.exports = Object.assign(
           choice($.macro_specifier, $._typedef_attribute, alias($._visible_annotation_call, $.call_expression)),
         _typedef_qualifier_name: ($) => field('name', $.identifier),
         _typedef_attribute: ($) => alias($._evidenced_attribute_call, $.attribute_specifier),
+        _typedef_base_marker: ($) => seq(choice($.macro_specifier, $._typedef_attribute), typedefGap()),
         _typedef_marker: ($) => seq($._typedef_annotation, typedefGap()),
         _typedef_size: () => seq(typedefSize(), typedefGap()),
         _all_typedef_specifiers: ($) =>
@@ -3725,9 +3725,9 @@ module.exports = Object.assign(
         _typedef_specifiers: ($) => {
           const gap = typedefGap();
           const size = $._typedef_size;
-          const markers = repeat($._typedef_marker);
+          const markers = repeat(seq($._typedef_annotation, gap));
           const sizesAndMarkers = repeat(choice($._typedef_marker, size));
-          const modifiers = repeat(choice(size, seq(choice($.macro_specifier, $._typedef_attribute), gap)));
+          const modifiers = repeat(choice(size, $._typedef_base_marker));
           const base = seq($._typedef_base, gap);
           const keyword = $._typedef_keyword;
           const leadingKeyword = seq(optional($.macro_specifier), keyword);
@@ -6584,13 +6584,19 @@ function initDeclaratorRule($, declaratorField) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_non_macro_declaration_modifiers' | '_typedef_attribute' | 'macro_specifier' | '_typedef_modifier' | '_all_typedef_specifiers' | '_typedef_specifiers' | '_type_definition_declarators'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_non_macro_declaration_modifiers' | '_typedef_attribute' | '_typedef_annotation' | 'macro_specifier' | '_typedef_modifier' | '_all_typedef_specifiers' | '_typedef_specifiers' | '_type_definition_declarators'>} $
  * @param {boolean} allowBareMarkedType
  */
 function typeDefinitionRule($, allowBareMarkedType) {
   const prefix = allowBareMarkedType
-    ? seq(
-        optional(seq(repeat($._non_macro_declaration_modifiers), $._typedef_attribute, typedefGap())),
+    ? choice(
+        seq(
+          repeat($._non_macro_declaration_modifiers),
+          optional(sym('_function_attribute_start')),
+          $._typedef_attribute,
+          typedefGap(),
+          repeat(seq($._typedef_annotation, typedefGap()))
+        ),
         repeat(seq(choice($.macro_specifier, $._typedef_modifier), typedefGap()))
       )
     : optional(seq($._typedef_modifier, typedefGap()));
