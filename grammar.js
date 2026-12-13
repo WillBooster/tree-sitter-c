@@ -367,6 +367,24 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [
+          $._parenthesized_type_specifier,
+          $.type_specifier,
+          $._type_name_specifier,
+          $._sized_bit_int_type_name,
+          $.sized_type_specifier,
+        ],
+        [$._parenthesized_type_specifier, $.type_specifier, $._type_name_specifier],
+        [$._annotation_type_specifier, $._explicit_macro_type_argument],
+        [$._parenthesized_type_specifier, $._type_name_specifier],
+        [$._annotation_type_specifier, $._typedef_base],
+        [$._annotation_type_specifier, $._known_annotation_type_specifier],
+        [$._parenthesized_type_specifier, $.sized_type_specifier],
+        [$._parenthesized_type_specifier, $.type_specifier, $.sized_type_specifier],
+        [$._parenthesized_type_specifier, $.type_specifier],
+        [$._evidenced_attribute_specs, $._evidenced_attribute_declarator, $._typedef_base],
+        [$._evidenced_attribute_specs, $._annotation_type_specifier, $._typedef_base],
+        [$._evidenced_attribute_specs, $._annotation_type_specifier],
         [$._typedef_macro_type, $.type_specifier],
         [$._typedef_macro_type, $._guarded_macro_type_specifier, $.type_specifier],
         [
@@ -922,13 +940,6 @@ module.exports = Object.assign(
           sym('sized_type_specifier'),
         ],
         [sym('_sized_bit_int_type_name'), sym('sized_type_specifier')],
-        [
-          sym('_annotation_type_specifier'),
-          sym('type_specifier'),
-          sym('_type_name_specifier'),
-          sym('_sized_bit_int_type_name'),
-          sym('sized_type_specifier'),
-        ],
         [sym('_sized_type_name'), sym('_sized_bit_int_type_name'), sym('sized_type_specifier')],
         [sym('_type_name_specifier'), sym('_sized_bit_int_type_name'), sym('sized_type_specifier')],
         [sym('_header_extra_token_keyword'), sym('_sized_bit_int_type_name'), sym('sized_type_specifier')],
@@ -3514,6 +3525,7 @@ module.exports = Object.assign(
             ...conditionalForms('typedef')
           ),
         _pre_typedef_type: ($) => $._type_identifier,
+        _parenthesized_type_specifier: () => choice(...parenthesizedTypeSpecifiers()),
         _typedef_base: () => typedefBase(),
         _typedef_keyword: () => seq('typedef', typedefGap()),
         _typedef_annotation: ($) =>
@@ -3564,6 +3576,7 @@ module.exports = Object.assign(
           const size = $._typedef_size;
           const markers = repeat($._typedef_marker);
           const sizesAndMarkers = repeat(choice($._typedef_marker, size));
+          const modifiers = repeat(choice(size, seq($._typedef_known_marker, gap)));
           const base = seq($._typedef_base, gap);
           const keyword = $._typedef_keyword;
           const leadingKeyword = seq(optional($.macro_specifier), keyword);
@@ -3574,9 +3587,9 @@ module.exports = Object.assign(
           return choice(
             seq(
               choice(
-                seq(base, repeat(choice(size, seq($._typedef_known_marker, gap))), keyword),
-                seq(size, sizesAndMarkers, continuation, sizesAndMarkers, keyword),
-                seq(size, sizesAndMarkers, keyword, optional(seq(sizesAndMarkers, continuation))),
+                seq(base, modifiers, keyword),
+                seq(size, modifiers, continuation, modifiers, keyword),
+                seq(size, modifiers, keyword, optional(seq(sizesAndMarkers, continuation))),
                 seq(leadingKeyword, markers, choice(base, seq(size, optional(seq(sizesAndMarkers, continuation)))))
               ),
               sizesAndMarkers
@@ -4478,7 +4491,7 @@ module.exports = Object.assign(
         _type_name_specifier: ($) =>
           choice(typeSpecifier($, $._sized_type_name), alias($._sized_bit_int_type_name, $.sized_type_specifier)),
 
-        _non_identifier_type_specifier: ($) => nonIdentifierTypeSpecifier($.sized_type_specifier),
+        _non_identifier_type_specifier: ($) => choice(...unsizedTypes(), $.sized_type_specifier),
 
         _sized_type_name: ($) => sizedTypeSpecifier($.primitive_type, $._sized_type_identifier, false),
 
@@ -6642,19 +6655,24 @@ function typeSpecifier($, sized) {
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} sized
  */
 function nonIdentifierTypeSpecifier(sized) {
-  return choice(...unsizedTypes(), alias(sized, sym('sized_type_specifier')));
+  return choice(
+    ...parenthesizedTypeSpecifiers(),
+    sym('primitive_type'),
+    ...taggedTypes(),
+    alias(sized, sym('sized_type_specifier'))
+  );
 }
 
 function unsizedTypes() {
-  return [
-    'struct_specifier',
-    'union_specifier',
-    'enum_specifier',
-    'typeof_specifier',
-    'bit_int_specifier',
-    'atomic_type_specifier',
-    'primitive_type',
-  ].map((name) => sym(name));
+  return [sym('_parenthesized_type_specifier'), ...taggedTypes(), sym('primitive_type')];
+}
+
+function taggedTypes() {
+  return [sym('enum_specifier'), sym('union_specifier'), sym('struct_specifier')];
+}
+
+function parenthesizedTypeSpecifiers() {
+  return ['typeof_specifier', 'bit_int_specifier', 'atomic_type_specifier'].map((name) => sym(name));
 }
 
 /**

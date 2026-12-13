@@ -56,6 +56,7 @@ for (const keyword of declarationModifiers) objectPrefixKeywords.add(keyword);
 const typePrefixModifiers = new Set(declarationModifiers);
 collectKeywords(grammar.rules.storage_class_specifier, typePrefixModifiers);
 collectTypeKeywords(grammar.rules._non_identifier_type_specifier, typeKeywords);
+collectTypeKeywords(grammar.rules._parenthesized_type_specifier, typeKeywords);
 /** @type {Set<string>} */
 const typeQualifiers = new Set();
 collectKeywords(grammar.rules.type_qualifier, typeQualifiers);
