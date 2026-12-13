@@ -367,6 +367,25 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$.type_specifier, $.expression, $._typed_initialized_macro_call, $._empty_type_macro, $._macro_type_name],
+        [
+          $._header_keyword_evidence,
+          $._header_bracket_base,
+          $._visible_terminated_name,
+          $.type_specifier,
+          $.expression,
+          $._typed_initialized_macro_call,
+          $._empty_type_macro,
+          $._macro_type_name,
+        ],
+        [
+          $._visible_terminated_name,
+          $.type_specifier,
+          $.expression,
+          $._typed_initialized_macro_call,
+          $._empty_type_macro,
+          $._macro_type_name,
+        ],
         [
           $._parenthesized_type_specifier,
           $.type_specifier,
@@ -467,7 +486,6 @@ module.exports = Object.assign(
         ],
         [$._table_marker_name, $.macro_specifier],
         [$._table_marker_name, $.type_specifier, $.macro_specifier],
-        [$._typedef_annotation, $._prefixed_typedef_specifiers],
         [$._table_marker_name, $._pre_typedef_type, $._visible_type_name, $.macro_specifier],
         [$._pre_typedef_type, $.type_specifier, $._visible_type_name, $.macro_specifier],
         [
@@ -860,25 +878,6 @@ module.exports = Object.assign(
         [$._typedef_gap_item, $._typedef_specifiers],
         [$._header_invocation_successor],
         [$._evidenced_attribute_specs, $._typedef_attribute],
-        [
-          $._literal_attribute_name,
-          $.type_specifier,
-          $.expression,
-          $._typed_initialized_macro_call,
-          $._empty_type_macro,
-          $._macro_type_name,
-        ],
-        [
-          $._literal_attribute_name,
-          $._header_keyword_evidence,
-          $._header_bracket_base,
-          $._visible_terminated_name,
-          $.type_specifier,
-          $.expression,
-          $._typed_initialized_macro_call,
-          $._empty_type_macro,
-          $._macro_type_name,
-        ],
         [$._literal_attribute_name, $.type_specifier, $.expression, $._macro_type_name],
         [
           $._literal_attribute_name,
@@ -3545,7 +3544,7 @@ module.exports = Object.assign(
         _typedef_size: () => seq(typedefSize(), typedefGap()),
         _prefixed_typedef_specifiers: ($) =>
           seq(
-            choice($._typedef_modifier, $._typedef_attribute, ...conditionalForms('typedef_prefix')),
+            choice($._typedef_modifier, ...conditionalForms('typedef_prefix')),
             typedefGap(),
             repeat($._typedef_marker),
             $._all_typedef_specifiers

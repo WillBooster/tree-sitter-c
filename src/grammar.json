@@ -22238,10 +22238,6 @@
               "name": "_typedef_modifier"
             },
             {
-              "type": "SYMBOL",
-              "name": "_typedef_attribute"
-            },
-            {
               "type": "ALIAS",
               "content": {
                 "type": "SYMBOL",
@@ -52137,6 +52133,31 @@
   ],
   "conflicts": [
     [
+      "type_specifier",
+      "expression",
+      "_typed_initialized_macro_call",
+      "_empty_type_macro",
+      "_macro_type_name"
+    ],
+    [
+      "_header_keyword_evidence",
+      "_header_bracket_base",
+      "_visible_terminated_name",
+      "type_specifier",
+      "expression",
+      "_typed_initialized_macro_call",
+      "_empty_type_macro",
+      "_macro_type_name"
+    ],
+    [
+      "_visible_terminated_name",
+      "type_specifier",
+      "expression",
+      "_typed_initialized_macro_call",
+      "_empty_type_macro",
+      "_macro_type_name"
+    ],
+    [
       "_parenthesized_type_specifier",
       "type_specifier",
       "_type_name_specifier",
@@ -52333,10 +52354,6 @@
       "_table_marker_name",
       "type_specifier",
       "macro_specifier"
-    ],
-    [
-      "_typedef_annotation",
-      "_prefixed_typedef_specifiers"
     ],
     [
       "_table_marker_name",
@@ -52929,25 +52946,6 @@
     [
       "_evidenced_attribute_specs",
       "_typedef_attribute"
-    ],
-    [
-      "_literal_attribute_name",
-      "type_specifier",
-      "expression",
-      "_typed_initialized_macro_call",
-      "_empty_type_macro",
-      "_macro_type_name"
-    ],
-    [
-      "_literal_attribute_name",
-      "_header_keyword_evidence",
-      "_header_bracket_base",
-      "_visible_terminated_name",
-      "type_specifier",
-      "expression",
-      "_typed_initialized_macro_call",
-      "_empty_type_macro",
-      "_macro_type_name"
     ],
     [
       "_literal_attribute_name",
