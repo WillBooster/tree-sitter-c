@@ -7,7 +7,7 @@ typedef struct {
     DirectiveSpan marker;
     int32_t first;
     uint32_t start;
-    bool words;
+    bool words, call;
 } HeaderLine;
 
 typedef struct {
@@ -43,11 +43,13 @@ static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, DirectiveSpan 
 
 // A group can supply only the declarators after lines of declaration specifiers, so each group keeps the start of the
 // run of lines of words that directly precedes it, plus one, and a group that a shared body confirms publishes that
-// start in `declarators`.
+// start in `declarators`. Only a group whose every branch starts with a call-shaped line can supply declarators, unlike
+// an initializer target such as `NAME =` or a base clause such as `: public Base` before a body.
 typedef struct {
     DirectiveSpans open, prefixes;
     DirectiveSpans *groups, *declarators;
     uint32_t closed, last_code_end, directive_end, prefix;
+    bool branch_started, branch_first_line;
 } SignatureGroups;
 
 static bool scan_signature_attribute(TSLexer *lexer) {
@@ -75,12 +77,12 @@ static void record_signature_directive(SignatureGroups *index, TSLexer *lexer) {
         directive_spans_push(&index->prefixes, index->prefix, index->prefix);
         directive_spans_push(&index->open, index->groups->count, index->closed);
         index->closed = 0;
+        index->branch_started = false;
     } else if (strcmp(word, "else") == 0 || strncmp(word, "elif", 4) == 0) {
         index->closed = 0;
+        index->branch_started = false;
     }
 }
-
-static void drop_open_signature_prefixes(SignatureGroups *index);
 
 static bool record_signature_group(SignatureGroups *index, EmptyDirectives *directives, TSLexer *lexer, int32_t first) {
     TSLexerPosition position;
@@ -101,41 +103,46 @@ static bool record_signature_group(SignatureGroups *index, EmptyDirectives *dire
         if (prefix && (!declarators->count || declarators->items[declarators->count - 1].end < prefix))
             directive_spans_push(declarators, prefix - 1, prefix);
     }
-    if (!preproc_word(first, false)) drop_open_signature_prefixes(index);
+    index->branch_first_line = index->open.count && !index->branch_started;
+    index->branch_started = true;
     index->last_code_end = position.bytes + 1;
     index->closed = 0;
     return false;
 }
 
-// Only a group whose branches start each code line with a word can supply declarators alone, unlike a base clause
-// such as `: public Base` between a struct header and its body.
-static void drop_open_signature_prefixes(SignatureGroups *index) {
-    if (index->prefixes.failed) return;
-    for (uint32_t i = 0; i < index->open.count; i++) index->prefixes.items[index->open.items[i].start - 1].start = 0;
-}
+static bool start_table_line(TSLexer *lexer, HeaderLine *line, SignatureGroups *index, EmptyDirectives *directives, bool *after_word);
 
 static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *line, SignatureGroups *index, EmptyDirectives *directives) {
     for (;;) {
         if (!scan_pragma_line_spacing(lexer)) return false;
         int32_t c = lexer->lookahead;
         if (c == '\n' || c == '\r' || pragma_eof(lexer)) return true;
-        bool first = !line->first;
-        if (first) {
-            line->first = c;
-            TSLexerPosition start;
-            lexer->get_position(lexer, &start);
-            line->start = start.bytes;
-            if (!index->open.failed && !index->groups->failed && record_signature_group(index, directives, lexer, c)) {
-                line->first = 0;
-                continue;
-            }
-        }
+        bool first = !line->first, after_word = false;
+        if (first && start_table_line(lexer, line, index, directives, &after_word)) continue;
         bool words;
         if (!scan_table_call(rows, lexer, &line->marker, &words)) {
-            line->words = first && words;
+            line->words = first && (words || after_word);
             return false;
         }
+        if (first) line->call = true;
     }
+}
+
+// Returns true when the line start was recorded as a signature-group line, so the line must start again.
+static bool start_table_line(TSLexer *lexer, HeaderLine *line, SignatureGroups *index, EmptyDirectives *directives, bool *after_word) {
+    int32_t c = lexer->lookahead;
+    line->first = c;
+    TSLexerPosition start, after;
+    lexer->get_position(lexer, &start);
+    line->start = start.bytes;
+    if (!index->open.failed && !index->groups->failed && record_signature_group(index, directives, lexer, c)) {
+        line->first = 0;
+        return true;
+    }
+    // A failed attribute check can consume the first word of the line.
+    lexer->get_position(lexer, &after);
+    *after_word = after.bytes > start.bytes && preproc_word(c, false);
+    return false;
 }
 
 static void record_annotation_line(HeaderAnnotations *run, const HeaderLine *line, bool complete, uint32_t calls) {
@@ -151,6 +158,9 @@ static void record_annotation_line(HeaderAnnotations *run, const HeaderLine *lin
 }
 
 static void record_signature_prefix(SignatureGroups *index, const HeaderLine *line) {
+    if (index->branch_first_line && !line->call && !index->prefixes.failed)
+        for (uint32_t i = 0; i < index->open.count; i++) index->prefixes.items[index->open.items[i].start - 1].start = 0;
+    index->branch_first_line = false;
     if (line->first == '#') return;
     if (!line->words) index->prefix = 0;
     else if (!index->prefix) index->prefix = line->start + 1;
@@ -158,7 +168,10 @@ static void record_signature_prefix(SignatureGroups *index, const HeaderLine *li
 
 static void skip_table_line(TSLexer *lexer, HeaderLine *line) {
     while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !pragma_eof(lexer)) {
-        if (!preproc_word(lexer->lookahead, true) && !directive_horizontal(lexer->lookahead)) line->words = false;
+        if (line->words && !preproc_word(lexer->lookahead, true) && !directive_horizontal(lexer->lookahead)) {
+            line->call = lexer->lookahead == '(';
+            line->words = false;
+        }
         lexer->advance(lexer, false);
     }
 }
