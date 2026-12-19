@@ -4387,6 +4387,10 @@
           "named": true
         },
         {
+          "type": "conditional_body_open",
+          "named": true
+        },
+        {
           "type": "declaration",
           "named": true
         },
@@ -4599,6 +4603,10 @@
           "named": true
         },
         {
+          "type": "conditional_body_open",
+          "named": true
+        },
+        {
           "type": "declaration",
           "named": true
         },
@@ -4780,6 +4788,10 @@
         },
         {
           "type": "attribute_specifier",
+          "named": true
+        },
+        {
+          "type": "conditional_body_open",
           "named": true
         },
         {
@@ -5077,6 +5089,10 @@
           "named": true
         },
         {
+          "type": "conditional_body_open",
+          "named": true
+        },
+        {
           "type": "declaration",
           "named": true
         },
@@ -5286,6 +5302,10 @@
         },
         {
           "type": "attribute_specifier",
+          "named": true
+        },
+        {
+          "type": "conditional_body_open",
           "named": true
         },
         {
@@ -6997,6 +7017,10 @@
     "type": "comment",
     "named": true,
     "extra": true
+  },
+  {
+    "type": "conditional_body_open",
+    "named": true
   },
   {
     "type": "const",

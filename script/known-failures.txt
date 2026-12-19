@@ -1,3 +1,4 @@
+examples/charm/charm/core/benchmark/benchmarkmodule.c
 examples/cpython/Modules/readline.c
 examples/curl/docs/examples/log_failed_transfers.c
 examples/curl/docs/examples/multi-formadd.c
@@ -187,6 +188,7 @@ examples/curl/tests/unit/unit3303.c
 examples/curl/tests/unit/unit3304.c
 examples/curl/tests/unit/unit3306.c
 examples/curl/tests/unit/unit3400.c
+examples/gempak/gempak/source/programs/upc/ldmlog/ulog.c
 examples/git/advice.c
 examples/git/apply.c
 examples/git/attr.c
@@ -270,6 +272,7 @@ examples/git/upload-pack.c
 examples/git/utf8.c
 examples/git/wt-status.c
 examples/git/xdiff/xdiff.h
+examples/jq/src/main.c
 examples/libuv/include/uv.h
 examples/libuv/src/threadpool.c
 examples/libuv/src/unix/async.c

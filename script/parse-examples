@@ -109,6 +109,24 @@ pids+=($!)
 clone openbsd https://github.com/openbsd/src 9ab99c05688d3f94d24cf4e0ea5e2d6c02eceaaf \
   '/gnu/usr.bin/binutils/bfd/coff-i386.c' & # GPL-2.0-or-later
 pids+=($!)
+clone zstd https://github.com/facebook/zstd f8745da6ff1ad1e7bab384bd1f9d742439278e99 '/lib/dictBuilder/cover.c' & # BSD-3-Clause
+pids+=($!)
+clone cpm86-cmdtools https://github.com/tsupplis/cpm86-cmdtools 3fd6b773b27c2de6d5e40218ad857cf72761815e '/bin2asm.c' & # LGPL-2.1
+pids+=($!)
+clone gempak https://github.com/Unidata/gempak 3407da92f35accf276393cf4f15a90dfe6979fca '/gempak/source/programs/upc/ldmlog/ulog.c' & # BSD-3-Clause
+pids+=($!)
+clone pico-keys-sdk https://github.com/polhenarejos/pico-keys-sdk c9a722795cc8ded53738fd5a7d2a854c4d2d7e48 '/src/main.c' & # AGPL-3.0
+pids+=($!)
+clone charm https://github.com/JHUISI/charm bf613cc70f9d371d13be5c1f7eb6da34583a0b5a '/charm/core/benchmark/benchmarkmodule.c' & # LGPL-3.0
+pids+=($!)
+clone jq https://github.com/jqlang/jq dd3604ae37f8c0790590aa6c61feefb447ee15a5 '/src/main.c' & # MIT
+pids+=($!)
+clone openmpt https://github.com/OpenMPT/openmpt e5624a9f26a868283e28fb4ce2cc4986123b51ab '/examples/libopenmpt_example_c.c' & # BSD-3-Clause
+pids+=($!)
+clone reactos https://github.com/reactos/reactos 5bb68edce565fb7314bfbd08678eb4e489e279de '/dll/win32/jscript/global.c' & # LGPL-2.1-or-later
+pids+=($!)
+clone netdata https://github.com/netdata/netdata 4ca8ebf9c40a2e36b42b0255269a2a97948c752b '/src/database/rrddim-collection.c' & # GPL-3.0-or-later
+pids+=($!)
 for pid in "${pids[@]}"; do
   wait "$pid"
 done

@@ -329,7 +329,10 @@ module.exports = Object.assign(
             close: ['}', '_scoped_conditional_body'],
             transparentIn: ['enumerator_list', 'field_declaration_list'],
           },
-          { open: '_conditional_signatures_start', owner: '_shared_signature_definition' },
+          {
+            open: ['_conditional_signatures_start', '_braced_signatures_start'],
+            owner: '_shared_signature_definition',
+          },
           { open: '_old_style_declarations_start', owner: '_implicit_old_style_body' },
           { open: '_typed_old_style_declarations_start', owner: '_typed_old_style_body' },
           { open: 'for', owner: 'for_statement' },
@@ -2255,6 +2258,8 @@ module.exports = Object.assign(
         sym('_table_rows_context'),
         sym('_conditional_body_start'),
         sym('_conditional_signatures_start'),
+        sym('_braced_signatures_start'),
+        sym('conditional_body_open'),
         sym('_macro_words_open'),
         sym('_shared_parameters_start'),
         sym('_word_macro_context'),
@@ -3230,7 +3235,7 @@ module.exports = Object.assign(
 
         function_definition: ($) =>
           choice(
-            sym('_shared_signature_definition'),
+            seq(repeat($._declaration_modifiers), sym('_shared_signature_definition')),
             seq(
               $._braced_declaration_specifiers,
               field('declarator', $._declaration_declarator),
@@ -5337,15 +5342,44 @@ module.exports = Object.assign(
           0,
           'required'
         ),
-        _shared_signature_definition: ($) =>
-          seq(
-            sym('_conditional_signatures_start'),
-            choice(
-              ...conditionalForms('function_signature'),
-              seq($._braced_declaration_specifiers, sym('_shared_return_declarator'))
+        ...preprocIf(
+          '_in_open_signature',
+          () =>
+            seq(
+              repeat(
+                choice(
+                  sym('_nonconditional_directive'),
+                  sym('declaration'),
+                  ...conditionalForms('header'),
+                  alias(sym('_branch_function'), sym('function_definition'))
+                )
+              ),
+              choice(
+                seq(alias(sym('_conditional_function_signature'), sym('declaration')), sym('conditional_body_open')),
+                seq(sym('_braced_signatures_start'), choice(...conditionalForms('open_signature')))
+              )
             ),
-            sym('_shared_signature_body')
+          0,
+          'required'
+        ),
+        _branch_function: ($) => seq(sym('_conditional_function_signature'), field('body', $.compound_statement)),
+        _shared_signature_definition: ($) =>
+          choice(
+            seq(
+              sym('_braced_signatures_start'),
+              choice(...conditionalForms('open_signature')),
+              field('body', alias(sym('_shared_block_tail'), $.compound_statement))
+            ),
+            seq(
+              sym('_conditional_signatures_start'),
+              choice(
+                ...conditionalForms('function_signature'),
+                seq($._braced_declaration_specifiers, sym('_shared_return_declarator'))
+              ),
+              sym('_shared_signature_body')
+            )
           ),
+        _shared_block_tail: ($) => seq(repeat($._block_item), '}'),
         _shared_return_declarator: ($) =>
           choice(
             ...conditionalForms('function_declarator'),
