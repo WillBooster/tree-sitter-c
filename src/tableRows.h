@@ -46,9 +46,8 @@ static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, DirectiveSpan 
 // start in `declarators` when the first code line of each of its branches is call-shaped, such as `name(`.
 typedef struct {
     DirectiveSpans open, prefixes;
-    DirectiveSpans *groups, *declarators;
+    DirectiveSpans *groups, *declarators, *braced;
     uint32_t closed, last_code_end, directive_end, prefix;
-    uint32_t braced_group;
     bool branch_started, branch_first_line, after_parameters, opens_body;
 } SignatureGroups;
 
@@ -72,18 +71,20 @@ static void record_signature_directive(SignatureGroups *index, TSLexer *lexer) {
     if (strcmp(word, "endif") == 0 && index->open.count) {
         DirectiveSpan frame = index->open.items[--index->open.count];
         DirectiveSpan *group = &index->groups->items[frame.start - 1];
-        if (index->braced_group == frame.start && index->opens_body) group->end = group->start + 1;
-        index->braced_group = 0;
+        if (index->opens_body && !index->prefixes.failed && index->prefixes.items[frame.start - 1].end && !index->braced->failed)
+            index->braced->items[frame.start - 1].end = group->start + 1;
         index->closed = index->last_code_end > group->start ? frame.start : frame.end;
     } else if (strcmp(word, "if") == 0 || strcmp(word, "ifdef") == 0 || strcmp(word, "ifndef") == 0) {
         directive_spans_push(index->groups, start.bytes, start.bytes);
-        directive_spans_push(&index->prefixes, index->prefix, index->prefix);
+        // Each group pairs its specifier prefix with whether all earlier alternatives ended in a body opener.
+        directive_spans_push(&index->prefixes, index->prefix, 1);
         directive_spans_push(&index->open, index->groups->count, index->closed);
-        index->braced_group = index->groups->count;
+        directive_spans_push(index->braced, start.bytes, start.bytes);
         index->closed = 0;
         index->branch_started = false;
     } else if (strcmp(word, "else") == 0 || strncmp(word, "elif", 4) == 0) {
-        if (!index->opens_body) index->braced_group = 0;
+        if (index->open.count && !index->opens_body && !index->prefixes.failed)
+            index->prefixes.items[index->open.items[index->open.count - 1].start - 1].end = 0;
         index->closed = 0;
         index->branch_started = false;
     }
@@ -169,7 +170,7 @@ static void record_signature_prefix(SignatureGroups *index, const HeaderLine *li
 
 static void skip_table_line(TSLexer *lexer, HeaderLine *line, SignatureGroups *index) {
     while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !pragma_eof(lexer)) {
-        if (index->braced_group && line->first != '#' && !directive_horizontal(lexer->lookahead)) {
+        if (index->open.count && line->first != '#' && !directive_horizontal(lexer->lookahead)) {
             index->opens_body = index->after_parameters && lexer->lookahead == '{';
             index->after_parameters = lexer->lookahead == ')' || lexer->lookahead == ';';
         }
@@ -189,8 +190,7 @@ static void skip_line_terminator(TSLexer *lexer) {
     if (carriage_return && lexer->lookahead == '\n') lexer->advance(lexer, false);
 }
 
-static void collect_table_rows(DirectiveSpans *rows, DirectiveSpans *markers, DirectiveSpans *groups, DirectiveSpans *declarators, EmptyDirectives *directives, TSLexer *lexer) {
-    SignatureGroups index = {.groups = groups, .declarators = declarators};
+static void collect_table_rows(DirectiveSpans *rows, DirectiveSpans *markers, SignatureGroups index, EmptyDirectives *directives, TSLexer *lexer) {
     HeaderAnnotations annotations = {.markers = markers};
     // A return-type macro and a function declarator can occupy the last two rows before a body.
     uint32_t confirmed = 0, previous_start = 0;

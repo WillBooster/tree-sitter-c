@@ -272,6 +272,7 @@ examples/git/upload-pack.c
 examples/git/utf8.c
 examples/git/wt-status.c
 examples/git/xdiff/xdiff.h
+examples/jq/src/main.c
 examples/libuv/include/uv.h
 examples/libuv/src/threadpool.c
 examples/libuv/src/unix/async.c

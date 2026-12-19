@@ -119,6 +119,10 @@ clone pico-keys-sdk https://github.com/polhenarejos/pico-keys-sdk c9a722795cc8de
 pids+=($!)
 clone charm https://github.com/JHUISI/charm bf613cc70f9d371d13be5c1f7eb6da34583a0b5a '/charm/core/benchmark/benchmarkmodule.c' & # LGPL-3.0
 pids+=($!)
+clone jq https://github.com/jqlang/jq dd3604ae37f8c0790590aa6c61feefb447ee15a5 '/src/main.c' & # MIT
+pids+=($!)
+clone openmpt https://github.com/OpenMPT/openmpt e5624a9f26a868283e28fb4ce2cc4986123b51ab '/examples/libopenmpt_example_c.c' & # BSD-3-Clause
+pids+=($!)
 for pid in "${pids[@]}"; do
   wait "$pid"
 done

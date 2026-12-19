@@ -8,7 +8,7 @@
 
 typedef struct {
     EmptyDirectives directives;
-    DirectiveSpans table_rows, annotation_markers, signature_groups, signature_declarators;
+    DirectiveSpans table_rows, annotation_markers, signature_groups, signature_declarators, braced_signatures;
     WordLists word_lists;
     bool collected_rows, indexed_rows, collected_words, indexed_words;
     MacroProofMemo proof_memo;
@@ -69,6 +69,7 @@ enum TokenType {
     TABLE_ROWS_CONTEXT,
     CONDITIONAL_BODY_START,
     CONDITIONAL_SIGNATURES_START,
+    BRACED_SIGNATURES_START,
     CONDITIONAL_BODY_OPEN,
     MACRO_WORDS_OPEN,
     SHARED_PARAMETERS_START,
@@ -155,6 +156,7 @@ void tree_sitter_c_external_scanner_destroy(void *payload) {
     if (!state) return;
     free(scanner->word_lists.items);
     free(scanner->signature_groups.items);
+    free(scanner->braced_signatures.items);
     free(scanner->signature_declarators.items);
     free(scanner->table_rows.items);
     free(scanner->annotation_markers.items);
@@ -196,7 +198,14 @@ static bool initialize_word_lists(CScanner *scanner, TSLexer *lexer) {
 static bool initialize_table_rows(CScanner *scanner, TSLexer *lexer) {
     TSLexerCheckpoint start;
     lexer->get_checkpoint(lexer, &start);
-    if (!scanner->collected_rows) collect_table_rows(&scanner->table_rows, &scanner->annotation_markers, &scanner->signature_groups, &scanner->signature_declarators, &scanner->directives, lexer);
+    if (!scanner->collected_rows) {
+        SignatureGroups index = {
+            .groups = &scanner->signature_groups,
+            .declarators = &scanner->signature_declarators,
+            .braced = &scanner->braced_signatures,
+        };
+        collect_table_rows(&scanner->table_rows, &scanner->annotation_markers, index, &scanner->directives, lexer);
+    }
     scanner->collected_rows = scanner->indexed_rows = true;
     lexer->mark_end_at(lexer, &start);
     lexer->result_symbol = TABLE_ROWS_CONTEXT;
@@ -349,7 +358,7 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
 }
 
 static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, const TSLexerCheckpoint *line_end) {
-    if (!consumed_backslash && lexer->lookahead == '(' && scan_parenthesis_start(&scanner->word_lists, lexer, valid_symbols)) return true;
+    if (!consumed_backslash && lexer->lookahead == '(') return scan_parenthesis_start(&scanner->word_lists, lexer, valid_symbols);
     if (!consumed_backslash && scan_conditional_signatures_start(scanner, lexer, valid_symbols)) return true;
     if (!consumed_backslash && lexer->lookahead == '#') return scan_hash_directive(scanner_directives(scanner), lexer, valid_symbols, false);
     if (!consumed_backslash && lexer->lookahead == '{' && valid_symbols[CONDITIONAL_BODY_OPEN]) return scan_conditional_body_open(scanner, lexer);
@@ -373,17 +382,22 @@ static bool scan_conditional_body_open(CScanner *scanner, TSLexer *lexer) {
 
 static bool scan_conditional_signatures_start(const CScanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     const DirectiveSpans *starts = lexer->lookahead == '#' ? &scanner->signature_groups : &scanner->signature_declarators;
-    if (!valid_symbols[CONDITIONAL_SIGNATURES_START]) return false;
+    if (!valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START]) return false;
     TSLexerCheckpoint start;
     lexer->get_checkpoint(lexer, &start);
-    if (!scan_directive_argument_span(starts, lexer, CONDITIONAL_SIGNATURES_START, true)) return false;
+    if (!(lexer->lookahead == '#' && valid_symbols[BRACED_SIGNATURES_START] &&
+          scan_directive_argument_span(&scanner->braced_signatures, lexer, BRACED_SIGNATURES_START, true)) &&
+        !(valid_symbols[CONDITIONAL_SIGNATURES_START] && scan_directive_argument_span(starts, lexer, CONDITIONAL_SIGNATURES_START, true))) return false;
     lexer->mark_end_at(lexer, &start);
     return true;
 }
 
 static bool scan_parenthesis_start(const WordLists *lists, TSLexer *lexer, const bool *valid_symbols) {
     if (valid_symbols[SHARED_PARAMETERS_START]) {
-        lexer->mark_end(lexer);
+        TSLexerCheckpoint start;
+        lexer->get_checkpoint(lexer, &start);
+        if (function_macro_modifier_balanced(lexer, '(', ')', NULL) && scan_pragma_spacing(lexer) && lexer->lookahead == ';') return false;
+        lexer->mark_end_at(lexer, &start);
         lexer->result_symbol = SHARED_PARAMETERS_START;
         return true;
     }
@@ -480,8 +494,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 60, "update the extras mask and scanner dispatch when changing external tokens");
-    return !indexed_name_valid(valid_symbols) && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 61, "update the extras mask and scanner dispatch when changing external tokens");
+    return !indexed_name_valid(valid_symbols) && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[CONDITIONAL_BODY_OPEN] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
