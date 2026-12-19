@@ -587,7 +587,17 @@ fn query_operand(name: &str, tokens: &[Token]) -> Option<String> {
             let (header, rest) = query_header(tokens)?;
             return rest.is_empty().then_some(header);
         }
-        "__has_embed" => query_header(tokens)?,
+        "__has_embed" => {
+            let (header, parameters) = query_header(tokens)?;
+            validate_embed_parameters(parameters)?;
+            (header, parameters)
+        }
+        "__has_c_attribute" | "__has_cpp_attribute" => {
+            if !after_qualified_name(tokens)?.is_empty() {
+                return None;
+            }
+            (String::new(), tokens)
+        }
         _ if tokens.is_empty() => return None,
         _ => (String::new(), tokens),
     };
@@ -608,6 +618,27 @@ fn query_operand(name: &str, tokens: &[Token]) -> Option<String> {
         key.push_str(&token.text);
     }
     (depth == 0).then_some(key)
+}
+
+fn validate_embed_parameters(mut tokens: &[Token]) -> Option<()> {
+    while !tokens.is_empty() {
+        tokens = after_qualified_name(tokens)?;
+        if tokens.first().is_some_and(|t| t.is("(")) {
+            tokens = &tokens[matching(tokens)? + 1..];
+        }
+    }
+    Some(())
+}
+
+fn after_qualified_name(tokens: &[Token]) -> Option<&[Token]> {
+    let (first, rest) = tokens.split_first()?;
+    if first.kind != Kind::Identifier {
+        return None;
+    }
+    if !rest.first().is_some_and(|t| t.is("::")) {
+        return Some(rest);
+    }
+    (rest.get(1)?.kind == Kind::Identifier).then(|| &rest[2..])
 }
 
 fn query_header(tokens: &[Token]) -> Option<(String, &[Token])> {
