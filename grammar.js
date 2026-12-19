@@ -5354,8 +5354,10 @@ module.exports = Object.assign(
                   alias(sym('_branch_function'), sym('function_definition'))
                 )
               ),
-              alias(sym('_conditional_function_signature'), sym('declaration')),
-              sym('conditional_body_open')
+              choice(
+                seq(alias(sym('_conditional_function_signature'), sym('declaration')), sym('conditional_body_open')),
+                seq(sym('_braced_signatures_start'), choice(...conditionalForms('open_signature')))
+              )
             ),
           0,
           'required'

@@ -44880,17 +44880,59 @@
                 }
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_conditional_function_signature"
-                },
-                "named": true,
-                "value": "declaration"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "conditional_body_open"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_conditional_function_signature"
+                        },
+                        "named": true,
+                        "value": "declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "conditional_body_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_braced_signatures_start"
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "preproc_if_in_open_signature"
+                            },
+                            "named": true,
+                            "value": "preproc_if"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "preproc_ifdef_in_open_signature"
+                            },
+                            "named": true,
+                            "value": "preproc_ifdef"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -45034,17 +45076,59 @@
                 }
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_conditional_function_signature"
-                },
-                "named": true,
-                "value": "declaration"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "conditional_body_open"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_conditional_function_signature"
+                        },
+                        "named": true,
+                        "value": "declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "conditional_body_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_braced_signatures_start"
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "preproc_if_in_open_signature"
+                            },
+                            "named": true,
+                            "value": "preproc_if"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "preproc_ifdef_in_open_signature"
+                            },
+                            "named": true,
+                            "value": "preproc_ifdef"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -45166,17 +45250,59 @@
                 }
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_conditional_function_signature"
-                },
-                "named": true,
-                "value": "declaration"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "conditional_body_open"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_conditional_function_signature"
+                        },
+                        "named": true,
+                        "value": "declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "conditional_body_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_braced_signatures_start"
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "preproc_if_in_open_signature"
+                            },
+                            "named": true,
+                            "value": "preproc_if"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "preproc_ifdef_in_open_signature"
+                            },
+                            "named": true,
+                            "value": "preproc_ifdef"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -45265,17 +45391,59 @@
                 }
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_conditional_function_signature"
-                },
-                "named": true,
-                "value": "declaration"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "conditional_body_open"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_conditional_function_signature"
+                        },
+                        "named": true,
+                        "value": "declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "conditional_body_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_braced_signatures_start"
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "preproc_if_in_open_signature"
+                            },
+                            "named": true,
+                            "value": "preproc_if"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "preproc_ifdef_in_open_signature"
+                            },
+                            "named": true,
+                            "value": "preproc_ifdef"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -45410,17 +45578,59 @@
                 }
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_conditional_function_signature"
-                },
-                "named": true,
-                "value": "declaration"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "conditional_body_open"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_conditional_function_signature"
+                        },
+                        "named": true,
+                        "value": "declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "conditional_body_open"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_braced_signatures_start"
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "preproc_if_in_open_signature"
+                            },
+                            "named": true,
+                            "value": "preproc_if"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "preproc_ifdef_in_open_signature"
+                            },
+                            "named": true,
+                            "value": "preproc_ifdef"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },

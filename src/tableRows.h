@@ -62,24 +62,23 @@ static bool scan_signature_attribute(TSLexer *lexer) {
         scan_pragma_spacing(lexer) && lexer->lookahead == '(' && function_macro_modifier_balanced(lexer, '(', ')', NULL);
 }
 
-static void record_signature_directive(SignatureGroups *index, TSLexer *lexer) {
-    TSLexerPosition start;
-    lexer->get_position(lexer, &start);
+static void record_signature_directive(SignatureGroups *index, TSLexer *lexer, uint32_t start) {
     char word[10] = {0};
     uint32_t end = 0;
     if (!empty_directives_scan_word(lexer, word, sizeof word, &end)) return;
+    bool braced = false;
     if (strcmp(word, "endif") == 0 && index->open.count) {
         DirectiveSpan frame = index->open.items[--index->open.count];
         DirectiveSpan *group = &index->groups->items[frame.start - 1];
-        if (index->opens_body && !index->prefixes.failed && index->prefixes.items[frame.start - 1].end && !index->braced->failed)
-            index->braced->items[frame.start - 1].end = group->start + 1;
+        braced = index->opens_body && !index->prefixes.failed && index->prefixes.items[frame.start - 1].end && !index->braced->failed;
+        if (braced) index->braced->items[frame.start - 1].end = group->start + 1;
         index->closed = index->last_code_end > group->start ? frame.start : frame.end;
     } else if (strcmp(word, "if") == 0 || strcmp(word, "ifdef") == 0 || strcmp(word, "ifndef") == 0) {
-        directive_spans_push(index->groups, start.bytes, start.bytes);
+        directive_spans_push(index->groups, start, start);
         // Each group pairs its specifier prefix with whether all earlier alternatives ended in a body opener.
         directive_spans_push(&index->prefixes, index->prefix, 1);
         directive_spans_push(&index->open, index->groups->count, index->closed);
-        directive_spans_push(index->braced, start.bytes, start.bytes);
+        directive_spans_push(index->braced, start, start);
         index->closed = 0;
         index->branch_started = false;
     } else if (strcmp(word, "else") == 0 || strncmp(word, "elif", 4) == 0) {
@@ -88,7 +87,8 @@ static void record_signature_directive(SignatureGroups *index, TSLexer *lexer) {
         index->closed = 0;
         index->branch_started = false;
     }
-    index->after_parameters = index->opens_body = false;
+    index->after_parameters = false;
+    index->opens_body = braced;
 }
 
 static bool record_signature_group(SignatureGroups *index, EmptyDirectives *directives, TSLexer *lexer, int32_t first) {
@@ -97,7 +97,7 @@ static bool record_signature_group(SignatureGroups *index, EmptyDirectives *dire
     if (position.bytes < index->directive_end) return false;
     if (first == '#' && empty_directives_at_start(directives, lexer)) {
         empty_directives_directive_end_after(directives, position.bytes, &index->directive_end);
-        record_signature_directive(index, lexer);
+        record_signature_directive(index, lexer, position.bytes);
         index->prefix = 0;
         return false;
     }
@@ -112,6 +112,7 @@ static bool record_signature_group(SignatureGroups *index, EmptyDirectives *dire
     }
     index->branch_first_line = index->open.count && !index->branch_started;
     index->branch_started = true;
+    index->opens_body = false;
     index->last_code_end = position.bytes + 1;
     index->closed = 0;
     return false;
