@@ -3235,7 +3235,7 @@ module.exports = Object.assign(
 
         function_definition: ($) =>
           choice(
-            sym('_shared_signature_definition'),
+            seq(repeat($._declaration_modifiers), sym('_shared_signature_definition')),
             seq(
               $._braced_declaration_specifiers,
               field('declarator', $._declaration_declarator),

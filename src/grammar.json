@@ -16619,8 +16619,20 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_shared_signature_definition"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_declaration_modifiers"
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_shared_signature_definition"
+            }
+          ]
         },
         {
           "type": "SEQ",
