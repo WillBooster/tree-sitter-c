@@ -621,10 +621,28 @@ fn query_operand(name: &str, tokens: &[Token]) -> Option<String> {
 }
 
 fn validate_embed_parameters(mut tokens: &[Token]) -> Option<()> {
+    let mut seen = Vec::new();
     while !tokens.is_empty() {
-        tokens = after_qualified_name(tokens)?;
+        let rest = after_qualified_name(tokens)?;
+        let name = tokens[0].text.as_str();
+        let name = name
+            .strip_prefix("__")
+            .and_then(|s| s.strip_suffix("__"))
+            .unwrap_or(name);
+        let standard = rest.len() + 1 == tokens.len()
+            && matches!(name, "limit" | "prefix" | "suffix" | "if_empty");
+        tokens = rest;
         if tokens.first().is_some_and(|t| t.is("(")) {
-            tokens = &tokens[matching(tokens)? + 1..];
+            let close = matching(tokens)?;
+            if standard {
+                if seen.contains(&name) || (name == "limit" && close == 1) {
+                    return None;
+                }
+                seen.push(name);
+            }
+            tokens = &tokens[close + 1..];
+        } else if standard {
+            return None;
         }
     }
     Some(())
