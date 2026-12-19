@@ -1,3 +1,4 @@
+examples/calibre/src/calibre/utils/ffmpeg.c
 examples/charm/charm/core/benchmark/benchmarkmodule.c
 examples/collatz/common/def.h
 examples/cpython/Modules/readline.c

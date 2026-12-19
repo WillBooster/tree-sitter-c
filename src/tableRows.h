@@ -7,7 +7,7 @@ typedef struct {
     DirectiveSpan marker;
     int32_t first;
     uint32_t start;
-    bool words, call;
+    bool words, call, word_ended, multiple_words;
 } HeaderLine;
 
 typedef struct {
@@ -21,18 +21,19 @@ static bool table_row_name_character(int32_t c) {
 }
 
 // Sets `*words` when the scan stops at a character after only words and spaces.
-static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, DirectiveSpan *bare, bool *words) {
+static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *line, bool *words) {
     *words = preproc_word(lexer->lookahead, false);
     if (lexer->lookahead < 'A' || lexer->lookahead > 'Z') return false;
     TSLexerPosition start, end;
     lexer->get_position(lexer, &start);
     do lexer->advance(lexer, false); while (table_row_name_character(lexer->lookahead));
     lexer->get_position(lexer, &end);
+    line->word_ended = directive_horizontal(lexer->lookahead);
     if (!scan_pragma_line_spacing(lexer)) return false;
     if (directive_newline(lexer->lookahead)) {
         TSLexerPosition newline;
         lexer->get_position(lexer, &newline);
-        *bare = (DirectiveSpan){newline.bytes, newline.bytes + 1};
+        line->marker = (DirectiveSpan){newline.bytes, newline.bytes + 1};
     }
     if (lexer->lookahead != '(') return false;
     *words = false;
@@ -62,17 +63,32 @@ static bool scan_signature_attribute(TSLexer *lexer) {
         scan_pragma_spacing(lexer) && lexer->lookahead == '(' && function_macro_modifier_balanced(lexer, '(', ')', NULL);
 }
 
+static void record_shared_return(SignatureGroups *index, uint32_t group) {
+    if (index->prefixes.failed) return;
+    uint32_t prefix = index->prefixes.items[group - 1].start;
+    DirectiveSpans *declarators = index->declarators;
+    if (prefix && (!declarators->count || declarators->items[declarators->count - 1].end < prefix))
+        directive_spans_push(declarators, prefix - 1, prefix);
+}
+
+static bool close_signature_group(SignatureGroups *index) {
+    DirectiveSpan frame = index->open.items[--index->open.count];
+    uint32_t start = index->groups->items[frame.start - 1].start;
+    index->closed = index->last_code_end > start ? frame.start : frame.end;
+    if (!index->opens_body || index->prefixes.failed || !index->prefixes.items[frame.start - 1].end || index->braced->failed)
+        return false;
+    index->braced->items[frame.start - 1].end = start + 1;
+    record_shared_return(index, frame.start);
+    return true;
+}
+
 static void record_signature_directive(SignatureGroups *index, TSLexer *lexer, uint32_t start) {
     char word[10] = {0};
     uint32_t end = 0;
     if (!empty_directives_scan_word(lexer, word, sizeof word, &end)) return;
     bool braced = false;
     if (strcmp(word, "endif") == 0 && index->open.count) {
-        DirectiveSpan frame = index->open.items[--index->open.count];
-        DirectiveSpan *group = &index->groups->items[frame.start - 1];
-        braced = index->opens_body && !index->prefixes.failed && index->prefixes.items[frame.start - 1].end && !index->braced->failed;
-        if (braced) index->braced->items[frame.start - 1].end = group->start + 1;
-        index->closed = index->last_code_end > group->start ? frame.start : frame.end;
+        braced = close_signature_group(index);
     } else if (strcmp(word, "if") == 0 || strcmp(word, "ifdef") == 0 || strcmp(word, "ifndef") == 0) {
         directive_spans_push(index->groups, start, start);
         // Each group pairs its specifier prefix with whether all earlier alternatives ended in a body opener.
@@ -105,10 +121,7 @@ static bool record_signature_group(SignatureGroups *index, EmptyDirectives *dire
     if (index->closed && first == '{') {
         DirectiveSpan *group = &index->groups->items[index->closed - 1];
         group->end = group->start + 1;
-        uint32_t prefix = index->prefixes.failed ? 0 : index->prefixes.items[index->closed - 1].start;
-        DirectiveSpans *declarators = index->declarators;
-        if (prefix && (!declarators->count || declarators->items[declarators->count - 1].end < prefix))
-            directive_spans_push(declarators, prefix - 1, prefix);
+        record_shared_return(index, index->closed);
     }
     index->branch_first_line = index->open.count && !index->branch_started;
     index->branch_started = true;
@@ -139,7 +152,7 @@ static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine 
             after_word = after.bytes > start.bytes && preproc_word(c, false);
         }
         bool words;
-        if (!scan_table_call(rows, lexer, &line->marker, &words)) {
+        if (!scan_table_call(rows, lexer, line, &words)) {
             line->words = first && (words || after_word || (c == '*' && index->prefix));
             return false;
         }
@@ -169,17 +182,25 @@ static void record_signature_prefix(SignatureGroups *index, const HeaderLine *li
     else if (!index->prefix) index->prefix = line->start + 1;
 }
 
+static void record_header_word(HeaderLine *line, int32_t c);
+
 static void skip_table_line(TSLexer *lexer, HeaderLine *line, SignatureGroups *index) {
     while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !pragma_eof(lexer)) {
         if (index->open.count && line->first != '#' && !directive_horizontal(lexer->lookahead)) {
             index->opens_body = index->after_parameters && lexer->lookahead == '{';
             index->after_parameters = lexer->lookahead == ')' || lexer->lookahead == ';';
         }
-        if (line->words && lexer->lookahead != '*' && !preproc_word(lexer->lookahead, true) && !directive_horizontal(lexer->lookahead)) {
-            line->call = lexer->lookahead == '(';
-            line->words = false;
-        }
+        if (line->words) record_header_word(line, lexer->lookahead);
         lexer->advance(lexer, false);
+    }
+}
+
+static void record_header_word(HeaderLine *line, int32_t c) {
+    if (directive_horizontal(c)) line->word_ended = true;
+    else if (c == '*' || preproc_word(c, true)) line->multiple_words |= line->word_ended;
+    else {
+        line->call = !line->multiple_words && c == '(';
+        line->words = false;
     }
 }
 

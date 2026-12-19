@@ -129,6 +129,8 @@ clone reactos https://github.com/reactos/reactos 5bb68edce565fb7314bfbd08678eb4e
 pids+=($!)
 clone netdata https://github.com/netdata/netdata 4ca8ebf9c40a2e36b42b0255269a2a97948c752b '/src/database/rrddim-collection.c' & # GPL-3.0-or-later
 pids+=($!)
+clone calibre https://github.com/kovidgoyal/calibre 31afb37374a44b99fa5a7c6325326f7da3a5ac14 '/src/calibre/utils/ffmpeg.c' & # GPL-3.0
+pids+=($!)
 for pid in "${pids[@]}"; do
   wait "$pid"
 done
