@@ -2266,6 +2266,7 @@ module.exports = Object.assign(
         sym('_word_type_name'),
         sym('_value_group_open'),
         sym('_grouped_call_name'),
+        sym('_separate_else_start'),
       ],
 
       mergeableExternals: () => [
@@ -2950,7 +2951,10 @@ module.exports = Object.assign(
 
         _block_directive_item: ($) =>
           choice(
-            ...conditionalForms('statement'),
+            seq(
+              choice(...conditionalForms('statement')),
+              repeat(seq(sym('_separate_else_start'), choice(...conditionalForms('if_alternative'))))
+            ),
             $.preproc_include,
             $.preproc_def,
             $.preproc_function_def,
