@@ -109,6 +109,8 @@ pids+=($!)
 clone openbsd https://github.com/openbsd/src 9ab99c05688d3f94d24cf4e0ea5e2d6c02eceaaf \
   '/gnu/usr.bin/binutils/bfd/coff-i386.c' & # GPL-2.0-or-later
 pids+=($!)
+clone zstd https://github.com/facebook/zstd f8745da6ff1ad1e7bab384bd1f9d742439278e99 '/lib/dictBuilder/cover.c' & # BSD-3-Clause
+pids+=($!)
 for pid in "${pids[@]}"; do
   wait "$pid"
 done

@@ -7,7 +7,7 @@ typedef struct {
     DirectiveSpan marker;
     int32_t first;
     uint32_t start;
-    bool words, call;
+    bool words, call, opens_body;
 } HeaderLine;
 
 typedef struct {
@@ -48,7 +48,7 @@ typedef struct {
     DirectiveSpans open, prefixes;
     DirectiveSpans *groups, *declarators;
     uint32_t closed, last_code_end, directive_end, prefix;
-    bool branch_started, branch_first_line;
+    bool branch_started, branch_first_line, opens_body;
 } SignatureGroups;
 
 static bool scan_signature_attribute(TSLexer *lexer) {
@@ -70,7 +70,11 @@ static void record_signature_directive(SignatureGroups *index, TSLexer *lexer) {
     if (!empty_directives_scan_word(lexer, word, sizeof word, &end)) return;
     if (strcmp(word, "endif") == 0 && index->open.count) {
         DirectiveSpan frame = index->open.items[--index->open.count];
-        index->closed = index->last_code_end > index->groups->items[frame.start - 1].start ? frame.start : frame.end;
+        DirectiveSpan *group = &index->groups->items[frame.start - 1];
+        if (index->last_code_end > group->start) {
+            if (index->opens_body) group->end = group->start + 1;
+            index->closed = frame.start;
+        } else index->closed = frame.end;
     } else if (strcmp(word, "if") == 0 || strcmp(word, "ifdef") == 0 || strcmp(word, "ifndef") == 0) {
         directive_spans_push(index->groups, start.bytes, start.bytes);
         directive_spans_push(&index->prefixes, index->prefix, index->prefix);
@@ -161,6 +165,7 @@ static void record_signature_prefix(SignatureGroups *index, const HeaderLine *li
 
 static void skip_table_line(TSLexer *lexer, HeaderLine *line) {
     while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !pragma_eof(lexer)) {
+        if (!directive_horizontal(lexer->lookahead)) line->opens_body = lexer->lookahead == '{';
         if (line->words && lexer->lookahead != '*' && !preproc_word(lexer->lookahead, true) && !directive_horizontal(lexer->lookahead)) {
             line->call = lexer->lookahead == '(';
             line->words = false;
@@ -194,6 +199,7 @@ static void collect_table_rows(DirectiveSpans *rows, DirectiveSpans *markers, Di
             confirmed = previous_start;
             previous_start = before;
         }
+        if (line.first && line.first != '#') index.opens_body = line.opens_body;
         record_signature_prefix(&index, &line);
         skip_line_terminator(lexer);
     }

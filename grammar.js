@@ -5337,15 +5337,32 @@ module.exports = Object.assign(
           0,
           'required'
         ),
+        ...preprocIf(
+          '_in_open_signature',
+          () => seq(alias(sym('_conditional_function_signature'), sym('declaration')), sym('conditional_body_open')),
+          0,
+          'required'
+        ),
         _shared_signature_definition: ($) =>
           seq(
             sym('_conditional_signatures_start'),
             choice(
-              ...conditionalForms('function_signature'),
-              seq($._braced_declaration_specifiers, sym('_shared_return_declarator'))
-            ),
-            sym('_shared_signature_body')
+              seq(
+                choice(...conditionalForms('open_signature')),
+                field('body', alias(sym('_shared_block_tail'), $.compound_statement))
+              ),
+              seq(
+                choice(
+                  ...conditionalForms('function_signature'),
+                  seq($._braced_declaration_specifiers, sym('_shared_return_declarator'))
+                ),
+                sym('_shared_signature_body')
+              )
+            )
           ),
+        // A literal '{' opens a scope before the conditional can join the branches' parameter bindings.
+        conditional_body_open: () => token(prec(1, /[{]/)),
+        _shared_block_tail: ($) => seq(repeat($._block_item), '}'),
         _shared_return_declarator: ($) =>
           choice(
             ...conditionalForms('function_declarator'),
