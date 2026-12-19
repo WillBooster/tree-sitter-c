@@ -420,6 +420,26 @@ mod tests {
     }
 
     #[test]
+    fn substitutes_macro_parameters_inside_query_headers() {
+        let condition = "#if HAS(stdio.h) && !HAS(absent.h)\nint enabled;\n#endif\n";
+        let answer = "?__has_include(<stdio.h>)";
+        let local = format!("#define HAS(x) __has_include(<x>)\n{condition}");
+        for result in [
+            project(&local, &[answer]),
+            project(condition, &[answer, "HAS(x)=__has_include(<x>)"]),
+        ] {
+            let projection = result.unwrap();
+            assert!(projection.view.code().contains("int enabled;"));
+            assert!(projection.external_symbols.contains(answer));
+            assert!(
+                projection
+                    .external_symbols
+                    .contains("?__has_include(<absent.h>)")
+            );
+        }
+    }
+
+    #[test]
     fn selects_by_expanded_query_and_reuses_reported_answers() {
         let source = r#"
 #define COUNT 4
