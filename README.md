@@ -319,11 +319,15 @@ build gets from them, function-like ones included. Line splices, comments, strin
 `%:` digraph delimit directives as in translation phases 1 to 3, in active and skipped groups alike, so branch
 boundaries do not depend on the build.
 
-A `__has_*` query such as `__has_include(<stdio.h>)` that no local or supplied macro defines yields `0`, and
-`external_symbols` reports the operator's name; supply a function-like definition such as `__has_include(x)=1` to choose
-another result. Invoking any other undefined name, such as a macro from an included file, fails selection with an error
-that names it, as a compiler does. As the standard specifies, `defined` and `#ifdef` treat
-`__has_include`, `__has_embed` and `__has_c_attribute` as defined.
+To answer individual compiler queries, include entries such as `?__has_include(<stdio.h>)` or
+`?__has_embed("data.bin" limit(4))=2` in the symbols list. The optional value is an unsigned 64-bit decimal
+integer and defaults to 1. Other queries yield 0. An explicit macro definition such as `__has_include(x)=1`
+takes precedence for all operands. Invoking any other undefined name fails selection.
+
+Use the expanded operand in each answer. Literal header names and strings stay intact, and embed parameters
+expand like the rest of the condition. Copy a `?` entry from `external_symbols` to answer the exact query in
+another build. The last answer for a query wins. Even a zero answer makes its operator visible to `defined`
+and `#ifdef`. The standard operators `__has_include`, `__has_embed` and `__has_c_attribute` are always visible.
 
 The selector masks conditional directives and inactive text with spaces, preserving line breaks and UTF-8 byte
 offsets. Other active directives, including `#define`, `#undef` and `#include`, stay in the view, and `definitions`
@@ -332,8 +336,8 @@ group, its directive line (excluding the terminator), condition (absent for `#el
 stops at the next alternative or closing directive. Nested bodies overlap their parents.
 
 `tested_symbols` (`testedSymbols` on the Web) collects the names consulted for that build, including
-locally defined names. `external_symbols` (`externalSymbols` on the Web) contains only those read from the supplied
-configuration before a local override. Evaluate each candidate build with its own symbols and retain those symbols
+locally defined names. `external_symbols` (`externalSymbols` on the Web) contains expanded queries and names read
+from the supplied configuration before a local override. Evaluate each candidate build with its own symbols and retain those symbols
 with its results. Further builds can consult new symbols, and a different value of a name already read can select
 other branches. Keep masked ranges intact when formatting and validate edits in every affected build before writing
 them back.
