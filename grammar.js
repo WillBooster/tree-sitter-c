@@ -2267,9 +2267,11 @@ module.exports = Object.assign(
         sym('_value_group_open'),
         sym('_grouped_call_name'),
         sym('_separate_else_start'),
+        sym('_alternative_else_start'),
       ],
 
       mergeableExternals: () => [
+        sym('_alternative_else_start'),
         sym('_preproc_undef'),
         sym('_preproc_if'),
         sym('_preproc_ifdef'),
@@ -6850,9 +6852,19 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
   /** @param {Parameters<typeof content>[0]} $ */
   const items = ($) => (branch ? branch(content($)) : content($));
   function alternativeBlock() {
-    return choice(
-      ...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) =>
-        suffix ? alias(sym(name + suffix), sym(name)) : sym(name)
+    const ordinary = alternatives();
+    return suffix === '_in_statement' || suffix === '_in_if_alternative'
+      ? choice(ordinary, seq(sym('_alternative_else_start'), alternatives('_in_if_alternative')))
+      : ordinary;
+  }
+  /** @param {string} [context] */
+  function alternatives(context = suffix) {
+    return field(
+      'alternative',
+      choice(
+        ...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) =>
+          context ? alias(sym(name + context), sym(name)) : sym(name)
+        )
       )
     );
   }
@@ -6866,7 +6878,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
           field('condition', sym('_preproc_expression')),
           alias(token(/\r\n?|\n\r?/), '\n'),
           items($),
-          field('alternative', optional(alternativeBlock())),
+          optional(alternativeBlock()),
           preprocessor('endif')
         )
       ),
@@ -6878,7 +6890,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
           choice(opener('ifdef'), opener('ifndef')),
           field('name', sym('identifier')),
           items($),
-          field('alternative', optional(alternativeBlock())),
+          optional(alternativeBlock()),
           preprocessor('endif')
         )
       ),
@@ -6893,7 +6905,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
           field('condition', sym('_preproc_expression')),
           alias(token(/\r\n?|\n\r?/), '\n'),
           items($),
-          field('alternative', optional(alternativeBlock()))
+          optional(alternativeBlock())
         )
       ),
 
@@ -6904,7 +6916,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
           choice(preprocessor('elifdef'), preprocessor('elifndef')),
           field('name', sym('identifier')),
           items($),
-          field('alternative', optional(alternativeBlock()))
+          optional(alternativeBlock())
         )
       ),
   };
