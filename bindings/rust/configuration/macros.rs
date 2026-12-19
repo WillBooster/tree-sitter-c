@@ -643,7 +643,9 @@ fn after_qualified_name(tokens: &[Token]) -> Option<&[Token]> {
 
 fn query_header(tokens: &[Token]) -> Option<(String, &[Token])> {
     let first = tokens.first()?;
-    if matches!(first.kind, Kind::Header | Kind::String) && first.text.len() > 2 {
+    let quoted =
+        first.kind == Kind::String && first.text.starts_with('"') && first.text.ends_with('"');
+    if (first.kind == Kind::Header || quoted) && first.text.len() > 2 {
         return Some((first.text.clone(), &tokens[1..]));
     }
     // Macro expansion can produce an angle header as separate preprocessing tokens.
