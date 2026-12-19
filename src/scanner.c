@@ -77,6 +77,7 @@ enum TokenType {
     WORD_TYPE_NAME,
     VALUE_GROUP_OPEN,
     GROUPED_CALL_NAME,
+    SEPARATE_ELSE_START,
     TOKEN_COUNT
 };
 
@@ -130,8 +131,9 @@ static bool active_token_can_start(CScanner *scanner, int32_t peeked, const bool
 static inline bool signature_declarators_valid(const CScanner *scanner, const bool *valid_symbols);
 static bool scan_non_declaration_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
-static bool scan_conditional_lookahead(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word, const TSLexerCheckpoint *body_start);
-static bool scan_conditional_marker(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool ifdef, const TSLexerCheckpoint *body_start);
+static bool scan_conditional_lookahead(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word, const TSLexerCheckpoint *group_start);
+static bool scan_conditional_marker(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool ifdef, const TSLexerCheckpoint *group_start);
+static bool matches_conditional_group(EmptyDirectives *state, TSLexer *lexer, TSSymbol symbol, bool pragma, bool otherwise);
 static bool scan_guarded_else_opener(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word);
 static bool conditional_content_follows(EmptyDirectives *state, TSLexer *lexer, bool function_body);
 static bool skip_conditional_trivia(TSLexer *lexer, const PragmaTrivia *trivia);
@@ -494,8 +496,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 61, "update the extras mask and scanner dispatch when changing external tokens");
-    return !indexed_name_valid(valid_symbols) && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 62, "update the extras mask and scanner dispatch when changing external tokens");
+    return !indexed_name_valid(valid_symbols) && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[CONDITIONAL_BODY_OPEN] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -580,7 +582,8 @@ static bool undef_has_single_name(TSLexer *lexer) {
 
 static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery) {
     TSLexerCheckpoint start;
-    if (valid_symbols[CONDITIONAL_BODY_START]) lexer->get_checkpoint(lexer, &start);
+    bool prefix = valid_symbols[CONDITIONAL_BODY_START] || valid_symbols[SEPARATE_ELSE_START];
+    if (prefix) lexer->get_checkpoint(lexer, &start);
     char word[10] = {0};
     uint32_t keyword_end = 0;
     bool at_start = empty_directives_at_start(state, lexer);
@@ -590,8 +593,8 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
         lexer->result_symbol = GNU_RAW_STRING_BODY;
         return true;
     }
-    const TSLexerCheckpoint *body_start = valid_symbols[CONDITIONAL_BODY_START] ? &start : NULL;
-    if (!error_recovery && scan_conditional_lookahead(state, lexer, valid_symbols, word, body_start)) return true;
+    const TSLexerCheckpoint *group_start = prefix ? &start : NULL;
+    if (!error_recovery && scan_conditional_lookahead(state, lexer, valid_symbols, word, group_start)) return true;
     if (strcmp(word, "undef") == 0 && valid_symbols[PREPROC_UNDEF] && !undef_has_single_name(lexer)) {
         lexer->result_symbol = directive_symbols.directive;
         return valid_symbols[lexer->result_symbol];
@@ -599,24 +602,26 @@ static bool scan_hash_directive(EmptyDirectives *state, TSLexer *lexer, const bo
     return empty_directives_select_symbol(word, &directive_symbols, valid_symbols, &lexer->result_symbol);
 }
 
-static bool scan_conditional_lookahead(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word, const TSLexerCheckpoint *body_start) {
+static bool scan_conditional_lookahead(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word, const TSLexerCheckpoint *group_start) {
     bool ifdef = strcmp(word, "ifdef") == 0;
     bool ifndef = strcmp(word, "ifndef") == 0;
     bool marker = ifdef ? valid_symbols[LEADING_CONDITIONAL_MARKER_IFDEF] || valid_symbols[CONDITIONAL_MARKER_IFDEF]
         : ifndef && (valid_symbols[LEADING_CONDITIONAL_MARKER_IFNDEF] || valid_symbols[CONDITIONAL_MARKER_IFNDEF]);
-    if (marker) return scan_conditional_marker(state, lexer, valid_symbols, ifdef, body_start);
-    if (!body_start) return scan_guarded_else_opener(state, lexer, valid_symbols, word);
+    if (marker) return scan_conditional_marker(state, lexer, valid_symbols, ifdef, group_start);
+    if (!group_start) return scan_guarded_else_opener(state, lexer, valid_symbols, word);
     if (!ifdef && !ifndef && strcmp(word, "if") != 0) return false;
     TSLexerCheckpoint keyword;
     lexer->get_mark_end_checkpoint(lexer, &keyword);
-    bool found = skip_directive_line(state, lexer) && conditional_content_follows(state, lexer, true);
-    lexer->mark_end_at(lexer, found ? body_start : &keyword);
-    lexer->result_symbol = CONDITIONAL_BODY_START;
+    // At each #endif, scanning through nested groups to find a sibling else would revisit every deeper guard.
+    TSSymbol symbol = valid_symbols[SEPARATE_ELSE_START] ? SEPARATE_ELSE_START : CONDITIONAL_BODY_START;
+    bool found = skip_directive_line(state, lexer) && matches_conditional_group(state, lexer, symbol, false, false);
+    lexer->mark_end_at(lexer, found ? group_start : &keyword);
+    lexer->result_symbol = symbol;
     return found;
 }
 
 // code-gauge-allow functionCognitiveComplexity -- The first word must decide between a marker, guarded else and function body before lookahead consumes it.
-static bool scan_conditional_marker(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool ifdef, const TSLexerCheckpoint *body_start) {
+static bool scan_conditional_marker(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool ifdef, const TSLexerCheckpoint *group_start) {
     TSLexerCheckpoint end;
     lexer->get_mark_end_checkpoint(lexer, &end);
     const ConditionalMacroSymbols symbols = {
@@ -636,20 +641,24 @@ static bool scan_conditional_marker(EmptyDirectives *state, TSLexer *lexer, cons
         if (scan_conditional_macro_after_marker(lexer, marker.ascii ? word : NULL, ifdef, &symbols, valid_symbols, escaped)) return true;
         goto fallback;
     }
-    if (!body_start && !valid_symbols[alternative]) goto fallback;
-    const PragmaTrivia trivia = {empty_directives_skip, state};
-    if (pragma && !scan_pragma_suffix_end_with(lexer, false, &trivia)) goto fallback;
-    if (otherwise ? body_start != NULL : !conditional_content_follows(state, lexer, body_start != NULL)) goto fallback;
-    lexer->mark_end_at(lexer, body_start ? body_start : &end);
-    lexer->result_symbol = body_start ? CONDITIONAL_BODY_START : alternative;
+    TSSymbol symbol = valid_symbols[SEPARATE_ELSE_START] ? SEPARATE_ELSE_START : group_start ? CONDITIONAL_BODY_START : alternative;
+    if (!valid_symbols[symbol] || !matches_conditional_group(state, lexer, symbol, pragma, otherwise)) goto fallback;
+    lexer->mark_end_at(lexer, group_start ? group_start : &end);
+    lexer->result_symbol = symbol;
     return true;
 fallback:
     lexer->mark_end_at(lexer, &end);
     return false;
 }
 
-// Emits the opener of a conditional group whose first token is `else`, which makes the group an alternative of the
-// preceding if statement.
+static bool matches_conditional_group(EmptyDirectives *state, TSLexer *lexer, TSSymbol symbol, bool pragma, bool otherwise) {
+    if (otherwise) return symbol != CONDITIONAL_BODY_START;
+    const PragmaTrivia trivia = {empty_directives_skip, state};
+    if (pragma && !scan_pragma_suffix_end_with(lexer, false, &trivia)) return false;
+    if (symbol == SEPARATE_ELSE_START) return skip_conditional_trivia(lexer, &trivia) && guarded_else_keyword(lexer);
+    return conditional_content_follows(state, lexer, symbol == CONDITIONAL_BODY_START);
+}
+
 static bool scan_guarded_else_opener(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, const char *word) {
     TSSymbol symbol = strcmp(word, "if") == 0 ? GUARDED_ELSE_IF
         : strcmp(word, "ifdef") == 0 ? GUARDED_ELSE_IFDEF
