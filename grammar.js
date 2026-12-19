@@ -5361,7 +5361,7 @@ module.exports = Object.assign(
             )
           ),
         // A literal '{' opens a scope before the conditional can join the branches' parameter bindings.
-        conditional_body_open: () => token(prec(1, /[{]/)),
+        conditional_body_open: () => token(prec(-1, /[{]/)),
         _shared_block_tail: ($) => seq(repeat($._block_item), '}'),
         _shared_return_declarator: ($) =>
           choice(
