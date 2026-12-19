@@ -877,3 +877,82 @@ int classify(int x) {
                 (number_literal))))))
       (return_statement
         (number_literal)))))
+
+================================================================================
+An alternative arm starts with a C else clause
+================================================================================
+
+int select(int x) {
+  switch (x) {
+  case 1:
+    if (ready()) return 1;
+#if FAST
+    return 2;
+#elif RETRY
+    else if (retry()) return 3;
+#else
+    /* handled locally */
+    else { reset(); }
+    return 4;
+  case 2:
+    return 5;
+#endif
+  }
+  return 0;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (switch_statement
+        (parenthesized_expression
+          (identifier))
+        (compound_statement
+          (case_statement
+            (number_literal)
+            (if_statement
+              (parenthesized_expression
+                (call_expression
+                  (identifier)
+                  (argument_list)))
+              (return_statement
+                (number_literal))))
+          (preproc_if
+            (identifier)
+            (return_statement
+              (number_literal))
+            (preproc_elif
+              (identifier)
+              (else_clause
+                (if_statement
+                  (parenthesized_expression
+                    (call_expression
+                      (identifier)
+                      (argument_list)))
+                  (return_statement
+                    (number_literal))))
+              (preproc_else
+                (comment)
+                (else_clause
+                  (compound_statement
+                    (expression_statement
+                      (call_expression
+                        (identifier)
+                        (argument_list)))))
+                (return_statement
+                  (number_literal))
+                (case_statement
+                  (number_literal)
+                  (return_statement
+                    (number_literal))))))))
+      (return_statement
+        (number_literal)))))

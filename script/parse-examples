@@ -84,7 +84,7 @@ clone linux https://github.com/torvalds/linux 5dff0c81e94cd72d52bdfbb6044462c1be
   '/kernel/**/*.[ch]' '/mm/**/*.[ch]' & # GPL-2.0 WITH Linux-syscall-note
 pids+=($!)
 clone zephyr https://github.com/zephyrproject-rtos/zephyr 66471af5d4d0473546d5b4a70456ea6e5065a63f \
-  '/kernel/**/*.[ch]' '/drivers/gpio/**/*.[ch]' '/drivers/serial/**/*.[ch]' & # Apache-2.0
+  '/kernel/**/*.[ch]' '/drivers/gpio/**/*.[ch]' '/drivers/serial/**/*.[ch]' '/subsys/net/lib/midi2/netmidi2.c' & # Apache-2.0
 pids+=($!)
 clone valkey https://github.com/valkey-io/valkey def339eb4ea1c95560f9791575f862691d067735 '/src/**/*.[ch]' & # BSD-3-Clause
 pids+=($!)
