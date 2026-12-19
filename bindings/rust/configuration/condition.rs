@@ -32,7 +32,9 @@ pub(super) fn evaluate(tokens: &[Token]) -> Result<bool, String> {
 }
 
 pub(super) fn valid_embed_limit(tokens: &[Token]) -> bool {
-    expression(tokens, false).is_ok_and(|value| value.unsigned || value.bits <= i64::MAX as u64)
+    !tokens.iter().any(|token| token.is("defined"))
+        && expression(tokens, false)
+            .is_ok_and(|value| value.unsigned || value.bits <= i64::MAX as u64)
 }
 
 fn expression(tokens: &[Token], allow_comma: bool) -> Result<Value, String> {

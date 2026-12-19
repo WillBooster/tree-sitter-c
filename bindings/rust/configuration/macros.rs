@@ -43,6 +43,7 @@ impl Macro {
 }
 
 pub(super) struct Macros {
+    in_query: bool,
     answers: HashMap<String, u64>,
     operators: HashSet<String>,
     supplied: HashMap<String, Rc<Macro>>,
@@ -64,6 +65,7 @@ type Names = Rc<Vec<Rc<str>>>;
 impl Macros {
     pub(super) fn supplied(symbols: &[&str]) -> Result<Self, String> {
         let mut macros = Self {
+            in_query: false,
             answers: HashMap::new(),
             operators: HashSet::new(),
             supplied: HashMap::new(),
@@ -164,6 +166,10 @@ impl Macros {
                 continue;
             }
             if token.text == "defined" {
+                if self.in_query {
+                    output.push(item);
+                    continue;
+                }
                 let value = self.defined_operator(&mut input)?;
                 output.push(number(u64::from(value), token));
                 continue;
@@ -199,8 +205,10 @@ impl Macros {
         input.pop_front();
         let operand = input.drain(..close - 1).collect();
         input.pop_front();
-        let expanded = self.rescan(operand, budget, depth + 1)?;
-        let tokens: Vec<_> = expanded.into_iter().map(|item| item.token).collect();
+        let enclosing = std::mem::replace(&mut self.in_query, true);
+        let expanded = self.rescan(operand, budget, depth + 1);
+        self.in_query = enclosing;
+        let tokens: Vec<_> = expanded?.into_iter().map(|item| item.token).collect();
         let key = query_key(&name.text, &tokens).ok_or("Invalid __has_ operand")?;
         let value = self.answers.get(&key).copied().unwrap_or(0);
         self.external.insert(key);
