@@ -347,6 +347,8 @@ export type GrammarRuleName =
   | '_scoped_conditional_body'
   | '_shared_old_style_declarator'
   | '_shared_old_style_parameters'
+  | '_shared_return_declarator'
+  | '_shared_return_pointer'
   | '_shared_signature_body'
   | '_shared_signature_declarator'
   | '_shared_signature_definition'

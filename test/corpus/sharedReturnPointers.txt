@@ -1,0 +1,45 @@
+====================================
+Qualified pointer return type before conditional function declarators
+====================================
+
+static char * const
+*
+#ifdef FAST
+lookup(int key)
+#else
+lookup(void)
+#endif
+{
+  return 0;
+}
+int next;
+
+---
+
+(translation_unit
+  (function_definition
+    (storage_class_specifier)
+    (primitive_type)
+    (pointer_declarator
+      (type_qualifier)
+      (pointer_declarator
+        (preproc_ifdef
+          (identifier)
+          (function_declarator
+            (identifier)
+            (parameter_list
+              (parameter_declaration
+                (primitive_type)
+                (identifier))))
+          (preproc_else
+            (function_declarator
+              (identifier)
+              (parameter_list
+                (parameter_declaration
+                  (primitive_type))))))))
+    (compound_statement
+      (return_statement
+        (number_literal))))
+  (declaration
+    (primitive_type)
+    (identifier)))

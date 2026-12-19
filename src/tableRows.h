@@ -42,7 +42,7 @@ static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, DirectiveSpan 
 }
 
 // A group can supply only the declarators after lines of declaration specifiers, so each group keeps the start of the
-// run of lines of words that directly precedes it, plus one, and a group that a shared body confirms publishes that
+// run of words and pointer markers that directly precedes it, plus one, and a group that a shared body confirms publishes that
 // start in `declarators` when the first code line of each of its branches is call-shaped, such as `name(`.
 typedef struct {
     DirectiveSpans open, prefixes;
@@ -131,7 +131,7 @@ static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine 
         }
         bool words;
         if (!scan_table_call(rows, lexer, &line->marker, &words)) {
-            line->words = first && (words || after_word);
+            line->words = first && (words || after_word || (c == '*' && index->prefix));
             return false;
         }
         if (first) line->call = true;
@@ -161,7 +161,7 @@ static void record_signature_prefix(SignatureGroups *index, const HeaderLine *li
 
 static void skip_table_line(TSLexer *lexer, HeaderLine *line) {
     while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !pragma_eof(lexer)) {
-        if (line->words && !preproc_word(lexer->lookahead, true) && !directive_horizontal(lexer->lookahead)) {
+        if (line->words && lexer->lookahead != '*' && !preproc_word(lexer->lookahead, true) && !directive_horizontal(lexer->lookahead)) {
             line->call = lexer->lookahead == '(';
             line->words = false;
         }
