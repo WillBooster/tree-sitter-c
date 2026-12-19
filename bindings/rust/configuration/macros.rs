@@ -564,6 +564,14 @@ fn parse_answer(answer: &str) -> Option<(String, String, u64)> {
         return None;
     }
     let close = 1 + matching(&tokens[1..])?;
+    // An answer spells the expanded header literally. Only source macros can form it from tokens.
+    if matches!(
+        name.text.as_str(),
+        "__has_include" | "__has_include_next" | "__has_embed"
+    ) && tokens[2].is("<")
+    {
+        return None;
+    }
     let suffix = answer[tokens[close].range.end..].trim();
     let value = if suffix.is_empty() {
         1
