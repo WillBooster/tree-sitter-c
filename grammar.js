@@ -3214,9 +3214,19 @@ module.exports = Object.assign(
         preproc_argument_list: ($) =>
           seq(
             '(',
-            commaSep(choice($._preproc_expression, $.system_lib_string, $.string_literal, $.raw_string_literal)),
+            commaSep(
+              choice(
+                $._preproc_expression,
+                alias(sym('_preproc_dotted_argument'), $.preproc_arg),
+                $.system_lib_string,
+                $.string_literal,
+                $.raw_string_literal
+              )
+            ),
             ')'
           ),
+
+        _preproc_dotted_argument: ($) => prec(-1, seq($._preproc_expression, repeat1(seq('.', $.identifier)))),
 
         preproc_binary_expression: ($) => {
           return choice(
