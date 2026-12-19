@@ -15957,6 +15957,15 @@
                       "name": "_preproc_expression"
                     },
                     {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_preproc_dotted_argument"
+                      },
+                      "named": true,
+                      "value": "preproc_arg"
+                    },
+                    {
                       "type": "SYMBOL",
                       "name": "system_lib_string"
                     },
@@ -15987,6 +15996,15 @@
                             "name": "_preproc_expression"
                           },
                           {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_preproc_dotted_argument"
+                            },
+                            "named": true,
+                            "value": "preproc_arg"
+                          },
+                          {
                             "type": "SYMBOL",
                             "name": "system_lib_string"
                           },
@@ -16015,6 +16033,35 @@
           "value": ")"
         }
       ]
+    },
+    "_preproc_dotted_argument": {
+      "type": "PREC",
+      "value": -1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "identifier"
+          },
+          {
+            "type": "REPEAT1",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "."
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     "preproc_binary_expression": {
       "type": "CHOICE",

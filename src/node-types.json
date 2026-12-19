@@ -4112,6 +4112,21 @@
     }
   },
   {
+    "type": "preproc_arg",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "preproc_argument_group",
     "named": true,
     "fields": {},
@@ -7110,10 +7125,6 @@
     "type": "pragma_operator",
     "named": true,
     "extra": true
-  },
-  {
-    "type": "preproc_arg",
-    "named": true
   },
   {
     "type": "preproc_directive",
