@@ -18,5 +18,32 @@
       "matchPackageNames": ["@willbooster/web-tree-sitter"],
       "minimumReleaseAge": "7 days",
     },
+    // CMake 4.5.2 restorations are proven only in bun.lock and package-lock.json layouts.
+    {
+      "enabled": false,
+      "matchDepNames": ["cmake"],
+      "matchJsonata": [
+        "$matchRegexOrGlob(newVersion, '/^v?(4[.]5[.]2)$/')",
+        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(4[.]5[.]2)$/')",
+      ],
+    },
+    // wasm-bindgen 0.2.130 restorations are proven only in bun.lock and package-lock.json layouts.
+    {
+      "enabled": false,
+      "matchDepNames": ["github:wasm-bindgen/wasm-bindgen"],
+      "matchJsonata": [
+        "$matchRegexOrGlob(newVersion, '/^v?(0[.]2[.]130)$/')",
+        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(0[.]2[.]130)$/')",
+      ],
+    },
+    // Every update in PR 310, including mise-action 5.6.2, was reverted.
+    {
+      "enabled": false,
+      "matchDepNames": ["jdx/mise-action"],
+      "matchJsonata": [
+        "$matchRegexOrGlob(newVersion, '/^v?(5[.]6[.]2)$/')",
+        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(5[.]6[.]2)$/')",
+      ],
+    },
   ],
 }
