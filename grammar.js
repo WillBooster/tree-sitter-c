@@ -3068,7 +3068,7 @@ module.exports = Object.assign(
             $._header_call_or_markers_ifdef
           ),
         ...preprocIf('', () => seq(sym('_single_case_body'), repeat(sym('_declaration_directive'))), 0, 'required'),
-        ...preprocIf('_in_statement', () => sym('_block_item')),
+        ...preprocIf('_in_statement', () => seq(optional(sym('else_clause')), repeat(sym('_block_item'))), 0, false),
         ...preprocIf('_in_logical_prefix', () =>
           choice(seq(sym('expression'), field('operator', choice('&&', '||'))), logicalDirective('prefix'))
         ),
