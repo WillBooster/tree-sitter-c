@@ -5373,12 +5373,32 @@ module.exports = Object.assign(
             seq(
               sym('_conditional_signatures_start'),
               choice(
-                ...conditionalForms('function_signature'),
-                seq($._braced_declaration_specifiers, sym('_shared_return_declarator'))
-              ),
-              sym('_shared_signature_body')
+                seq(
+                  choice(
+                    ...conditionalForms('function_signature'),
+                    seq($._braced_declaration_specifiers, sym('_shared_return_declarator'))
+                  ),
+                  sym('_shared_signature_body')
+                ),
+                seq(
+                  $._braced_declaration_specifiers,
+                  sym('_open_return_declarator'),
+                  field('body', alias(sym('_shared_block_tail'), $.compound_statement))
+                )
+              )
             )
           ),
+        ...preprocIf(
+          '_in_open_declarator',
+          () =>
+            seq(alias(sym('_shared_signature_declarator'), sym('function_declarator')), sym('conditional_body_open')),
+          0,
+          'required'
+        ),
+        _open_return_declarator: ($) =>
+          choice(...conditionalForms('open_declarator'), alias(sym('_open_return_pointer'), $.pointer_declarator)),
+        _open_return_pointer: ($) =>
+          seq('*', repeat($.type_qualifier), field('declarator', sym('_open_return_declarator'))),
         _shared_block_tail: ($) => seq(repeat($._block_item), '}'),
         _shared_return_declarator: ($) =>
           choice(

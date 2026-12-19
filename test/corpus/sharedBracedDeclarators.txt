@@ -1,0 +1,54 @@
+================================================================================
+Shared return pointer and branch-local opening braces
+================================================================================
+
+typedef int T;
+static char * const
+#if A
+copy(int T) {
+#else
+copy(long T) {
+#endif
+  T * a;
+  return 0;
+}
+T after;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (type_definition
+    (primitive_type)
+    (type_identifier))
+  (function_definition
+    (storage_class_specifier)
+    (primitive_type)
+    (pointer_declarator
+      (type_qualifier)
+      (preproc_if
+        (identifier)
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier))))
+        (conditional_body_open)
+        (preproc_else
+          (function_declarator
+            (identifier)
+            (parameter_list
+              (parameter_declaration
+                (sized_type_specifier)
+                (identifier))))
+          (conditional_body_open))))
+    (compound_statement
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (identifier)))
+      (return_statement
+        (number_literal))))
+  (declaration
+    (type_identifier)
+    (identifier)))
