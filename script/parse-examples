@@ -68,6 +68,8 @@ export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 # Each line ends with the SPDX identifier of the repository's license. The repositories download in parallel because
 # each download waits mostly on the network.
 pids=()
+clone postgres https://github.com/postgres/postgres 53f0278cba36102a3a1d05d7fbfb310884780dca '/src/include/lib/radixtree.h' & # PostgreSQL
+pids+=($!)
 clone curl https://github.com/curl/curl c345611dc9d7425fbb3d8e3a3e374d798b2ec53a & # curl
 pids+=($!)
 clone git https://github.com/git/git 34f06850c16c7f7ac822b1adc71354f11b0f2ca3 & # GPL-2.0-only
