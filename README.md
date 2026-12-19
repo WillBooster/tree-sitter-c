@@ -326,7 +326,9 @@ integer and defaults to 1. Other queries yield 0. An explicit macro definition s
 takes precedence for all operands. Invoking any other undefined name fails selection.
 
 Use the expanded operand in each answer. Literal header names and strings stay intact, and embed parameters
-expand like the rest of the condition. Copy a `?` entry from `external_symbols` to answer the exact query in
+expand like the rest of the condition. The selector matches embed parameters as tokens with balanced
+parentheses. The compiler checks their meaning, including whether a `limit` expression is valid.
+Copy a `?` entry from `external_symbols` to answer the exact query in
 another build. The last answer for a query wins. Even a zero answer makes its operator visible to `defined`
 and `#ifdef`. The standard operators `__has_include`, `__has_embed` and `__has_c_attribute` are always visible.
 

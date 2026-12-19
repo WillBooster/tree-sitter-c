@@ -592,11 +592,7 @@ fn query_operand(name: &str, tokens: &[Token]) -> Option<String> {
             let (header, rest) = query_header(tokens)?;
             return rest.is_empty().then_some(header);
         }
-        "__has_embed" => {
-            let (header, parameters) = query_header(tokens)?;
-            validate_embed_parameters(parameters)?;
-            (header, parameters)
-        }
+        "__has_embed" => query_header(tokens)?,
         "__has_c_attribute" | "__has_cpp_attribute" => {
             if !after_qualified_name(tokens)?.is_empty() {
                 return None;
@@ -623,36 +619,6 @@ fn query_operand(name: &str, tokens: &[Token]) -> Option<String> {
         key.push_str(&token.text);
     }
     (depth == 0).then_some(key)
-}
-
-fn validate_embed_parameters(mut tokens: &[Token]) -> Option<()> {
-    let mut seen = Vec::new();
-    while !tokens.is_empty() {
-        let rest = after_qualified_name(tokens)?;
-        let name = tokens[0].text.as_str();
-        let name = name
-            .strip_prefix("__")
-            .and_then(|s| s.strip_suffix("__"))
-            .unwrap_or(name);
-        let standard = rest.len() + 1 == tokens.len()
-            && matches!(name, "limit" | "prefix" | "suffix" | "if_empty");
-        tokens = rest;
-        if tokens.first().is_some_and(|t| t.is("(")) {
-            let close = matching(tokens)?;
-            if standard {
-                if seen.contains(&name)
-                    || (name == "limit" && !super::condition::valid_embed_limit(&tokens[1..close]))
-                {
-                    return None;
-                }
-                seen.push(name);
-            }
-            tokens = &tokens[close + 1..];
-        } else if standard {
-            return None;
-        }
-    }
-    Some(())
 }
 
 fn after_qualified_name(tokens: &[Token]) -> Option<&[Token]> {

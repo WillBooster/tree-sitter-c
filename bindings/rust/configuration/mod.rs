@@ -63,6 +63,7 @@ pub fn project<'a>(source: &'a str, symbols: &[&str]) -> Result<Projection<'a>, 
 /// `__STDC_VERSION__` are defined only when supplied. Answer an individual query with
 /// `?__has_include(<stdio.h>)` (value 1) or append `=N` for a decimal u64. Queries without an
 /// answer yield 0. Explicit macros take precedence. Other undefined calls are errors.
+/// Embed parameters match by expanded tokens. The compiler checks their meaning.
 /// Parsing `&projection.view` retains the original UTF-8 byte positions in either case.
 /// Use the written view for round trips. It has no build metadata.
 pub fn select<'a>(source: &'a str, symbols: Option<&[&str]>) -> Result<Projection<'a>, String> {
@@ -491,12 +492,6 @@ int embedded;
             "?__has_include()",
             "?__has_include(<a>)=",
             "?__has_feature(x,y)",
-            "?__has_embed(\"data.bin\" 42)",
-            "?__has_embed(\"data.bin\" __limit__)",
-            "?__has_embed(\"data.bin\" limit(4 +))",
-            "?__has_embed(\"data.bin\" limit(-1))",
-            "?__has_embed(\"data.bin\" limit(defined))",
-            "?__has_embed(\"data.bin\" limit(2) __limit__(3))",
             "?__has_include(L\"stdio.h\")",
             "?__has_embed(u8\"file.bin\")",
             "?__has_c_attribute(nodiscard + deprecated)",

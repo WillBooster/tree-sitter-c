@@ -25,6 +25,7 @@ export interface Projection {
  * Answer individual queries with `?__has_include(<stdio.h>)` (value 1) or append `=N` for a decimal u64.
  * Unanswered queries yield 0. Explicit macros take precedence. Other undefined calls throw.
  * externalSymbols lists externally read macro names and expanded queries in answer syntax.
+ * Embed parameters match by expanded tokens. The compiler checks their meaning.
  * Explicit selection throws an Error synchronously for invalid symbols,
  * unmatched groups, invalid active definitions or invalid conditions it evaluates.
  * It records skipped conditions without evaluating them.
