@@ -187,6 +187,7 @@ examples/curl/tests/unit/unit3303.c
 examples/curl/tests/unit/unit3304.c
 examples/curl/tests/unit/unit3306.c
 examples/curl/tests/unit/unit3400.c
+examples/gempak/gempak/source/programs/upc/ldmlog/ulog.c
 examples/git/advice.c
 examples/git/apply.c
 examples/git/attr.c

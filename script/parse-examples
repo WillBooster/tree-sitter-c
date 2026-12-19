@@ -111,6 +111,10 @@ clone openbsd https://github.com/openbsd/src 9ab99c05688d3f94d24cf4e0ea5e2d6c02e
 pids+=($!)
 clone zstd https://github.com/facebook/zstd f8745da6ff1ad1e7bab384bd1f9d742439278e99 '/lib/dictBuilder/cover.c' & # BSD-3-Clause
 pids+=($!)
+clone cpm86-cmdtools https://github.com/tsupplis/cpm86-cmdtools 3fd6b773b27c2de6d5e40218ad857cf72761815e '/bin2asm.c' & # LGPL-2.1
+pids+=($!)
+clone gempak https://github.com/Unidata/gempak 3407da92f35accf276393cf4f15a90dfe6979fca '/gempak/source/programs/upc/ldmlog/ulog.c' & # BSD-3-Clause
+pids+=($!)
 for pid in "${pids[@]}"; do
   wait "$pid"
 done

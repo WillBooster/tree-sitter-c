@@ -141,6 +141,7 @@ static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine 
             line->words = first && (words || after_word || (c == '*' && index->prefix));
             return false;
         }
+        index->after_parameters = true;
         if (first) line->call = true;
     }
 }
@@ -170,7 +171,7 @@ static void skip_table_line(TSLexer *lexer, HeaderLine *line, SignatureGroups *i
     while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !pragma_eof(lexer)) {
         if (index->braced_group && line->first != '#' && !directive_horizontal(lexer->lookahead)) {
             index->opens_body = index->after_parameters && lexer->lookahead == '{';
-            index->after_parameters = lexer->lookahead == ')';
+            index->after_parameters = lexer->lookahead == ')' || lexer->lookahead == ';';
         }
         if (line->words && lexer->lookahead != '*' && !preproc_word(lexer->lookahead, true) && !directive_horizontal(lexer->lookahead)) {
             line->call = lexer->lookahead == '(';
