@@ -68,6 +68,8 @@ export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 # Each line ends with the SPDX identifier of the repository's license. The repositories download in parallel because
 # each download waits mostly on the network.
 pids=()
+clone rvvm https://github.com/LekKit/RVVM 0056633b9a759ec833bf4f957258f202ed5daf1f '/src/util/rvtimer.c' '/src/gui/x11_window.c' & # MPL-2.0
+pids+=($!)
 clone collatz https://github.com/McDaMastR/CollatzConjectureSimulator ba5ecb14a4a96d5a35c737f1bb8f8cc05bfc0fcc '/common/def.h' & # GPL-3.0-or-later
 pids+=($!)
 clone postgres https://github.com/postgres/postgres 53f0278cba36102a3a1d05d7fbfb310884780dca '/src/include/lib/radixtree.h' & # PostgreSQL

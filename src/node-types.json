@@ -4112,6 +4112,49 @@
     }
   },
   {
+    "type": "preproc_arg",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "call_expression",
+          "named": true
+        },
+        {
+          "type": "char_literal",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "number_literal",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "preproc_defined",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "preproc_argument_group",
     "named": true,
     "fields": {},
@@ -7110,10 +7153,6 @@
     "type": "pragma_operator",
     "named": true,
     "extra": true
-  },
-  {
-    "type": "preproc_arg",
-    "named": true
   },
   {
     "type": "preproc_directive",

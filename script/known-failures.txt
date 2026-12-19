@@ -1,6 +1,5 @@
 examples/calibre/src/calibre/utils/ffmpeg.c
 examples/charm/charm/core/benchmark/benchmarkmodule.c
-examples/collatz/common/def.h
 examples/cpython/Modules/readline.c
 examples/curl/docs/examples/log_failed_transfers.c
 examples/curl/docs/examples/multi-formadd.c
@@ -769,6 +768,8 @@ examples/nginx/src/stream/ngx_stream_upstream.h
 examples/nginx/src/stream/ngx_stream_upstream_round_robin.h
 examples/openbsd/gnu/usr.bin/binutils/bfd/coff-i386.c
 examples/postgres/src/include/lib/radixtree.h
+examples/rvvm/src/gui/x11_window.c
+examples/rvvm/src/util/rvtimer.c
 examples/valkey/src/allocator_defrag.c
 examples/valkey/src/bitops.c
 examples/valkey/src/cluster_migrateslots.c
