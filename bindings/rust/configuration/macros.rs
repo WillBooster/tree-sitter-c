@@ -635,7 +635,9 @@ fn validate_embed_parameters(mut tokens: &[Token]) -> Option<()> {
         if tokens.first().is_some_and(|t| t.is("(")) {
             let close = matching(tokens)?;
             if standard {
-                if seen.contains(&name) || (name == "limit" && close == 1) {
+                if seen.contains(&name)
+                    || (name == "limit" && !super::condition::valid_embed_limit(&tokens[1..close]))
+                {
                     return None;
                 }
                 seen.push(name);

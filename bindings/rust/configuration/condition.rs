@@ -28,16 +28,28 @@ impl Value {
 
 /// Evaluates a macro-expanded `#if` condition.
 pub(super) fn evaluate(tokens: &[Token]) -> Result<bool, String> {
+    expression(tokens, true).map(Value::is_true)
+}
+
+pub(super) fn valid_embed_limit(tokens: &[Token]) -> bool {
+    expression(tokens, false).is_ok_and(|value| value.unsigned || value.bits <= i64::MAX as u64)
+}
+
+fn expression(tokens: &[Token], allow_comma: bool) -> Result<Value, String> {
     let mut parser = Parser {
         tokens,
         index: 0,
         depth: 0,
     };
-    let value = parser.comma(true)?;
+    let value = if allow_comma {
+        parser.comma(true)?
+    } else {
+        parser.conditional(true)?
+    };
     if let Some(token) = tokens.get(parser.index) {
         return Err(format!("Unexpected {} in condition", token.text));
     }
-    Ok(value.is_true())
+    Ok(value)
 }
 
 struct Parser<'a> {

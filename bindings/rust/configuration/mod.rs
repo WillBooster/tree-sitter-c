@@ -493,6 +493,8 @@ int embedded;
             "?__has_feature(x,y)",
             "?__has_embed(\"data.bin\" 42)",
             "?__has_embed(\"data.bin\" __limit__)",
+            "?__has_embed(\"data.bin\" limit(4 +))",
+            "?__has_embed(\"data.bin\" limit(-1))",
             "?__has_embed(\"data.bin\" limit(2) __limit__(3))",
             "?__has_include(L\"stdio.h\")",
             "?__has_embed(u8\"file.bin\")",
