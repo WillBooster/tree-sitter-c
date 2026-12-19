@@ -552,7 +552,13 @@ fn charge<'a>(budget: &mut usize, items: impl IntoIterator<Item = &'a Item>) -> 
 }
 
 fn parse_answer(answer: &str) -> Option<(String, String, u64)> {
-    let tokens = Lexer::new(answer).tokens();
+    // Lex one directive line so a later line cannot close a broken literal or header.
+    let directive = format!("#{answer}");
+    let line = Lexer::new(&directive).line()?;
+    if line.content.end != directive.len() {
+        return None;
+    }
+    let tokens = line.directive?;
     let [name, open, ..] = tokens.as_slice() else {
         return None;
     };
@@ -564,15 +570,7 @@ fn parse_answer(answer: &str) -> Option<(String, String, u64)> {
         return None;
     }
     let close = 1 + matching(&tokens[1..])?;
-    // An answer spells the expanded header literally. Only source macros can form it from tokens.
-    if matches!(
-        name.text.as_str(),
-        "__has_include" | "__has_include_next" | "__has_embed"
-    ) && tokens[2].is("<")
-    {
-        return None;
-    }
-    let suffix = answer[tokens[close].range.end..].trim();
+    let suffix = directive[tokens[close].range.end..].trim();
     let value = if suffix.is_empty() {
         1
     } else {

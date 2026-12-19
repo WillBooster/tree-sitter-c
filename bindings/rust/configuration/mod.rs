@@ -494,6 +494,7 @@ int embedded;
             "?__has_feature(x,y)",
             "?__has_include(L\"stdio.h\")",
             "?__has_include(<sys/\ntypes.h>)",
+            "?__has_warning(\"-Wformat\n)",
             "?__has_embed(u8\"file.bin\")",
             "?__has_c_attribute(nodiscard + deprecated)",
             "?__has_feature(x)=18446744073709551616",
