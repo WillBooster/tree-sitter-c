@@ -1,3 +1,4 @@
+examples/charm/charm/core/benchmark/benchmarkmodule.c
 examples/cpython/Modules/readline.c
 examples/curl/docs/examples/log_failed_transfers.c
 examples/curl/docs/examples/multi-formadd.c

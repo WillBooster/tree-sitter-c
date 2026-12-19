@@ -115,6 +115,10 @@ clone cpm86-cmdtools https://github.com/tsupplis/cpm86-cmdtools 3fd6b773b27c2de6
 pids+=($!)
 clone gempak https://github.com/Unidata/gempak 3407da92f35accf276393cf4f15a90dfe6979fca '/gempak/source/programs/upc/ldmlog/ulog.c' & # BSD-3-Clause
 pids+=($!)
+clone pico-keys-sdk https://github.com/polhenarejos/pico-keys-sdk c9a722795cc8ded53738fd5a7d2a854c4d2d7e48 '/src/main.c' & # AGPL-3.0
+pids+=($!)
+clone charm https://github.com/JHUISI/charm bf613cc70f9d371d13be5c1f7eb6da34583a0b5a '/charm/core/benchmark/benchmarkmodule.c' & # LGPL-3.0
+pids+=($!)
 for pid in "${pids[@]}"; do
   wait "$pid"
 done

@@ -2255,6 +2255,7 @@ module.exports = Object.assign(
         sym('_table_rows_context'),
         sym('_conditional_body_start'),
         sym('_conditional_signatures_start'),
+        sym('conditional_body_open'),
         sym('_macro_words_open'),
         sym('_shared_parameters_start'),
         sym('_word_macro_context'),
@@ -5339,10 +5340,22 @@ module.exports = Object.assign(
         ),
         ...preprocIf(
           '_in_open_signature',
-          () => seq(alias(sym('_conditional_function_signature'), sym('declaration')), sym('conditional_body_open')),
+          () =>
+            seq(
+              repeat(sym('_declarator_suffix_directive')),
+              repeat(
+                seq(
+                  choice(sym('declaration'), alias(sym('_branch_function'), sym('function_definition'))),
+                  repeat(sym('_declarator_suffix_directive'))
+                )
+              ),
+              alias(sym('_conditional_function_signature'), sym('declaration')),
+              sym('conditional_body_open')
+            ),
           0,
           'required'
         ),
+        _branch_function: ($) => seq(sym('_conditional_function_signature'), field('body', $.compound_statement)),
         _shared_signature_definition: ($) =>
           seq(
             sym('_conditional_signatures_start'),
@@ -5360,8 +5373,6 @@ module.exports = Object.assign(
               )
             )
           ),
-        // A literal '{' opens a scope before the conditional can join the branches' parameter bindings.
-        conditional_body_open: () => token(prec(-1, /[{]/)),
         _shared_block_tail: ($) => seq(repeat($._block_item), '}'),
         _shared_return_declarator: ($) =>
           choice(
