@@ -304,8 +304,9 @@ With no configuration, `written.view.code()` returns the entire source. Use this
 round-trip the file. It has no exclusions and its branches, definitions and tested symbols are empty.
 
 For a selected build, pass symbols to `select(source, Some(symbols))` in Rust or `project(source, symbols)` in
-JavaScript; `configuration::project(source, symbols)` is shorthand for the former in Rust. Each symbol is the
-argument of a compiler `-D` option: `NAME` defines `NAME` as `1`, `NAME=` defines it as empty, and `NAME=value` or
+JavaScript. In Rust, `configuration::project(source, symbols)` is shorthand for the former. The list accepts
+query answers beginning with `?` and macro definitions written as compiler `-D` arguments.
+`NAME` defines `NAME` as `1`, `NAME=` defines it as empty, and `NAME=value` or
 `NAME(params)=body` define it as written. An empty list selects a build with no supplied definitions; predefined
 macros such as `__STDC_VERSION__` or `__GNUC__` are defined only when supplied. Use `projection.view.source()`,
 `.code()` and `.excluded()` to access the source, parser input and masked ranges.
