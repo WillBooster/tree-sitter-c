@@ -3226,7 +3226,7 @@ module.exports = Object.assign(
             ')'
           ),
 
-        _preproc_dotted_argument: ($) => prec(-1, seq($.identifier, repeat1(seq('.', $.identifier)))),
+        _preproc_dotted_argument: ($) => prec(-1, seq($._preproc_expression, repeat1(seq('.', $.identifier)))),
 
         preproc_binary_expression: ($) => {
           return choice(
