@@ -214,7 +214,6 @@ module.exports = Object.assign(
         ],
         fileRoleGroups: { callableSuffix: ['objectMacro', 'suffixObjectMacro', 'literalAttribute', 'functionMacro'] },
         guardedUses: [
-          '_function_name_macro',
           '_visible_cast_type',
           '_joined_suffix_callee',
           '_literal_suffix_callee',
@@ -240,7 +239,7 @@ module.exports = Object.assign(
           '_terminated_header_macro_name',
         ],
         uses: {
-          callableSuffix: ['_joined_suffix_callee', '_function_name_macro'],
+          callableSuffix: ['_joined_suffix_callee'],
           literalAttribute: [
             '_literal_suffix_callee',
             '_literal_parameter_attribute_name',
@@ -374,52 +373,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
-        [sym('_parameter_macro_argument_list'), sym('parameter_list')],
-        [
-          sym('_function_name_macro'),
-          sym('_known_header_macro_name'),
-          sym('_declarator'),
-          sym('_later_macro_call_expression'),
-          sym('macro_specifier'),
-        ],
-        [
-          sym('_function_name_macro'),
-          sym('_known_header_macro_name'),
-          sym('_declarator'),
-          sym('_leading_macro_call_expression'),
-          sym('macro_specifier'),
-        ],
-        [
-          sym('_literal_attribute_name'),
-          sym('_function_name_macro'),
-          sym('_known_header_macro_name'),
-          sym('_visible_annotation_name'),
-          sym('_declarator'),
-          sym('_leading_macro_call_expression'),
-          sym('type_specifier'),
-          sym('_macro_type_name'),
-        ],
-        [
-          sym('_function_name_macro'),
-          sym('_known_header_macro_name'),
-          sym('_declarator'),
-          sym('_braced_macro_function_declarator'),
-        ],
-        [
-          sym('_literal_attribute_name'),
-          sym('_function_name_macro'),
-          sym('_known_header_macro_name'),
-          sym('_declarator'),
-          sym('macro_specifier'),
-        ],
-        [sym('_function_name_macro'), sym('_known_header_macro_name'), sym('_declarator')],
-        [
-          sym('_literal_attribute_name'),
-          sym('_function_name_macro'),
-          sym('_known_header_macro_name'),
-          sym('_declarator'),
-        ],
-        [sym('_function_name_macro'), sym('_known_header_macro_name'), sym('_declarator'), sym('macro_specifier')],
+        [sym('_joined_suffix_callee'), sym('_visible_annotation_name'), sym('_declarator')],
         [sym('_exported_function'), sym('_declarator')],
         [$._header_bracket_base, $._annotation_type_specifier, $.type_specifier, $.expression],
         [$._header_extra_token_keyword, $._annotation_type_specifier, $.type_specifier, $.expression],
@@ -1349,6 +1303,15 @@ module.exports = Object.assign(
           $._macro_case_macro_specifier,
         ],
         [$._visible_annotation_call, $._known_parameter_group_call],
+        [
+          $._literal_attribute_name,
+          $._known_header_macro_name,
+          $._visible_annotation_name,
+          $._declarator,
+          $._leading_macro_call_expression,
+          $.type_specifier,
+          $._macro_type_name,
+        ],
         [$._known_parameter_initial, $._literal_parameter_attribute_name, $._known_post_type_name],
         [$._known_parameter_marker, $._literal_parameter_attribute_name, $._known_post_type_name],
         [
@@ -1403,6 +1366,8 @@ module.exports = Object.assign(
           $.expression,
           $._macro_type_name,
         ],
+        [$._literal_attribute_name, $._declarator],
+        [$._literal_attribute_name, $._declarator, $.macro_specifier],
         [$._confirmed_type, $._annotation_type_specifier, $.type_specifier, $.macro_specifier],
         [$._evidenced_attribute_specs, $._evidenced_attribute_declarator, $._bare_post_type_markers, $.type_specifier],
         [$._evidenced_attribute_specs, $._annotation_type_specifier, $.type_specifier],
@@ -2088,6 +2053,7 @@ module.exports = Object.assign(
           $._guarded_type_specifiers,
         ],
         [$._macro_declaration_specifiers, $._statement_declaration_modifiers, $._guarded_type_specifiers],
+        [$._declarator, sym('_braced_macro_function_declarator')],
         [$._declaration_modifiers, $.type_descriptor],
         [$.type_specifier, $._type_name_specifier, $.macro_specifier],
         [$.type_specifier, $._type_name_specifier, $.expression, $.macro_specifier],
@@ -2213,10 +2179,12 @@ module.exports = Object.assign(
         [$._later_macro_call_expression, $._macro_case_macro_specifier],
         [$._macro_case_attributed_declarator],
         [$._macro_case_parameter_declarator, $._macro_case_attributed_declarator],
+        [$._declarator, $._later_macro_call_expression, $.macro_specifier],
         [$._macro_case_macro_specifier, $._macro_case_unattributed_declarator],
         [$._later_macro_call_expression, $._macro_case_macro_specifier, $._macro_case_unattributed_declarator],
         [$._parameter_pointer_declarator, $.pointer_declarator],
         [$._parameter_pointer_with_directive, $.abstract_pointer_declarator],
+        [$._declarator, $._leading_macro_call_expression, $.macro_specifier],
         [$._parameter_declarator, $.macro_specifier],
         [$.pointer_declarator],
         [$.pointer_declarator, $._initialized_declarator],
@@ -2443,7 +2411,6 @@ module.exports = Object.assign(
         _header_line_invocation: ($) => seq($.header_macro_invocation, alias(token(/\r\n?|\n\r?/), '\n')),
         _header_split_invocation: ($) => headerInvocation($, $._header_split_name, 1),
         _literal_attribute_name: ($) => $.identifier,
-        _function_name_macro: ($) => $.identifier,
         _known_header_macro_name: ($) => $.identifier,
         _terminated_header_macro_name: ($) => $.identifier,
         _header_run_name: ($) => choice($._known_header_macro_name, $._terminated_header_macro_name, $.identifier),
@@ -3456,9 +3423,22 @@ module.exports = Object.assign(
         _bare_post_type_markers: ($) =>
           seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
 
+        // Only compete inside a complete prototype. A conflict on every function declarator
+        // also changes how the parser resolves casts and annotated parameter names.
+        _wrapped_function_name: ($) =>
+          seq(
+            field('declarator', choice($._visible_annotation_name, $._joined_suffix_callee)),
+            field('parameters', $.parameter_list)
+          ),
         _exported_function: ($) =>
           seq(
-            field('declarator', $.parenthesized_declarator),
+            field(
+              'declarator',
+              choice(
+                $.parenthesized_declarator,
+                prec.dynamic(PREC.PAREN_DECLARATOR + 3, alias(sym('_wrapped_function_name'), $.function_declarator))
+              )
+            ),
             field('parameters', $.parameter_list),
             optional(alias($._function_macro_specifier, $.macro_specifier))
           ),
@@ -6026,11 +6006,7 @@ function functionDeclarator($, parameters, shared = false) {
   return prec.right(
     0,
     seq(
-      // A visible macro definition distinguishes T MACRO(f)(int) from API T (f)(int).
-      field(
-        'declarator',
-        choice($._declarator, prec.dynamic(3, choice(sym('_function_name_macro'), sym('_known_header_macro_name'))))
-      ),
+      field('declarator', $._declarator),
       ...(shared ? [sym('_shared_parameters_start')] : []),
       field('parameters', parameters),
       optional($.gnu_asm_expression),
