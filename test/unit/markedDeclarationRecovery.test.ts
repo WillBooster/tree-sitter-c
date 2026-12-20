@@ -12,9 +12,9 @@ const declarations = [
   'MARK Word *w = {0};',
 ];
 const trailers = [
-  ['static const struct S x __read_mostly;', '__read_mostly'],
-  ['static volatile struct S x __aligned(8);', 'x'],
-  ['static const struct S x __section(".data");', 'x'],
+  'static const struct S x __read_mostly;',
+  'static volatile struct S x __aligned(8);',
+  'static const struct S x __section(".data");',
 ];
 const header = `#define MARK
 #define UNUSED
@@ -35,10 +35,7 @@ test('keeps marked initializers and trailing markers within their declarations',
   const parser = new Parser();
   try {
     parser.setLanguage(language);
-    for (const [statement, expectedDeclarator] of [
-      ...declarations.map((statement) => [statement, undefined] as const),
-      ...trailers,
-    ]) {
+    for (const statement of [...declarations, ...trailers]) {
       const local = declarations.includes(statement);
       const text = header + (local ? `int g(void) {\n  ${statement}\n  return 0;\n}\n` : `${statement}\n`) + following;
       let tree: Tree | undefined;
@@ -68,14 +65,14 @@ test('keeps marked initializers and trailing markers within their declarations',
           } else {
             const declaration = current.rootNode.namedChildren.find((node) => node.type === 'declaration');
             expect(declaration?.childForFieldName('type')?.text).toBe('struct S');
-            expect(declaration?.childForFieldName('declarator')?.text).toBe(expectedDeclarator);
+            expect(declaration?.childForFieldName('declarator')?.text).toBe('x');
             expect(declaration?.endIndex).toBeLessThanOrEqual(after.startIndex);
             const recovered = current.rootNode.descendantsOfType('declaration').flatMap((node) => {
               const type = node.childForFieldName('type');
               const declarator = node.childForFieldName('declarator');
               return type?.type === 'struct_specifier' && declarator?.isNamed ? [type.text, declarator.text] : [];
             });
-            expect(recovered).toEqual(['struct S', expectedDeclarator]);
+            expect(recovered).toEqual(['struct S', 'x']);
           }
         };
         check(tree, text);
