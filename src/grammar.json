@@ -23058,8 +23058,12 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "macro_specifier"
+          "type": "PREC_DYNAMIC",
+          "value": -20,
+          "content": {
+            "type": "SYMBOL",
+            "name": "macro_specifier"
+          }
         },
         {
           "type": "PREC_DYNAMIC",
@@ -23746,12 +23750,21 @@
                     "name": "_non_identifier_type_specifier"
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "_confirmed_type"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "_confirmed_parameter_macro_case_type"
+                    "type": "PREC_DYNAMIC",
+                    "value": 20,
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_confirmed_type"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_confirmed_parameter_macro_case_type"
+                        }
+                      ]
+                    }
                   }
                 ]
               }
@@ -24765,12 +24778,21 @@
                     "name": "_non_identifier_type_specifier"
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "_confirmed_type"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "_confirmed_parameter_macro_case_type"
+                    "type": "PREC_DYNAMIC",
+                    "value": 20,
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_confirmed_type"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_confirmed_parameter_macro_case_type"
+                        }
+                      ]
+                    }
                   }
                 ]
               }

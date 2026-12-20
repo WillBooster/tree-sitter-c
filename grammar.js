@@ -89,6 +89,9 @@ const PREC = {
   FIELD: 16,
   SUBSCRIPT: 17,
 };
+// Prefer the visible typedef in IN(1) OUT WORD, but cancel that preference if it requires
+// treating an ordinary name as a marker, as in IN(1) off_t WORD.
+const ANNOTATED_TYPE_PRECEDENCE = 20;
 const TYPE_ARGUMENT_PRECEDENCE = PREC.PAREN_DECLARATOR;
 const MACRO_CALL_ARGUMENT_PRECEDENCE = 2 - TYPE_ARGUMENT_PRECEDENCE;
 
@@ -3694,7 +3697,7 @@ module.exports = Object.assign(
         _known_parameter_marker: ($) => prec.dynamic(15, field('name', alias($._macro_case_identifier, $.identifier))),
         _parameter_annotation_marker: ($) =>
           choice(
-            $.macro_specifier,
+            prec.dynamic(-ANNOTATED_TYPE_PRECEDENCE, $.macro_specifier),
             prec.dynamic(1, alias($._macro_case_macro_specifier, $.macro_specifier)),
             alias($._known_parameter_marker, $.macro_specifier),
             alias($._known_parameter_initial, $.macro_specifier)
@@ -6091,7 +6094,10 @@ function markedParameterSpecifiers($, allowCall) {
       repeat(seq(callItem, gap)),
       field(
         'type',
-        choice($._non_identifier_type_specifier, $._confirmed_type, $._confirmed_parameter_macro_case_type)
+        choice(
+          $._non_identifier_type_specifier,
+          prec.dynamic(ANNOTATED_TYPE_PRECEDENCE, choice($._confirmed_type, $._confirmed_parameter_macro_case_type))
+        )
       ),
       repeat(seq(gap, choice(item, call)))
     ),

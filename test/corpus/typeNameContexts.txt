@@ -132,3 +132,33 @@ void f(
 --------------------------------------------------------------------------------
 
 (translation_unit (type_definition type: (primitive_type) declarator: (type_identifier)) (function_definition type: (primitive_type) declarator: (function_declarator declarator: (identifier) parameters: (parameter_list (preproc_parameter_group (identifier) (parameter_declaration type: (primitive_type) declarator: (identifier)) (parameter_declaration type: (primitive_type) declarator: (identifier))))) body: (compound_statement (expression_statement (binary_expression left: (identifier) right: (identifier))))))
+
+================================================================================
+A parameter annotation leaves a visible callback typedef as the parameter type
+================================================================================
+
+typedef void (*handler)(void);
+void bind(NO_RETURN handler callback);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (type_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (parenthesized_declarator
+        declarator: (pointer_declarator
+          declarator: (type_identifier)))
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          (macro_specifier
+            name: (identifier))
+          type: (type_identifier)
+          declarator: (identifier))))))
