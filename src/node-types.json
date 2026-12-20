@@ -1694,6 +1694,10 @@
           "named": true
         },
         {
+          "type": "else_clause",
+          "named": true
+        },
+        {
           "type": "function_definition",
           "named": true
         },

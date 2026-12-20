@@ -77,6 +77,8 @@ enum TokenType {
     WORD_TYPE_NAME,
     VALUE_GROUP_OPEN,
     GROUPED_CALL_NAME,
+    PARAMETER_WRAPPER_NAME,
+    SHARED_IF_START,
     SEPARATE_ELSE_START,
     ALTERNATIVE_ELSE_START,
     TOKEN_COUNT
@@ -222,6 +224,10 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
     CScanner *scanner = payload;
     EmptyDirectives *state = scanner_directives(scanner);
     if (!in_error_recovery(valid_symbols)) {
+        if (valid_symbols[SHARED_IF_START]) {
+            lexer->result_symbol = SHARED_IF_START;
+            return true;
+        }
         if (valid_symbols[WORD_MACRO_CONTEXT] && state && state->ready && !scanner->indexed_words) return initialize_word_lists(scanner, lexer);
         if (valid_symbols[TABLE_ROWS_CONTEXT] && state && state->ready && !scanner->indexed_rows)
             return initialize_table_rows(scanner, lexer);
@@ -499,7 +505,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 63, "update the extras mask and scanner dispatch when changing external tokens");
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 65, "update the extras mask and scanner dispatch when changing external tokens");
     return !indexed_name_valid(valid_symbols) && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[CONDITIONAL_BODY_OPEN] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
@@ -798,12 +804,13 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
 }
 
 static bool indexed_name_valid(const bool *valid_symbols) {
-    return valid_symbols[WORD_TYPE_NAME] || valid_symbols[GROUPED_CALL_NAME];
+    return valid_symbols[WORD_TYPE_NAME] || valid_symbols[GROUPED_CALL_NAME] || valid_symbols[PARAMETER_WRAPPER_NAME];
 }
 
 static TSSymbol indexed_name_symbol(const CScanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     if (!indexed_name_valid(valid_symbols)) return 0;
     switch (word_list_at(&scanner->word_lists, lexer, true)) {
+        case WORD_LIST_PARAMETERS: return PARAMETER_WRAPPER_NAME;
         case WORD_LIST_TYPE: return WORD_TYPE_NAME;
         case WORD_LIST_EXPRESSION: return GROUPED_CALL_NAME;
         default: return 0;

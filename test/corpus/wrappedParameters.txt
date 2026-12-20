@@ -1,0 +1,39 @@
+================================================================================
+Function definitions with macro-wrapped parameter lists
+================================================================================
+
+int read_value PARAMS((int x)) { return x; }
+const char * API label PARAMS((void)) { return ""; }
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      (macro_specifier
+        name: (identifier))
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier))))
+    body: (compound_statement
+      (return_statement
+        (identifier))))
+  (function_definition
+    (type_qualifier)
+    type: (primitive_type)
+    declarator: (pointer_declarator
+      (macro_specifier
+        name: (identifier))
+      declarator: (function_declarator
+        declarator: (identifier)
+        (macro_specifier
+          name: (identifier))
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type)))))
+    body: (compound_statement
+      (return_statement
+        (string_literal)))))
