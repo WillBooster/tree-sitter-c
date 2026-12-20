@@ -3420,7 +3420,12 @@ module.exports = Object.assign(
         // A marker macro after a built-in type, as `CALLBACK` in `void CALLBACK f(void)`. A type named by an identifier is
         // left out, since `T M x` would otherwise read every two-word declaration two ways.
         _bare_post_type_markers: ($) =>
-          seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
+          // Keep void F77_NAME(f) together. Penalizing sized types too would let
+          // _sized_type_identifier absorb the marker in unsigned long API f(void).
+          seq(
+            field('type', choice(prec.dynamic(-2, $.primitive_type), $.sized_type_specifier)),
+            repeat1($.macro_specifier)
+          ),
 
         _exported_function: ($) =>
           seq(
@@ -6201,8 +6206,7 @@ function declarationSpecifiers($, braced = false, marked = false) {
     marked
       ? choice(
           field('type', $.type_specifier),
-          // After a built-in type, keep F77_NAME(f) together instead of treating F77_NAME as an export marker.
-          marked === 'parameter' ? sym('_parameter_post_type_marker') : prec.dynamic(-2, sym('_bare_post_type_markers'))
+          sym(marked === 'parameter' ? '_parameter_post_type_marker' : '_bare_post_type_markers')
         )
       : field('type', $.type_specifier),
     repeat(

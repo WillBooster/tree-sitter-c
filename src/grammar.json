@@ -19948,8 +19948,12 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "primitive_type"
+                "type": "PREC_DYNAMIC",
+                "value": -2,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "primitive_type"
+                }
               },
               {
                 "type": "SYMBOL",
@@ -23583,12 +23587,8 @@
                   }
                 },
                 {
-                  "type": "PREC_DYNAMIC",
-                  "value": -2,
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_bare_post_type_markers"
-                  }
+                  "type": "SYMBOL",
+                  "name": "_bare_post_type_markers"
                 }
               ]
             },
