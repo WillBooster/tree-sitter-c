@@ -372,6 +372,9 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_parenthesized_function_name')],
+        [sym('_declarator'), sym('_parenthesized_function_name'), sym('type_specifier')],
+        [$._declarator, sym('_parenthesized_function_name')],
         [$._header_bracket_base, $._annotation_type_specifier, $.type_specifier, $.expression],
         [$._header_extra_token_keyword, $._annotation_type_specifier, $.type_specifier, $.expression],
         [$._header_extra_token_keyword, $.storage_class_specifier, $.type_specifier, $.expression],
@@ -4439,10 +4442,21 @@ module.exports = Object.assign(
           functionDeclarator($, alias(sym('_shared_signature_parameters'), $.parameter_list), true),
 
         _function_declaration_declarator: ($) =>
-          functionDeclarationDeclaratorRule($, sym('_marked_parenthesized_pointer')),
+          functionDeclarationDeclaratorRule(
+            $,
+            sym('_marked_parenthesized_pointer'),
+            sym('_parenthesized_function_name')
+          ),
         // A block statement can also be a call such as `f(M * p)(x);`, so its marked group does not outrank that call.
         _statement_function_declaration_declarator: ($) =>
           functionDeclarationDeclaratorRule($, sym('_statement_marked_parenthesized_pointer')),
+        // In API T (f)(int), outweigh the -2 for the export marker. The competing T(f)(int)
+        // would declare a function returning a function and bind T as a value.
+        _parenthesized_function_name: ($) =>
+          prec.dynamic(
+            3,
+            seq(optional(prec.dynamic(1, $.ms_call_modifier)), '(', field('declarator', $.identifier), ')')
+          ),
         _suffix_pointer_group: ($) =>
           seq('(', optional($.ms_call_modifier), field('declarator', $.pointer_declarator), ')'),
 
@@ -6641,15 +6655,15 @@ function markedParenthesizedPointerRule($) {
 
 /**
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'parameter_list' | '_declarator' | 'parenthesized_declarator'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').Rule} marked
+ * @param {import('@willbooster/web-tree-sitter/dsl').Rule[]} groups
  */
-function functionDeclarationDeclaratorRule($, marked) {
+function functionDeclarationDeclaratorRule($, ...groups) {
   const parameters = field('parameters', $.parameter_list);
   return prec.right(
     1,
     choice(
       seq(
-        field('declarator', choice($._declarator, alias(marked, $.parenthesized_declarator))),
+        field('declarator', choice($._declarator, ...groups.map((group) => alias(group, $.parenthesized_declarator)))),
         parameters,
         optional(sym('_gnu_declarator_suffix'))
       ),

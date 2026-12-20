@@ -27,3 +27,21 @@ PUBLIC int API finish ARGS((Handle h, int flags,
     parser.delete();
   }
 });
+
+test('a parenthesized function name leaves the return type available to later parameters', async () => {
+  await Parser.init();
+  const language = await Language.load('tree-sitter-c.wasm');
+  const parser = new Parser().setLanguage(language);
+  const tree = parser.parse(`API Count (read_count)(int index);
+API Count (read_default)(int index, Count fallback);`)!;
+  try {
+    const declarations = tree.rootNode.descendantsOfType('declaration');
+    expect(declarations.map((node) => node.childForFieldName('type')?.text)).toEqual(['Count', 'Count']);
+    const parameter = tree.rootNode.descendantsOfType('parameter_declaration').at(-1);
+    expect(parameter?.childForFieldName('type')?.text).toBe('Count');
+    expect(parameter?.childForFieldName('declarator')?.text).toBe('fallback');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
