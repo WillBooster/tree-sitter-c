@@ -373,6 +373,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_wrapped_function_name'), sym('_declarator')],
         [sym('_joined_suffix_callee'), sym('_visible_annotation_name'), sym('_declarator')],
         [sym('_exported_function'), sym('_declarator')],
         [$._header_bracket_base, $._annotation_type_specifier, $.type_specifier, $.expression],
@@ -2275,6 +2276,7 @@ module.exports = Object.assign(
         sym('_value_group_open'),
         sym('_grouped_call_name'),
         sym('_parameter_wrapper_name'),
+        sym('_wrapped_name'),
         sym('_shared_if_start'),
         sym('_separate_else_start'),
         sym('_alternative_else_start'),
@@ -3427,7 +3429,10 @@ module.exports = Object.assign(
         // also changes how the parser resolves casts and annotated parameter names.
         _wrapped_function_name: ($) =>
           seq(
-            field('declarator', choice($._visible_annotation_name, $._joined_suffix_callee)),
+            field(
+              'declarator',
+              choice($._visible_annotation_name, $._joined_suffix_callee, alias(sym('_wrapped_name'), $.identifier))
+            ),
             field('parameters', $.parameter_list)
           ),
         _exported_function: ($) =>
@@ -3998,6 +4003,7 @@ module.exports = Object.assign(
 
         _unattributed_declarator: ($) =>
           choice(
+            alias(sym('_wrapped_name'), $.identifier),
             $.pointer_declarator,
             $.function_declarator,
             $.array_declarator,

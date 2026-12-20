@@ -19983,6 +19983,15 @@
               {
                 "type": "SYMBOL",
                 "name": "_joined_suffix_callee"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_wrapped_name"
+                },
+                "named": true,
+                "value": "identifier"
               }
             ]
           }
@@ -28109,6 +28118,15 @@
     "_unattributed_declarator": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_wrapped_name"
+          },
+          "named": true,
+          "value": "identifier"
+        },
         {
           "type": "SYMBOL",
           "name": "pointer_declarator"
@@ -54775,6 +54793,10 @@
   ],
   "conflicts": [
     [
+      "_wrapped_function_name",
+      "_declarator"
+    ],
+    [
       "_joined_suffix_callee",
       "_visible_annotation_name",
       "_declarator"
@@ -59201,6 +59223,10 @@
     {
       "type": "SYMBOL",
       "name": "_parameter_wrapper_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_wrapped_name"
     },
     {
       "type": "SYMBOL",

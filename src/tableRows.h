@@ -16,17 +16,13 @@ typedef struct {
     bool previous_marker, after_annotation;
 } HeaderAnnotations;
 
-static bool table_row_name_character(int32_t c) {
-    return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
-}
-
 // Sets `*words` when the scan stops at a character after only words and spaces.
 static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *line, bool *words) {
     *words = preproc_word(lexer->lookahead, false);
     if (lexer->lookahead < 'A' || lexer->lookahead > 'Z') return false;
     TSLexerPosition start, end;
     lexer->get_position(lexer, &start);
-    do lexer->advance(lexer, false); while (table_row_name_character(lexer->lookahead));
+    do lexer->advance(lexer, false); while (macro_case_character(lexer->lookahead));
     lexer->get_position(lexer, &end);
     line->word_ended = directive_horizontal(lexer->lookahead);
     if (!scan_pragma_line_spacing(lexer)) return false;

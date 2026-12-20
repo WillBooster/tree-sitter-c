@@ -273,7 +273,6 @@ examples/git/upload-pack.c
 examples/git/utf8.c
 examples/git/wt-status.c
 examples/git/xdiff/xdiff.h
-examples/grub/GRUB2/MOD_SRC/grub-2.04/include/grub/misc.h
 examples/jq/src/main.c
 examples/libuv/include/uv.h
 examples/libuv/src/threadpool.c
