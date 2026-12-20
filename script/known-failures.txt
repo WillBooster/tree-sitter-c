@@ -396,7 +396,6 @@ examples/linux/kernel/irq/chip.c
 examples/linux/kernel/irq/cpuhotplug.c
 examples/linux/kernel/irq/debugfs.c
 examples/linux/kernel/irq/generic-chip.c
-examples/linux/kernel/irq/handle.c
 examples/linux/kernel/irq/ipi-mux.c
 examples/linux/kernel/irq/ipi.c
 examples/linux/kernel/irq/irq_test.c
