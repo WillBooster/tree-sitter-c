@@ -128,7 +128,7 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
         for (unsigned i = 0; i < spelling.length; i++) advance_macro_argument_word(&cursor->token, word[i]);
     }
     bool previous_name = cursor->named;
-    cursor->macro_name = previous_name && spelling.ascii && lexer->lookahead == '(' && macro_case_name(word);
+    cursor->macro_name = previous_name && spelling.ascii && macro_case_name(word);
     cursor->word = true;
     cursor->named = !spelling.ascii || !function_macro_keyword(word);
     if (groups->count) {
