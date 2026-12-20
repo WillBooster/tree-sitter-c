@@ -1,5 +1,7 @@
 # Files that parse without ERROR or MISSING but need a preprocessing form the grammar does not support, so their tree
 # is wrong where that form occurs. script/parse-examples lists them in known-failures.txt as well.
+# With no local definition, EXPORT_FUNC in the grub_strlen prototype reads as the return type.
+examples/grub/GRUB2/MOD_SRC/grub-2.04/include/grub/misc.h
 # An iterator macro with an unbraced body on the next line reads as a declaration with a macro type.
 examples/linux/kernel/irq/debugfs.c
 examples/linux/kernel/kcsan/core.c
