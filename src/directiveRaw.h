@@ -6,6 +6,10 @@
 
 static bool scan_directive_argument_span(const DirectiveSpans *spans, TSLexer *lexer, TSSymbol symbol, bool require_start);
 
+static bool macro_case_character(int32_t c) {
+    return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+}
+
 static bool scan_recorded_directive_argument(const EmptyDirectives *state, TSLexer *lexer, TSSymbol invalid, TSSymbol boundary, TSSymbol text) {
     return state && (scan_directive_argument_span(&state->unclosed_raw, lexer, invalid, false) ||
                      scan_directive_argument_span(&state->raw_boundaries, lexer, boundary ? boundary : text, false));

@@ -396,7 +396,6 @@ examples/linux/kernel/irq/chip.c
 examples/linux/kernel/irq/cpuhotplug.c
 examples/linux/kernel/irq/debugfs.c
 examples/linux/kernel/irq/generic-chip.c
-examples/linux/kernel/irq/handle.c
 examples/linux/kernel/irq/ipi-mux.c
 examples/linux/kernel/irq/ipi.c
 examples/linux/kernel/irq/irq_test.c
@@ -725,6 +724,7 @@ examples/linux/mm/zswap.c
 examples/mingw-w64/mingw-w64-headers/include/clusapi.h
 examples/mingw-w64/mingw-w64-headers/include/minwindef.h
 examples/mingw-w64/mingw-w64-headers/include/winnt.h
+examples/modjs/redismodule.h
 examples/nginx/src/core/nginx.c
 examples/nginx/src/core/ngx_connection.c
 examples/nginx/src/core/ngx_inet.c
@@ -766,8 +766,10 @@ examples/nginx/src/stream/ngx_stream_upstream.h
 examples/nginx/src/stream/ngx_stream_upstream_round_robin.h
 examples/openbsd/gnu/usr.bin/binutils/bfd/coff-i386.c
 examples/postgres/src/include/lib/radixtree.h
+examples/r-source/src/include/R_ext/Applic.h
 examples/rvvm/src/gui/x11_window.c
 examples/rvvm/src/util/rvtimer.c
+examples/tiramisu/3rdParty/isl/imath/gmp_compat.h
 examples/valkey/src/allocator_defrag.c
 examples/valkey/src/bitops.c
 examples/valkey/src/cluster_migrateslots.c

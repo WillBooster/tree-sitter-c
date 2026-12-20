@@ -68,6 +68,18 @@ export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 # Each line ends with the SPDX identifier of the repository's license. The repositories download in parallel because
 # each download waits mostly on the network.
 pids=()
+clone grub2 https://github.com/rhboot/grub2 2a2e10c1b39672de3d5da037a50d5c371f49b40d '/include/grub/bufio.h' '/include/grub/mips/time.h' '/include/grub/uboot/uboot.h' '/include/grub/video.h' & # GPL-3.0-or-later
+pids+=($!)
+clone grub https://github.com/ventoy/Ventoy a54d7d296a4045dc019fee477dcf33eaa97ac7ef '/GRUB2/MOD_SRC/grub-2.04/include/grub/env.h' '/GRUB2/MOD_SRC/grub-2.04/include/grub/misc.h' & # GPL-3.0-or-later
+pids+=($!)
+clone modjs https://github.com/Snapchat/ModJS 81744832a2279abdd6951fc849b7a3bb2e14e8ef '/redismodule.h' & # LGPL-2.1
+pids+=($!)
+clone r-source https://github.com/wch/r-source 4bc70a1e0070259f2a548f5a068b55ac8124b8f5 '/src/include/R_ext/Applic.h' & # LGPL-2.1-or-later
+pids+=($!)
+clone tiramisu https://github.com/Tiramisu-Compiler/tiramisu ef8659c6dbd7b31e7d93e06df2a83d2b4bf31478 '/3rdParty/isl/imath/gmp_compat.h' & # MIT
+pids+=($!)
+clone lua https://github.com/lua/lua febad3d2559631411aaa9916597617ed5a76a185 '/lua.h' '/lauxlib.h' & # MIT
+pids+=($!)
 clone rvvm https://github.com/LekKit/RVVM 0056633b9a759ec833bf4f957258f202ed5daf1f '/src/util/rvtimer.c' '/src/gui/x11_window.c' & # MPL-2.0
 pids+=($!)
 clone collatz https://github.com/McDaMastR/CollatzConjectureSimulator ba5ecb14a4a96d5a35c737f1bb8f8cc05bfc0fcc '/common/def.h' & # GPL-3.0-or-later

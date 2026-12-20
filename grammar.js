@@ -322,6 +322,7 @@ module.exports = Object.assign(
             role: 'value',
             field: 'declarator*',
           })),
+          { rule: '_exported_function', role: 'value', field: 'declarator*' },
           { rule: '_ordinary_item', role: 'value', field: 'declarator*' },
           { rule: '_statement_ordinary_item', role: 'value', field: 'declarator*' },
           { rule: '_macro_declaration_declarator', role: 'value', field: 'declarator*' },
@@ -372,6 +373,9 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_wrapped_function_name'), sym('_declarator')],
+        [sym('_joined_suffix_callee'), sym('_visible_annotation_name'), sym('_declarator')],
+        [sym('_exported_function'), sym('_declarator')],
         [$._header_bracket_base, $._annotation_type_specifier, $.type_specifier, $.expression],
         [$._header_extra_token_keyword, $._annotation_type_specifier, $.type_specifier, $.expression],
         [$._header_extra_token_keyword, $.storage_class_specifier, $.type_specifier, $.expression],
@@ -2272,6 +2276,7 @@ module.exports = Object.assign(
         sym('_value_group_open'),
         sym('_grouped_call_name'),
         sym('_parameter_wrapper_name'),
+        sym('_wrapped_name'),
         sym('_shared_if_start'),
         sym('_separate_else_start'),
         sym('_alternative_else_start'),
@@ -3420,8 +3425,40 @@ module.exports = Object.assign(
         _bare_post_type_markers: ($) =>
           seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
 
+        // Only compete inside a complete prototype. A conflict on every function declarator
+        // also changes how the parser resolves casts and annotated parameter names.
+        _wrapped_function_name: ($) =>
+          seq(
+            field(
+              'declarator',
+              choice($._visible_annotation_name, $._joined_suffix_callee, alias(sym('_wrapped_name'), $.identifier))
+            ),
+            field('parameters', $.parameter_list)
+          ),
+        _exported_function: ($) =>
+          seq(
+            field(
+              'declarator',
+              choice(
+                $.parenthesized_declarator,
+                prec.dynamic(PREC.PAREN_DECLARATOR + 3, alias(sym('_wrapped_function_name'), $.function_declarator))
+              )
+            ),
+            field('parameters', $.parameter_list),
+            optional(alias($._function_macro_specifier, $.macro_specifier))
+          ),
         declaration: ($) =>
           choice(
+            // In API T (f)(int), beat the ordinary declaration (+1) despite the marker (-2).
+            // Otherwise T(f)(int) binds T as a function returning a function.
+            prec.dynamic(
+              4 - PREC.PAREN_DECLARATOR,
+              seq(
+                $._braced_declaration_specifiers,
+                field('declarator', alias(sym('_exported_function'), $.function_declarator)),
+                ';'
+              )
+            ),
             seq(
               field(
                 'type',
@@ -3966,6 +4003,7 @@ module.exports = Object.assign(
 
         _unattributed_declarator: ($) =>
           choice(
+            alias(sym('_wrapped_name'), $.identifier),
             $.pointer_declarator,
             $.function_declarator,
             $.array_declarator,
@@ -4587,8 +4625,9 @@ module.exports = Object.assign(
         sized_type_specifier: ($) =>
           sizedTypeSpecifier(choice($.primitive_type, $.bit_int_specifier), $._sized_type_identifier),
 
+        // Stay three points below a post-type marker so unsigned long API leaves API outside the type.
         _sized_type_identifier: ($) =>
-          prec.dynamic(-3, alias(choice(reserved('typeName', $.identifier), VA_ARG_KEYWORDS), sym('type_identifier'))),
+          prec.dynamic(-5, alias(choice(reserved('typeName', $.identifier), VA_ARG_KEYWORDS), sym('type_identifier'))),
 
         _declarator_keyword: () => token(choice(...coreTypeKeywords)),
         _extended_type_keyword: () => token(choice(...extendedTypeKeywords)),
@@ -6183,7 +6222,8 @@ function declarationSpecifiers($, braced = false, marked = false) {
     marked
       ? choice(
           field('type', $.type_specifier),
-          sym(marked === 'parameter' ? '_parameter_post_type_marker' : '_bare_post_type_markers')
+          // After a built-in type, keep F77_NAME(f) together instead of treating F77_NAME as an export marker.
+          marked === 'parameter' ? sym('_parameter_post_type_marker') : prec.dynamic(-2, sym('_bare_post_type_markers'))
         )
       : field('type', $.type_specifier),
     repeat(
