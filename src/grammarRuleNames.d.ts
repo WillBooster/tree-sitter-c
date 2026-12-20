@@ -147,6 +147,7 @@ export type GrammarRuleName =
   | '_function_declaration_declarator'
   | '_function_declarator_with_directives'
   | '_function_macro_specifier'
+  | '_function_name_macro'
   | '_gnu_attribute_list'
   | '_gnu_attributed_declarator'
   | '_gnu_declarator_suffix'
