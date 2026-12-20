@@ -130,6 +130,8 @@ export type GrammarRuleName =
   | '_evidenced_attribute_specs'
   | '_evidenced_attribute_suffix'
   | '_explicit_macro_type_argument'
+  | '_exported_function'
+  | '_exported_function_name'
   | '_expression_not_binary'
   | '_expression_operand_call'
   | '_extended_type_keyword'

@@ -93,9 +93,6 @@ const PREC = {
 // Prefer the visible typedef in IN(1) OUT WORD, but cancel that preference if it requires
 // treating an ordinary name as a marker, as in IN(1) off_t WORD.
 const ANNOTATED_TYPE_PRECEDENCE = 20;
-// In API T (f)(int), prefer the parenthesized name even after the -2 export marker.
-// The competing T(f)(int) declares a function returning a function and binds T as a value.
-const NESTED_FUNCTION_PRECEDENCE = PREC.PAREN_DECLARATOR - 3;
 const TYPE_ARGUMENT_PRECEDENCE = PREC.PAREN_DECLARATOR;
 const MACRO_CALL_ARGUMENT_PRECEDENCE = 2 - TYPE_ARGUMENT_PRECEDENCE;
 
@@ -325,6 +322,7 @@ module.exports = Object.assign(
             role: 'value',
             field: 'declarator*',
           })),
+          { rule: '_exported_function', role: 'value', field: 'declarator*' },
           { rule: '_ordinary_item', role: 'value', field: 'declarator*' },
           { rule: '_statement_ordinary_item', role: 'value', field: 'declarator*' },
           { rule: '_macro_declaration_declarator', role: 'value', field: 'declarator*' },
@@ -375,6 +373,16 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$.declaration, $.type_definition, $._declaration_modifiers],
+        [$.declaration, $.type_definition, $._declaration_modifiers, $._empty_declaration],
+        [
+          $._evidenced_attribute_specs,
+          $.declaration,
+          $.type_definition,
+          $._declaration_modifiers,
+          $._empty_declaration,
+        ],
+        [$.declaration, $._declaration_modifiers, $._empty_declaration],
         [$._header_bracket_base, $._annotation_type_specifier, $.type_specifier, $.expression],
         [$._header_extra_token_keyword, $._annotation_type_specifier, $.type_specifier, $.expression],
         [$._header_extra_token_keyword, $.storage_class_specifier, $.type_specifier, $.expression],
@@ -3423,8 +3431,25 @@ module.exports = Object.assign(
         _bare_post_type_markers: ($) =>
           seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
 
+        _exported_function_name: ($) => seq('(', field('declarator', $.identifier), ')'),
+        _exported_function: ($) =>
+          seq(
+            field('declarator', alias(sym('_exported_function_name'), $.parenthesized_declarator)),
+            field('parameters', $.parameter_list)
+          ),
         declaration: ($) =>
           choice(
+            // In API T (f)(int), beat the ordinary declaration (+1) despite the marker (-2).
+            // Otherwise T(f)(int) binds T as a function returning a function.
+            prec.dynamic(
+              4,
+              seq(
+                $.macro_specifier,
+                field('type', $._type_identifier),
+                field('declarator', alias(sym('_exported_function'), $.function_declarator)),
+                ';'
+              )
+            ),
             seq(
               field(
                 'type',
@@ -3970,7 +3995,7 @@ module.exports = Object.assign(
         _unattributed_declarator: ($) =>
           choice(
             $.pointer_declarator,
-            prec.dynamic(NESTED_FUNCTION_PRECEDENCE, $.function_declarator),
+            $.function_declarator,
             $.array_declarator,
             $.parenthesized_declarator,
             reserved('declarator', $.identifier),
@@ -5973,22 +5998,23 @@ function headerItem($, statement) {
 /** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_declarator' | 'gnu_asm_expression' | 'attribute_specifier' | '_evidenced_attribute_suffix' | '_function_macro_specifier' | 'macro_specifier' | 'preproc_call_expression' | 'call_expression'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} parameters */
 function functionDeclarator($, parameters, shared = false) {
-  const signature = seq(
-    field('declarator', $._declarator),
-    ...(shared ? [sym('_shared_parameters_start')] : []),
-    field('parameters', parameters),
-    optional($.gnu_asm_expression)
+  return prec.right(
+    0,
+    seq(
+      field('declarator', $._declarator),
+      ...(shared ? [sym('_shared_parameters_start')] : []),
+      field('parameters', parameters),
+      optional($.gnu_asm_expression),
+      repeat(
+        choice(
+          $.attribute_specifier,
+          alias($._evidenced_attribute_suffix, $.attribute_specifier),
+          alias($._function_macro_specifier, $.macro_specifier),
+          alias($.preproc_call_expression, $.call_expression)
+        )
+      )
+    )
   );
-  const suffix = choice(
-    $.attribute_specifier,
-    alias($._evidenced_attribute_suffix, $.attribute_specifier),
-    alias($._function_macro_specifier, $.macro_specifier),
-    alias($.preproc_call_expression, $.call_expression)
-  );
-  // A trailing marker can belong to a macro initializer such as MARK TYPE(struct {int x;}) value = {1}.
-  // Cancel the nesting penalty there so the marker stays with the declarator.
-  const annotated = seq(signature, repeat1(suffix));
-  return prec.right(0, choice(signature, shared ? annotated : prec.dynamic(-NESTED_FUNCTION_PRECEDENCE, annotated)));
 }
 
 /** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_conditional_parameters' | '_nonconditional_directive' | 'compound_statement'>} $ */
