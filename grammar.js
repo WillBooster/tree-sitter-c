@@ -373,7 +373,6 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
-        [sym('_declaration_specifiers'), sym('_marked_declaration_specifiers')],
         [sym('_exported_function'), sym('_declarator')],
         [$._header_bracket_base, $._annotation_type_specifier, $.type_specifier, $.expression],
         [$._header_extra_token_keyword, $._annotation_type_specifier, $.type_specifier, $.expression],
@@ -3436,7 +3435,7 @@ module.exports = Object.assign(
             prec.dynamic(
               4 - PREC.PAREN_DECLARATOR,
               seq(
-                $._declaration_specifiers,
+                $._braced_declaration_specifiers,
                 field('declarator', alias(sym('_exported_function'), $.function_declarator)),
                 ';'
               )
@@ -6202,7 +6201,8 @@ function declarationSpecifiers($, braced = false, marked = false) {
     marked
       ? choice(
           field('type', $.type_specifier),
-          sym(marked === 'parameter' ? '_parameter_post_type_marker' : '_bare_post_type_markers')
+          // After a built-in type, keep F77_NAME(f) together instead of treating F77_NAME as an export marker.
+          marked === 'parameter' ? sym('_parameter_post_type_marker') : prec.dynamic(-2, sym('_bare_post_type_markers'))
         )
       : field('type', $.type_specifier),
     repeat(

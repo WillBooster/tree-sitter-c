@@ -20016,7 +20016,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_declaration_specifiers"
+                "name": "_braced_declaration_specifiers"
               },
               {
                 "type": "FIELD",
@@ -23583,8 +23583,12 @@
                   }
                 },
                 {
-                  "type": "SYMBOL",
-                  "name": "_bare_post_type_markers"
+                  "type": "PREC_DYNAMIC",
+                  "value": -2,
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_bare_post_type_markers"
+                  }
                 }
               ]
             },
@@ -54722,10 +54726,6 @@
     }
   ],
   "conflicts": [
-    [
-      "_declaration_specifiers",
-      "_marked_declaration_specifiers"
-    ],
     [
       "_exported_function",
       "_declarator"
