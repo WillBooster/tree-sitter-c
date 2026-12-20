@@ -1,6 +1,7 @@
 examples/calibre/src/calibre/utils/ffmpeg.c
 examples/charm/charm/core/benchmark/benchmarkmodule.c
 examples/cpython/Modules/readline.c
+examples/curl-multi/lib/multi.c
 examples/curl/docs/examples/log_failed_transfers.c
 examples/curl/docs/examples/multi-formadd.c
 examples/curl/docs/examples/multi-legacy.c
@@ -279,7 +280,6 @@ examples/libuv/src/threadpool.c
 examples/libuv/src/unix/async.c
 examples/libuv/src/unix/core.c
 examples/libuv/src/unix/fs.c
-examples/libuv/src/unix/kqueue.c
 examples/libuv/src/unix/linux.c
 examples/libuv/src/unix/process.c
 examples/libuv/src/unix/stream.c
@@ -729,7 +729,6 @@ examples/mingw-w64/mingw-w64-headers/include/winnt.h
 examples/nginx/src/core/nginx.c
 examples/nginx/src/core/ngx_connection.c
 examples/nginx/src/core/ngx_inet.c
-examples/nginx/src/core/ngx_log.c
 examples/nginx/src/core/ngx_log.h
 examples/nginx/src/core/ngx_output_chain.c
 examples/nginx/src/core/ngx_proxy_protocol.c
@@ -834,7 +833,6 @@ examples/windows-driver-samples/usb/wdf_osrfx2_lab/kmdf/exe/testapp.c
 examples/zephyr/drivers/gpio/gpio_ambiq.c
 examples/zephyr/drivers/gpio/gpio_bee.c
 examples/zephyr/drivers/gpio/gpio_dw.h
-examples/zephyr/drivers/gpio/gpio_emul.c
 examples/zephyr/drivers/gpio/gpio_emul_sdl_bottom.h
 examples/zephyr/drivers/gpio/gpio_esp32.c
 examples/zephyr/drivers/gpio/gpio_ite_it51xxx.c

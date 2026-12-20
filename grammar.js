@@ -329,7 +329,7 @@ module.exports = Object.assign(
         scopes: [
           // C declares the enumerators of an enum defined in a member type in the enclosing scope.
           {
-            open: ['{', '_conditional_body_start'],
+            open: ['{', '_conditional_body_start', '_shared_if_start'],
             close: ['}', '_scoped_conditional_body'],
             transparentIn: ['enumerator_list', 'field_declaration_list'],
           },
@@ -340,7 +340,7 @@ module.exports = Object.assign(
           { open: '_old_style_declarations_start', owner: '_implicit_old_style_body' },
           { open: '_typed_old_style_declarations_start', owner: '_typed_old_style_body' },
           { open: 'for', owner: 'for_statement' },
-          { open: 'if', owner: 'if_statement' },
+          { open: 'if', close: ['if_statement', '_open_if_header'] },
           { open: 'while', owner: 'while_statement' },
           { open: 'switch', owner: 'switch_statement' },
           {
@@ -2272,6 +2272,7 @@ module.exports = Object.assign(
         sym('_value_group_open'),
         sym('_grouped_call_name'),
         sym('_parameter_wrapper_name'),
+        sym('_shared_if_start'),
         sym('_separate_else_start'),
         sym('_alternative_else_start'),
       ],
@@ -2938,7 +2939,16 @@ module.exports = Object.assign(
 
         _top_level_item: ($) => headerItem($, $._top_level_statement),
 
-        _block_item: ($) => choice($._block_code_item, $._block_directive_item, $._terminated_call_line),
+        _block_item: ($) =>
+          choice($._block_code_item, $._block_directive_item, $._terminated_call_line, $._shared_if_body),
+        _shared_if_body: ($) =>
+          seq(
+            choice(...conditionalForms('if_header')),
+            sym('_shared_if_start'),
+            alias(sym('_shared_block_tail'), $.compound_statement)
+          ),
+        ...preprocIf('_in_if_header', () => alias(sym('_open_if_header'), sym('if_statement')), 0, 'required'),
+        _open_if_header: ($) => seq('if', field('condition', $.parenthesized_expression), sym('conditional_body_open')),
         _visible_terminated_name: ($) => $.identifier,
         _terminated_call: ($) =>
           seq(

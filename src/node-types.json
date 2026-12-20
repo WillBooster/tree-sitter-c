@@ -3182,7 +3182,7 @@
       },
       "consequence": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "statement",
@@ -3190,6 +3190,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "conditional_body_open",
+          "named": true
+        }
+      ]
     }
   },
   {

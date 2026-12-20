@@ -1,0 +1,48 @@
+================================================================================
+Alternative if headers share one block and leave the next statement outside
+================================================================================
+
+void run(void) {
+#if EXTENDED
+  if (ready && enabled) {
+#else
+  if (ready) {
+#endif
+    start();
+  }
+  finish();
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (preproc_if
+        condition: (identifier)
+        (if_statement
+          condition: (parenthesized_expression
+            (binary_expression
+              left: (identifier)
+              right: (identifier)))
+          (conditional_body_open))
+        alternative: (preproc_else
+          (if_statement
+            condition: (parenthesized_expression
+              (identifier))
+            (conditional_body_open))))
+      (compound_statement
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list))))))
