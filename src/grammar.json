@@ -19967,27 +19967,6 @@
         }
       ]
     },
-    "_exported_function_name": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "("
-        },
-        {
-          "type": "FIELD",
-          "name": "declarator",
-          "content": {
-            "type": "SYMBOL",
-            "name": "identifier"
-          }
-        },
-        {
-          "type": "STRING",
-          "value": ")"
-        }
-      ]
-    },
     "_exported_function": {
       "type": "SEQ",
       "members": [
@@ -19995,13 +19974,8 @@
           "type": "FIELD",
           "name": "declarator",
           "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_exported_function_name"
-            },
-            "named": true,
-            "value": "parenthesized_declarator"
+            "type": "SYMBOL",
+            "name": "parenthesized_declarator"
           }
         },
         {
@@ -20011,6 +19985,23 @@
             "type": "SYMBOL",
             "name": "parameter_list"
           }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_function_macro_specifier"
+              },
+              "named": true,
+              "value": "macro_specifier"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },
@@ -20019,21 +20010,13 @@
       "members": [
         {
           "type": "PREC_DYNAMIC",
-          "value": 4,
+          "value": 14,
           "content": {
             "type": "SEQ",
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "macro_specifier"
-              },
-              {
-                "type": "FIELD",
-                "name": "type",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_type_identifier"
-                }
+                "name": "_declaration_specifiers"
               },
               {
                 "type": "FIELD",
@@ -54740,27 +54723,12 @@
   ],
   "conflicts": [
     [
-      "declaration",
-      "type_definition",
-      "_declaration_modifiers"
+      "_declaration_specifiers",
+      "_marked_declaration_specifiers"
     ],
     [
-      "declaration",
-      "type_definition",
-      "_declaration_modifiers",
-      "_empty_declaration"
-    ],
-    [
-      "_evidenced_attribute_specs",
-      "declaration",
-      "type_definition",
-      "_declaration_modifiers",
-      "_empty_declaration"
-    ],
-    [
-      "declaration",
-      "_declaration_modifiers",
-      "_empty_declaration"
+      "_exported_function",
+      "_declarator"
     ],
     [
       "_header_bracket_base",

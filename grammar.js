@@ -373,16 +373,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
-        [$.declaration, $.type_definition, $._declaration_modifiers],
-        [$.declaration, $.type_definition, $._declaration_modifiers, $._empty_declaration],
-        [
-          $._evidenced_attribute_specs,
-          $.declaration,
-          $.type_definition,
-          $._declaration_modifiers,
-          $._empty_declaration,
-        ],
-        [$.declaration, $._declaration_modifiers, $._empty_declaration],
+        [sym('_declaration_specifiers'), sym('_marked_declaration_specifiers')],
+        [sym('_exported_function'), sym('_declarator')],
         [$._header_bracket_base, $._annotation_type_specifier, $.type_specifier, $.expression],
         [$._header_extra_token_keyword, $._annotation_type_specifier, $.type_specifier, $.expression],
         [$._header_extra_token_keyword, $.storage_class_specifier, $.type_specifier, $.expression],
@@ -3431,21 +3423,20 @@ module.exports = Object.assign(
         _bare_post_type_markers: ($) =>
           seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
 
-        _exported_function_name: ($) => seq('(', field('declarator', $.identifier), ')'),
         _exported_function: ($) =>
           seq(
-            field('declarator', alias(sym('_exported_function_name'), $.parenthesized_declarator)),
-            field('parameters', $.parameter_list)
+            field('declarator', $.parenthesized_declarator),
+            field('parameters', $.parameter_list),
+            optional(alias($._function_macro_specifier, $.macro_specifier))
           ),
         declaration: ($) =>
           choice(
             // In API T (f)(int), beat the ordinary declaration (+1) despite the marker (-2).
             // Otherwise T(f)(int) binds T as a function returning a function.
             prec.dynamic(
-              4,
+              4 - PREC.PAREN_DECLARATOR,
               seq(
-                $.macro_specifier,
-                field('type', $._type_identifier),
+                $._declaration_specifiers,
                 field('declarator', alias(sym('_exported_function'), $.function_declarator)),
                 ';'
               )
