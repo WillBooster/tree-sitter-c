@@ -3,7 +3,7 @@
 
 #include "directiveRaw.h"
 
-typedef enum { WORD_LIST_NONE, WORD_LIST_HEADER, WORD_LIST_TYPE, WORD_LIST_VALUE, WORD_LIST_EXPRESSION } WordListKind;
+typedef enum { WORD_LIST_NONE, WORD_LIST_HEADER, WORD_LIST_TYPE, WORD_LIST_VALUE, WORD_LIST_EXPRESSION, WORD_LIST_PARAMETERS } WordListKind;
 
 typedef struct {
     uint32_t name, open, parent;
@@ -18,7 +18,7 @@ typedef struct {
 typedef struct {
     uint32_t index, words, identifiers;
     bool valid, call, keyword, pointer, adjacent_names;
-    bool simple_name, grouped_expression, adjacent_groups, operator_seen, ends_in_group;
+    bool wrapped, simple_name, grouped_expression, adjacent_groups, operator_seen, ends_in_group;
 } WordGroup;
 
 typedef struct {
@@ -27,7 +27,7 @@ typedef struct {
 } WordGroups;
 
 typedef struct {
-    uint32_t name, pending;
+    uint32_t name, pending, wrapper;
     bool named, word;
     MacroArgumentWord token;
 } WordCursor;
@@ -36,7 +36,7 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
 static bool collect_word_groups(WordLists *lists, WordGroups *groups, TSLexer *lexer);
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups);
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named);
-static uint32_t close_word_group(WordLists *lists, WordGroups *groups);
+static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor);
 static bool word_list_trivia(TSLexer *lexer, uint32_t *pending);
 static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry);
 
@@ -65,6 +65,8 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, TSLexer *l
             cursor.token = (MacroArgumentWord){0};
             continue;
         }
+        if (cursor.wrapper && c == '{') lists->items[cursor.wrapper - 1].kind = WORD_LIST_PARAMETERS;
+        cursor.wrapper = 0;
         bool identifier = preproc_word(c, false);
         if (cursor.pending && (identifier || c == '*')) lists->items[cursor.pending - 1].kind = WORD_LIST_TYPE;
         cursor.pending = 0;
@@ -83,7 +85,7 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
         if (!open_word_group(lists, groups, cursor->name, open.bytes, called)) return false;
         groups->items[groups->count - 1].grouped_expression = cursor->named;
     } else if (c == ')' && group) {
-        cursor->pending = close_word_group(lists, groups);
+        cursor->pending = close_word_group(lists, groups, cursor);
     } else if (group) {
         group->simple_name = false;
         group->grouped_expression &= group->ends_in_group && c > 0 && c < 128 && strchr("+-*&=", (int)c);
@@ -131,6 +133,8 @@ static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name,
         WordGroup *parent = &groups->items[groups->count - 1];
         parent->simple_name = false;
         parent_index = parent->index;
+        // Only a single parenthesized argument can supply the entire parameter list in NAME((...)) {.
+        parent->wrapped = parent->valid && !parent->call && !named;
         parent->call |= named;
         parent->valid &= named;
     }
@@ -142,8 +146,9 @@ static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name,
     return true;
 }
 
-static uint32_t close_word_group(WordLists *lists, WordGroups *groups) {
+static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor) {
     const WordGroup *group = &groups->items[--groups->count];
+    if (group->wrapped && !group->words && !group->operator_seen) cursor->wrapper = group->index + 1;
     if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, &lists->items[group->index]);
     if (group->grouped_expression && group->operator_seen && group->adjacent_groups && group->ends_in_group) {
         lists->items[group->index].kind = WORD_LIST_EXPRESSION;

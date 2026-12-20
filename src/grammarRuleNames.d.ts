@@ -326,6 +326,7 @@ export type GrammarRuleName =
   | '_parameter_post_type_marker'
   | '_parameter_suffix_plain'
   | '_parameter_suffix_with_directive'
+  | '_parameter_wrapper'
   | '_parenthesized_marker'
   | '_parenthesized_raw_string_type_argument'
   | '_parenthesized_type_specifier'

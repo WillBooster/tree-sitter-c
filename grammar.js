@@ -2025,7 +2025,6 @@ module.exports = Object.assign(
         [$.pointer_declarator, $.abstract_pointer_declarator, sym('_initialized_pointer_declarator')],
         [sym('_gnu_suffix_body'), $.function_declarator],
         [$.macro_specifier, sym('_function_macro_specifier')],
-        [$.macro_specifier, sym('_wrapped_parameter_declarator')],
         [sym('_wrapped_parameter_pointer')],
         [$._declarator, $._declaration_declarator],
         [$._declarator, $._macro_declaration_declarator],
@@ -2272,6 +2271,7 @@ module.exports = Object.assign(
         sym('_word_type_name'),
         sym('_value_group_open'),
         sym('_grouped_call_name'),
+        sym('_parameter_wrapper_name'),
         sym('_separate_else_start'),
         sym('_alternative_else_start'),
       ],
@@ -4225,12 +4225,13 @@ module.exports = Object.assign(
             )
           ),
 
+        _parameter_wrapper: ($) => field('name', alias(sym('_parameter_wrapper_name'), $.identifier)),
         _wrapped_parameter_pointer: ($) =>
           pointerDeclaratorRule($, alias(sym('_wrapped_parameter_declarator'), $.function_declarator)),
         _wrapped_parameter_declarator: ($) =>
           seq(
             field('declarator', $.identifier),
-            alias($._function_macro_specifier, $.macro_specifier),
+            alias(sym('_parameter_wrapper'), $.macro_specifier),
             '(',
             field('parameters', $.parameter_list),
             ')'
