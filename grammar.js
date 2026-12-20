@@ -330,7 +330,7 @@ module.exports = Object.assign(
           // C declares the enumerators of an enum defined in a member type in the enclosing scope.
           {
             open: ['{', '_conditional_body_start', '_shared_if_start'],
-            close: ['}', '_scoped_conditional_body'],
+            close: ['}', '_scoped_conditional_body', '_open_if_block'],
             transparentIn: ['enumerator_list', 'field_declaration_list'],
           },
           {
@@ -2945,10 +2945,17 @@ module.exports = Object.assign(
           seq(
             choice(...conditionalForms('if_header')),
             sym('_shared_if_start'),
-            alias(sym('_shared_block_tail'), $.compound_statement)
+            alias(sym('_shared_block_tail'), $.compound_statement),
+            optional($.else_clause)
           ),
         ...preprocIf('_in_if_header', () => alias(sym('_open_if_header'), sym('if_statement')), 0, 'required'),
-        _open_if_header: ($) => seq('if', field('condition', $.parenthesized_expression), sym('conditional_body_open')),
+        _open_if_header: ($) =>
+          seq(
+            'if',
+            field('condition', $.parenthesized_expression),
+            field('consequence', alias(sym('_open_if_block'), $.compound_statement))
+          ),
+        _open_if_block: ($) => seq('{', repeat($._block_item)),
         _visible_terminated_name: ($) => $.identifier,
         _terminated_call: ($) =>
           seq(

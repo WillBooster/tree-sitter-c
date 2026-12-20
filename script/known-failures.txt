@@ -95,7 +95,6 @@ examples/curl/tests/libtest/lib1605.c
 examples/curl/tests/libtest/lib1989.c
 examples/curl/tests/libtest/lib3595.c
 examples/curl/tests/libtest/lib3596.c
-examples/curl/tests/libtest/lib537.c
 examples/curl/tests/libtest/lib670.c
 examples/curl/tests/server/dnsd.c
 examples/curl/tests/server/first.h

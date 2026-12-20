@@ -7,9 +7,10 @@ void run(void) {
   if (ready && enabled) {
 #else
   if (ready) {
+    prepare();
 #endif
     start();
-  }
+  } else stop();
   finish();
 }
 
@@ -31,13 +32,22 @@ void run(void) {
             (binary_expression
               left: (identifier)
               right: (identifier)))
-          (conditional_body_open))
+          consequence: (compound_statement))
         alternative: (preproc_else
           (if_statement
             condition: (parenthesized_expression
               (identifier))
-            (conditional_body_open))))
+            consequence: (compound_statement
+              (expression_statement
+                (call_expression
+                  function: (identifier)
+                  arguments: (argument_list)))))))
       (compound_statement
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (else_clause
         (expression_statement
           (call_expression
             function: (identifier)

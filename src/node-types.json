@@ -1694,6 +1694,10 @@
           "named": true
         },
         {
+          "type": "else_clause",
+          "named": true
+        },
+        {
           "type": "function_definition",
           "named": true
         },
@@ -3182,7 +3186,7 @@
       },
       "consequence": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "statement",
@@ -3190,16 +3194,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "conditional_body_open",
-          "named": true
-        }
-      ]
     }
   },
   {

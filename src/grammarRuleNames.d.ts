@@ -301,6 +301,7 @@ export type GrammarRuleName =
   | '_old_style_parameter_list'
   | '_old_style_parenthesized_declarator'
   | '_old_style_pointer_declarator'
+  | '_open_if_block'
   | '_open_if_header'
   | '_open_return_declarator'
   | '_open_return_pointer'
