@@ -925,3 +925,4 @@ examples/zlib/trees.c
 examples/zlib/uncompr.c
 examples/zlib/zlib.h
 examples/zlib/zutil.c
+examples/zstd/zlibWrapper/zstd_zlibwrapper.c

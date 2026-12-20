@@ -24,6 +24,7 @@ const FUNCTION_DEFINITION_DECLARATORS = [
   '_implicit_function_declarator',
   '_implicit_function_declarator_with_directives',
   '_braced_macro_function_declarator',
+  '_wrapped_parameter_declarator',
 ];
 const SIZED_TYPE_MODIFIERS = ['signed', 'unsigned', 'long', 'short', '_Complex', '_Imaginary', '__complex__'];
 const TYPEOF_KEYWORDS = ['typeof', 'typeof_unqual', '__typeof__', '__typeof', '__typeof_unqual', '__typeof_unqual__'];
@@ -2024,6 +2025,8 @@ module.exports = Object.assign(
         [$.pointer_declarator, $.abstract_pointer_declarator, sym('_initialized_pointer_declarator')],
         [sym('_gnu_suffix_body'), $.function_declarator],
         [$.macro_specifier, sym('_function_macro_specifier')],
+        [$.macro_specifier, sym('_wrapped_parameter_declarator')],
+        [sym('_wrapped_parameter_pointer')],
         [$._declarator, $._declaration_declarator],
         [$._declarator, $._macro_declaration_declarator],
         [sym('_bare_post_type_markers')],
@@ -4220,6 +4223,17 @@ module.exports = Object.assign(
               optional($.gnu_asm_expression),
               repeat($.attribute_specifier)
             )
+          ),
+
+        _wrapped_parameter_pointer: ($) =>
+          pointerDeclaratorRule($, alias(sym('_wrapped_parameter_declarator'), $.function_declarator)),
+        _wrapped_parameter_declarator: ($) =>
+          seq(
+            field('declarator', $.identifier),
+            alias($._function_macro_specifier, $.macro_specifier),
+            '(',
+            field('parameters', $.parameter_list),
+            ')'
           ),
 
         _braced_macro_declarator: ($) =>
@@ -6443,6 +6457,8 @@ function functionDefinitionRule($, specifiers, oldStyle) {
       ...(oldStyle
         ? []
         : [
+            field('declarator', alias(sym('_wrapped_parameter_declarator'), sym('function_declarator'))),
+            field('declarator', alias(sym('_wrapped_parameter_pointer'), sym('pointer_declarator'))),
             seq(
               sym('_braced_function_attribute_start'),
               field('declarator', alias(sym('_braced_macro_declarator'), $._declarator))

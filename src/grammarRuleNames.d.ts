@@ -450,6 +450,8 @@ export type GrammarRuleName =
   | '_word_list_call'
   | '_word_list_macro'
   | '_word_list_macro_type'
+  | '_wrapped_parameter_declarator'
+  | '_wrapped_parameter_pointer'
   | 'abstract_array_declarator'
   | 'abstract_function_declarator'
   | 'abstract_parenthesized_declarator'

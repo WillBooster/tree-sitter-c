@@ -4388,6 +4388,32 @@
                   ]
                 },
                 {
+                  "type": "FIELD",
+                  "name": "declarator",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_wrapped_parameter_declarator"
+                    },
+                    "named": true,
+                    "value": "function_declarator"
+                  }
+                },
+                {
+                  "type": "FIELD",
+                  "name": "declarator",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_wrapped_parameter_pointer"
+                    },
+                    "named": true,
+                    "value": "pointer_declarator"
+                  }
+                },
+                {
                   "type": "SEQ",
                   "members": [
                     {
@@ -17240,6 +17266,32 @@
                       ]
                     },
                     {
+                      "type": "FIELD",
+                      "name": "declarator",
+                      "content": {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_wrapped_parameter_declarator"
+                        },
+                        "named": true,
+                        "value": "function_declarator"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "declarator",
+                      "content": {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_wrapped_parameter_pointer"
+                        },
+                        "named": true,
+                        "value": "pointer_declarator"
+                      }
+                    },
+                    {
                       "type": "SEQ",
                       "members": [
                         {
@@ -18022,6 +18074,32 @@
                   ]
                 },
                 {
+                  "type": "FIELD",
+                  "name": "declarator",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_wrapped_parameter_declarator"
+                    },
+                    "named": true,
+                    "value": "function_declarator"
+                  }
+                },
+                {
+                  "type": "FIELD",
+                  "name": "declarator",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_wrapped_parameter_pointer"
+                    },
+                    "named": true,
+                    "value": "pointer_declarator"
+                  }
+                },
+                {
                   "type": "SEQ",
                   "members": [
                     {
@@ -18642,6 +18720,32 @@
                   }
                 }
               ]
+            },
+            {
+              "type": "FIELD",
+              "name": "declarator",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_wrapped_parameter_declarator"
+                },
+                "named": true,
+                "value": "function_declarator"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "declarator",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_wrapped_parameter_pointer"
+                },
+                "named": true,
+                "value": "pointer_declarator"
+              }
             },
             {
               "type": "SEQ",
@@ -29075,6 +29179,144 @@
           }
         ]
       }
+    },
+    "_wrapped_parameter_pointer": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "ms_based_modifier"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PREC_DYNAMIC",
+                "value": 2,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "ms_call_modifier"
+                }
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "STRING",
+            "value": "*"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SYMBOL",
+              "name": "attribute_declaration"
+            }
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SYMBOL",
+              "name": "ms_pointer_modifier"
+            }
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "type_qualifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "attribute_specifier"
+                },
+                {
+                  "type": "PREC",
+                  "value": -1,
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "ms_call_modifier"
+                  }
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "macro_specifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_conditional_macro_specifier"
+                }
+              ]
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "declarator",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_wrapped_parameter_declarator"
+              },
+              "named": true,
+              "value": "function_declarator"
+            }
+          }
+        ]
+      }
+    },
+    "_wrapped_parameter_declarator": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_function_macro_specifier"
+          },
+          "named": true,
+          "value": "macro_specifier"
+        },
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "FIELD",
+          "name": "parameters",
+          "content": {
+            "type": "SYMBOL",
+            "name": "parameter_list"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
     },
     "_braced_macro_declarator": {
       "type": "FIELD",
@@ -57391,6 +57633,13 @@
       "_function_macro_specifier"
     ],
     [
+      "macro_specifier",
+      "_wrapped_parameter_declarator"
+    ],
+    [
+      "_wrapped_parameter_pointer"
+    ],
+    [
       "_declarator",
       "_declaration_declarator"
     ],
@@ -58564,6 +58813,12 @@
         "nextScope": "{"
       },
       {
+        "rule": "_wrapped_parameter_declarator",
+        "role": "value",
+        "field": "declarator*",
+        "nextScope": "{"
+      },
+      {
         "rule": "enumerator",
         "role": "value",
         "field": "name"
@@ -58710,6 +58965,7 @@
             "_implicit_function_declarator",
             "_implicit_function_declarator_with_directives",
             "_braced_macro_function_declarator",
+            "_wrapped_parameter_declarator",
             "parenthesized_declarator",
             "array_declarator",
             "pointer_declarator",
