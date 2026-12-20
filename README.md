@@ -27,6 +27,15 @@ field names, and the trees that error recovery produces may change; such changes
 
 ## Usage
 
+The runtime can affect the tree even when the grammar ABI matches. For example, with runtime 36.0.3,
+both `sizeof` operands in this prototype have a `type` field. The unnamed function parameters
+leave the typedefs visible in the array bounds.
+
+```c
+typedef char T, U;
+int f(int (T), int (*g)(int (U), int a[sizeof(U)]), int b[sizeof(T)]);
+```
+
 The npm package ships `tree-sitter-c.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) with the peer range `^34.1.0 || ^36.0.3`, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420015`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
 
@@ -273,7 +282,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 fuzzed with, at 36.0.3 (`Cargo.lock` records the exact version):
 
 ```sh
-cargo add willbooster-tree-sitter@36.0.3 --rename tree-sitter
+cargo add 'willbooster-tree-sitter@=36.0.3' --rename tree-sitter
 cargo add willbooster-tree-sitter-c --rename tree-sitter-c
 ```
 
