@@ -85,3 +85,11 @@ examples/linux/mm/memtest.c
 examples/linux/mm/page_table_check.c
 # An iterator macro whose header is chosen by a conditional reads as a statement apart from the block that follows.
 examples/zephyr/kernel/scheduler.c
+# An iterator-like macro whose name does not say so reads as a statement apart from its unbraced body.
+examples/linux/kernel/trace/rv/monitors/opid/opid_kunit.c
+examples/linux/kernel/trace/rv/monitors/pagefault/pagefault_kunit.c
+examples/linux/kernel/trace/rv/monitors/sco/sco_kunit.c
+examples/linux/kernel/trace/rv/monitors/sleep/sleep_kunit.c
+examples/linux/kernel/trace/rv/monitors/sssw/sssw_kunit.c
+examples/linux/kernel/trace/rv/monitors/sts/sts_kunit.c
+examples/linux/kernel/trace/rv/rv_monitors_test.c

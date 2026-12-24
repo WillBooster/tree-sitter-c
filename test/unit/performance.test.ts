@@ -77,7 +77,7 @@ test.each(['A ', 'A B '])(
   }
 );
 
-test.each(['  STEP(a, b)\n', '  MARK\n', '  each(a)\n    step(a);\n'])(
+test.each(['  STEP(a, b)\n', '  MARK\n', '  for_each(a)\n    step(a);\n'])(
   'keeps macro statements that end at a newline approximately linear for %j',
   { timeout: 60_000 },
   (line) => {

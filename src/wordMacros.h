@@ -81,7 +81,7 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         classify_closed_group(lists, &cursor, c, identifier);
         if (identifier) word_list_identifier(lexer, &cursor, groups);
         else if (!word_list_punctuation(lists, groups, &cursor, lexer, c)) return false;
-        if (code && identifier) macro_line_word(lines, &cursor.line, lexer, cursor.role);
+        if (code && identifier) macro_line_word(&cursor.line, lexer, cursor.role);
         else if (code) macro_line_punctuation(lines, &cursor.line, lexer, c);
     }
     return true;
@@ -129,12 +129,30 @@ static bool macro_statement_name(const char *word) {
     return rest && macro_case_name(rest + 1);
 }
 
+static bool macro_name_part(const char *word, const char *part) {
+    while (*part && (*word | 0x20) == (*part | 0x20)) word++, part++;
+    return !*part;
+}
+
+// Whether the name says that the macro controls the next statement, as for_each_cpu, LIST_FOREACH, scoped_guard and
+// if_test do.
+static bool macro_control_name(const char *word) {
+    if (macro_name_part(word, "for_") || macro_name_part(word, "if_") || macro_name_part(word, "scoped_")) return true;
+    for (; *word; word++) {
+        if (macro_name_part(word, "for_each") || macro_name_part(word, "foreach") || macro_name_part(word, "guard")) return true;
+    }
+    return false;
+}
+
+static MacroWordRole macro_name_role(const char *word) {
+    if (macro_control_name(word)) return MACRO_WORD_CONTROL;
+    return macro_statement_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
+}
+
 static MacroWordRole macro_keyword_role(const char *word) {
-    static const char *const headers[] = {"for", "if", "switch"};
+    static const char *const headers[] = {"for", "if", "switch", "while"};
     if (function_macro_word_in(word, headers, sizeof(headers) / sizeof(headers[0]))) return MACRO_WORD_HEADER;
-    if (!strcmp(word, "while")) return MACRO_WORD_WHILE;
-    if (!strcmp(word, "else")) return MACRO_WORD_ELSE;
-    return !strcmp(word, "do") ? MACRO_WORD_DO : MACRO_WORD_ORDINARY;
+    return !strcmp(word, "else") || !strcmp(word, "do") ? MACRO_WORD_PREFIX : MACRO_WORD_ORDINARY;
 }
 
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups) {
@@ -152,7 +170,7 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     cursor->macro_name = previous_name && spelling.ascii && macro_case_name(word);
     cursor->word = true;
     cursor->named = !spelling.ascii || !function_macro_keyword(word);
-    cursor->role = !cursor->named ? macro_keyword_role(word) : spelling.ascii && macro_statement_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
+    cursor->role = !cursor->named ? macro_keyword_role(word) : spelling.ascii ? macro_name_role(word) : MACRO_WORD_NAME;
     if (groups->count) {
         WordGroup *group = &groups->items[groups->count - 1];
         group->grouped_expression = false;
