@@ -7008,10 +7008,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_terminated_call_line"
-        },
-        {
-          "type": "SYMBOL",
           "name": "_shared_if_body"
         }
       ]
@@ -7525,71 +7521,6 @@
             "type": "SYMBOL",
             "name": "_block_item"
           }
-        }
-      ]
-    },
-    "_visible_terminated_name": {
-      "type": "SYMBOL",
-      "name": "identifier"
-    },
-    "_terminated_call": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "function",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_visible_terminated_name"
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "arguments",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "argument_list"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_header_token_arguments"
-                },
-                "named": true,
-                "value": "argument_list"
-              }
-            ]
-          }
-        }
-      ]
-    },
-    "_terminated_call_line": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_terminated_call"
-          },
-          "named": true,
-          "value": "call_expression"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "TOKEN",
-            "content": {
-              "type": "PATTERN",
-              "value": "\\r\\n?|\\n\\r?"
-            }
-          },
-          "named": false,
-          "value": "\n"
         }
       ]
     },
@@ -40612,8 +40543,26 @@
           "name": "seh_leave_statement"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_macro_line_statement"
+          },
+          "named": true,
+          "value": "expression_statement"
+        },
+        {
           "type": "SYMBOL",
           "name": "macro_block_statement"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_named_macro_block_statement"
+          },
+          "named": true,
+          "value": "macro_block_statement"
         }
       ]
     },
@@ -40925,6 +40874,28 @@
         }
       ]
     },
+    "_macro_line_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "identifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "call_expression"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_macro_line_end"
+        }
+      ]
+    },
     "if_statement": {
       "type": "PREC_RIGHT",
       "value": 0,
@@ -41179,8 +41150,26 @@
           "name": "for_statement"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_macro_line_statement"
+          },
+          "named": true,
+          "value": "expression_statement"
+        },
+        {
           "type": "SYMBOL",
           "name": "macro_block_statement"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_named_macro_block_statement"
+          },
+          "named": true,
+          "value": "macro_block_statement"
         }
       ]
     },
@@ -41755,6 +41744,49 @@
           "content": {
             "type": "SYMBOL",
             "name": "call_expression"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "body",
+              "content": {
+                "type": "SYMBOL",
+                "name": "compound_statement"
+              }
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_macro_body_start"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "body",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_single_statement"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_named_macro_block_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "macro",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
           }
         },
         {
@@ -55922,7 +55954,6 @@
     [
       "_header_keyword_evidence",
       "_header_bracket_base",
-      "_visible_terminated_name",
       "type_specifier",
       "expression",
       "_typed_initialized_macro_call",
@@ -55930,7 +55961,6 @@
       "_macro_type_name"
     ],
     [
-      "_visible_terminated_name",
       "type_specifier",
       "expression",
       "_typed_initialized_macro_call",
@@ -56874,10 +56904,6 @@
       "_header_bracket_base",
       "_header_token_group",
       "_header_token_call"
-    ],
-    [
-      "_header_bracket_base",
-      "_visible_terminated_name"
     ],
     [
       "type_specifier",
@@ -59542,6 +59568,14 @@
     {
       "type": "SYMBOL",
       "name": "_alternative_else_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_macro_line_end"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_macro_body_start"
     }
   ],
   "inline": [
@@ -59624,7 +59658,6 @@
       "_visible_return_name",
       "_literal_attribute_name",
       "_literal_attribute_tail",
-      "_visible_terminated_name",
       "_visible_annotation_name",
       "_known_post_type_name",
       "_table_marker_name",
@@ -59677,7 +59710,6 @@
         "_known_post_type_name"
       ],
       "terminatedMacro": [
-        "_visible_terminated_name",
         "_table_terminated_name",
         "_terminated_header_macro_name"
       ],

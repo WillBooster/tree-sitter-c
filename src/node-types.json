@@ -1686,10 +1686,6 @@
       "required": false,
       "types": [
         {
-          "type": "call_expression",
-          "named": true
-        },
-        {
           "type": "declaration",
           "named": true
         },
@@ -3470,7 +3466,7 @@
         "required": true,
         "types": [
           {
-            "type": "compound_statement",
+            "type": "statement",
             "named": true
           }
         ]
@@ -3481,6 +3477,10 @@
         "types": [
           {
             "type": "call_expression",
+            "named": true
+          },
+          {
+            "type": "identifier",
             "named": true
           }
         ]

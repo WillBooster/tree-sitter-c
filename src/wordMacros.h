@@ -1,7 +1,7 @@
 #ifndef TREE_SITTER_C_WORD_MACROS_H_
 #define TREE_SITTER_C_WORD_MACROS_H_
 
-#include "directiveRaw.h"
+#include "macroLines.h"
 
 typedef enum { WORD_LIST_NONE, WORD_LIST_HEADER, WORD_LIST_TYPE, WORD_LIST_VALUE, WORD_LIST_EXPRESSION, WORD_LIST_PARAMETERS, WORD_LIST_WRAPPED_NAME } WordListKind;
 
@@ -29,20 +29,22 @@ typedef struct {
 typedef struct {
     uint32_t name, pending, wrapper, wrapped_name;
     bool named, word, macro_name;
+    MacroWordRole role;
     MacroArgumentWord token;
+    MacroLineCursor line;
 } WordCursor;
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c);
-static bool collect_word_groups(WordLists *lists, WordGroups *groups, TSLexer *lexer);
+static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, TSLexer *lexer);
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups);
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named);
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor);
-static bool word_list_trivia(TSLexer *lexer, uint32_t *pending);
+static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor);
 static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry);
 
-static void collect_word_lists(WordLists *lists, TSLexer *lexer) {
+static void collect_word_lists(WordLists *lists, MacroLines *lines, TSLexer *lexer) {
     WordGroups groups = {0};
-    bool ok = collect_word_groups(lists, &groups, lexer);
+    bool ok = collect_word_groups(lists, &groups, lines, lexer);
     free(groups.items);
     if (!ok) lists->count = 0;
     for (uint32_t i = 0; i < lists->count; i++) {
@@ -66,18 +68,21 @@ static void classify_closed_group(WordLists *lists, WordCursor *cursor, int32_t 
     cursor->pending = 0;
 }
 
-static bool collect_word_groups(WordLists *lists, WordGroups *groups, TSLexer *lexer) {
-    WordCursor cursor = {0};
+static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, TSLexer *lexer) {
+    WordCursor cursor = {.line.newline = true, .line.phase = MACRO_PHASE_START};
     while (!pragma_eof(lexer)) {
         int32_t c = lexer->lookahead;
-        if (word_list_trivia(lexer, &cursor.pending)) {
+        if (word_list_trivia(lexer, &cursor)) {
             cursor.token = (MacroArgumentWord){0};
             continue;
         }
         bool identifier = preproc_word(c, false);
+        bool code = macro_line_token(lines, &cursor.line, lexer);
         classify_closed_group(lists, &cursor, c, identifier);
         if (identifier) word_list_identifier(lexer, &cursor, groups);
         else if (!word_list_punctuation(lists, groups, &cursor, lexer, c)) return false;
+        if (code && identifier) macro_line_word(&cursor.line, lexer, cursor.role);
+        else if (code) macro_line_punctuation(&cursor.line, lexer, c);
     }
     return true;
 }
@@ -116,6 +121,12 @@ static bool macro_case_name(const char *word) {
     return true;
 }
 
+static MacroWordRole macro_keyword_role(const char *word) {
+    static const char *const headers[] = {"for", "if", "switch", "while"};
+    if (function_macro_word_in(word, headers, sizeof(headers) / sizeof(headers[0]))) return MACRO_WORD_HEADER;
+    return !strcmp(word, "else") || !strcmp(word, "do") ? MACRO_WORD_PREFIX : MACRO_WORD_ORDINARY;
+}
+
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups) {
     TSLexerPosition start;
     lexer->get_position(lexer, &start);
@@ -131,6 +142,7 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     cursor->macro_name = previous_name && spelling.ascii && macro_case_name(word);
     cursor->word = true;
     cursor->named = !spelling.ascii || !function_macro_keyword(word);
+    cursor->role = !cursor->named ? macro_keyword_role(word) : spelling.ascii && macro_case_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
     if (groups->count) {
         WordGroup *group = &groups->items[groups->count - 1];
         group->grouped_expression = false;
@@ -187,11 +199,14 @@ static void record_operand_group(WordGroup *parent, const WordGroup *child, Word
     parent->ends_in_group = true;
 }
 
-static bool word_list_trivia(TSLexer *lexer, uint32_t *pending) {
+static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor) {
     int32_t c = lexer->lookahead;
     if (pragma_space(c)) {
-        if (directive_newline(c)) *pending = 0;
         lexer->advance(lexer, false);
+        if (directive_newline(c)) {
+            cursor->pending = 0;
+            macro_line_newline(&cursor->line, lexer);
+        }
         return true;
     }
     if (c != '/') return false;

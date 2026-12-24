@@ -10,6 +10,7 @@ typedef struct {
     EmptyDirectives directives;
     DirectiveSpans table_rows, annotation_markers, signature_groups, signature_declarators, braced_signatures;
     WordLists word_lists;
+    MacroLines macro_lines;
     bool collected_rows, indexed_rows, collected_words, indexed_words;
     MacroProofMemo proof_memo;
     MacroProofMemo declaration_tails[2];
@@ -82,6 +83,8 @@ enum TokenType {
     SHARED_IF_START,
     SEPARATE_ELSE_START,
     ALTERNATIVE_ELSE_START,
+    MACRO_LINE_ENDING,
+    MACRO_LINE_BODY_START,
     TOKEN_COUNT
 };
 
@@ -124,6 +127,7 @@ static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_line_marker_block(TSLexer *lexer);
 static bool scan_conditional_body_open(CScanner *scanner, TSLexer *lexer);
+static bool scan_macro_line_end(const MacroLines *lines, TSLexer *lexer, const bool *valid_symbols);
 static bool indexed_name_valid(const bool *valid_symbols);
 static TSSymbol indexed_name_symbol(const CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_conditional_signatures_start(const CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
@@ -163,6 +167,7 @@ void tree_sitter_c_external_scanner_destroy(void *payload) {
     EmptyDirectives *state = scanner_directives(scanner);
     if (!state) return;
     free(scanner->word_lists.items);
+    free(scanner->macro_lines.items);
     free(scanner->signature_groups.items);
     free(scanner->braced_signatures.items);
     free(scanner->signature_declarators.items);
@@ -196,7 +201,7 @@ void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffe
 static bool initialize_word_lists(CScanner *scanner, TSLexer *lexer) {
     TSLexerCheckpoint start;
     lexer->get_checkpoint(lexer, &start);
-    if (!scanner->collected_words) collect_word_lists(&scanner->word_lists, lexer);
+    if (!scanner->collected_words) collect_word_lists(&scanner->word_lists, &scanner->macro_lines, lexer);
     scanner->indexed_words = scanner->collected_words = true;
     lexer->mark_end_at(lexer, &start);
     lexer->result_symbol = WORD_MACRO_CONTEXT;
@@ -229,6 +234,7 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
             lexer->result_symbol = SHARED_IF_START;
             return true;
         }
+        if ((valid_symbols[MACRO_LINE_ENDING] || valid_symbols[MACRO_LINE_BODY_START]) && scan_macro_line_end(&scanner->macro_lines, lexer, valid_symbols)) return true;
         if (valid_symbols[WORD_MACRO_CONTEXT] && state && state->ready && !scanner->indexed_words) return initialize_word_lists(scanner, lexer);
         if (valid_symbols[TABLE_ROWS_CONTEXT] && state && state->ready && !scanner->indexed_rows)
             return initialize_table_rows(scanner, lexer);
@@ -379,6 +385,14 @@ static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const b
     return scan_declaration_tokens(scanner, lexer, valid_symbols, consumed_backslash, header_line);
 }
 
+static bool scan_macro_line_end(const MacroLines *lines, TSLexer *lexer, const bool *valid_symbols) {
+    MacroLineKind kind = macro_line_at(lines, lexer);
+    if (kind == MACRO_LINE_NONE) return false;
+    lexer->mark_end(lexer);
+    lexer->result_symbol = kind == MACRO_LINE_BODY ? MACRO_LINE_BODY_START : MACRO_LINE_ENDING;
+    return valid_symbols[lexer->result_symbol];
+}
+
 static bool scan_conditional_body_open(CScanner *scanner, TSLexer *lexer) {
     lexer->advance(lexer, false);
     TSLexerCheckpoint brace;
@@ -506,8 +520,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 66, "update the extras mask and scanner dispatch when changing external tokens");
-    return !indexed_name_valid(valid_symbols) && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 68, "update the extras mask and scanner dispatch when changing external tokens");
+    return !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[CONDITIONAL_BODY_OPEN] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
