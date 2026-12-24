@@ -1581,6 +1581,16 @@ int choose(int a) {
   } else {
     third();
   }
+#ifdef LIMIT
+  if (a > LIMIT)
+#else
+  if (a)
+#endif
+  {
+    first();
+  } else {
+    second();
+  }
   if (a > 3) {
     first();
 #if EXTRA
@@ -1671,6 +1681,28 @@ int after;
               (call_expression
                 (identifier)
                 (argument_list))))))
+      (preproc_ifdef
+        (identifier)
+        (if_statement
+          (parenthesized_expression
+            (binary_expression
+              (identifier)
+              (identifier))))
+        (preproc_else
+          (if_statement
+            (parenthesized_expression
+              (identifier)))))
+      (compound_statement
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list))))
+      (else_clause
+        (compound_statement
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list)))))
       (if_statement
         (parenthesized_expression
           (binary_expression

@@ -2941,13 +2941,16 @@ module.exports = Object.assign(
 
         _top_level_item: ($) => headerItem($, $._top_level_statement),
 
-        _block_item: ($) => choice($._block_code_item, $._block_directive_item, $._shared_if_body),
+        // The `if` of an else clause that stands alone closed inside the conditional group before it.
+        _block_item: ($) => choice($._block_code_item, $._block_directive_item, $._shared_if_body, $.else_clause),
         _shared_if_body: ($) =>
-          seq(
-            choice(...conditionalForms('if_header')),
-            sym('_shared_if_start'),
-            alias(sym('_shared_block_tail'), $.compound_statement),
-            optional($.else_clause)
+          prec.right(
+            seq(
+              choice(...conditionalForms('if_header')),
+              sym('_shared_if_start'),
+              alias(sym('_shared_block_tail'), $.compound_statement),
+              optional($.else_clause)
+            )
           ),
         ...preprocIf('_in_if_header', () => alias(sym('_open_if_header'), sym('if_statement')), 0, 'required'),
         _open_if_header: ($) =>
