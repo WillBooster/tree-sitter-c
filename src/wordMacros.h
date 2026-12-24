@@ -125,7 +125,7 @@ static bool macro_case_name(const char *word) {
 static bool macro_statement_name(const char *word) {
     if (macro_case_name(word)) return true;
     while (*word == '_') word++;
-    const char *rest = strchr(word, '_');
+    const char *rest = memchr(word, '_', strlen(word));
     return rest && macro_case_name(rest + 1);
 }
 
