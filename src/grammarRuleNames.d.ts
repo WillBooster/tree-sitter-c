@@ -527,6 +527,7 @@ export type GrammarRuleName =
   | 'gnu_asm_output_operand_list'
   | 'gnu_asm_qualifier'
   | 'goto_statement'
+  | 'guarded_block'
   | 'header_macro_invocation'
   | 'identifier'
   | 'if_statement'

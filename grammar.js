@@ -2274,6 +2274,7 @@ module.exports = Object.assign(
         sym('_alternative_else_start'),
         sym('_macro_line_end'),
         sym('_macro_body_start'),
+        sym('_guarded_arm_end'),
       ],
 
       mergeableExternals: () => [
@@ -2938,13 +2939,16 @@ module.exports = Object.assign(
 
         _top_level_item: ($) => headerItem($, $._top_level_statement),
 
-        _block_item: ($) => choice($._block_code_item, $._block_directive_item, $._shared_if_body),
+        // The `if` of an else clause that stands alone closed inside the conditional group before it.
+        _block_item: ($) => choice($._block_code_item, $._block_directive_item, $._shared_if_body, $.else_clause),
         _shared_if_body: ($) =>
-          seq(
-            choice(...conditionalForms('if_header')),
-            sym('_shared_if_start'),
-            alias(sym('_shared_block_tail'), $.compound_statement),
-            optional($.else_clause)
+          prec.right(
+            seq(
+              choice(...conditionalForms('if_header')),
+              sym('_shared_if_start'),
+              alias(sym('_shared_block_tail'), $.compound_statement),
+              optional($.else_clause)
+            )
           ),
         ...preprocIf('_in_if_header', () => alias(sym('_open_if_header'), sym('if_statement')), 0, 'required'),
         _open_if_header: ($) =>
@@ -3086,7 +3090,18 @@ module.exports = Object.assign(
             $._header_call_or_markers_ifdef
           ),
         ...preprocIf('', () => seq(sym('_single_case_body'), repeat(sym('_declaration_directive'))), 0, 'required'),
-        ...preprocIf('_in_statement', () => sym('_block_item')),
+        ...preprocIf('_in_statement', () => choice(sym('_block_item'), sym('guarded_block'))),
+        // A guarded `} else if (b) {` or `} {` closes the block before the group and opens one that the group leaves
+        // unclosed, so the statements after it are apart from that block.
+        guarded_block: ($) =>
+          prec.right(
+            seq(
+              '}',
+              optional(seq('else', optional(seq('if', field('condition', $.parenthesized_expression))))),
+              '{',
+              repeat($._block_item)
+            )
+          ),
         ...preprocIf('_in_logical_prefix', () =>
           choice(seq(sym('expression'), field('operator', choice('&&', '||'))), logicalDirective('prefix'))
         ),
@@ -4961,7 +4976,7 @@ module.exports = Object.assign(
             seq(
               'if',
               field('condition', $.parenthesized_expression),
-              field('consequence', $._single_statement),
+              guardedArm($, (body) => field('consequence', body)),
               repeat(field('alternative', choice(...conditionalForms('if_alternative')))),
               optional(field('alternative', $.else_clause))
             )
@@ -4969,7 +4984,11 @@ module.exports = Object.assign(
 
         defer_statement: ($) => seq('_Defer', field('body', $._single_statement)),
 
-        else_clause: ($) => seq('else', $._single_statement),
+        else_clause: ($) =>
+          seq(
+            'else',
+            guardedArm($, (body) => body)
+          ),
 
         switch_statement: ($) =>
           seq('switch', field('condition', $.parenthesized_expression), field('body', $._single_statement)),
@@ -6892,6 +6911,18 @@ function unsizedTypes() {
 
 function taggedTypes() {
   return [sym('enum_specifier'), sym('union_specifier'), sym('struct_specifier')];
+}
+
+/**
+ * The statement of an if header or `else`. A conditional group can choose it, or end before it.
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_single_statement' | '_declaration_directive'>} $
+ * @param {(body: import('@willbooster/web-tree-sitter/dsl').Rule) => import('@willbooster/web-tree-sitter/dsl').Rule} wrap
+ */
+function guardedArm($, wrap) {
+  return choice(
+    sym('_guarded_arm_end'),
+    seq(repeat($._declaration_directive), wrap(choice($._single_statement, sym('preproc_if'), sym('preproc_ifdef'))))
+  );
 }
 
 function parenthesizedTypeSpecifiers() {
