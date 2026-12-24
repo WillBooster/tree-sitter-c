@@ -93,6 +93,8 @@ const PREC = {
 // Prefer the visible typedef in IN(1) OUT WORD, but cancel that preference if it requires
 // treating an ordinary name as a marker, as in IN(1) off_t WORD.
 const ANNOTATED_TYPE_PRECEDENCE = 20;
+// `STEP(x)` also reads as a macro type whose declarator is on the next line, as in `STEP(x)\n done(x);`.
+const MACRO_LINE_PRECEDENCE = 100;
 const TYPE_ARGUMENT_PRECEDENCE = PREC.PAREN_DECLARATOR;
 const MACRO_CALL_ARGUMENT_PRECEDENCE = 2 - TYPE_ARGUMENT_PRECEDENCE;
 
@@ -4951,7 +4953,8 @@ module.exports = Object.assign(
         _top_level_expression_statement: ($) => seq(optional($._expression_not_binary), ';'),
 
         expression_statement: ($) => seq(optional(choice($.expression, $.comma_expression)), ';'),
-        _macro_line_statement: ($) => seq(choice($.identifier, $.call_expression), sym('_macro_line_end')),
+        _macro_line_statement: ($) =>
+          prec.dynamic(MACRO_LINE_PRECEDENCE, seq(choice($.identifier, $.call_expression), sym('_macro_line_end'))),
 
         if_statement: ($) =>
           prec.right(
@@ -5080,7 +5083,7 @@ module.exports = Object.assign(
             field('macro', $.call_expression),
             choice(
               field('body', $.compound_statement),
-              seq(sym('_macro_body_start'), field('body', $._single_statement))
+              prec.dynamic(MACRO_LINE_PRECEDENCE, seq(sym('_macro_body_start'), field('body', $._single_statement)))
             )
           ),
         _named_macro_block_statement: ($) => seq(field('macro', $.identifier), field('body', $.compound_statement)),

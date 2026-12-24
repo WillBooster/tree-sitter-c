@@ -40875,26 +40875,30 @@
       ]
     },
     "_macro_line_statement": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "identifier"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "call_expression"
-            }
-          ]
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_macro_line_end"
-        }
-      ]
+      "type": "PREC_DYNAMIC",
+      "value": 100,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "call_expression"
+              }
+            ]
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_macro_line_end"
+          }
+        ]
+      }
     },
     "if_statement": {
       "type": "PREC_RIGHT",
@@ -41758,21 +41762,25 @@
               }
             },
             {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_macro_body_start"
-                },
-                {
-                  "type": "FIELD",
-                  "name": "body",
-                  "content": {
+              "type": "PREC_DYNAMIC",
+              "value": 100,
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
                     "type": "SYMBOL",
-                    "name": "_single_statement"
+                    "name": "_macro_body_start"
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "body",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_single_statement"
+                    }
                   }
-                }
-              ]
+                ]
+              }
             }
           ]
         }

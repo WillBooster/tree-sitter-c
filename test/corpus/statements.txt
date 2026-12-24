@@ -981,6 +981,10 @@ void run(void) {
   WITH_LOCK {
     visit(buffer);
   }
+  STEP(e)
+  done(e);
+  with_lock(rcu)
+    buffer = find(e);
 #if TRACE
   STEP(d, 4)
 #endif
@@ -1088,6 +1092,28 @@ void run(void) {
         (identifier)
         (compound_statement
           (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list
+                (identifier))))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (macro_block_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)))
+        (expression_statement
+          (assignment_expression
+            (identifier)
             (call_expression
               (identifier)
               (argument_list
