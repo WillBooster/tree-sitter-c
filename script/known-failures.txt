@@ -338,13 +338,6 @@ examples/linux/kernel/trace/ftrace.c
 examples/linux/kernel/trace/ring_buffer.c
 examples/linux/kernel/trace/ring_buffer_benchmark.c
 examples/linux/kernel/trace/rv/monitors/deadline/deadline.h
-examples/linux/kernel/trace/rv/monitors/opid/opid_kunit.c
-examples/linux/kernel/trace/rv/monitors/pagefault/pagefault_kunit.c
-examples/linux/kernel/trace/rv/monitors/sco/sco_kunit.c
-examples/linux/kernel/trace/rv/monitors/sleep/sleep_kunit.c
-examples/linux/kernel/trace/rv/monitors/sssw/sssw_kunit.c
-examples/linux/kernel/trace/rv/monitors/sts/sts_kunit.c
-examples/linux/kernel/trace/rv/rv_monitors_test.c
 examples/linux/kernel/trace/trace.c
 examples/linux/kernel/trace/trace.h
 examples/linux/kernel/trace/trace_boot.c

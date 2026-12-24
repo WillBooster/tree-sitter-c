@@ -20,7 +20,7 @@ typedef enum {
     MACRO_WORD_ORDINARY,
     MACRO_WORD_NAME,
     MACRO_WORD_MACRO_CASE,
-    MACRO_WORD_CONTROL,
+    MACRO_WORD_OPENING,
     MACRO_WORD_HEADER,
     MACRO_WORD_PREFIX,
 } MacroWordRole;
@@ -30,7 +30,8 @@ typedef enum { MACRO_PHASE_CODE, MACRO_PHASE_START, MACRO_PHASE_NAME, MACRO_PHAS
 typedef struct {
     MacroPhase phase, group;
     MacroWordRole role;
-    uint32_t depth, column, indent, statement_indent, statement_end;
+    // `body_group` is one more than the index of the line whose body starts with a group that is still undecided.
+    uint32_t depth, column, indent, statement_indent, statement_end, body_group;
     int32_t previous;
     bool newline, directive, commented, sign;
 } MacroLineCursor;
@@ -62,14 +63,15 @@ static bool macro_line_starts_statement(int32_t c, int32_t next) {
 
 static MacroLineKind macro_line_kind(const MacroLineCursor *cursor, int32_t c, int32_t next) {
     bool call = cursor->phase == MACRO_PHASE_CALL;
-    if (!call && !(cursor->phase == MACRO_PHASE_NAME && cursor->role == MACRO_WORD_MACRO_CASE)) return MACRO_LINE_NONE;
+    bool opening = cursor->role == MACRO_WORD_OPENING;
+    bool name = cursor->phase == MACRO_PHASE_NAME && (opening || cursor->role == MACRO_WORD_MACRO_CASE);
+    if (!call && !name) return MACRO_LINE_NONE;
     if (c == '#' || c == '}' || (c == '{' && !call)) return MACRO_LINE_END;
     if (!macro_line_starts_statement(c, next)) return MACRO_LINE_NONE;
     if (cursor->indent <= cursor->statement_indent) return MACRO_LINE_END;
-    // Only the name tells an iterator from a macro that opens an indented run, as ZEND_PARSE_PARAMETERS_START(1, 2) does.
-    if (call && cursor->role == MACRO_WORD_CONTROL) return MACRO_LINE_BODY;
-    // An indented operator can continue a call, as the second argument list of CURRIED(a) does, but a word cannot.
-    return call && preproc_word(c, false) ? MACRO_LINE_END : MACRO_LINE_NONE;
+    // Layout cannot tell an iterator from a macro that opens an indented run, but the latter says so in its name.
+    if (!call) return MACRO_LINE_NONE;
+    return opening ? MACRO_LINE_END : MACRO_LINE_BODY;
 }
 
 static void macro_line_begin(MacroLines *lines, MacroLineCursor *cursor, int32_t c, int32_t next) {
@@ -79,6 +81,7 @@ static void macro_line_begin(MacroLines *lines, MacroLineCursor *cursor, int32_t
     cursor->phase = MACRO_PHASE_START;
     if (directive_grow_items((void **)&lines->items, lines->count, &lines->capacity, sizeof(*lines->items))) {
         lines->items[lines->count++] = (MacroLine){cursor->statement_end, kind};
+        cursor->body_group = kind == MACRO_LINE_BODY && c == '(' ? lines->count : 0;
     }
 }
 
@@ -101,6 +104,7 @@ static bool macro_line_token(MacroLines *lines, MacroLineCursor *cursor, int32_t
 // The word and punctuation functions run after the lexer consumes their token.
 static void macro_line_word(MacroLineCursor *cursor, TSLexer *lexer, MacroWordRole role) {
     if (cursor->depth) return;
+    cursor->body_group = 0;
     if (role == MACRO_WORD_HEADER) cursor->phase = MACRO_PHASE_HEADER;
     else if (role == MACRO_WORD_PREFIX) cursor->phase = MACRO_PHASE_START;
     else if (cursor->phase == MACRO_PHASE_START && role != MACRO_WORD_ORDINARY) {
@@ -130,8 +134,14 @@ static void macro_line_punctuation(MacroLines *lines, MacroLineCursor *cursor, T
         return;
     }
     if (c == '(') {
+        // Another group after the first one, as in `(*f)(x);`, makes the line a statement.
+        if (cursor->phase == MACRO_PHASE_CODE) cursor->body_group = 0;
         cursor->group = macro_line_group(cursor->phase);
         cursor->depth = 1;
+    } else {
+        // `(a, b);` alone is the second argument list of the call above, as in CURRIED(f).
+        if (cursor->body_group && c == ';') lines->items[cursor->body_group - 1].kind = MACRO_LINE_NONE;
+        cursor->body_group = 0;
     }
     cursor->phase = c == ';' || c == '{' || c == '}' || c == ':' ? MACRO_PHASE_START : MACRO_PHASE_CODE;
 }

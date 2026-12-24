@@ -129,24 +129,12 @@ static bool macro_statement_name(const char *word) {
     return rest && macro_case_name(rest + 1);
 }
 
-static bool macro_name_part(const char *word, const char *part) {
-    while (*part && (*word | 0x20) == (*part | 0x20)) word++, part++;
-    return !*part;
-}
-
-// Whether the name says that the macro controls the next statement, as for_each_cpu, LIST_FOREACH, scoped_guard and
-// if_test do.
-static bool macro_control_name(const char *word) {
-    if (macro_name_part(word, "for_") || macro_name_part(word, "if_") || macro_name_part(word, "scoped_")) return true;
-    for (; *word; word++) {
-        if (macro_name_part(word, "for_each") || macro_name_part(word, "foreach") || macro_name_part(word, "guard")) return true;
-    }
-    return false;
-}
-
 static MacroWordRole macro_name_role(const char *word) {
-    if (macro_control_name(word)) return MACRO_WORD_CONTROL;
-    return macro_statement_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
+    if (!macro_statement_name(word)) return MACRO_WORD_NAME;
+    for (const char *part = word; *part; part++) {
+        if (!strncmp(part, "BEGIN", 5) || !strncmp(part, "START", 5)) return MACRO_WORD_OPENING;
+    }
+    return MACRO_WORD_MACRO_CASE;
 }
 
 static MacroWordRole macro_keyword_role(const char *word) {

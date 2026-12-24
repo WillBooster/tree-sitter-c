@@ -983,7 +983,7 @@ void run(void) {
   }
   STEP(e)
   done(e);
-  scoped_lock(rcu)
+  with_lock(rcu)
     buffer = find(e);
 #if TRACE
   STEP(d, 4)
@@ -1147,10 +1147,10 @@ void run(void) {
   READ_ARGS_END();
   CURRIED(decode)
     (buffer, value);
-  OPEN(group)
+  GROUP_BEGIN(group)
     int count;
     count = 1;
-  CLOSE(group)
+  CLOSE(group);
       for_each_item (item, list)
 	visit (item);
   for_each_item(item, list)
@@ -1172,7 +1172,7 @@ void run(void) {
     }
     else
     visit(list);
-  OPEN(group)
+  GROUP_BEGIN(group)
     visit(group);
     if (group) skip();
     while (0) skip();
@@ -1191,6 +1191,12 @@ void run(void) {
     --count;
   total(item)
     - 1;
+  with_lock(rcu)
+    (*visitor)(item);
+  with_lock(rcu)
+    (void)visit(item);
+  ITEM_GUARD
+  skip();
   Io_BEGIN_UNLOCKED
   count = 2;
   Io_END_UNLOCKED
@@ -1443,6 +1449,37 @@ void run(void) {
             (argument_list
               (identifier)))
           (number_literal)))
+      (macro_block_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)))
+        (expression_statement
+          (call_expression
+            (parenthesized_expression
+              (pointer_expression
+                (identifier)))
+            (argument_list
+              (identifier)))))
+      (macro_block_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)))
+        (expression_statement
+          (cast_expression
+            (type_descriptor
+              (primitive_type))
+            (call_expression
+              (identifier)
+              (argument_list
+                (identifier))))))
+      (expression_statement
+        (identifier))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list)))
       (expression_statement
         (identifier))
       (expression_statement
