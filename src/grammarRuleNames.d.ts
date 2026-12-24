@@ -465,6 +465,7 @@ export type GrammarRuleName =
   | 'alignas_qualifier'
   | 'alignof_expression'
   | 'argument_list'
+  | 'arm_transition'
   | 'array_declarator'
   | 'array_field_declarator'
   | 'array_type_declarator'

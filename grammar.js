@@ -3086,7 +3086,10 @@ module.exports = Object.assign(
             $._header_call_or_markers_ifdef
           ),
         ...preprocIf('', () => seq(sym('_single_case_body'), repeat(sym('_declaration_directive'))), 0, 'required'),
-        ...preprocIf('_in_statement', () => sym('_block_item')),
+        ...preprocIf('_in_statement', () => choice(sym('_block_item'), sym('arm_transition'))),
+        // A guarded `} else if (b) {` closes the arm before the group and opens one that the group leaves unclosed.
+        arm_transition: ($) =>
+          seq('}', 'else', optional(seq('if', field('condition', $.parenthesized_expression))), '{'),
         ...preprocIf('_in_logical_prefix', () =>
           choice(seq(sym('expression'), field('operator', choice('&&', '||'))), logicalDirective('prefix'))
         ),
@@ -4961,7 +4964,7 @@ module.exports = Object.assign(
             seq(
               'if',
               field('condition', $.parenthesized_expression),
-              field('consequence', $._single_statement),
+              optional(field('consequence', $._single_statement)),
               repeat(field('alternative', choice(...conditionalForms('if_alternative')))),
               optional(field('alternative', $.else_clause))
             )
@@ -4969,7 +4972,7 @@ module.exports = Object.assign(
 
         defer_statement: ($) => seq('_Defer', field('body', $._single_statement)),
 
-        else_clause: ($) => seq('else', $._single_statement),
+        else_clause: ($) => prec.right(seq('else', optional($._single_statement))),
 
         switch_statement: ($) =>
           seq('switch', field('condition', $.parenthesized_expression), field('body', $._single_statement)),

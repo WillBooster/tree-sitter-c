@@ -1556,3 +1556,101 @@ void run(void) {
           (call_expression
             (identifier)
             (argument_list)))))))
+
+================================================================================
+Conditionals that end between an if header or else and its statement
+================================================================================
+
+int choose(int a) {
+#ifdef FAST
+  if (a)
+    first();
+  else
+#endif
+    second();
+#ifdef LIMIT
+  if (a > LIMIT)
+#endif
+    third();
+  if (a > 1) {
+    first();
+#if EXTRA
+  } else if (a == 1) {
+    second();
+#endif
+  } else {
+    third();
+  }
+  return a;
+}
+int after;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (preproc_ifdef
+        (identifier)
+        (if_statement
+          (parenthesized_expression
+            (identifier))
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list)))
+          (else_clause)))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list)))
+      (preproc_ifdef
+        (identifier)
+        (if_statement
+          (parenthesized_expression
+            (binary_expression
+              (identifier)
+              (identifier)))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list)))
+      (if_statement
+        (parenthesized_expression
+          (binary_expression
+            (identifier)
+            (number_literal)))
+        (compound_statement
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list)))
+          (preproc_if
+            (identifier)
+            (arm_transition
+              (parenthesized_expression
+                (binary_expression
+                  (identifier)
+                  (number_literal))))
+            (expression_statement
+              (call_expression
+                (identifier)
+                (argument_list)))))
+        (else_clause
+          (compound_statement
+            (expression_statement
+              (call_expression
+                (identifier)
+                (argument_list))))))
+      (return_statement
+        (identifier))))
+  (declaration
+    (primitive_type)
+    (identifier)))

@@ -895,6 +895,22 @@
     }
   },
   {
+    "type": "arm_transition",
+    "named": true,
+    "fields": {
+      "condition": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "array_declarator",
     "named": true,
     "fields": {
@@ -2187,7 +2203,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "statement",
@@ -3182,7 +3198,7 @@
       },
       "consequence": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "statement",
@@ -4430,6 +4446,10 @@
           "named": true
         },
         {
+          "type": "arm_transition",
+          "named": true
+        },
+        {
           "type": "attribute_declaration",
           "named": true
         },
@@ -4646,6 +4666,10 @@
           "named": true
         },
         {
+          "type": "arm_transition",
+          "named": true
+        },
+        {
           "type": "attribute_declaration",
           "named": true
         },
@@ -4831,6 +4855,10 @@
       "types": [
         {
           "type": "argument_list",
+          "named": true
+        },
+        {
+          "type": "arm_transition",
           "named": true
         },
         {
@@ -5132,6 +5160,10 @@
           "named": true
         },
         {
+          "type": "arm_transition",
+          "named": true
+        },
+        {
           "type": "attribute_declaration",
           "named": true
         },
@@ -5349,6 +5381,10 @@
       "types": [
         {
           "type": "argument_list",
+          "named": true
+        },
+        {
+          "type": "arm_transition",
           "named": true
         },
         {
