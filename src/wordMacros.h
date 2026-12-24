@@ -130,8 +130,9 @@ static bool macro_statement_name(const char *word) {
 }
 
 static MacroWordRole macro_keyword_role(const char *word) {
-    static const char *const headers[] = {"for", "if", "switch", "while"};
+    static const char *const headers[] = {"for", "if", "switch"};
     if (function_macro_word_in(word, headers, sizeof(headers) / sizeof(headers[0]))) return MACRO_WORD_HEADER;
+    if (!strcmp(word, "while")) return MACRO_WORD_WHILE;
     if (!strcmp(word, "else")) return MACRO_WORD_ELSE;
     return !strcmp(word, "do") ? MACRO_WORD_DO : MACRO_WORD_ORDINARY;
 }
@@ -216,8 +217,9 @@ static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor) {
         macro_line_space(&cursor->line, c);
         return true;
     }
-    if (c != '/') return false;
-    return scan_pragma_comment(lexer);
+    if (c != '/' || !scan_pragma_comment(lexer)) return false;
+    cursor->line.commented = true;
+    return true;
 }
 
 static WordListKind word_list_at(const WordLists *lists, TSLexer *lexer, bool name) {

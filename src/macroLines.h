@@ -10,7 +10,8 @@ typedef enum { MACRO_LINE_NONE, MACRO_LINE_END, MACRO_LINE_BODY } MacroLineKind;
 typedef struct {
     uint32_t position;
     MacroLineKind kind;
-    uint32_t indent, level, enclosing;
+    uint32_t indent, body_indent, level, enclosing;
+    bool body_is_do;
 } MacroLine;
 
 typedef struct {
@@ -23,6 +24,7 @@ typedef enum {
     MACRO_WORD_NAME,
     MACRO_WORD_MACRO_CASE,
     MACRO_WORD_HEADER,
+    MACRO_WORD_WHILE,
     MACRO_WORD_ELSE,
     MACRO_WORD_DO,
 } MacroWordRole;
@@ -34,7 +36,7 @@ typedef struct {
     // `open` is one more than the index of the innermost line whose body can still end.
     uint32_t depth, level, open, column, indent, statement_indent, statement_end;
     int32_t previous;
-    bool newline, directive, macro_case, follows_body;
+    bool newline, directive, commented, macro_case, starts_body, follows_body;
 } MacroLineCursor;
 
 static uint32_t macro_line_position(TSLexer *lexer) {
@@ -46,10 +48,12 @@ static uint32_t macro_line_position(TSLexer *lexer) {
 static void macro_line_space(MacroLineCursor *cursor, int32_t c) {
     enum { TAB_WIDTH = 8 };
     if (!directive_newline(c)) {
-        cursor->column += c == '\t' ? TAB_WIDTH - cursor->column % TAB_WIDTH : 1;
+        // A line that starts with a comment is indented as far as the comment.
+        if (!cursor->commented) cursor->column += c == '\t' ? TAB_WIDTH - cursor->column % TAB_WIDTH : 1;
         return;
     }
     cursor->column = 0;
+    cursor->commented = false;
     if (cursor->directive && cursor->previous != '\\') cursor->directive = false;
     cursor->newline = !cursor->directive;
     cursor->previous = 0;
@@ -66,8 +70,14 @@ static MacroLineKind macro_line_kind(const MacroLineCursor *cursor, int32_t c) {
 
 static void macro_line_push(MacroLines *lines, MacroLineCursor *cursor, MacroLineKind kind) {
     if (!directive_grow_items((void **)&lines->items, lines->count, &lines->capacity, sizeof(*lines->items))) return;
-    lines->items[lines->count++] =
-        (MacroLine){cursor->statement_end, kind, cursor->statement_indent, cursor->level, cursor->open};
+    lines->items[lines->count++] = (MacroLine){
+        .position = cursor->statement_end,
+        .kind = kind,
+        .indent = cursor->statement_indent,
+        .body_indent = cursor->indent,
+        .level = cursor->level,
+        .enclosing = cursor->open,
+    };
     if (kind == MACRO_LINE_BODY) cursor->open = lines->count;
 }
 
@@ -99,16 +109,21 @@ static bool macro_line_token(MacroLines *lines, MacroLineCursor *cursor, int32_t
     MacroLineKind kind = macro_line_kind(cursor, c);
     if (kind) cursor->phase = MACRO_PHASE_START;
     if (cursor->phase == MACRO_PHASE_START) macro_line_close(lines, cursor);
-    cursor->follows_body = kind != MACRO_LINE_BODY && cursor->phase == MACRO_PHASE_START;
+    cursor->starts_body = kind == MACRO_LINE_BODY;
+    cursor->follows_body = !cursor->starts_body && cursor->phase == MACRO_PHASE_START;
     if (kind) macro_line_push(lines, cursor, kind);
     return true;
 }
 
-// An unbraced body is one statement, so a second one at its depth shows that the macro only opens an indented run, as
-// ZEND_PARSE_PARAMETERS_START(1, 2) does.
-static void macro_line_next_statement(MacroLines *lines, MacroLineCursor *cursor) {
-    if (!cursor->follows_body || !cursor->open || lines->items[cursor->open - 1].level != cursor->level) return;
-    MacroLine *line = &lines->items[cursor->open - 1];
+// An unbraced body is one statement, so another one at the indentation of its first line shows that the macro only opens
+// an indented run, as ZEND_PARSE_PARAMETERS_START(1, 2) does. Deeper lines belong to a statement nested in the body.
+static void macro_line_next_statement(MacroLines *lines, MacroLineCursor *cursor, MacroWordRole role) {
+    MacroLine *line = cursor->open ? &lines->items[cursor->open - 1] : NULL;
+    bool follows = cursor->follows_body;
+    if (cursor->starts_body && line) line->body_is_do = role == MACRO_WORD_DO;
+    cursor->starts_body = cursor->follows_body = false;
+    if (!follows || !line || line->level != cursor->level || cursor->indent > line->body_indent) return;
+    if (role == MACRO_WORD_ELSE || (role == MACRO_WORD_WHILE && line->body_is_do)) return;
     line->kind = MACRO_LINE_END;
     cursor->open = line->enclosing;
 }
@@ -116,9 +131,8 @@ static void macro_line_next_statement(MacroLines *lines, MacroLineCursor *cursor
 // The word and punctuation functions run after the lexer consumes their token.
 static void macro_line_word(MacroLines *lines, MacroLineCursor *cursor, TSLexer *lexer, MacroWordRole role) {
     if (cursor->depth) return;
-    if (role != MACRO_WORD_ELSE && role != MACRO_WORD_HEADER) macro_line_next_statement(lines, cursor);
-    cursor->follows_body = false;
-    if (role == MACRO_WORD_HEADER) cursor->phase = MACRO_PHASE_HEADER;
+    macro_line_next_statement(lines, cursor, role);
+    if (role == MACRO_WORD_HEADER || role == MACRO_WORD_WHILE) cursor->phase = MACRO_PHASE_HEADER;
     else if (role == MACRO_WORD_ELSE || role == MACRO_WORD_DO) cursor->phase = MACRO_PHASE_START;
     else if (cursor->phase == MACRO_PHASE_START && role != MACRO_WORD_ORDINARY) {
         cursor->phase = MACRO_PHASE_NAME;
@@ -145,8 +159,7 @@ static void macro_line_punctuation(MacroLines *lines, MacroLineCursor *cursor, T
         macro_line_nested_punctuation(cursor, lexer, c);
         return;
     }
-    if (c == '(' || c == '*' || c == '{') macro_line_next_statement(lines, cursor);
-    cursor->follows_body = false;
+    if (c != '}') macro_line_next_statement(lines, cursor, MACRO_WORD_ORDINARY);
     if (c == '(') {
         cursor->group = macro_line_group(cursor->phase);
         cursor->depth = 1;

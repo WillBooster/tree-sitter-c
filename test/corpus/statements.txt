@@ -1157,6 +1157,14 @@ void run(void) {
     do {
       visit(item);
     } while (0);
+  for_each_item(item, list)
+    for (;;)
+      visit(item);
+  OPEN(group)
+    visit(group);
+    if (group) skip();
+    while (0) skip();
+  CLOSE(group)
   Io_BEGIN_UNLOCKED
   count = 2;
   Io_END_UNLOCKED
@@ -1225,25 +1233,25 @@ void run(void) {
               (identifier)
               (argument_list
                 (identifier))))))
-      (expression_statement
+      (macro_block_statement
         (call_expression
           (identifier)
           (argument_list
             (identifier)
-            (identifier))))
-      (if_statement
-        (parenthesized_expression
-          (identifier))
-        (expression_statement
-          (call_expression
-            (identifier)
-            (argument_list
-              (identifier))))
-        (else_clause
+            (identifier)))
+        (if_statement
+          (parenthesized_expression
+            (identifier))
           (expression_statement
             (call_expression
               (identifier)
-              (argument_list)))))
+              (argument_list
+                (identifier))))
+          (else_clause
+            (expression_statement
+              (call_expression
+                (identifier)
+                (argument_list))))))
       (macro_block_statement
         (call_expression
           (identifier)
@@ -1259,6 +1267,47 @@ void run(void) {
                   (identifier)))))
           (parenthesized_expression
             (number_literal))))
+      (macro_block_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)
+            (identifier)))
+        (for_statement
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list
+                (identifier))))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (if_statement
+        (parenthesized_expression
+          (identifier))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list))))
+      (while_statement
+        (parenthesized_expression
+          (number_literal))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
       (expression_statement
         (identifier))
       (expression_statement
