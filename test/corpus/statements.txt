@@ -1172,6 +1172,14 @@ void run(void) {
     if (group) skip();
     while (0) skip();
   CLOSE(group)
+  STEP(1)
+  *slot = 1;
+  STEP(2)
+  (*slot)->next = 0;
+  Io_BEGIN_UNLOCKED
+  (void)pause();
+  STEP(3)
+  ++count;
   Io_BEGIN_UNLOCKED
   count = 2;
   Io_END_UNLOCKED
@@ -1336,6 +1344,46 @@ void run(void) {
           (identifier)
           (argument_list
             (identifier))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (number_literal))))
+      (expression_statement
+        (assignment_expression
+          (pointer_expression
+            (identifier))
+          (number_literal)))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (number_literal))))
+      (expression_statement
+        (assignment_expression
+          (field_expression
+            (parenthesized_expression
+              (pointer_expression
+                (identifier)))
+            (field_identifier))
+          (number_literal)))
+      (expression_statement
+        (identifier))
+      (expression_statement
+        (cast_expression
+          (type_descriptor
+            (primitive_type))
+          (call_expression
+            (identifier)
+            (argument_list))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (number_literal))))
+      (expression_statement
+        (update_expression
+          (identifier)))
       (expression_statement
         (identifier))
       (expression_statement

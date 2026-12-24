@@ -71,9 +71,10 @@ static MacroLineKind macro_line_kind(const MacroLineCursor *cursor, int32_t c) {
     bool call = cursor->phase == MACRO_PHASE_CALL;
     if (!call && !(cursor->phase == MACRO_PHASE_NAME && cursor->macro_case)) return MACRO_LINE_NONE;
     if (c == '#' || c == '}' || (c == '{' && !call)) return MACRO_LINE_END;
-    bool word = preproc_word(c, false);
-    if (cursor->indent <= cursor->statement_indent) return word ? MACRO_LINE_END : MACRO_LINE_NONE;
-    return call && (word || c == '*' || c == '+' || c == '(') ? MACRO_LINE_BODY : MACRO_LINE_NONE;
+    // `-` is left out because a line that starts with `->` continues an expression.
+    if (!preproc_word(c, false) && c != '*' && c != '+' && c != '(') return MACRO_LINE_NONE;
+    if (cursor->indent <= cursor->statement_indent) return MACRO_LINE_END;
+    return call ? MACRO_LINE_BODY : MACRO_LINE_NONE;
 }
 
 static void macro_line_push(MacroLines *lines, MacroLineCursor *cursor, MacroLineKind kind) {
