@@ -1145,6 +1145,12 @@ void run(void) {
   READ_ARGS_BEGIN(1, 1)
     READ_NUMBER(value)
   READ_ARGS_END();
+  set_foreach_begin(item, set)
+    visit(item);
+    count(item);
+  set_foreach_end();
+  restart_each(item)
+    visit(item);
   CURRIED(decode)
     (buffer, value);
   GROUP_BEGIN(group)
@@ -1252,6 +1258,36 @@ void run(void) {
         (call_expression
           (identifier)
           (argument_list)))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)
+            (identifier))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list)))
+      (macro_block_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier)))))
       (expression_statement
         (call_expression
           (call_expression

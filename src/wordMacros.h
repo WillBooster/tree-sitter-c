@@ -30,6 +30,7 @@ typedef struct {
     uint32_t name, pending, wrapper, wrapped_name;
     bool named, word, macro_name;
     MacroWordRole role;
+    bool opening;
     MacroArgumentWord token;
     MacroLineCursor line;
 } WordCursor;
@@ -81,7 +82,7 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         classify_closed_group(lists, &cursor, c, identifier);
         if (identifier) word_list_identifier(lexer, &cursor, groups);
         else if (!word_list_punctuation(lists, groups, &cursor, lexer, c)) return false;
-        if (code && identifier) macro_line_word(&cursor.line, lexer, cursor.role);
+        if (code && identifier) macro_line_word(&cursor.line, lexer, cursor.role, cursor.opening);
         else if (code) macro_line_punctuation(lines, &cursor.line, lexer, c);
     }
     return true;
@@ -129,12 +130,22 @@ static bool macro_statement_name(const char *word) {
     return rest && macro_case_name(rest + 1);
 }
 
-static MacroWordRole macro_name_role(const char *word) {
-    if (!macro_statement_name(word)) return MACRO_WORD_NAME;
-    for (const char *part = word; *part; part++) {
-        if (!strncmp(part, "BEGIN", 5) || !strncmp(part, "START", 5)) return MACRO_WORD_OPENING;
+static bool macro_name_part_is(const char *part, const char *expected) {
+    while (*expected && (*part | 0x20) == *expected) {
+        part++;
+        expected++;
     }
-    return MACRO_WORD_MACRO_CASE;
+    return !*expected && (!*part || *part == '_');
+}
+
+// Whether BEGIN or START is one of the words of the name, in any case.
+static bool macro_opening_name(const char *word) {
+    while (*word) {
+        if (macro_name_part_is(word, "begin") || macro_name_part_is(word, "start")) return true;
+        while (*word && *word != '_') word++;
+        while (*word == '_') word++;
+    }
+    return false;
 }
 
 static MacroWordRole macro_keyword_role(const char *word) {
@@ -158,7 +169,8 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     cursor->macro_name = previous_name && spelling.ascii && macro_case_name(word);
     cursor->word = true;
     cursor->named = !spelling.ascii || !function_macro_keyword(word);
-    cursor->role = !cursor->named ? macro_keyword_role(word) : spelling.ascii ? macro_name_role(word) : MACRO_WORD_NAME;
+    cursor->role = !cursor->named ? macro_keyword_role(word) : spelling.ascii && macro_statement_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
+    cursor->opening = spelling.ascii && macro_opening_name(word);
     if (groups->count) {
         WordGroup *group = &groups->items[groups->count - 1];
         group->grouped_expression = false;
