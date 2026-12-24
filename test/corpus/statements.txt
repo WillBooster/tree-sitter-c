@@ -1203,6 +1203,11 @@ void run(void) {
     (void)visit(item);
   ITEM_GUARD
   skip();
+  Set_BEGIN_UNLOCKED
+    item = next(set);
+    if (item)
+      visit(item);
+  Set_END_UNLOCKED
   Io_BEGIN_UNLOCKED
   count = 2;
   Io_END_UNLOCKED
@@ -1517,6 +1522,25 @@ void run(void) {
         (call_expression
           (identifier)
           (argument_list)))
+      (expression_statement
+        (identifier))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier)))))
+      (if_statement
+        (parenthesized_expression
+          (identifier))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier)))))
+      (expression_statement
+        (identifier))
       (expression_statement
         (identifier))
       (expression_statement

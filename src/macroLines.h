@@ -66,8 +66,8 @@ static MacroLineKind macro_line_kind(const MacroLineCursor *cursor, int32_t c, i
     if (!macro_line_starts_statement(c, next)) return MACRO_LINE_NONE;
     if (cursor->indent <= cursor->statement_indent) return MACRO_LINE_END;
     // Layout cannot tell an iterator from a macro that opens an indented run, but the latter says so in its name.
-    if (!call) return MACRO_LINE_NONE;
-    return cursor->opening ? MACRO_LINE_END : MACRO_LINE_BODY;
+    if (cursor->opening) return MACRO_LINE_END;
+    return call ? MACRO_LINE_BODY : MACRO_LINE_NONE;
 }
 
 static void macro_line_begin(MacroLines *lines, MacroLineCursor *cursor, int32_t c, int32_t next) {
