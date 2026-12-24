@@ -706,7 +706,7 @@ T * x;
 #if defined(__cplusplus)
 } /* extern "C" */
 #endif
-T * y;
+int z = sizeof(T);
 
 --------------------------------------------------------------------------------
 
@@ -730,9 +730,12 @@ T * y;
     (conditional_body_close)
     (comment))
   (declaration
-    (type_identifier)
-    (pointer_declarator
-      (identifier))))
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (sizeof_expression
+        (type_descriptor
+          (type_identifier))))))
 
 ================================================================================
 Type qualifiers
