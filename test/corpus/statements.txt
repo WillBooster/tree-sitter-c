@@ -1581,6 +1581,17 @@ int choose(int a) {
   } else {
     third();
   }
+  if (a > 2)
+#ifdef FAST
+    first();
+#else
+    second();
+#endif
+  else
+#if EXTRA
+#pragma warning(push)
+#endif
+    third();
   return a;
 }
 int after;
@@ -1649,6 +1660,32 @@ int after;
               (call_expression
                 (identifier)
                 (argument_list))))))
+      (if_statement
+        (parenthesized_expression
+          (binary_expression
+            (identifier)
+            (number_literal)))
+        (preproc_ifdef
+          (identifier)
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list)))
+          (preproc_else
+            (expression_statement
+              (call_expression
+                (identifier)
+                (argument_list)))))
+        (else_clause
+          (preproc_if
+            (identifier)
+            (preproc_call
+              (preproc_directive)
+              (preproc_arg)))
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list)))))
       (return_statement
         (identifier))))
   (declaration

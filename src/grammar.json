@@ -41009,15 +41009,41 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "FIELD",
-                "name": "consequence",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_single_statement"
-                }
+                "type": "SYMBOL",
+                "name": "_guarded_arm_end"
               },
               {
-                "type": "BLANK"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_declaration_directive"
+                    }
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "consequence",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_single_statement"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "preproc_if"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "preproc_ifdef"
+                        }
+                      ]
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -41088,29 +41114,51 @@
       ]
     },
     "else_clause": {
-      "type": "PREC_RIGHT",
-      "value": 0,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "else"
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_single_statement"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
-          }
-        ]
-      }
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "else"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_guarded_arm_end"
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_declaration_directive"
+                  }
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_single_statement"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "preproc_if"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "preproc_ifdef"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "switch_statement": {
       "type": "SEQ",
@@ -59691,6 +59739,10 @@
     {
       "type": "SYMBOL",
       "name": "_macro_body_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_guarded_arm_end"
     }
   ],
   "inline": [

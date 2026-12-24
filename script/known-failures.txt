@@ -54,7 +54,6 @@ examples/curl/src/tool_easysrc.h
 examples/curl/src/tool_help.c
 examples/curl/src/tool_msgs.c
 examples/curl/src/tool_msgs.h
-examples/curl/src/tool_operate.c
 examples/curl/src/tool_setopt.h
 examples/curl/tests/server/first.h
 examples/curl/tests/server/resolve.c

@@ -2274,6 +2274,7 @@ module.exports = Object.assign(
         sym('_alternative_else_start'),
         sym('_macro_line_end'),
         sym('_macro_body_start'),
+        sym('_guarded_arm_end'),
       ],
 
       mergeableExternals: () => [
@@ -4964,7 +4965,7 @@ module.exports = Object.assign(
             seq(
               'if',
               field('condition', $.parenthesized_expression),
-              optional(field('consequence', $._single_statement)),
+              guardedArm($, (body) => field('consequence', body)),
               repeat(field('alternative', choice(...conditionalForms('if_alternative')))),
               optional(field('alternative', $.else_clause))
             )
@@ -4972,7 +4973,11 @@ module.exports = Object.assign(
 
         defer_statement: ($) => seq('_Defer', field('body', $._single_statement)),
 
-        else_clause: ($) => prec.right(seq('else', optional($._single_statement))),
+        else_clause: ($) =>
+          seq(
+            'else',
+            guardedArm($, (body) => body)
+          ),
 
         switch_statement: ($) =>
           seq('switch', field('condition', $.parenthesized_expression), field('body', $._single_statement)),
@@ -6895,6 +6900,18 @@ function unsizedTypes() {
 
 function taggedTypes() {
   return [sym('enum_specifier'), sym('union_specifier'), sym('struct_specifier')];
+}
+
+/**
+ * The statement of an if header or `else`. A conditional group can choose it, or end before it.
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_single_statement' | '_declaration_directive'>} $
+ * @param {(body: import('@willbooster/web-tree-sitter/dsl').Rule) => import('@willbooster/web-tree-sitter/dsl').Rule} wrap
+ */
+function guardedArm($, wrap) {
+  return choice(
+    sym('_guarded_arm_end'),
+    seq(repeat($._declaration_directive), wrap(choice($._single_statement, sym('preproc_if'), sym('preproc_ifdef'))))
+  );
 }
 
 function parenthesizedTypeSpecifiers() {
