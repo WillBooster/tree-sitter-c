@@ -29,7 +29,15 @@ typedef enum {
     MACRO_WORD_DO,
 } MacroWordRole;
 
-typedef enum { MACRO_PHASE_CODE, MACRO_PHASE_START, MACRO_PHASE_NAME, MACRO_PHASE_HEADER, MACRO_PHASE_CALL } MacroPhase;
+// MACRO_PHASE_OWED is the start of the statement that belongs to a preceding header, `else` or `do`.
+typedef enum {
+    MACRO_PHASE_CODE,
+    MACRO_PHASE_START,
+    MACRO_PHASE_OWED,
+    MACRO_PHASE_NAME,
+    MACRO_PHASE_HEADER,
+    MACRO_PHASE_CALL,
+} MacroPhase;
 
 typedef struct {
     MacroPhase phase, group;
@@ -89,6 +97,10 @@ static void macro_line_close(const MacroLines *lines, MacroLineCursor *cursor) {
     }
 }
 
+static bool macro_line_statement_start(const MacroLineCursor *cursor) {
+    return cursor->phase == MACRO_PHASE_START || cursor->phase == MACRO_PHASE_OWED;
+}
+
 // Runs before the first character of each token outside comments. Returns false for the tokens of a directive.
 static bool macro_line_token(MacroLines *lines, MacroLineCursor *cursor, int32_t c) {
     cursor->previous = c;
@@ -108,7 +120,7 @@ static bool macro_line_token(MacroLines *lines, MacroLineCursor *cursor, int32_t
     if (c == '}' && !cursor->indent) cursor->depth = cursor->level = 0;
     MacroLineKind kind = macro_line_kind(cursor, c);
     if (kind) cursor->phase = MACRO_PHASE_START;
-    if (cursor->phase == MACRO_PHASE_START) macro_line_close(lines, cursor);
+    if (macro_line_statement_start(cursor)) macro_line_close(lines, cursor);
     cursor->starts_body = kind == MACRO_LINE_BODY;
     cursor->follows_body = !cursor->starts_body && cursor->phase == MACRO_PHASE_START;
     if (kind) macro_line_push(lines, cursor, kind);
@@ -133,8 +145,8 @@ static void macro_line_word(MacroLines *lines, MacroLineCursor *cursor, TSLexer 
     if (cursor->depth) return;
     macro_line_next_statement(lines, cursor, role);
     if (role == MACRO_WORD_HEADER || role == MACRO_WORD_WHILE) cursor->phase = MACRO_PHASE_HEADER;
-    else if (role == MACRO_WORD_ELSE || role == MACRO_WORD_DO) cursor->phase = MACRO_PHASE_START;
-    else if (cursor->phase == MACRO_PHASE_START && role != MACRO_WORD_ORDINARY) {
+    else if (role == MACRO_WORD_ELSE || role == MACRO_WORD_DO) cursor->phase = MACRO_PHASE_OWED;
+    else if (macro_line_statement_start(cursor) && role != MACRO_WORD_ORDINARY) {
         cursor->phase = MACRO_PHASE_NAME;
         cursor->macro_case = role == MACRO_WORD_MACRO_CASE;
         cursor->statement_indent = cursor->indent;
@@ -144,7 +156,7 @@ static void macro_line_word(MacroLines *lines, MacroLineCursor *cursor, TSLexer 
 
 static MacroPhase macro_line_group(MacroPhase phase) {
     if (phase == MACRO_PHASE_NAME) return MACRO_PHASE_CALL;
-    return phase == MACRO_PHASE_HEADER ? MACRO_PHASE_START : MACRO_PHASE_CODE;
+    return phase == MACRO_PHASE_HEADER ? MACRO_PHASE_OWED : MACRO_PHASE_CODE;
 }
 
 static void macro_line_nested_punctuation(MacroLineCursor *cursor, TSLexer *lexer, int32_t c) {

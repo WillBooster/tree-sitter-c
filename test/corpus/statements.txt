@@ -1160,6 +1160,13 @@ void run(void) {
   for_each_item(item, list)
     for (;;)
       visit(item);
+  for_each_item(item, list)
+    if (item)
+    {
+      visit(item);
+    }
+    else
+    visit(list);
   OPEN(group)
     visit(group);
     if (group) skip();
@@ -1279,6 +1286,27 @@ void run(void) {
               (identifier)
               (argument_list
                 (identifier))))))
+      (macro_block_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)
+            (identifier)))
+        (if_statement
+          (parenthesized_expression
+            (identifier))
+          (compound_statement
+            (expression_statement
+              (call_expression
+                (identifier)
+                (argument_list
+                  (identifier)))))
+          (else_clause
+            (expression_statement
+              (call_expression
+                (identifier)
+                (argument_list
+                  (identifier)))))))
       (expression_statement
         (call_expression
           (identifier)
