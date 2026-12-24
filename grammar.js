@@ -5076,8 +5076,8 @@ module.exports = Object.assign(
           seq(field('label', $._statement_identifier), ':', alias($._case_label_statement, $.statement)),
         _case_label_statement: ($) => choice($.case_statement, alias($._case_label_tail, $.statement)),
 
-        // Iteration and scope macros with a braced body, such as `list_for_each_entry(pos, head, member) { ... }`, where
-        // no declaration or expression reading competes.
+        // Iteration and scope macros. No declaration or expression reading competes with a braced body, as in
+        // `list_for_each_entry(pos, head, member) { ... }`; the scanner tells where an unbraced body starts.
         macro_block_statement: ($) =>
           seq(
             field('macro', $.call_expression),
