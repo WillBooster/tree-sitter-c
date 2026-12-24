@@ -77,12 +77,12 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
             continue;
         }
         bool identifier = preproc_word(c, false);
-        bool code = macro_line_token(lines, &cursor.line, lexer);
+        bool code = macro_line_token(lines, &cursor.line, c);
         classify_closed_group(lists, &cursor, c, identifier);
         if (identifier) word_list_identifier(lexer, &cursor, groups);
         else if (!word_list_punctuation(lists, groups, &cursor, lexer, c)) return false;
-        if (code && identifier) macro_line_word(&cursor.line, lexer, cursor.role);
-        else if (code) macro_line_punctuation(&cursor.line, lexer, c);
+        if (code && identifier) macro_line_word(lines, &cursor.line, lexer, cursor.role);
+        else if (code) macro_line_punctuation(lines, &cursor.line, lexer, c);
     }
     return true;
 }
@@ -121,10 +121,19 @@ static bool macro_case_name(const char *word) {
     return true;
 }
 
+// Py_BEGIN_ALLOW_THREADS and _Py_BEGIN_SUPPRESS_IPH carry a prefix that is not in macro case.
+static bool macro_statement_name(const char *word) {
+    if (macro_case_name(word)) return true;
+    while (*word == '_') word++;
+    const char *rest = strchr(word, '_');
+    return rest && macro_case_name(rest + 1);
+}
+
 static MacroWordRole macro_keyword_role(const char *word) {
     static const char *const headers[] = {"for", "if", "switch", "while"};
     if (function_macro_word_in(word, headers, sizeof(headers) / sizeof(headers[0]))) return MACRO_WORD_HEADER;
-    return !strcmp(word, "else") || !strcmp(word, "do") ? MACRO_WORD_PREFIX : MACRO_WORD_ORDINARY;
+    if (!strcmp(word, "else")) return MACRO_WORD_ELSE;
+    return !strcmp(word, "do") ? MACRO_WORD_DO : MACRO_WORD_ORDINARY;
 }
 
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups) {
@@ -142,7 +151,7 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     cursor->macro_name = previous_name && spelling.ascii && macro_case_name(word);
     cursor->word = true;
     cursor->named = !spelling.ascii || !function_macro_keyword(word);
-    cursor->role = !cursor->named ? macro_keyword_role(word) : spelling.ascii && macro_case_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
+    cursor->role = !cursor->named ? macro_keyword_role(word) : spelling.ascii && macro_statement_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
     if (groups->count) {
         WordGroup *group = &groups->items[groups->count - 1];
         group->grouped_expression = false;
@@ -203,10 +212,8 @@ static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor) {
     int32_t c = lexer->lookahead;
     if (pragma_space(c)) {
         lexer->advance(lexer, false);
-        if (directive_newline(c)) {
-            cursor->pending = 0;
-            macro_line_newline(&cursor->line, lexer);
-        }
+        if (directive_newline(c)) cursor->pending = 0;
+        macro_line_space(&cursor->line, c);
         return true;
     }
     if (c != '/') return false;

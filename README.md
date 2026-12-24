@@ -123,8 +123,6 @@ Append `_guarded_else_if`, `_guarded_else_ifdef`, and `_guarded_else_ifndef` aft
 conditional group whose first C token is `else` so that the group attaches to the preceding if statement.
 In a derived grammar, filter declarations and statements in `_block_code_item` and directives and nested conditionals in
 `_block_directive_item`. Only `_block_directive_item` may precede an `else_clause` in a guarded arm.
-The third alternative of `_block_item`, `_terminated_call_line`, accepts a call to a macro whose replacement ends in a semicolon,
-followed by a newline. Override `_terminated_call_line` to change that form or omit it when overriding `_block_item`.
 Port `preproc_argument_mode` selection together with `scan_preproc_arg` so tokenized pragmas retain raw bodies.
 Append `_gnu_raw_string_body` and `_raw_macro_type_tail` in their inherited enum slots and port their dispatch from `src/scanner.c`.
 A derived grammar overriding `raw_string_literal` can keep its own body scanner, but must retain the inherited enum slots.

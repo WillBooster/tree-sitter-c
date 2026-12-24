@@ -591,6 +591,7 @@ examples/zephyr/drivers/serial/uart_virtio_console.c
 examples/zephyr/kernel/mailbox.c
 examples/zephyr/kernel/mmu.c
 examples/zephyr/kernel/sched.c
+examples/zephyr/kernel/scheduler.c
 examples/zephyr/kernel/usage.c
 examples/zephyr/kernel/userspace/userspace.c
 examples/zlib/compress.c
