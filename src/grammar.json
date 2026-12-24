@@ -9917,7 +9917,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "arm_transition"
+                  "name": "guarded_block"
                 }
               ]
             }
@@ -10076,7 +10076,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "arm_transition"
+                  "name": "guarded_block"
                 }
               ]
             }
@@ -10213,7 +10213,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "arm_transition"
+                  "name": "guarded_block"
                 }
               ]
             }
@@ -10267,7 +10267,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "arm_transition"
+                  "name": "guarded_block"
                 }
               ]
             }
@@ -10417,7 +10417,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "arm_transition"
+                  "name": "guarded_block"
                 }
               ]
             }
@@ -10519,47 +10519,71 @@
         ]
       }
     },
-    "arm_transition": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "}"
-        },
-        {
-          "type": "STRING",
-          "value": "else"
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "if"
-                },
-                {
-                  "type": "FIELD",
-                  "name": "condition",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "parenthesized_expression"
+    "guarded_block": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "}"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "else"
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "if"
+                          },
+                          {
+                            "type": "FIELD",
+                            "name": "condition",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "parenthesized_expression"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
                   }
-                }
-              ]
-            },
-            {
-              "type": "BLANK"
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "STRING",
+            "value": "{"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_block_item"
             }
-          ]
-        },
-        {
-          "type": "STRING",
-          "value": "{"
-        }
-      ]
+          }
+        ]
+      }
     },
     "preproc_if_in_logical_prefix": {
       "type": "PREC",
@@ -60196,17 +60220,30 @@
     "_guarded_else_ifndef"
   ],
   "reserved": {
-    "global": [],
+    "global": [
+      {
+        "type": "STRING",
+        "value": "else"
+      }
+    ],
     "typeName": [
       {
         "type": "STRING",
         "value": "typedef"
+      },
+      {
+        "type": "STRING",
+        "value": "else"
       }
     ],
     "marker": [
       {
         "type": "STRING",
         "value": "typedef"
+      },
+      {
+        "type": "STRING",
+        "value": "else"
       },
       {
         "type": "SYMBOL",
@@ -60237,6 +60274,10 @@
       {
         "type": "STRING",
         "value": "typedef"
+      },
+      {
+        "type": "STRING",
+        "value": "else"
       },
       {
         "type": "SYMBOL",

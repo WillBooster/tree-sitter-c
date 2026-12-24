@@ -895,22 +895,6 @@
     }
   },
   {
-    "type": "arm_transition",
-    "named": true,
-    "fields": {
-      "condition": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "parenthesized_expression",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
     "type": "array_declarator",
     "named": true,
     "fields": {
@@ -3158,6 +3142,92 @@
     }
   },
   {
+    "type": "guarded_block",
+    "named": true,
+    "fields": {
+      "condition": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
+          "named": true
+        },
+        {
+          "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "linkage_specification",
+          "named": true
+        },
+        {
+          "type": "ms_declspec_modifier",
+          "named": true
+        },
+        {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
+          "named": true
+        },
+        {
+          "type": "statement",
+          "named": true
+        },
+        {
+          "type": "storage_class_specifier",
+          "named": true
+        },
+        {
+          "type": "type_definition",
+          "named": true
+        },
+        {
+          "type": "type_qualifier",
+          "named": true
+        },
+        {
+          "type": "type_specifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "header_macro_invocation",
     "named": true,
     "fields": {
@@ -4508,10 +4578,6 @@
           "named": true
         },
         {
-          "type": "arm_transition",
-          "named": true
-        },
-        {
           "type": "attribute_declaration",
           "named": true
         },
@@ -4553,6 +4619,10 @@
         },
         {
           "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "guarded_block",
           "named": true
         },
         {
@@ -4728,10 +4798,6 @@
           "named": true
         },
         {
-          "type": "arm_transition",
-          "named": true
-        },
-        {
           "type": "attribute_declaration",
           "named": true
         },
@@ -4773,6 +4839,10 @@
         },
         {
           "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "guarded_block",
           "named": true
         },
         {
@@ -4920,10 +4990,6 @@
           "named": true
         },
         {
-          "type": "arm_transition",
-          "named": true
-        },
-        {
           "type": "attribute_declaration",
           "named": true
         },
@@ -4965,6 +5031,10 @@
         },
         {
           "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "guarded_block",
           "named": true
         },
         {
@@ -5222,10 +5292,6 @@
           "named": true
         },
         {
-          "type": "arm_transition",
-          "named": true
-        },
-        {
           "type": "attribute_declaration",
           "named": true
         },
@@ -5271,6 +5337,10 @@
         },
         {
           "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "guarded_block",
           "named": true
         },
         {
@@ -5446,10 +5516,6 @@
           "named": true
         },
         {
-          "type": "arm_transition",
-          "named": true
-        },
-        {
           "type": "attribute_declaration",
           "named": true
         },
@@ -5495,6 +5561,10 @@
         },
         {
           "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "guarded_block",
           "named": true
         },
         {

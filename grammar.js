@@ -2358,10 +2358,11 @@ module.exports = Object.assign(
       ],
 
       reserved: {
-        global: () => [],
-        typeName: () => ['typedef'],
+        global: () => ['else'],
+        typeName: () => ['typedef', 'else'],
         marker: ($) => [
           'typedef',
+          'else',
           $._declarator_keyword,
           $._extended_type_keyword,
           $._primitive_alias,
@@ -2371,6 +2372,7 @@ module.exports = Object.assign(
         ],
         declarator: ($) => [
           'typedef',
+          'else',
           $._declarator_keyword,
           $._extended_type_keyword,
           ...SIZED_TYPE_MODIFIERS,
@@ -3087,10 +3089,18 @@ module.exports = Object.assign(
             $._header_call_or_markers_ifdef
           ),
         ...preprocIf('', () => seq(sym('_single_case_body'), repeat(sym('_declaration_directive'))), 0, 'required'),
-        ...preprocIf('_in_statement', () => choice(sym('_block_item'), sym('arm_transition'))),
-        // A guarded `} else if (b) {` closes the arm before the group and opens one that the group leaves unclosed.
-        arm_transition: ($) =>
-          seq('}', 'else', optional(seq('if', field('condition', $.parenthesized_expression))), '{'),
+        ...preprocIf('_in_statement', () => choice(sym('_block_item'), sym('guarded_block'))),
+        // A guarded `} else if (b) {` or `} {` closes the block before the group and opens one that the group leaves
+        // unclosed, so the statements after it are apart from that block.
+        guarded_block: ($) =>
+          prec.right(
+            seq(
+              '}',
+              optional(seq('else', optional(seq('if', field('condition', $.parenthesized_expression))))),
+              '{',
+              repeat($._block_item)
+            )
+          ),
         ...preprocIf('_in_logical_prefix', () =>
           choice(seq(sym('expression'), field('operator', choice('&&', '||'))), logicalDirective('prefix'))
         ),
