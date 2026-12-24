@@ -24,6 +24,7 @@
         "src/gnuRawString.h",
         "src/tableRows.h",
         "src/wordMacros.h",
+        "src/macroLines.h",
         "src/markedPointer.h"
       ]
     }

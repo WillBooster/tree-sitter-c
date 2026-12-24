@@ -77,6 +77,15 @@ test.each(['A ', 'A B '])(
   }
 );
 
+test.each(['  STEP(a, b)\n', '  MARK\n', '  for_each(a)\n    step(a);\n'])(
+  'keeps macro statements that end at a newline approximately linear for %j',
+  { timeout: 60_000 },
+  (line) => {
+    const source = (count: number): string => `void f(void) {\n${line.repeat(count)}}\n`;
+    expectAverageCpuTimeLinear(source(1000), source(10_000));
+  }
+);
+
 test('keeps nested ordinary calls approximately linear', { timeout: 60_000 }, () => {
   const small = nestedCallSource(200);
   const large = nestedCallSource(2000);

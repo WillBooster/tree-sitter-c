@@ -93,6 +93,8 @@ const PREC = {
 // Prefer the visible typedef in IN(1) OUT WORD, but cancel that preference if it requires
 // treating an ordinary name as a marker, as in IN(1) off_t WORD.
 const ANNOTATED_TYPE_PRECEDENCE = 20;
+// `STEP(x)` also reads as a macro type whose declarator is on the next line, as in `STEP(x)\n done(x);`.
+const MACRO_LINE_PRECEDENCE = 100;
 const TYPE_ARGUMENT_PRECEDENCE = PREC.PAREN_DECLARATOR;
 const MACRO_CALL_ARGUMENT_PRECEDENCE = 2 - TYPE_ARGUMENT_PRECEDENCE;
 
@@ -222,7 +224,6 @@ module.exports = Object.assign(
           '_visible_return_name',
           '_literal_attribute_name',
           '_literal_attribute_tail',
-          '_visible_terminated_name',
           '_visible_annotation_name',
           '_known_post_type_name',
           '_table_marker_name',
@@ -270,7 +271,7 @@ module.exports = Object.assign(
             '_known_header_macro_name',
             '_known_post_type_name',
           ],
-          terminatedMacro: ['_visible_terminated_name', '_table_terminated_name', '_terminated_header_macro_name'],
+          terminatedMacro: ['_table_terminated_name', '_terminated_header_macro_name'],
           value: [
             'expression',
             'macro_specifier',
@@ -981,21 +982,13 @@ module.exports = Object.assign(
         [
           $._header_keyword_evidence,
           $._header_bracket_base,
-          $._visible_terminated_name,
           $.type_specifier,
           $.expression,
           $._typed_initialized_macro_call,
           $._empty_type_macro,
           $._macro_type_name,
         ],
-        [
-          $._visible_terminated_name,
-          $.type_specifier,
-          $.expression,
-          $._typed_initialized_macro_call,
-          $._empty_type_macro,
-          $._macro_type_name,
-        ],
+        [$.type_specifier, $.expression, $._typed_initialized_macro_call, $._empty_type_macro, $._macro_type_name],
         [
           $._parenthesized_type_specifier,
           $.type_specifier,
@@ -1441,7 +1434,6 @@ module.exports = Object.assign(
         [sym('_raw_known_table_name'), sym('_visible_table_call')],
         [sym('_visible_return_name'), sym('_header_token_group'), sym('_header_token_call')],
         [sym('_header_bracket_base'), sym('_header_token_group'), sym('_header_token_call')],
-        [sym('_header_bracket_base'), sym('_visible_terminated_name')],
         [sym('type_specifier'), sym('_shared_old_style_parameters')],
         [sym('parameter_list'), sym('_shared_old_style_parameters')],
         [sym('_visible_cast_type'), sym('expression')],
@@ -2280,6 +2272,8 @@ module.exports = Object.assign(
         sym('_shared_if_start'),
         sym('_separate_else_start'),
         sym('_alternative_else_start'),
+        sym('_macro_line_end'),
+        sym('_macro_body_start'),
       ],
 
       mergeableExternals: () => [
@@ -2944,8 +2938,7 @@ module.exports = Object.assign(
 
         _top_level_item: ($) => headerItem($, $._top_level_statement),
 
-        _block_item: ($) =>
-          choice($._block_code_item, $._block_directive_item, $._terminated_call_line, $._shared_if_body),
+        _block_item: ($) => choice($._block_code_item, $._block_directive_item, $._shared_if_body),
         _shared_if_body: ($) =>
           seq(
             choice(...conditionalForms('if_header')),
@@ -2961,15 +2954,6 @@ module.exports = Object.assign(
             field('consequence', alias(sym('_open_if_block'), $.compound_statement))
           ),
         _open_if_block: ($) => seq('{', repeat($._block_item)),
-        _visible_terminated_name: ($) => $.identifier,
-        _terminated_call: ($) =>
-          seq(
-            field('function', $._visible_terminated_name),
-            field('arguments', choice($.argument_list, alias($._header_token_arguments, $.argument_list)))
-          ),
-        _terminated_call_line: ($) =>
-          seq(alias($._terminated_call, $.call_expression), alias(token(/\r\n?|\n\r?/), '\n')),
-
         _block_code_item: ($) =>
           choice(
             alias($._statement_function_definition, $.function_definition),
@@ -4920,7 +4904,13 @@ module.exports = Object.assign(
 
         _unattributed_non_case_statement: ($) => choice($.labeled_statement, $._unlabeled_non_case_statement),
 
-        _unlabeled_non_case_statement: ($) => choice(...unlabeledStatements($), $.macro_block_statement),
+        _unlabeled_non_case_statement: ($) =>
+          choice(
+            ...unlabeledStatements($),
+            alias($._macro_line_statement, $.expression_statement),
+            $.macro_block_statement,
+            alias($._named_macro_block_statement, $.macro_block_statement)
+          ),
 
         // A statement in a file-scope conditional, where a macro followed by a body defines a function, as in
         // `SYSCALL_DEFINE2(...) { ... }`, rather than iterating.
@@ -4963,6 +4953,8 @@ module.exports = Object.assign(
         _top_level_expression_statement: ($) => seq(optional($._expression_not_binary), ';'),
 
         expression_statement: ($) => seq(optional(choice($.expression, $.comma_expression)), ';'),
+        _macro_line_statement: ($) =>
+          prec.dynamic(MACRO_LINE_PRECEDENCE, seq(choice($.identifier, $.call_expression), sym('_macro_line_end'))),
 
         if_statement: ($) =>
           prec.right(
@@ -5009,7 +5001,9 @@ module.exports = Object.assign(
             $.while_statement,
             $.do_statement,
             $.for_statement,
-            $.macro_block_statement
+            alias($._macro_line_statement, $.expression_statement),
+            $.macro_block_statement,
+            alias($._named_macro_block_statement, $.macro_block_statement)
           ),
 
         _single_case_statement: ($) =>
@@ -5082,9 +5076,17 @@ module.exports = Object.assign(
           seq(field('label', $._statement_identifier), ':', alias($._case_label_statement, $.statement)),
         _case_label_statement: ($) => choice($.case_statement, alias($._case_label_tail, $.statement)),
 
-        // Iteration and scope macros with a braced body, such as `list_for_each_entry(pos, head, member) { ... }`, where
-        // no declaration or expression reading competes.
-        macro_block_statement: ($) => seq(field('macro', $.call_expression), field('body', $.compound_statement)),
+        // Iteration and scope macros. No declaration or expression reading competes with a braced body, as in
+        // `list_for_each_entry(pos, head, member) { ... }`; the scanner tells where an unbraced body starts.
+        macro_block_statement: ($) =>
+          seq(
+            field('macro', $.call_expression),
+            choice(
+              field('body', $.compound_statement),
+              prec.dynamic(MACRO_LINE_PRECEDENCE, seq(sym('_macro_body_start'), field('body', $._single_statement)))
+            )
+          ),
+        _named_macro_block_statement: ($) => seq(field('macro', $.identifier), field('body', $.compound_statement)),
 
         while_statement: ($) =>
           seq('while', field('condition', $.parenthesized_expression), field('body', $._single_statement)),
