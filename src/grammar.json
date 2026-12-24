@@ -60228,30 +60228,17 @@
     "_guarded_else_ifndef"
   ],
   "reserved": {
-    "global": [
-      {
-        "type": "STRING",
-        "value": "else"
-      }
-    ],
+    "global": [],
     "typeName": [
       {
         "type": "STRING",
         "value": "typedef"
-      },
-      {
-        "type": "STRING",
-        "value": "else"
       }
     ],
     "marker": [
       {
         "type": "STRING",
         "value": "typedef"
-      },
-      {
-        "type": "STRING",
-        "value": "else"
       },
       {
         "type": "SYMBOL",
@@ -60282,10 +60269,6 @@
       {
         "type": "STRING",
         "value": "typedef"
-      },
-      {
-        "type": "STRING",
-        "value": "else"
       },
       {
         "type": "SYMBOL",

@@ -2358,11 +2358,10 @@ module.exports = Object.assign(
       ],
 
       reserved: {
-        global: () => ['else'],
-        typeName: () => ['typedef', 'else'],
+        global: () => [],
+        typeName: () => ['typedef'],
         marker: ($) => [
           'typedef',
-          'else',
           $._declarator_keyword,
           $._extended_type_keyword,
           $._primitive_alias,
@@ -2372,7 +2371,6 @@ module.exports = Object.assign(
         ],
         declarator: ($) => [
           'typedef',
-          'else',
           $._declarator_keyword,
           $._extended_type_keyword,
           ...SIZED_TYPE_MODIFIERS,
