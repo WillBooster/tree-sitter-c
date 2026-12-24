@@ -695,6 +695,49 @@ extern "C" {
           (parameter_list))))))
 
 ================================================================================
+Linkage specification braces in separate conditionals
+================================================================================
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+typedef int T;
+T * x;
+#if defined(__cplusplus)
+} /* extern "C" */
+#endif
+int z = sizeof(T);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_ifdef
+    (identifier)
+    (linkage_specification
+      (string_literal
+        (string_content))
+      (conditional_body_open)))
+  (type_definition
+    (primitive_type)
+    (type_identifier))
+  (declaration
+    (type_identifier)
+    (pointer_declarator
+      (identifier)))
+  (preproc_if
+    (preproc_defined
+      (identifier))
+    (conditional_body_close)
+    (comment))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (sizeof_expression
+        (type_descriptor
+          (type_identifier))))))
+
+================================================================================
 Type qualifiers
 ================================================================================
 

@@ -3918,6 +3918,16 @@ module.exports = Object.assign(
             field('body', choice($.function_definition, $.declaration, $.declaration_list))
           ),
 
+        // `#ifdef __cplusplus` guards open and close the braces of `extern "C"` in separate conditionals. Each guard
+        // holds only its brace line, so the items of other conditionals need no new lookahead.
+        ...linkageGuards(() => alias(sym('_open_linkage_specification'), sym('linkage_specification')), 'open'),
+        ...linkageGuards(() => sym('conditional_body_close'), 'close'),
+        _open_linkage_specification: ($) =>
+          seq('extern', field('value', $.string_literal), field('body', sym('conditional_body_open'))),
+
+        // A token of its own, unlike `}`, does not close a name-role scope that its conditional did not open.
+        conditional_body_close: () => /\}/,
+
         attribute_specifier: ($) =>
           seq(choice(...GNU_ATTRIBUTE_KEYWORDS), '(', alias(sym('_gnu_attribute_list'), $.argument_list), ')'),
         _gnu_attribute_list: ($) => macroAttributeArgumentList($.expression),
@@ -5999,6 +6009,8 @@ function headerItem($, statement) {
     alias(sym('_header_raw_statement'), sym('expression_statement')),
     $.header_macro_invocation,
     ...conditionalForms('header'),
+    ...conditionalForms('linkage_open'),
+    ...conditionalForms('linkage_close'),
     $.preproc_include,
     $.preproc_def,
     $.preproc_function_def,
@@ -6998,6 +7010,34 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
           items($),
           optional(alternativeBlock())
         )
+      ),
+  };
+}
+
+/**
+ * Creates the `#if` and `#ifdef` groups that hold only the opening or closing brace line of a linkage specification.
+ *
+ * @param {import('@willbooster/web-tree-sitter/dsl').RuleBuilder<string>} content
+ * @param {'open' | 'close'} kind
+ *
+ * @returns {import('@willbooster/web-tree-sitter/dsl').RuleBuilders<string, string>}
+ */
+function linkageGuards(content, kind) {
+  return {
+    ['preproc_if_in_linkage_' + kind]: ($) =>
+      seq(
+        preprocessor('if'),
+        field('condition', sym('_preproc_expression')),
+        alias(token(/\r\n?|\n\r?/), '\n'),
+        content($),
+        preprocessor('endif')
+      ),
+    ['preproc_ifdef_in_linkage_' + kind]: ($) =>
+      seq(
+        choice(preprocessor('ifdef'), preprocessor('ifndef')),
+        field('name', sym('identifier')),
+        content($),
+        preprocessor('endif')
       ),
   };
 }
