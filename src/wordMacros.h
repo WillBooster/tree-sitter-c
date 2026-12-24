@@ -131,17 +131,17 @@ static bool macro_statement_name(const char *word) {
 }
 
 static bool macro_name_part_is(const char *part, const char *expected) {
-    while (*expected && (*part | 0x20) == *expected) {
+    while (*expected && *part == *expected) {
         part++;
         expected++;
     }
     return !*expected && (!*part || *part == '_');
 }
 
-// Whether BEGIN or START is one of the words of the name, in any case.
+// Lower-case `start` is left out: in xa_for_each_start it names the position where an iteration starts.
 static bool macro_opening_name(const char *word) {
     while (*word) {
-        if (macro_name_part_is(word, "begin") || macro_name_part_is(word, "start")) return true;
+        if (macro_name_part_is(word, "begin") || macro_name_part_is(word, "BEGIN") || macro_name_part_is(word, "START")) return true;
         while (*word && *word != '_') word++;
         while (*word == '_') word++;
     }
