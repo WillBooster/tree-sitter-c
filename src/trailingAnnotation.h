@@ -88,7 +88,7 @@ static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t pos
     TrailingState before = trailing->state;
     if (before == TRAILING_PARAMETERS) return;
     // Spelling cannot tell which of two names is declared: `__x` is in `hidden FILE __x;`, and `x` in `u8 x __x;`.
-    trailing->annotated = before >= TRAILING_ANNOTATED ? marker_spelling(word) : before == TRAILING_NAME && marker_annotation(word);
+    trailing->annotated = (before >= TRAILING_NAME && marker_annotation(word)) || (before >= TRAILING_ANNOTATED && marker_spelling(word));
     annotation_run_add(&trailing->run, position, trailing->annotated);
     if (trailing->annotated && before < TRAILING_ANNOTATED) trailing->state = TRAILING_ANNOTATED;
     if (trailing->state >= TRAILING_ANNOTATED) return;

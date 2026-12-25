@@ -1274,6 +1274,7 @@ static int noinstr __leave(node_t *n), __stop();
 void run(void) {
   struct node *n __cleanup(release) = take();
   int pages pg_attribute_unused() = 0;
+  char bytes[8] pg_attribute_unused();
   while (next(n)) __step(n);
 }
 
@@ -1574,6 +1575,15 @@ void run(void) {
               function: (identifier)
               arguments: (argument_list)))
           value: (number_literal)))
+      (declaration
+        type: (primitive_type)
+        declarator: (attributed_declarator
+          declarator: (array_declarator
+            declarator: (identifier)
+            size: (number_literal))
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
       (while_statement
         condition: (parenthesized_expression
           (call_expression
