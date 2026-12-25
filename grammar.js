@@ -366,6 +366,8 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [$.function_declarator, $._function_declaration_declarator],
+        [$._literal_attribute_tail, $._object_annotation_call],
         [sym('_wrapped_function_name'), sym('_declarator')],
         [sym('_joined_suffix_callee'), sym('_visible_annotation_name'), sym('_declarator')],
         [sym('_exported_function'), sym('_declarator')],
@@ -1340,10 +1342,8 @@ module.exports = Object.assign(
           $.type_specifier,
           $.macro_specifier,
         ],
-        [$._literal_attribute_tail, $.preproc_call_expression, $._object_annotation_call],
         [$._visible_return_name, $._type_name_specifier, $.expression, $._macro_type_name],
         [$._nested_return_operand, $.argument_list],
-        [$._literal_attribute_tail, $.preproc_call_expression],
         [
           $._visible_return_name,
           $._header_token_group,
@@ -1961,10 +1961,6 @@ module.exports = Object.assign(
         [$._declaration_declarator, $._value_initializer_name],
         [$._old_style_pointer_declarator],
         [sym('_function_declarator_with_directives'), sym('_ordinary_item')],
-        [sym('preproc_argument_list'), sym('_string')],
-        [sym('_preproc_expression'), sym('_type_name_specifier'), sym('expression')],
-        [sym('_preproc_expression'), sym('expression')],
-        [sym('preproc_argument_list'), sym('_macro_attribute_argument_list')],
         [
           sym('_statement_declaration_modifiers'),
           sym('_statement_empty_declaration'),
@@ -4453,7 +4449,17 @@ module.exports = Object.assign(
           return prec.right(
             1,
             choice(
-              seq(field('declarator', $._declarator), parameters, optional(sym('_gnu_declarator_suffix'))),
+              seq(
+                field('declarator', $._declarator),
+                parameters,
+                optional(
+                  choice(
+                    sym('_gnu_declarator_suffix'),
+                    // `API LIST(x) name;` declares an object, so any other complete reading wins.
+                    prec.dynamic(-100, repeat1(functionAnnotation($)))
+                  )
+                )
+              ),
               seq(
                 field('declarator', alias(sym('_suffix_pointer_group'), $.parenthesized_declarator)),
                 parameters,
@@ -6027,7 +6033,7 @@ function headerItem($, statement) {
   );
 }
 
-/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_declarator' | 'gnu_asm_expression' | 'attribute_specifier' | '_evidenced_attribute_suffix' | '_function_macro_specifier' | 'macro_specifier' | 'preproc_call_expression' | 'call_expression'>} $
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_declarator' | 'gnu_asm_expression' | 'attribute_specifier' | '_evidenced_attribute_suffix' | '_function_macro_specifier' | 'macro_specifier' | '_object_annotation_call' | 'call_expression'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} parameters */
 function functionDeclarator($, parameters, shared = false) {
   return prec.right(
@@ -6041,11 +6047,19 @@ function functionDeclarator($, parameters, shared = false) {
         choice(
           $.attribute_specifier,
           alias($._evidenced_attribute_suffix, $.attribute_specifier),
-          alias($._function_macro_specifier, $.macro_specifier),
-          alias($.preproc_call_expression, $.call_expression)
+          functionAnnotation($)
         )
       )
     )
+  );
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_function_macro_specifier' | 'macro_specifier' | '_object_annotation_call' | 'call_expression'>} $ */
+function functionAnnotation($) {
+  return choice(
+    alias($._function_macro_specifier, $.macro_specifier),
+    // `MARK TYPE(int) ATTR(1) name = 0;` declares an object.
+    prec.dynamic(-10, alias($._object_annotation_call, $.call_expression))
   );
 }
 

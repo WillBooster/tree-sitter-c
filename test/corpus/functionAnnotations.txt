@@ -1,0 +1,109 @@
+================================================================================
+Annotations after function parameters
+================================================================================
+
+int report(const char *format, ...) PRINTF_LIKE(1, 2);
+extern void setup(void) __init;
+result_t update(struct cache *cache, int size) MUST_CHECK __guarded(&cache->lock), reset(int) COLD;
+EXPORT LIST_OF(entry) entries;
+
+static void finish(struct queue *queue)
+  __must_hold(&queue->lock)
+  __releases(get_owner(queue)->lock)
+{
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          type: (primitive_type)
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (variadic_parameter))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (number_literal)
+          (number_literal)))))
+  (declaration
+    (storage_class_specifier)
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))
+      (macro_specifier
+        name: (identifier))))
+  (declaration
+    type: (type_identifier)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier)))
+      (macro_specifier
+        name: (identifier))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (pointer_expression
+            argument: (field_expression
+              argument: (identifier)
+              field: (field_identifier))))))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))
+      (macro_specifier
+        name: (identifier))))
+  (declaration
+    (macro_specifier
+      name: (identifier))
+    type: (macro_type_specifier
+      name: (identifier)
+      type: (type_descriptor
+        type: (type_identifier)))
+    declarator: (identifier))
+  (function_definition
+    (storage_class_specifier)
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (pointer_declarator
+            declarator: (identifier))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (pointer_expression
+            argument: (field_expression
+              argument: (identifier)
+              field: (field_identifier)))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (field_expression
+            argument: (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)))
+            field: (field_identifier)))))
+    body: (compound_statement)))
