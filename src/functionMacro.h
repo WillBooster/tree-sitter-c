@@ -9,10 +9,9 @@ enum MacroKeywordCategory {
     WORD_TYPE_QUALIFIER = 4,
     WORD_TYPE = 8,
     WORD_TAGGED_TYPE = 16,
-    WORD_SCALAR_TYPE = 32,
-    WORD_OBJECT_PREFIX = 64,
-    WORD_TYPE_PREFIX_MODIFIER = 128,
-    WORD_DECLARATION_MODIFIER = 256,
+    WORD_OBJECT_PREFIX = 32,
+    WORD_TYPE_PREFIX_MODIFIER = 64,
+    WORD_DECLARATION_MODIFIER = 128,
 };
 #ifndef TREE_SITTER_C_KEYWORDS_HEADER
 #define TREE_SITTER_C_KEYWORDS_HEADER "keywords.h"
@@ -43,7 +42,6 @@ static unsigned macro_keyword_categories(const char *word) {
     CLASSIFY(conditional_macro_type_qualifiers, WORD_TYPE_QUALIFIER);
     CLASSIFY(function_macro_type_keywords, WORD_TYPE);
     CLASSIFY(function_macro_tagged_type_keywords, WORD_TAGGED_TYPE);
-    CLASSIFY(function_macro_scalar_type_keywords, WORD_SCALAR_TYPE);
     CLASSIFY(function_macro_object_prefix_keywords, WORD_OBJECT_PREFIX);
     CLASSIFY(function_macro_type_prefix_modifiers, WORD_TYPE_PREFIX_MODIFIER);
     CLASSIFY(function_macro_declaration_modifiers, WORD_DECLARATION_MODIFIER);
@@ -51,12 +49,6 @@ static unsigned macro_keyword_categories(const char *word) {
     return categories;
 }
 
-static inline bool peek_object_starter(uint16_t c) {
-    for (unsigned i = 0; i < sizeof(function_macro_scalar_type_keywords) / sizeof(*function_macro_scalar_type_keywords); i++) {
-        if ((unsigned char)function_macro_scalar_type_keywords[i][0] == c) return true;
-    }
-    return false;
-}
 #endif
 
 typedef enum {
@@ -79,9 +71,7 @@ typedef struct {
     MacroProofMemo *proof_memo;
     MacroProofMemo *tail_memo;
     TSSymbol pragma;
-    TSSymbol object_start;
     bool allow_pragma;
-    bool allow_object_start;
     TSSymbol braced_start;
     bool allow_braced_start;
     bool structural_gnu_suffix;
@@ -106,7 +96,6 @@ typedef struct {
 
 static MacroArgumentToken function_macro_argument_token(TSLexer *lexer, MacroArgumentWord *word, bool *unterminated_raw);
 
-static bool function_macro_balanced(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, const PragmaTrivia *trivia);
 static bool function_macro_modifier_balanced(TSLexer *lexer, int32_t open, int32_t close, const PragmaTrivia *trivia);
 static MacroGroup function_macro_group_prefix(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, bool type_argument, const PragmaTrivia *trivia);
 static MacroGroup function_macro_group_contents(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, bool type_argument, bool modifier, const PragmaTrivia *trivia);
@@ -132,11 +121,7 @@ static bool function_macro_local_group(TSLexer *lexer, MacroSuffixProbe *probe, 
 static void function_macro_suffix_group_char(MacroSuffixGroup *group, int32_t c);
 static bool function_macro_skip_word_or_space(TSLexer *lexer, MacroArgumentWord *word);
 static bool function_macro_bare_suffix(const MacroName *name);
-static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const PragmaTrivia *trivia);
-static bool function_macro_object_prefix(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool escaped);
-static bool function_macro_scalar_type_keyword(const char *word);
-static bool function_macro_object_prefix_keyword(const char *word);
 static bool function_macro_attribute_keyword(const char *word, bool trailing);
 static bool function_macro_keyword(const char *word);
 static bool function_macro_word_in(const char *word, const char *const *words, unsigned count);
@@ -272,10 +257,6 @@ static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, con
         lexer->result_symbol = symbols->pragma;
         return symbols->allow_pragma && scan_pragma_suffix_end_with(lexer, true, trivia);
     }
-    if (symbols->allow_object_start && name->ascii && function_macro_scalar_type_keyword(name->word)) {
-        lexer->result_symbol = symbols->object_start;
-        return function_macro_object_prefix(lexer, trivia);
-    }
     *handled = false;
     return false;
 }
@@ -283,7 +264,7 @@ static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, con
 typedef enum {
     PEEK_EXTRAS_NONE,
     PEEK_EXTRAS_DIRECTIVE,
-    PEEK_EXTRAS_DECLARATION,
+    PEEK_EXTRAS_PRAGMA,
     PEEK_EXTRAS_UNKNOWN,
 } PeekExtrasKind;
 
@@ -292,12 +273,10 @@ typedef struct {
     uint32_t count, size;
 } PeekUnitsView;
 
-static bool scan_function_attribute_guard_from(TSLexer *lexer, bool prototype, bool require_literal, bool trailing, bool consumed_backslash, const MacroAttributeSymbols *symbols);
-static PeekExtrasKind peek_extras_kind(const TSLexer *lexer, bool allow_directive, bool allow_object, bool allow_pragma);
-static PeekExtrasKind peek_extras_first(uint16_t first, bool allow_directive, bool allow_object, bool allow_pragma);
-static PeekExtrasKind peek_extras_word(PeekUnitsView view, uint32_t i, bool allow_object, bool allow_pragma);
-static bool peek_object_declarator_units(PeekUnitsView view, uint32_t i);
-static uint32_t peek_skip_ident(PeekUnitsView view, uint32_t i, bool *non_plain);
+static bool scan_function_attribute_guard_from(TSLexer *lexer, bool prototype, bool require_literal, bool consumed_backslash, const MacroAttributeSymbols *symbols);
+static PeekExtrasKind peek_extras_kind(const TSLexer *lexer, bool allow_directive, bool allow_pragma);
+static PeekExtrasKind peek_extras_first(uint16_t first, bool allow_directive, bool allow_pragma);
+static PeekExtrasKind peek_extras_word(PeekUnitsView view, uint32_t i, bool allow_pragma);
 static inline uint16_t peek_unit_at(const char *units, uint32_t size, uint32_t index);
 static inline bool peek_ascii_space(uint16_t c);
 static inline bool peek_ascii_ident(uint16_t c, bool continuation);
@@ -314,24 +293,22 @@ static bool scan_header_annotation_line(TSLexer *lexer, const MacroAttributeSymb
 
 // code-gauge-allow functionCognitiveComplexity -- Attribute roles share first-word dispatch, token ranges, and group results.
 // code-gauge-allow functionNcss -- Attribute roles share first-word dispatch, token ranges, and group results.
-static bool scan_function_attribute_guard_from(TSLexer *lexer, bool prototype, bool require_literal, bool trailing, bool consumed_backslash, const MacroAttributeSymbols *symbols) {
+static bool scan_function_attribute_guard_from(TSLexer *lexer, bool prototype, bool require_literal, bool consumed_backslash, const MacroAttributeSymbols *symbols) {
     const PragmaTrivia *trivia = &symbols->trivia;
     bool braced_only = symbols->allow_braced_start && lexer->result_symbol == symbols->braced_start;
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
-    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = !trailing};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true};
     if (!scan_macro_name_from(lexer, &name, consumed_backslash)) return false;
     bool handled;
     bool accepted = function_macro_first_word(lexer, &name, symbols, &handled);
     if (handled) return accepted;
-    if (lexer->result_symbol == symbols->object_start) return false;
     while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
     int32_t next = lexer->lookahead;
     if (next != '(' && (uint32_t)next < 0x80u && next != '\\' && next != '/' && next != '#' && !pragma_space(next)) {
         return false;
     }
-    if (name.ascii && function_macro_attribute_keyword(word, trailing)) return false;
+    if (name.ascii && function_macro_attribute_keyword(word, false)) return false;
     if (!scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return false;
-    if (trailing) return function_macro_trailing_argument_prefix(lexer, trivia);
     bool literal = false;
     bool unterminated_raw = false;
     MacroGroup group = function_macro_group_prefix(lexer, '(', ')', &literal, &unterminated_raw, false, trivia);
@@ -520,49 +497,6 @@ static MacroTypePrefix function_macro_macro_type_item(TSLexer *lexer, const Macr
     return MACRO_TYPE_PREFIX_INVALID;
 }
 
-// code-gauge-allow functionCognitiveComplexity -- Literal prefixes inspect one consumed first argument token without restarting the lexer.
-static bool function_macro_trailing_argument_prefix(TSLexer *lexer, const PragmaTrivia *trivia) {
-    do {
-        lexer->advance(lexer, false);
-        if (!scan_pragma_spacing_with(lexer, trivia)) return false;
-    } while (lexer->lookahead == '(');
-    int32_t first = lexer->lookahead;
-    if (first == '.') {
-        lexer->advance(lexer, false);
-        if (!scan_preproc_splices(lexer)) return false;
-        first = lexer->lookahead;
-        return first >= '0' && first <= '9';
-    }
-    if (first == 'R' || first == 'L' || first == 'u' || first == 'U') {
-        GnuRawStringPrefix prefix = {0};
-        while (lexer->lookahead != '"' && prefix.length < sizeof(prefix.value)) {
-            gnu_raw_string_prefix_character(&prefix, lexer->lookahead);
-            lexer->advance(lexer, false);
-            if (!scan_preproc_splices(lexer)) return false;
-        }
-        return lexer->lookahead == '"' && gnu_raw_string_prefix(&prefix);
-    }
-    return first == ',' || first == '"' || first == '\'' || (first >= '0' && first <= '9');
-}
-
-static bool function_macro_object_prefix(TSLexer *lexer, const PragmaTrivia *trivia) {
-    bool escaped = false;
-    if (!function_macro_tail_spacing(lexer, &escaped, trivia)) return false;
-    while (!escaped && lexer->lookahead == '*') {
-        lexer->advance(lexer, false);
-        if (!function_macro_tail_spacing(lexer, &escaped, trivia)) return false;
-    }
-    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
-    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
-    if (!function_macro_object_word(lexer, &name, escaped) ||
-        (name.ascii && (function_macro_object_prefix_keyword(word) || strcmp(word, pragma_word) == 0))) return false;
-    escaped = false;
-    if (!function_macro_tail_spacing(lexer, &escaped, trivia)) return false;
-    name = (MacroName){.word = word, .capacity = sizeof(word) - 1, .ascii = true};
-    if (!function_macro_object_word(lexer, &name, escaped) || (name.ascii && function_macro_attribute_keyword(word, true))) return false;
-    return scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(' && function_macro_trailing_argument_prefix(lexer, trivia);
-}
-
 static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool escaped) {
     memset(name->word, 0, name->capacity + 1);
     if (escaped) {
@@ -579,16 +513,11 @@ static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool esc
     }
 }
 
-static bool function_macro_scalar_type_keyword(const char *word) {
-    return (macro_keyword_categories(word) & WORD_SCALAR_TYPE);
-}
-
-// Conservative lookahead: rules out `#` directives, `_Pragma`, and scalar-typed object declarations from
-// `lexer->lookahead` and buffered ASCII units without moving the lexer cursor.
-static PeekExtrasKind peek_extras_kind(const TSLexer *lexer, bool allow_directive, bool allow_object, bool allow_pragma) {
+// Conservative lookahead: rules out `#` directives and `_Pragma` from `lexer->lookahead` and buffered ASCII units without moving the lexer cursor.
+static PeekExtrasKind peek_extras_kind(const TSLexer *lexer, bool allow_directive, bool allow_pragma) {
     int32_t look = lexer->lookahead;
     if (look > 0 && look < 0x80 && !peek_ascii_space((uint16_t)look) && look != '\\') {
-        PeekExtrasKind direct = peek_extras_first((uint16_t)look, allow_directive, allow_object, allow_pragma);
+        PeekExtrasKind direct = peek_extras_first((uint16_t)look, allow_directive, allow_pragma);
         if (direct != PEEK_EXTRAS_UNKNOWN) return direct;
     }
     PeekUnitsView view = {0};
@@ -599,22 +528,20 @@ static PeekExtrasKind peek_extras_kind(const TSLexer *lexer, bool allow_directiv
     if (i >= view.count) return PEEK_EXTRAS_UNKNOWN;
     uint16_t first = peek_unit_at(view.units, view.size, i);
     if (first >= 0x80 || first == '\\') return PEEK_EXTRAS_UNKNOWN;
-    PeekExtrasKind direct = peek_extras_first(first, allow_directive, allow_object, allow_pragma);
+    PeekExtrasKind direct = peek_extras_first(first, allow_directive, allow_pragma);
     if (direct != PEEK_EXTRAS_UNKNOWN) return direct;
-    return peek_extras_word(view, i, allow_object, allow_pragma);
+    return peek_extras_word(view, i, allow_pragma);
 }
 
-static PeekExtrasKind peek_extras_first(uint16_t first, bool allow_directive, bool allow_object, bool allow_pragma) {
+static PeekExtrasKind peek_extras_first(uint16_t first, bool allow_directive, bool allow_pragma) {
     if (first == '#') return allow_directive ? PEEK_EXTRAS_DIRECTIVE : PEEK_EXTRAS_NONE;
-    bool pragma_possible = allow_pragma && first == '_';
-    bool object_possible = allow_object && peek_object_starter(first);
-    return object_possible || pragma_possible ? PEEK_EXTRAS_UNKNOWN : PEEK_EXTRAS_NONE;
+    return allow_pragma && first == '_' ? PEEK_EXTRAS_UNKNOWN : PEEK_EXTRAS_NONE;
 }
 
 enum { PEEK_EXTRAS_WORD_CAPACITY = FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1 > sizeof pragma_word ?
     FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1 : sizeof pragma_word };
 
-static PeekExtrasKind peek_extras_word(PeekUnitsView view, uint32_t i, bool allow_object, bool allow_pragma) {
+static PeekExtrasKind peek_extras_word(PeekUnitsView view, uint32_t i, bool allow_pragma) {
     char word[PEEK_EXTRAS_WORD_CAPACITY] = {0};
     unsigned length = 0;
     while (i < view.count) {
@@ -626,38 +553,8 @@ static PeekExtrasKind peek_extras_word(PeekUnitsView view, uint32_t i, bool allo
         i++;
     }
     if (i >= view.count) return PEEK_EXTRAS_UNKNOWN;
-    if (allow_pragma && length == sizeof pragma_word - 1 && strcmp(word, pragma_word) == 0) return PEEK_EXTRAS_DECLARATION;
-    if (!allow_object || length >= sizeof word || !function_macro_scalar_type_keyword(word)) return PEEK_EXTRAS_NONE;
-    return peek_object_declarator_units(view, i) ? PEEK_EXTRAS_DECLARATION : PEEK_EXTRAS_NONE;
+    return allow_pragma && length == sizeof pragma_word - 1 && !strcmp(word, pragma_word) ? PEEK_EXTRAS_PRAGMA : PEEK_EXTRAS_NONE;
 }
-
-static bool peek_object_declarator_units(PeekUnitsView view, uint32_t i) {
-    while (i < view.count && (peek_ascii_space(peek_unit_at(view.units, view.size, i)) || peek_unit_at(view.units, view.size, i) == '*')) i++;
-    if (i >= view.count) return true;
-    uint16_t decl = peek_unit_at(view.units, view.size, i);
-    if (decl >= 0x80 || decl == '\\' || decl == '/' || decl == '#') return true;
-    if (!peek_ascii_ident(decl, false)) return false;
-    bool non_plain = false;
-    i = peek_skip_ident(view, i + 1, &non_plain);
-    if (non_plain) return true;
-    while (i < view.count && peek_ascii_space(peek_unit_at(view.units, view.size, i))) i++;
-    if (i >= view.count) return true;
-    uint16_t after = peek_unit_at(view.units, view.size, i);
-    return after >= 0x80 || after == '\\' || after == '/' || after == '#' || peek_ascii_ident(after, false);
-}
-
-static uint32_t peek_skip_ident(PeekUnitsView view, uint32_t i, bool *non_plain) {
-    for (; i < view.count; i++) {
-        uint16_t c = peek_unit_at(view.units, view.size, i);
-        if (c >= 0x80 || c == '\\') {
-            *non_plain = true;
-            return i;
-        }
-        if (!peek_ascii_ident(c, true)) break;
-    }
-    return i;
-}
-
 
 static inline uint16_t peek_unit_at(const char *units, uint32_t size, uint32_t index) {
     uint16_t c = (uint8_t)units[index * size];
@@ -674,17 +571,9 @@ static inline bool peek_ascii_ident(uint16_t c, bool continuation) {
         (continuation || c < '0' || c > '9');
 }
 
-static bool function_macro_object_prefix_keyword(const char *word) {
-    return (macro_keyword_categories(word) & WORD_OBJECT_PREFIX);
-}
-
 static bool function_macro_attribute_keyword(const char *word, bool trailing) {
     if (!trailing) return function_macro_keyword(word);
     return strcmp(word, pragma_word) == 0 || (macro_keyword_categories(word) & WORD_GROUP_MODIFIER);
-}
-
-static bool function_macro_balanced(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, const PragmaTrivia *trivia) {
-    return function_macro_group_prefix(lexer, open, close, literal, unterminated_raw, false, trivia) == MACRO_GROUP_BALANCED;
 }
 
 static bool function_macro_modifier_balanced(TSLexer *lexer, int32_t open, int32_t close, const PragmaTrivia *trivia) {

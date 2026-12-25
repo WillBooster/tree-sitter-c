@@ -1,0 +1,87 @@
+#ifndef TREE_SITTER_C_SPECIFIER_ANNOTATION_H_
+#define TREE_SITTER_C_SPECIFIER_ANNOTATION_H_
+
+#include "markedPointer.h"
+
+typedef enum {
+    SPECIFIER_NONE,
+    SPECIFIER_KNOWN,  // After a known annotation, which counts when a word follows it, unlike the one in `int x __read_mostly;`.
+    SPECIFIER_SAL,    // After SAL annotations, which count when `name(` follows them.
+    SPECIFIER_ARGUMENTS,
+    SPECIFIER_SAL_NAME,      // After the name that follows SAL annotations.
+    SPECIFIER_LEADING_NAME,  // After the name that follows a known annotation, without a type before them.
+} SpecifierState;
+
+// Positions of the annotations among the specifiers of a declaration, as in `DWORD WINAPI f(void)`,
+// `__maybe_unused const int *p` and `VOID _Acquires_lock_(x) f(void)`.
+typedef struct {
+    AnnotationRun run;
+    SpecifierState state, annotation;  // The latter is the state that the end of the arguments restores.
+    uint32_t depth;
+    bool typed, builtin, call;  // Whether a type and a built-in type precede, and whether the last annotation has arguments.
+} SpecifierAnnotations;
+
+static bool specifier_annotation(const char *word);
+static bool sal_annotation(const char *word);
+
+static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories) {
+    SpecifierState before = specifiers->state;
+    if (before == SPECIFIER_ARGUMENTS) return;
+    bool known = specifier_annotation(word), sal = sal_annotation(word);
+    if (before == SPECIFIER_SAL && (known || sal || !categories)) {
+        if (known || sal) annotation_run_add(&specifiers->run, position, true);
+        else specifiers->state = SPECIFIER_SAL_NAME;
+        return;
+    }
+    bool leading = before == SPECIFIER_KNOWN && !specifiers->typed && !known && !categories;
+    if (!leading) {
+        // The grammar accepts any macro after a built-in type, so only arguments need a mark there.
+        bool confirms = before == SPECIFIER_KNOWN && (specifiers->call || !specifiers->builtin);
+        if (confirms || before == SPECIFIER_LEADING_NAME) annotation_run_confirm(&specifiers->run);
+        annotation_run_drop(&specifiers->run);
+    }
+    specifiers->call = false;
+    if (known || (sal && specifiers->typed)) {
+        annotation_run_add(&specifiers->run, position, true);
+        specifiers->state = known ? SPECIFIER_KNOWN : SPECIFIER_SAL;
+        return;
+    }
+    specifiers->state = leading ? SPECIFIER_LEADING_NAME : SPECIFIER_NONE;
+    specifiers->builtin |= categories & WORD_TYPE && !(categories & WORD_TAGGED_TYPE);
+    specifiers->typed |= specifiers->builtin || (!categories && !sal);
+}
+
+static void specifier_annotation_punctuation(SpecifierAnnotations *specifiers, int32_t c) {
+    if ((specifiers->state == SPECIFIER_SAL || specifiers->state == SPECIFIER_KNOWN) && c == '(') {
+        specifiers->annotation = specifiers->state;
+        specifiers->state = SPECIFIER_ARGUMENTS;
+        specifiers->depth = 1;
+    } else if (specifiers->state == SPECIFIER_ARGUMENTS && c != ';' && c != '{') {
+        if (c == '(') specifiers->depth++;
+        if (c != ')' || --specifiers->depth) return;
+        specifiers->state = specifiers->annotation;
+        specifiers->call = true;
+    } else {
+        // `__used ALIAS(f, g);` has no type, so the annotation takes its place.
+        if (specifiers->state == (c == '(' ? SPECIFIER_SAL_NAME : SPECIFIER_LEADING_NAME)) annotation_run_confirm(&specifiers->run);
+        annotation_run_drop(&specifiers->run);
+        specifiers->state = SPECIFIER_NONE;
+        specifiers->typed = specifiers->builtin = specifiers->call = false;
+    }
+}
+
+// Annotations that precede the declared name, and never the `*` of a pointer or the end of a declaration.
+static bool specifier_annotation(const char *word) {
+    static const char *const annotations[] = {
+        "GLAPIENTRY", "JNICALL", "NTAPI", "SDLCALL", "STDAPICALLTYPE", "STDMETHODCALLTYPE", "WINAPIV", "WSAAPI", "XMLCALL",
+        "ZEXPORT", "ZEXPORTVA", "__printf", "__scanf", "z_const",
+    };
+    return marker_annotation(word) || function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
+}
+
+// Annotations of Microsoft's source-code annotation language, such as `_Success_`.
+static bool sal_annotation(const char *word) {
+    return word[0] == '_' && word[1] >= 'A' && word[1] <= 'Z' && word[strlen(word) - 1] == '_';
+}
+
+#endif

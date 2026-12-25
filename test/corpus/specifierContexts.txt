@@ -224,7 +224,7 @@ void f(int n) {
         (compound_statement)))))
 
 ================================================================================
-Macros between a named return type and the function name
+Annotations among the specifiers of a declaration
 ================================================================================
 
 static STATUS WINAPI worker(void *context)
@@ -239,6 +239,15 @@ _Requires_level_(LEVEL_HIGH)
 _Acquires_lock_((OWNER_OF(port, owner_t, port))->lock)
 lock_port(
   handle_t port);
+
+static __printf(2, 3) int report(int level, const char *format, ...);
+
+struct range __weak find_range(void)
+{
+  __maybe_unused const struct config *current = config;
+  count_t __maybe_unused total = 0;
+  source = (__force const void *)address;
+}
 
 --------------------------------------------------------------------------------
 
@@ -296,4 +305,63 @@ lock_port(
       parameters: (parameter_list
         (parameter_declaration
           type: (type_identifier)
-          declarator: (identifier))))))
+          declarator: (identifier)))))
+  (declaration
+    (storage_class_specifier)
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (number_literal)
+        (number_literal)))
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier))
+        (parameter_declaration
+          (type_qualifier)
+          type: (primitive_type)
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (variadic_parameter))))
+  (function_definition
+    type: (struct_specifier
+      name: (type_identifier))
+    (macro_specifier
+      name: (identifier))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        (type_qualifier)
+        type: (struct_specifier
+          name: (type_identifier))
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (identifier)))
+      (declaration
+        type: (type_identifier)
+        (macro_specifier
+          name: (identifier))
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (number_literal)))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (cast_expression
+            type: (type_descriptor
+              (macro_specifier
+                name: (identifier))
+              (type_qualifier)
+              type: (primitive_type)
+              declarator: (abstract_pointer_declarator))
+            value: (identifier)))))))

@@ -93,6 +93,7 @@ const PREC = {
 const ANNOTATED_TYPE_PRECEDENCE = 20;
 // `STEP(x)` also reads as a macro type whose declarator is on the next line, as in `STEP(x)\n done(x);`.
 const MACRO_LINE_PRECEDENCE = 100;
+const TRAILING_ANNOTATION_PRECEDENCE = 20;
 const TYPE_ARGUMENT_PRECEDENCE = PREC.PAREN_DECLARATOR;
 const MACRO_CALL_ARGUMENT_PRECEDENCE = 2 - TYPE_ARGUMENT_PRECEDENCE;
 
@@ -366,6 +367,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_annotation_type_specifier'), sym('type_specifier'), sym('_type_name_specifier'), sym('macro_specifier')],
         [sym('_function_declaration_declarator'), sym('_initialized_function_declarator')],
         [$.function_declarator, $._function_declaration_declarator],
         [$._literal_attribute_tail, $._object_annotation_call],
@@ -2127,6 +2129,7 @@ module.exports = Object.assign(
         [$._macro_parameter_list, $.parameter_list],
         [$._implicit_parameter_list, $._macro_parameter_list],
         [$._macro_parameter_list, $.type_specifier],
+        [$._header_token_group, $._macro_attribute_argument_list],
         [$._implicit_parameter_list, $.parameter_list],
         [$._implicit_parameter_list, $.type_specifier],
         [$.va_arg_expression, $.expression],
@@ -2199,8 +2202,6 @@ module.exports = Object.assign(
         sym('_function_attribute_start'),
         sym('_post_type_function_attribute_start'),
         sym('_post_type_function_attribute_suffix'),
-        sym('_trailing_macro_attribute_name'),
-        sym('_trailing_object_declaration_start'),
         sym('_conditional_marker_ifdef'),
         sym('_conditional_marker_ifndef'),
         sym('_leading_conditional_marker_ifdef'),
@@ -2232,7 +2233,6 @@ module.exports = Object.assign(
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
         sym('_function_suffix_start'),
-        sym('_type_marker_start'),
         sym('_old_style_declarations_start'),
         sym('_typed_old_style_declarations_start'),
         sym('_old_style_body_semicolon'),
@@ -2261,6 +2261,9 @@ module.exports = Object.assign(
         sym('_macro_line_end'),
         sym('_macro_body_start'),
         sym('_guarded_arm_end'),
+        sym('_trailing_annotation_start'),
+        sym('_specifier_annotation_start'),
+        sym('_member_macro_start'),
       ],
 
       mergeableExternals: () => [
@@ -2279,6 +2282,7 @@ module.exports = Object.assign(
         sym('_guarded_else_if'),
         sym('_guarded_else_ifdef'),
         sym('_guarded_else_ifndef'),
+        sym('_specifier_annotation_start'),
       ],
 
       extras: ($) => [
@@ -3400,19 +3404,7 @@ module.exports = Object.assign(
         // A marker macro after a built-in type, as `CALLBACK` in `void CALLBACK f(void)`. A type named by an identifier is
         // left out, since `T M x` would otherwise read every two-word declaration two ways.
         _bare_post_type_markers: ($) =>
-          choice(
-            seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
-            seq(
-              field('type', $._type_identifier),
-              // `_X_(a)` in a run could also be the declarator, so the scanner marks each macro.
-              repeat1(
-                seq(
-                  sym('_type_marker_start'),
-                  choice(functionAnnotationName($), alias($._object_annotation_call, $.call_expression))
-                )
-              )
-            )
-          ),
+          seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
 
         // Only compete inside a complete prototype. A conflict on every function declarator
         // also changes how the parser resolves casts and annotated parameter names.
@@ -3517,42 +3509,6 @@ module.exports = Object.assign(
 
         _conditional_declaration: ($) =>
           declarationRule($, sym('_conditional_function_specifiers'), $._non_macro_declaration_modifiers, false),
-
-        _trailing_macro_modified_declaration: ($) =>
-          seq(
-            sym('_trailing_object_declaration_start'),
-            $._braced_declaration_specifiers,
-            choice(
-              seq(
-                field('declarator', $._trailing_macro_object_declarator),
-                repeat1(alias($._trailing_macro_attribute_specifier, $.attribute_specifier))
-              ),
-              seq(
-                field(
-                  'declarator',
-                  choice(
-                    alias(sym('_trailing_gnu_object'), $.attributed_declarator),
-                    alias(sym('_trailing_gnu_initializer'), $.init_declarator)
-                  )
-                ),
-                optional(seq(',', $._declaration_declarators))
-              )
-            ),
-            ';'
-          ),
-        _trailing_gnu_object: ($) =>
-          seq(
-            field('declarator', $._trailing_macro_object_declarator),
-            repeat1(alias($._trailing_macro_attribute_specifier, $.attribute_specifier)),
-            sym('_gnu_declarator_suffix')
-          ),
-        _trailing_gnu_initializer: ($) =>
-          initDeclaratorRule($, field('declarator', alias(sym('_trailing_gnu_object'), $.attributed_declarator))),
-
-        _trailing_macro_object_declarator: ($) =>
-          choice($.identifier, alias($._trailing_macro_pointer_declarator, $.pointer_declarator)),
-
-        _trailing_macro_pointer_declarator: ($) => pointerDeclaratorRule($, $._trailing_macro_object_declarator),
 
         _macro_declaration_specifiers: ($) => {
           const modifier = choice(
@@ -3725,7 +3681,15 @@ module.exports = Object.assign(
             $.attribute_specifier,
             // GNU code can put `__extension__` after a leading C23 attribute, as in `[[maybe_unused]] __extension__ int x;`.
             seq($.attribute_declaration, optional($._extension_prefix)),
-            $.ms_declspec_modifier
+            $.ms_declspec_modifier,
+            $._specifier_annotation
+          ),
+
+        // The scanner marks each annotation, since `_X_(a)` could also be a declarator and either name in `T M x` the type.
+        _specifier_annotation: ($) =>
+          seq(
+            sym('_specifier_annotation_start'),
+            choice($.macro_specifier, alias($._object_annotation_call, $.call_expression))
           ),
 
         _braced_declaration_specifiers: ($) => declarationSpecifiers($, true),
@@ -3925,8 +3889,6 @@ module.exports = Object.assign(
         _post_type_macro_attribute_specifier: ($) => macroAttributeRule($, 'post-type'),
 
         _macro_attribute_suffix: ($) => macroAttributeRule($, 'continuation'),
-
-        _trailing_macro_attribute_specifier: ($) => macroAttributeRule($, 'trailing'),
 
         _post_type_macro_attribute_suffix: ($) => macroAttributeRule($, 'post-type-continuation'),
 
@@ -4373,11 +4335,21 @@ module.exports = Object.assign(
               choice(
                 seq(field('declarator', $._declarator), sym('_gnu_declarator_suffix')),
                 seq(field('declarator', $.array_declarator), repeat1($.macro_specifier)),
+                seq(field('declarator', $._declarator), repeat1(sym('_trailing_annotation'))),
                 seq(
                   field('declarator', choice($.array_declarator, $.parenthesized_declarator, $.attributed_declarator)),
                   sym('_structural_gnu_suffix')
                 )
               )
+            )
+          ),
+        // An annotation after the declared name, such as `__read_mostly` in `static int x __read_mostly = 1;`.
+        _trailing_annotation: ($) =>
+          prec.dynamic(
+            TRAILING_ANNOTATION_PRECEDENCE,
+            seq(
+              sym('_trailing_annotation_start'),
+              choice(alias($._pointer_marker, $.macro_specifier), alias($._object_annotation_call, $.call_expression))
             )
           ),
         _gnu_declarator_suffix: () =>
@@ -4717,12 +4689,33 @@ module.exports = Object.assign(
         _field_declaration_list_item: ($) =>
           choice(
             $.field_declaration,
+            alias($._member_macro, $.field_declaration),
             prec.dynamic(-1, $.macro_specifier),
             $.preproc_def,
             $.preproc_function_def,
             $.preproc_call,
             $.preproc_include,
             ...conditionalForms('field_declaration_list')
+          ),
+
+        // Members that a macro declares, as in `DECLARE_BITMAP(map, 8);`.
+        _member_macro: ($) =>
+          seq(
+            sym('_member_macro_start'),
+            field('declarator', alias($._member_macro_call, $.call_expression)),
+            choice(';', sym('_macro_line_end'))
+          ),
+        _member_macro_call: ($) =>
+          seq(
+            field('function', $.identifier),
+            field(
+              'arguments',
+              choice(
+                // Outranks the token list, whose keywords add to its precedence, as `struct` in `LINKS(struct node *, next);`.
+                prec.dynamic(200, alias($._macro_attribute_argument_list, $.argument_list)),
+                alias($._header_token_arguments, $.argument_list)
+              )
+            )
           ),
 
         field_declaration: ($) =>
@@ -5102,7 +5095,16 @@ module.exports = Object.assign(
           seq('while', field('condition', $.parenthesized_expression), field('body', $._single_statement)),
 
         do_statement: ($) =>
-          seq('do', field('body', $._single_statement), 'while', field('condition', $.parenthesized_expression), ';'),
+          seq(
+            'do',
+            field('body', $._single_statement),
+            choice(
+              seq('while', field('condition', $.parenthesized_expression)),
+              // A macro such as `while_each_thread(g, t)` can supply `while` and the condition.
+              field('macro', alias($._object_annotation_call, $.call_expression))
+            ),
+            ';'
+          ),
 
         for_statement: ($) => seq('for', sym('_role_for_header'), field('body', $._single_statement)),
         _role_for_header: ($) => seq('(', $._for_statement_body, ')'),
@@ -6126,7 +6128,6 @@ function ordinaryHeaderItem($, statement) {
     $.declaration,
     alias(sym('_macro_modified_declaration'), $.declaration),
     alias(sym('_macro_only_declaration'), $.declaration),
-    alias(sym('_trailing_macro_modified_declaration'), $.declaration),
     alias(sym('_conditional_declaration'), $.declaration),
     statement,
     $.type_definition,
@@ -6750,15 +6751,11 @@ function declarationDeclaratorRule($, functionDeclarator) {
 
 /**
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | 'argument_list' | '_macro_attribute_argument_list'>} $
- * @param {'leading' | 'braced-leading' | 'post-type' | 'continuation' | 'post-type-continuation' | 'trailing'} context
+ * @param {'leading' | 'braced-leading' | 'post-type' | 'continuation' | 'post-type-continuation'} context
  */
 function macroAttributeRule($, context) {
-  const name = field(
-    'name',
-    context === 'trailing' ? alias(sym('_trailing_macro_attribute_name'), $.identifier) : $.identifier
-  );
+  const name = field('name', $.identifier);
   const ordinary = seq(name, field('arguments', alias($._macro_attribute_argument_list, $.argument_list)));
-  if (context === 'trailing') return prec.dynamic(-2, ordinary);
   const braced = seq(
     sym('_braced_function_attribute_start'),
     name,
@@ -6825,12 +6822,12 @@ function macroAttributeArgument($, type = prec.dynamic(-1, $.type_descriptor)) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'type_qualifier' | 'attribute_specifier' | '_abstract_declarator' | '_type_name_specifier' | 'type_specifier' | 'abstract_pointer_declarator' | 'abstract_array_declarator' | 'abstract_parenthesized_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_specifier_annotation' | 'type_qualifier' | 'attribute_specifier' | '_abstract_declarator' | '_type_name_specifier' | 'type_specifier' | 'abstract_pointer_declarator' | 'abstract_array_declarator' | 'abstract_parenthesized_declarator'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} [unambiguousType]
  */
 function typeDescriptorRule($, unambiguousType) {
   const type = field('type', alias($._type_name_specifier, $.type_specifier));
-  const modifier = choice($.type_qualifier, $.attribute_specifier);
+  const modifier = choice($.type_qualifier, $.attribute_specifier, $._specifier_annotation);
   const declarator = field('declarator', optional($._abstract_declarator));
   if (!unambiguousType) return seq(repeat(modifier), type, repeat(modifier), declarator);
   return choice(

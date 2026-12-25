@@ -66,39 +66,5 @@ examples/linux/mm/kmsan/report.c
 examples/linux/mm/mempool.c
 examples/linux/mm/memremap.c
 examples/linux/mm/shrinker.c
-# An annotation macro after the declared name, such as `static int x __read_mostly;`, reads as a marker before a
-# declarator named by the annotation.
-examples/linux/kernel/bpf/keys.c
-examples/linux/kernel/cfi.c
-examples/linux/kernel/delayacct.c
-examples/linux/kernel/dma/coherent.c
-examples/linux/kernel/dma/contiguous.c
-examples/linux/kernel/dma/debug.c
-examples/linux/kernel/dma/direct.c
-examples/linux/kernel/futex/core.c
-examples/linux/kernel/irq/irqdesc.c
-examples/linux/kernel/irq/spurious.c
-examples/linux/kernel/liveupdate/kexec_handover.c
-examples/linux/kernel/locking/qspinlock_paravirt.h
-examples/linux/kernel/power/hibernate.c
-examples/linux/kernel/printk/nbcon.c
-examples/linux/kernel/profile.c
-examples/linux/kernel/rcu/rcu.h
-examples/linux/kernel/rcu/tree.c
-examples/linux/kernel/rcu/tree_stall.h
-examples/linux/kernel/rcu/update.c
-examples/linux/kernel/sched/topology.c
-examples/linux/kernel/time/hrtimer.c
-examples/linux/kernel/time/jiffies.c
-examples/linux/kernel/time/tick-broadcast.c
-examples/linux/kernel/time/tick-internal.h
-examples/linux/kernel/watchdog_perf.c
-examples/linux/mm/damon/lru_sort.c
-examples/linux/mm/debug_page_alloc.c
-examples/linux/mm/khugepaged.c
-examples/linux/mm/kmsan/core.c
-examples/linux/mm/kmsan/report.c
-examples/linux/mm/memtest.c
-examples/linux/mm/page_table_check.c
 # An iterator macro whose header is chosen by a conditional reads as a statement apart from the block that follows.
 examples/zephyr/kernel/scheduler.c
