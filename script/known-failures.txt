@@ -169,7 +169,6 @@ examples/linux/mm/slub.c
 examples/linux/mm/sparse-vmemmap.c
 examples/linux/mm/vmalloc.c
 examples/linux/mm/vmstat.c
-examples/linux/net/wireless/reg.c
 examples/mingw-w64/mingw-w64-headers/include/clusapi.h
 examples/mingw-w64/mingw-w64-headers/include/winnt.h
 examples/nginx/src/core/nginx.c

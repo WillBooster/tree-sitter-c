@@ -1686,6 +1686,10 @@
       "required": false,
       "types": [
         {
+          "type": "attribute_specifier",
+          "named": true
+        },
+        {
           "type": "declaration",
           "named": true
         },
@@ -2287,6 +2291,10 @@
         },
         {
           "type": "attribute_specifier",
+          "named": true
+        },
+        {
+          "type": "macro_specifier",
           "named": true
         },
         {
@@ -3179,6 +3187,10 @@
       "required": false,
       "types": [
         {
+          "type": "attribute_specifier",
+          "named": true
+        },
+        {
           "type": "declaration",
           "named": true
         },
@@ -3192,6 +3204,10 @@
         },
         {
           "type": "linkage_specification",
+          "named": true
+        },
+        {
+          "type": "macro_specifier",
           "named": true
         },
         {
@@ -6127,6 +6143,10 @@
           "named": true
         },
         {
+          "type": "macro_specifier",
+          "named": true
+        },
+        {
           "type": "ms_declspec_modifier",
           "named": true
         }
@@ -6662,6 +6682,10 @@
         },
         {
           "type": "attribute_specifier",
+          "named": true
+        },
+        {
+          "type": "macro_specifier",
           "named": true
         },
         {

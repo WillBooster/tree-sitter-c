@@ -1695,3 +1695,161 @@ struct queue {
           (argument_list
             (identifier)
             (identifier)))))))
+
+================================================================================
+Annotations of a tagged type
+================================================================================
+
+struct __packed __aligned(4) command { int id; };
+struct __packed command current;
+enum __packed mode { MODE_A };
+__packed struct reply { int id; };
+__aligned(8) union { int a; };
+struct { int a; } __packed __aligned(4);
+struct { int a; } __packed __aligned(4) *p;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    (macro_specifier
+      (identifier))
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (number_literal)))
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (field_identifier))))
+  (declaration
+    (struct_specifier
+      (macro_specifier
+        (identifier))
+      (type_identifier))
+    (identifier))
+  (enum_specifier
+    (macro_specifier
+      (identifier))
+    (type_identifier)
+    (enumerator_list
+      (enumerator
+        (identifier))))
+  (macro_specifier
+    (identifier))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (field_identifier))))
+  (attribute_specifier
+    (identifier)
+    (argument_list
+      (number_literal)))
+  (union_specifier
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (field_identifier))))
+  (struct_specifier
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (field_identifier))))
+  (macro_specifier
+    (identifier))
+  (attribute_specifier
+    (identifier)
+    (argument_list
+      (number_literal)))
+  (declaration
+    (struct_specifier
+      (field_declaration_list
+        (field_declaration
+          (primitive_type)
+          (field_identifier))))
+    (macro_specifier
+      (identifier))
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (number_literal)))
+    (pointer_declarator
+      (identifier))))
+
+================================================================================
+Functions named like an annotation with arguments
+================================================================================
+
+static void __cleanup() __attribute__((destructor));
+int __free(node_t *n) __must_check;
+void __free(node_t *) __THROW;
+int __exit(status) register int status; { }
+void __cold __printf(1, 2) __used warn(const char *f, ...);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (storage_class_specifier)
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list)
+      (attribute_specifier
+        (argument_list
+          (identifier)))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (pointer_declarator
+            (identifier))))
+      (macro_specifier
+        (identifier))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (abstract_pointer_declarator)))
+      (macro_specifier
+        (identifier))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (identifier)))
+    (declaration
+      (storage_class_specifier)
+      (primitive_type)
+      (identifier))
+    (compound_statement))
+  (declaration
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (number_literal)
+        (number_literal)))
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))
+        (variadic_parameter)))))
