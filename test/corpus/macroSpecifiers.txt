@@ -820,6 +820,7 @@ struct entry {
   struct node __guarded __shared *next;
   unsigned char FAR *bytes;
   unsigned __int64 *total;
+  struct __interval __shared *timeout;
   const char __shared *const __shared *names;
 };
 int copy(void __shared *to, const char __shared *, unsigned FAR *size);
@@ -870,6 +871,13 @@ int run(void) {
         (sized_type_specifier
           (primitive_type))
         (pointer_declarator
+          (field_identifier)))
+      (field_declaration
+        (struct_specifier
+          (type_identifier))
+        (pointer_declarator
+          (macro_specifier
+            (identifier))
           (field_identifier)))
       (field_declaration
         (type_qualifier)

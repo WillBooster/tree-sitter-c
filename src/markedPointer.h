@@ -35,7 +35,7 @@ static void marked_pointer_name(MarkedPointers *markers, uint32_t position, cons
     bool marker = kind == MARKER_WORD_ANNOTATION ? before != MARKER_NO_TYPE && before != MARKER_TAG
         : kind == MARKER_WORD_UPPER && (before == MARKER_IN_LIST || before == MARKER_TYPED);
     if (kind == MARKER_WORD_TYPE || (kind == MARKER_WORD_PLAIN && before == MARKER_TAG)) markers->state = MARKER_TYPED;
-    else if (kind != MARKER_WORD_ANNOTATION && before != MARKER_TYPED) markers->state = MARKER_NAMED_TYPE;
+    else if (before == MARKER_TAG || (kind != MARKER_WORD_ANNOTATION && before != MARKER_TYPED)) markers->state = MARKER_NAMED_TYPE;
     if (!marker) {
         markers->count = markers->confirmed;
     } else if (directive_grow_items((void **)&markers->items, markers->count, &markers->capacity, sizeof(*markers->items))) {
