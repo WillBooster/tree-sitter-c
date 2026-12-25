@@ -12,7 +12,7 @@ typedef enum {
     TRAILING_BRACE,       // After `}` on the same line, which can end a type, as in `struct { ... } x __read_mostly;`.
     TRAILING_TYPED,       // After a type that is certain: a type keyword, a tag name or a `*`.
     TRAILING_NAME,        // After the declared name.
-    TRAILING_BOUNDS,      // After its array bounds.
+    TRAILING_SUFFIX,      // After its array bounds or its first annotation, where only annotations follow.
 } TrailingState;
 
 // The tokens in the parentheses of an annotation so far, as they can start a parameter.
@@ -81,13 +81,14 @@ static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t pos
     }
     TrailingState before = trailing->state;
     unsigned rank = trailing_annotation_rank(word);
-    // The name before an annotation is the declared one only if it looks less like a macro: `__x` is declared in
+    // The name before the first annotation is the declared one only if it looks less like a macro: `__x` is declared in
     // `API number __x;`.
-    trailing->annotated = before == TRAILING_BOUNDS ? rank : before == TRAILING_NAME && rank > trailing->name_rank;
+    trailing->annotated = before == TRAILING_SUFFIX ? rank : before == TRAILING_NAME && rank > trailing->name_rank;
     annotation_run_add(&trailing->run, position, trailing->annotated);
-    if (trailing->annotated || before == TRAILING_BOUNDS || (rank == 2 && (before == TRAILING_TYPED || before == TRAILING_BRACE))) return;
+    if (trailing->annotated) trailing->state = TRAILING_SUFFIX;
+    if (trailing->state == TRAILING_SUFFIX) return;
     // On the next line, a call is more likely a statement after a missing `;`.
-    if (before == TRAILING_NAME && rank == trailing->name_rank && !trailing->line_start) trailing->call = position;
+    if (before == TRAILING_NAME && !trailing->line_start) trailing->call = position;
     trailing->name_rank = rank;
     trailing->state = trailing_state_after_name(before, rank);
 }
@@ -108,6 +109,7 @@ static void trailing_annotation_keyword(TrailingAnnotations *trailing, unsigned 
 }
 
 static unsigned trailing_annotation_rank(const char *word) {
+    if (marker_annotation(word)) return 3;
     return !strncmp(word, "__", 2) ? 2 : marker_spelling(word);
 }
 
@@ -155,7 +157,7 @@ static void trailing_annotation_argument(TrailingAnnotations *trailing, int32_t 
     if (trailing->call && ((c >= '0' && c <= '9') || c == '"' || c == '\'')) {
         if (!trailing->annotated) annotation_run_add(&trailing->run, trailing->call, true);
         trailing->annotated = true;
-        trailing->state = TRAILING_BOUNDS;
+        trailing->state = TRAILING_SUFFIX;
     }
     bool star = c == '*' && trailing->argument;
     bool unnamed = trailing->argument == TRAILING_ARGUMENT_STAR && (c == ')' || c == ',');  // As in `__f(node_t *)`.
@@ -167,7 +169,7 @@ static void trailing_annotation_argument(TrailingAnnotations *trailing, int32_t 
 
 static TrailingState trailing_state_after(int32_t c, bool named) {
     switch (c) {
-        case ']': return TRAILING_BOUNDS;
+        case ']': return TRAILING_SUFFIX;
         case '}': return TRAILING_BRACE;
         case '*': return TRAILING_TYPED;
         case ',': return named ? TRAILING_TYPED : TRAILING_NONE;

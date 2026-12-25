@@ -1254,6 +1254,7 @@ static unsigned count __hot_data = 1;
 static table entries __aligned_to(8), *last __hot_data;
 static struct node *root __hot_data;
 static table sizes[] __startup_data = {1};
+static struct node *__first __initdata __aligned(8), __last __aligned(8);
 char license[] SECTION("license") = "MIT";
 int apply PARAMS((int x)) { return x; }
 number __total;
@@ -1311,6 +1312,25 @@ void run(void) {
           name: (identifier)))
       value: (initializer_list
         (number_literal))))
+  (declaration
+    (storage_class_specifier)
+    type: (struct_specifier
+      name: (type_identifier))
+    declarator: (attributed_declarator
+      declarator: (pointer_declarator
+        declarator: (identifier))
+      (macro_specifier
+        name: (identifier))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (number_literal))))
+    declarator: (attributed_declarator
+      declarator: (identifier)
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (number_literal)))))
   (declaration
     type: (primitive_type)
     declarator: (init_declarator

@@ -57,8 +57,5 @@ examples/linux/mm/kmsan/report.c
 examples/linux/mm/mempool.c
 examples/linux/mm/memremap.c
 examples/linux/mm/shrinker.c
-# An annotation after a declared name that starts with two underscores itself, as in
-# `static bool __enabled __initdata;`, reads as the declared name.
-examples/linux/mm/page_table_check.c
 # An iterator macro whose header is chosen by a conditional reads as a statement apart from the block that follows.
 examples/zephyr/kernel/scheduler.c
