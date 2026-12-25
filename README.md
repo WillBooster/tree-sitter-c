@@ -113,8 +113,8 @@ and starter characters before `scan_c_token_slow` or token-specific lookahead ru
 external token the derived grammar adds (including unspaced tokens, error-recovery slots, and spaced punctuation or identifier starters), or
 those filters will reject the derived tokens before their scanner runs. Follow the `scan_c_token_slow` dispatch order in `src/scanner.c`.
 When `_raw_argument_boundary` is valid, bypass `scan_extras`: the inherited extras mask does not inspect that slot.
-In other states, dispatch to `scan_extras` first when the scanner is ready and only extras, conditional markers,
-`_trailing_object_declaration_start`, or external directive tokens are valid. Otherwise check null-directive consumption before directive-body tokens,
+In other states, dispatch to `scan_extras` first when the scanner is ready and only extras, conditional markers
+or external directive tokens are valid. Otherwise check null-directive consumption before directive-body tokens,
 then reject external scans at `empty_directives_at_line_end` unless `PREPROC_NEWLINE` is valid. Pass `empty_directives_skip` and its state through `ConditionalMacroSymbols.skip_empty` and
 `empty_context` so declaration lookahead ignores null directives without moving the opening token’s range.
 Keep preprocessor argument/newline handling ahead of annotation lookahead. Append `_unterminated_raw_arg` and `_raw_argument_boundary` after `preproc_directive`. Port `scan_argument_bounds`: where `scan_raw_boundary_end` accepts the position, it emits `_preproc_newline` whenever that newline or any directive argument token is valid, before dispatching `scan_recorded_directive_argument`, so every parse branch ends the malformed macro at its boundary. At the start of error recovery, dispatch `scan_recorded_directive_argument`, then emit `_preproc_newline` where `scan_raw_boundary_end` accepts the position. Pass the corresponding invalid-argument and boundary symbols and the valid text argument symbol, using zero for unavailable tokens. The fact pass records these spans only for an unclosed raw string in a `#define` replacement list: the scanner splits that token at its opening quote and consumes the recorded source range before the missing closing quote. Recovery can include unfinished comment text before a following directive. Include the boundary token in the body-token fast path.
@@ -156,7 +156,7 @@ This separate zero-width guard proves marker words followed by a braced macro-ty
 consumes each marker and validates its type. Keep `MacroName.preserve_end` in `pragma.h` so scanning subsequent words
 does not move the guard's end. Its default is false for ordinary name scans. Derived grammars can supply reserved
 starter words and the same `MacroAttributeSymbols` context to the guard helper; the C scanner supplies an empty table.
-The helper shares pragma and scalar-object dispatch with annotation guards. Copy `functionMacro.h`, `macroProof.h`, and `pragma.h`
+The helper shares pragma dispatch with annotation guards. Copy `functionMacro.h`, `macroProof.h`, and `pragma.h`
 when porting this dispatch. Later pragma lookahead must preserve the zero-width token end.
 
 The C scanner owns `MacroProofMemo` caches for each full parse and frees them on scanner destruction.
@@ -250,8 +250,8 @@ Annotation declarations use `_macro_modified_declaration`, `_macro_declaration_s
 overrides when extending C. Keep `_macro_only_declaration` as a complete semicolon-terminated item in header, block and for-declaration contexts. Allow
 `_macro_declaration_specifiers` in function definitions so their bodies stay attached. The annotation declarator uses
 `function_declarator` to retain trailing macro calls.
-`attributed_declarator` holds the annotations after the name of a variable or an array through `_trailing_annotation`;
-keep it among the choices of `_declarator` when overriding that rule.
+`_gnu_attributed_declarator`, aliased as `attributed_declarator`, holds the annotations after the name of a variable or an
+array. Keep it among the choices when overriding `_declaration_declarator` or `init_declarator`.
 
 Conditional declaration markers support an `#ifdef` or `#ifndef` block containing one marker identifier or a single-word type qualifier,
 followed by `#endif` and a declaration prefix. Comments, blank lines and line splices in trivia are accepted.
