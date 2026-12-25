@@ -80,10 +80,10 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
             continue;
         }
         bool identifier = preproc_word(c, false);
+        bool newline = cursor.line.newline;
         bool code = macro_line_token(lines, &cursor.line, c);
         classify_closed_group(lists, &cursor, c, identifier);
-        if (!code) markers->count = markers->confirmed;  // A marker is adjacent to its star, without a directive between.
-        else if (!identifier) marked_pointer_punctuation(markers, c);
+        marked_pointer_character(markers, c, newline, code, identifier);
         if (identifier) word_list_identifier(lexer, &cursor, groups, markers);
         else if (!word_list_punctuation(lists, groups, &cursor, lexer, c)) return false;
         if (code && identifier) macro_line_word(&cursor.line, lexer, cursor.role, cursor.opening);

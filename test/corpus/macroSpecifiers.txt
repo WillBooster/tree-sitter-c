@@ -830,6 +830,8 @@ static noinline FILE *stream(void);
 code const FAR *codes;
 int (FAR WINAPI *release)(void);
 BOOL (FAR WINAPI *flush)(int);
+void send(CONST BYTE *data, __in const GUID *id, __unused FILE *log);
+struct { int kind; } __shared *state;
 MAKE_ENTRY(change, int, limit, struct node __shared *, node) {
   limit = 1;
 }
@@ -978,6 +980,40 @@ int run(void) {
       (parameter_list
         (parameter_declaration
           (primitive_type)))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (macro_specifier
+            (identifier))
+          (type_identifier)
+          (pointer_declarator
+            (identifier)))
+        (parameter_declaration
+          (macro_specifier
+            (identifier))
+          (type_qualifier)
+          (type_identifier)
+          (pointer_declarator
+            (identifier)))
+        (parameter_declaration
+          (macro_specifier
+            (identifier))
+          (type_identifier)
+          (pointer_declarator
+            (identifier))))))
+  (declaration
+    (struct_specifier
+      (field_declaration_list
+        (field_declaration
+          (primitive_type)
+          (field_identifier))))
+    (pointer_declarator
+      (macro_specifier
+        (identifier))
+      (identifier)))
   (function_definition
     (function_declarator
       (identifier)
