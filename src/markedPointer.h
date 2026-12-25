@@ -17,17 +17,17 @@ typedef struct {
     uint32_t count, capacity, confirmed;  // The entries after `confirmed` belong to a run of names that nothing ends yet.
 } NamePositions;
 
-// The previous token, as far as it decides whether the next name can annotate a function.
-typedef enum { SUFFIX_NONE, SUFFIX_GROUP, SUFFIX_NAME } SuffixState;
+// The place in a run of annotations after a group, as in `f(void) __THROW __nonnull((1)) __wur;`.
+typedef enum { SUFFIX_NONE, SUFFIX_GAP, SUFFIX_NAME, SUFFIX_ARGUMENTS } SuffixState;
 
 typedef struct {
     // The names that mark a pointer, as `CALLBACK` in `T (CALLBACK *f)(int)` and `__user` in `char __user *p`.
     NamePositions pointers;
     MarkerState state;
-    // The names after the first in a run of reserved names that ends a declaration after a group, as `__cold` in
-    // `f(void) __noreturn __cold;`.
+    // The names without arguments in a run of annotations that ends a declaration.
     NamePositions suffixes;
     SuffixState suffix;
+    uint32_t suffix_depth;
 } MarkedNames;
 
 static void name_position_add(NamePositions *names, uint32_t position, bool valid);
@@ -36,13 +36,14 @@ static bool marker_calling_convention(unsigned categories);
 static bool marker_annotation(const char *word);
 static bool marker_spelling(const char *word);
 static void marked_pointer_punctuation(MarkedNames *markers, int32_t c);
-static void function_suffix_name(MarkedNames *markers, uint32_t position, bool reserved);
+static void function_suffix_name(MarkedNames *markers, uint32_t position, bool annotation);
+static void function_suffix_punctuation(MarkedNames *markers, int32_t c);
 
 // `word` is empty for a name that is not ASCII. Either name can be the type in `A B *p`, so there only a known annotation
 // is a marker. Qualifiers and other modifiers can stand on either side of the type.
 static void marked_pointer_name(MarkedNames *markers, uint32_t position, const char *word, unsigned categories) {
     MarkerState before = markers->state;
-    function_suffix_name(markers, position, !categories && word[0] == '_' && word[1] == '_');
+    function_suffix_name(markers, position, !categories && marker_spelling(word));
     if (categories & WORD_TAGGED_TYPE) markers->state = MARKER_TAG;
     else if (categories & (WORD_TYPE | WORD_SCALAR_TYPE)) markers->state = MARKER_TYPED;
     else if (categories && before == MARKER_OPEN && !marker_calling_convention(categories)) markers->state = MARKER_NONE;  // `BYTE` in `f(const BYTE *p)` is the type.
@@ -54,9 +55,25 @@ static void marked_pointer_name(MarkedNames *markers, uint32_t position, const c
     name_position_add(&markers->pointers, position, marker);
 }
 
-static void function_suffix_name(MarkedNames *markers, uint32_t position, bool reserved) {
-    name_position_add(&markers->suffixes, position, reserved && markers->suffix == SUFFIX_NAME);
-    markers->suffix = reserved && markers->suffix ? SUFFIX_NAME : SUFFIX_NONE;
+static void function_suffix_name(MarkedNames *markers, uint32_t position, bool annotation) {
+    if (markers->suffix == SUFFIX_NONE || markers->suffix == SUFFIX_ARGUMENTS) return;
+    name_position_add(&markers->suffixes, position, annotation);
+    markers->suffix = annotation ? SUFFIX_NAME : SUFFIX_NONE;
+}
+
+static void function_suffix_punctuation(MarkedNames *markers, int32_t c) {
+    NamePositions *suffixes = &markers->suffixes;
+    if (markers->suffix == SUFFIX_NAME && c == '(') {
+        if (suffixes->count > suffixes->confirmed) suffixes->count--;
+        markers->suffix = SUFFIX_ARGUMENTS;
+        markers->suffix_depth = 1;
+    } else if (markers->suffix == SUFFIX_ARGUMENTS && c != ';' && c != '{') {
+        if (c == '(') markers->suffix_depth++;
+        else if (c == ')' && !--markers->suffix_depth) markers->suffix = SUFFIX_GAP;
+    } else {
+        name_run_end(suffixes, markers->suffix != SUFFIX_ARGUMENTS && (c == ';' || c == ','));
+        markers->suffix = c == ')' ? SUFFIX_GAP : SUFFIX_NONE;
+    }
 }
 
 static void name_position_add(NamePositions *names, uint32_t position, bool valid) {
@@ -105,8 +122,7 @@ static void marked_pointer_character(MarkedNames *markers, int32_t c, bool code,
 
 static void marked_pointer_punctuation(MarkedNames *markers, int32_t c) {
     name_run_end(&markers->pointers, c == '*');
-    name_run_end(&markers->suffixes, c == ';' || c == ',');
-    markers->suffix = c == ')' ? SUFFIX_GROUP : SUFFIX_NONE;
+    function_suffix_punctuation(markers, c);
     markers->state = c == '*' ? MARKER_TYPED : c == '(' ? MARKER_OPEN : MARKER_NONE;
 }
 

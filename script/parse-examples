@@ -122,7 +122,9 @@ clone mingw-w64 https://github.com/mingw-w64/mingw-w64 6bbf64ca2c67b4571e8bd4602
   '/mingw-w64-headers/include/winnt.h' '/mingw-w64-headers/include/minwindef.h' '/mingw-w64-crt/crt/dllargv.c' \
   '/mingw-w64-headers/include/clusapi.h' & # ZPL-2.1
 pids+=($!)
-clone glibc https://github.com/bminor/glibc 04e750e75b73957cf1c791535a3f4319534a52fc '/sysdeps/m68k/setjmp.c' & # LGPL-2.1-or-later
+clone glibc https://github.com/bminor/glibc 04e750e75b73957cf1c791535a3f4319534a52fc '/posix/unistd.h' '/sysdeps/m68k/setjmp.c' & # LGPL-2.1-or-later
+pids+=($!)
+clone binutils https://github.com/RTEMS/sourceware-mirror-binutils-gdb 49d4d3fafa4ec4ff5a3460d91d5b1ed5286487db '/binutils/bucomm.h' & # GPL-3.0-or-later
 pids+=($!)
 clone cpython https://github.com/python/cpython c6c060843b7635b5a1f82e0983d803eb0d185b5d '/Modules/readline.c' & # PSF-2.0
 pids+=($!)

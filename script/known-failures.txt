@@ -60,6 +60,7 @@ examples/git/t/unit-tests/clar/test/suites/main.c
 examples/git/t/unit-tests/u-ctype.c
 examples/git/tempfile.c
 examples/git/trailer.c
+examples/glibc/posix/unistd.h
 examples/jq/src/main.c
 examples/libuv/include/uv.h
 examples/libuv/src/threadpool.c
