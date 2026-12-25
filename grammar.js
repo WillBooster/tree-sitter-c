@@ -4461,6 +4461,15 @@ module.exports = Object.assign(
             )
           );
         },
+        // `BOOL (WINAPI *f)(HWND) = 0, (*g)(HWND);` declares `f` and `g`, because no call can be assigned.
+        _initialized_function_pointer: ($) =>
+          prec.dynamic(
+            -5 * PREC.PAREN_DECLARATOR,
+            seq(
+              field('declarator', alias(sym('_suffix_pointer_group'), $.parenthesized_declarator)),
+              field('parameters', $.parameter_list)
+            )
+          ),
         _suffix_pointer_group: ($) =>
           seq('(', optional($.ms_call_modifier), field('declarator', $.pointer_declarator), ')'),
 
@@ -4527,6 +4536,7 @@ module.exports = Object.assign(
             choice(
               alias($._initialized_declarator, $._declarator),
               alias($._function_declaration_declarator, $.function_declarator),
+              alias(sym('_initialized_function_pointer'), $.function_declarator),
               alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)
             )
           ),

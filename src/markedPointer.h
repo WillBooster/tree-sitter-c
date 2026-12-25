@@ -70,17 +70,15 @@ static MarkerWord marker_word(const char *word) {
     };
     if (function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations)) return MARKER_WORD_ANNOTATION;
     size_t length = strlen(word);
-    // Spelled as a type, as `__u32`, `size_t` and `uint8`.
-    if (length > 2 && ((word[length - 1] >= '0' && word[length - 1] <= '9') || !strcmp(word + length - 2, "_t"))) {
+    bool lower = false;
+    for (const char *c = word; *c; c++) lower |= *c >= 'a' && *c <= 'z';
+    // Spelled as a type, as `__u32`, `size_t` and `uint8`, but not `DEPRECATED_IN_3`.
+    if (length > 2 && lower && ((word[length - 1] >= '0' && word[length - 1] <= '9') || !strcmp(word + length - 2, "_t"))) {
         return MARKER_WORD_TYPE;
     }
     if (word[0] == '_' && word[1] == '_') return MARKER_WORD_ANNOTATION;
     // SAL annotations, such as `_Out_`, end in an underscore and precede the type.
-    if (!length || word[length - 1] == '_') return MARKER_WORD_PLAIN;
-    for (const char *c = word; *c; c++) {
-        if (*c >= 'a' && *c <= 'z') return MARKER_WORD_PLAIN;
-    }
-    return MARKER_WORD_UPPER;
+    return !length || lower || word[length - 1] == '_' ? MARKER_WORD_PLAIN : MARKER_WORD_UPPER;
 }
 
 static void marked_pointer_character(MarkedPointers *markers, int32_t c, bool newline, bool code, bool identifier) {

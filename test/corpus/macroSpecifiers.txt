@@ -832,6 +832,8 @@ int (FAR WINAPI *release)(void);
 BOOL (FAR WINAPI *flush)(int);
 void send(CONST BYTE *data, __in const GUID *id, __unused FILE *log);
 struct { int kind; } __shared *state;
+REMOVED_IN_3 KEY *key_new(void);
+void load(void) { BOOL (WINAPI *compare)(HWND) = 0; }
 MAKE_ENTRY(change, int, limit, struct node __shared *, node) {
   limit = 1;
 }
@@ -1014,6 +1016,37 @@ int run(void) {
       (macro_specifier
         (identifier))
       (identifier)))
+  (declaration
+    (macro_specifier
+      (identifier))
+    (type_identifier)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type))))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (function_declarator
+            (parenthesized_declarator
+              (pointer_declarator
+                (macro_specifier
+                  (identifier))
+                (identifier)))
+            (parameter_list
+              (parameter_declaration
+                (type_identifier))))
+          (number_literal)))))
   (function_definition
     (function_declarator
       (identifier)

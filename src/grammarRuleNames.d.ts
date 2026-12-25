@@ -216,6 +216,7 @@ export type GrammarRuleName =
   | '_indexed_word_arguments'
   | '_indexed_word_piece'
   | '_initialized_declarator'
+  | '_initialized_function_pointer'
   | '_initialized_parenthesized_content'
   | '_initialized_parenthesized_declarator'
   | '_initialized_pointer_declarator'

@@ -31995,6 +31995,36 @@
         ]
       }
     },
+    "_initialized_function_pointer": {
+      "type": "PREC_DYNAMIC",
+      "value": 50,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "declarator",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_suffix_pointer_group"
+              },
+              "named": true,
+              "value": "parenthesized_declarator"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "parameters",
+            "content": {
+              "type": "SYMBOL",
+              "name": "parameter_list"
+            }
+          }
+        ]
+      }
+    },
     "_suffix_pointer_group": {
       "type": "SEQ",
       "members": [
@@ -32717,6 +32747,15 @@
             "content": {
               "type": "SYMBOL",
               "name": "_function_declaration_declarator"
+            },
+            "named": true,
+            "value": "function_declarator"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_initialized_function_pointer"
             },
             "named": true,
             "value": "function_declarator"
