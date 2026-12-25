@@ -224,7 +224,7 @@ void f(int n) {
         (compound_statement)))))
 
 ================================================================================
-Calling-convention macros after a named return type
+Macros between a named return type and the function name
 ================================================================================
 
 static STATUS WINAPI worker(void *context)
@@ -233,6 +233,12 @@ static STATUS WINAPI worker(void *context)
 }
 
 LIB_EXPORT handle_t WINAPI open_port(int number);
+
+VOID
+_Requires_level_(LEVEL_HIGH)
+_Acquires_lock_((OWNER_OF(port, owner_t, port))->lock)
+lock_port(
+  handle_t port);
 
 --------------------------------------------------------------------------------
 
@@ -266,4 +272,28 @@ LIB_EXPORT handle_t WINAPI open_port(int number);
       parameters: (parameter_list
         (parameter_declaration
           type: (primitive_type)
+          declarator: (identifier)))))
+  (declaration
+    type: (type_identifier)
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier)))
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (field_expression
+          argument: (parenthesized_expression
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)
+                (identifier)
+                (identifier))))
+          field: (field_identifier))))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)
           declarator: (identifier))))))

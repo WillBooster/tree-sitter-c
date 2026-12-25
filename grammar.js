@@ -2232,7 +2232,7 @@ module.exports = Object.assign(
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
         sym('_function_suffix_start'),
-        sym('_calling_convention_start'),
+        sym('_type_marker_start'),
         sym('_old_style_declarations_start'),
         sym('_typed_old_style_declarations_start'),
         sym('_old_style_body_semicolon'),
@@ -3402,7 +3402,11 @@ module.exports = Object.assign(
         _bare_post_type_markers: ($) =>
           choice(
             seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
-            seq(field('type', $._type_identifier), sym('_calling_convention_start'), $.macro_specifier)
+            seq(
+              field('type', $._type_identifier),
+              sym('_type_marker_start'),
+              repeat1(choice(functionAnnotationName($), alias($._object_annotation_call, $.call_expression)))
+            )
           ),
 
         // Only compete inside a complete prototype. A conflict on every function declarator

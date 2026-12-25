@@ -27,13 +27,21 @@ typedef struct {
     bool first, plain, bare;  // Whether the last name follows a group, and lacks a macro spelling, and whether the run has a name without arguments.
 } FunctionSuffix;
 
+typedef enum { TYPE_MARKER_NONE, TYPE_MARKER_TYPE, TYPE_MARKER_RUN, TYPE_MARKER_ARGUMENTS, TYPE_MARKER_NAME } TypeMarkerState;
+
+// Macros between a return type and a function name, as in `DWORD WINAPI f(void)` and `VOID _Acquires_lock_(x) f(void)`.
+typedef struct {
+    NamePositions starts;
+    TypeMarkerState state;
+    uint32_t depth;
+} TypeMarkers;
+
 typedef struct {
     // The names that mark a pointer, as `CALLBACK` in `T (CALLBACK *f)(int)` and `__user` in `char __user *p`.
     NamePositions pointers;
     MarkerState state;
     FunctionSuffix suffix;
-    // The macros that supply a calling convention, as `WINAPI` in `DWORD WINAPI f(void)`.
-    NamePositions conventions;
+    TypeMarkers type_markers;
 } MarkedNames;
 
 static void name_position_add(NamePositions *names, uint32_t position, bool valid);
@@ -41,6 +49,9 @@ static void name_run_end(NamePositions *names, bool confirms);
 static bool marker_calling_convention(unsigned categories);
 static bool marker_annotation(const char *word);
 static bool marker_convention_macro(const char *word);
+static bool marker_sal(const char *word);
+static void type_marker_name(TypeMarkers *markers, uint32_t position, const char *word, unsigned categories);
+static void type_marker_punctuation(TypeMarkers *markers, int32_t c);
 static bool marker_spelling(const char *word);
 static void marked_pointer_punctuation(MarkedNames *markers, int32_t c);
 static void function_suffix_name(FunctionSuffix *suffix, uint32_t position, const char *word, unsigned categories);
@@ -52,13 +63,12 @@ static void function_suffix_punctuation(FunctionSuffix *suffix, int32_t c);
 static void marked_pointer_name(MarkedNames *markers, uint32_t position, const char *word, unsigned categories) {
     MarkerState before = markers->state;
     function_suffix_name(&markers->suffix, position, word, categories);
+    type_marker_name(&markers->type_markers, position, word, categories);
     if (categories & WORD_TAGGED_TYPE) markers->state = MARKER_TAG;
     else if (categories & (WORD_TYPE | WORD_SCALAR_TYPE)) markers->state = MARKER_TYPED;
     else if (categories && before == MARKER_OPEN && !marker_calling_convention(categories)) markers->state = MARKER_NONE;  // `BYTE` in `f(const BYTE *p)` is the type.
     if (categories & (WORD_TAGGED_TYPE | WORD_TYPE | WORD_SCALAR_TYPE)) name_run_end(&markers->pointers, false);  // A marker follows the type.
     if (categories) return;
-    name_position_add(&markers->conventions, position, marker_convention_macro(word));
-    name_run_end(&markers->conventions, true);
     bool marker = before != MARKER_TAG && (marker_annotation(word) || (before != MARKER_NONE && marker_spelling(word)));
     if (before == MARKER_TAG) markers->state = MARKER_TYPED;
     else if (!marker || before == MARKER_OPEN) markers->state = MARKER_NONE;
@@ -101,6 +111,34 @@ static void function_suffix_punctuation(FunctionSuffix *suffix, int32_t c) {
     }
 }
 
+static void type_marker_name(TypeMarkers *markers, uint32_t position, const char *word, unsigned categories) {
+    if (markers->state == TYPE_MARKER_ARGUMENTS) return;
+    bool convention = marker_convention_macro(word);
+    if (convention || marker_sal(word)) {
+        if (markers->state == TYPE_MARKER_RUN) return;
+        bool valid = markers->state == TYPE_MARKER_TYPE;
+        name_position_add(&markers->starts, position, valid);
+        if (convention) name_run_end(&markers->starts, true);
+        markers->state = valid ? TYPE_MARKER_RUN : TYPE_MARKER_NONE;
+    } else {
+        if (markers->state != TYPE_MARKER_RUN) name_run_end(&markers->starts, false);
+        markers->state = markers->state == TYPE_MARKER_RUN && !categories ? TYPE_MARKER_NAME : TYPE_MARKER_TYPE;
+    }
+}
+
+static void type_marker_punctuation(TypeMarkers *markers, int32_t c) {
+    if (markers->state == TYPE_MARKER_RUN && c == '(') {
+        markers->state = TYPE_MARKER_ARGUMENTS;
+        markers->depth = 1;
+    } else if (markers->state == TYPE_MARKER_ARGUMENTS && c != ';' && c != '{') {
+        if (c == '(') markers->depth++;
+        else if (c == ')' && !--markers->depth) markers->state = TYPE_MARKER_RUN;
+    } else {
+        name_run_end(&markers->starts, markers->state == TYPE_MARKER_NAME && c == '(');
+        markers->state = TYPE_MARKER_NONE;
+    }
+}
+
 static void name_position_add(NamePositions *names, uint32_t position, bool valid) {
     if (!valid) name_run_end(names, false);
     else if (directive_grow_items((void **)&names->items, names->count, &names->capacity, sizeof(*names->items))) names->items[names->count++] = position;
@@ -127,6 +165,11 @@ static bool marker_annotation(const char *word) {
         "__ro_after_init", "__sched", "__unused", "__used", "__user", "__visible", "__weak",
     };
     return function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
+}
+
+// SAL annotations, such as `_Success_`.
+static bool marker_sal(const char *word) {
+    return word[0] == '_' && word[1] >= 'A' && word[1] <= 'Z' && word[strlen(word) - 1] == '_';
 }
 
 static bool marker_convention_macro(const char *word) {
@@ -156,6 +199,7 @@ static void marked_pointer_character(MarkedNames *markers, int32_t c, bool code,
 static void marked_pointer_punctuation(MarkedNames *markers, int32_t c) {
     name_run_end(&markers->pointers, c == '*');
     function_suffix_punctuation(&markers->suffix, c);
+    type_marker_punctuation(&markers->type_markers, c);
     markers->state = c == '*' ? MARKER_TYPED : c == '(' ? MARKER_OPEN : MARKER_NONE;
 }
 

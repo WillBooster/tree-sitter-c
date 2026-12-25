@@ -102,6 +102,3 @@ examples/linux/mm/memtest.c
 examples/linux/mm/page_table_check.c
 # An iterator macro whose header is chosen by a conditional reads as a statement apart from the block that follows.
 examples/zephyr/kernel/scheduler.c
-# An annotation with arguments between the type and the name of a function, such as `NTSTATUS _Function_class_(x) f(void)`,
-# reads as the type.
-examples/windows-driver-samples/filesys/miniFilter/cdo/CdoOperations.c

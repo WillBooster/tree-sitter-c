@@ -19944,11 +19944,33 @@
             },
             {
               "type": "SYMBOL",
-              "name": "_calling_convention_start"
+              "name": "_type_marker_start"
             },
             {
-              "type": "SYMBOL",
-              "name": "macro_specifier"
+              "type": "REPEAT1",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_function_macro_specifier"
+                    },
+                    "named": true,
+                    "value": "macro_specifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_object_annotation_call"
+                    },
+                    "named": true,
+                    "value": "call_expression"
+                  }
+                ]
+              }
             }
           ]
         }
@@ -59638,7 +59660,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_calling_convention_start"
+      "name": "_type_marker_start"
     },
     {
       "type": "SYMBOL",
