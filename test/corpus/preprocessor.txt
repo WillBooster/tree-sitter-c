@@ -123,6 +123,34 @@ Function-like macro definitions
     value: (preproc_arg)))
 
 ================================================================================
+Named variadic macro parameters
+================================================================================
+
+#define LOG(level, args...) emit(level, ##args)
+#define WARN(args ...) emit(1, args)
+#define TRACE(args, ...) emit(2, args, __VA_ARGS__)
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_function_def
+    name: (identifier)
+    parameters: (preproc_params
+      (identifier)
+      (identifier))
+    value: (preproc_arg))
+  (preproc_function_def
+    name: (identifier)
+    parameters: (preproc_params
+      (identifier))
+    value: (preproc_arg))
+  (preproc_function_def
+    name: (identifier)
+    parameters: (preproc_params
+      (identifier))
+    value: (preproc_arg)))
+
+================================================================================
 Ifdefs
 ================================================================================
 
@@ -807,8 +835,10 @@ Macro whitespace and non-splice backslashes
 #define P _Pragma("once") /*c*/ \\ x
 #define A a /*c*/ 
 #define B _Pragma("once") /*c*/　
-#define C a /*c*/int after_c;
-#define D _Pragma("once") /*c*/int after_d;
+#define C a /*c*/
+int after_c;
+#define D _Pragma("once") /*c*/
+int after_d;
 
 --------------------------------------------------------------------------------
 
@@ -979,7 +1009,21 @@ int after;
 Macro splices with CR-only line endings
 ================================================================================
 
-#define MAX(a, b) \ ((a) > (b) ? (a) : (b))int m = MAX(1, 2);#define TEXT "a\b" /*tail*/const char *text = TEXT;#define P _Pragma("once") "a\b" /*tail*/int second;#define COMMENT 1 // line \ continuedint third;#define BLOCK a /*c*/ \ b /*tail*/int fourth;
+#define MAX(a, b) \
+ ((a) > (b) ? (a) : (b))
+int m = MAX(1, 2);
+#define TEXT "a\
+b" /*tail*/
+const char *text = TEXT;
+#define P _Pragma("once") "a\
+b" /*tail*/
+int second;
+#define COMMENT 1 // line \
+ continued
+int third;
+#define BLOCK a /*c*/ \
+ b /*tail*/
+int fourth;
 ---
 
 (translation_unit
@@ -1065,8 +1109,10 @@ Digit separators after physical line splices
 '000 /*tail*/
 #define P1 _Pragma("once") 1\
 '000 /*tail*/
-#define M2 1\'000 /*tail*/
-#define P2 _Pragma("once") 1\'000 /*tail*/
+#define M2 1\
+'000 /*tail*/
+#define P2 _Pragma("once") 1\
+'000 /*tail*/
 
 int after = M0 + M1 + M2;
 
