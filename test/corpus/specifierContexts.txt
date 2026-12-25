@@ -222,3 +222,48 @@ void f(int n) {
         (update_expression
           (identifier))
         (compound_statement)))))
+
+================================================================================
+Calling-convention macros after a named return type
+================================================================================
+
+static STATUS WINAPI worker(void *context)
+{
+  return run(context);
+}
+
+LIB_EXPORT handle_t WINAPI open_port(int number);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (storage_class_specifier)
+    type: (type_identifier)
+    (macro_specifier
+      name: (identifier))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (pointer_declarator
+            declarator: (identifier)))))
+    body: (compound_statement
+      (return_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier))))))
+  (declaration
+    (macro_specifier
+      name: (identifier))
+    type: (type_identifier)
+    (macro_specifier
+      name: (identifier))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier))))))

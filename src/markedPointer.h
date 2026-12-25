@@ -32,12 +32,15 @@ typedef struct {
     NamePositions pointers;
     MarkerState state;
     FunctionSuffix suffix;
+    // The macros that supply a calling convention, as `WINAPI` in `DWORD WINAPI f(void)`.
+    NamePositions conventions;
 } MarkedNames;
 
 static void name_position_add(NamePositions *names, uint32_t position, bool valid);
 static void name_run_end(NamePositions *names, bool confirms);
 static bool marker_calling_convention(unsigned categories);
 static bool marker_annotation(const char *word);
+static bool marker_convention_macro(const char *word);
 static bool marker_spelling(const char *word);
 static void marked_pointer_punctuation(MarkedNames *markers, int32_t c);
 static void function_suffix_name(FunctionSuffix *suffix, uint32_t position, const char *word, unsigned categories);
@@ -54,6 +57,8 @@ static void marked_pointer_name(MarkedNames *markers, uint32_t position, const c
     else if (categories && before == MARKER_OPEN && !marker_calling_convention(categories)) markers->state = MARKER_NONE;  // `BYTE` in `f(const BYTE *p)` is the type.
     if (categories & (WORD_TAGGED_TYPE | WORD_TYPE | WORD_SCALAR_TYPE)) name_run_end(&markers->pointers, false);  // A marker follows the type.
     if (categories) return;
+    name_position_add(&markers->conventions, position, marker_convention_macro(word));
+    name_run_end(&markers->conventions, true);
     bool marker = before != MARKER_TAG && (marker_annotation(word) || (before != MARKER_NONE && marker_spelling(word)));
     if (before == MARKER_TAG) markers->state = MARKER_TYPED;
     else if (!marker || before == MARKER_OPEN) markers->state = MARKER_NONE;
@@ -122,6 +127,14 @@ static bool marker_annotation(const char *word) {
         "__ro_after_init", "__sched", "__unused", "__used", "__user", "__visible", "__weak",
     };
     return function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
+}
+
+static bool marker_convention_macro(const char *word) {
+    static const char *const conventions[] = {
+        "APIENTRY", "CALLBACK", "GLAPIENTRY", "JNICALL", "NTAPI", "SDLCALL", "STDAPICALLTYPE", "STDMETHODCALLTYPE",
+        "WINAPI", "WINAPIV", "WSAAPI", "XMLCALL", "ZEXPORT", "ZEXPORTVA",
+    };
+    return function_macro_word_in(word, conventions, sizeof conventions / sizeof *conventions);
 }
 
 // Whether `word` is spelled as a macro. SAL annotations, such as `_Out_`, precede the type and end in an underscore.

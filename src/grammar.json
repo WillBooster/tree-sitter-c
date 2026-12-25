@@ -19900,31 +19900,57 @@
       ]
     },
     "_bare_post_type_markers": {
-      "type": "SEQ",
+      "type": "CHOICE",
       "members": [
         {
-          "type": "FIELD",
-          "name": "type",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "primitive_type"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "sized_type_specifier"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "primitive_type"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "sized_type_specifier"
+                  }
+                ]
               }
-            ]
-          }
+            },
+            {
+              "type": "REPEAT1",
+              "content": {
+                "type": "SYMBOL",
+                "name": "macro_specifier"
+              }
+            }
+          ]
         },
         {
-          "type": "REPEAT1",
-          "content": {
-            "type": "SYMBOL",
-            "name": "macro_specifier"
-          }
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_type_identifier"
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_calling_convention_start"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "macro_specifier"
+            }
+          ]
         }
       ]
     },
@@ -59609,6 +59635,10 @@
     {
       "type": "SYMBOL",
       "name": "_function_suffix_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_calling_convention_start"
     },
     {
       "type": "SYMBOL",

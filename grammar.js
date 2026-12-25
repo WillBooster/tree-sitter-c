@@ -2232,6 +2232,7 @@ module.exports = Object.assign(
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
         sym('_function_suffix_start'),
+        sym('_calling_convention_start'),
         sym('_old_style_declarations_start'),
         sym('_typed_old_style_declarations_start'),
         sym('_old_style_body_semicolon'),
@@ -3399,7 +3400,10 @@ module.exports = Object.assign(
         // A marker macro after a built-in type, as `CALLBACK` in `void CALLBACK f(void)`. A type named by an identifier is
         // left out, since `T M x` would otherwise read every two-word declaration two ways.
         _bare_post_type_markers: ($) =>
-          seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
+          choice(
+            seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
+            seq(field('type', $._type_identifier), sym('_calling_convention_start'), $.macro_specifier)
+          ),
 
         // Only compete inside a complete prototype. A conflict on every function declarator
         // also changes how the parser resolves casts and annotated parameter names.
