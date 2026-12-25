@@ -46,6 +46,7 @@ Annotations after function parameters
 
 int report(const char *format, ...) PRINTF_LIKE(1, 2);
 extern void setup(void) __init;
+void halt(int code) __noreturn __cold;
 result_t update(struct cache *cache, int size) MUST_CHECK __guarded(&cache->lock), reset(int) COLD;
 EXPORT LIST_OF(entry) entries;
 
@@ -82,6 +83,18 @@ static void finish(struct queue *queue)
       parameters: (parameter_list
         (parameter_declaration
           type: (primitive_type)))
+      (macro_specifier
+        name: (identifier))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier)))
+      (macro_specifier
+        name: (identifier))
       (macro_specifier
         name: (identifier))))
   (declaration

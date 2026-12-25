@@ -97,7 +97,7 @@ pids+=($!)
 clone libuv https://github.com/libuv/libuv 2b4b918d3381100854250c89d5159d4206daafb7 & # MIT
 pids+=($!)
 clone linux https://github.com/torvalds/linux 5dff0c81e94cd72d52bdfbb6044462c1be10f8d0 \
-  '/fs/exec.c' '/kernel/**/*.[ch]' '/mm/**/*.[ch]' & # GPL-2.0 WITH Linux-syscall-note
+  '/fs/exec.c' '/include/linux/panic.h' '/kernel/**/*.[ch]' '/mm/**/*.[ch]' & # GPL-2.0 WITH Linux-syscall-note
 pids+=($!)
 clone zephyr https://github.com/zephyrproject-rtos/zephyr 66471af5d4d0473546d5b4a70456ea6e5065a63f \
   '/kernel/**/*.[ch]' '/drivers/gpio/**/*.[ch]' '/drivers/serial/**/*.[ch]' '/subsys/net/lib/midi2/netmidi2.c' & # Apache-2.0

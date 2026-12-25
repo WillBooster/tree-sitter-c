@@ -101,7 +101,9 @@ examples/linux/kernel/bpf/task_iter.c
 examples/linux/kernel/bpf/verifier.c
 examples/linux/kernel/cfi.c
 examples/linux/kernel/cgroup/cgroup.c
+examples/linux/kernel/cgroup/cpuset.c
 examples/linux/kernel/cgroup/legacy_freezer.c
+examples/linux/kernel/cgroup/rstat.c
 examples/linux/kernel/context_tracking.c
 examples/linux/kernel/cpu.c
 examples/linux/kernel/crash_core.c
@@ -109,12 +111,15 @@ examples/linux/kernel/debug/debug_core.c
 examples/linux/kernel/delayacct.c
 examples/linux/kernel/dma/coherent.c
 examples/linux/kernel/dma/contiguous.c
+examples/linux/kernel/dma/debug.c
 examples/linux/kernel/dma/direct.c
 examples/linux/kernel/dma/pool.c
 examples/linux/kernel/exit.c
 examples/linux/kernel/freezer.c
+examples/linux/kernel/futex/core.c
 examples/linux/kernel/iomem.c
 examples/linux/kernel/irq/autoprobe.c
+examples/linux/kernel/irq/irqdesc.c
 examples/linux/kernel/irq/matrix.c
 examples/linux/kernel/irq/proc.c
 examples/linux/kernel/irq/resend.c
@@ -123,6 +128,7 @@ examples/linux/kernel/kallsyms.c
 examples/linux/kernel/kcov.c
 examples/linux/kernel/kcsan/debugfs.c
 examples/linux/kernel/kcsan/kcsan_test.c
+examples/linux/kernel/kcsan/report.c
 examples/linux/kernel/kcsan/selftest.c
 examples/linux/kernel/kheaders.c
 examples/linux/kernel/kprobes.c
@@ -163,6 +169,8 @@ examples/linux/kernel/rcu/rcutorture.c
 examples/linux/kernel/rcu/refscale.c
 examples/linux/kernel/rcu/srcutiny.c
 examples/linux/kernel/rcu/tiny.c
+examples/linux/kernel/rcu/tree.c
+examples/linux/kernel/rcu/tree_stall.h
 examples/linux/kernel/rcu/update.c
 examples/linux/kernel/reboot.c
 examples/linux/kernel/sched/core.c
@@ -172,6 +180,7 @@ examples/linux/kernel/sched/ext/ext.c
 examples/linux/kernel/sched/ext/internal.h
 examples/linux/kernel/sched/fair.c
 examples/linux/kernel/sched/sched.h
+examples/linux/kernel/sched/topology.c
 examples/linux/kernel/seccomp.c
 examples/linux/kernel/signal.c
 examples/linux/kernel/static_call_inline.c
@@ -179,6 +188,7 @@ examples/linux/kernel/stop_machine.c
 examples/linux/kernel/sys.c
 examples/linux/kernel/sysctl.c
 examples/linux/kernel/taskstats.c
+examples/linux/kernel/time/hrtimer.c
 examples/linux/kernel/time/jiffies.c
 examples/linux/kernel/time/posix-timers.c
 examples/linux/kernel/time/sched_clock.c
@@ -223,6 +233,7 @@ examples/linux/kernel/trace/undefsyms_base.c
 examples/linux/kernel/ucount.c
 examples/linux/kernel/umh.c
 examples/linux/kernel/unwind/deferred.c
+examples/linux/kernel/user.c
 examples/linux/kernel/user_namespace.c
 examples/linux/kernel/utsname_sysctl.c
 examples/linux/kernel/watchdog.c
@@ -250,6 +261,7 @@ examples/linux/mm/kasan/report.c
 examples/linux/mm/kasan/tags.c
 examples/linux/mm/kfence/core.c
 examples/linux/mm/kfence/report.c
+examples/linux/mm/khugepaged.c
 examples/linux/mm/kmsan/core.c
 examples/linux/mm/kmsan/report.c
 examples/linux/mm/kmsan/shadow.c

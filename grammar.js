@@ -2231,6 +2231,7 @@ module.exports = Object.assign(
         sym('_gnu_suffix_start'),
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
+        sym('_next_function_suffix_start'),
         sym('_old_style_declarations_start'),
         sym('_typed_old_style_declarations_start'),
         sym('_old_style_body_semicolon'),
@@ -4446,8 +4447,8 @@ module.exports = Object.assign(
           functionDeclarator($, alias(sym('_shared_signature_parameters'), $.parameter_list), true),
 
         _function_declaration_declarator: ($) =>
-          functionDeclarationDeclaratorRule($, [prec.dynamic(-100, functionDeclarationAnnotations($))]),
-        _initialized_function_declarator: ($) => functionDeclarationDeclaratorRule($, []),
+          choice(functionDeclarationDeclaratorRule($), annotatedFunctionDeclarationRule($)),
+        _initialized_function_declarator: ($) => functionDeclarationDeclaratorRule($),
         // `BOOL (WINAPI *f)(HWND) = 0, (*g)(HWND);` declares `f` and `g`, because no call can be assigned.
         _initialized_function_pointer: ($) =>
           prec.dynamic(
@@ -6035,16 +6036,13 @@ function functionDeclarator($, parameters, shared = false) {
   );
 }
 
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'parameter_list' | '_declarator' | 'parenthesized_declarator'>} $
- * @param {import('@willbooster/web-tree-sitter/dsl').Rule[]} suffixes
- */
-function functionDeclarationDeclaratorRule($, suffixes) {
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'parameter_list' | '_declarator' | 'parenthesized_declarator'>} $ */
+function functionDeclarationDeclaratorRule($) {
   const parameters = field('parameters', $.parameter_list);
   return prec.right(
     1,
     choice(
-      seq(field('declarator', $._declarator), parameters, optional(choice(sym('_gnu_declarator_suffix'), ...suffixes))),
+      seq(field('declarator', $._declarator), parameters, optional(sym('_gnu_declarator_suffix'))),
       seq(
         field('declarator', alias(sym('_suffix_pointer_group'), $.parenthesized_declarator)),
         parameters,
@@ -6055,14 +6053,26 @@ function functionDeclarationDeclaratorRule($, suffixes) {
 }
 
 /**
- * At most one annotation is a bare name. With two, error recovery would read `T value;` at the start of a function body
- * as annotations of a broken function definition, which would then lose its body.
+ * An annotation follows a bare name only where the scanner has seen both after a `)`. Otherwise, error recovery would
+ * read `T value;` at the start of a function body as annotations of a broken function definition, which would lose its
+ * body.
  *
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_function_macro_specifier' | 'macro_specifier' | '_object_annotation_call' | 'call_expression'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'parameter_list' | '_declarator' | '_function_macro_specifier' | 'macro_specifier' | '_object_annotation_call' | 'call_expression'>} $
  */
-function functionDeclarationAnnotations($) {
+function annotatedFunctionDeclarationRule($) {
   const calls = repeat1(functionAnnotationCall($));
-  return choice(calls, seq(optional(calls), functionAnnotationName($), optional(calls)));
+  const names = seq(
+    functionAnnotationName($),
+    repeat(choice(seq(sym('_next_function_suffix_start'), functionAnnotationName($)), functionAnnotationCall($)))
+  );
+  return prec.right(
+    seq(
+      field('declarator', $._declarator),
+      field('parameters', $.parameter_list),
+      // `API LIST(x) name;` declares an object, so any other complete reading wins.
+      prec.dynamic(-100, choice(calls, seq(optional(calls), names)))
+    )
+  );
 }
 
 /** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_function_macro_specifier' | 'macro_specifier'>} $ */
