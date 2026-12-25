@@ -123,6 +123,34 @@ Function-like macro definitions
     value: (preproc_arg)))
 
 ================================================================================
+Named variadic macro parameters
+================================================================================
+
+#define LOG(level, args...) emit(level, ##args)
+#define WARN(args ...) emit(1, args)
+#define TRACE(args, ...) emit(2, args, __VA_ARGS__)
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_function_def
+    name: (identifier)
+    parameters: (preproc_params
+      (identifier)
+      (identifier))
+    value: (preproc_arg))
+  (preproc_function_def
+    name: (identifier)
+    parameters: (preproc_params
+      (identifier))
+    value: (preproc_arg))
+  (preproc_function_def
+    name: (identifier)
+    parameters: (preproc_params
+      (identifier))
+    value: (preproc_arg)))
+
+================================================================================
 Ifdefs
 ================================================================================
 

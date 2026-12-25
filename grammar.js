@@ -3042,7 +3042,8 @@ module.exports = Object.assign(
 
         _macro_replacement: ($) => choice($.preproc_arg, sym('_invalid_raw_argument')),
 
-        preproc_params: ($) => seq(alias($._preproc_lparen, '('), commaSep(choice($.identifier, '...')), ')'),
+        preproc_params: ($) =>
+          seq(alias($._preproc_lparen, '('), commaSep(choice(seq($.identifier, optional('...')), '...')), ')'),
 
         _preproc_undef_directive: ($) =>
           seq(
