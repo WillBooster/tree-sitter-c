@@ -72,7 +72,7 @@ clone mcu https://github.com/eseawind/MCU f937d38d3c4b116fa0dedf989bbe0d6b6934c1
 pids+=($!)
 clone musl https://github.com/kraj/musl 7813e9119eb5fe681b6750b8a033a0490bca0941 '/src/include/stdio.h' & # MIT
 pids+=($!)
-clone freebsd https://github.com/freebsd/freebsd-src cd2512eaab5cd402a0177a8078b9234b215b39bd '/sys/sys/malloc.h' & # BSD-3-Clause
+clone freebsd https://github.com/freebsd/freebsd-src cd2512eaab5cd402a0177a8078b9234b215b39bd '/sys/dev/hwpmc/hwpmc_tsc.c' '/sys/sys/malloc.h' & # BSD-3-Clause
 pids+=($!)
 clone linbpq https://github.com/g8bpq/OldLinBPQ 310dc177cba6f6602bc8d657957d44e147e334d5 '/bpq32.h' & # GPL-2.0
 pids+=($!)
@@ -92,7 +92,9 @@ clone rvvm https://github.com/LekKit/RVVM 0056633b9a759ec833bf4f957258f202ed5daf
 pids+=($!)
 clone collatz https://github.com/McDaMastR/CollatzConjectureSimulator ba5ecb14a4a96d5a35c737f1bb8f8cc05bfc0fcc '/common/def.h' & # GPL-3.0-or-later
 pids+=($!)
-clone postgres https://github.com/postgres/postgres 53f0278cba36102a3a1d05d7fbfb310884780dca '/src/include/lib/radixtree.h' & # PostgreSQL
+clone optee https://github.com/OP-TEE/optee_os b124438b52056f3e7af5dcf3e5e835e20d07765b '/core/drivers/gic.c' & # BSD-2-Clause
+pids+=($!)
+clone postgres https://github.com/postgres/postgres 53f0278cba36102a3a1d05d7fbfb310884780dca '/src/backend/utils/adt/arrayutils.c' '/src/include/lib/radixtree.h' & # PostgreSQL
 pids+=($!)
 clone curl https://github.com/curl/curl c345611dc9d7425fbb3d8e3a3e374d798b2ec53a & # curl
 pids+=($!)
