@@ -2,6 +2,7 @@
 #define TREE_SITTER_C_MACRO_LINES_H_
 
 #include "directiveRaw.h"
+#include "markedPointer.h"
 
 typedef enum { MACRO_LINE_NONE, MACRO_LINE_END, MACRO_LINE_BODY } MacroLineKind;
 
@@ -14,6 +15,7 @@ typedef struct {
 typedef struct {
     MacroLine *items;
     uint32_t count, capacity;
+    AnnotationRun calls;  // Starts of the statements that consist of a macro call, as `DECLARE_BITMAP(map, 8);`.
 } MacroLines;
 
 typedef enum {
@@ -31,7 +33,7 @@ typedef struct {
     // `body_group` is one more than the index of the line whose body starts with a group that is still undecided.
     uint32_t depth, column, indent, statement_indent, statement_end, body_group;
     int32_t previous;
-    bool newline, directive, commented, sign, macro_case, opening;
+    bool newline, directive, commented, sign, macro_case, opening, opened;
 } MacroLineCursor;
 
 static uint32_t macro_line_position(TSLexer *lexer) {
@@ -74,6 +76,7 @@ static void macro_line_begin(MacroLines *lines, MacroLineCursor *cursor, int32_t
     cursor->sign = false;
     MacroLineKind kind = macro_line_kind(cursor, c, next);
     if (!kind) return;
+    if (kind == MACRO_LINE_END && cursor->phase == MACRO_PHASE_CALL) annotation_run_confirm(&lines->calls);
     cursor->phase = MACRO_PHASE_START;
     if (directive_grow_items((void **)&lines->items, lines->count, &lines->capacity, sizeof(*lines->items))) {
         lines->items[lines->count++] = (MacroLine){cursor->statement_end, kind};
@@ -99,13 +102,16 @@ static bool macro_line_token(MacroLines *lines, MacroLineCursor *cursor, int32_t
 
 // The word and punctuation functions run after the lexer consumes their token.
 // `opening` tells whether the name of a macro says that it opens a run of statements.
-static void macro_line_word(MacroLineCursor *cursor, TSLexer *lexer, MacroWordRole role, bool opening) {
+static void macro_line_word(MacroLines *lines, MacroLineCursor *cursor, TSLexer *lexer, uint32_t start, MacroWordRole role, bool opening) {
+    cursor->opened = false;
     if (cursor->depth) return;
+    annotation_run_drop(&lines->calls);
     cursor->body_group = 0;
     if (role == MACRO_WORD_HEADER) cursor->phase = MACRO_PHASE_HEADER;
     else if (role == MACRO_WORD_PREFIX) cursor->phase = MACRO_PHASE_START;
     else if (cursor->phase == MACRO_PHASE_START && role != MACRO_WORD_ORDINARY) {
         cursor->phase = MACRO_PHASE_NAME;
+        annotation_run_add(&lines->calls, start, true);
         cursor->macro_case = role == MACRO_WORD_MACRO_CASE;
         cursor->opening = opening;
         cursor->statement_indent = cursor->indent;
@@ -127,6 +133,9 @@ static void macro_line_nested_punctuation(MacroLineCursor *cursor, TSLexer *lexe
 
 static void macro_line_punctuation(MacroLines *lines, MacroLineCursor *cursor, TSLexer *lexer, int32_t c) {
     if (cursor->sign) macro_line_begin(lines, cursor, c, lexer->lookahead);
+    // `T (*x);` declares a pointer.
+    if (cursor->opened && c == '*') annotation_run_drop(&lines->calls);
+    cursor->opened = !cursor->depth && c == '(';
     if (cursor->depth) {
         macro_line_nested_punctuation(cursor, lexer, c);
         return;
@@ -141,6 +150,8 @@ static void macro_line_punctuation(MacroLines *lines, MacroLineCursor *cursor, T
         if (cursor->body_group && c == ';') lines->items[cursor->body_group - 1].kind = MACRO_LINE_NONE;
         cursor->body_group = 0;
     }
+    if (c == ';' && cursor->phase == MACRO_PHASE_CALL) annotation_run_confirm(&lines->calls);
+    if (c != '(' || cursor->phase != MACRO_PHASE_NAME) annotation_run_drop(&lines->calls);
     cursor->phase = c == ';' || c == '{' || c == '}' || c == ':' ? MACRO_PHASE_START : MACRO_PHASE_CODE;
 }
 
