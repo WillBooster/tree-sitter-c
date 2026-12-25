@@ -65,3 +65,17 @@ int following(void){return 0;}
     parser.delete();
   }
 });
+
+test.each([
+  ['print("a")', true],
+  ['STEP(a)', false],
+  ['swap_items(a, b)', false],
+  ['for_each_item(item, list)\n  visit(item);', false],
+])('reports a missing semicolon after %j unless the name is known to be a macro', async (statement, hasError) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(path.join(root, 'tree-sitter-c.wasm')));
+  const tree = parser.parse(`#define swap_items(x, y) x ^= y;\nvoid f(void) {\n${statement}\nreturn;\n}\n`)!;
+  expect(tree.rootNode.hasError).toBe(hasError);
+  tree.delete();
+  parser.delete();
+});

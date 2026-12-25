@@ -961,6 +961,8 @@ int select(int x) {
 Statement macros without semicolons and unbraced iterator bodies
 ================================================================================
 
+#define swap_items(x, y) { item t = x; x = y; y = t; }
+
 void run(void) {
   BEGIN_CASE
 
@@ -981,6 +983,7 @@ void run(void) {
   WITH_LOCK {
     visit(buffer);
   }
+  swap_items(a, b)
   STEP(e)
   done(e);
   with_lock(rcu)
@@ -994,6 +997,12 @@ void run(void) {
 --------------------------------------------------------------------------------
 
 (translation_unit
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier)
+      (identifier))
+    (preproc_arg))
   (function_definition
     (primitive_type)
     (function_declarator
@@ -1096,6 +1105,12 @@ void run(void) {
               (identifier)
               (argument_list
                 (identifier))))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)
+            (identifier))))
       (expression_statement
         (call_expression
           (identifier)

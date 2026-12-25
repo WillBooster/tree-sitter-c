@@ -31,7 +31,9 @@ typedef struct {
     uint32_t name, pending, wrapper, wrapped_name;
     bool named, word, macro_name;
     MacroWordRole role;
-    bool opening;
+    bool opening, defining;
+    // One bit for each hash of the macros that the file defines so far. Two names that share a bit are both taken as macros.
+    uint32_t defined[32];
     MacroArgumentWord token;
     MacroLineCursor line;
 } WordCursor;
@@ -151,6 +153,16 @@ static bool macro_opening_name(const char *word) {
     return false;
 }
 
+static MacroWordRole macro_name_role(WordCursor *cursor, const char *word) {
+    uint32_t hash = 0;
+    for (const char *c = word; *c; c++) hash = hash * 31 + (unsigned char)*c;
+    uint32_t *bits = &cursor->defined[hash / 32 % 32], bit = 1u << hash % 32;
+    if (cursor->defining) *bits |= bit;
+    cursor->defining = cursor->line.directive && !strcmp(word, "define");
+    if (macro_statement_name(word)) return MACRO_WORD_MACRO_CASE;
+    return *bits & bit ? MACRO_WORD_DEFINED : MACRO_WORD_NAME;
+}
+
 static MacroWordRole macro_keyword_role(const char *word) {
     static const char *const headers[] = {"for", "if", "switch", "while"};
     if (function_macro_word_in(word, headers, sizeof(headers) / sizeof(headers[0]))) return MACRO_WORD_HEADER;
@@ -175,7 +187,7 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     cursor->macro_name = previous_name && spelling.ascii && macro_case_name(word);
     cursor->word = true;
     cursor->named = !(categories & WORD_KEYWORD);
-    cursor->role = !cursor->named ? macro_keyword_role(word) : spelling.ascii && macro_statement_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
+    cursor->role = cursor->named ? macro_name_role(cursor, ascii) : macro_keyword_role(word);
     cursor->opening = spelling.ascii && macro_opening_name(word);
     if (groups->count) word_group_word(&groups->items[groups->count - 1], ascii, cursor->named, previous_name);
 }

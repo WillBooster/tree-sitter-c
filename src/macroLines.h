@@ -19,6 +19,7 @@ typedef struct {
 typedef enum {
     MACRO_WORD_ORDINARY,
     MACRO_WORD_NAME,
+    MACRO_WORD_DEFINED,
     MACRO_WORD_MACRO_CASE,
     MACRO_WORD_HEADER,
     MACRO_WORD_PREFIX,
@@ -31,7 +32,7 @@ typedef struct {
     // `body_group` is one more than the index of the line whose body starts with a group that is still undecided.
     uint32_t depth, column, indent, statement_indent, statement_end, body_group;
     int32_t previous;
-    bool newline, directive, commented, sign, macro_case, opening;
+    bool newline, directive, commented, sign, macro_case, defined, opening;
 } MacroLineCursor;
 
 static uint32_t macro_line_position(TSLexer *lexer) {
@@ -62,9 +63,11 @@ static bool macro_line_starts_statement(int32_t c, int32_t next) {
 static MacroLineKind macro_line_kind(const MacroLineCursor *cursor, int32_t c, int32_t next) {
     bool call = cursor->phase == MACRO_PHASE_CALL;
     if (!call && !(cursor->phase == MACRO_PHASE_NAME && cursor->macro_case)) return MACRO_LINE_NONE;
-    if (c == '#' || c == '}' || (c == '{' && !call)) return MACRO_LINE_END;
+    // A call to another name, such as `printf("a")`, lacks its semicolon.
+    MacroLineKind end = cursor->macro_case || cursor->defined ? MACRO_LINE_END : MACRO_LINE_NONE;
+    if (c == '#' || c == '}' || (c == '{' && !call)) return end;
     if (!macro_line_starts_statement(c, next)) return MACRO_LINE_NONE;
-    if (cursor->indent <= cursor->statement_indent) return MACRO_LINE_END;
+    if (cursor->indent <= cursor->statement_indent) return end;
     // Layout cannot tell an iterator from a macro that opens an indented run, but the latter says so in its name.
     if (cursor->opening) return MACRO_LINE_END;
     return call ? MACRO_LINE_BODY : MACRO_LINE_NONE;
@@ -107,6 +110,7 @@ static void macro_line_word(MacroLineCursor *cursor, TSLexer *lexer, MacroWordRo
     else if (cursor->phase == MACRO_PHASE_START && role != MACRO_WORD_ORDINARY) {
         cursor->phase = MACRO_PHASE_NAME;
         cursor->macro_case = role == MACRO_WORD_MACRO_CASE;
+        cursor->defined = role == MACRO_WORD_DEFINED;
         cursor->opening = opening;
         cursor->statement_indent = cursor->indent;
         cursor->statement_end = macro_line_position(lexer);
