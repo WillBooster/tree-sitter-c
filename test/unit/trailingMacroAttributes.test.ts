@@ -21,7 +21,7 @@ test.each([
   async (prefix, argument, declarator) => {
     await Parser.init();
     const parser = new Parser().setLanguage(await Language.load(wasmPath));
-    const source = `#define ATTR(...)\n${prefix} ATTR(${argument});\ntypedef void (*saved_t)(int);\nint after(void) { return 0; }\n`;
+    const source = `${prefix} __section(${argument});\ntypedef void (*saved_t)(int);\nint after(void) { return 0; }\n`;
     const tree = parser.parse(source)!;
     try {
       expect(tree.rootNode.hasError).toBe(false);
@@ -29,10 +29,10 @@ test.each([
       expect(declaration.childForFieldName('type')?.text).toBe('int');
       expect(declaration.childForFieldName('declarator')?.childForFieldName('declarator')?.text).toBe(declarator);
       const attribute = declaration.descendantsOfType('call_expression')[0]!;
-      expect(attribute.childForFieldName('function')?.text).toBe('ATTR');
+      expect(attribute.childForFieldName('function')?.text).toBe('__section');
       expect(attribute.childForFieldName('function')?.childCount).toBe(0);
       expect(attribute.childForFieldName('arguments')?.text).toBe(`(${argument})`);
-      expect(source.slice(attribute.startIndex, attribute.endIndex)).toBe(`ATTR(${argument})`);
+      expect(source.slice(attribute.startIndex, attribute.endIndex)).toBe(`__section(${argument})`);
       expect(tree.rootNode.descendantsOfType('type_definition').map((node) => node.text)).toEqual([
         'typedef void (*saved_t)(int);',
       ]);
@@ -408,7 +408,7 @@ test('preserves GNU assembly labels and their fields beside trailing object anno
   const source = `int foo __asm__("bar");
 int *baz asm("qux");
 int a2 __asm("x");
-int annotated ATTR(.5);
+int annotated __section(.5);
 int after(void) { return 0; }
 `;
   const tree = parser.parse(source)!;
@@ -424,7 +424,7 @@ int after(void) { return 0; }
       'asm("qux")',
       '__asm("x")',
     ]);
-    expect(tree.rootNode.descendantsOfType('call_expression').map((node) => node.text)).toEqual(['ATTR(.5)']);
+    expect(tree.rootNode.descendantsOfType('call_expression').map((node) => node.text)).toEqual(['__section(.5)']);
     expect(tree.rootNode.descendantsOfType('function_definition').map((node) => node.text)).toEqual([
       'int after(void) { return 0; }',
     ]);

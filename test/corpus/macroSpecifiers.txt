@@ -1250,20 +1250,20 @@ int run(void) {
 Annotations after a declared name
 ================================================================================
 
-static unsigned count __hot_data = 1;
-static table entries __aligned_to(8), *last __hot_data;
-static struct node *root __hot_data;
+static unsigned count __read_mostly = 1;
+static table entries __aligned(8), *last __read_mostly;
+static struct node *root __read_mostly;
 static table sizes[] __startup_data = {1};
 static struct node *__first __initdata __aligned(8), __last __aligned(8);
 unsigned int idata LEVEL;
-struct node *pdata __unused_here = 0;
+struct node *pdata __maybe_unused = 0;
 extern hidden FILE __input;
 hash_t TABLE __read_mostly;
 static __be32 address __initdata = 1;
 __le16 frequency __aligned(2);
 char space[8] __aligned_like(struct node), line[8] __aligned(SIZE * COUNT);
-int first = 0, second __unused_here = f(1, 2), third __unused_here;
-static struct node head = {.next = 0, .ids = {1, 2}}, tail __hot_data = {0};
+int first = 0, second __maybe_unused = f(1, 2), third __maybe_unused LAST;
+static struct node head = {.next = 0, .ids = {1, 2}}, tail __read_mostly = {0};
 char license[] SECTION("license") = "MIT";
 int apply PARAMS((int x)) { return x; }
 number __total;
@@ -1424,6 +1424,8 @@ void run(void) {
           (number_literal))))
     declarator: (attributed_declarator
       declarator: (identifier)
+      (macro_specifier
+        name: (identifier))
       (macro_specifier
         name: (identifier))))
   (declaration

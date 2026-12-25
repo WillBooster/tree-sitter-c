@@ -5,9 +5,7 @@
 
 typedef enum {
     TRAILING_NONE,
-    TRAILING_MACRO,       // After a name spelled as a macro, which can precede a type or be one.
-    TRAILING_TYPE,        // After another name, which can be a type.
-    TRAILING_MAYBE_NAME,  // After a name that follows such a macro, as `x` in `API x` or `HANDLE x`.
+    TRAILING_TYPE,        // After a name that can be a type.
     TRAILING_TAG,         // After `struct`, `union` or `enum`.
     TRAILING_BRACE,       // After `}` on the same line, which can end a type, as in `struct { ... } x __read_mostly;`.
     TRAILING_TYPED,       // After a type that is certain: a type keyword, a tag name or a `*`.
@@ -28,7 +26,6 @@ typedef enum {
 typedef struct {
     AnnotationRun run;
     TrailingState state;
-    unsigned name_rank;  // Rank that an annotation after the declared name exceeds.
     uint32_t depth;      // Open parentheses since the last `;` or brace.
     uint32_t initializer;  // One more than the open brackets in the initializer of the declared name, or 0 outside one.
     bool group;          // The previous token opens parentheses in that initializer.
@@ -46,9 +43,7 @@ typedef struct {
 static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t position, const char *word, unsigned categories);
 static void trailing_annotation_argument_name(TrailingAnnotations *trailing, unsigned categories);
 static void trailing_annotation_keyword(TrailingAnnotations *trailing, unsigned categories);
-static bool trailing_annotation_ranked(const TrailingAnnotations *trailing, unsigned rank);
-static unsigned trailing_annotation_rank(const char *word);
-static TrailingState trailing_state_after_name(TrailingState before, unsigned rank);
+static TrailingState trailing_state_after_name(TrailingState before);
 static void trailing_annotation_punctuation(TrailingAnnotations *trailing, int32_t c);
 static bool trailing_annotation_initializer(TrailingAnnotations *trailing, int32_t c);
 static void trailing_annotation_open(TrailingAnnotations *trailing);
@@ -87,18 +82,16 @@ static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t pos
         return;
     }
     TrailingState before = trailing->state;
-    unsigned rank = trailing_annotation_rank(word);
-    trailing->annotated = trailing_annotation_ranked(trailing, rank);
+    // Spelling cannot tell which of two names is declared: `__x` is in `hidden FILE __x;`, and `x` in `u8 x __x;`.
+    trailing->annotated = before >= TRAILING_ANNOTATED ? marker_spelling(word) : before == TRAILING_NAME && marker_annotation(word);
     annotation_run_add(&trailing->run, position, trailing->annotated);
     if (trailing->annotated && before < TRAILING_ANNOTATED) trailing->state = TRAILING_ANNOTATED;
     if (trailing->state >= TRAILING_ANNOTATED) return;
     // `struct s {} __packed __aligned(4);` declares no name.
     if (before == TRAILING_BRACE && marker_annotation(word)) return;
     // On the next line, a call is more likely a statement after a missing `;`.
-    if ((before == TRAILING_NAME || before == TRAILING_MAYBE_NAME) && !trailing->line_start) trailing->call = position;
-    // `FILE` can also be the type, as in `hidden FILE __input;`, so only a known annotation follows it.
-    trailing->name_rank = before == TRAILING_TYPE && rank == 1 ? 2 : rank;
-    trailing->state = trailing_state_after_name(before, rank);
+    if (before == TRAILING_NAME && !trailing->line_start) trailing->call = position;
+    trailing->state = trailing_state_after_name(before);
 }
 
 // Parentheses that start with a type or with two names hold parameters, as in `u64 noinstr __enter(struct node *n)`, and
@@ -116,27 +109,9 @@ static void trailing_annotation_keyword(TrailingAnnotations *trailing, unsigned 
     else if (categories & WORD_TYPE) trailing->state = TRAILING_TYPED;
 }
 
-// The name before the first annotation is the declared one only if it looks less like a macro: `__x` is declared in
-// `API number __x;`.
-static bool trailing_annotation_ranked(const TrailingAnnotations *trailing, unsigned rank) {
-    if (trailing->state >= TRAILING_ANNOTATED) return rank;
-    if (trailing->state == TRAILING_NAME) return rank > trailing->name_rank;
-    return trailing->state == TRAILING_MAYBE_NAME && rank == 3;
-}
-
-static unsigned trailing_annotation_rank(const char *word) {
-    if (marker_annotation(word)) return 3;
-    if (!strncmp(word, "__", 2)) return 2;
-    // 8051 compilers have memory spaces that precede the name, as in `unsigned char idata TIMEOUT;`. They are also declared
-    // names, as in `struct config *pdata __maybe_unused;`.
-    static const char *const spaces[] = {"idata", "pdata", "xdata"};
-    return marker_spelling(word) || function_macro_word_in(word, spaces, sizeof spaces / sizeof *spaces);
-}
-
-static TrailingState trailing_state_after_name(TrailingState before, unsigned rank) {
+static TrailingState trailing_state_after_name(TrailingState before) {
     switch (before) {
-        case TRAILING_NONE: return rank ? TRAILING_MACRO : TRAILING_TYPE;
-        case TRAILING_MACRO: return TRAILING_MAYBE_NAME;
+        case TRAILING_NONE: return TRAILING_TYPE;
         case TRAILING_TAG: return TRAILING_TYPED;
         default: return TRAILING_NAME;
     }
