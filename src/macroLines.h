@@ -112,11 +112,12 @@ static void macro_line_word(MacroLineCursor *cursor, TSLexer *lexer, MacroWordRo
     cursor->body_group = 0;
     cursor->body_call = 0;
     // `API(int) f(void);` is a declaration.
-    if (cursor->phase == MACRO_PHASE_CALL && role == MACRO_WORD_NAME && cursor->indent && !cursor->macro_case && !cursor->opening) {
+    bool name = role == MACRO_WORD_NAME || role == MACRO_WORD_MACRO_CASE;
+    if (cursor->phase == MACRO_PHASE_CALL && name && cursor->indent && !cursor->macro_case && !cursor->opening) {
         cursor->phase = MACRO_PHASE_BODY;
     } else if (role == MACRO_WORD_HEADER) cursor->phase = MACRO_PHASE_HEADER;
     else if (role == MACRO_WORD_PREFIX) cursor->phase = MACRO_PHASE_START;
-    else if (cursor->phase == MACRO_PHASE_START && role != MACRO_WORD_ORDINARY) {
+    else if (cursor->phase == MACRO_PHASE_START && name) {
         cursor->phase = MACRO_PHASE_NAME;
         cursor->macro_case = role == MACRO_WORD_MACRO_CASE;
         cursor->opening = opening;

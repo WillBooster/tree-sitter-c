@@ -1770,6 +1770,7 @@ void tick(job_t *job)
     run_with_period(1000) send_ack(job, "ACK");
   }
   run_with_period(100) update_time(1);
+  run_with_period(100) LOG("tick");
 }
 
 --------------------------------------------------------------------------------
@@ -1810,7 +1811,18 @@ void tick(job_t *job)
           (call_expression
             function: (identifier)
             arguments: (argument_list
-              (number_literal))))))))
+              (number_literal)))))
+      (macro_block_statement
+        macro: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (number_literal)))
+        body: (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (string_literal
+                (string_content)))))))))
 
 ================================================================================
 Function declarations with a macro type on one line
