@@ -131,11 +131,16 @@ static void macro_line_nested_punctuation(MacroLineCursor *cursor, TSLexer *lexe
     if (cursor->phase == MACRO_PHASE_CALL) cursor->statement_end = macro_line_position(lexer);
 }
 
+static void macro_line_call_punctuation(MacroLines *lines, MacroLineCursor *cursor, int32_t c) {
+    bool pointer = cursor->opened && c == '*';  // `T (*x);` declares a pointer.
+    cursor->opened = !cursor->depth && c == '(';
+    if (!cursor->depth && c == ';' && cursor->phase == MACRO_PHASE_CALL) annotation_run_confirm(&lines->calls);
+    if (pointer || (!cursor->depth && !(c == '(' && cursor->phase == MACRO_PHASE_NAME))) annotation_run_drop(&lines->calls);
+}
+
 static void macro_line_punctuation(MacroLines *lines, MacroLineCursor *cursor, TSLexer *lexer, int32_t c) {
     if (cursor->sign) macro_line_begin(lines, cursor, c, lexer->lookahead);
-    // `T (*x);` declares a pointer.
-    if (cursor->opened && c == '*') annotation_run_drop(&lines->calls);
-    cursor->opened = !cursor->depth && c == '(';
+    macro_line_call_punctuation(lines, cursor, c);
     if (cursor->depth) {
         macro_line_nested_punctuation(cursor, lexer, c);
         return;
@@ -150,8 +155,6 @@ static void macro_line_punctuation(MacroLines *lines, MacroLineCursor *cursor, T
         if (cursor->body_group && c == ';') lines->items[cursor->body_group - 1].kind = MACRO_LINE_NONE;
         cursor->body_group = 0;
     }
-    if (c == ';' && cursor->phase == MACRO_PHASE_CALL) annotation_run_confirm(&lines->calls);
-    if (c != '(' || cursor->phase != MACRO_PHASE_NAME) annotation_run_drop(&lines->calls);
     cursor->phase = c == ';' || c == '{' || c == '}' || c == ':' ? MACRO_PHASE_START : MACRO_PHASE_CODE;
 }
 

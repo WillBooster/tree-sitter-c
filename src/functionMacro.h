@@ -98,7 +98,6 @@ typedef struct {
 
 static MacroArgumentToken function_macro_argument_token(TSLexer *lexer, MacroArgumentWord *word, bool *unterminated_raw);
 
-static bool function_macro_balanced(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, const PragmaTrivia *trivia);
 static bool function_macro_modifier_balanced(TSLexer *lexer, int32_t open, int32_t close, const PragmaTrivia *trivia);
 static MacroGroup function_macro_group_prefix(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, bool type_argument, const PragmaTrivia *trivia);
 static MacroGroup function_macro_group_contents(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, bool type_argument, bool modifier, const PragmaTrivia *trivia);
@@ -125,7 +124,6 @@ static void function_macro_suffix_group_char(MacroSuffixGroup *group, int32_t c)
 static bool function_macro_skip_word_or_space(TSLexer *lexer, MacroArgumentWord *word);
 static bool function_macro_bare_suffix(const MacroName *name);
 static bool function_macro_object_word(TSLexer *lexer, MacroName *name, bool escaped);
-static bool function_macro_object_prefix_keyword(const char *word);
 static bool function_macro_attribute_keyword(const char *word, bool trailing);
 static bool function_macro_keyword(const char *word);
 static bool function_macro_word_in(const char *word, const char *const *words, unsigned count);
@@ -575,17 +573,9 @@ static inline bool peek_ascii_ident(uint16_t c, bool continuation) {
         (continuation || c < '0' || c > '9');
 }
 
-static bool function_macro_object_prefix_keyword(const char *word) {
-    return (macro_keyword_categories(word) & WORD_OBJECT_PREFIX);
-}
-
 static bool function_macro_attribute_keyword(const char *word, bool trailing) {
     if (!trailing) return function_macro_keyword(word);
     return strcmp(word, pragma_word) == 0 || (macro_keyword_categories(word) & WORD_GROUP_MODIFIER);
-}
-
-static bool function_macro_balanced(TSLexer *lexer, int32_t open, int32_t close, bool *literal, bool *unterminated_raw, const PragmaTrivia *trivia) {
-    return function_macro_group_prefix(lexer, open, close, literal, unterminated_raw, false, trivia) == MACRO_GROUP_BALANCED;
 }
 
 static bool function_macro_modifier_balanced(TSLexer *lexer, int32_t open, int32_t close, const PragmaTrivia *trivia) {
