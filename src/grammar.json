@@ -32078,6 +32078,13 @@
                 },
                 "named": true,
                 "value": "macro_specifier"
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "type_qualifier"
+                }
               }
             ]
           }

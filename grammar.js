@@ -4476,7 +4476,9 @@ module.exports = Object.assign(
         // Markers of the pointed-to type and the star, such as `__user *` in `char __user *p`.
         _marked_star: ($) =>
           seq(
-            repeat1(seq(sym('_marked_pointer_start'), alias($._pointer_marker, $.macro_specifier))),
+            repeat1(
+              seq(sym('_marked_pointer_start'), alias($._pointer_marker, $.macro_specifier), repeat($.type_qualifier))
+            ),
             optional(prec.dynamic(2, $.ms_call_modifier)),
             '*'
           ),
