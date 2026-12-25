@@ -115,10 +115,12 @@ static void trailing_annotation_keyword(TrailingAnnotations *trailing, unsigned 
 }
 
 static unsigned trailing_annotation_rank(const char *word) {
-    // The memory spaces of 8051 compilers precede the name, as in `unsigned char idata TIMEOUT;`.
+    if (marker_annotation(word)) return 3;
+    if (!strncmp(word, "__", 2)) return 2;
+    // 8051 compilers have memory spaces that precede the name, as in `unsigned char idata TIMEOUT;`. They are also declared
+    // names, as in `struct config *pdata __maybe_unused;`.
     static const char *const spaces[] = {"idata", "pdata", "xdata"};
-    if (marker_annotation(word) || function_macro_word_in(word, spaces, sizeof spaces / sizeof *spaces)) return 3;
-    return !strncmp(word, "__", 2) ? 2 : marker_spelling(word);
+    return marker_spelling(word) || function_macro_word_in(word, spaces, sizeof spaces / sizeof *spaces);
 }
 
 static TrailingState trailing_state_after_name(TrailingState before, unsigned rank) {

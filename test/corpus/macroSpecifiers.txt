@@ -1256,6 +1256,7 @@ static struct node *root __hot_data;
 static table sizes[] __startup_data = {1};
 static struct node *__first __initdata __aligned(8), __last __aligned(8);
 unsigned int idata LEVEL;
+struct node *pdata __unused_here = 0;
 char space[8] __aligned_like(struct node), line[8] __aligned(SIZE * COUNT);
 int first = 0, second __unused_here = f(1, 2), third __unused_here;
 static struct node head = {.next = 0, .ids = {1, 2}}, tail __hot_data = {0};
@@ -1341,6 +1342,16 @@ void run(void) {
     (macro_specifier
       name: (identifier))
     declarator: (identifier))
+  (declaration
+    type: (struct_specifier
+      name: (type_identifier))
+    declarator: (init_declarator
+      declarator: (attributed_declarator
+        declarator: (pointer_declarator
+          declarator: (identifier))
+        (macro_specifier
+          name: (identifier)))
+      value: (number_literal)))
   (declaration
     type: (primitive_type)
     declarator: (attributed_declarator
