@@ -28,7 +28,7 @@ typedef enum {
 typedef struct {
     AnnotationRun run;
     TrailingState state;
-    unsigned name_rank;  // Rank of the declared name.
+    unsigned name_rank;  // Rank that an annotation after the declared name exceeds.
     uint32_t depth;      // Open parentheses since the last `;` or brace.
     uint32_t initializer;  // One more than the open brackets in the initializer of the declared name, or 0 outside one.
     bool group;          // The previous token opens parentheses in that initializer.
@@ -97,7 +97,8 @@ static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t pos
     if (before == TRAILING_BRACE && marker_annotation(word)) return;
     // On the next line, a call is more likely a statement after a missing `;`.
     if (before == TRAILING_NAME && !trailing->line_start) trailing->call = position;
-    trailing->name_rank = rank;
+    // `FILE` can also be the type, as in `hidden FILE __input;`, so only a known annotation follows it.
+    trailing->name_rank = before == TRAILING_TYPE && rank == 1 ? 2 : rank;
     trailing->state = trailing_state_after_name(before, rank);
 }
 
