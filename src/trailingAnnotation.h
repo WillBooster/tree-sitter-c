@@ -181,7 +181,7 @@ static void trailing_annotation_argument(TrailingAnnotations *trailing, int32_t 
     }
     bool star = c == '*' && trailing->argument;
     bool unnamed = trailing->argument == TRAILING_ARGUMENT_STAR && (c == ')' || c == ',');  // As in `__f(node_t *)`.
-    if (unnamed || (trailing->call && c == ')')) trailing_annotation_parameters(trailing);
+    if (unnamed) trailing_annotation_parameters(trailing);
     trailing->argument = star ? TRAILING_ARGUMENT_STAR : TRAILING_ARGUMENT_OTHER;
     trailing->call = 0;
     if (c == ')' && !--trailing->depth && !trailing->annotated && trailing->state != TRAILING_PARAMETERS) trailing->state = TRAILING_NONE;
