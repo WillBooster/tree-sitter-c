@@ -25,7 +25,9 @@
         "src/tableRows.h",
         "src/wordMacros.h",
         "src/macroLines.h",
-        "src/markedPointer.h"
+        "src/markedPointer.h",
+        "src/trailingAnnotation.h",
+        "src/functionSuffix.h"
       ]
     }
   ],
