@@ -2231,7 +2231,7 @@ module.exports = Object.assign(
         sym('_gnu_suffix_start'),
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
-        sym('_next_function_suffix_start'),
+        sym('_function_suffix_start'),
         sym('_old_style_declarations_start'),
         sym('_typed_old_style_declarations_start'),
         sym('_old_style_body_semicolon'),
@@ -6056,24 +6056,19 @@ function functionDeclarationDeclaratorRule($) {
 }
 
 /**
- * An annotation follows a bare name only where the scanner has seen both after a `)`. Otherwise, error recovery would
- * read `T value;` at the start of a function body as annotations of a broken function definition, which would lose its
- * body.
+ * The scanner marks only runs of annotations that end a declaration. Otherwise, error recovery would read a function body
+ * after a broken header as annotations.
  *
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'parameter_list' | '_declarator' | '_function_macro_specifier' | 'macro_specifier' | '_object_annotation_call' | 'call_expression'>} $
  */
 function annotatedFunctionDeclarationRule($) {
-  const calls = repeat1(functionAnnotationCall($));
-  const names = seq(
-    functionAnnotationName($),
-    repeat(choice(seq(sym('_next_function_suffix_start'), functionAnnotationName($)), functionAnnotationCall($)))
-  );
   return prec.right(
     seq(
       field('declarator', $._declarator),
       field('parameters', $.parameter_list),
+      sym('_function_suffix_start'),
       // `API LIST(x) name;` declares an object, so any other complete reading wins.
-      prec.dynamic(-100, choice(calls, seq(optional(calls), names)))
+      prec.dynamic(-100, repeat1(choice(functionAnnotationName($), functionAnnotationCall($))))
     )
   );
 }

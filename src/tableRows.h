@@ -7,14 +7,14 @@ typedef struct {
     DirectiveSpan marker;
     int32_t first;
     uint32_t start;
-    uint32_t calls;
-    bool words, call, word_ended, multiple_words;
+    uint32_t calls, annotation_calls;
+    bool words, call, word_ended, multiple_words, annotation;
 } HeaderLine;
 
 typedef struct {
     DirectiveSpans *markers;
     uint32_t confirmed;
-    bool previous_marker, after_annotation;
+    bool previous_marker, previous_annotation, after_annotation;
 } HeaderAnnotations;
 
 // Consumes the name of a macro. The names of SAL annotations, such as `_IRQL_requires_same_`, have lower-case letters.
@@ -44,12 +44,14 @@ static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *li
         TSLexerPosition newline;
         lexer->get_position(lexer, &newline);
         line->marker = (DirectiveSpan){newline.bytes, newline.bytes + 1};
+        line->annotation = annotation;
     }
     if (lexer->lookahead != '(') return false;
     *words = false;
     if (!function_macro_modifier_balanced(lexer, '(', ')', NULL)) return false;
     if (!annotation) directive_spans_push(rows, start.bytes, end.bytes);
-    line->calls++;
+    if (annotation) line->annotation_calls++;
+    else line->calls++;
     return true;
 }
 
@@ -175,7 +177,8 @@ static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine 
 }
 
 static void record_annotation_line(HeaderAnnotations *run, const HeaderLine *line, bool complete) {
-    uint32_t calls = line->calls;
+    // In `STATUS`, `_Success_(x)` and `f(void)` on lines of their own, the first line is the type.
+    uint32_t calls = line->calls + (run->previous_annotation ? line->annotation_calls : 0);
     if ((complete && !calls) || (run->after_annotation && line->first == '#')) return;
     DirectiveSpans *markers = run->markers;
     if (run->after_annotation && preproc_word(line->first, false)) run->confirmed = markers->count;
@@ -185,6 +188,7 @@ static void record_annotation_line(HeaderAnnotations *run, const HeaderLine *lin
     if (marker) directive_spans_push(markers, line->marker.start, line->marker.end);
     if (!marker && !run->after_annotation) markers->count = run->confirmed;
     run->previous_marker = marker;
+    run->previous_annotation = marker && line->annotation;
 }
 
 static void record_signature_prefix(SignatureGroups *index, const HeaderLine *line) {

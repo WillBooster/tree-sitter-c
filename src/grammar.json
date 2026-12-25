@@ -32192,14 +32192,27 @@
                 }
               },
               {
+                "type": "SYMBOL",
+                "name": "_function_suffix_start"
+              },
+              {
                 "type": "PREC_DYNAMIC",
                 "value": -100,
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "REPEAT1",
-                      "content": {
+                  "type": "REPEAT1",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_function_macro_specifier"
+                        },
+                        "named": true,
+                        "value": "macro_specifier"
+                      },
+                      {
                         "type": "PREC_DYNAMIC",
                         "value": -10,
                         "content": {
@@ -32212,90 +32225,8 @@
                           "value": "call_expression"
                         }
                       }
-                    },
-                    {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "REPEAT1",
-                              "content": {
-                                "type": "PREC_DYNAMIC",
-                                "value": -10,
-                                "content": {
-                                  "type": "ALIAS",
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "_object_annotation_call"
-                                  },
-                                  "named": true,
-                                  "value": "call_expression"
-                                }
-                              }
-                            },
-                            {
-                              "type": "BLANK"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "SEQ",
-                          "members": [
-                            {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "_function_macro_specifier"
-                              },
-                              "named": true,
-                              "value": "macro_specifier"
-                            },
-                            {
-                              "type": "REPEAT",
-                              "content": {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "SEQ",
-                                    "members": [
-                                      {
-                                        "type": "SYMBOL",
-                                        "name": "_next_function_suffix_start"
-                                      },
-                                      {
-                                        "type": "ALIAS",
-                                        "content": {
-                                          "type": "SYMBOL",
-                                          "name": "_function_macro_specifier"
-                                        },
-                                        "named": true,
-                                        "value": "macro_specifier"
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "type": "PREC_DYNAMIC",
-                                    "value": -10,
-                                    "content": {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "SYMBOL",
-                                        "name": "_object_annotation_call"
-                                      },
-                                      "named": true,
-                                      "value": "call_expression"
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
+                    ]
+                  }
                 }
               }
             ]
@@ -59677,7 +59608,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_next_function_suffix_start"
+      "name": "_function_suffix_start"
     },
     {
       "type": "SYMBOL",

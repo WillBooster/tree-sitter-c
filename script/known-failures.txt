@@ -329,6 +329,7 @@ examples/valkey/src/syscheck.c
 examples/valkey/src/valkey-benchmark.c
 examples/valkey/src/valkey-cli.c
 examples/valkey/src/zmalloc.c
+examples/windows-driver-samples/filesys/miniFilter/cdo/CdoOperations.c
 examples/windows-driver-samples/general/SimpleMediaSource/SimpleMediaSourceDriver/Device.h
 examples/windows-driver-samples/general/SimpleMediaSource/SimpleMediaSourceDriver/Driver.h
 examples/windows-driver-samples/general/SimpleMediaSource/SimpleMediaSourceDriver/Queue.h
@@ -344,6 +345,7 @@ examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_req.c
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_send.c
 examples/windows-driver-samples/general/pcidrv/test/myping.c
 examples/windows-driver-samples/general/registry/regfltr/sys/capture.c
+examples/windows-driver-samples/network/wsk/echosrv/wsksmple.c
 examples/windows-driver-samples/serial/serenum/pnp.c
 examples/windows-driver-samples/serial/serial/isr.c
 examples/windows-driver-samples/serial/serial/write.c
