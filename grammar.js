@@ -6564,7 +6564,7 @@ function functionDefinitionRule($, specifiers, oldStyle) {
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} modifiers
  * @param {boolean} allowInferredType
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} [declarator]
- * @param {{guard?: import('@willbooster/web-tree-sitter/dsl').Rule, bareMarkerInitializer?: boolean, statement?: boolean}} options
+ * @param {{guard?: import('@willbooster/web-tree-sitter/dsl').Rule, bareMarkerInitializer?: boolean}} options
  */
 function declarationRule(
   $,
