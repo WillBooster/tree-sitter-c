@@ -118,7 +118,6 @@ examples/linux/kernel/cgroup/cpuset.c
 examples/linux/kernel/cgroup/legacy_freezer.c
 examples/linux/kernel/cgroup/rstat.c
 examples/linux/kernel/context_tracking.c
-examples/linux/kernel/cpu.c
 examples/linux/kernel/crash_core.c
 examples/linux/kernel/debug/debug_core.c
 examples/linux/kernel/dma/coherent.c
@@ -192,7 +191,6 @@ examples/linux/kernel/stop_machine.c
 examples/linux/kernel/sys.c
 examples/linux/kernel/sysctl.c
 examples/linux/kernel/time/hrtimer.c
-examples/linux/kernel/time/posix-timers.c
 examples/linux/kernel/time/test_udelay.c
 examples/linux/kernel/time/timer.c
 examples/linux/kernel/trace/bpf_trace.c
@@ -240,7 +238,6 @@ examples/linux/mm/mempool.c
 examples/linux/mm/memremap.c
 examples/linux/mm/mm_init.c
 examples/linux/mm/page_alloc.c
-examples/linux/mm/page_table_check.c
 examples/linux/mm/percpu.c
 examples/linux/mm/rmap.c
 examples/linux/mm/show_mem.c
