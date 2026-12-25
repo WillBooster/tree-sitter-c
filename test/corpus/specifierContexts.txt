@@ -243,6 +243,14 @@ lock_port(
 
 static __printf(2, 3) int report(int level, const char *format, ...);
 
+void __cold __printf(1, 2) warn(const char *format, ...);
+
+unsigned int __aligned(8) __used counter;
+
+void __exit(int) __attribute__((__noreturn__));
+
+int __free(struct range *range) __must_check;
+
 struct range __weak find_range(void)
 {
   __maybe_unused const struct config *current = config;
@@ -349,6 +357,56 @@ struct range __weak find_range(void)
           declarator: (pointer_declarator
             declarator: (identifier)))
         (variadic_parameter))))
+  (declaration
+    type: (primitive_type)
+    (macro_specifier
+      name: (identifier))
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (number_literal)
+        (number_literal)))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          type: (primitive_type)
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (variadic_parameter))))
+  (declaration
+    type: (sized_type_specifier
+      type: (primitive_type))
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (number_literal)))
+    (macro_specifier
+      name: (identifier))
+    declarator: (identifier))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))
+      (attribute_specifier
+        (argument_list
+          (identifier)))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (pointer_declarator
+            declarator: (identifier))))
+      (macro_specifier
+        name: (identifier))))
   (function_definition
     type: (struct_specifier
       name: (type_identifier))

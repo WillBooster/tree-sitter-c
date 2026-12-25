@@ -18,16 +18,21 @@ typedef struct {
     AnnotationRun run;
     SpecifierState state, annotation;  // The latter is the state that the end of the arguments restores.
     uint32_t depth;
-    // Whether a type and a built-in type precede, whether the last annotation has arguments, and whether a parameter starts.
+    // Whether a type, a built-in type and an annotation with arguments precede, and whether a parameter starts.
     bool typed, builtin, call, parameter;
+    bool argument;  // Whether the last token is a name in the arguments of an annotation.
 } SpecifierAnnotations;
 
 static bool specifier_annotation(const char *word);
 static bool sal_annotation(const char *word);
+static void specifier_annotation_argument(SpecifierAnnotations *specifiers, unsigned categories);
 
 static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories) {
     SpecifierState before = specifiers->state;
-    if (before == SPECIFIER_ARGUMENTS) return;
+    if (before == SPECIFIER_ARGUMENTS) {
+        specifier_annotation_argument(specifiers, categories);
+        return;
+    }
     bool known = specifier_annotation(word), sal = sal_annotation(word);
     if (before == SPECIFIER_SAL && (known || sal || !categories)) {
         if (known || sal) annotation_run_add(&specifiers->run, position, true);
@@ -45,7 +50,6 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
         if (confirms || before == SPECIFIER_LEADING_NAME) annotation_run_confirm(&specifiers->run);
         annotation_run_drop(&specifiers->run);
     }
-    specifiers->call = false;
     if (known || (sal && (specifiers->typed || specifiers->parameter))) {
         annotation_run_add(&specifiers->run, position, true);
         specifiers->state = known ? SPECIFIER_KNOWN : SPECIFIER_SAL;
@@ -57,7 +61,18 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
     specifiers->typed |= specifiers->builtin || (!categories && !sal);
 }
 
+// `void __exit(int)` declares a function: its parentheses hold a type or two adjacent names, unlike those of an annotation.
+static void specifier_annotation_argument(SpecifierAnnotations *specifiers, unsigned categories) {
+    if (specifiers->annotation != SPECIFIER_KNOWN || specifiers->depth > 1) return;
+    if (specifiers->argument || categories & (WORD_TAGGED_TYPE | WORD_TYPE | WORD_TYPE_QUALIFIER)) {
+        annotation_run_drop(&specifiers->run);
+        specifiers->state = SPECIFIER_NONE;
+    }
+    specifiers->argument = !categories;
+}
+
 static void specifier_annotation_punctuation(SpecifierAnnotations *specifiers, int32_t c) {
+    specifiers->argument = false;
     if ((specifiers->state == SPECIFIER_SAL || specifiers->state == SPECIFIER_KNOWN) && c == '(') {
         specifiers->annotation = specifiers->state;
         specifiers->state = SPECIFIER_ARGUMENTS;
@@ -78,7 +93,7 @@ static void specifier_annotation_punctuation(SpecifierAnnotations *specifiers, i
     }
 }
 
-// Annotations that precede the declared name, and never the `*` of a pointer or the end of a declaration.
+// Names that can annotate the specifiers. Some of them also precede the `*` of a pointer or follow the declared name.
 static bool specifier_annotation(const char *word) {
     static const char *const annotations[] = {
         "GLAPIENTRY", "JNICALL", "NTAPI", "SDLCALL", "STDAPICALLTYPE", "STDMETHODCALLTYPE", "WINAPIV", "WSAAPI", "XMLCALL",
