@@ -840,6 +840,7 @@ void load(void) { BOOL (WINAPI *compare)(HWND) = 0; }
 void scan(void) { for (const CHAR *c = text; *c; c++) {} }
 struct table { HRESULT (__stdcall __RPC_FAR *release)(int); };
 void fill(register WCHAR *c);
+void send(void) { WCHAR __RPC_FAR *text; }
 MAKE_ENTRY(change, int, limit, struct node __shared *, node) {
   limit = 1;
 }
@@ -1134,6 +1135,20 @@ int run(void) {
           (type_identifier)
           (pointer_declarator
             (identifier))))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement
+      (declaration
+        (type_identifier)
+        (pointer_declarator
+          (macro_specifier
+            (identifier))
+          (identifier)))))
   (function_definition
     (function_declarator
       (identifier)

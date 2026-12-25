@@ -52,7 +52,8 @@ static bool marker_calling_convention(unsigned categories) {
 static bool marker_annotation(const char *word) {
     static const char *const annotations[] = {
         "APIENTRY", "CALLBACK", "CDECL", "CONST", "FAR", "HUGE", "NEAR", "PASCAL", "UNALIGNED", "WINAPI",
-        "__far", "__force", "__iomem", "__kernel", "__near", "__percpu", "__rcu", "__user",
+        "__RPC_FAR", "__arena", "__capability", "__constant", "__far", "__force", "__global", "__huge", "__iomem",
+        "__kernel", "__local", "__near", "__percpu", "__private", "__rcu", "__user",
     };
     return function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
 }
