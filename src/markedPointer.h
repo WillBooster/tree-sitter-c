@@ -20,6 +20,7 @@ typedef struct {
     MarkerState state;
 } MarkedPointers;
 
+static bool marker_calling_convention(unsigned categories);
 static bool marker_annotation(const char *word);
 static bool marker_spelling(const char *word);
 static void marked_pointer_punctuation(MarkedPointers *markers, int32_t c);
@@ -30,7 +31,7 @@ static void marked_pointer_name(MarkedPointers *markers, uint32_t position, cons
     MarkerState before = markers->state;
     if (categories & WORD_TAGGED_TYPE) markers->state = MARKER_TAG;
     else if (categories & (WORD_TYPE | WORD_SCALAR_TYPE)) markers->state = MARKER_TYPED;
-    else if (categories && before == MARKER_OPEN) markers->state = MARKER_NONE;  // `BYTE` in `f(const BYTE *p)` is the type.
+    else if (categories && before == MARKER_OPEN && !marker_calling_convention(categories)) markers->state = MARKER_NONE;  // `BYTE` in `f(const BYTE *p)` is the type.
     if (categories) return;
     bool marker = before != MARKER_TAG && (marker_annotation(word) || (before != MARKER_NONE && marker_spelling(word)));
     if (before == MARKER_TAG) markers->state = MARKER_TYPED;
@@ -40,6 +41,11 @@ static void marked_pointer_name(MarkedPointers *markers, uint32_t position, cons
     } else if (directive_grow_items((void **)&markers->items, markers->count, &markers->capacity, sizeof(*markers->items))) {
         markers->items[markers->count++] = position;
     }
+}
+
+// `__stdcall` and the like, which a type never follows. `__attribute__` and `alignas` share the category, but take arguments.
+static bool marker_calling_convention(unsigned categories) {
+    return (categories & (WORD_DECLARATION_MODIFIER | WORD_TYPE_QUALIFIER)) == WORD_DECLARATION_MODIFIER;
 }
 
 // Words that never name a type.

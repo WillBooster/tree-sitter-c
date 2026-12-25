@@ -838,6 +838,8 @@ static INLINE __m128i *lanes(void);
 char __user const *(FAR const *lines)[2];
 void load(void) { BOOL (WINAPI *compare)(HWND) = 0; }
 void scan(void) { for (const CHAR *c = text; *c; c++) {} }
+struct table { HRESULT (__stdcall __RPC_FAR *release)(int); };
+void fill(register WCHAR *c);
 MAKE_ENTRY(change, int, limit, struct node __shared *, node) {
   limit = 1;
 }
@@ -1107,6 +1109,31 @@ int run(void) {
         (update_expression
           (identifier))
         (compound_statement))))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (type_identifier)
+        (function_declarator
+          (parenthesized_declarator
+            (ms_call_modifier)
+            (pointer_declarator
+              (macro_specifier
+                (identifier))
+              (field_identifier)))
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)))))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (storage_class_specifier)
+          (type_identifier)
+          (pointer_declarator
+            (identifier))))))
   (function_definition
     (function_declarator
       (identifier)
