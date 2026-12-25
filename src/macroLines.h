@@ -29,12 +29,16 @@ typedef enum {
 
 typedef enum { MACRO_PHASE_CODE, MACRO_PHASE_START, MACRO_PHASE_NAME, MACRO_PHASE_HEADER, MACRO_PHASE_CALL } MacroPhase;
 
+// The tokens since a member ended at a newline. One name before a `;` declares that member, as in `LIST(port)\n ports;`.
+typedef enum { MEMBER_END_CERTAIN, MEMBER_END_LINE, MEMBER_END_NAME } MacroMemberEnd;
+
 typedef struct {
     MacroPhase phase, group;
     // `body_group` is one more than the index of the line whose body starts with a group that is still undecided.
     uint32_t depth, column, indent, statement_indent, statement_end, body_group;
     int32_t previous;
     bool newline, directive, commented, sign, macro_case, defined, opening, opened;
+    MacroMemberEnd member_end;
 } MacroLineCursor;
 
 static uint32_t macro_line_position(TSLexer *lexer) {
@@ -79,7 +83,10 @@ static void macro_line_begin(MacroLines *lines, MacroLineCursor *cursor, int32_t
     cursor->sign = false;
     MacroLineKind kind = macro_line_kind(cursor, c, next);
     if (!kind) return;
-    if (kind == MACRO_LINE_END && cursor->phase == MACRO_PHASE_CALL) annotation_run_confirm(&lines->calls);
+    if (kind == MACRO_LINE_END && cursor->phase == MACRO_PHASE_CALL && c != '*') {
+        annotation_run_confirm(&lines->calls);
+        if (preproc_word(c, false)) cursor->member_end = MEMBER_END_LINE;
+    }
     cursor->phase = MACRO_PHASE_START;
     if (directive_grow_items((void **)&lines->items, lines->count, &lines->capacity, sizeof(*lines->items))) {
         lines->items[lines->count++] = (MacroLine){cursor->statement_end, kind};
@@ -108,6 +115,7 @@ static bool macro_line_token(MacroLines *lines, MacroLineCursor *cursor, int32_t
 static void macro_line_word(MacroLines *lines, MacroLineCursor *cursor, TSLexer *lexer, uint32_t start, MacroWordRole role, bool opening) {
     cursor->opened = false;
     if (cursor->depth) return;
+    cursor->member_end = cursor->member_end == MEMBER_END_LINE && role != MACRO_WORD_ORDINARY ? MEMBER_END_NAME : MEMBER_END_CERTAIN;
     annotation_run_drop(&lines->calls);
     cursor->body_group = 0;
     if (role == MACRO_WORD_HEADER) cursor->phase = MACRO_PHASE_HEADER;
@@ -138,6 +146,8 @@ static void macro_line_nested_punctuation(MacroLineCursor *cursor, TSLexer *lexe
 static void macro_line_call_punctuation(MacroLines *lines, MacroLineCursor *cursor, int32_t c) {
     bool pointer = cursor->opened && c == '*';  // `T (*x);` declares a pointer.
     cursor->opened = !cursor->depth && c == '(';
+    if (cursor->member_end == MEMBER_END_NAME && (c == ';' || c == ',' || c == '[' || c == ':')) lines->calls.confirmed--;
+    cursor->member_end = MEMBER_END_CERTAIN;
     if (!cursor->depth && c == ';' && cursor->phase == MACRO_PHASE_CALL) annotation_run_confirm(&lines->calls);
     if (pointer || (!cursor->depth && !(c == '(' && cursor->phase == MACRO_PHASE_NAME))) annotation_run_drop(&lines->calls);
 }
