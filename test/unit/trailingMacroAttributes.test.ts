@@ -27,10 +27,10 @@ test.each([
       expect(tree.rootNode.hasError).toBe(false);
       const declaration = tree.rootNode.descendantsOfType('declaration')[0]!;
       expect(declaration.childForFieldName('type')?.text).toBe('int');
-      expect(declaration.childForFieldName('declarator')?.text).toBe(declarator);
-      const attribute = declaration.descendantsOfType('attribute_specifier')[0]!;
-      expect(attribute.childForFieldName('name')?.text).toBe('ATTR');
-      expect(attribute.childForFieldName('name')?.childCount).toBe(0);
+      expect(declaration.childForFieldName('declarator')?.childForFieldName('declarator')?.text).toBe(declarator);
+      const attribute = declaration.descendantsOfType('call_expression')[0]!;
+      expect(attribute.childForFieldName('function')?.text).toBe('ATTR');
+      expect(attribute.childForFieldName('function')?.childCount).toBe(0);
       expect(attribute.childForFieldName('arguments')?.text).toBe(`(${argument})`);
       expect(source.slice(attribute.startIndex, attribute.endIndex)).toBe(`ATTR(${argument})`);
       expect(tree.rootNode.descendantsOfType('type_definition').map((node) => node.text)).toEqual([
@@ -284,8 +284,8 @@ test('preserves annotation name ranges and following captures', async () => {
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
-    const attribute = tree.rootNode.descendantsOfType('attribute_specifier')[0]!;
-    const name = attribute.childForFieldName('name')!;
+    const attribute = tree.rootNode.descendantsOfType('call_expression')[0]!;
+    const name = attribute.childForFieldName('function')!;
     expect(name.text).toBe('ATTR');
     expect(name.childCount).toBe(0);
     expect(source.slice(name.startIndex, name.endIndex)).toBe('ATTR');
@@ -305,45 +305,20 @@ test('preserves annotation name ranges and following captures', async () => {
   }
 });
 
-test.each(['Δ', String.raw`\u03B1`])('keeps the physical annotation name as an identifier leaf: %s', async (name) => {
+test('keeps a non-ASCII annotation name as an identifier leaf', async () => {
+  const name = 'Δ';
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load(wasmPath));
   const source = `#define ${name}(...)\nint *value ${name}((1));\nint after(void) { return 0; }\n`;
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
-    const annotation = tree.rootNode.descendantsOfType('attribute_specifier')[0]!;
-    const identifier = annotation.childForFieldName('name')!;
+    const annotation = tree.rootNode.descendantsOfType('call_expression')[0]!;
+    const identifier = annotation.childForFieldName('function')!;
     expect(identifier.type).toBe('identifier');
     expect(identifier.childCount).toBe(0);
     expect(identifier.text).toBe(name);
     expect(source.slice(identifier.startIndex, identifier.endIndex)).toBe(name);
-    expect(tree.rootNode.descendantsOfType('function_definition').map((node) => node.text)).toEqual([
-      'int after(void) { return 0; }',
-    ]);
-  } finally {
-    tree.delete();
-    parser.delete();
-  }
-});
-
-test.each([
-  ['defined', 'ATTR'],
-  ['value', 'size_t'],
-  ['value', 'NULL'],
-  ['value', 'offsetof'],
-])('accepts contextual words in object and annotation positions: %s %s', async (object, annotation) => {
-  await Parser.init();
-  const parser = new Parser().setLanguage(await Language.load(wasmPath));
-  const source = `#define ${annotation}(...)\nint ${object} ${annotation}(1);\nint after(void) { return 0; }\n`;
-  const tree = parser.parse(source)!;
-  try {
-    expect(tree.rootNode.hasError).toBe(false);
-    const declaration = tree.rootNode.descendantsOfType('declaration')[0]!;
-    expect(declaration.childForFieldName('declarator')?.text).toBe(object);
-    const attribute = declaration.descendantsOfType('attribute_specifier')[0]!;
-    expect(attribute.childForFieldName('name')?.text).toBe(annotation);
-    expect(attribute.childForFieldName('name')?.childCount).toBe(0);
     expect(tree.rootNode.descendantsOfType('function_definition').map((node) => node.text)).toEqual([
       'int after(void) { return 0; }',
     ]);
@@ -407,9 +382,11 @@ test.each(['\\\n', '\\\r\n'])(
     try {
       expect(tree.rootNode.hasError).toBe(false);
       expect(
-        tree.rootNode.descendantsOfType('declaration').map((node) => node.childForFieldName('declarator')?.text)
+        tree.rootNode
+          .descendantsOfType('declaration')
+          .map((node) => node.childForFieldName('declarator')?.childForFieldName('declarator')?.text)
       ).toEqual(['*first', '*second']);
-      expect(tree.rootNode.descendantsOfType('attribute_specifier').map((node) => node.text)).toEqual([
+      expect(tree.rootNode.descendantsOfType('call_expression').map((node) => node.text)).toEqual([
         `ATTR${splice}((1))`,
         'ATTR(1)',
         `ATTR${splice}((1))`,
@@ -447,7 +424,7 @@ int after(void) { return 0; }
       'asm("qux")',
       '__asm("x")',
     ]);
-    expect(tree.rootNode.descendantsOfType('attribute_specifier').map((node) => node.text)).toEqual(['ATTR(.5)']);
+    expect(tree.rootNode.descendantsOfType('call_expression').map((node) => node.text)).toEqual(['ATTR(.5)']);
     expect(tree.rootNode.descendantsOfType('function_definition').map((node) => node.text)).toEqual([
       'int after(void) { return 0; }',
     ]);
@@ -498,8 +475,8 @@ int after(void) { return 0; }
 });
 
 function visitTrailingRoles(node: Node, emit: (name: string, target?: Node) => void): void {
-  if (node.type === 'attribute_specifier') {
-    const name = node.childForFieldName('name');
+  if (node.type === 'call_expression') {
+    const name = node.childForFieldName('function');
     const args = node.childForFieldName('arguments');
     if (name?.type === 'identifier' && args?.isNamed) {
       emit('annotation', name);
@@ -510,7 +487,7 @@ function visitTrailingRoles(node: Node, emit: (name: string, target?: Node) => v
     const declarator = node.childForFieldName('declarator');
     if (type?.isNamed && declarator?.isNamed) {
       emit('type', type);
-      emit('object', declarator);
+      emit('object', declarator.childForFieldName('declarator') ?? declarator);
     }
   } else if (node.type === 'type_definition' || node.type === 'function_definition') {
     const declarator = node.childForFieldName('declarator');

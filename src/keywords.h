@@ -312,8 +312,4 @@ static const struct { uint16_t offset, categories; } macro_keywords[] = {
   {1352, WORD_KEYWORD},
 };
 
-static inline bool peek_object_starter(uint16_t c) {
-    return c == '_' || c == 'b' || c == 'c' || c == 'd' || c == 'f' || c == 'i' || c == 'm' || c == 'n' || c == 'p' || c == 's' || c == 'u' || c == 'v';
-}
-
 #endif

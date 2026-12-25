@@ -86,7 +86,6 @@ const keywordRows = sortedKeywords.map((word) => {
   return `  {${offset}, ${mask}},`;
 });
 if (spellingBytes > 65_536 || categories.length > 16) throw new Error('Keyword rows exceed 16-bit fields');
-const scalarInitials = [...new Set([...scalarTypeKeywords].map((word) => word[0]))].toSorted();
 const keywordTable = `#define FUNCTION_MACRO_KEYWORD_MAX_LENGTH ${Math.max(...sortedKeywords.map((word) => word.length))}
 #define TREE_SITTER_C_PACKED_KEYWORDS
 
@@ -96,10 +95,6 @@ ${sortedKeywords.map((word) => `  "${word}\\0"`).join('\n')};
 static const struct { uint16_t offset, categories; } macro_keywords[] = {
 ${keywordRows.join('\n')}
 };
-
-static inline bool peek_object_starter(uint16_t c) {
-    return ${scalarInitials.map((c) => `c == '${c}'`).join(' || ')};
-}
 
 `;
 const tables = buildIdentifierTables(parser);
