@@ -95,7 +95,7 @@ static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t pos
     // `struct s {} __packed __aligned(4);` declares no name.
     if (before == TRAILING_BRACE && marker_annotation(word)) return;
     // On the next line, a call is more likely a statement after a missing `;`.
-    if (before == TRAILING_NAME && !trailing->line_start) trailing->call = position;
+    if ((before == TRAILING_NAME || before == TRAILING_MAYBE_NAME) && !trailing->line_start) trailing->call = position;
     // `FILE` can also be the type, as in `hidden FILE __input;`, so only a known annotation follows it.
     trailing->name_rank = before == TRAILING_TYPE && rank == 1 ? 2 : rank;
     trailing->state = trailing_state_after_name(before, rank);

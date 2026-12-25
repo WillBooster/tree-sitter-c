@@ -1260,6 +1260,7 @@ struct node *pdata __unused_here = 0;
 extern hidden FILE __input;
 hash_t TABLE __read_mostly;
 static __be32 address __initdata = 1;
+__le16 frequency __aligned(2);
 char space[8] __aligned_like(struct node), line[8] __aligned(SIZE * COUNT);
 int first = 0, second __unused_here = f(1, 2), third __unused_here;
 static struct node head = {.next = 0, .ids = {1, 2}}, tail __hot_data = {0};
@@ -1376,6 +1377,14 @@ void run(void) {
         (macro_specifier
           name: (identifier)))
       value: (number_literal)))
+  (declaration
+    type: (type_identifier)
+    declarator: (attributed_declarator
+      declarator: (identifier)
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (number_literal)))))
   (declaration
     type: (primitive_type)
     declarator: (attributed_declarator
