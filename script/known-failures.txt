@@ -321,10 +321,8 @@ examples/openbsd/gnu/usr.bin/binutils/bfd/coff-i386.c
 examples/postgres/src/include/lib/radixtree.h
 examples/rvvm/src/gui/x11_window.c
 examples/valkey/src/allocator_defrag.c
-examples/valkey/src/cluster_migrateslots.c
 examples/valkey/src/config.c
 examples/valkey/src/lzf_c.c
-examples/valkey/src/server.c
 examples/valkey/src/syscheck.c
 examples/valkey/src/valkey-benchmark.c
 examples/valkey/src/valkey-cli.c
