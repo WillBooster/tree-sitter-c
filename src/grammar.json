@@ -40670,27 +40670,79 @@
       "type": "PREC_DYNAMIC",
       "value": 100,
       "content": {
-        "type": "SEQ",
+        "type": "CHOICE",
         "members": [
           {
-            "type": "CHOICE",
+            "type": "SEQ",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "identifier"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "identifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "call_expression"
+                  }
+                ]
               },
               {
                 "type": "SYMBOL",
-                "name": "call_expression"
+                "name": "_macro_line_end"
               }
             ]
           },
           {
-            "type": "SYMBOL",
-            "name": "_macro_line_end"
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_unterminated_call_start"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_unterminated_call"
+                },
+                "named": true,
+                "value": "call_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_unterminated_line_end"
+              },
+              {
+                "type": "STRING",
+                "value": ";"
+              }
+            ]
           }
         ]
       }
+    },
+    "_unterminated_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "function",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "SYMBOL",
+            "name": "argument_list"
+          }
+        }
+      ]
     },
     "if_statement": {
       "type": "PREC_RIGHT",
@@ -59420,6 +59472,14 @@
     {
       "type": "SYMBOL",
       "name": "_member_macro_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_unterminated_call_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_unterminated_line_end"
     }
   ],
   "inline": [
@@ -59846,7 +59906,8 @@
     "preproc_directive",
     "_guarded_else_if",
     "_guarded_else_ifdef",
-    "_guarded_else_ifndef"
+    "_guarded_else_ifndef",
+    "_unterminated_call_start"
   ],
   "reserved": {
     "global": [],

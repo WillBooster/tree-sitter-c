@@ -4,7 +4,8 @@
 #include "directiveRaw.h"
 #include "markedPointer.h"
 
-typedef enum { MACRO_LINE_NONE, MACRO_LINE_END, MACRO_LINE_BODY } MacroLineKind;
+// A call whose name does not tell that it needs no semicolon, such as `printf("a")`, has an entry for its start and its end.
+typedef enum { MACRO_LINE_NONE, MACRO_LINE_END, MACRO_LINE_BODY, MACRO_LINE_UNTERMINATED_START, MACRO_LINE_UNTERMINATED_END } MacroLineKind;
 
 // `position` is the end of a statement that consists of a macro name or call and that no semicolon ends.
 typedef struct {
@@ -15,6 +16,7 @@ typedef struct {
 typedef struct {
     MacroLine *items;
     uint32_t count, capacity;
+    bool unterminated;
     AnnotationRun calls;  // Starts of the statements that consist of a macro call, as `DECLARE_BITMAP(map, 8);`.
 } MacroLines;
 
@@ -36,7 +38,8 @@ typedef struct {
     MacroPhase phase, group;
     // `body_group` is one more than the index of the line whose body starts with a group that is still undecided.
     // `body_call` is the same for a call on the line of the macro, which is a body only if a `;` follows.
-    uint32_t depth, column, indent, statement_indent, statement_end, body_group, body_call;
+    // `unterminated` is the same for the call on the line above, which is a macro if this line is one with a body.
+    uint32_t depth, column, indent, statement_indent, statement_start, statement_end, body_group, body_call, unterminated;
     int32_t previous;
     bool newline, directive, commented, sign, macro_case, defined, opening, opened;
     MacroMemberEnd member_end;
@@ -70,8 +73,8 @@ static bool macro_line_starts_statement(int32_t c, int32_t next) {
 static MacroLineKind macro_line_kind(const MacroLineCursor *cursor, int32_t c, int32_t next) {
     bool call = cursor->phase == MACRO_PHASE_CALL;
     if (!call && !(cursor->phase == MACRO_PHASE_NAME && cursor->macro_case)) return MACRO_LINE_NONE;
-    // A call to another name, such as `printf("a")`, lacks its semicolon.
-    MacroLineKind end = cursor->macro_case || cursor->defined ? MACRO_LINE_END : MACRO_LINE_NONE;
+    // Without indentation the call is no statement but declares something, as in `module_init(start)`.
+    MacroLineKind end = cursor->macro_case || cursor->defined || !cursor->statement_indent ? MACRO_LINE_END : MACRO_LINE_UNTERMINATED_END;
     if (c == '#' || c == '}' || (c == '{' && !call)) return end;
     if (!macro_line_starts_statement(c, next)) return MACRO_LINE_NONE;
     if (cursor->indent <= cursor->statement_indent) return end;
@@ -81,22 +84,30 @@ static MacroLineKind macro_line_kind(const MacroLineCursor *cursor, int32_t c, i
 }
 
 static uint32_t macro_line_push(MacroLines *lines, uint32_t position, MacroLineKind kind);
+static void macro_line_settle_stack(MacroLines *lines, MacroLineCursor *cursor);
 
 static void macro_line_begin(MacroLines *lines, MacroLineCursor *cursor, int32_t c, int32_t next) {
     cursor->sign = false;
     MacroLineKind kind = macro_line_kind(cursor, c, next);
-    if (!kind) {
-        // After a missing semicolon, the next line starts a statement instead of being the body of the call.
-        if (cursor->phase == MACRO_PHASE_CALL && macro_line_starts_statement(c, next)) cursor->phase = MACRO_PHASE_START;
-        return;
-    }
-    if (kind == MACRO_LINE_END && cursor->phase == MACRO_PHASE_CALL && c != '*' && annotation_run_open(&lines->calls)) {
+    if (!kind) return;
+    if (kind != MACRO_LINE_BODY && cursor->phase == MACRO_PHASE_CALL && c != '*' && annotation_run_open(&lines->calls)) {
         annotation_run_confirm(&lines->calls);
         if (preproc_word(c, false)) cursor->member_end = MEMBER_END_LINE;
     }
     cursor->phase = MACRO_PHASE_START;
+    if (kind == MACRO_LINE_BODY) macro_line_settle_stack(lines, cursor);
+    bool unterminated = kind == MACRO_LINE_UNTERMINATED_END && macro_line_push(lines, cursor->statement_start, MACRO_LINE_UNTERMINATED_START);
     uint32_t line = macro_line_push(lines, cursor->statement_end, kind);
+    cursor->unterminated = unterminated ? line : 0;
+    lines->unterminated |= unterminated;
     if (line) cursor->body_group = kind == MACRO_LINE_BODY && c == '(' ? line : 0;
+}
+
+// `scoped_guard(a)` above `scoped_guard(b) {` applies to that block.
+static void macro_line_settle_stack(MacroLines *lines, MacroLineCursor *cursor) {
+    if (!cursor->unterminated) return;
+    lines->items[cursor->unterminated - 2].kind = MACRO_LINE_NONE;
+    lines->items[cursor->unterminated - 1].kind = MACRO_LINE_END;
 }
 
 // Returns one more than the index of the line, or zero without memory.
@@ -129,8 +140,7 @@ static void macro_line_word(MacroLines *lines, MacroLineCursor *cursor, TSLexer 
     if (cursor->depth) return;
     cursor->member_end = cursor->member_end == MEMBER_END_LINE && role != MACRO_WORD_ORDINARY ? MEMBER_END_NAME : MEMBER_END_CERTAIN;
     annotation_run_drop(&lines->calls);
-    cursor->body_group = 0;
-    cursor->body_call = 0;
+    cursor->body_group = cursor->body_call = 0;
     // `API(int) f(void);` is a declaration.
     bool name = role == MACRO_WORD_NAME || role == MACRO_WORD_DEFINED || role == MACRO_WORD_MACRO_CASE;
     if (cursor->phase == MACRO_PHASE_CALL && name && cursor->indent && !cursor->macro_case && !cursor->opening) {
@@ -144,8 +154,10 @@ static void macro_line_word(MacroLines *lines, MacroLineCursor *cursor, TSLexer 
         cursor->defined = role == MACRO_WORD_DEFINED;
         cursor->opening = opening;
         cursor->statement_indent = cursor->indent;
+        cursor->statement_start = start;
         cursor->statement_end = macro_line_position(lexer);
     } else cursor->phase = MACRO_PHASE_CODE;
+    if (cursor->phase != MACRO_PHASE_NAME) cursor->unterminated = 0;
 }
 
 static MacroPhase macro_line_group(MacroPhase phase) {
@@ -191,6 +203,8 @@ static void macro_line_punctuation(MacroLines *lines, MacroLineCursor *cursor, T
         cursor->depth = 1;
     } else {
         macro_line_settle_body(lines, cursor, c == ';');
+        if (c == '{' && cursor->phase == MACRO_PHASE_CALL) macro_line_settle_stack(lines, cursor);
+        cursor->unterminated = 0;
     }
     cursor->phase = c == ';' || c == '{' || c == '}' || c == ':' ? MACRO_PHASE_START : MACRO_PHASE_CODE;
 }

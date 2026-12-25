@@ -436,6 +436,7 @@ export type GrammarRuleName =
   | '_unattributed_non_case_statement'
   | '_unattributed_type_declarator'
   | '_unlabeled_non_case_statement'
+  | '_unterminated_call'
   | '_value_initializer_name'
   | '_valued_preproc_def'
   | '_variadic_macro_type_specifier'

@@ -66,28 +66,57 @@ int following(void){return 0;}
   }
 });
 
+const SOURCE_PREFIX = '#define swap_items(x, y) x ^= y;\n#define every(ms) if (due(ms))\nvoid f(void) {\n';
+
 test.each([
-  ['  f(1)\n  g(2);', true],
-  ['  f(1)\n\n  // g\n  g(2);', true],
-  ['  g(2);\n  f(1)', true],
-  ['  printf("a")\n  return;', true],
-  ['  if (x) {\n    printf("a")\n  }', true],
-  ['#define CLUSTER_MIN_REJOIN_DELAY 500\n  clusterDoBeforeSleep(1)\n  g(2);', true],
-  ['  STEP(1)\n  g(2);', false],
-  ['  g(2);\n  swap_items(a, b)', false],
-  ['  for_each_item(item, list)\n    visit(item);', false],
-  ['  FOR_EACH_ITEM(item, list)\n    visit(item);', false],
-  ['  every(1000) visit(item);', false],
-])(
-  'reports a missing semicolon in %j only after a call that is not known to be a macro',
-  async (statements, hasError) => {
-    await Parser.init();
-    const parser = new Parser().setLanguage(await Language.load(path.join(root, 'tree-sitter-c.wasm')));
-    const tree = parser.parse(
-      `#define swap_items(x, y) x ^= y;\n#define every(ms) if (due(ms))\nvoid f(void) {\n${statements}\n}\n`
-    )!;
-    expect(tree.rootNode.hasError).toBe(hasError);
-    tree.delete();
-    parser.delete();
-  }
-);
+  ['  free(p)', '  return;'],
+  ['  free(p)', '  g();'],
+  ['  free(p)', '  p = 0;'],
+  ['  printf("a")', '  return;'],
+  ['  if (x) free(p)', '  g();'],
+  ['  f(1)\n\n  // g', '  g(2);'],
+  ['  f(1)', '  (*g)(2);'],
+  ['  f(1)', '  *p = 2;'],
+  ['#define CLUSTER_MIN_REJOIN_DELAY 500\n  clusterDoBeforeSleep(1)', '  g(2);'],
+])('reports the missing semicolon of %j and keeps %j', async (call, statement) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(path.join(root, 'tree-sitter-c.wasm')));
+  const tree = parser.parse(`${SOURCE_PREFIX}${call}\n${statement}\n}\n`)!;
+  const statements = tree.rootNode.descendantsOfType('compound_statement')[0]!.namedChildren;
+  const last = statements.at(-1)!;
+  expect(statements.slice(0, -1).some((node) => node.hasError)).toBe(true);
+  expect([last.text, last.type.endsWith('_statement'), last.hasError]).toEqual([statement.trim(), true, false]);
+  tree.delete();
+  parser.delete();
+});
+
+test('reports a missing semicolon at the end of a block', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(path.join(root, 'tree-sitter-c.wasm')));
+  const tree = parser.parse(`${SOURCE_PREFIX}  if (x) {\n    printf("a")\n  }\n  g();\n  free(p)\n}\n`)!;
+  const missing = tree.rootNode.descendantsOfType(';').filter((node) => node.isMissing);
+  expect(missing.map((node) => node.startPosition.row)).toEqual([4, 7]);
+  tree.delete();
+  parser.delete();
+});
+
+test.each([
+  '  STEP(1)\n  g(2);',
+  '  g(2);\n  swap_items(a, b)',
+  '  for_each_item(item, list)\n    visit(item);',
+  '  FOR_EACH_ITEM(item, list)\n    visit(item);',
+  '  every(1000) visit(item);',
+  '  scoped_guard(a)\n  scoped_guard(b) {\n    g();\n  }',
+  '  pthread_cleanup_push(g, 0)\n  h(2);\n  pthread_cleanup_pop(1)',
+  '  __pragma(warning(push))\n  g();',
+  '  if (x) g();\n  _Pragma("once")\n  g();',
+  '}\nmodule_init(f)\nvoid g(void) {\n  f();',
+  '  struct s {\n    lock_define(, lock)\n    int a;\n    lock_define(, other)\n  };',
+])('accepts the macros of %j without a semicolon', async (statements) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(path.join(root, 'tree-sitter-c.wasm')));
+  const tree = parser.parse(`${SOURCE_PREFIX}${statements}\n}\n`)!;
+  expect(tree.rootNode.hasError).toBe(false);
+  tree.delete();
+  parser.delete();
+});

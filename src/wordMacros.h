@@ -160,6 +160,9 @@ static MacroWordRole macro_name_role(WordCursor *cursor, const TSLexer *lexer, c
     bool defining = cursor->defining;
     cursor->defining = cursor->line.directive && !strcmp(word, "define");
     if (macro_statement_name(word)) return MACRO_WORD_MACRO_CASE;
+    // The C standard, POSIX and MSVC let these stand without a semicolon.
+    static const char *const complete[] = {"_Pragma", "__pragma", "pthread_cleanup_pop", "pthread_cleanup_push"};
+    if (function_macro_word_in(word, complete, sizeof(complete) / sizeof(complete[0]))) return MACRO_WORD_DEFINED;
     uint32_t hash = 2166136261u;
     for (const char *c = word; *c; c++) hash = (hash ^ (unsigned char)*c) * 16777619u;
     uint32_t *first = &cursor->defined[hash >> 5 & 127], *second = &cursor->defined[hash >> 17 & 127];

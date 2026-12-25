@@ -2262,6 +2262,8 @@ module.exports = Object.assign(
         sym('_guarded_arm_end'),
         sym('_trailing_annotation_start'),
         sym('_member_macro_start'),
+        sym('_unterminated_call_start'),
+        sym('_unterminated_line_end'),
       ],
 
       mergeableExternals: () => [
@@ -2280,6 +2282,7 @@ module.exports = Object.assign(
         sym('_guarded_else_if'),
         sym('_guarded_else_ifdef'),
         sym('_guarded_else_ifndef'),
+        sym('_unterminated_call_start'),
       ],
 
       extras: ($) => [
@@ -4942,7 +4945,20 @@ module.exports = Object.assign(
 
         expression_statement: ($) => seq(optional(choice($.expression, $.comma_expression)), ';'),
         _macro_line_statement: ($) =>
-          prec.dynamic(MACRO_LINE_PRECEDENCE, seq(choice($.identifier, $.call_expression), sym('_macro_line_end'))),
+          prec.dynamic(
+            MACRO_LINE_PRECEDENCE,
+            choice(
+              seq(choice($.identifier, $.call_expression), sym('_macro_line_end')),
+              // Error recovery inserts the `;`, so the next line stays a statement of its own.
+              seq(
+                sym('_unterminated_call_start'),
+                alias($._unterminated_call, $.call_expression),
+                sym('_unterminated_line_end'),
+                ';'
+              )
+            )
+          ),
+        _unterminated_call: ($) => seq(field('function', $.identifier), field('arguments', $.argument_list)),
 
         if_statement: ($) =>
           prec.right(
