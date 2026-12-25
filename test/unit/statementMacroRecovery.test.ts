@@ -102,6 +102,7 @@ test('reports a missing semicolon at the end of a block', async () => {
 
 test.each([
   '  STEP(1)\n  g(2);',
+  '  _NOTE(ARGUNUSED(a))\n  int *b;',
   '  g(2);\n  swap_items(a, b)',
   '  for_each_item(item, list)\n    visit(item);',
   '  FOR_EACH_ITEM(item, list)\n    visit(item);',

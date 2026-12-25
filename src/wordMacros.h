@@ -131,8 +131,8 @@ static bool macro_case_name(const char *word) {
 
 // Py_BEGIN_ALLOW_THREADS and _Py_BEGIN_SUPPRESS_IPH carry a prefix that is not in macro case.
 static bool macro_statement_name(const char *word) {
-    if (macro_case_name(word)) return true;
     while (*word == '_') word++;
+    if (macro_case_name(word)) return true;
     const char *rest = memchr(word, '_', strlen(word));
     return rest && macro_case_name(rest + 1);
 }
