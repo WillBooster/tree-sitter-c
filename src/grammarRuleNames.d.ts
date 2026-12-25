@@ -291,6 +291,8 @@ export type GrammarRuleName =
   | '_marked_parameter_specifiers'
   | '_marked_star'
   | '_marker_preproc_ifdef'
+  | '_member_macro'
+  | '_member_macro_call'
   | '_modifier_call'
   | '_named_macro_block_statement'
   | '_nested_return_call'

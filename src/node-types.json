@@ -2454,12 +2454,16 @@
           {
             "type": "_field_declarator",
             "named": true
+          },
+          {
+            "type": "call_expression",
+            "named": true
           }
         ]
       },
       "type": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "type_specifier",

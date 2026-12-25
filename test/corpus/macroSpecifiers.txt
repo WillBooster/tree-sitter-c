@@ -1595,3 +1595,103 @@ void run(void) {
             function: (identifier)
             arguments: (argument_list
               (identifier))))))))
+
+==================
+Structure members that a macro declares
+==================
+
+struct queue {
+  DECLARE_BITMAP(pending, SLOT_COUNT);
+  DECLARE_RING(struct slot *, slots);
+  PADDING_BEGIN(8)
+  FLAG(active);
+  LIST_OF(slot) free;
+  LIST_OF(slot)
+  busy;
+  LIST_OF(slot)
+  *last;
+  LIST_OF(slot)
+  rows[4], extra;
+  handler_t (*on_empty);
+  RELEASE(*last)
+  first;
+  DECLARE_BITMAP(used, SLOT_COUNT);
+};
+
+---
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)
+            (identifier))))
+      (field_declaration
+        (call_expression
+          (identifier)
+          (argument_list
+            (type_descriptor
+              (struct_specifier
+                (type_identifier))
+              (abstract_pointer_declarator))
+            (identifier))))
+      (field_declaration
+        (call_expression
+          (identifier)
+          (argument_list
+            (number_literal))))
+      (field_declaration
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (field_declaration
+        (macro_type_specifier
+          (identifier)
+          (type_descriptor
+            (type_identifier)))
+        (field_identifier))
+      (field_declaration
+        (macro_type_specifier
+          (identifier)
+          (type_descriptor
+            (type_identifier)))
+        (field_identifier))
+      (field_declaration
+        (macro_type_specifier
+          (identifier)
+          (type_descriptor
+            (type_identifier)))
+        (pointer_declarator
+          (field_identifier)))
+      (field_declaration
+        (macro_type_specifier
+          (identifier)
+          (type_descriptor
+            (type_identifier)))
+        (array_declarator
+          (field_identifier)
+          (number_literal))
+        (field_identifier))
+      (field_declaration
+        (type_identifier)
+        (parenthesized_declarator
+          (pointer_declarator
+            (field_identifier))))
+      (field_declaration
+        (type_identifier)
+        (parenthesized_declarator
+          (pointer_declarator
+            (field_identifier)))
+        (macro_specifier
+          (identifier)))
+      (field_declaration
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)
+            (identifier)))))))
