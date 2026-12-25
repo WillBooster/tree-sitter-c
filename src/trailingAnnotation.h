@@ -46,6 +46,7 @@ typedef struct {
 static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t position, const char *word, unsigned categories);
 static void trailing_annotation_argument_name(TrailingAnnotations *trailing, unsigned categories);
 static void trailing_annotation_keyword(TrailingAnnotations *trailing, unsigned categories);
+static bool trailing_annotation_ranked(const TrailingAnnotations *trailing, unsigned rank);
 static unsigned trailing_annotation_rank(const char *word);
 static TrailingState trailing_state_after_name(TrailingState before, unsigned rank);
 static void trailing_annotation_punctuation(TrailingAnnotations *trailing, int32_t c);
@@ -87,11 +88,9 @@ static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t pos
     }
     TrailingState before = trailing->state;
     unsigned rank = trailing_annotation_rank(word);
-    // The name before the first annotation is the declared one only if it looks less like a macro: `__x` is declared in
-    // `API number __x;`.
-    trailing->annotated = before >= TRAILING_ANNOTATED ? rank : before == TRAILING_NAME && rank > trailing->name_rank;
+    trailing->annotated = trailing_annotation_ranked(trailing, rank);
     annotation_run_add(&trailing->run, position, trailing->annotated);
-    if (trailing->annotated && before == TRAILING_NAME) trailing->state = TRAILING_ANNOTATED;
+    if (trailing->annotated && before < TRAILING_ANNOTATED) trailing->state = TRAILING_ANNOTATED;
     if (trailing->state >= TRAILING_ANNOTATED) return;
     // `struct s {} __packed __aligned(4);` declares no name.
     if (before == TRAILING_BRACE && marker_annotation(word)) return;
@@ -115,6 +114,14 @@ static void trailing_annotation_keyword(TrailingAnnotations *trailing, unsigned 
     annotation_run_drop(&trailing->run);
     if (categories & WORD_TAGGED_TYPE) trailing->state = TRAILING_TAG;
     else if (categories & WORD_TYPE) trailing->state = TRAILING_TYPED;
+}
+
+// The name before the first annotation is the declared one only if it looks less like a macro: `__x` is declared in
+// `API number __x;`.
+static bool trailing_annotation_ranked(const TrailingAnnotations *trailing, unsigned rank) {
+    if (trailing->state >= TRAILING_ANNOTATED) return rank;
+    if (trailing->state == TRAILING_NAME) return rank > trailing->name_rank;
+    return trailing->state == TRAILING_MAYBE_NAME && rank == 3;
 }
 
 static unsigned trailing_annotation_rank(const char *word) {
