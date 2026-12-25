@@ -95,7 +95,7 @@ static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t pos
 // Parentheses that start with a type or with two names hold parameters, as in `u64 noinstr __enter(struct node *n)`, and
 // so do two parentheses before a name, as in `int f PARAMS((node_t *n))`.
 static void trailing_annotation_argument_name(TrailingAnnotations *trailing, unsigned categories) {
-    bool type = trailing->depth > 1 || categories & (WORD_TAGGED_TYPE | WORD_TYPE | WORD_SCALAR_TYPE | WORD_TYPE_QUALIFIER);
+    bool type = trailing->depth > 1 || categories & (WORD_TAGGED_TYPE | WORD_TYPE | WORD_TYPE_QUALIFIER);
     if ((trailing->call && type) || trailing->argument) trailing_annotation_parameters(trailing);
     trailing->argument = trailing->call && !type && !categories ? TRAILING_ARGUMENT_NAME : TRAILING_ARGUMENT_OTHER;
     trailing->call = 0;
@@ -104,7 +104,7 @@ static void trailing_annotation_argument_name(TrailingAnnotations *trailing, uns
 static void trailing_annotation_keyword(TrailingAnnotations *trailing, unsigned categories) {
     annotation_run_drop(&trailing->run);
     if (categories & WORD_TAGGED_TYPE) trailing->state = TRAILING_TAG;
-    else if (categories & (WORD_TYPE | WORD_SCALAR_TYPE)) trailing->state = TRAILING_TYPED;
+    else if (categories & WORD_TYPE) trailing->state = TRAILING_TYPED;
 }
 
 static unsigned trailing_annotation_rank(const char *word) {

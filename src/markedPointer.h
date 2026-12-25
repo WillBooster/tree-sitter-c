@@ -36,9 +36,9 @@ static void annotation_run_confirm(AnnotationRun *run);
 static void marked_pointer_name(MarkedPointers *markers, uint32_t position, const char *word, unsigned categories) {
     MarkerState before = markers->state;
     if (categories & WORD_TAGGED_TYPE) markers->state = MARKER_TAG;
-    else if (categories & (WORD_TYPE | WORD_SCALAR_TYPE)) markers->state = MARKER_TYPED;
+    else if (categories & WORD_TYPE) markers->state = MARKER_TYPED;
     else if (categories && before == MARKER_OPEN && !marker_calling_convention(categories)) markers->state = MARKER_NONE;  // `BYTE` in `f(const BYTE *p)` is the type.
-    if (categories & (WORD_TAGGED_TYPE | WORD_TYPE | WORD_SCALAR_TYPE)) annotation_run_drop(&markers->run);  // A marker follows the type.
+    if (categories & (WORD_TAGGED_TYPE | WORD_TYPE)) annotation_run_drop(&markers->run);  // A marker follows the type.
     if (categories) return;
     bool marker = before != MARKER_TAG && (marker_annotation(word) || (before != MARKER_NONE && marker_spelling(word)));
     if (before == MARKER_TAG) markers->state = MARKER_TYPED;

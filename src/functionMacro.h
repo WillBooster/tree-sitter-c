@@ -9,10 +9,9 @@ enum MacroKeywordCategory {
     WORD_TYPE_QUALIFIER = 4,
     WORD_TYPE = 8,
     WORD_TAGGED_TYPE = 16,
-    WORD_SCALAR_TYPE = 32,
-    WORD_OBJECT_PREFIX = 64,
-    WORD_TYPE_PREFIX_MODIFIER = 128,
-    WORD_DECLARATION_MODIFIER = 256,
+    WORD_OBJECT_PREFIX = 32,
+    WORD_TYPE_PREFIX_MODIFIER = 64,
+    WORD_DECLARATION_MODIFIER = 128,
 };
 #ifndef TREE_SITTER_C_KEYWORDS_HEADER
 #define TREE_SITTER_C_KEYWORDS_HEADER "keywords.h"
@@ -43,7 +42,6 @@ static unsigned macro_keyword_categories(const char *word) {
     CLASSIFY(conditional_macro_type_qualifiers, WORD_TYPE_QUALIFIER);
     CLASSIFY(function_macro_type_keywords, WORD_TYPE);
     CLASSIFY(function_macro_tagged_type_keywords, WORD_TAGGED_TYPE);
-    CLASSIFY(function_macro_scalar_type_keywords, WORD_SCALAR_TYPE);
     CLASSIFY(function_macro_object_prefix_keywords, WORD_OBJECT_PREFIX);
     CLASSIFY(function_macro_type_prefix_modifiers, WORD_TYPE_PREFIX_MODIFIER);
     CLASSIFY(function_macro_declaration_modifiers, WORD_DECLARATION_MODIFIER);

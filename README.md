@@ -197,17 +197,16 @@ Import `buildIdentifierTables` from `@willbooster/tree-sitter-c/script/buildIden
 A custom keyword header can declare sorted arrays of ASCII strings. Use bytewise `strcmp` order within each array and size
 `FUNCTION_MACRO_KEYWORD_MAX_LENGTH` for the longest spelling. The arrays have the following roles.
 
-| Array                                   | Words to include                                                                                                                                            |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `function_macro_keywords`               | All keyword spellings the scanner must distinguish from annotation names.                                                                                   |
-| `conditional_macro_type_qualifiers`     | Type qualifiers allowed in conditional macro prefixes.                                                                                                      |
-| `function_macro_type_keywords`          | Keywords that introduce a type specifier.                                                                                                                   |
-| `function_macro_tagged_type_keywords`   | Type introducers that admit a tag or a braced definition, such as C’s `struct`, `union`, and `enum`.                                                        |
-| `function_macro_scalar_type_keywords`   | Scalar primitive tokens recognized by this grammar, including typedef spellings such as `size_t` and `uint32_t` when the grammar treats them as primitives. |
-| `function_macro_declaration_modifiers`  | Qualifiers, attributes and calling-convention words in declarations.                                                                                        |
-| `function_macro_type_prefix_modifiers`  | Declaration modifiers and storage classes that can precede a type.                                                                                          |
-| `function_macro_object_prefix_keywords` | Built-in type words, size modifiers, declaration modifiers, storage classes and typedef introducers that can start an object declaration.                   |
-| `function_macro_group_modifiers`        | Modifiers or type introducers whose following parenthesized group belongs to the same specifier.                                                            |
+| Array                                   | Words to include                                                                                                                          |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `function_macro_keywords`               | All keyword spellings the scanner must distinguish from annotation names.                                                                 |
+| `conditional_macro_type_qualifiers`     | Type qualifiers allowed in conditional macro prefixes.                                                                                    |
+| `function_macro_type_keywords`          | Keywords that introduce a type specifier, including typedef spellings such as `size_t` when the grammar treats them as primitives.        |
+| `function_macro_tagged_type_keywords`   | Type introducers that admit a tag or a braced definition, such as C’s `struct`, `union`, and `enum`.                                      |
+| `function_macro_declaration_modifiers`  | Qualifiers, attributes and calling-convention words in declarations.                                                                      |
+| `function_macro_type_prefix_modifiers`  | Declaration modifiers and storage classes that can precede a type.                                                                        |
+| `function_macro_object_prefix_keywords` | Built-in type words, size modifiers, declaration modifiers, storage classes and typedef introducers that can start an object declaration. |
+| `function_macro_group_modifiers`        | Modifiers or type introducers whose following parenthesized group belongs to the same specifier.                                          |
 
 The primitive keyword data shared by grammar generation and object-prefix classification is in `src/grammarKeywords.cjs`.
 The `_preproc_function_name` token ends before splices used to determine adjacency, so the `_preproc_lparen`

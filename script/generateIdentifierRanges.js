@@ -44,9 +44,8 @@ for (const rule of [
 ])
   collectKeywords(grammar.rules[rule], declarationModifiers);
 /** @type {Set<string>} */
-const scalarTypeKeywords = new Set();
-collectTypeKeywords(grammar.rules.primitive_type, scalarTypeKeywords);
-const typeKeywords = new Set(scalarTypeKeywords);
+const typeKeywords = new Set();
+collectTypeKeywords(grammar.rules.primitive_type, typeKeywords);
 /** @type {Set<string>} */
 const objectPrefixKeywords = new Set(grammarKeywords.primitiveTypeKeywords);
 for (const rule of ['sized_type_specifier', 'storage_class_specifier', '_typedef_keyword'])
@@ -70,7 +69,6 @@ const categories = Object.entries({
   WORD_TYPE_QUALIFIER: typeQualifiers,
   WORD_TYPE: typeKeywords,
   WORD_TAGGED_TYPE: taggedTypeKeywords,
-  WORD_SCALAR_TYPE: scalarTypeKeywords,
   WORD_OBJECT_PREFIX: objectPrefixKeywords,
   WORD_TYPE_PREFIX_MODIFIER: typePrefixModifiers,
   WORD_DECLARATION_MODIFIER: declarationModifiers,
