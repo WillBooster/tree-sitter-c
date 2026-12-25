@@ -1255,6 +1255,10 @@ static table entries __aligned_to(8), *last __hot_data;
 static struct node *root __hot_data;
 static table sizes[] __startup_data = {1};
 static struct node *__first __initdata __aligned(8), __last __aligned(8);
+unsigned int idata LEVEL;
+char space[8] __aligned_like(struct node), line[8] __aligned(SIZE * COUNT);
+int first = 0, second __unused_here = f(1, 2), third __unused_here;
+static struct node head = {.next = 0, .ids = {1, 2}}, tail __hot_data = {0};
 char license[] SECTION("license") = "MIT";
 int apply PARAMS((int x)) { return x; }
 number __total;
@@ -1331,6 +1335,77 @@ void run(void) {
         function: (identifier)
         arguments: (argument_list
           (number_literal)))))
+  (declaration
+    type: (sized_type_specifier
+      type: (primitive_type))
+    (macro_specifier
+      name: (identifier))
+    declarator: (identifier))
+  (declaration
+    type: (primitive_type)
+    declarator: (attributed_declarator
+      declarator: (array_declarator
+        declarator: (identifier)
+        size: (number_literal))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (type_descriptor
+            type: (struct_specifier
+              name: (type_identifier))))))
+    declarator: (attributed_declarator
+      declarator: (array_declarator
+        declarator: (identifier)
+        size: (number_literal))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (binary_expression
+            left: (identifier)
+            right: (identifier))))))
+  (declaration
+    type: (primitive_type)
+    declarator: (init_declarator
+      declarator: (identifier)
+      value: (number_literal))
+    declarator: (init_declarator
+      declarator: (attributed_declarator
+        declarator: (identifier)
+        (macro_specifier
+          name: (identifier)))
+      value: (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (number_literal)
+          (number_literal))))
+    declarator: (attributed_declarator
+      declarator: (identifier)
+      (macro_specifier
+        name: (identifier))))
+  (declaration
+    (storage_class_specifier)
+    type: (struct_specifier
+      name: (type_identifier))
+    declarator: (init_declarator
+      declarator: (identifier)
+      value: (initializer_list
+        (initializer_pair
+          designator: (field_designator
+            (field_identifier))
+          value: (number_literal))
+        (initializer_pair
+          designator: (field_designator
+            (field_identifier))
+          value: (initializer_list
+            (number_literal)
+            (number_literal)))))
+    declarator: (init_declarator
+      declarator: (attributed_declarator
+        declarator: (identifier)
+        (macro_specifier
+          name: (identifier)))
+      value: (initializer_list
+        (number_literal))))
   (declaration
     type: (primitive_type)
     declarator: (init_declarator
