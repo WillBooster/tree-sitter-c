@@ -250,6 +250,7 @@ examples/linux/mm/vmalloc.c
 examples/linux/mm/vmstat.c
 examples/linux/mm/workingset.c
 examples/linux/mm/zsmalloc.c
+examples/linux/net/wireless/reg.c
 examples/mingw-w64/mingw-w64-headers/include/clusapi.h
 examples/mingw-w64/mingw-w64-headers/include/winnt.h
 examples/nginx/src/core/nginx.c
