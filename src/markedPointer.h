@@ -15,7 +15,7 @@ typedef enum {
     MARKER_TYPED,
 } MarkerState;
 
-typedef enum { MARKER_WORD_ANNOTATION, MARKER_WORD_UPPER, MARKER_WORD_TYPE, MARKER_WORD_PLAIN } MarkerWord;
+typedef enum { MARKER_WORD_ANNOTATION, MARKER_WORD_MIXED_CASE, MARKER_WORD_UPPER, MARKER_WORD_TYPE, MARKER_WORD_PLAIN } MarkerWord;
 
 // Positions of the names that mark a pointer, as `CALLBACK` in `T (CALLBACK *f)(int)` and `__user` in `char __user *p`.
 // The entries after `confirmed` belong to a run of names that no `*` ends yet.
@@ -27,6 +27,7 @@ typedef struct {
 
 static void marked_pointer_keyword(MarkedPointers *markers, unsigned categories);
 static MarkerWord marker_word(const char *word);
+static bool marker_word_has(const char *word, char first, char last);
 static MarkerState marker_state_after(MarkerState before, MarkerWord kind);
 static void marked_pointer_punctuation(MarkedPointers *markers, int32_t c);
 
@@ -38,6 +39,8 @@ static void marked_pointer_name(MarkedPointers *markers, uint32_t position, cons
     }
     MarkerState before = markers->state;
     MarkerWord kind = marker_word(word);
+    // `__DRIscreen` in `HIDDEN __DRIscreen *f(void)` is the type.
+    if (kind == MARKER_WORD_MIXED_CASE) kind = before == MARKER_NAMED_TYPE ? MARKER_WORD_TYPE : MARKER_WORD_ANNOTATION;
     bool marker = kind == MARKER_WORD_ANNOTATION ? before != MARKER_NO_TYPE && before != MARKER_TAG
         : kind == MARKER_WORD_UPPER && (before == MARKER_IN_LIST || before == MARKER_TYPED);
     markers->state = marker_state_after(before, kind);
@@ -70,15 +73,19 @@ static MarkerWord marker_word(const char *word) {
     };
     if (function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations)) return MARKER_WORD_ANNOTATION;
     size_t length = strlen(word);
-    bool lower = false;
-    for (const char *c = word; *c; c++) lower |= *c >= 'a' && *c <= 'z';
-    // Spelled as a type, as `__u32`, `size_t` and `uint8`, but not `DEPRECATED_IN_3`.
-    if (length > 2 && lower && ((word[length - 1] >= '0' && word[length - 1] <= '9') || !strcmp(word + length - 2, "_t"))) {
-        return MARKER_WORD_TYPE;
-    }
-    if (word[0] == '_' && word[1] == '_') return MARKER_WORD_ANNOTATION;
+    bool reserved = word[0] == '_' && word[1] == '_';
+    bool lower = marker_word_has(word, 'a', 'z');
+    bool digit = marker_word_has(reserved || !length ? word : word + length - 1, '0', '9');
+    // Spelled as a type, as `__u32`, `__m128i`, `size_t` and `uint8`, but not `DEPRECATED_IN_3`.
+    if (length > 2 && lower && (digit || !strcmp(word + length - 2, "_t"))) return MARKER_WORD_TYPE;
+    if (reserved) return lower && marker_word_has(word, 'A', 'Z') ? MARKER_WORD_MIXED_CASE : MARKER_WORD_ANNOTATION;
     // SAL annotations, such as `_Out_`, end in an underscore and precede the type.
     return !length || lower || word[length - 1] == '_' ? MARKER_WORD_PLAIN : MARKER_WORD_UPPER;
+}
+
+static bool marker_word_has(const char *word, char first, char last) {
+    while (*word && (*word < first || *word > last)) word++;
+    return *word;
 }
 
 static void marked_pointer_character(MarkedPointers *markers, int32_t c, bool newline, bool code, bool identifier) {
