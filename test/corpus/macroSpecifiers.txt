@@ -841,6 +841,8 @@ void scan(void) { for (const CHAR *c = text; *c; c++) {} }
 struct table { HRESULT (__stdcall __RPC_FAR *release)(int); };
 void fill(register WCHAR *c);
 void send(void) { WCHAR __RPC_FAR *text; }
+EXPORT CONST char *title(void);
+struct { int size; } __packed *header;
 MAKE_ENTRY(change, int, limit, struct node __shared *, node) {
   limit = 1;
 }
@@ -1149,6 +1151,28 @@ int run(void) {
           (macro_specifier
             (identifier))
           (identifier)))))
+  (declaration
+    (macro_specifier
+      (identifier))
+    (macro_specifier
+      (identifier))
+    (primitive_type)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type))))))
+  (declaration
+    (struct_specifier
+      (field_declaration_list
+        (field_declaration
+          (primitive_type)
+          (field_identifier))))
+    (pointer_declarator
+      (macro_specifier
+        (identifier))
+      (identifier)))
   (function_definition
     (function_declarator
       (identifier)

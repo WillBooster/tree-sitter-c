@@ -32,6 +32,7 @@ static void marked_pointer_name(MarkedPointers *markers, uint32_t position, cons
     if (categories & WORD_TAGGED_TYPE) markers->state = MARKER_TAG;
     else if (categories & (WORD_TYPE | WORD_SCALAR_TYPE)) markers->state = MARKER_TYPED;
     else if (categories && before == MARKER_OPEN && !marker_calling_convention(categories)) markers->state = MARKER_NONE;  // `BYTE` in `f(const BYTE *p)` is the type.
+    if (categories & (WORD_TAGGED_TYPE | WORD_TYPE | WORD_SCALAR_TYPE)) markers->count = markers->confirmed;  // A marker follows the type.
     if (categories) return;
     bool marker = before != MARKER_TAG && (marker_annotation(word) || (before != MARKER_NONE && marker_spelling(word)));
     if (before == MARKER_TAG) markers->state = MARKER_TYPED;
@@ -51,9 +52,12 @@ static bool marker_calling_convention(unsigned categories) {
 // Words that never name a type.
 static bool marker_annotation(const char *word) {
     static const char *const annotations[] = {
-        "APIENTRY", "CALLBACK", "CDECL", "CONST", "FAR", "HUGE", "NEAR", "PASCAL", "UNALIGNED", "WINAPI",
-        "__RPC_FAR", "__arena", "__capability", "__constant", "__far", "__force", "__global", "__huge", "__iomem",
-        "__kernel", "__local", "__near", "__percpu", "__private", "__rcu", "__user",
+        "APIENTRY", "CALLBACK", "CDECL", "CONST", "FAR", "HUGE", "NEAR", "PASCAL", "UNALIGNED", "WINAPI", "__RPC_FAR",
+        "__always_inline", "__always_unused", "__arena", "__bitwise", "__capability", "__cold", "__constant",
+        "__cpuidle", "__deprecated", "__exit", "__far", "__force", "__global", "__huge", "__init", "__initconst",
+        "__initdata", "__iomem", "__kernel", "__local", "__malloc", "__maybe_unused", "__meminit", "__must_check",
+        "__near", "__net_init", "__packed", "__percpu", "__private", "__pure", "__rcu", "__read_mostly", "__ref",
+        "__ro_after_init", "__sched", "__unused", "__used", "__user", "__visible", "__weak",
     };
     return function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
 }
