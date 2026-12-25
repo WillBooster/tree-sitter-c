@@ -30,6 +30,7 @@ static void marked_pointer_name(MarkedPointers *markers, uint32_t position, cons
     MarkerState before = markers->state;
     if (categories & WORD_TAGGED_TYPE) markers->state = MARKER_TAG;
     else if (categories & (WORD_TYPE | WORD_SCALAR_TYPE)) markers->state = MARKER_TYPED;
+    else if (categories && before == MARKER_OPEN) markers->state = MARKER_NONE;  // `BYTE` in `f(const BYTE *p)` is the type.
     if (categories) return;
     bool marker = before != MARKER_TAG && (marker_annotation(word) || (before != MARKER_NONE && marker_spelling(word)));
     if (before == MARKER_TAG) markers->state = MARKER_TYPED;

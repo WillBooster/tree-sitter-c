@@ -837,6 +837,7 @@ HIDDEN __KeyStore *store_new(void);
 static INLINE __m128i *lanes(void);
 char __user const *(FAR const *lines)[2];
 void load(void) { BOOL (WINAPI *compare)(HWND) = 0; }
+void scan(void) { for (const CHAR *c = text; *c; c++) {} }
 MAKE_ENTRY(change, int, limit, struct node __shared *, node) {
   limit = 1;
 }
@@ -1085,6 +1086,27 @@ int run(void) {
               (parameter_declaration
                 (type_identifier))))
           (number_literal)))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement
+      (for_statement
+        (declaration
+          (type_qualifier)
+          (type_identifier)
+          (init_declarator
+            (pointer_declarator
+              (identifier))
+            (identifier)))
+        (pointer_expression
+          (identifier))
+        (update_expression
+          (identifier))
+        (compound_statement))))
   (function_definition
     (function_declarator
       (identifier)
