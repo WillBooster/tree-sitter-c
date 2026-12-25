@@ -25,14 +25,17 @@ typedef struct {
     MarkerState state;
 } MarkedPointers;
 
-static bool marked_pointer_keyword(MarkedPointers *markers, const char *word);
+static void marked_pointer_keyword(MarkedPointers *markers, unsigned categories);
 static MarkerWord marker_word(const char *word);
 static MarkerState marker_state_after(MarkerState before, MarkerWord kind);
 static void marked_pointer_punctuation(MarkedPointers *markers, int32_t c);
 
 // `word` is empty for a name that is not ASCII.
-static void marked_pointer_name(MarkedPointers *markers, uint32_t position, const char *word) {
-    if (marked_pointer_keyword(markers, word)) return;
+static void marked_pointer_name(MarkedPointers *markers, uint32_t position, const char *word, unsigned categories) {
+    if (categories) {
+        marked_pointer_keyword(markers, categories);
+        return;
+    }
     MarkerState before = markers->state;
     MarkerWord kind = marker_word(word);
     bool marker = kind == MARKER_WORD_ANNOTATION ? before != MARKER_NO_TYPE && before != MARKER_TAG
@@ -51,15 +54,13 @@ static MarkerState marker_state_after(MarkerState before, MarkerWord kind) {
     return before == MARKER_IN_LIST ? MARKER_LIST_ANNOTATED : before;
 }
 
-// Whether `word` is a keyword. Qualifiers and other modifiers can stand on either side of the type.
-static bool marked_pointer_keyword(MarkedPointers *markers, const char *word) {
-    unsigned keyword = macro_keyword_categories(word);
-    if (keyword & WORD_TAGGED_TYPE) markers->state = MARKER_TAG;
-    else if (keyword & (WORD_TYPE | WORD_SCALAR_TYPE)) markers->state = MARKER_TYPED;
-    else if ((keyword & WORD_TYPE_QUALIFIER) && (markers->state == MARKER_IN_LIST || markers->state == MARKER_LIST_ANNOTATED)) {
+// Qualifiers and other modifiers can stand on either side of the type.
+static void marked_pointer_keyword(MarkedPointers *markers, unsigned categories) {
+    if (categories & WORD_TAGGED_TYPE) markers->state = MARKER_TAG;
+    else if (categories & (WORD_TYPE | WORD_SCALAR_TYPE)) markers->state = MARKER_TYPED;
+    else if ((categories & WORD_TYPE_QUALIFIER) && (markers->state == MARKER_IN_LIST || markers->state == MARKER_LIST_ANNOTATED)) {
         markers->state = MARKER_NO_TYPE;
     }
-    return keyword;
 }
 
 static MarkerWord marker_word(const char *word) {

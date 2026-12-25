@@ -166,7 +166,8 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     MacroName spelling = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     scan_macro_name_from(lexer, &spelling, false);
     const char *ascii = spelling.ascii ? word : "";
-    if (!cursor->line.directive) marked_pointer_name(markers, start.bytes, ascii);
+    unsigned categories = macro_keyword_categories(ascii);
+    if (!cursor->line.directive) marked_pointer_name(markers, start.bytes, ascii, categories);
     cursor->token = (MacroArgumentWord){0};
     if (spelling.ascii && spelling.length <= 3) {
         for (unsigned i = 0; i < spelling.length; i++) advance_macro_argument_word(&cursor->token, word[i]);
@@ -174,7 +175,7 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     bool previous_name = cursor->named;
     cursor->macro_name = previous_name && spelling.ascii && macro_case_name(word);
     cursor->word = true;
-    cursor->named = !spelling.ascii || !function_macro_keyword(word);
+    cursor->named = !(categories & WORD_KEYWORD);
     cursor->role = !cursor->named ? macro_keyword_role(word) : spelling.ascii && macro_statement_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
     cursor->opening = spelling.ascii && macro_opening_name(word);
     if (groups->count) word_group_word(&groups->items[groups->count - 1], ascii, cursor->named, previous_name);
