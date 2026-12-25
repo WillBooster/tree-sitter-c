@@ -56,6 +56,7 @@ enum TokenType {
     GNU_SUFFIX_START,
     STRUCTURAL_GNU_SUFFIX_START,
     MARKED_POINTER_START,
+    FUNCTION_SUFFIX_START,
     OLD_STYLE_DECLARATIONS_START,
     TYPED_OLD_STYLE_DECLARATIONS_START,
     OLD_STYLE_BODY_SEMICOLON,
@@ -172,6 +173,7 @@ void tree_sitter_c_external_scanner_destroy(void *payload) {
     free(scanner->macro_lines.calls.items);
     free(scanner->annotations.pointers.run.items);
     free(scanner->annotations.trailing.run.items);
+    free(scanner->annotations.suffix.starts.items);
     free(scanner->signature_groups.items);
     free(scanner->braced_signatures.items);
     free(scanner->signature_declarators.items);
@@ -394,10 +396,13 @@ static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const b
 }
 
 static bool scan_annotation_start(const Annotations *annotations, TSLexer *lexer, const bool *valid_symbols) {
-    bool pointer = valid_symbols[MARKED_POINTER_START] && annotation_run_at(&annotations->pointers.run, lexer);
-    if (!pointer && !(valid_symbols[TRAILING_ANNOTATION_START] && annotation_run_at(&annotations->trailing.run, lexer))) return false;
+    TSSymbol symbol = 0;
+    if (valid_symbols[MARKED_POINTER_START] && annotation_run_at(&annotations->pointers.run, lexer)) symbol = MARKED_POINTER_START;
+    else if (valid_symbols[TRAILING_ANNOTATION_START] && annotation_run_at(&annotations->trailing.run, lexer)) symbol = TRAILING_ANNOTATION_START;
+    else if (valid_symbols[FUNCTION_SUFFIX_START] && annotation_run_at(&annotations->suffix.starts, lexer)) symbol = FUNCTION_SUFFIX_START;
+    else return false;
     lexer->mark_end(lexer);
-    lexer->result_symbol = pointer ? MARKED_POINTER_START : TRAILING_ANNOTATION_START;
+    lexer->result_symbol = symbol;
     return true;
 }
 
@@ -534,7 +539,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 69, "update the extras mask and scanner dispatch when changing external tokens");
+    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 70, "update the extras mask and scanner dispatch when changing external tokens");
     return !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TRAILING_ANNOTATION_START] && !valid_symbols[MEMBER_MACRO_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[CONDITIONAL_BODY_OPEN] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
@@ -939,8 +944,8 @@ static EmptyDirectives *scanner_directives(CScanner *scanner) {
 }
 
 static inline bool starts_annotation(int32_t c, const bool *valid_symbols) {
+    bool any_name = valid_symbols[TRAILING_ANNOTATION_START] || valid_symbols[FUNCTION_SUFFIX_START] || valid_symbols[MEMBER_MACRO_START];
+    if ((uint32_t)(c - 'a') < 26) return any_name;
     // A negative peek stops at a line splice or a non-ASCII unit.
-    bool any_name = valid_symbols[TRAILING_ANNOTATION_START] || valid_symbols[MEMBER_MACRO_START];
-    if (any_name && (uint32_t)(c - 'a') < 26) return true;
     return (valid_symbols[MARKED_POINTER_START] || any_name) && (c < 0 || c == '_' || c == '/' || c == '\\' || (uint32_t)(c - 'A') < 26);
 }

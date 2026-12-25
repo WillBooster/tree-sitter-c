@@ -108,10 +108,7 @@ test.each(['leading', 'post-type', 'trailing', 'object'])(
       if (placement === 'post-type') return `int ${attributes} f(void);`;
       return placement === 'object' ? `int value ${attributes};` : `int f(void) ${attributes};`;
     };
-    const small = source(100);
-    const large = source(1000);
-    const expectedError = placement === 'trailing';
-    expectAverageCpuTimeLinear(small, large, expectedError);
+    expectAverageCpuTimeLinear(source(100), source(1000));
   }
 );
 

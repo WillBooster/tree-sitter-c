@@ -1,0 +1,236 @@
+================================================================================
+Annotations on lines before a function
+================================================================================
+
+#ifndef PORT_H
+_Check_result_
+_Requires_level_(HIGH)
+_Success_(return != 0)
+STATUS start(PORT port)
+{
+  return open_port(port);
+}
+
+_Requires_same_level_
+_Requires_lock_(port->lock)
+void stop(PORT port);
+#endif
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_ifdef
+    name: (identifier)
+    (macro_specifier
+      name: (identifier))
+    (header_macro_invocation
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)))
+    (header_macro_invocation
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (preproc_arg)
+        (number_literal)))
+    (function_definition
+      type: (type_identifier)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (type_identifier)
+            declarator: (identifier))))
+      body: (compound_statement
+        (return_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier))))))
+    (macro_specifier
+      name: (identifier))
+    (header_macro_invocation
+      name: (identifier)
+      arguments: (argument_list
+        (field_expression
+          argument: (identifier)
+          field: (field_identifier))))
+    (declaration
+      type: (primitive_type)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (type_identifier)
+            declarator: (identifier)))))))
+
+================================================================================
+Annotations after function parameters
+================================================================================
+
+int report(const char *format, ...) PRINTF_LIKE(1, 2);
+extern void setup(void) __init;
+void halt(struct task *task) __noreturn __nonnull((1)) COLD FINAL;
+result_t update(struct cache *cache, int size) MUST_CHECK __guarded(&cache->lock), reset(int) COLD;
+EXPORT LIST_OF(entry) entries;
+
+static void finish(struct queue *queue)
+  __must_hold(&queue->lock)
+  __releases(get_owner(queue)->lock)
+{
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          type: (primitive_type)
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (variadic_parameter))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (number_literal)
+          (number_literal)))))
+  (declaration
+    (storage_class_specifier)
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))
+      (macro_specifier
+        name: (identifier))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (pointer_declarator
+            declarator: (identifier))))
+      (macro_specifier
+        name: (identifier))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (parenthesized_expression
+            (number_literal))))
+      (macro_specifier
+        name: (identifier))
+      (macro_specifier
+        name: (identifier))))
+  (declaration
+    type: (type_identifier)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier)))
+      (macro_specifier
+        name: (identifier))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (pointer_expression
+            argument: (field_expression
+              argument: (identifier)
+              field: (field_identifier))))))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))
+      (macro_specifier
+        name: (identifier))))
+  (declaration
+    (macro_specifier
+      name: (identifier))
+    type: (macro_type_specifier
+      name: (identifier)
+      type: (type_descriptor
+        type: (type_identifier)))
+    declarator: (identifier))
+  (function_definition
+    (storage_class_specifier)
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (pointer_declarator
+            declarator: (identifier))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (pointer_expression
+            argument: (field_expression
+              argument: (identifier)
+              field: (field_identifier)))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (field_expression
+            argument: (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)))
+            field: (field_identifier)))))
+    body: (compound_statement)))
+
+================================================================================
+Annotations before the name of an old-style function in a conditional
+================================================================================
+
+int
+#ifdef WEAK_ENTRY
+weak_entry
+#endif
+run (name)
+     const char *name;
+{
+  return start(name);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    (preproc_ifdef
+      name: (identifier)
+      (macro_specifier
+        name: (identifier)))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (identifier)))
+    (declaration
+      (type_qualifier)
+      type: (primitive_type)
+      declarator: (pointer_declarator
+        declarator: (identifier)))
+    body: (compound_statement
+      (return_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)))))))
