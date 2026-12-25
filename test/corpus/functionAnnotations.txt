@@ -1,4 +1,46 @@
 ================================================================================
+Annotations on lines before a function
+================================================================================
+
+_Check_result_
+_Requires_level_(HIGH)
+_Success_(return != 0)
+STATUS start(PORT port)
+{
+  return open_port(port);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (macro_specifier
+    name: (identifier))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)
+      (preproc_arg)
+      (number_literal)))
+  (function_definition
+    type: (type_identifier)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)
+          declarator: (identifier))))
+    body: (compound_statement
+      (return_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)))))))
+
+================================================================================
 Annotations after function parameters
 ================================================================================
 

@@ -7,6 +7,7 @@ typedef struct {
     DirectiveSpan marker;
     int32_t first;
     uint32_t start;
+    uint32_t calls;
     bool words, call, word_ended, multiple_words;
 } HeaderLine;
 
@@ -16,13 +17,26 @@ typedef struct {
     bool previous_marker, after_annotation;
 } HeaderAnnotations;
 
+// Consumes the name of a macro. The names of SAL annotations, such as `_IRQL_requires_same_`, have lower-case letters.
+static bool scan_header_macro_name(TSLexer *lexer, bool *annotation) {
+    *annotation = lexer->lookahead == '_';
+    if (*annotation) lexer->advance(lexer, false);
+    if (lexer->lookahead < 'A' || lexer->lookahead > 'Z') return false;
+    int32_t last = 0;
+    while (*annotation ? preproc_word(lexer->lookahead, true) : macro_case_character(lexer->lookahead)) {
+        last = lexer->lookahead;
+        lexer->advance(lexer, false);
+    }
+    return !*annotation || last == '_';
+}
+
 // Sets `*words` when the scan stops at a character after only words and spaces.
 static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *line, bool *words) {
     *words = preproc_word(lexer->lookahead, false);
-    if (lexer->lookahead < 'A' || lexer->lookahead > 'Z') return false;
     TSLexerPosition start, end;
     lexer->get_position(lexer, &start);
-    do lexer->advance(lexer, false); while (macro_case_character(lexer->lookahead));
+    bool annotation;
+    if (!scan_header_macro_name(lexer, &annotation)) return false;
     lexer->get_position(lexer, &end);
     line->word_ended = directive_horizontal(lexer->lookahead);
     if (!scan_pragma_line_spacing(lexer)) return false;
@@ -34,7 +48,8 @@ static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *li
     if (lexer->lookahead != '(') return false;
     *words = false;
     if (!function_macro_modifier_balanced(lexer, '(', ')', NULL)) return false;
-    directive_spans_push(rows, start.bytes, end.bytes);
+    if (!annotation) directive_spans_push(rows, start.bytes, end.bytes);
+    line->calls++;
     return true;
 }
 
@@ -157,7 +172,8 @@ static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine 
     }
 }
 
-static void record_annotation_line(HeaderAnnotations *run, const HeaderLine *line, bool complete, uint32_t calls) {
+static void record_annotation_line(HeaderAnnotations *run, const HeaderLine *line, bool complete) {
+    uint32_t calls = line->calls;
     if ((complete && !calls) || (run->after_annotation && line->first == '#')) return;
     DirectiveSpans *markers = run->markers;
     if (run->after_annotation && preproc_word(line->first, false)) run->confirmed = markers->count;
@@ -216,7 +232,7 @@ static void collect_table_rows(DirectiveSpans *rows, DirectiveSpans *markers, Si
         uint32_t before = rows->count;
         HeaderLine line = {0};
         bool complete = collect_table_line(rows, lexer, &line, &index, directives);
-        record_annotation_line(&annotations, &line, complete, rows->count - before);
+        record_annotation_line(&annotations, &line, complete);
         if (!complete) {
             rows->count = previous_start = confirmed;
             skip_table_line(lexer, &line, &index);
