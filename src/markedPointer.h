@@ -1,70 +1,99 @@
 #ifndef TREE_SITTER_C_MARKED_POINTER_H_
 #define TREE_SITTER_C_MARKED_POINTER_H_
 
-#include "pragma.h"
+#include "directiveFacts.h"
+#include "functionMacro.h"
 
+// The previous token, as far as it decides whether the next name can mark a pointer.
+typedef enum {
+    MARKER_NONE,
+    MARKER_OPEN,   // After `(`, where a declarator can start, as in `T (CALLBACK *f)(int)`.
+    MARKER_TAG,    // After `struct`, `union` or `enum`.
+    MARKER_TYPED,  // After a type that is certain: a type keyword, a tag name or a `*`.
+} MarkerState;
+
+// Positions of the names that mark a pointer, as `CALLBACK` in `T (CALLBACK *f)(int)` and `__user` in `char __user *p`.
+// The entries after `confirmed` belong to a run of names that no `*` ends yet.
 typedef struct {
-    char text[16];
-    unsigned length;
-    bool lowercase;
-} MarkerWord;
+    uint32_t *items;
+    uint32_t count, capacity, confirmed;
+    MarkerState state;
+} MarkedPointers;
 
-static bool scan_marker_word(TSLexer *lexer, const PragmaTrivia *trivia, MarkerWord *word);
-static bool scan_marker_name(TSLexer *lexer, MarkerWord *word);
-static bool marker_spelling(const MarkerWord *word);
-static bool marker_call_modifier(const MarkerWord *word);
+static bool marker_calling_convention(unsigned categories);
+static bool marker_annotation(const char *word);
+static bool marker_spelling(const char *word);
+static void marked_pointer_punctuation(MarkedPointers *markers, int32_t c);
 
-static const char *const marker_call_modifiers[] = {
-    "__cdecl", "__clrcall", "__stdcall", "__fastcall", "__thiscall", "__vectorcall",
-};
-
-// Whether a marker and `*` follow. A marker is macro-cased (MACRO_CASE_IDENTIFIER in grammar.js) or starts with `__`,
-// other than the calling conventions and `__based` that start an ordinary pointer; one calling convention may follow
-// it, as pointerDeclaratorHead allows.
-static bool marked_pointer_follows(TSLexer *lexer, const PragmaTrivia *trivia) {
-    MarkerWord word;
-    if (!scan_marker_word(lexer, trivia, &word) || !marker_spelling(&word)) return false;
-    if (!scan_marker_word(lexer, trivia, &word)) return false;
-    if (word.length && (!marker_call_modifier(&word) || !scan_marker_word(lexer, trivia, &word) || word.length)) {
-        return false;
-    }
-    return lexer->lookahead == '*';
-}
-
-// Reads the next word after spacing, comments, splices and pragma operators; an empty word stops at another token.
-static bool scan_marker_word(TSLexer *lexer, const PragmaTrivia *trivia, MarkerWord *word) {
-    for (;;) {
-        if (!scan_pragma_spacing_with(lexer, trivia) || !scan_marker_name(lexer, word)) return false;
-        if (strcmp(word->text, pragma_word) != 0) return true;
-        if (!scan_pragma_suffix_end_with(lexer, false, trivia)) return false;
+// `word` is empty for a name that is not ASCII. Either name can be the type in `A B *p`, so there only a known annotation
+// is a marker. Qualifiers and other modifiers can stand on either side of the type.
+static void marked_pointer_name(MarkedPointers *markers, uint32_t position, const char *word, unsigned categories) {
+    MarkerState before = markers->state;
+    if (categories & WORD_TAGGED_TYPE) markers->state = MARKER_TAG;
+    else if (categories & (WORD_TYPE | WORD_SCALAR_TYPE)) markers->state = MARKER_TYPED;
+    else if (categories && before == MARKER_OPEN && !marker_calling_convention(categories)) markers->state = MARKER_NONE;  // `BYTE` in `f(const BYTE *p)` is the type.
+    if (categories & (WORD_TAGGED_TYPE | WORD_TYPE | WORD_SCALAR_TYPE)) markers->count = markers->confirmed;  // A marker follows the type.
+    if (categories) return;
+    bool marker = before != MARKER_TAG && (marker_annotation(word) || (before != MARKER_NONE && marker_spelling(word)));
+    if (before == MARKER_TAG) markers->state = MARKER_TYPED;
+    else if (!marker || before == MARKER_OPEN) markers->state = MARKER_NONE;
+    if (!marker) {
+        markers->count = markers->confirmed;
+    } else if (directive_grow_items((void **)&markers->items, markers->count, &markers->capacity, sizeof(*markers->items))) {
+        markers->items[markers->count++] = position;
     }
 }
 
-static bool scan_marker_name(TSLexer *lexer, MarkerWord *word) {
-    *word = (MarkerWord){0};
-    for (;;) {
-        if (!scan_preproc_splices(lexer)) return false;
-        int32_t c = lexer->lookahead;
-        bool lower = (uint32_t)(c - 'a') < 26;
-        bool digit = (uint32_t)(c - '0') < 10;
-        if (c != '_' && !lower && (uint32_t)(c - 'A') >= 26 && !(digit && word->length)) return true;
-        if (word->length < sizeof word->text - 1) word->text[word->length] = (char)c;
-        word->length++;
-        word->lowercase |= lower;
-        lexer->advance(lexer, false);
-    }
+// `__stdcall` and the like, which a type never follows. `__attribute__` and `alignas` share the category, but take arguments.
+static bool marker_calling_convention(unsigned categories) {
+    return (categories & (WORD_DECLARATION_MODIFIER | WORD_TYPE_QUALIFIER)) == WORD_DECLARATION_MODIFIER;
 }
 
-static bool marker_spelling(const MarkerWord *word) {
-    if (word->length >= 2 && word->text[0] == '_' && word->text[1] == '_') {
-        return !marker_call_modifier(word) && strcmp(word->text, "__based") != 0;
-    }
-    return word->length && !word->lowercase && strcmp(word->text, "NULL") != 0;
+// Words that never name a type.
+static bool marker_annotation(const char *word) {
+    static const char *const annotations[] = {
+        "APIENTRY", "CALLBACK", "CDECL", "CONST", "FAR", "HUGE", "NEAR", "PASCAL", "UNALIGNED", "WINAPI", "__RPC_FAR",
+        "__always_inline", "__always_unused", "__arena", "__bitwise", "__capability", "__cold", "__constant",
+        "__cpuidle", "__deprecated", "__exit", "__far", "__force", "__global", "__huge", "__init", "__initconst",
+        "__initdata", "__iomem", "__kernel", "__local", "__malloc", "__maybe_unused", "__meminit", "__must_check",
+        "__near", "__net_init", "__packed", "__percpu", "__private", "__pure", "__rcu", "__read_mostly", "__ref",
+        "__ro_after_init", "__sched", "__unused", "__used", "__user", "__visible", "__weak",
+    };
+    return function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
 }
 
-static bool marker_call_modifier(const MarkerWord *word) {
-    for (size_t i = 0; i < sizeof marker_call_modifiers / sizeof *marker_call_modifiers; i++) {
-        if (strcmp(word->text, marker_call_modifiers[i]) == 0) return true;
+// Whether `word` is spelled as a macro. SAL annotations, such as `_Out_`, precede the type and end in an underscore.
+static bool marker_spelling(const char *word) {
+    if (word[0] == '_' && word[1] == '_') return true;
+    char last = 0;
+    for (; *word; word++) {
+        if (*word >= 'a' && *word <= 'z') return false;
+        last = *word;
+    }
+    return last && last != '_';
+}
+
+static void marked_pointer_character(MarkedPointers *markers, int32_t c, bool code, bool identifier) {
+    if (!code) markers->count = markers->confirmed;  // A marker is adjacent to its star, without a directive between.
+    else if (!identifier) marked_pointer_punctuation(markers, c);
+}
+
+static void marked_pointer_punctuation(MarkedPointers *markers, int32_t c) {
+    if (c == '*') markers->confirmed = markers->count;
+    else markers->count = markers->confirmed;
+    markers->state = c == '*' ? MARKER_TYPED : c == '(' ? MARKER_OPEN : MARKER_NONE;
+}
+
+static bool marked_pointer_at(const MarkedPointers *markers, TSLexer *lexer) {
+    if (!markers->confirmed) return false;
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    uint32_t low = 0, high = markers->confirmed;
+    while (low < high) {
+        uint32_t mid = low + (high - low) / 2;
+        if (markers->items[mid] == position.bytes) return true;
+        if (markers->items[mid] < position.bytes) low = mid + 1;
+        else high = mid;
     }
     return false;
 }

@@ -2,7 +2,6 @@
 #include "conditionalMacro.h"
 #include "gnuRawString.h"
 #include "emptyDirectives.h"
-#include "markedPointer.h"
 #include "tableRows.h"
 #include "wordMacros.h"
 
@@ -11,6 +10,7 @@ typedef struct {
     DirectiveSpans table_rows, annotation_markers, signature_groups, signature_declarators, braced_signatures;
     WordLists word_lists;
     MacroLines macro_lines;
+    MarkedPointers marked_pointers;
     bool collected_rows, indexed_rows, collected_words, indexed_words;
     MacroProofMemo proof_memo;
     MacroProofMemo declaration_tails[2];
@@ -157,8 +157,6 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
 static bool is_c_space(int32_t c);
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
 static inline bool starts_marked_pointer(int32_t c, const bool *valid_symbols);
-static inline bool only_marked_pointer_starts(int32_t c, const bool *valid_symbols);
-static bool scan_marked_pointer_start(EmptyDirectives *state, TSLexer *lexer);
 
 void *tree_sitter_c_external_scanner_create(void) {
     return calloc(1, sizeof(CScanner));
@@ -170,6 +168,7 @@ void tree_sitter_c_external_scanner_destroy(void *payload) {
     if (!state) return;
     free(scanner->word_lists.items);
     free(scanner->macro_lines.items);
+    free(scanner->marked_pointers.items);
     free(scanner->signature_groups.items);
     free(scanner->braced_signatures.items);
     free(scanner->signature_declarators.items);
@@ -203,7 +202,7 @@ void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffe
 static bool initialize_word_lists(CScanner *scanner, TSLexer *lexer) {
     TSLexerCheckpoint start;
     lexer->get_checkpoint(lexer, &start);
-    if (!scanner->collected_words) collect_word_lists(&scanner->word_lists, &scanner->macro_lines, lexer);
+    if (!scanner->collected_words) collect_word_lists(&scanner->word_lists, &scanner->macro_lines, &scanner->marked_pointers, lexer);
     scanner->indexed_words = scanner->collected_words = true;
     lexer->mark_end_at(lexer, &start);
     lexer->result_symbol = WORD_MACRO_CONTEXT;
@@ -370,7 +369,6 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
         return true;
     }
     int32_t peeked = peek_after_ascii_spaces(lexer);
-    if (only_marked_pointer_starts(peeked, valid_symbols)) return scan_marked_pointer_start(state, lexer);
     if (peeked >= 0 && !active_token_can_start(scanner, peeked, valid_symbols)) return false;
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
@@ -378,6 +376,11 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
 }
 
 static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, const TSLexerCheckpoint *line_end) {
+    if (valid_symbols[MARKED_POINTER_START] && marked_pointer_at(&scanner->marked_pointers, lexer)) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = MARKED_POINTER_START;
+        return true;
+    }
     if (!consumed_backslash && lexer->lookahead == '(') return scan_parenthesis_start(&scanner->word_lists, lexer, valid_symbols);
     if (!consumed_backslash && scan_conditional_signatures_start(scanner, lexer, valid_symbols)) return true;
     if (!consumed_backslash && lexer->lookahead == '#') return scan_hash_directive(scanner_directives(scanner), lexer, valid_symbols, false);
@@ -483,7 +486,7 @@ static bool active_token_can_start(CScanner *scanner, int32_t peeked, const bool
         (any_attribute_valid(valid_symbols) || signature_declarators_valid(scanner, valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
          (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
          (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state)));
-    return ident || ((indexed_name_valid(valid_symbols)) && starts_macro_scan(peeked, false)) || (peeked == '(' && (valid_symbols[SHARED_PARAMETERS_START] || valid_symbols[MACRO_WORDS_OPEN] || valid_symbols[VALUE_GROUP_OPEN])) || (valid_symbols[TABLE_ROW_NAME] && peeked >= 'A' && peeked <= 'Z') || (peeked == '{' && (valid_symbols[LINE_MARKER_BLOCK_START] || valid_symbols[CONDITIONAL_BODY_OPEN])) || (peeked == '#' && empty_directives_has_directives(state)) ||
+    return ident || starts_marked_pointer(peeked, valid_symbols) || ((indexed_name_valid(valid_symbols)) && starts_macro_scan(peeked, false)) || (peeked == '(' && (valid_symbols[SHARED_PARAMETERS_START] || valid_symbols[MACRO_WORDS_OPEN] || valid_symbols[VALUE_GROUP_OPEN])) || (valid_symbols[TABLE_ROW_NAME] && peeked >= 'A' && peeked <= 'Z') || (peeked == '{' && (valid_symbols[LINE_MARKER_BLOCK_START] || valid_symbols[CONDITIONAL_BODY_OPEN])) || (peeked == '#' && empty_directives_has_directives(state)) ||
         (peeked == '[' && valid_symbols[BRACED_MACRO_TYPE_START]);
 }
 
@@ -936,18 +939,4 @@ static EmptyDirectives *scanner_directives(CScanner *scanner) {
 static inline bool starts_marked_pointer(int32_t c, const bool *valid_symbols) {
     // A negative peek stops at a line splice or a non-ASCII unit.
     return valid_symbols[MARKED_POINTER_START] && (c < 0 || c == '_' || c == '/' || c == '\\' || (uint32_t)(c - 'A') < 26);
-}
-
-// The scan consumes the name, so it runs only where no other external token can start with one.
-static inline bool only_marked_pointer_starts(int32_t c, const bool *valid_symbols) {
-    return starts_marked_pointer(c, valid_symbols) && !any_attribute_valid(valid_symbols) &&
-        !valid_symbols[BRACED_MACRO_TYPE_START] && !valid_symbols[TRAILING_OBJECT_DECLARATION_START];
-}
-
-// Emits an empty token before a marker followed by `*`, as `CALLBACK` in `T (CALLBACK *f)(int)`, so a name after `(`
-// lexes as an ordinary identifier wherever it is not such a marker.
-static bool scan_marked_pointer_start(EmptyDirectives *state, TSLexer *lexer) {
-    lexer->mark_end(lexer);
-    lexer->result_symbol = MARKED_POINTER_START;
-    return marked_pointer_follows(lexer, &(PragmaTrivia){empty_directives_skip, state});
 }

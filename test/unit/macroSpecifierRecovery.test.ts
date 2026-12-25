@@ -1909,7 +1909,8 @@ test('keeps guarded annotations on unnamed parameters', async () => {
           const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
           expect(parameter?.childForFieldName('type')?.text).toBe(type);
           const declarator = parameter?.childForFieldName('declarator');
-          expect(declarator?.text).toBe(tail.trim() || undefined);
+          // Either name can be the type in `WORD OPT *`.
+          expect(declarator?.text).toBe(type !== 'WORD' && tail === ' *' ? 'OPT *' : tail.trim() || undefined);
           if (declarator) expect(declarator.type.startsWith('abstract_')).toBe(true);
         } finally {
           tree.delete();
@@ -1933,7 +1934,9 @@ test('retains a qualifier group between parameter annotations', async () => {
         expect(tree.rootNode.hasError).toBe(false);
         const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
         expect(parameter?.childForFieldName('type')?.text).toBe('int');
-        expect(parameter?.childForFieldName('declarator')?.text).toBe(tail.trim() || undefined);
+        expect(parameter?.childForFieldName('declarator')?.text).toBe(
+          tail === ' *' ? 'OPT *' : tail.trim() || undefined
+        );
         expect(parameter?.descendantsOfType('preproc_parameter_group')).toHaveLength(1);
       } finally {
         tree.delete();
@@ -1956,7 +1959,9 @@ test('retains a known annotation inside a conditional parameter qualifier', asyn
         expect(tree.rootNode.hasError).toBe(false);
         const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
         expect(parameter?.childForFieldName('type')?.text).toBe('int');
-        expect(parameter?.childForFieldName('declarator')?.text).toBe(tail.trim() || undefined);
+        expect(parameter?.childForFieldName('declarator')?.text).toBe(
+          tail === ' *' ? 'OPT *' : tail.trim() || undefined
+        );
         const group = parameter?.descendantsOfType('preproc_parameter_group')[0];
         expect(group?.descendantsOfType('macro_specifier')[0]?.text).toBe('OPT');
       } finally {
@@ -2465,7 +2470,7 @@ test('retains a tagged pointer parameter after an annotation', async () => {
     expect(tree.rootNode.hasError).toBe(false);
     const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
     expect(parameter?.childForFieldName('type')?.text).toBe('struct S');
-    expect(parameter?.childForFieldName('declarator')?.text).toBe('*value');
+    expect(parameter?.childForFieldName('declarator')?.text).toBe('__user *value');
   } finally {
     tree.delete();
     parser.delete();

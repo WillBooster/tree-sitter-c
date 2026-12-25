@@ -2,6 +2,7 @@
 #define TREE_SITTER_C_WORD_MACROS_H_
 
 #include "macroLines.h"
+#include "markedPointer.h"
 
 typedef enum { WORD_LIST_NONE, WORD_LIST_HEADER, WORD_LIST_TYPE, WORD_LIST_VALUE, WORD_LIST_EXPRESSION, WORD_LIST_PARAMETERS, WORD_LIST_WRAPPED_NAME } WordListKind;
 
@@ -36,16 +37,17 @@ typedef struct {
 } WordCursor;
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c);
-static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, TSLexer *lexer);
-static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups);
+static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, MarkedPointers *markers, TSLexer *lexer);
+static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, MarkedPointers *markers);
+static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name);
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named);
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor);
 static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor);
 static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry);
 
-static void collect_word_lists(WordLists *lists, MacroLines *lines, TSLexer *lexer) {
+static void collect_word_lists(WordLists *lists, MacroLines *lines, MarkedPointers *markers, TSLexer *lexer) {
     WordGroups groups = {0};
-    bool ok = collect_word_groups(lists, &groups, lines, lexer);
+    bool ok = collect_word_groups(lists, &groups, lines, markers, lexer);
     free(groups.items);
     if (!ok) lists->count = 0;
     for (uint32_t i = 0; i < lists->count; i++) {
@@ -69,7 +71,7 @@ static void classify_closed_group(WordLists *lists, WordCursor *cursor, int32_t 
     cursor->pending = 0;
 }
 
-static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, TSLexer *lexer) {
+static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, MarkedPointers *markers, TSLexer *lexer) {
     WordCursor cursor = {.line.newline = true, .line.phase = MACRO_PHASE_START};
     while (!pragma_eof(lexer)) {
         int32_t c = lexer->lookahead;
@@ -80,7 +82,8 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         bool identifier = preproc_word(c, false);
         bool code = macro_line_token(lines, &cursor.line, c);
         classify_closed_group(lists, &cursor, c, identifier);
-        if (identifier) word_list_identifier(lexer, &cursor, groups);
+        marked_pointer_character(markers, c, code, identifier);
+        if (identifier) word_list_identifier(lexer, &cursor, groups, markers);
         else if (!word_list_punctuation(lists, groups, &cursor, lexer, c)) return false;
         if (code && identifier) macro_line_word(&cursor.line, lexer, cursor.role, cursor.opening);
         else if (code) macro_line_punctuation(lines, &cursor.line, lexer, c);
@@ -154,13 +157,16 @@ static MacroWordRole macro_keyword_role(const char *word) {
     return !strcmp(word, "else") || !strcmp(word, "do") ? MACRO_WORD_PREFIX : MACRO_WORD_ORDINARY;
 }
 
-static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups) {
+static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, MarkedPointers *markers) {
     TSLexerPosition start;
     lexer->get_position(lexer, &start);
     cursor->name = start.bytes;
     char word[64] = {0};
     MacroName spelling = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     scan_macro_name_from(lexer, &spelling, false);
+    const char *ascii = spelling.ascii ? word : "";
+    unsigned categories = macro_keyword_categories(ascii);
+    if (!cursor->line.directive) marked_pointer_name(markers, start.bytes, ascii, categories);
     cursor->token = (MacroArgumentWord){0};
     if (spelling.ascii && spelling.length <= 3) {
         for (unsigned i = 0; i < spelling.length; i++) advance_macro_argument_word(&cursor->token, word[i]);
@@ -168,17 +174,20 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     bool previous_name = cursor->named;
     cursor->macro_name = previous_name && spelling.ascii && macro_case_name(word);
     cursor->word = true;
-    cursor->named = !spelling.ascii || !function_macro_keyword(word);
+    cursor->named = !(categories & WORD_KEYWORD);
     cursor->role = !cursor->named ? macro_keyword_role(word) : spelling.ascii && macro_statement_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
     cursor->opening = spelling.ascii && macro_opening_name(word);
-    if (groups->count) {
-        WordGroup *group = &groups->items[groups->count - 1];
-        group->grouped_expression = false;
-        group->words++;
-        group->identifiers += cursor->named;
-        group->keyword |= !cursor->named;
-        group->adjacent_names |= previous_name && cursor->named;
-    }
+    if (groups->count) word_group_word(&groups->items[groups->count - 1], ascii, cursor->named, previous_name);
+}
+
+static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name) {
+    group->grouped_expression = false;
+    // Annotations that open a group belong to a declarator, as in `BOOL (FAR WINAPI *f)(int)`.
+    if (!group->words && named && (marker_annotation(word) || !strncmp(word, "__", 2))) return;
+    group->words++;
+    group->identifiers += named;
+    group->keyword |= !named;
+    group->adjacent_names |= previous_name && named;
 }
 
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named) {

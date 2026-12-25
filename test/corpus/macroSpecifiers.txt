@@ -622,9 +622,9 @@ int following(void) { return 0; }
         (parameter_declaration
           type: (primitive_type)
           declarator: (pointer_declarator
-            (macro_specifier
-              name: (identifier))
             declarator: (pointer_declarator
+              (macro_specifier
+                name: (identifier))
               (call_expression
                 function: (identifier)
                 arguments: (argument_list
@@ -755,17 +755,17 @@ long copy(const char __user *buf);
     (field_declaration_list
       (field_declaration
         (primitive_type)
-        (macro_specifier
-          (identifier))
         (pointer_declarator
+          (macro_specifier
+            (identifier))
           (field_identifier))
         (pointer_declarator
           (field_identifier)))
       (field_declaration
         (sized_type_specifier)
-        (macro_specifier
-          (identifier))
         (pointer_declarator
+          (macro_specifier
+            (identifier))
           (field_identifier)))
       (field_declaration
         (primitive_type)
@@ -793,10 +793,10 @@ long copy(const char __user *buf);
             (attribute
               (identifier)))))
       (field_declaration
-        (macro_specifier
-          (identifier))
         (type_identifier)
         (pointer_declarator
+          (macro_specifier
+            (identifier))
           (field_identifier)))))
   (declaration
     (sized_type_specifier)
@@ -806,7 +806,442 @@ long copy(const char __user *buf);
         (parameter_declaration
           (type_qualifier)
           (primitive_type)
+          (pointer_declarator
+            (macro_specifier
+              (identifier))
+            (identifier)))))))
+
+================================================================================
+Markers between a type and the star of a pointer
+================================================================================
+
+struct entry {
+  char __shared *text;
+  struct node __guarded __shared *next;
+  unsigned char FAR *bytes;
+  unsigned __int64 *total;
+  struct __interval __shared *timeout;
+  const char __shared *const __shared *names;
+};
+int copy(void __shared *to, const char __shared *, unsigned FAR *size);
+API HANDLE *open_all(void);
+static __shared __u32 *counters(void);
+static noinline FILE *stream(void);
+code const FAR *codes;
+int (FAR WINAPI *release)(void);
+BOOL (FAR WINAPI *flush)(int);
+void send(CONST BYTE *data, __in const GUID *id, __unused FILE *log);
+struct { int kind; } __percpu *state;
+REMOVED_IN_3 KEY *key_new(void);
+HIDDEN __KeyStore *store_new(void);
+static INLINE __m128i *lanes(void);
+char __user const *(FAR const *lines)[2];
+void load(void) { BOOL (WINAPI *compare)(HWND) = 0; }
+void scan(void) { for (const CHAR *c = text; *c; c++) {} }
+struct table { HRESULT (__stdcall __RPC_FAR *release)(int); };
+void fill(register WCHAR *c);
+void send(void) { WCHAR __RPC_FAR *text; }
+EXPORT CONST char *title(void);
+struct { int size; } __packed *header;
+MAKE_ENTRY(change, int, limit, struct node __shared *, node) {
+  limit = 1;
+}
+int run(void) {
+  struct node __shared *node = (struct node __shared *)find();
+  area = WIDTH * height;
+  return copy((void __shared *)area, sizeof(char FAR *));
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (pointer_declarator
           (macro_specifier
             (identifier))
+          (field_identifier)))
+      (field_declaration
+        (struct_specifier
+          (type_identifier))
+        (pointer_declarator
+          (macro_specifier
+            (identifier))
+          (macro_specifier
+            (identifier))
+          (field_identifier)))
+      (field_declaration
+        (sized_type_specifier
+          (primitive_type))
+        (pointer_declarator
+          (macro_specifier
+            (identifier))
+          (field_identifier)))
+      (field_declaration
+        (sized_type_specifier
+          (primitive_type))
+        (pointer_declarator
+          (field_identifier)))
+      (field_declaration
+        (struct_specifier
+          (type_identifier))
+        (pointer_declarator
+          (macro_specifier
+            (identifier))
+          (field_identifier)))
+      (field_declaration
+        (type_qualifier)
+        (primitive_type)
+        (pointer_declarator
+          (macro_specifier
+            (identifier))
+          (type_qualifier)
           (pointer_declarator
-            (identifier)))))))
+            (macro_specifier
+              (identifier))
+            (field_identifier))))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (macro_specifier
+              (identifier))
+            (identifier)))
+        (parameter_declaration
+          (type_qualifier)
+          (primitive_type)
+          (abstract_pointer_declarator
+            (macro_specifier
+              (identifier))))
+        (parameter_declaration
+          (sized_type_specifier)
+          (pointer_declarator
+            (macro_specifier
+              (identifier))
+            (identifier))))))
+  (declaration
+    (macro_specifier
+      (identifier))
+    (type_identifier)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type))))))
+  (declaration
+    (storage_class_specifier)
+    (macro_specifier
+      (identifier))
+    (type_identifier)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type))))))
+  (declaration
+    (storage_class_specifier)
+    (macro_specifier
+      (identifier))
+    (type_identifier)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type))))))
+  (declaration
+    (type_identifier)
+    (type_qualifier)
+    (pointer_declarator
+      (macro_specifier
+        (identifier))
+      (identifier)))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (parenthesized_declarator
+        (pointer_declarator
+          (macro_specifier
+            (identifier))
+          (macro_specifier
+            (identifier))
+          (identifier)))
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)))))
+  (declaration
+    (type_identifier)
+    (function_declarator
+      (parenthesized_declarator
+        (pointer_declarator
+          (macro_specifier
+            (identifier))
+          (macro_specifier
+            (identifier))
+          (identifier)))
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (macro_specifier
+            (identifier))
+          (type_identifier)
+          (pointer_declarator
+            (identifier)))
+        (parameter_declaration
+          (macro_specifier
+            (identifier))
+          (type_qualifier)
+          (type_identifier)
+          (pointer_declarator
+            (identifier)))
+        (parameter_declaration
+          (macro_specifier
+            (identifier))
+          (type_identifier)
+          (pointer_declarator
+            (identifier))))))
+  (declaration
+    (struct_specifier
+      (field_declaration_list
+        (field_declaration
+          (primitive_type)
+          (field_identifier))))
+    (pointer_declarator
+      (macro_specifier
+        (identifier))
+      (identifier)))
+  (declaration
+    (macro_specifier
+      (identifier))
+    (type_identifier)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type))))))
+  (declaration
+    (macro_specifier
+      (identifier))
+    (type_identifier)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type))))))
+  (declaration
+    (storage_class_specifier)
+    (macro_specifier
+      (identifier))
+    (type_identifier)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type))))))
+  (declaration
+    (primitive_type)
+    (pointer_declarator
+      (macro_specifier
+        (identifier))
+      (type_qualifier)
+      (array_declarator
+        (parenthesized_declarator
+          (pointer_declarator
+            (macro_specifier
+              (identifier))
+            (type_qualifier)
+            (identifier)))
+        (number_literal))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (function_declarator
+            (parenthesized_declarator
+              (pointer_declarator
+                (macro_specifier
+                  (identifier))
+                (identifier)))
+            (parameter_list
+              (parameter_declaration
+                (type_identifier))))
+          (number_literal)))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement
+      (for_statement
+        (declaration
+          (type_qualifier)
+          (type_identifier)
+          (init_declarator
+            (pointer_declarator
+              (identifier))
+            (identifier)))
+        (pointer_expression
+          (identifier))
+        (update_expression
+          (identifier))
+        (compound_statement))))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (type_identifier)
+        (function_declarator
+          (parenthesized_declarator
+            (ms_call_modifier)
+            (pointer_declarator
+              (macro_specifier
+                (identifier))
+              (field_identifier)))
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)))))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (storage_class_specifier)
+          (type_identifier)
+          (pointer_declarator
+            (identifier))))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement
+      (declaration
+        (type_identifier)
+        (pointer_declarator
+          (macro_specifier
+            (identifier))
+          (identifier)))))
+  (declaration
+    (macro_specifier
+      (identifier))
+    (macro_specifier
+      (identifier))
+    (primitive_type)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type))))))
+  (declaration
+    (struct_specifier
+      (field_declaration_list
+        (field_declaration
+          (primitive_type)
+          (field_identifier))))
+    (pointer_declarator
+      (macro_specifier
+        (identifier))
+      (identifier)))
+  (function_definition
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier))
+        (parameter_declaration
+          (primitive_type))
+        (parameter_declaration
+          (type_identifier))
+        (parameter_declaration
+          (struct_specifier
+            (type_identifier))
+          (abstract_pointer_declarator
+            (macro_specifier
+              (identifier))))
+        (parameter_declaration
+          (type_identifier))))
+    (compound_statement
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (number_literal)))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement
+      (declaration
+        (struct_specifier
+          (type_identifier))
+        (init_declarator
+          (pointer_declarator
+            (macro_specifier
+              (identifier))
+            (identifier))
+          (cast_expression
+            (type_descriptor
+              (struct_specifier
+                (type_identifier))
+              (abstract_pointer_declarator
+                (macro_specifier
+                  (identifier))))
+            (call_expression
+              (identifier)
+              (argument_list)))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (binary_expression
+            (identifier)
+            (identifier))))
+      (return_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (cast_expression
+              (type_descriptor
+                (primitive_type)
+                (abstract_pointer_declarator
+                  (macro_specifier
+                    (identifier))))
+              (identifier))
+            (sizeof_expression
+              (type_descriptor
+                (primitive_type)
+                (abstract_pointer_declarator
+                  (macro_specifier
+                    (identifier)))))))))))
