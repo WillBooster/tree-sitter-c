@@ -367,6 +367,9 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_function_declaration_declarator'), sym('_initialized_function_declarator')],
+        [$.function_declarator, $._function_declaration_declarator],
+        [$._literal_attribute_tail, $._object_annotation_call],
         [sym('_wrapped_function_name'), sym('_declarator')],
         [sym('_joined_suffix_callee'), sym('_visible_annotation_name'), sym('_declarator')],
         [sym('_exported_function'), sym('_declarator')],
@@ -1341,10 +1344,8 @@ module.exports = Object.assign(
           $.type_specifier,
           $.macro_specifier,
         ],
-        [$._literal_attribute_tail, $.preproc_call_expression, $._object_annotation_call],
         [$._visible_return_name, $._type_name_specifier, $.expression, $._macro_type_name],
         [$._nested_return_operand, $.argument_list],
-        [$._literal_attribute_tail, $.preproc_call_expression],
         [
           $._visible_return_name,
           $._header_token_group,
@@ -1962,10 +1963,6 @@ module.exports = Object.assign(
         [$._declaration_declarator, $._value_initializer_name],
         [$._old_style_pointer_declarator],
         [sym('_function_declarator_with_directives'), sym('_ordinary_item')],
-        [sym('preproc_argument_list'), sym('_string')],
-        [sym('_preproc_expression'), sym('_type_name_specifier'), sym('expression')],
-        [sym('_preproc_expression'), sym('expression')],
-        [sym('preproc_argument_list'), sym('_macro_attribute_argument_list')],
         [
           sym('_statement_declaration_modifiers'),
           sym('_statement_empty_declaration'),
@@ -2233,6 +2230,7 @@ module.exports = Object.assign(
         sym('_gnu_suffix_start'),
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
+        sym('_function_suffix_start'),
         sym('_old_style_declarations_start'),
         sym('_typed_old_style_declarations_start'),
         sym('_old_style_body_semicolon'),
@@ -3381,7 +3379,10 @@ module.exports = Object.assign(
           ),
 
         _conditional_function_definition: ($) =>
-          functionDefinitionRule($, sym('_conditional_function_specifiers'), false),
+          choice(
+            functionDefinitionRule($, sym('_conditional_function_specifiers'), false),
+            functionDefinitionRule($, sym('_conditional_function_specifiers'), true)
+          ),
         _conditional_function_specifiers: ($) =>
           seq(
             $._declaration_specifiers,
@@ -4420,20 +4421,9 @@ module.exports = Object.assign(
         _shared_signature_declarator: ($) =>
           functionDeclarator($, alias(sym('_shared_signature_parameters'), $.parameter_list), true),
 
-        _function_declaration_declarator: ($) => {
-          const parameters = field('parameters', $.parameter_list);
-          return prec.right(
-            1,
-            choice(
-              seq(field('declarator', $._declarator), parameters, optional(sym('_gnu_declarator_suffix'))),
-              seq(
-                field('declarator', alias(sym('_suffix_pointer_group'), $.parenthesized_declarator)),
-                parameters,
-                sym('_structural_gnu_suffix')
-              )
-            )
-          );
-        },
+        _function_declaration_declarator: ($) =>
+          choice(functionDeclarationDeclaratorRule($), annotatedFunctionDeclarationRule($)),
+        _initialized_function_declarator: ($) => functionDeclarationDeclaratorRule($),
         // `BOOL (WINAPI *f)(HWND) = 0, (*g)(HWND);` declares `f` and `g`, because no call can be assigned.
         _initialized_function_pointer: ($) =>
           prec.dynamic(
@@ -4510,7 +4500,7 @@ module.exports = Object.assign(
             'declarator',
             choice(
               alias($._initialized_declarator, $._declarator),
-              alias($._function_declaration_declarator, $.function_declarator),
+              alias($._initialized_function_declarator, $.function_declarator),
               alias(sym('_initialized_function_pointer'), $.function_declarator),
               alias(sym('_gnu_attributed_declarator'), $.attributed_declarator)
             )
@@ -5999,7 +5989,7 @@ function headerItem($, statement) {
   );
 }
 
-/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_declarator' | 'gnu_asm_expression' | 'attribute_specifier' | '_evidenced_attribute_suffix' | '_function_macro_specifier' | 'macro_specifier' | 'preproc_call_expression' | 'call_expression'>} $
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_declarator' | 'gnu_asm_expression' | 'attribute_specifier' | '_evidenced_attribute_suffix' | '_function_macro_specifier' | 'macro_specifier' | '_object_annotation_call' | 'call_expression'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} parameters */
 function functionDeclarator($, parameters, shared = false) {
   return prec.right(
@@ -6013,12 +6003,57 @@ function functionDeclarator($, parameters, shared = false) {
         choice(
           $.attribute_specifier,
           alias($._evidenced_attribute_suffix, $.attribute_specifier),
-          alias($._function_macro_specifier, $.macro_specifier),
-          alias($.preproc_call_expression, $.call_expression)
+          functionAnnotationName($),
+          functionAnnotationCall($)
         )
       )
     )
   );
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'parameter_list' | '_declarator' | 'parenthesized_declarator'>} $ */
+function functionDeclarationDeclaratorRule($) {
+  const parameters = field('parameters', $.parameter_list);
+  return prec.right(
+    1,
+    choice(
+      seq(field('declarator', $._declarator), parameters, optional(sym('_gnu_declarator_suffix'))),
+      seq(
+        field('declarator', alias(sym('_suffix_pointer_group'), $.parenthesized_declarator)),
+        parameters,
+        sym('_structural_gnu_suffix')
+      )
+    )
+  );
+}
+
+/**
+ * The scanner marks only runs of annotations that end a declaration. Otherwise, error recovery would read a function body
+ * after a broken header as annotations.
+ *
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'parameter_list' | '_declarator' | '_function_macro_specifier' | 'macro_specifier' | '_object_annotation_call' | 'call_expression'>} $
+ */
+function annotatedFunctionDeclarationRule($) {
+  return prec.right(
+    seq(
+      field('declarator', $._declarator),
+      field('parameters', $.parameter_list),
+      sym('_function_suffix_start'),
+      // `API LIST(x) name;` declares an object, so any other complete reading wins.
+      prec.dynamic(-100, repeat1(choice(functionAnnotationName($), functionAnnotationCall($))))
+    )
+  );
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_function_macro_specifier' | 'macro_specifier'>} $ */
+function functionAnnotationName($) {
+  return alias($._function_macro_specifier, $.macro_specifier);
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_object_annotation_call' | 'call_expression'>} $ */
+function functionAnnotationCall($) {
+  // `MARK TYPE(int) ATTR(1) name = 0;` declares an object.
+  return prec.dynamic(-10, alias($._object_annotation_call, $.call_expression));
 }
 
 /** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_conditional_parameters' | '_nonconditional_directive' | 'compound_statement'>} $ */
