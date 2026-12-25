@@ -93,6 +93,8 @@ static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t pos
     annotation_run_add(&trailing->run, position, trailing->annotated);
     if (trailing->annotated && before == TRAILING_NAME) trailing->state = TRAILING_ANNOTATED;
     if (trailing->state >= TRAILING_ANNOTATED) return;
+    // `struct s {} __packed __aligned(4);` declares no name.
+    if (before == TRAILING_BRACE && marker_annotation(word)) return;
     // On the next line, a call is more likely a statement after a missing `;`.
     if (before == TRAILING_NAME && !trailing->line_start) trailing->call = position;
     trailing->name_rank = rank;

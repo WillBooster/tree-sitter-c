@@ -58,8 +58,8 @@ static bool marker_annotation(const char *word) {
         "__always_inline", "__always_unused", "__arena", "__bitwise", "__capability", "__cold", "__constant",
         "__cpuidle", "__deprecated", "__exit", "__far", "__force", "__global", "__huge", "__init", "__initconst",
         "__initdata", "__iomem", "__kernel", "__local", "__malloc", "__maybe_unused", "__meminit", "__must_check",
-        "__near", "__net_init", "__packed", "__percpu", "__private", "__pure", "__rcu", "__read_mostly", "__ref",
-        "__ro_after_init", "__sched", "__unused", "__used", "__user", "__visible", "__weak",
+        "__near", "__net_init", "__packed", "__percpu", "__private", "__pure", "__randomize_layout", "__rcu",
+        "__read_mostly", "__ref", "__ro_after_init", "__sched", "__unused", "__used", "__user", "__visible", "__weak",
     };
     return function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
 }
