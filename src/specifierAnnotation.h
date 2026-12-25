@@ -41,6 +41,7 @@ static bool sal_annotation(const char *word);
 static bool specifier_annotation_continued(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories);
 static bool specifier_annotation_pending(const SpecifierAnnotations *specifiers);
 static void specifier_annotation_tag(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories);
+static bool specifier_annotation_layout(const char *word);
 static bool specifier_annotation_attribute(const char *word);
 static void specifier_annotation_argument(SpecifierAnnotations *specifiers, unsigned categories);
 static void specifier_annotation_parameters(SpecifierAnnotations *specifiers);
@@ -61,7 +62,9 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
     specifier_annotation_parameter_type(specifiers);
     bool leading = specifiers->state == SPECIFIER_KNOWN && !specifiers->typed && !known && !categories;
     bool pending = specifier_annotation_pending(specifiers);
-    if (pending && categories) annotation_run_drop(&specifiers->run);
+    // The grammar takes an unmarked macro before `typedef`, as in `__packed typedef struct { int a; } s;`.
+    bool definition = strcmp(word, "typedef") == 0 || strcmp(word, "__extension__") == 0;
+    if (definition || (pending && categories)) annotation_run_drop(&specifiers->run);
     else if (!leading && !(pending && known)) specifier_annotation_settle(specifiers);
     specifiers->closing = known && specifiers->closing ? specifiers->closing + 1 : 0;
     if (known || (sal && (specifiers->typed || specifiers->parameter))) {
@@ -96,7 +99,7 @@ static bool specifier_annotation_pending(const SpecifierAnnotations *specifiers)
 // A tag shows that the words between it and `struct`, `union` or `enum` annotate it.
 static void specifier_annotation_tag(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories) {
     if (specifier_annotation_attribute(word)) return;
-    if (specifier_annotation(word)) {
+    if (specifier_annotation_layout(word)) {
         annotation_run_add(&specifiers->run, position, true);
         specifiers->state = SPECIFIER_TAG_ANNOTATED;
         return;
@@ -105,6 +108,15 @@ static void specifier_annotation_tag(SpecifierAnnotations *specifiers, uint32_t 
     annotation_run_drop(&specifiers->run);
     specifiers->state = SPECIFIER_NONE;
     specifiers->typed = true;
+}
+
+// Other annotations also occur as tags, as in `struct __cleanup { ... }`.
+static bool specifier_annotation_layout(const char *word) {
+    static const char *const annotations[] = {
+        "____cacheline_aligned", "____cacheline_aligned_in_smp", "____cacheline_internodealigned_in_smp", "__aligned",
+        "__cacheline_aligned", "__cacheline_aligned_in_smp", "__packed", "__randomize_layout", "_packed_",
+    };
+    return function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
 }
 
 static bool specifier_annotation_attribute(const char *word) {

@@ -1707,6 +1707,10 @@ __packed struct reply { int id; };
 __aligned(8) union { int a; };
 struct { int a; } __packed __aligned(4);
 struct { int a; } __packed __aligned(4) *p;
+struct __cleanup { int a; } handler;
+struct __private data;
+__packed typedef struct { int a; } packed_t;
+__used __extension__ typedef int number_t;
 
 --------------------------------------------------------------------------------
 
@@ -1777,7 +1781,33 @@ struct { int a; } __packed __aligned(4) *p;
       (argument_list
         (number_literal)))
     (pointer_declarator
-      (identifier))))
+      (identifier)))
+  (declaration
+    (struct_specifier
+      (type_identifier)
+      (field_declaration_list
+        (field_declaration
+          (primitive_type)
+          (field_identifier))))
+    (identifier))
+  (declaration
+    (struct_specifier
+      (type_identifier))
+    (identifier))
+  (type_definition
+    (macro_specifier
+      (identifier))
+    (struct_specifier
+      (field_declaration_list
+        (field_declaration
+          (primitive_type)
+          (field_identifier))))
+    (type_identifier))
+  (type_definition
+    (macro_specifier
+      (identifier))
+    (primitive_type)
+    (type_identifier)))
 
 ================================================================================
 Functions named like an annotation with arguments
