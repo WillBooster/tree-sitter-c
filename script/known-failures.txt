@@ -97,7 +97,6 @@ examples/linux/kernel/crash_core.c
 examples/linux/kernel/debug/debug_core.c
 examples/linux/kernel/dma/coherent.c
 examples/linux/kernel/dma/debug.c
-examples/linux/kernel/exit.c
 examples/linux/kernel/freezer.c
 examples/linux/kernel/iomem.c
 examples/linux/kernel/irq/autoprobe.c
@@ -198,7 +197,6 @@ examples/linux/mm/shrinker.c
 examples/linux/mm/slab.h
 examples/linux/mm/slub.c
 examples/linux/mm/sparse-vmemmap.c
-examples/linux/mm/userfaultfd.c
 examples/linux/mm/vmalloc.c
 examples/linux/mm/vmstat.c
 examples/linux/net/core/sock.c
@@ -239,18 +237,12 @@ examples/windows-driver-samples/general/cancel/startio/cancel.c
 examples/windows-driver-samples/general/cancel/startio/cancel.h
 examples/windows-driver-samples/general/cancel/sys/cancel.c
 examples/windows-driver-samples/general/cancel/sys/cancel.h
-examples/windows-driver-samples/general/ioctl/kmdf/exe/testapp.c
-examples/windows-driver-samples/general/pcidrv/kmdf/HW/isrdpc.c
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_init.c
-examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_pm.c
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_req.c
-examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_send.c
 examples/windows-driver-samples/general/pcidrv/test/myping.c
 examples/windows-driver-samples/general/registry/regfltr/sys/capture.c
 examples/windows-driver-samples/network/wsk/echosrv/wsksmple.c
 examples/windows-driver-samples/serial/serenum/pnp.c
-examples/windows-driver-samples/serial/serial/isr.c
-examples/windows-driver-samples/serial/serial/write.c
 examples/windows-driver-samples/usb/usbview/codeanalysis.h
 examples/windows-driver-samples/usb/usbview/uvcview.c
 examples/windows-driver-samples/usb/usbview/vndrlist.h

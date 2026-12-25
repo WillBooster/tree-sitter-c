@@ -5084,7 +5084,16 @@ module.exports = Object.assign(
           seq('while', field('condition', $.parenthesized_expression), field('body', $._single_statement)),
 
         do_statement: ($) =>
-          seq('do', field('body', $._single_statement), 'while', field('condition', $.parenthesized_expression), ';'),
+          seq(
+            'do',
+            field('body', $._single_statement),
+            choice(
+              seq('while', field('condition', $.parenthesized_expression)),
+              // A macro such as `while_each_thread(g, t)` can supply `while` and the condition.
+              field('macro', alias($._object_annotation_call, $.call_expression))
+            ),
+            ';'
+          ),
 
         for_statement: ($) => seq('for', sym('_role_for_header'), field('body', $._single_statement)),
         _role_for_header: ($) => seq('(', $._for_statement_body, ')'),

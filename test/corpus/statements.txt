@@ -1882,3 +1882,55 @@ void run(void)
           parameters: (parameter_list
             (parameter_declaration
               type: (type_identifier))))))))
+
+================================================================================
+A macro in place of while in a do statement
+================================================================================
+
+void signal_all(struct pid *pid)
+{
+  do {
+    signal(task);
+  } while_each_task(pid, TYPE_GROUP, task);
+  do
+    signal(task);
+  WHILE (FALSE);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (pointer_declarator
+            declarator: (identifier)))))
+    body: (compound_statement
+      (do_statement
+        body: (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)))))
+        macro: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (identifier)
+            (identifier))))
+      (do_statement
+        body: (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier))))
+        macro: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)))))))
