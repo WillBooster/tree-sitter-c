@@ -37,15 +37,15 @@ typedef struct {
 } WordCursor;
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c);
-static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, MarkedPointers *markers, TSLexer *lexer);
-static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, MarkedPointers *markers);
+static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, MarkedNames *markers, TSLexer *lexer);
+static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, MarkedNames *markers);
 static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name);
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named);
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor);
 static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor);
 static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry);
 
-static void collect_word_lists(WordLists *lists, MacroLines *lines, MarkedPointers *markers, TSLexer *lexer) {
+static void collect_word_lists(WordLists *lists, MacroLines *lines, MarkedNames *markers, TSLexer *lexer) {
     WordGroups groups = {0};
     bool ok = collect_word_groups(lists, &groups, lines, markers, lexer);
     free(groups.items);
@@ -71,7 +71,7 @@ static void classify_closed_group(WordLists *lists, WordCursor *cursor, int32_t 
     cursor->pending = 0;
 }
 
-static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, MarkedPointers *markers, TSLexer *lexer) {
+static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, MarkedNames *markers, TSLexer *lexer) {
     WordCursor cursor = {.line.newline = true, .line.phase = MACRO_PHASE_START};
     while (!pragma_eof(lexer)) {
         int32_t c = lexer->lookahead;
@@ -157,7 +157,7 @@ static MacroWordRole macro_keyword_role(const char *word) {
     return !strcmp(word, "else") || !strcmp(word, "do") ? MACRO_WORD_PREFIX : MACRO_WORD_ORDINARY;
 }
 
-static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, MarkedPointers *markers) {
+static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, MarkedNames *markers) {
     TSLexerPosition start;
     lexer->get_position(lexer, &start);
     cursor->name = start.bytes;

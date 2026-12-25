@@ -10,7 +10,7 @@ typedef struct {
     DirectiveSpans table_rows, annotation_markers, signature_groups, signature_declarators, braced_signatures;
     WordLists word_lists;
     MacroLines macro_lines;
-    MarkedPointers marked_pointers;
+    MarkedNames marked_names;
     bool collected_rows, indexed_rows, collected_words, indexed_words;
     MacroProofMemo proof_memo;
     MacroProofMemo declaration_tails[2];
@@ -58,6 +58,7 @@ enum TokenType {
     GNU_SUFFIX_START,
     STRUCTURAL_GNU_SUFFIX_START,
     MARKED_POINTER_START,
+    FUNCTION_SUFFIX_START,
     OLD_STYLE_DECLARATIONS_START,
     TYPED_OLD_STYLE_DECLARATIONS_START,
     OLD_STYLE_BODY_SEMICOLON,
@@ -156,7 +157,8 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool is_c_space(int32_t c);
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
-static inline bool starts_marked_pointer(int32_t c, const bool *valid_symbols);
+static inline bool starts_name_mark(int32_t c, const bool *valid_symbols);
+static bool scan_name_mark(const MarkedNames *markers, TSLexer *lexer, const bool *valid_symbols);
 
 void *tree_sitter_c_external_scanner_create(void) {
     return calloc(1, sizeof(CScanner));
@@ -168,7 +170,8 @@ void tree_sitter_c_external_scanner_destroy(void *payload) {
     if (!state) return;
     free(scanner->word_lists.items);
     free(scanner->macro_lines.items);
-    free(scanner->marked_pointers.items);
+    free(scanner->marked_names.pointers.items);
+    free(scanner->marked_names.suffix.starts.items);
     free(scanner->signature_groups.items);
     free(scanner->braced_signatures.items);
     free(scanner->signature_declarators.items);
@@ -202,7 +205,7 @@ void tree_sitter_c_external_scanner_deserialize(void *payload, const char *buffe
 static bool initialize_word_lists(CScanner *scanner, TSLexer *lexer) {
     TSLexerCheckpoint start;
     lexer->get_checkpoint(lexer, &start);
-    if (!scanner->collected_words) collect_word_lists(&scanner->word_lists, &scanner->macro_lines, &scanner->marked_pointers, lexer);
+    if (!scanner->collected_words) collect_word_lists(&scanner->word_lists, &scanner->macro_lines, &scanner->marked_names, lexer);
     scanner->indexed_words = scanner->collected_words = true;
     lexer->mark_end_at(lexer, &start);
     lexer->result_symbol = WORD_MACRO_CONTEXT;
@@ -313,7 +316,7 @@ static inline bool can_start_spaced_c_token(uint32_t c, const CScanner *scanner,
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
     return indexed_name_valid(valid_symbols) || (valid_symbols[TABLE_ROW_NAME] && c >= 'A' && c <= 'Z') || any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)c)) ||
-        (c == '_' && valid_symbols[PRAGMA_OPERATOR] && state->pragmas) || starts_marked_pointer((int32_t)c, valid_symbols) ||
+        (c == '_' && valid_symbols[PRAGMA_OPERATOR] && state->pragmas) || starts_name_mark((int32_t)c, valid_symbols) ||
         signature_declarators_valid(scanner, valid_symbols);
 }
 
@@ -376,11 +379,7 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
 }
 
 static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, const TSLexerCheckpoint *line_end) {
-    if (valid_symbols[MARKED_POINTER_START] && marked_pointer_at(&scanner->marked_pointers, lexer)) {
-        lexer->mark_end(lexer);
-        lexer->result_symbol = MARKED_POINTER_START;
-        return true;
-    }
+    if (scan_name_mark(&scanner->marked_names, lexer, valid_symbols)) return true;
     if (!consumed_backslash && lexer->lookahead == '(') return scan_parenthesis_start(&scanner->word_lists, lexer, valid_symbols);
     if (!consumed_backslash && scan_conditional_signatures_start(scanner, lexer, valid_symbols)) return true;
     if (!consumed_backslash && lexer->lookahead == '#') return scan_hash_directive(scanner_directives(scanner), lexer, valid_symbols, false);
@@ -486,7 +485,7 @@ static bool active_token_can_start(CScanner *scanner, int32_t peeked, const bool
         (any_attribute_valid(valid_symbols) || signature_declarators_valid(scanner, valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
          (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
          (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state)));
-    return ident || starts_marked_pointer(peeked, valid_symbols) || ((indexed_name_valid(valid_symbols)) && starts_macro_scan(peeked, false)) || (peeked == '(' && (valid_symbols[SHARED_PARAMETERS_START] || valid_symbols[MACRO_WORDS_OPEN] || valid_symbols[VALUE_GROUP_OPEN])) || (valid_symbols[TABLE_ROW_NAME] && peeked >= 'A' && peeked <= 'Z') || (peeked == '{' && (valid_symbols[LINE_MARKER_BLOCK_START] || valid_symbols[CONDITIONAL_BODY_OPEN])) || (peeked == '#' && empty_directives_has_directives(state)) ||
+    return ident || starts_name_mark(peeked, valid_symbols) || ((indexed_name_valid(valid_symbols)) && starts_macro_scan(peeked, false)) || (peeked == '(' && (valid_symbols[SHARED_PARAMETERS_START] || valid_symbols[MACRO_WORDS_OPEN] || valid_symbols[VALUE_GROUP_OPEN])) || (valid_symbols[TABLE_ROW_NAME] && peeked >= 'A' && peeked <= 'Z') || (peeked == '{' && (valid_symbols[LINE_MARKER_BLOCK_START] || valid_symbols[CONDITIONAL_BODY_OPEN])) || (peeked == '#' && empty_directives_has_directives(state)) ||
         (peeked == '[' && valid_symbols[BRACED_MACRO_TYPE_START]);
 }
 
@@ -529,8 +528,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 69, "update the extras mask and scanner dispatch when changing external tokens");
-    return !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
+    _Static_assert(DIRECTIVE_CONTEXT == 19 && TOKEN_COUNT == 70, "update the extras mask and scanner dispatch when changing external tokens");
+    return !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[FUNCTION_SUFFIX_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[CONDITIONAL_BODY_OPEN] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -936,7 +935,16 @@ static EmptyDirectives *scanner_directives(CScanner *scanner) {
     return scanner ? &scanner->directives : NULL;
 }
 
-static inline bool starts_marked_pointer(int32_t c, const bool *valid_symbols) {
+static bool scan_name_mark(const MarkedNames *markers, TSLexer *lexer, const bool *valid_symbols) {
+    bool pointer = valid_symbols[MARKED_POINTER_START] && name_position_at(&markers->pointers, lexer);
+    if (!pointer && !(valid_symbols[FUNCTION_SUFFIX_START] && name_position_at(&markers->suffix.starts, lexer))) return false;
+    lexer->mark_end(lexer);
+    lexer->result_symbol = pointer ? MARKED_POINTER_START : FUNCTION_SUFFIX_START;
+    return true;
+}
+
+static inline bool starts_name_mark(int32_t c, const bool *valid_symbols) {
     // A negative peek stops at a line splice or a non-ASCII unit.
-    return valid_symbols[MARKED_POINTER_START] && (c < 0 || c == '_' || c == '/' || c == '\\' || (uint32_t)(c - 'A') < 26);
+    if (c >= 0 && c != '_' && c != '/' && c != '\\' && (uint32_t)(c - 'A') >= 26) return valid_symbols[FUNCTION_SUFFIX_START] && (uint32_t)(c - 'a') < 26;
+    return valid_symbols[MARKED_POINTER_START] || valid_symbols[FUNCTION_SUFFIX_START];
 }
