@@ -19943,31 +19943,36 @@
               }
             },
             {
-              "type": "SYMBOL",
-              "name": "_type_marker_start"
-            },
-            {
               "type": "REPEAT1",
               "content": {
-                "type": "CHOICE",
+                "type": "SEQ",
                 "members": [
                   {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_function_macro_specifier"
-                    },
-                    "named": true,
-                    "value": "macro_specifier"
+                    "type": "SYMBOL",
+                    "name": "_type_marker_start"
                   },
                   {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_object_annotation_call"
-                    },
-                    "named": true,
-                    "value": "call_expression"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_function_macro_specifier"
+                        },
+                        "named": true,
+                        "value": "macro_specifier"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_object_annotation_call"
+                        },
+                        "named": true,
+                        "value": "call_expression"
+                      }
+                    ]
                   }
                 ]
               }

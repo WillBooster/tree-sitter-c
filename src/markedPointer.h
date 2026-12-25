@@ -115,8 +115,7 @@ static void type_marker_name(TypeMarkers *markers, uint32_t position, const char
     if (markers->state == TYPE_MARKER_ARGUMENTS) return;
     bool convention = marker_convention_macro(word);
     if (convention || marker_sal(word)) {
-        if (markers->state == TYPE_MARKER_RUN) return;
-        bool valid = markers->state == TYPE_MARKER_TYPE;
+        bool valid = markers->state == TYPE_MARKER_TYPE || markers->state == TYPE_MARKER_RUN;
         name_position_add(&markers->starts, position, valid);
         if (convention) name_run_end(&markers->starts, true);
         markers->state = valid ? TYPE_MARKER_RUN : TYPE_MARKER_NONE;

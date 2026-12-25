@@ -3404,8 +3404,13 @@ module.exports = Object.assign(
             seq(field('type', choice($.primitive_type, $.sized_type_specifier)), repeat1($.macro_specifier)),
             seq(
               field('type', $._type_identifier),
-              sym('_type_marker_start'),
-              repeat1(choice(functionAnnotationName($), alias($._object_annotation_call, $.call_expression)))
+              // `_X_(a)` in a run could also be the declarator, so the scanner marks each macro.
+              repeat1(
+                seq(
+                  sym('_type_marker_start'),
+                  choice(functionAnnotationName($), alias($._object_annotation_call, $.call_expression))
+                )
+              )
             )
           ),
 
