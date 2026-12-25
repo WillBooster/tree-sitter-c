@@ -68,6 +68,12 @@ export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 # Each line ends with the SPDX identifier of the repository's license. The repositories download in parallel because
 # each download waits mostly on the network.
 pids=()
+clone mcu https://github.com/eseawind/MCU f937d38d3c4b116fa0dedf989bbe0d6b6934c13b '/C51/DS18B20/temp.c' & # MIT
+pids+=($!)
+clone musl https://github.com/kraj/musl 7813e9119eb5fe681b6750b8a033a0490bca0941 '/src/include/stdio.h' & # MIT
+pids+=($!)
+clone freebsd https://github.com/freebsd/freebsd-src cd2512eaab5cd402a0177a8078b9234b215b39bd '/sys/dev/hwpmc/hwpmc_tsc.c' '/sys/dev/usb/input/uep.c' '/sys/dev/usb/usb_msctest.c' '/sys/sys/malloc.h' & # BSD-3-Clause
+pids+=($!)
 clone linbpq https://github.com/g8bpq/OldLinBPQ 310dc177cba6f6602bc8d657957d44e147e334d5 '/bpq32.h' & # GPL-2.0
 pids+=($!)
 clone grub2 https://github.com/rhboot/grub2 2a2e10c1b39672de3d5da037a50d5c371f49b40d '/include/grub/bufio.h' '/include/grub/mips/time.h' '/include/grub/uboot/uboot.h' '/include/grub/video.h' & # GPL-3.0-or-later
@@ -86,7 +92,9 @@ clone rvvm https://github.com/LekKit/RVVM 0056633b9a759ec833bf4f957258f202ed5daf
 pids+=($!)
 clone collatz https://github.com/McDaMastR/CollatzConjectureSimulator ba5ecb14a4a96d5a35c737f1bb8f8cc05bfc0fcc '/common/def.h' & # GPL-3.0-or-later
 pids+=($!)
-clone postgres https://github.com/postgres/postgres 53f0278cba36102a3a1d05d7fbfb310884780dca '/src/include/lib/radixtree.h' & # PostgreSQL
+clone optee https://github.com/OP-TEE/optee_os b124438b52056f3e7af5dcf3e5e835e20d07765b '/core/drivers/gic.c' & # BSD-2-Clause
+pids+=($!)
+clone postgres https://github.com/postgres/postgres 53f0278cba36102a3a1d05d7fbfb310884780dca '/src/backend/utils/adt/arrayutils.c' '/src/include/lib/radixtree.h' & # PostgreSQL
 pids+=($!)
 clone curl https://github.com/curl/curl c345611dc9d7425fbb3d8e3a3e374d798b2ec53a & # curl
 pids+=($!)
@@ -97,7 +105,7 @@ pids+=($!)
 clone libuv https://github.com/libuv/libuv 2b4b918d3381100854250c89d5159d4206daafb7 & # MIT
 pids+=($!)
 clone linux https://github.com/torvalds/linux 5dff0c81e94cd72d52bdfbb6044462c1be10f8d0 \
-  '/fs/exec.c' '/kernel/**/*.[ch]' '/mm/**/*.[ch]' & # GPL-2.0 WITH Linux-syscall-note
+  '/arch/arm/vfp/vfpmodule.c' '/arch/loongarch/kernel/signal.c' '/arch/x86/kernel/apic/apic_numachip.c' '/drivers/net/wireless/ath/wil6210/txrx.c' '/fs/exec.c' '/fs/nfs/nfsroot.c' '/include/linux/panic.h' '/kernel/**/*.[ch]' '/mm/**/*.[ch]' '/net/core/sock.c' '/net/wireless/reg.c' '/tools/include/nolibc/dirent.h' & # GPL-2.0 WITH Linux-syscall-note
 pids+=($!)
 clone zephyr https://github.com/zephyrproject-rtos/zephyr 66471af5d4d0473546d5b4a70456ea6e5065a63f \
   '/kernel/**/*.[ch]' '/drivers/gpio/**/*.[ch]' '/drivers/serial/**/*.[ch]' '/subsys/net/lib/midi2/netmidi2.c' & # Apache-2.0
@@ -108,7 +116,8 @@ clone nginx https://github.com/nginx/nginx e76b6746c92d8b1167f361977032d123f8f92
 pids+=($!)
 # The excluded directories hold C++ sources, so their headers are C++.
 clone windows-driver-samples https://github.com/microsoft/Windows-driver-samples bc620750290b6bd463a8168ade5e54255ab9cac7 \
-  '/general/**/*.[ch]' '/serial/**/*.[ch]' '/usb/**/*.[ch]' \
+  '/filesys/miniFilter/cdo/CdoOperations.c' '/general/**/*.[ch]' '/network/wsk/echosrv/wsksmple.c' \
+  '/serial/**/*.[ch]' '/usb/**/*.[ch]' \
   '!/general/DCHU/*/osrfx2_DCHU_usersvc/**' '!/general/DCHU/*/osrfx2_DCHU_componentsoftware/**' '!/general/PLX9x5x/test/**' \
   '!/general/SimpleMediaSource/MediaSource/**' '!/general/echo/*/exe/**' '!/general/obcallback/control/**' \
   '!/general/toaster/toastDrv/exe/wmi/**' '!/general/tracing/SystemTraceControl/**' '!/usb/UcmCxUcsi/**' \
@@ -122,7 +131,9 @@ clone mingw-w64 https://github.com/mingw-w64/mingw-w64 6bbf64ca2c67b4571e8bd4602
   '/mingw-w64-headers/include/winnt.h' '/mingw-w64-headers/include/minwindef.h' '/mingw-w64-crt/crt/dllargv.c' \
   '/mingw-w64-headers/include/clusapi.h' & # ZPL-2.1
 pids+=($!)
-clone glibc https://github.com/bminor/glibc 04e750e75b73957cf1c791535a3f4319534a52fc '/sysdeps/m68k/setjmp.c' & # LGPL-2.1-or-later
+clone glibc https://github.com/bminor/glibc 04e750e75b73957cf1c791535a3f4319534a52fc '/posix/unistd.h' '/sysdeps/m68k/setjmp.c' & # LGPL-2.1-or-later
+pids+=($!)
+clone binutils https://github.com/RTEMS/sourceware-mirror-binutils-gdb 49d4d3fafa4ec4ff5a3460d91d5b1ed5286487db '/binutils/bucomm.h' & # GPL-3.0-or-later
 pids+=($!)
 clone cpython https://github.com/python/cpython c6c060843b7635b5a1f82e0983d803eb0d185b5d '/Modules/readline.c' & # PSF-2.0
 pids+=($!)

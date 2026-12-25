@@ -38,6 +38,8 @@
     "src/wordMacros.h",
     "src/macroLines.h",
     "src/markedPointer.h",
+    "src/trailingAnnotation.h",
+    "src/functionSuffix.h",
     "src/scanner.c",
     "configuration"
   ],

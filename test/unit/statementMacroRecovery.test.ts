@@ -67,15 +67,22 @@ int following(void){return 0;}
 });
 
 test.each([
-  ['print("a")', true],
-  ['STEP(a)', false],
-  ['swap_items(a, b)', false],
+  ['f(1)\ng(2);', true],
+  ['g(2);\nf(1)', true],
+  ['printf("a")\nreturn;', true],
+  ['if (x) {\n  printf("a")\n}', true],
+  ['STEP(1)\ng(2);', false],
+  ['g(2);\nswap_items(a, b)', false],
   ['for_each_item(item, list)\n  visit(item);', false],
-])('reports a missing semicolon after %j unless the name is known to be a macro', async (statement, hasError) => {
-  await Parser.init();
-  const parser = new Parser().setLanguage(await Language.load(path.join(root, 'tree-sitter-c.wasm')));
-  const tree = parser.parse(`#define swap_items(x, y) x ^= y;\nvoid f(void) {\n${statement}\nreturn;\n}\n`)!;
-  expect(tree.rootNode.hasError).toBe(hasError);
-  tree.delete();
-  parser.delete();
-});
+  ['FOR_EACH_ITEM(item, list)\n  visit(item);', false],
+])(
+  'reports a missing semicolon in %j only after a call that is not known to be a macro',
+  async (statements, hasError) => {
+    await Parser.init();
+    const parser = new Parser().setLanguage(await Language.load(path.join(root, 'tree-sitter-c.wasm')));
+    const tree = parser.parse(`#define swap_items(x, y) x ^= y;\nvoid f(void) {\n${statements}\n}\n`)!;
+    expect(tree.rootNode.hasError).toBe(hasError);
+    tree.delete();
+    parser.delete();
+  }
+);
