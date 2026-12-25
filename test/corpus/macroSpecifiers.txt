@@ -831,7 +831,7 @@ code const FAR *codes;
 int (FAR WINAPI *release)(void);
 BOOL (FAR WINAPI *flush)(int);
 void send(CONST BYTE *data, __in const GUID *id, __unused FILE *log);
-struct { int kind; } __shared *state;
+struct { int kind; } __percpu *state;
 REMOVED_IN_3 KEY *key_new(void);
 HIDDEN __KeyStore *store_new(void);
 static INLINE __m128i *lanes(void);

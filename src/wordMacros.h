@@ -80,10 +80,9 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
             continue;
         }
         bool identifier = preproc_word(c, false);
-        bool newline = cursor.line.newline;
         bool code = macro_line_token(lines, &cursor.line, c);
         classify_closed_group(lists, &cursor, c, identifier);
-        marked_pointer_character(markers, c, newline, code, identifier);
+        marked_pointer_character(markers, c, code, identifier);
         if (identifier) word_list_identifier(lexer, &cursor, groups, markers);
         else if (!word_list_punctuation(lists, groups, &cursor, lexer, c)) return false;
         if (code && identifier) macro_line_word(&cursor.line, lexer, cursor.role, cursor.opening);
@@ -184,7 +183,7 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
 static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name) {
     group->grouped_expression = false;
     // Annotations that open a group belong to a declarator, as in `BOOL (FAR WINAPI *f)(int)`.
-    if (!group->words && named && marker_word(word) == MARKER_WORD_ANNOTATION) return;
+    if (!group->words && named && (marker_annotation(word) || !strncmp(word, "__", 2))) return;
     group->words++;
     group->identifiers += named;
     group->keyword |= !named;

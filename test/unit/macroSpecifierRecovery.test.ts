@@ -1909,8 +1909,8 @@ test('keeps guarded annotations on unnamed parameters', async () => {
           const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
           expect(parameter?.childForFieldName('type')?.text).toBe(type);
           const declarator = parameter?.childForFieldName('declarator');
-          // `int` establishes the type, so the annotation next to the star belongs to the pointer.
-          expect(declarator?.text).toBe(type === 'int' && tail === ' *' ? 'OPT *' : tail.trim() || undefined);
+          // Either name can be the type in `WORD OPT *`.
+          expect(declarator?.text).toBe(type !== 'WORD' && tail === ' *' ? 'OPT *' : tail.trim() || undefined);
           if (declarator) expect(declarator.type.startsWith('abstract_')).toBe(true);
         } finally {
           tree.delete();
