@@ -75,12 +75,15 @@ test.each([
   ['g(2);\nswap_items(a, b)', false],
   ['for_each_item(item, list)\n  visit(item);', false],
   ['FOR_EACH_ITEM(item, list)\n  visit(item);', false],
+  ['  every(1000) visit(item);', false],
 ])(
   'reports a missing semicolon in %j only after a call that is not known to be a macro',
   async (statements, hasError) => {
     await Parser.init();
     const parser = new Parser().setLanguage(await Language.load(path.join(root, 'tree-sitter-c.wasm')));
-    const tree = parser.parse(`#define swap_items(x, y) x ^= y;\nvoid f(void) {\n${statements}\n}\n`)!;
+    const tree = parser.parse(
+      `#define swap_items(x, y) x ^= y;\n#define every(ms) if (due(ms))\nvoid f(void) {\n${statements}\n}\n`
+    )!;
     expect(tree.rootNode.hasError).toBe(hasError);
     tree.delete();
     parser.delete();
