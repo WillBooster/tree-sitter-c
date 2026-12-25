@@ -825,6 +825,13 @@ struct entry {
 int copy(void __shared *to, const char __shared *, unsigned FAR *size);
 API HANDLE *open_all(void);
 static __shared __u32 *counters(void);
+static noinline FILE *stream(void);
+code const FAR *codes;
+int (FAR WINAPI *release)(void);
+BOOL (FAR WINAPI *flush)(int);
+MAKE_ENTRY(change, int, limit, struct node __shared *, node) {
+  limit = 1;
+}
 int run(void) {
   struct node __shared *node = (struct node __shared *)find();
   area = WIDTH * height;
@@ -919,6 +926,73 @@ int run(void) {
         (parameter_list
           (parameter_declaration
             (primitive_type))))))
+  (declaration
+    (storage_class_specifier)
+    (macro_specifier
+      (identifier))
+    (type_identifier)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type))))))
+  (declaration
+    (type_identifier)
+    (type_qualifier)
+    (pointer_declarator
+      (macro_specifier
+        (identifier))
+      (identifier)))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (parenthesized_declarator
+        (pointer_declarator
+          (macro_specifier
+            (identifier))
+          (macro_specifier
+            (identifier))
+          (identifier)))
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)))))
+  (declaration
+    (type_identifier)
+    (function_declarator
+      (parenthesized_declarator
+        (pointer_declarator
+          (macro_specifier
+            (identifier))
+          (macro_specifier
+            (identifier))
+          (identifier)))
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)))))
+  (function_definition
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier))
+        (parameter_declaration
+          (primitive_type))
+        (parameter_declaration
+          (type_identifier))
+        (parameter_declaration
+          (struct_specifier
+            (type_identifier))
+          (abstract_pointer_declarator
+            (macro_specifier
+              (identifier))))
+        (parameter_declaration
+          (type_identifier))))
+    (compound_statement
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (number_literal)))))
   (function_definition
     (primitive_type)
     (function_declarator

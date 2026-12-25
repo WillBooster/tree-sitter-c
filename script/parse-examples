@@ -68,6 +68,8 @@ export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 # Each line ends with the SPDX identifier of the repository's license. The repositories download in parallel because
 # each download waits mostly on the network.
 pids=()
+clone linbpq https://github.com/g8bpq/OldLinBPQ 310dc177cba6f6602bc8d657957d44e147e334d5 '/bpq32.h' & # GPL-2.0
+pids+=($!)
 clone grub2 https://github.com/rhboot/grub2 2a2e10c1b39672de3d5da037a50d5c371f49b40d '/include/grub/bufio.h' '/include/grub/mips/time.h' '/include/grub/uboot/uboot.h' '/include/grub/video.h' & # GPL-3.0-or-later
 pids+=($!)
 clone grub https://github.com/ventoy/Ventoy a54d7d296a4045dc019fee477dcf33eaa97ac7ef '/GRUB2/MOD_SRC/grub-2.04/include/grub/env.h' '/GRUB2/MOD_SRC/grub-2.04/include/grub/misc.h' & # GPL-3.0-or-later

@@ -39,6 +39,7 @@ typedef struct {
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c);
 static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, MarkedPointers *markers, TSLexer *lexer);
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, MarkedPointers *markers);
+static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name);
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named);
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor);
 static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor);
@@ -81,7 +82,8 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         bool identifier = preproc_word(c, false);
         bool code = macro_line_token(lines, &cursor.line, c);
         classify_closed_group(lists, &cursor, c, identifier);
-        if (!identifier) marked_pointer_punctuation(markers, c);
+        if (!code) markers->count = markers->confirmed;  // A marker is adjacent to its star, without a directive between.
+        else if (!identifier) marked_pointer_punctuation(markers, c);
         if (identifier) word_list_identifier(lexer, &cursor, groups, markers);
         else if (!word_list_punctuation(lists, groups, &cursor, lexer, c)) return false;
         if (code && identifier) macro_line_word(&cursor.line, lexer, cursor.role, cursor.opening);
@@ -163,7 +165,8 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     char word[64] = {0};
     MacroName spelling = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     scan_macro_name_from(lexer, &spelling, false);
-    marked_pointer_name(markers, start.bytes, spelling.ascii ? word : "");
+    const char *ascii = spelling.ascii ? word : "";
+    if (!cursor->line.directive) marked_pointer_name(markers, start.bytes, ascii);
     cursor->token = (MacroArgumentWord){0};
     if (spelling.ascii && spelling.length <= 3) {
         for (unsigned i = 0; i < spelling.length; i++) advance_macro_argument_word(&cursor->token, word[i]);
@@ -174,14 +177,17 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     cursor->named = !spelling.ascii || !function_macro_keyword(word);
     cursor->role = !cursor->named ? macro_keyword_role(word) : spelling.ascii && macro_statement_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
     cursor->opening = spelling.ascii && macro_opening_name(word);
-    if (groups->count) {
-        WordGroup *group = &groups->items[groups->count - 1];
-        group->grouped_expression = false;
-        group->words++;
-        group->identifiers += cursor->named;
-        group->keyword |= !cursor->named;
-        group->adjacent_names |= previous_name && cursor->named;
-    }
+    if (groups->count) word_group_word(&groups->items[groups->count - 1], ascii, cursor->named, previous_name);
+}
+
+static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name) {
+    group->grouped_expression = false;
+    // Annotations that open a group belong to a declarator, as in `BOOL (FAR WINAPI *f)(int)`.
+    if (!group->words && named && marker_word(word) == MARKER_WORD_ANNOTATION) return;
+    group->words++;
+    group->identifiers += named;
+    group->keyword |= !named;
+    group->adjacent_names |= previous_name && named;
 }
 
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named) {

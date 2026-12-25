@@ -18,7 +18,6 @@ const FUNCTION_DEFINITION_DECLARATORS = [
   'function_declarator',
   '_function_declaration_declarator',
   '_function_declarator_with_directives',
-  '_statement_function_declarator_with_directives',
   '_old_style_function_declarator',
   '_implicit_function_declarator',
   '_implicit_function_declarator_with_directives',
@@ -290,12 +289,7 @@ module.exports = Object.assign(
           { rule: '_literal_attribute_def', field: 'name', role: 'literalAttribute' },
           { rule: '_role_typedef_item', role: 'type', field: 'declarator*' },
           // Recovery can read an unknown header type as a declarator before its comma or semicolon is reached.
-          ...['_declaration_declarator', '_statement_declaration_declarator'].map((rule) => ({
-            rule,
-            role: 'value',
-            field: 'declarator*',
-            onlyWhenBound: true,
-          })),
+          { rule: '_declaration_declarator', role: 'value', field: 'declarator*', onlyWhenBound: true },
           ...[
             'function_definition',
             '_conditional_function_definition',
@@ -324,7 +318,6 @@ module.exports = Object.assign(
           })),
           { rule: '_exported_function', role: 'value', field: 'declarator*' },
           { rule: '_ordinary_item', role: 'value', field: 'declarator*' },
-          { rule: '_statement_ordinary_item', role: 'value', field: 'declarator*' },
           { rule: '_macro_declaration_declarator', role: 'value', field: 'declarator*' },
         ],
         scopes: [
@@ -355,7 +348,7 @@ module.exports = Object.assign(
             close: ')',
             transparentIn: ['_role_for_header', '_shared_signature_parameters', '_shared_old_style_parameters'],
             nextScope: '{',
-            nextScopeIn: ['parameter_list', '_old_style_parameter_list'],
+            nextScopeIn: ['parameter_list', '_macro_parameter_list', '_old_style_parameter_list'],
             nextScopeAt: {
               rule: [
                 ...FUNCTION_DEFINITION_DECLARATORS,
@@ -1957,9 +1950,8 @@ module.exports = Object.assign(
         [$.function_definition, $._macro_declaration_specifiers, $._declaration_modifiers],
         [$._parameter_pointer_declarator, $.abstract_pointer_declarator],
         [$.parameter_declaration],
-        [$._statement_declaration_declarator, $._value_initializer_name],
         [$._statement_function_definition, $._initialized_declarator],
-        [$._declaration_declarator, $._statement_declaration_declarator, $._value_initializer_name],
+        [$._declaration_declarator, $._value_initializer_name],
         [$._declarator, $._declaration_declarator, $._macro_declaration_declarator],
         [$._declaration_declarator, $._macro_declaration_declarator],
         [$._ordinary_item, $._guarded_initialized_declarator],
@@ -1995,13 +1987,7 @@ module.exports = Object.assign(
           sym('_macro_object_declaration'),
         ],
         [sym('_declarator'), sym('_suffix_pointer_group')],
-        [sym('_ordinary_item'), sym('_statement_declaration_declarators')],
-        [sym('_ordinary_item'), sym('_statement_ordinary_item')],
-        [sym('_statement_declaration_declarators'), sym('_statement_ordinary_item')],
-        [sym('_ordinary_item'), sym('_statement_declaration_declarators'), sym('_statement_ordinary_item')],
-        [sym('_declarator'), sym('_declaration_declarator'), sym('_statement_declaration_declarator')],
-        [sym('_declaration_declarator'), sym('_statement_declaration_declarator')],
-        [sym('_declarator'), sym('_statement_declaration_declarator')],
+        [sym('_declarator'), sym('_declaration_declarator')],
         [sym('_marked_declaration_specifiers'), sym('_statement_empty_declaration')],
         [$.attribute_specifier, $.expression],
         [$.ms_call_modifier, $.expression],
@@ -2140,6 +2126,10 @@ module.exports = Object.assign(
         [$.type_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
         [$._old_style_parameter, $._last_old_style_parameter, $._declaration_modifiers],
         [$.parameter_list],
+        [$._implicit_parameter_list, $._macro_parameter_list, $.type_specifier],
+        [$._macro_parameter_list, $.parameter_list],
+        [$._implicit_parameter_list, $._macro_parameter_list],
+        [$._macro_parameter_list, $.type_specifier],
         [$._implicit_parameter_list, $.parameter_list],
         [$._implicit_parameter_list, $.type_specifier],
         [$.va_arg_expression, $.expression],
@@ -3326,21 +3316,30 @@ module.exports = Object.assign(
         _implicit_function_declarator: ($) =>
           seq(
             field('declarator', $._implicit_function_name),
-            field('parameters', choice(alias($._implicit_parameter_list, $.parameter_list), $.parameter_list))
+            field(
+              'parameters',
+              choice(
+                alias($._implicit_parameter_list, $.parameter_list),
+                alias($._macro_parameter_list, $.parameter_list),
+                $.parameter_list
+              )
+            )
           ),
         _implicit_function_name: ($) =>
           choice($._header_macro_name, alias($._implicit_parenthesized_name, $.parenthesized_declarator)),
         _implicit_parenthesized_name: ($) => seq('(', field('declarator', $._implicit_function_name), ')'),
-        _implicit_parameter_list: ($) => seq('(', commaSep($.identifier), ')'),
+        _implicit_parameter_list: ($) => prec.dynamic(1, seq('(', commaSep($.identifier), ')')),
+        // The arguments of a macro that generates a function, as in `SYSCALL_DEFINE1(f, int, policy)`. A bare one reads as
+        // a type unless a variable has its name.
+        _macro_parameter_list: ($) =>
+          seq('(', commaSep1(choice(prec.dynamic(-1, $.identifier), $.parameter_declaration)), ')'),
         _statement_function_definition: ($) =>
           ordinaryFunctionDefinition(
             $,
             $._statement_declaration_specifiers,
-            sym('_statement_function_declarator_with_directives')
+            sym('_function_declarator_with_directives')
           ),
         _function_declarator_with_directives: ($) => declaratorWithDirectives($._declaration_declarator),
-        _statement_function_declarator_with_directives: ($) =>
-          declaratorWithDirectives($._statement_declaration_declarator),
         _old_style_function_definition: ($) =>
           functionDefinitionRule($, functionDefinitionSpecifiers($, $._braced_declaration_specifiers), true),
 
@@ -3395,27 +3394,6 @@ module.exports = Object.assign(
 
         _declaration_declarators: () => declaratorList(sym('_ordinary_item')),
         _ordinary_item: ($) => seq(field('declarator', declarationItems($).item), repeat(declarationDirectiveTail())),
-        // A list with an initialized item cannot be a call, so every item of it keeps the marked group's precedence.
-        _statement_declaration_declarators: ($) =>
-          choice(
-            declaratorList(sym('_statement_ordinary_item')),
-            seq(
-              repeat(
-                seq(sym('_ordinary_item'), ',', repeat(choice(sym('_declaration_directive'), $.attribute_specifier)))
-              ),
-              field('declarator', $.init_declarator),
-              repeat(declarationDirectiveTail()),
-              repeat(
-                seq(',', repeat(choice(sym('_declaration_directive'), $.attribute_specifier)), sym('_ordinary_item'))
-              )
-            )
-          ),
-        _statement_ordinary_item: ($) =>
-          seq(
-            field('declarator', declarationItems($, $._statement_declaration_declarator).item),
-            repeat(declarationDirectiveTail())
-          ),
-
         // A marker macro after a built-in type, as `CALLBACK` in `void CALLBACK f(void)`. A type named by an identifier is
         // left out, since `T M x` would otherwise read every two-word declaration two ways.
         _bare_post_type_markers: ($) =>
@@ -3479,10 +3457,7 @@ module.exports = Object.assign(
             declarationRule(
               $,
               choice($._statement_declaration_specifiers, $._guarded_type_specifiers, $._marked_macro_type_specifiers),
-              $._statement_declaration_modifiers,
-              true,
-              undefined,
-              { statement: true }
+              $._statement_declaration_modifiers
             ),
             sym('_bare_marker_initializer_declaration'),
             $._macro_modified_declaration,
@@ -4023,12 +3998,6 @@ module.exports = Object.assign(
             'declarator',
             declarationDeclaratorRule($, alias($._function_declaration_declarator, $.function_declarator))
           ),
-        _statement_declaration_declarator: ($) =>
-          field(
-            'declarator',
-            declarationDeclaratorRule($, alias($._function_declaration_declarator, $.function_declarator))
-          ),
-
         _macro_declaration_declarator: ($) => field('declarator', declarationDeclaratorRule($, $.function_declarator)),
 
         // A function declarator under pointers, as in `int *callback(int) ATTR(1)`, leaves the annotations after it to
@@ -6578,7 +6547,7 @@ function functionDefinitionRule($, specifiers, oldStyle) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'storage_class_specifier' | 'ms_call_modifier' | '_declaration_declarators' | '_statement_declaration_declarators' | '_declaration_declarator' | '_declarator' | 'gnu_asm_expression' | 'init_declarator' | 'type_qualifier' | 'identifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'storage_class_specifier' | 'ms_call_modifier' | '_declaration_declarators' | '_declaration_declarator' | '_declarator' | 'gnu_asm_expression' | 'init_declarator' | 'type_qualifier' | 'identifier'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} specifiers
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} modifiers
  * @param {boolean} allowInferredType
@@ -6591,13 +6560,12 @@ function declarationRule(
   modifiers,
   allowInferredType = true,
   declarator,
-  { guard, bareMarkerInitializer = false, statement = false } = {}
+  { guard, bareMarkerInitializer = false } = {}
 ) {
   // The default declarator lists are shared rules so that each declaration form reuses its parse states.
-  const defaultItems = statement ? $._statement_declaration_declarators : $._declaration_declarators;
   const items =
     declarator === undefined && guard === undefined && !bareMarkerInitializer
-      ? defaultItems
+      ? $._declaration_declarators
       : declarationItems($, declarator, guard, bareMarkerInitializer).list;
   return choice(
     seq(
