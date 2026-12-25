@@ -92,6 +92,8 @@ clone rvvm https://github.com/LekKit/RVVM 0056633b9a759ec833bf4f957258f202ed5daf
 pids+=($!)
 clone collatz https://github.com/McDaMastR/CollatzConjectureSimulator ba5ecb14a4a96d5a35c737f1bb8f8cc05bfc0fcc '/common/def.h' & # GPL-3.0-or-later
 pids+=($!)
+clone pg-influx https://github.com/timescale/pg_influx 2b7017ea351e199f9f7b72822dd4a9f9c467024d '/worker.c' & # Apache-2.0
+pids+=($!)
 clone optee https://github.com/OP-TEE/optee_os b124438b52056f3e7af5dcf3e5e835e20d07765b '/core/drivers/gic.c' & # BSD-2-Clause
 pids+=($!)
 clone postgres https://github.com/postgres/postgres 53f0278cba36102a3a1d05d7fbfb310884780dca '/src/backend/utils/adt/arrayutils.c' '/src/include/lib/radixtree.h' & # PostgreSQL
