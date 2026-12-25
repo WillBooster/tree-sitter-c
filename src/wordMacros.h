@@ -32,8 +32,9 @@ typedef struct {
     bool named, word, macro_name;
     MacroWordRole role;
     bool opening, defining;
-    // One bit for each hash of the macros that the file defines so far. Two names that share a bit are both taken as macros.
-    uint32_t defined[32];
+    // Two of 4,096 bits for each macro with parameters that the file defines so far, unless its name is in macro case. A name
+    // that shares both bits is also taken as a macro.
+    uint32_t defined[128];
     MacroArgumentWord token;
     MacroLineCursor line;
 } WordCursor;
@@ -154,14 +155,20 @@ static bool macro_opening_name(const char *word) {
     return false;
 }
 
-static MacroWordRole macro_name_role(WordCursor *cursor, const char *word) {
-    uint32_t hash = 0;
-    for (const char *c = word; *c; c++) hash = hash * 31 + (unsigned char)*c;
-    uint32_t *bits = &cursor->defined[hash / 32 % 32], bit = 1u << hash % 32;
-    if (cursor->defining) *bits |= bit;
+// Runs after the lexer consumes `word`, so its lookahead tells whether a definition has parameters.
+static MacroWordRole macro_name_role(WordCursor *cursor, const TSLexer *lexer, const char *word) {
+    bool defining = cursor->defining;
     cursor->defining = cursor->line.directive && !strcmp(word, "define");
     if (macro_statement_name(word)) return MACRO_WORD_MACRO_CASE;
-    return *bits & bit ? MACRO_WORD_DEFINED : MACRO_WORD_NAME;
+    uint32_t hash = 2166136261u;
+    for (const char *c = word; *c; c++) hash = (hash ^ (unsigned char)*c) * 16777619u;
+    uint32_t *first = &cursor->defined[hash >> 5 & 127], *second = &cursor->defined[hash >> 17 & 127];
+    uint32_t first_bit = 1u << (hash & 31), second_bit = 1u << (hash >> 12 & 31);
+    if (defining && lexer->lookahead == '(') {
+        *first |= first_bit;
+        *second |= second_bit;
+    }
+    return *first & first_bit && *second & second_bit ? MACRO_WORD_DEFINED : MACRO_WORD_NAME;
 }
 
 static MacroWordRole macro_keyword_role(const char *word) {
@@ -188,7 +195,7 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     cursor->macro_name = previous_name && spelling.ascii && macro_case_name(word);
     cursor->word = true;
     cursor->named = !(categories & WORD_KEYWORD);
-    cursor->role = cursor->named ? macro_name_role(cursor, ascii) : macro_keyword_role(word);
+    cursor->role = cursor->named ? macro_name_role(cursor, lexer, ascii) : macro_keyword_role(word);
     cursor->opening = spelling.ascii && macro_opening_name(word);
     if (groups->count) word_group_word(&groups->items[groups->count - 1], ascii, cursor->named, previous_name);
 }

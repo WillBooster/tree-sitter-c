@@ -72,6 +72,7 @@ test.each([
   ['  g(2);\n  f(1)', true],
   ['  printf("a")\n  return;', true],
   ['  if (x) {\n    printf("a")\n  }', true],
+  ['#define CLUSTER_MIN_REJOIN_DELAY 500\n  clusterDoBeforeSleep(1)\n  g(2);', true],
   ['  STEP(1)\n  g(2);', false],
   ['  g(2);\n  swap_items(a, b)', false],
   ['  for_each_item(item, list)\n    visit(item);', false],
