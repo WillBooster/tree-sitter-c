@@ -105,7 +105,6 @@ examples/linux/kernel/livepatch/patch.c
 examples/linux/kernel/livepatch/shadow.c
 examples/linux/kernel/liveupdate/luo_file.c
 examples/linux/kernel/locking/lockdep.c
-examples/linux/kernel/locking/lockdep_internals.h
 examples/linux/kernel/module/decompress.c
 examples/linux/kernel/module/kallsyms.c
 examples/linux/kernel/module/main.c

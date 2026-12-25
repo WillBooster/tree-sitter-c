@@ -2332,6 +2332,10 @@
         {
           "type": "attribute_specifier",
           "named": true
+        },
+        {
+          "type": "preproc_include",
+          "named": true
         }
       ]
     }

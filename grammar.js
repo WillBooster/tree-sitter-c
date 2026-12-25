@@ -4755,7 +4755,8 @@ module.exports = Object.assign(
           seq(
             field('name', $.identifier),
             repeat(choice($.attribute_declaration, $.attribute_specifier)),
-            optional(seq('=', field('value', $.expression)))
+            // An included file can hold the first operands of the value, as in Linux's lockdep_internals.h.
+            optional(seq('=', optional($.preproc_include), field('value', $.expression)))
           ),
 
         variadic_parameter: () => '...',

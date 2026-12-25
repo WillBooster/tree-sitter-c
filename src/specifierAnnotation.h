@@ -26,30 +26,25 @@ typedef struct {
 static bool specifier_annotation(const char *word);
 static bool sal_annotation(const char *word);
 static void specifier_annotation_argument(SpecifierAnnotations *specifiers, unsigned categories);
+static void specifier_annotation_parameter_type(SpecifierAnnotations *specifiers);
+static void specifier_annotation_settle(SpecifierAnnotations *specifiers);
+static void specifier_annotation_end(SpecifierAnnotations *specifiers, int32_t c);
 
+// code-gauge-allow functionCognitiveComplexity -- Each kind of name before the declared one is a condition of its own.
 static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories) {
-    SpecifierState before = specifiers->state;
-    if (before == SPECIFIER_ARGUMENTS) {
+    if (specifiers->state == SPECIFIER_ARGUMENTS) {
         specifier_annotation_argument(specifiers, categories);
         return;
     }
     bool known = specifier_annotation(word), sal = sal_annotation(word);
-    if (before == SPECIFIER_SAL && (known || sal || !categories)) {
+    if (specifiers->state == SPECIFIER_SAL && (known || sal || !categories)) {
         if (known || sal) annotation_run_add(&specifiers->run, position, true);
         else specifiers->state = SPECIFIER_SAL_NAME;
         return;
     }
-    if (specifiers->parameter && specifiers->call && (before == SPECIFIER_SAL || before == SPECIFIER_SAL_NAME)) {
-        annotation_run_confirm(&specifiers->run);
-        specifiers->typed = true;
-    }
-    bool leading = before == SPECIFIER_KNOWN && !specifiers->typed && !known && !categories;
-    if (!leading) {
-        // The grammar accepts any macro after a built-in type, so only arguments need a mark there.
-        bool confirms = before == SPECIFIER_KNOWN && (specifiers->call || !specifiers->builtin);
-        if (confirms || before == SPECIFIER_LEADING_NAME) annotation_run_confirm(&specifiers->run);
-        annotation_run_drop(&specifiers->run);
-    }
+    specifier_annotation_parameter_type(specifiers);
+    bool leading = specifiers->state == SPECIFIER_KNOWN && !specifiers->typed && !known && !categories;
+    if (!leading) specifier_annotation_settle(specifiers);
     if (known || (sal && (specifiers->typed || specifiers->parameter))) {
         annotation_run_add(&specifiers->run, position, true);
         specifiers->state = known ? SPECIFIER_KNOWN : SPECIFIER_SAL;
@@ -59,6 +54,21 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
     specifiers->parameter = false;
     specifiers->builtin |= categories & WORD_TYPE && !(categories & WORD_TAGGED_TYPE);
     specifiers->typed |= specifiers->builtin || (!categories && !sal);
+}
+
+// A word after the SAL annotations of a parameter, or after the name that follows them, shows that a type follows them.
+static void specifier_annotation_parameter_type(SpecifierAnnotations *specifiers) {
+    if (!specifiers->parameter || !specifiers->call) return;
+    if (specifiers->state != SPECIFIER_SAL && specifiers->state != SPECIFIER_SAL_NAME) return;
+    annotation_run_confirm(&specifiers->run);
+    specifiers->typed = true;
+}
+
+static void specifier_annotation_settle(SpecifierAnnotations *specifiers) {
+    // The grammar accepts any macro after a built-in type, so only arguments need a mark there.
+    bool confirms = specifiers->state == SPECIFIER_KNOWN && (specifiers->call || !specifiers->builtin);
+    if (confirms || specifiers->state == SPECIFIER_LEADING_NAME) annotation_run_confirm(&specifiers->run);
+    annotation_run_drop(&specifiers->run);
 }
 
 // `void __exit(int)` declares a function: its parentheses hold a type or two adjacent names, unlike those of an annotation.
@@ -83,14 +93,19 @@ static void specifier_annotation_punctuation(SpecifierAnnotations *specifiers, i
         specifiers->state = specifiers->annotation;
         specifiers->call = true;
     } else {
-        // `__used ALIAS(f, g);` has no type, so the annotation takes its place.
-        bool confirms = specifiers->state == (c == '(' ? SPECIFIER_SAL_NAME : SPECIFIER_LEADING_NAME);
-        if (confirms || (specifiers->parameter && specifiers->call && specifiers->state == SPECIFIER_SAL_NAME && c == '*')) annotation_run_confirm(&specifiers->run);
-        annotation_run_drop(&specifiers->run);
-        specifiers->state = SPECIFIER_NONE;
-        specifiers->typed = specifiers->builtin = specifiers->call = false;
-        specifiers->parameter = c == '(' || c == ',';
+        specifier_annotation_end(specifiers, c);
     }
+}
+
+static void specifier_annotation_end(SpecifierAnnotations *specifiers, int32_t c) {
+    // `__used ALIAS(f, g);` has no type, so the annotation takes its place.
+    bool confirms = specifiers->state == (c == '(' ? SPECIFIER_SAL_NAME : SPECIFIER_LEADING_NAME);
+    bool pointer = c == '*' && specifiers->state == SPECIFIER_SAL_NAME && specifiers->parameter && specifiers->call;
+    if (confirms || pointer) annotation_run_confirm(&specifiers->run);
+    annotation_run_drop(&specifiers->run);
+    specifiers->state = SPECIFIER_NONE;
+    specifiers->typed = specifiers->builtin = specifiers->call = false;
+    specifiers->parameter = c == '(' || c == ',';
 }
 
 // Names that can annotate the specifiers. Some of them also precede the `*` of a pointer or follow the declared name.
