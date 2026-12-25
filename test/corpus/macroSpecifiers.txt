@@ -1606,6 +1606,12 @@ struct queue {
   PADDING_BEGIN(8)
   FLAG(active);
   LIST_OF(slot) free;
+  LIST_OF(slot)
+  busy;
+  LIST_OF(slot)
+  *last;
+  LIST_OF(slot)
+  rows[4], extra;
   handler_t (*on_empty);
 };
 
@@ -1645,6 +1651,28 @@ struct queue {
           (identifier)
           (type_descriptor
             (type_identifier)))
+        (field_identifier))
+      (field_declaration
+        (macro_type_specifier
+          (identifier)
+          (type_descriptor
+            (type_identifier)))
+        (field_identifier))
+      (field_declaration
+        (macro_type_specifier
+          (identifier)
+          (type_descriptor
+            (type_identifier)))
+        (pointer_declarator
+          (field_identifier)))
+      (field_declaration
+        (macro_type_specifier
+          (identifier)
+          (type_descriptor
+            (type_identifier)))
+        (array_declarator
+          (field_identifier)
+          (number_literal))
         (field_identifier))
       (field_declaration
         (type_identifier)
