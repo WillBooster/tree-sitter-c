@@ -530,9 +530,9 @@ void f(int A, int b, int x) {
     (type_identifier)
     (function_declarator
       (parenthesized_declarator
-        (macro_specifier
-          (identifier))
         (pointer_declarator
+          (macro_specifier
+            (identifier))
           (identifier)))
       (parameter_list
         (parameter_declaration
@@ -579,9 +579,9 @@ void f(int A, int b, int x) {
         (init_declarator
           (function_declarator
             (parenthesized_declarator
-              (macro_specifier
-                (identifier))
               (pointer_declarator
+                (macro_specifier
+                  (identifier))
                 (identifier)))
             (parameter_list
               (parameter_declaration

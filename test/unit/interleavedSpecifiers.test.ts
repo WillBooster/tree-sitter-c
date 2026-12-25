@@ -43,7 +43,7 @@ test('preserves declaration types and names when size and signedness specifiers 
       ['declaration', 'int', 'ordinary'],
       ['declaration', 'long', 'untyped'],
       ['type_definition', 'unsigned', 'uint32_t'],
-      ['type_definition', 'unsigned typedef long', '*Name'],
+      ['type_definition', 'unsigned typedef long', 'FAR *Name'],
       ['declaration', 'int', 'value'],
       ['declaration', 'int', 'following'],
     ]);

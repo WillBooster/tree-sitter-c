@@ -260,9 +260,9 @@ int (CALLING_CONVENTION *slot)(int, storage_t *) __attribute__((used));
     (primitive_type)
     (function_declarator
       (parenthesized_declarator
-        (macro_specifier
-          (identifier))
         (pointer_declarator
+          (macro_specifier
+            (identifier))
           (identifier)))
       (parameter_list
         (parameter_declaration
