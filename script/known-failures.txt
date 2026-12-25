@@ -86,8 +86,6 @@ examples/linux/kernel/bpf/inode.c
 examples/linux/kernel/bpf/kmem_cache_iter.c
 examples/linux/kernel/bpf/memalloc.c
 examples/linux/kernel/bpf/offload.c
-examples/linux/kernel/bpf/preload/iterators/iterators.bpf.c
-examples/linux/kernel/bpf/prog_iter.c
 examples/linux/kernel/bpf/syscall.c
 examples/linux/kernel/bpf/verifier.c
 examples/linux/kernel/cgroup/cgroup.c
@@ -144,7 +142,6 @@ examples/linux/kernel/sched/core.c
 examples/linux/kernel/sched/debug.c
 examples/linux/kernel/sched/ext/ext.c
 examples/linux/kernel/sched/ext/internal.h
-examples/linux/kernel/sched/sched.h
 examples/linux/kernel/sched/topology.c
 examples/linux/kernel/seccomp.c
 examples/linux/kernel/signal.c
@@ -153,7 +150,6 @@ examples/linux/kernel/stop_machine.c
 examples/linux/kernel/sys.c
 examples/linux/kernel/sysctl.c
 examples/linux/kernel/time/test_udelay.c
-examples/linux/kernel/time/timer.c
 examples/linux/kernel/trace/bpf_trace.c
 examples/linux/kernel/trace/ring_buffer_benchmark.c
 examples/linux/kernel/trace/trace.c

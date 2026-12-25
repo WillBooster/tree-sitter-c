@@ -1273,6 +1273,7 @@ void *reserve(int size) __malloc_like __result_use_check __alloc_size(1);
 static int noinstr __leave(node_t *n), __stop();
 void run(void) {
   struct node *n __cleanup(release) = take();
+  int pages pg_attribute_unused() = 0;
   while (next(n)) __step(n);
 }
 
@@ -1564,6 +1565,15 @@ void run(void) {
           value: (call_expression
             function: (identifier)
             arguments: (argument_list))))
+      (declaration
+        type: (primitive_type)
+        declarator: (init_declarator
+          declarator: (attributed_declarator
+            declarator: (identifier)
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list)))
+          value: (number_literal)))
       (while_statement
         condition: (parenthesized_expression
           (call_expression

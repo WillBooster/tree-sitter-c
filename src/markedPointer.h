@@ -68,14 +68,15 @@ static bool marker_annotation(const char *word) {
         "__devinitdata", "__diagused", "__exit", "__exitdata", "__far", "__flexarr", "__force", "__force_data",
         "__free", "__global", "__guarded_by", "__hidden", "__huge", "__init", "__init_thread_info", "__initconst",
         "__initdata", "__initdata_memblock", "__initdata_or_acpilib", "__initdata_or_meminfo", "__initmv", "__iomem",
-        "__kconfig", "__kernel", "__ksym", "__latent_entropy", "__local", "__malloc", "__maybe_unused", "__meminit",
-        "__meminitdata", "__must_check", "__near", "__net_init", "__net_initdata", "__nex_bss", "__nex_data",
-        "__nocache", "__nocache_load", "__noinit", "__nosavedata", "__packed", "__page_aligned_bss",
+        "__kconfig", "__kernel", "__ksym", "__ktrace_used", "__latent_entropy", "__local", "__malloc", "__maybe_unused",
+        "__meminit", "__meminitdata", "__must_check", "__near", "__net_init", "__net_initdata", "__nex_bss",
+        "__nex_data", "__nocache", "__nocache_load", "__noinit", "__nosavedata", "__packed", "__page_aligned_bss",
         "__page_aligned_data", "__percpu", "__plt_unused", "__prel64_initconst", "__private", "__prombss",
-        "__pt_guarded_by", "__pure", "__randomize_layout", "__rcu", "__read_mostly", "__ref", "__refconst", "__refdata",
-        "__ro_after_init", "__rodata_dummy", "__rte_guarded_var", "__rte_packed_end", "__rte_unused", "__sched",
-        "__section", "__secure_data", "__tag1", "__tag2", "__tracepoint_string", "__tracer_data", "__uninitialized",
-        "__unused", "__used", "__user", "__visible", "__weak", "_packed_", "_unused_", "pg_node_attr",
+        "__pt_guarded_by", "__pure", "__randomize_layout", "__rcu", "__read_frequently", "__read_mostly", "__ref",
+        "__refconst", "__refdata", "__ro_after_init", "__rodata_dummy", "__rte_guarded_var", "__rte_packed_end",
+        "__rte_unused", "__sched", "__sdt_used", "__section", "__secure_data", "__tag1", "__tag2",
+        "__tracepoint_string", "__tracer_data", "__uninitialized", "__unused", "__usbdebug_used", "__used", "__user",
+        "__visible", "__weak", "_packed_", "_unused_", "pg_attribute_unused", "pg_node_attr",
     };
     return function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
 }

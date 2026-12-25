@@ -72,7 +72,7 @@ clone mcu https://github.com/eseawind/MCU f937d38d3c4b116fa0dedf989bbe0d6b6934c1
 pids+=($!)
 clone musl https://github.com/kraj/musl 7813e9119eb5fe681b6750b8a033a0490bca0941 '/src/include/stdio.h' & # MIT
 pids+=($!)
-clone freebsd https://github.com/freebsd/freebsd-src cd2512eaab5cd402a0177a8078b9234b215b39bd '/sys/dev/hwpmc/hwpmc_tsc.c' '/sys/sys/malloc.h' & # BSD-3-Clause
+clone freebsd https://github.com/freebsd/freebsd-src cd2512eaab5cd402a0177a8078b9234b215b39bd '/sys/dev/hwpmc/hwpmc_tsc.c' '/sys/dev/usb/input/uep.c' '/sys/dev/usb/usb_msctest.c' '/sys/sys/malloc.h' & # BSD-3-Clause
 pids+=($!)
 clone linbpq https://github.com/g8bpq/OldLinBPQ 310dc177cba6f6602bc8d657957d44e147e334d5 '/bpq32.h' & # GPL-2.0
 pids+=($!)
