@@ -86,6 +86,7 @@ enum TokenType {
     MACRO_LINE_BODY_START,
     GUARDED_ARM_END,
     TRAILING_ANNOTATION_START,
+    MEMBER_MACRO_START,
     TOKEN_COUNT
 };
 
@@ -169,6 +170,7 @@ void tree_sitter_c_external_scanner_destroy(void *payload) {
     if (!state) return;
     free(scanner->word_lists.items);
     free(scanner->macro_lines.items);
+    free(scanner->macro_lines.calls.items);
     free(scanner->annotations.pointers.run.items);
     free(scanner->annotations.trailing.run.items);
     free(scanner->annotations.suffix.starts.items);
@@ -379,6 +381,11 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
 
 static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, const TSLexerCheckpoint *line_end) {
     if (scan_annotation_start(&scanner->annotations, lexer, valid_symbols)) return true;
+    if (valid_symbols[MEMBER_MACRO_START] && annotation_run_at(&scanner->macro_lines.calls, lexer)) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = MEMBER_MACRO_START;
+        return true;
+    }
     if (!consumed_backslash && lexer->lookahead == '(') return scan_parenthesis_start(&scanner->word_lists, lexer, valid_symbols);
     if (!consumed_backslash && scan_conditional_signatures_start(scanner, lexer, valid_symbols)) return true;
     if (!consumed_backslash && lexer->lookahead == '#') return scan_hash_directive(scanner_directives(scanner), lexer, valid_symbols, false);
@@ -532,8 +539,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 69, "update the extras mask and scanner dispatch when changing external tokens");
-    return !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TRAILING_ANNOTATION_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
+    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 70, "update the extras mask and scanner dispatch when changing external tokens");
+    return !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TRAILING_ANNOTATION_START] && !valid_symbols[MEMBER_MACRO_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[CONDITIONAL_BODY_OPEN] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -937,8 +944,8 @@ static EmptyDirectives *scanner_directives(CScanner *scanner) {
 }
 
 static inline bool starts_annotation(int32_t c, const bool *valid_symbols) {
-    bool trailing = valid_symbols[TRAILING_ANNOTATION_START] || valid_symbols[FUNCTION_SUFFIX_START];
-    if ((uint32_t)(c - 'a') < 26) return trailing;
+    bool any_name = valid_symbols[TRAILING_ANNOTATION_START] || valid_symbols[FUNCTION_SUFFIX_START] || valid_symbols[MEMBER_MACRO_START];
+    if ((uint32_t)(c - 'a') < 26) return any_name;
     // A negative peek stops at a line splice or a non-ASCII unit.
-    return (valid_symbols[MARKED_POINTER_START] || trailing) && (c < 0 || c == '_' || c == '/' || c == '\\' || (uint32_t)(c - 'A') < 26);
+    return (valid_symbols[MARKED_POINTER_START] || any_name) && (c < 0 || c == '_' || c == '/' || c == '\\' || (uint32_t)(c - 'A') < 26);
 }

@@ -2128,6 +2128,7 @@ module.exports = Object.assign(
         [$._macro_parameter_list, $.parameter_list],
         [$._implicit_parameter_list, $._macro_parameter_list],
         [$._macro_parameter_list, $.type_specifier],
+        [$._header_token_group, $._macro_attribute_argument_list],
         [$._implicit_parameter_list, $.parameter_list],
         [$._implicit_parameter_list, $.type_specifier],
         [$.va_arg_expression, $.expression],
@@ -2260,6 +2261,7 @@ module.exports = Object.assign(
         sym('_macro_body_start'),
         sym('_guarded_arm_end'),
         sym('_trailing_annotation_start'),
+        sym('_member_macro_start'),
       ],
 
       mergeableExternals: () => [
@@ -4676,12 +4678,33 @@ module.exports = Object.assign(
         _field_declaration_list_item: ($) =>
           choice(
             $.field_declaration,
+            alias($._member_macro, $.field_declaration),
             prec.dynamic(-1, $.macro_specifier),
             $.preproc_def,
             $.preproc_function_def,
             $.preproc_call,
             $.preproc_include,
             ...conditionalForms('field_declaration_list')
+          ),
+
+        // Members that a macro declares, as in `DECLARE_BITMAP(map, 8);`.
+        _member_macro: ($) =>
+          seq(
+            sym('_member_macro_start'),
+            field('declarator', alias($._member_macro_call, $.call_expression)),
+            choice(';', sym('_macro_line_end'))
+          ),
+        _member_macro_call: ($) =>
+          seq(
+            field('function', $.identifier),
+            field(
+              'arguments',
+              choice(
+                // Outranks the token list, whose keywords add to its precedence, as `struct` in `LINKS(struct node *, next);`.
+                prec.dynamic(200, alias($._macro_attribute_argument_list, $.argument_list)),
+                alias($._header_token_arguments, $.argument_list)
+              )
+            )
           ),
 
         field_declaration: ($) =>

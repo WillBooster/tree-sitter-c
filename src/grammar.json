@@ -35644,6 +35644,15 @@
           "name": "field_declaration"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_member_macro"
+          },
+          "named": true,
+          "value": "field_declaration"
+        },
+        {
           "type": "PREC_DYNAMIC",
           "value": -1,
           "content": {
@@ -35684,6 +35693,85 @@
           },
           "named": true,
           "value": "preproc_ifdef"
+        }
+      ]
+    },
+    "_member_macro": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_member_macro_start"
+        },
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_member_macro_call"
+            },
+            "named": true,
+            "value": "call_expression"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": ";"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_macro_line_end"
+            }
+          ]
+        }
+      ]
+    },
+    "_member_macro_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "function",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PREC_DYNAMIC",
+                "value": 200,
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_macro_attribute_argument_list"
+                  },
+                  "named": true,
+                  "value": "argument_list"
+                }
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_header_token_arguments"
+                },
+                "named": true,
+                "value": "argument_list"
+              }
+            ]
+          }
         }
       ]
     },
@@ -58811,6 +58899,10 @@
       "type_specifier"
     ],
     [
+      "_header_token_group",
+      "_macro_attribute_argument_list"
+    ],
+    [
       "_implicit_parameter_list",
       "parameter_list"
     ],
@@ -59324,6 +59416,10 @@
     {
       "type": "SYMBOL",
       "name": "_trailing_annotation_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_member_macro_start"
     }
   ],
   "inline": [
