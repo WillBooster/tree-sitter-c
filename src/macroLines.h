@@ -85,7 +85,11 @@ static uint32_t macro_line_push(MacroLines *lines, uint32_t position, MacroLineK
 static void macro_line_begin(MacroLines *lines, MacroLineCursor *cursor, int32_t c, int32_t next) {
     cursor->sign = false;
     MacroLineKind kind = macro_line_kind(cursor, c, next);
-    if (!kind) return;
+    if (!kind) {
+        // After a missing semicolon, the next line starts a statement instead of being the body of the call.
+        if (cursor->phase == MACRO_PHASE_CALL && macro_line_starts_statement(c, next)) cursor->phase = MACRO_PHASE_START;
+        return;
+    }
     if (kind == MACRO_LINE_END && cursor->phase == MACRO_PHASE_CALL && c != '*' && annotation_run_open(&lines->calls)) {
         annotation_run_confirm(&lines->calls);
         if (preproc_word(c, false)) cursor->member_end = MEMBER_END_LINE;

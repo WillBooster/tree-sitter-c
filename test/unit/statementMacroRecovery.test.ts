@@ -67,14 +67,15 @@ int following(void){return 0;}
 });
 
 test.each([
-  ['f(1)\ng(2);', true],
-  ['g(2);\nf(1)', true],
-  ['printf("a")\nreturn;', true],
-  ['if (x) {\n  printf("a")\n}', true],
-  ['STEP(1)\ng(2);', false],
-  ['g(2);\nswap_items(a, b)', false],
-  ['for_each_item(item, list)\n  visit(item);', false],
-  ['FOR_EACH_ITEM(item, list)\n  visit(item);', false],
+  ['  f(1)\n  g(2);', true],
+  ['  f(1)\n\n  // g\n  g(2);', true],
+  ['  g(2);\n  f(1)', true],
+  ['  printf("a")\n  return;', true],
+  ['  if (x) {\n    printf("a")\n  }', true],
+  ['  STEP(1)\n  g(2);', false],
+  ['  g(2);\n  swap_items(a, b)', false],
+  ['  for_each_item(item, list)\n    visit(item);', false],
+  ['  FOR_EACH_ITEM(item, list)\n    visit(item);', false],
   ['  every(1000) visit(item);', false],
 ])(
   'reports a missing semicolon in %j only after a call that is not known to be a macro',
