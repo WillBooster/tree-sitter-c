@@ -2,6 +2,7 @@
 Annotations on lines before a function
 ================================================================================
 
+#ifndef PORT_H
 _Check_result_
 _Requires_level_(HIGH)
 _Success_(return != 0)
@@ -10,35 +11,58 @@ STATUS start(PORT port)
   return open_port(port);
 }
 
+_Requires_same_level_
+_Requires_lock_(port->lock)
+void stop(PORT port);
+#endif
+
 --------------------------------------------------------------------------------
 
 (translation_unit
-  (macro_specifier
-    name: (identifier))
-  (header_macro_invocation
+  (preproc_ifdef
     name: (identifier)
-    arguments: (argument_list
-      (identifier)))
-  (header_macro_invocation
-    name: (identifier)
-    arguments: (argument_list
-      (identifier)
-      (preproc_arg)
-      (number_literal)))
-  (function_definition
-    type: (type_identifier)
-    declarator: (function_declarator
-      declarator: (identifier)
-      parameters: (parameter_list
-        (parameter_declaration
-          type: (type_identifier)
-          declarator: (identifier))))
-    body: (compound_statement
-      (return_statement
-        (call_expression
-          function: (identifier)
-          arguments: (argument_list
-            (identifier)))))))
+    (macro_specifier
+      name: (identifier))
+    (header_macro_invocation
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)))
+    (header_macro_invocation
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (preproc_arg)
+        (number_literal)))
+    (function_definition
+      type: (type_identifier)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (type_identifier)
+            declarator: (identifier))))
+      body: (compound_statement
+        (return_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier))))))
+    (macro_specifier
+      name: (identifier))
+    (header_macro_invocation
+      name: (identifier)
+      arguments: (argument_list
+        (field_expression
+          argument: (identifier)
+          field: (field_identifier))))
+    (declaration
+      type: (primitive_type)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (type_identifier)
+            declarator: (identifier)))))))
 
 ================================================================================
 Annotations after function parameters
@@ -162,3 +186,42 @@ static void finish(struct queue *queue)
                 (identifier)))
             field: (field_identifier)))))
     body: (compound_statement)))
+
+================================================================================
+Annotations before the name of an old-style function in a conditional
+================================================================================
+
+int
+#ifdef WEAK_ENTRY
+weak_entry
+#endif
+run (name)
+     const char *name;
+{
+  return start(name);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    (preproc_ifdef
+      name: (identifier)
+      (macro_specifier
+        name: (identifier)))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (identifier)))
+    (declaration
+      (type_qualifier)
+      type: (primitive_type)
+      declarator: (pointer_declarator
+        declarator: (identifier)))
+    body: (compound_statement
+      (return_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)))))))

@@ -31,12 +31,12 @@ static bool scan_header_macro_name(TSLexer *lexer, bool *annotation) {
 }
 
 // Sets `*words` when the scan stops at a character after only words and spaces.
-static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *line, bool *words) {
-    *words = preproc_word(lexer->lookahead, false);
+// `annotation` tells that the scan already consumed an annotation name.
+static bool scan_table_call(DirectiveSpans *rows, TSLexer *lexer, HeaderLine *line, bool *words, bool annotation) {
+    *words = annotation || preproc_word(lexer->lookahead, false);
     TSLexerPosition start, end;
     lexer->get_position(lexer, &start);
-    bool annotation;
-    if (!scan_header_macro_name(lexer, &annotation)) return false;
+    if (!annotation && !scan_header_macro_name(lexer, &annotation)) return false;
     lexer->get_position(lexer, &end);
     line->word_ended = directive_horizontal(lexer->lookahead);
     if (!scan_pragma_line_spacing(lexer)) return false;
@@ -63,13 +63,15 @@ typedef struct {
     bool branch_started, branch_first_line, after_parameters, opens_body;
 } SignatureGroups;
 
-static bool scan_signature_attribute(TSLexer *lexer) {
+// Sets `*annotation` when it fails after an annotation name, such as `_Success_`.
+static bool scan_signature_attribute(TSLexer *lexer, bool *annotation) {
     if (lexer->lookahead == '[') return function_macro_modifier_balanced(lexer, '[', ']', NULL);
     if (lexer->lookahead != '_' && lexer->lookahead != 'a') return false;
-    char word[24] = {0};
+    char word[64] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     if (!scan_macro_name_from(lexer, &name, false) || !name.ascii) return false;
     static const char *const names[] = {"_Pragma", "__asm", "__asm__", "__attribute", "__attribute__", "__declspec", "asm"};
+    *annotation = word[0] == '_' && word[1] >= 'A' && word[1] <= 'Z' && word[strlen(word) - 1] == '_';
     return function_macro_word_in(word, names, sizeof(names) / sizeof(names[0])) &&
         scan_pragma_spacing(lexer) && lexer->lookahead == '(' && function_macro_modifier_balanced(lexer, '(', ')', NULL);
 }
@@ -118,7 +120,7 @@ static void record_signature_directive(SignatureGroups *index, TSLexer *lexer, u
     index->opens_body = braced;
 }
 
-static bool record_signature_group(SignatureGroups *index, EmptyDirectives *directives, TSLexer *lexer, int32_t first) {
+static bool record_signature_group(SignatureGroups *index, EmptyDirectives *directives, TSLexer *lexer, int32_t first, bool *annotation) {
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
     if (position.bytes < index->directive_end) return false;
@@ -128,7 +130,7 @@ static bool record_signature_group(SignatureGroups *index, EmptyDirectives *dire
         index->prefix = 0;
         return false;
     }
-    if ((index->closed || index->open.count) && scan_signature_attribute(lexer)) return true;
+    if ((index->closed || index->open.count) && scan_signature_attribute(lexer, annotation)) return true;
     if (index->closed && first == '{') {
         DirectiveSpan *group = &index->groups->items[index->closed - 1];
         group->end = group->start + 1;
@@ -148,13 +150,13 @@ static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine 
         if (!scan_pragma_line_spacing(lexer)) return false;
         int32_t c = lexer->lookahead;
         if (c == '\n' || c == '\r' || pragma_eof(lexer)) return true;
-        bool first = !line->first, after_word = false;
+        bool first = !line->first, after_word = false, annotation = false;
         if (first) {
             line->first = c;
             TSLexerPosition start, after;
             lexer->get_position(lexer, &start);
             line->start = start.bytes;
-            if (!index->open.failed && !index->groups->failed && record_signature_group(index, directives, lexer, c)) {
+            if (!index->open.failed && !index->groups->failed && record_signature_group(index, directives, lexer, c, &annotation)) {
                 line->first = 0;
                 continue;
             }
@@ -163,7 +165,7 @@ static bool collect_table_line(DirectiveSpans *rows, TSLexer *lexer, HeaderLine 
             after_word = after.bytes > start.bytes && preproc_word(c, false);
         }
         bool words;
-        if (!scan_table_call(rows, lexer, line, &words)) {
+        if (!scan_table_call(rows, lexer, line, &words, annotation)) {
             line->words = first && (words || after_word || (c == '*' && index->prefix));
             return false;
         }

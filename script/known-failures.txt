@@ -43,7 +43,6 @@ examples/git/builtin/index-pack.c
 examples/git/chdir-notify.c
 examples/git/compat/regex/regcomp.c
 examples/git/compat/regex/regex_internal.h
-examples/git/compat/regex/regexec.c
 examples/git/compat/win32/flush.c
 examples/git/contrib/credential/wincred/git-credential-wincred.c
 examples/git/fsck.c
@@ -338,14 +337,12 @@ examples/windows-driver-samples/general/cancel/sys/cancel.c
 examples/windows-driver-samples/general/cancel/sys/cancel.h
 examples/windows-driver-samples/general/ioctl/kmdf/exe/testapp.c
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/isrdpc.c
-examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_def.h
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_init.c
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_pm.c
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_req.c
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_send.c
 examples/windows-driver-samples/general/pcidrv/test/myping.c
 examples/windows-driver-samples/general/registry/regfltr/sys/capture.c
-examples/windows-driver-samples/general/toaster/toastDrv/kmdf/filter/sideband/filter.h
 examples/windows-driver-samples/serial/serenum/pnp.c
 examples/windows-driver-samples/serial/serial/isr.c
 examples/windows-driver-samples/serial/serial/write.c

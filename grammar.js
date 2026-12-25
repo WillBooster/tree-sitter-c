@@ -3379,7 +3379,10 @@ module.exports = Object.assign(
           ),
 
         _conditional_function_definition: ($) =>
-          functionDefinitionRule($, sym('_conditional_function_specifiers'), false),
+          choice(
+            functionDefinitionRule($, sym('_conditional_function_specifiers'), false),
+            functionDefinitionRule($, sym('_conditional_function_specifiers'), true)
+          ),
         _conditional_function_specifiers: ($) =>
           seq(
             $._declaration_specifiers,
