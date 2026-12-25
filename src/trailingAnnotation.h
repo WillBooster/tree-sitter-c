@@ -68,6 +68,7 @@ static void annotation_token(Annotations *annotations, int32_t c, bool newline, 
     annotations->trailing.line_start = newline;
     if (newline && annotations->trailing.state == TRAILING_BRACE) annotations->trailing.state = TRAILING_NONE;
     if (!code) annotation_run_drop(&annotations->pointers.run);  // A marker is adjacent to its star, without a directive between.
+    if (!code) annotation_run_drop(&annotations->specifiers.run);  // An annotation can end a conditional, which then holds no declared name.
     if (!code || identifier || c == '\\') return;  // A backslash that continues a line joins tokens.
     marked_pointer_punctuation(&annotations->pointers, c);
     trailing_annotation_punctuation(&annotations->trailing, c);

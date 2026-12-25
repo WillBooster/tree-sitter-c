@@ -30,7 +30,9 @@ typedef struct {
     uint32_t depth;
     // Whether a type, a built-in type and an annotation with arguments precede, and whether a parameter starts.
     bool typed, builtin, call, parameter;
+    bool definition;  // Whether `typedef` precedes.
     SpecifierArgument argument;
+    bool names;  // Whether the last arguments are only names, as the parameters in `int __exit(status) int status; { }`.
     // One more than the known annotations since a `}`. Two of them follow the members of a type, as in
     // `struct { int a; } __packed __aligned(4);`, while a single one can be a call after a block.
     uint32_t closing;
@@ -51,6 +53,7 @@ static void specifier_annotation_close(SpecifierAnnotations *specifiers, Specifi
 static void specifier_annotation_end(SpecifierAnnotations *specifiers, int32_t c);
 
 // code-gauge-allow functionCognitiveComplexity -- Each kind of name before the declared one is a condition of its own.
+// code-gauge-allow functionNcss -- Each kind of name before the declared one is a condition of its own.
 static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories) {
     if (specifier_annotation_continued(specifiers, position, word, categories)) return;
     bool known = specifier_annotation(word), sal = sal_annotation(word);
@@ -61,17 +64,18 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
     }
     specifier_annotation_parameter_type(specifiers);
     bool leading = specifiers->state == SPECIFIER_KNOWN && !specifiers->typed && !known && !categories;
-    bool pending = specifier_annotation_pending(specifiers);
     // The grammar takes an unmarked macro before `typedef`, as in `__packed typedef struct { int a; } s;`.
     bool definition = strcmp(word, "typedef") == 0 || strcmp(word, "__extension__") == 0;
-    if (definition || (pending && categories)) annotation_run_drop(&specifiers->run);
-    else if (!leading && !(pending && known)) specifier_annotation_settle(specifiers);
+    if (definition) annotation_run_drop(&specifiers->run);
+    else if (specifier_annotation_pending(specifiers) && categories && specifiers->names) specifier_annotation_parameters(specifiers);
+    else if (!leading && !(specifiers->state == SPECIFIER_KNOWN && known)) specifier_annotation_settle(specifiers);
     specifiers->closing = known && specifiers->closing ? specifiers->closing + 1 : 0;
     if (known || (sal && (specifiers->typed || specifiers->parameter))) {
         annotation_run_add(&specifiers->run, position, true);
         specifiers->state = known ? SPECIFIER_KNOWN : SPECIFIER_SAL;
         return;
     }
+    specifiers->definition |= strcmp(word, "typedef") == 0;
     specifiers->state = leading ? SPECIFIER_LEADING_NAME : categories & WORD_TAGGED_TYPE ? SPECIFIER_TAG : SPECIFIER_NONE;
     specifiers->parameter = false;
     specifiers->builtin |= categories & WORD_TYPE && !(categories & WORD_TAGGED_TYPE);
@@ -88,7 +92,7 @@ static bool specifier_annotation_continued(SpecifierAnnotations *specifiers, uin
         specifier_annotation_tag(specifiers, position, word, categories);
         return true;
     }
-    return specifier_annotation_pending(specifiers) && specifier_annotation_attribute(word);
+    return specifiers->state == SPECIFIER_KNOWN && specifier_annotation_attribute(word);
 }
 
 // `int __free(node_t *n) __attribute__((cold));` declares `__free`, so a declared name has to follow the arguments.
@@ -132,8 +136,8 @@ static void specifier_annotation_parameter_type(SpecifierAnnotations *specifiers
 }
 
 static void specifier_annotation_settle(SpecifierAnnotations *specifiers) {
-    // The grammar accepts any macro after a built-in type, so only arguments need a mark there.
-    bool confirms = specifiers->state == SPECIFIER_KNOWN && (specifiers->call || !specifiers->builtin);
+    // The grammar accepts any macro after a built-in type, so only arguments need a mark there, and none in a `typedef`.
+    bool confirms = specifiers->state == SPECIFIER_KNOWN && ((specifiers->call && !specifiers->definition) || !specifiers->builtin);
     if (confirms || specifiers->state == SPECIFIER_LEADING_NAME) annotation_run_confirm(&specifiers->run);
     annotation_run_drop(&specifiers->run);
 }
@@ -147,8 +151,10 @@ static void specifier_annotation_argument(SpecifierAnnotations *specifiers, unsi
     specifiers->argument = categories ? SPECIFIER_ARGUMENT_OTHER : SPECIFIER_ARGUMENT_NAME;
 }
 
+// The last annotation is the declared name, so those before it count.
 static void specifier_annotation_parameters(SpecifierAnnotations *specifiers) {
-    annotation_run_drop(&specifiers->run);
+    if (annotation_run_open(&specifiers->run)) specifiers->run.count--;
+    annotation_run_confirm(&specifiers->run);
     specifiers->state = SPECIFIER_NONE;
 }
 
@@ -161,7 +167,9 @@ static void specifier_annotation_punctuation(SpecifierAnnotations *specifiers, i
         specifiers->state = SPECIFIER_ARGUMENTS;
         specifiers->depth = 1;
         specifiers->argument = SPECIFIER_ARGUMENT_OPEN;
+        specifiers->names = true;
     } else if (specifiers->state == SPECIFIER_ARGUMENTS && c != ';' && c != '{') {
+        specifiers->names &= c == ',' || c == ')';
         if (c == '(') specifiers->depth++;
         if (c == ')' && !--specifiers->depth) specifier_annotation_close(specifiers, argument);
     } else {
@@ -179,7 +187,8 @@ static void specifier_annotation_close(SpecifierAnnotations *specifiers, Specifi
 
 static void specifier_annotation_end(SpecifierAnnotations *specifiers, int32_t c) {
     // `__used ALIAS(f, g);` has no type, so the annotation takes its place.
-    bool confirms = specifiers->state == (c == '(' ? SPECIFIER_SAL_NAME : SPECIFIER_LEADING_NAME);
+    // `(WINAPI F)` in `typedef VOID (WINAPI F)(VOID *p);` holds a declared name instead of a type.
+    bool confirms = specifiers->state == (c == '(' ? SPECIFIER_SAL_NAME : SPECIFIER_LEADING_NAME) && !(c == ')' && specifiers->definition);
     bool pointer = c == '*' && specifiers->state == SPECIFIER_SAL_NAME && specifiers->parameter && specifiers->call;
     bool tag = c == '{' && specifiers->state == SPECIFIER_TAG_ANNOTATED;
     bool closing = (c == ';' || c == '*') && specifiers->state == SPECIFIER_KNOWN && specifiers->closing > 2;
@@ -187,6 +196,7 @@ static void specifier_annotation_end(SpecifierAnnotations *specifiers, int32_t c
     annotation_run_drop(&specifiers->run);
     specifiers->state = SPECIFIER_NONE;
     specifiers->typed = specifiers->builtin = specifiers->call = false;
+    specifiers->definition &= c != ';' && c != '{';
     specifiers->parameter = c == '(' || c == ',';
     specifiers->closing = c == '}';
 }

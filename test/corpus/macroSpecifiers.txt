@@ -1709,6 +1709,9 @@ struct { int a; } __packed __aligned(4);
 struct { int a; } __packed __aligned(4) *p;
 struct __cleanup { int a; } handler;
 struct __private data;
+struct { int a; } __packed __attribute__((aligned(4))) attributed;
+typedef uint64_t __aligned(1) unaligned_t;
+typedef VOID (WINAPI free_t)(VOID *p);
 __packed typedef struct { int a; } packed_t;
 __used __extension__ typedef int number_t;
 
@@ -1794,6 +1797,40 @@ __used __extension__ typedef int number_t;
     (struct_specifier
       (type_identifier))
     (identifier))
+  (declaration
+    (struct_specifier
+      (field_declaration_list
+        (field_declaration
+          (primitive_type)
+          (field_identifier))))
+    (macro_specifier
+      (identifier))
+    (attribute_specifier
+      (argument_list
+        (call_expression
+          (identifier)
+          (argument_list
+            (number_literal)))))
+    (identifier))
+  (type_definition
+    (primitive_type)
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (number_literal)))
+    (type_identifier))
+  (type_definition
+    (type_identifier)
+    (function_declarator
+      (parenthesized_declarator
+        (macro_specifier
+          (identifier))
+        (type_identifier))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (pointer_declarator
+            (identifier))))))
   (type_definition
     (macro_specifier
       (identifier))
@@ -1818,6 +1855,14 @@ int __free(node_t *n) __must_check;
 void __free(node_t *) __THROW;
 int __exit(status) register int status; { }
 void __cold __printf(1, 2) __used warn(const char *f, ...);
+extern asmlinkage __printf(1, 2) void log(const char *f, ...);
+PROJECT_API __aligned(8) struct s value;
+void __cold __exit(status) int status; { }
+#ifdef __GNUC__
+__printf(1, 2)
+#endif
+static void trace(const char *f, ...);
+int __aligned(8) const constant;
 
 --------------------------------------------------------------------------------
 
@@ -1882,4 +1927,72 @@ void __cold __printf(1, 2) __used warn(const char *f, ...);
           (primitive_type)
           (pointer_declarator
             (identifier)))
-        (variadic_parameter)))))
+        (variadic_parameter))))
+  (declaration
+    (storage_class_specifier)
+    (macro_specifier
+      (identifier))
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (number_literal)
+        (number_literal)))
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))
+        (variadic_parameter))))
+  (declaration
+    (macro_specifier
+      (identifier))
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (number_literal)))
+    (struct_specifier
+      (type_identifier))
+    (identifier))
+  (function_definition
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (identifier)))
+    (declaration
+      (primitive_type)
+      (identifier))
+    (compound_statement))
+  (preproc_ifdef
+    (identifier)
+    (header_macro_invocation
+      (identifier)
+      (argument_list
+        (number_literal)
+        (number_literal))))
+  (declaration
+    (storage_class_specifier)
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))
+        (variadic_parameter))))
+  (declaration
+    (primitive_type)
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (number_literal)))
+    (type_qualifier)
+    (identifier)))
