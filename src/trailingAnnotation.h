@@ -6,6 +6,7 @@
 typedef enum {
     TRAILING_NONE,
     TRAILING_TYPE,        // After a name that can be a type.
+    TRAILING_PARAMETERS,  // After the parameters of a function, whose annotations are left to the grammar.
     TRAILING_TAG,         // After `struct`, `union` or `enum`.
     TRAILING_BRACE,       // After `}` on the same line, which can end a type, as in `struct { ... } x __read_mostly;`.
     TRAILING_TYPED,       // After a type that is certain: a type keyword, a tag name or a `*`.
@@ -82,6 +83,7 @@ static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t pos
         return;
     }
     TrailingState before = trailing->state;
+    if (before == TRAILING_PARAMETERS) return;
     // Spelling cannot tell which of two names is declared: `__x` is in `hidden FILE __x;`, and `x` in `u8 x __x;`.
     trailing->annotated = before >= TRAILING_ANNOTATED ? marker_spelling(word) : before == TRAILING_NAME && marker_annotation(word);
     annotation_run_add(&trailing->run, position, trailing->annotated);
@@ -164,7 +166,7 @@ static void trailing_annotation_open(TrailingAnnotations *trailing) {
 static void trailing_annotation_parameters(TrailingAnnotations *trailing) {
     annotation_run_drop(&trailing->run);
     trailing->annotated = false;
-    trailing->state = TRAILING_NONE;
+    trailing->state = trailing->state == TRAILING_PARAMETERS || trailing->state >= TRAILING_NAME ? TRAILING_PARAMETERS : TRAILING_NONE;
 }
 
 static void trailing_annotation_argument(TrailingAnnotations *trailing, int32_t c) {
@@ -179,7 +181,7 @@ static void trailing_annotation_argument(TrailingAnnotations *trailing, int32_t 
     if (unnamed || (trailing->call && c == ')')) trailing_annotation_parameters(trailing);
     trailing->argument = star ? TRAILING_ARGUMENT_STAR : TRAILING_ARGUMENT_OTHER;
     trailing->call = 0;
-    if (c == ')' && !--trailing->depth && !trailing->annotated) trailing->state = TRAILING_NONE;
+    if (c == ')' && !--trailing->depth && !trailing->annotated && trailing->state != TRAILING_PARAMETERS) trailing->state = TRAILING_NONE;
 }
 
 static TrailingState trailing_state_after(int32_t c, bool named) {
