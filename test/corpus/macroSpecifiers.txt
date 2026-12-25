@@ -1259,6 +1259,7 @@ int apply PARAMS((int x)) { return x; }
 number __total;
 API number LIMIT = 3;
 static u64 noinstr __enter(struct node *n) { if (n) __run = 1; }
+static int noinstr __leave(node_t *n), __stop();
 void run(void) {
   struct node *n __cleanup(release) = take();
   while (next(n)) __step(n);
@@ -1367,6 +1368,21 @@ void run(void) {
           (assignment_expression
             left: (identifier)
             right: (number_literal))))))
+  (declaration
+    (storage_class_specifier)
+    type: (primitive_type)
+    (macro_specifier
+      name: (identifier))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)
+          declarator: (pointer_declarator
+            declarator: (identifier)))))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list)))
   (function_definition
     type: (primitive_type)
     declarator: (function_declarator

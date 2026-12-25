@@ -15,6 +15,13 @@ typedef enum {
     TRAILING_BOUNDS,      // After its array bounds.
 } TrailingState;
 
+// The tokens in the parentheses of an annotation so far, as they can start a parameter.
+typedef enum {
+    TRAILING_ARGUMENT_OTHER,
+    TRAILING_ARGUMENT_NAME,  // A name.
+    TRAILING_ARGUMENT_STAR,  // A name and one or more `*`.
+} TrailingArgument;
+
 // Positions of the annotations after a declared name, as `__read_mostly` in `int x __read_mostly = 1;`. The annotations
 // after the parameters of a function are left to the grammar.
 typedef struct {
@@ -23,6 +30,7 @@ typedef struct {
     unsigned name_rank;  // Rank of the declared name.
     uint32_t depth;      // Open parentheses since the last `;` or brace.
     bool annotated;      // The previous token, or the one before the open parentheses, is an annotation.
+    TrailingArgument argument;
     bool line_start;     // The current token is the first of its line.
     uint32_t call;       // Position of a name, as `ALIGN` in `int SIZE ALIGN(8);`, that is an annotation if a literal follows its parenthesis.
 } TrailingAnnotations;
@@ -33,6 +41,7 @@ typedef struct {
 } Annotations;
 
 static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t position, const char *word, unsigned categories);
+static void trailing_annotation_argument_name(TrailingAnnotations *trailing, unsigned categories);
 static void trailing_annotation_keyword(TrailingAnnotations *trailing, unsigned categories);
 static unsigned trailing_annotation_rank(const char *word);
 static TrailingState trailing_state_after_name(TrailingState before, unsigned rank);
@@ -59,9 +68,11 @@ static void annotation_token(Annotations *annotations, int32_t c, bool newline, 
 }
 
 static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t position, const char *word, unsigned categories) {
-    if (trailing->call && trailing->depth && categories & (WORD_TAGGED_TYPE | WORD_TYPE | WORD_SCALAR_TYPE | WORD_TYPE_QUALIFIER)) trailing_annotation_parameters(trailing);
+    if (trailing->depth) {
+        trailing_annotation_argument_name(trailing, categories);
+        return;
+    }
     trailing->call = 0;
-    if (trailing->depth) return;
     trailing->annotated = !strcmp(word, "_Pragma");
     if (trailing->annotated) return;
     if (categories) {
@@ -79,6 +90,15 @@ static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t pos
     if (before == TRAILING_NAME && rank == trailing->name_rank && !trailing->line_start) trailing->call = position;
     trailing->name_rank = rank;
     trailing->state = trailing_state_after_name(before, rank);
+}
+
+// Parentheses that start with a type or with two names hold parameters, as in `u64 noinstr __enter(struct node *n)`, and
+// so do two parentheses before a name, as in `int f PARAMS((node_t *n))`.
+static void trailing_annotation_argument_name(TrailingAnnotations *trailing, unsigned categories) {
+    bool type = trailing->depth > 1 || categories & (WORD_TAGGED_TYPE | WORD_TYPE | WORD_SCALAR_TYPE | WORD_TYPE_QUALIFIER);
+    if ((trailing->call && type) || trailing->argument) trailing_annotation_parameters(trailing);
+    trailing->argument = trailing->call && !type && !categories ? TRAILING_ARGUMENT_NAME : TRAILING_ARGUMENT_OTHER;
+    trailing->call = 0;
 }
 
 static void trailing_annotation_keyword(TrailingAnnotations *trailing, unsigned categories) {
@@ -113,17 +133,15 @@ static void trailing_annotation_punctuation(TrailingAnnotations *trailing, int32
         trailing->state = trailing_state_after(c, named);
         trailing->annotated = false;
         trailing->depth = trailing->call = 0;
+        trailing->argument = TRAILING_ARGUMENT_OTHER;
     }
 }
 
 static void trailing_annotation_open(TrailingAnnotations *trailing) {
-    if (trailing->depth++ || !trailing->annotated) {
-        if (trailing->depth > 1 && !trailing->call) return;
-        // Two parentheses hold parameters, as in `int f PARAMS((int x)) {`, unless a literal follows them.
-        trailing_annotation_parameters(trailing);
-    } else if (annotation_run_open(&trailing->run)) {
-        trailing->call = trailing->run.items[trailing->run.count - 1];
-    }
+    trailing->argument = TRAILING_ARGUMENT_OTHER;
+    if (trailing->depth++) return;
+    if (!trailing->annotated) trailing_annotation_parameters(trailing);
+    else if (annotation_run_open(&trailing->run)) trailing->call = trailing->run.items[trailing->run.count - 1];
 }
 
 static void trailing_annotation_parameters(TrailingAnnotations *trailing) {
@@ -139,6 +157,10 @@ static void trailing_annotation_argument(TrailingAnnotations *trailing, int32_t 
         trailing->annotated = true;
         trailing->state = TRAILING_BOUNDS;
     }
+    bool star = c == '*' && trailing->argument;
+    bool unnamed = trailing->argument == TRAILING_ARGUMENT_STAR && (c == ')' || c == ',');  // As in `__f(node_t *)`.
+    if (unnamed || (trailing->call && c == ')')) trailing_annotation_parameters(trailing);
+    trailing->argument = star ? TRAILING_ARGUMENT_STAR : TRAILING_ARGUMENT_OTHER;
     trailing->call = 0;
     if (c == ')' && !--trailing->depth && !trailing->annotated) trailing->state = TRAILING_NONE;
 }
