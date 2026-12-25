@@ -76,7 +76,8 @@ static bool specifier_annotation(const char *word) {
         "GLAPIENTRY", "JNICALL", "NTAPI", "SDLCALL", "STDAPICALLTYPE", "STDMETHODCALLTYPE", "WINAPIV", "WSAAPI", "XMLCALL",
         "ZEXPORT", "ZEXPORTVA", "__printf", "__scanf", "z_const",
     };
-    return marker_annotation(word) || function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
+    // A bare `UNUSED` is also an ordinary row of a macro table.
+    return (marker_annotation(word) && strcmp(word, "UNUSED") != 0) || function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
 }
 
 // Annotations of Microsoft's source-code annotation language, such as `_Success_`.

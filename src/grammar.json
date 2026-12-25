@@ -23119,10 +23119,10 @@
               "type": "ALIAS",
               "content": {
                 "type": "SYMBOL",
-                "name": "_object_annotation_call"
+                "name": "_specifier_annotation_call"
               },
               "named": true,
-              "value": "call_expression"
+              "value": "attribute_specifier"
             }
           ]
         }
@@ -30878,6 +30878,46 @@
           }
         ]
       }
+    },
+    "_specifier_annotation_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_macro_attribute_argument_list"
+                },
+                "named": true,
+                "value": "argument_list"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_annotation_pp_arguments"
+                },
+                "named": true,
+                "value": "argument_list"
+              }
+            ]
+          }
+        }
+      ]
     },
     "_annotation_pp_arguments": {
       "type": "SEQ",
@@ -55069,6 +55109,10 @@
     }
   ],
   "conflicts": [
+    [
+      "_specifier_annotation_call",
+      "macro_specifier"
+    ],
     [
       "_annotation_type_specifier",
       "type_specifier",

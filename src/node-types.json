@@ -2823,10 +2823,6 @@
           "named": true
         },
         {
-          "type": "call_expression",
-          "named": true
-        },
-        {
           "type": "declaration",
           "named": true
         },
@@ -6457,10 +6453,6 @@
           "named": true
         },
         {
-          "type": "call_expression",
-          "named": true
-        },
-        {
           "type": "header_macro_invocation",
           "named": true
         },
@@ -6538,10 +6530,6 @@
       "types": [
         {
           "type": "attribute_specifier",
-          "named": true
-        },
-        {
-          "type": "call_expression",
           "named": true
         },
         {

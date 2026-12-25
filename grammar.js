@@ -367,6 +367,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_specifier_annotation_call'), sym('macro_specifier')],
         [sym('_annotation_type_specifier'), sym('type_specifier'), sym('_type_name_specifier'), sym('macro_specifier')],
         [sym('_function_declaration_declarator'), sym('_initialized_function_declarator')],
         [$.function_declarator, $._function_declaration_declarator],
@@ -3689,7 +3690,7 @@ module.exports = Object.assign(
         _specifier_annotation: ($) =>
           seq(
             sym('_specifier_annotation_start'),
-            choice($.macro_specifier, alias($._object_annotation_call, $.call_expression))
+            choice($.macro_specifier, alias(sym('_specifier_annotation_call'), $.attribute_specifier))
           ),
 
         _braced_declaration_specifiers: ($) => declarationSpecifiers($, true),
@@ -4378,20 +4379,8 @@ module.exports = Object.assign(
             )
           );
         },
-        _object_annotation_call: ($) =>
-          prec(
-            PREC.CALL,
-            seq(
-              field('function', $.identifier),
-              field(
-                'arguments',
-                choice(
-                  alias($._macro_attribute_argument_list, $.argument_list),
-                  alias(sym('_annotation_pp_arguments'), $.argument_list)
-                )
-              )
-            )
-          ),
+        _object_annotation_call: ($) => prec(PREC.CALL, seq(field('function', $.identifier), annotationArguments($))),
+        _specifier_annotation_call: ($) => seq(field('name', $.identifier), annotationArguments($)),
         _annotation_pp_arguments: ($) =>
           seq(
             '(',
@@ -6091,6 +6080,17 @@ function annotatedFunctionDeclarationRule($) {
 /** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_function_macro_specifier' | 'macro_specifier'>} $ */
 function functionAnnotationName($) {
   return alias($._function_macro_specifier, $.macro_specifier);
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_macro_attribute_argument_list' | 'argument_list'>} $ */
+function annotationArguments($) {
+  return field(
+    'arguments',
+    choice(
+      alias($._macro_attribute_argument_list, $.argument_list),
+      alias(sym('_annotation_pp_arguments'), $.argument_list)
+    )
+  );
 }
 
 /** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_object_annotation_call' | 'call_expression'>} $ */

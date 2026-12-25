@@ -284,12 +284,12 @@ struct range __weak find_range(void)
           declarator: (identifier)))))
   (declaration
     type: (type_identifier)
-    (call_expression
-      function: (identifier)
+    (attribute_specifier
+      name: (identifier)
       arguments: (argument_list
         (identifier)))
-    (call_expression
-      function: (identifier)
+    (attribute_specifier
+      name: (identifier)
       arguments: (argument_list
         (field_expression
           argument: (parenthesized_expression
@@ -308,8 +308,8 @@ struct range __weak find_range(void)
           declarator: (identifier)))))
   (declaration
     (storage_class_specifier)
-    (call_expression
-      function: (identifier)
+    (attribute_specifier
+      name: (identifier)
       arguments: (argument_list
         (number_literal)
         (number_literal)))

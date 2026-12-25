@@ -385,6 +385,7 @@ export type GrammarRuleName =
   | '_sized_type_identifier'
   | '_sized_type_name'
   | '_specifier_annotation'
+  | '_specifier_annotation_call'
   | '_standalone_header_marker'
   | '_statement_declaration'
   | '_statement_declaration_modifiers'
