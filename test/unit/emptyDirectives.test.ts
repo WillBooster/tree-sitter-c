@@ -179,8 +179,8 @@ test.each(['\n', '\r', '\r\n', '\n\r'])(
 
 const annotationCases = [
   '#define CHECK(x)\nextern CHECK(1) INSERT int f(void);\n',
-  '#define ATTR(...)\nint first INSERT ATTR(1);\n',
-  '#define ATTR(...)\nint *first INSERT ATTR((1));\n',
+  'int first INSERT __aligned(1);\n',
+  'int *first INSERT __aligned((1));\n',
   '#define CHECK(x)\nextern CHECK(INSERT 1) int f(void);\n',
   '#define TYPE(...) __VA_ARGS__\nTYPE(INSERT struct { int member; }) value;\n',
   '#define A\n#define TYPE(...) __VA_ARGS__\nA INSERT TYPE(struct { int member; }) value;\n',
