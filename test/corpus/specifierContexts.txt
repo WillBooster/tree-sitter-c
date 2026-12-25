@@ -238,7 +238,8 @@ VOID
 _Requires_level_(LEVEL_HIGH)
 _Acquires_lock_((OWNER_OF(port, owner_t, port))->lock)
 lock_port(
-  handle_t port);
+  _Inout_ _Requires_unlocked_(*port) _When_(wait, _Acquires_(*port)) handle_t *port,
+  _In_ flag_t wait);
 
 static __printf(2, 3) int report(int level, const char *format, ...);
 
@@ -304,6 +305,28 @@ struct range __weak find_range(void)
       declarator: (identifier)
       parameters: (parameter_list
         (parameter_declaration
+          (macro_specifier
+            name: (identifier))
+          (attribute_specifier
+            name: (identifier)
+            arguments: (argument_list
+              (pointer_expression
+                argument: (identifier))))
+          (attribute_specifier
+            name: (identifier)
+            arguments: (argument_list
+              (identifier)
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (pointer_expression
+                    argument: (identifier))))))
+          type: (type_identifier)
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (parameter_declaration
+          (macro_specifier
+            name: (identifier))
           type: (type_identifier)
           declarator: (identifier)))))
   (declaration
