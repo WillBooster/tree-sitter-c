@@ -1493,9 +1493,9 @@ void run(void) {
       value: (number_literal)))
   (function_definition
     (storage_class_specifier)
+    type: (type_identifier)
     (macro_specifier
       name: (identifier))
-    type: (type_identifier)
     declarator: (function_declarator
       declarator: (identifier)
       parameters: (parameter_list

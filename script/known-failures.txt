@@ -157,7 +157,6 @@ examples/linux/mm/kasan/kasan_test_c.c
 examples/linux/mm/kasan/quarantine.c
 examples/linux/mm/khugepaged.c
 examples/linux/mm/kmsan/report.c
-examples/linux/mm/memblock.c
 examples/linux/mm/memory.c
 examples/linux/mm/mempool.c
 examples/linux/mm/memremap.c

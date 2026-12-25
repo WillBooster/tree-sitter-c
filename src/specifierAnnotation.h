@@ -96,8 +96,9 @@ static void specifier_annotation_punctuation(SpecifierAnnotations *specifiers, i
 // Names that can annotate the specifiers. Some of them also precede the `*` of a pointer or follow the declared name.
 static bool specifier_annotation(const char *word) {
     static const char *const annotations[] = {
-        "GLAPIENTRY", "JNICALL", "NTAPI", "SDLCALL", "STDAPICALLTYPE", "STDMETHODCALLTYPE", "WINAPIV", "WSAAPI", "XMLCALL",
-        "ZEXPORT", "ZEXPORTVA", "__printf", "__scanf", "z_const",
+        "CURL_STDCALL", "GLAPIENTRY", "JNICALL", "NTAPI", "SDLCALL", "STDAPICALLTYPE", "STDMETHODCALLTYPE",
+        "WINAPIV", "WSAAPI", "XMLCALL", "ZCALLBACK", "ZEXPORT", "ZEXPORTVA", "ZLIB_INTERNAL", "__init_memblock",
+        "__printf", "__scanf", "noinstr", "z_const",
     };
     // A bare `UNUSED` is also an ordinary row of a macro table.
     return (marker_annotation(word) && strcmp(word, "UNUSED") != 0) || function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
