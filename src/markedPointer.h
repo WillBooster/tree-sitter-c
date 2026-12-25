@@ -54,12 +54,20 @@ static bool marker_calling_convention(unsigned categories) {
 // Words that never name a type.
 static bool marker_annotation(const char *word) {
     static const char *const annotations[] = {
-        "APIENTRY", "CALLBACK", "CDECL", "CONST", "FAR", "HUGE", "NEAR", "PASCAL", "UNALIGNED", "WINAPI", "__RPC_FAR",
-        "__always_inline", "__always_unused", "__arena", "__bitwise", "__capability", "__cold", "__constant",
-        "__cpuidle", "__deprecated", "__exit", "__far", "__force", "__global", "__huge", "__init", "__initconst",
-        "__initdata", "__iomem", "__kernel", "__local", "__malloc", "__maybe_unused", "__meminit", "__must_check",
-        "__near", "__net_init", "__packed", "__percpu", "__private", "__pure", "__randomize_layout", "__rcu",
-        "__read_mostly", "__ref", "__ro_after_init", "__sched", "__unused", "__used", "__user", "__visible", "__weak",
+        "APIENTRY", "ATTRIBUTE_UNUSED", "CALLBACK", "CDECL", "CONST", "CURL_ALIGN8", "DEFAULT_REBOOT_MODE", "FAR",
+        "HUGE", "MAYBE_UNUSED", "NEAR", "PASCAL", "PROGMEM", "UNALIGNED", "UNUSED", "WINAPI", "__ALIGNED__",
+        "__RPC_FAR", "____cacheline_aligned", "____cacheline_aligned_in_smp", "__aligned", "__always_inline",
+        "__always_unused", "__arena", "__bitwise", "__bss_decrypted", "__cacheline_aligned",
+        "__cacheline_aligned_in_smp", "__cacheline_internodealigned_in_smp", "__capability", "__cleanup", "__cold",
+        "__constant", "__contains", "__counted_by", "__cpuidle", "__cpumask_var_read_mostly", "__deprecated", "__exit",
+        "__exitdata", "__far", "__force", "__force_data", "__free", "__global", "__guarded_by", "__hidden", "__huge",
+        "__init", "__init_thread_info", "__initconst", "__initdata", "__initdata_memblock", "__initdata_or_meminfo",
+        "__initmv", "__iomem", "__kconfig", "__kernel", "__ksym", "__latent_entropy", "__local", "__malloc",
+        "__maybe_unused", "__meminit", "__meminitdata", "__must_check", "__near", "__net_init", "__net_initdata",
+        "__noinit", "__nosavedata", "__packed", "__page_aligned_bss", "__page_aligned_data", "__percpu", "__private",
+        "__pure", "__randomize_layout", "__rcu", "__read_mostly", "__ref", "__refdata", "__ro_after_init", "__sched",
+        "__section", "__tag1", "__tag2", "__tracer_data", "__uninitialized", "__unused", "__used", "__user",
+        "__visible", "__weak",
     };
     return function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
 }
