@@ -42033,13 +42033,17 @@
               ]
             },
             {
-              "type": "ALIAS",
+              "type": "FIELD",
+              "name": "macro",
               "content": {
-                "type": "SYMBOL",
-                "name": "_object_annotation_call"
-              },
-              "named": true,
-              "value": "call_expression"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_object_annotation_call"
+                },
+                "named": true,
+                "value": "call_expression"
+              }
             }
           ]
         },

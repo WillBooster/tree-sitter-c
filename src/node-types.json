@@ -2178,17 +2178,17 @@
             "named": true
           }
         ]
+      },
+      "macro": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "call_expression",
+            "named": true
+          }
+        ]
       }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "call_expression",
-          "named": true
-        }
-      ]
     }
   },
   {
