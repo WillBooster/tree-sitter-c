@@ -1613,6 +1613,9 @@ struct queue {
   LIST_OF(slot)
   rows[4], extra;
   handler_t (*on_empty);
+  RELEASE(*last)
+  first;
+  DECLARE_BITMAP(used, SLOT_COUNT);
 };
 
 ---
@@ -1678,4 +1681,17 @@ struct queue {
         (type_identifier)
         (parenthesized_declarator
           (pointer_declarator
-            (field_identifier)))))))
+            (field_identifier))))
+      (field_declaration
+        (type_identifier)
+        (parenthesized_declarator
+          (pointer_declarator
+            (field_identifier)))
+        (macro_specifier
+          (identifier)))
+      (field_declaration
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)
+            (identifier)))))))

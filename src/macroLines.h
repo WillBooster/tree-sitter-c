@@ -83,7 +83,7 @@ static void macro_line_begin(MacroLines *lines, MacroLineCursor *cursor, int32_t
     cursor->sign = false;
     MacroLineKind kind = macro_line_kind(cursor, c, next);
     if (!kind) return;
-    if (kind == MACRO_LINE_END && cursor->phase == MACRO_PHASE_CALL && c != '*') {
+    if (kind == MACRO_LINE_END && cursor->phase == MACRO_PHASE_CALL && c != '*' && annotation_run_open(&lines->calls)) {
         annotation_run_confirm(&lines->calls);
         if (preproc_word(c, false)) cursor->member_end = MEMBER_END_LINE;
     }
