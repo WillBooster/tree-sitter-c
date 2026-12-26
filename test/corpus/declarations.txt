@@ -1712,10 +1712,62 @@ struct entry *find(Value key);
 
 --------------------------------------------------------------------------------
 
+(translation_unit
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)))))
+  (declaration
+    type: (struct_specifier
+      name: (type_identifier))
+    declarator: (pointer_declarator
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (type_identifier)
+            declarator: (identifier)))))))
+
 ================================================================================
 Function pointer after an annotation with one argument
 ================================================================================
 
-Total CALLS(stack) (*handler)(int);
+void visit(int CALLS(stack) (*enter)(int), Total CALLS(stack) (*leave)(int));
 
 --------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          declarator: (function_declarator
+            declarator: (parenthesized_declarator
+              declarator: (pointer_declarator
+                declarator: (identifier)))
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (primitive_type)))))
+        (parameter_declaration
+          type: (type_identifier)
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          declarator: (function_declarator
+            declarator: (parenthesized_declarator
+              declarator: (pointer_declarator
+                declarator: (identifier)))
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (primitive_type)))))))))
