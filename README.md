@@ -389,12 +389,8 @@ not the ones this package ships with. Its first run downloads that CLI from the 
 with `cargo` (whose build runs the CMake that `mise.toml` pins) when the download fails or the release has no binary that runs here. Run other CLI commands through it as
 well (e.g. `script/tree-sitter parse file.c`).
 
-`bun run generate` records a fresh generation profile from the applicable `test/corpus` cases and the Git-tracked
-`.c` and `.h` files in `examples/`, whose origins and licenses `examples/README.md` records, then generates compact parser tables. The parser also embeds metadata from `tree-sitter.json`. After changing a grammar,
-`tree-sitter.json`, a corpus case, or a tracked example,
-regenerate and commit `src/`. Stage added or removed examples with `git add -A examples` before generation so the profile uses the intended file list.
-Profiles in `.tmp/generation-profiles/` are temporary and must not be committed. `bun run build-wasm`, `bun run build/ci`,
-and the release build regenerate the parsers before compiling them.
+After changing a grammar or `tree-sitter.json`, whose metadata the parser embeds, run `bun run generate` and commit `src/`.
+`bun run build-wasm`, `bun run build/ci`, and the release build regenerate the parsers before compiling them.
 
 `bun run test` runs:
 
