@@ -331,6 +331,7 @@ extern const int q_limits[4];
 VISIBILITY_POP_HIDDEN
 
 CPU_START_BLOCK
+NTAPI
 find_cpu (int id);
 
 #endif
@@ -385,6 +386,8 @@ find_cpu (int id);
       name: (identifier))
     (declaration
       type: (type_identifier)
+      (macro_specifier
+        name: (identifier))
       declarator: (function_declarator
         declarator: (identifier)
         parameters: (parameter_list

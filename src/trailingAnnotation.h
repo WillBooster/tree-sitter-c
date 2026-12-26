@@ -67,7 +67,7 @@ static void annotation_name(Annotations *annotations, uint32_t position, const c
     trailing_annotation_name(&annotations->trailing, position, word, categories);
     function_suffix_name(&annotations->suffix, position, word, categories);
     operand_group_name(&annotations->operands, word);
-    if (annotations->trailing.line_start) block_marker_word(&annotations->blocks, position, word, categories);
+    block_marker_word(&annotations->blocks, position, word, categories, annotations->trailing.line_start);
     specifier_annotation_name(&annotations->specifiers, position, word, categories);
 }
 
