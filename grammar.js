@@ -5646,7 +5646,7 @@ module.exports = Object.assign(
           choice(
             alias('__extension__', $.identifier),
             prec.dynamic(MACRO_CALL_ARGUMENT_PRECEDENCE, $.call_expression),
-            guardedValue($),
+            guardedListValue($),
             $.system_lib_string,
             // Ranks below a parenthesized pointer declarator, so `T (*cb)(const char *)` with `T` from an unparsed
             // header declares a callback instead of chaining calls. A call used as an argument recovers that cost,
@@ -5721,7 +5721,7 @@ module.exports = Object.assign(
             $.preproc_call
           ),
 
-        _initializer_element: ($) => choice($.initializer_pair, guardedValue($), $.initializer_list),
+        _initializer_element: ($) => choice($.initializer_pair, guardedListValue($), $.initializer_list),
 
         _initializer_branch: ($) => choice(seq(',', optional($._initializer_sequence)), $._initializer_sequence),
 
@@ -7120,6 +7120,15 @@ function linkageGuards(content, kind) {
  */
 function guardedValue($) {
   return choice($.expression, alias(sym('_guarded_value'), sym('binary_expression')));
+}
+
+/**
+ * A group without operands, such as one with only a comment, belongs to the list and not to the element after it.
+ *
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'expression' | '_guarded_value' | 'binary_expression'>} $
+ */
+function guardedListValue($) {
+  return choice($.expression, prec.dynamic(-1, alias($._guarded_value, $.binary_expression)));
 }
 
 /** @param {'prefix' | 'suffix'} edge */

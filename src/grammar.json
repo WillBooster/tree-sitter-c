@@ -51574,13 +51574,17 @@
               "name": "expression"
             },
             {
-              "type": "ALIAS",
+              "type": "PREC_DYNAMIC",
+              "value": -1,
               "content": {
-                "type": "SYMBOL",
-                "name": "_guarded_value"
-              },
-              "named": true,
-              "value": "binary_expression"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_guarded_value"
+                },
+                "named": true,
+                "value": "binary_expression"
+              }
             }
           ]
         },
@@ -52318,13 +52322,17 @@
               "name": "expression"
             },
             {
-              "type": "ALIAS",
+              "type": "PREC_DYNAMIC",
+              "value": -1,
               "content": {
-                "type": "SYMBOL",
-                "name": "_guarded_value"
-              },
-              "named": true,
-              "value": "binary_expression"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_guarded_value"
+                },
+                "named": true,
+                "value": "binary_expression"
+              }
             }
           ]
         },

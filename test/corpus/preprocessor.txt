@@ -2077,3 +2077,73 @@ int open_file(const char *path)
                 name: (identifier)
                 (identifier))
               right: (identifier))))))))
+
+================================================================================
+Empty conditional groups between list elements
+================================================================================
+
+struct opcode opcodes[] = {
+  { "TCP64",
+#if 0
+// 0xff00, 0x0600,
+#endif
+    0xff00, 0x0600 },
+};
+
+int widths[] = {
+#ifdef WIDE
+#endif
+  1, 2 };
+
+void f(void)
+{
+  set_mode(port,
+#ifdef FAST
+#endif
+    mode);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    type: (struct_specifier
+      name: (type_identifier))
+    declarator: (init_declarator
+      declarator: (array_declarator
+        declarator: (identifier))
+      value: (initializer_list
+        (initializer_list
+          (string_literal
+            (string_content))
+          (preproc_if
+            condition: (number_literal)
+            (comment))
+          (number_literal)
+          (number_literal)))))
+  (declaration
+    type: (primitive_type)
+    declarator: (init_declarator
+      declarator: (array_declarator
+        declarator: (identifier))
+      value: (initializer_list
+        (preproc_ifdef
+          name: (identifier))
+        (number_literal)
+        (number_literal))))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (preproc_argument_group
+              (identifier))
+            (identifier)))))))
