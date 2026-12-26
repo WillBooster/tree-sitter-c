@@ -4,8 +4,6 @@ examples/charm/charm/core/benchmark/benchmarkmodule.c
 examples/cpython/Modules/readline.c
 examples/curl-multi/lib/multi.c
 examples/curl/docs/examples/log_failed_transfers.c
-examples/curl/docs/examples/multi-formadd.c
-examples/curl/docs/examples/postit2-formadd.c
 examples/curl/include/curl/curl.h
 examples/curl/include/curl/multi.h
 examples/curl/lib/cf-haproxy.c
@@ -83,7 +81,6 @@ examples/linux/kernel/freezer.c
 examples/linux/kernel/irq/autoprobe.c
 examples/linux/kernel/irq/irqdesc.c
 examples/linux/kernel/irq/resend.c
-examples/linux/kernel/kcov.c
 examples/linux/kernel/kcsan/debugfs.c
 examples/linux/kernel/kcsan/kcsan_test.c
 examples/linux/kernel/kcsan/report.c
@@ -163,6 +160,13 @@ examples/nginx/src/http/ngx_http_upstream_round_robin.c
 examples/nginx/src/os/win32/ngx_service.c
 examples/openbsd/gnu/usr.bin/binutils/bfd/coff-i386.c
 examples/postgres/src/include/lib/radixtree.h
+examples/reactos/base/services/nfsd/lookup.c
+examples/reactos/base/services/nfsd/name_cache.c
+examples/reactos/base/services/nfsd/nfs41_server.c
+examples/reactos/base/services/nfsd/pnfs_io.c
+examples/reactos/base/services/nfsd/util.h
+examples/ruby/gc/default/default.c
+examples/ruby/strftime.c
 examples/rvvm/src/gui/x11_window.c
 examples/valkey/src/allocator_defrag.c
 examples/valkey/src/config.c

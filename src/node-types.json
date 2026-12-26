@@ -838,6 +838,10 @@
           "named": true
         },
         {
+          "type": "expression_statement",
+          "named": true
+        },
+        {
           "type": "field_designator",
           "named": true
         },

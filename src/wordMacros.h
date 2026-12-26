@@ -4,7 +4,7 @@
 #include "macroLines.h"
 #include "trailingAnnotation.h"
 
-typedef enum { WORD_LIST_NONE, WORD_LIST_HEADER, WORD_LIST_TYPE, WORD_LIST_VALUE, WORD_LIST_EXPRESSION, WORD_LIST_PARAMETERS, WORD_LIST_WRAPPED_NAME } WordListKind;
+typedef enum { WORD_LIST_NONE, WORD_LIST_HEADER, WORD_LIST_TYPE, WORD_LIST_VALUE, WORD_LIST_EXPRESSION, WORD_LIST_PARAMETERS, WORD_LIST_WRAPPED_NAME, WORD_LIST_STATEMENTS } WordListKind;
 
 typedef struct {
     uint32_t name, open, parent;
@@ -28,8 +28,8 @@ typedef struct {
 } WordGroups;
 
 typedef struct {
-    uint32_t name, pending, wrapper, wrapped_name;
-    bool named, word, macro_name;
+    uint32_t name, pending, wrapper, wrapped_name, braces;
+    bool named, word, macro_name, after_semicolon;
     MacroWordRole role;
     bool opening;
     MacroArgumentWord token;
@@ -37,11 +37,14 @@ typedef struct {
 } WordCursor;
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c);
+static void word_group_punctuation(WordGroup *group, int32_t c);
 static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, Annotations *annotations, TSLexer *lexer);
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, Annotations *annotations);
 static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name);
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named);
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor);
+static bool is_statement_group(const WordGroup *group, const WordCursor *cursor);
+static bool is_header_word_group(const WordGroup *group);
 static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor);
 static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry);
 
@@ -90,6 +93,7 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         }
         if (identifier) word_list_identifier(lexer, &cursor, groups, annotations);
         else if (!word_list_punctuation(lists, groups, &cursor, lexer, c)) return false;
+        cursor.after_semicolon = c == ';';
         if (code && identifier) macro_line_word(lines, &cursor.line, lexer, cursor.name, cursor.role, cursor.opening);
         else if (code) macro_line_punctuation(lines, &cursor.line, lexer, c);
     }
@@ -98,6 +102,8 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c) {
     WordGroup *group = groups->count ? &groups->items[groups->count - 1] : NULL;
+    if (c == '{' && !cursor->line.directive) cursor->braces++;
+    if (c == '}' && !cursor->line.directive && cursor->braces) cursor->braces--;
     if (c == '(') {
         TSLexerPosition open;
         lexer->get_position(lexer, &open);
@@ -108,12 +114,7 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
     } else if (c == ')' && group) {
         cursor->pending = close_word_group(lists, groups, cursor);
     } else if (group) {
-        group->simple_name = false;
-        group->grouped_expression &= group->ends_in_group && c > 0 && c < 128 && strchr("+-*&=", (int)c);
-        group->ends_in_group = false;
-        group->operator_seen = true;
-        if (c == '*') group->pointer = true;
-        else group->valid = false;
+        word_group_punctuation(group, c);
     }
     cursor->macro_name = cursor->named = cursor->word = false;
     if (c == '/') return true;
@@ -122,6 +123,16 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
         lexer->advance(lexer, false);
     }
     return true;
+}
+
+static void word_group_punctuation(WordGroup *group, int32_t c) {
+    group->simple_name = false;
+    group->grouped_expression &= group->ends_in_group && c > 0 && c < 128 && strchr("+-*&=", (int)c);
+    group->ends_in_group = false;
+    group->operator_seen = true;
+    if (c == ',') group->call = group->keyword = group->adjacent_names = group->pointer = false;
+    if (c == '*') group->pointer = true;
+    else group->valid = false;
 }
 
 static bool macro_case_name(const char *word) {
@@ -224,16 +235,28 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
     if (group->macro_name && group->identifiers == 1 && group->words == 1 && !group->operator_seen && !group->call)
         cursor->wrapped_name = group->index + 1;
     if (group->wrapped && !group->words && !group->operator_seen) cursor->wrapper = group->index + 1;
-    if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, &lists->items[group->index]);
-    if (group->grouped_expression && group->operator_seen && group->adjacent_groups && group->ends_in_group) {
-        lists->items[group->index].kind = WORD_LIST_EXPRESSION;
-        return 0;
+    WordList *entry = &lists->items[group->index];
+    if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, entry);
+    if (!groups->count && is_statement_group(group, cursor)) {
+        entry->kind = WORD_LIST_STATEMENTS;
+    } else if (group->grouped_expression && group->operator_seen && group->adjacent_groups && group->ends_in_group) {
+        entry->kind = WORD_LIST_EXPRESSION;
+    } else if (is_header_word_group(group)) {
+        entry->kind = WORD_LIST_HEADER;
+        return group->index + 1;
     }
-    if (!group->valid || group->words < (group->call ? 2u : 3u)) return 0;
-    // Leave products and a single tagged declarator such as struct S *p to ordinary C parsing.
-    if ((group->pointer && !group->keyword && !group->adjacent_names) || (group->keyword && group->identifiers < 3)) return 0;
-    lists->items[group->index].kind = WORD_LIST_HEADER;
-    return group->index + 1;
+    return 0;
+}
+
+static bool is_statement_group(const WordGroup *group, const WordCursor *cursor) {
+    if (!cursor->braces || !cursor->after_semicolon || cursor->line.group != MACRO_PHASE_CALL) return false;
+    return group->call && !group->keyword && !group->adjacent_names && !group->pointer;
+}
+
+static bool is_header_word_group(const WordGroup *group) {
+    if (!group->valid || group->words < (group->call ? 2u : 3u)) return false;
+    if (group->keyword) return group->identifiers >= 3;
+    return !group->pointer || group->adjacent_names;
 }
 
 static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry) {

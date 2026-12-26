@@ -265,6 +265,7 @@ export type GrammarRuleName =
   | '_literal_attribute_tail'
   | '_literal_parameter_attribute_name'
   | '_literal_suffix_callee'
+  | '_macro_argument_statement'
   | '_macro_attribute_argument_list'
   | '_macro_attribute_parameter'
   | '_macro_attribute_specifier'
