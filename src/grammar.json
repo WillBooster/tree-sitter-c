@@ -21813,9 +21813,33 @@
             },
             {
               "type": "SYMBOL",
-              "name": "_parameter_mark"
+              "name": "_parameter_annotation_marker"
             }
           ]
+        },
+        {
+          "type": "PREC_DYNAMIC",
+          "value": 3,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_parameter_typed_prefix"
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_nonconditional_directive"
+                }
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_parameter_mark_call"
+              }
+            ]
+          }
         },
         {
           "type": "SEQ",

@@ -3815,7 +3815,12 @@ module.exports = Object.assign(
           choice(
             seq($._parameter_marked_prefix, $._parameter_unknown_type),
             seq($._parameter_called_prefix, $._parameter_known_type),
-            seq($._parameter_typed_prefix, repeat($._nonconditional_directive), $._parameter_mark),
+            seq($._parameter_typed_prefix, repeat($._nonconditional_directive), $._parameter_annotation_marker),
+            // A call after a name confirms that the name is the type, so this offsets the rank of `_parameter_annotation_type`.
+            prec.dynamic(
+              3,
+              seq($._parameter_typed_prefix, repeat($._nonconditional_directive), $._parameter_mark_call)
+            ),
             // `int name` must not start a parse of its own, so a built-in type needs a call or a group after it.
             seq(
               choice($._parameter_builtin_prefix, $._parameter_builtin_marked),
