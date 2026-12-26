@@ -2300,9 +2300,9 @@ module.exports = Object.assign(
         sym('_member_macro_start'),
       ],
 
-      // A merged state accepts these tokens where one of its parts did not, so the scanner must emit each of them only
-      // where the source calls for it, whichever other tokens are valid. `_specifier_annotation_start`, for one,
-      // fails that test: the grammar reads `FAR` in `} FAR name;` without it.
+      // A merged state accepts the tokens of all its parts, and merging changes which reading wins a tie of the grammar.
+      // No check proves an entry safe: compare the trees of real code before adding one. These, for example, change
+      // correct trees: `_specifier_annotation_start`, `_trailing_annotation_start` and `_wrapped_name`.
       mergeableExternals: () => [
         sym('_alternative_else_start'),
         sym('_preproc_undef'),
@@ -2335,9 +2335,7 @@ module.exports = Object.assign(
         sym('_value_group_open'),
         sym('_grouped_call_name'),
         sym('_parameter_wrapper_name'),
-        sym('_wrapped_name'),
         sym('_guarded_arm_end'),
-        sym('_trailing_annotation_start'),
         sym('_member_macro_start'),
         sym('_word_type_name'),
         sym('_braced_signatures_start'),
