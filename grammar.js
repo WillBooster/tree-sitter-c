@@ -94,8 +94,6 @@ const ANNOTATED_TYPE_PRECEDENCE = 20;
 // `STEP(x)` also reads as a macro type whose declarator is on the next line, as in `STEP(x)\n done(x);`.
 const MACRO_LINE_PRECEDENCE = 100;
 const TRAILING_ANNOTATION_PRECEDENCE = 20;
-// Below every reading of a list in which a conditional group is an item of its own.
-const LEADING_GROUP_PRECEDENCE = -50;
 const TYPE_ARGUMENT_PRECEDENCE = PREC.PAREN_DECLARATOR;
 const MACRO_CALL_ARGUMENT_PRECEDENCE = 2 - TYPE_ARGUMENT_PRECEDENCE;
 
@@ -371,6 +369,9 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('preproc_elif_in_statement'), sym('preproc_elif_in_initializer_list')],
+        [sym('preproc_elifdef_in_statement'), sym('preproc_elifdef_in_initializer_list')],
+        [sym('preproc_else_in_statement'), sym('preproc_else_in_initializer_list')],
         [sym('preproc_else_in_logical_suffix'), sym('binary_expression')],
         [sym('preproc_ifdef_in_logical_suffix'), sym('binary_expression')],
         [sym('expression_statement'), sym('binary_expression'), sym('initializer_pair')],
@@ -385,41 +386,6 @@ module.exports = Object.assign(
         [sym('binary_expression'), sym('_call_argument_list')],
         [sym('_guarded_value'), sym('binary_expression')],
         [sym('binary_expression'), sym('extension_expression')],
-        [sym('preproc_elif_in_logical_prefix'), sym('preproc_elif_in_initializer_list')],
-        [
-          sym('preproc_elif_in_statement'),
-          sym('preproc_elif_in_logical_prefix'),
-          sym('preproc_elif_in_initializer_list'),
-        ],
-        [sym('preproc_elifdef_in_logical_prefix'), sym('preproc_elifdef_in_initializer_list')],
-        [sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_initializer_list')],
-        [
-          sym('preproc_elifdef_in_statement'),
-          sym('preproc_elifdef_in_logical_prefix'),
-          sym('preproc_elifdef_in_initializer_list'),
-        ],
-        [sym('_guarded_value'), sym('preproc_else_in_logical_prefix')],
-        [sym('preproc_if_in_statement'), sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_initializer_list')],
-        [sym('preproc_ifdef_in_logical_prefix'), sym('preproc_ifdef_in_initializer_list')],
-        [sym('preproc_else_in_logical_prefix'), sym('preproc_else_in_initializer_list')],
-        [sym('_guarded_value'), sym('preproc_ifdef_in_logical_prefix')],
-        [
-          sym('preproc_ifdef_in_statement'),
-          sym('preproc_ifdef_in_logical_prefix'),
-          sym('preproc_ifdef_in_initializer_list'),
-        ],
-        [
-          sym('preproc_else_in_statement'),
-          sym('preproc_else_in_logical_prefix'),
-          sym('preproc_else_in_initializer_list'),
-        ],
-        [sym('preproc_if_in_logical_prefix'), sym('_parameter_if')],
-        [sym('preproc_ifdef_in_logical_prefix'), sym('_parameter_if')],
-        [sym('preproc_elif_in_logical_prefix'), sym('preproc_elif_in_enumerator_directives')],
-        [sym('preproc_elifdef_in_logical_prefix'), sym('preproc_elifdef_in_enumerator_directives')],
-        [sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_enumerator_directives')],
-        [sym('preproc_ifdef_in_logical_prefix'), sym('preproc_ifdef_in_enumerator_directives')],
-        [sym('preproc_else_in_logical_prefix'), sym('preproc_else_in_enumerator_directives')],
         [
           sym('_confirmed_type'),
           sym('_parameter_annotation_type'),
@@ -3189,9 +3155,14 @@ module.exports = Object.assign(
             )
           ),
         // `#ifdef X\n FLAG |\n#endif\n 0`
-        _guarded_value: ($) => seq(repeat1(prefixDirective()), field('right', $.expression)),
+        _guarded_value: ($) =>
+          seq(prefixDirective(), repeat(choice(prefixDirective(), emptyDirective())), field('right', $.expression)),
         ...preprocIf('_in_logical_prefix', () =>
-          choice(seq(sym('expression'), field('operator', choice(...GUARDED_OPERATORS))), prefixDirective())
+          choice(
+            seq(sym('expression'), field('operator', choice(...GUARDED_OPERATORS))),
+            prefixDirective(),
+            emptyDirective()
+          )
         ),
         ...preprocIf('_in_logical_suffix', () =>
           choice(
@@ -5348,7 +5319,7 @@ module.exports = Object.assign(
               const body = seq(
                 field('left', $.expression),
                 field('operator', operator),
-                ...(guarded ? [repeat(prefixDirective())] : []),
+                ...(guarded ? [repeat(choice(prefixDirective(), emptyDirective()))] : []),
                 field('right', $.expression)
               );
               return prec.left(precedence, operator === '&&' ? prec.dynamic(1, body) : body);
@@ -5698,7 +5669,7 @@ module.exports = Object.assign(
           choice(
             alias('__extension__', $.identifier),
             prec.dynamic(MACRO_CALL_ARGUMENT_PRECEDENCE, $.call_expression),
-            guardedListValue($),
+            guardedValue($),
             $.system_lib_string,
             // Ranks below a parenthesized pointer declarator, so `T (*cb)(const char *)` with `T` from an unparsed
             // header declares a callback instead of chaining calls. A call used as an argument recovers that cost,
@@ -5776,7 +5747,7 @@ module.exports = Object.assign(
             $.preproc_call
           ),
 
-        _initializer_element: ($) => choice($.initializer_pair, guardedListValue($), $.initializer_list),
+        _initializer_element: ($) => choice($.initializer_pair, guardedValue($), $.initializer_list),
 
         _initializer_branch: ($) => choice(seq(',', optional($._initializer_sequence)), $._initializer_sequence),
 
@@ -7194,15 +7165,6 @@ function guardedValue($) {
   return choice($.expression, alias(sym('_guarded_value'), sym('binary_expression')));
 }
 
-/**
- * A group without operands, such as one with only a comment, belongs to the list and not to the element after it.
- *
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'expression' | '_guarded_value' | 'binary_expression'>} $
- */
-function guardedListValue($) {
-  return choice($.expression, prec.dynamic(LEADING_GROUP_PRECEDENCE, alias($._guarded_value, $.binary_expression)));
-}
-
 /** A group with only comments or directives like itself. */
 function emptyDirective() {
   return choice(...conditionalForms('empty_value'));
@@ -7213,8 +7175,9 @@ function suffixDirective() {
   return seq(sym('_operand_group_start'), choice(...conditionalForms('logical_suffix')));
 }
 
+/** A group that ends with the operator before the operand after it. */
 function prefixDirective() {
-  return choice(...conditionalForms('logical_prefix'));
+  return seq(sym('_operand_group_start'), choice(...conditionalForms('logical_prefix')));
 }
 
 /**

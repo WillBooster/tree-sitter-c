@@ -9,11 +9,12 @@ typedef struct {
     uint32_t parent;  // One more than the index of the group around it, or 0.
     bool after_operand;
     bool started;     // The current branch has a token.
-    bool continues;   // A branch starts with an operator after the operand.
+    bool operands;    // A branch starts with an operator after the operand, or ends with one.
 } OperandGroup;
 
-// The `#if` groups of a file, of which those that `continues` marks add operands to the expression before them, as in
-// `a\n#if X\n || b\n#endif`. The grammar alone would have to read every other group after an operand in two ways.
+// The `#if` groups of a file, of which those that `operands` marks add operands to the expression around them, as in
+// `a\n#if X\n || b\n#endif` and `x =\n#if X\n a |\n#endif\n b`. The grammar alone would have to read every other
+// group beside an operand in two ways.
 typedef struct {
     OperandGroup *items;
     uint32_t count, capacity;
@@ -21,6 +22,7 @@ typedef struct {
     uint32_t position;  // Of the last directive.
     bool command;       // The next word names a directive.
     bool operand;       // The previous token ends an operand.
+    bool joins;         // The previous token is `|` or `&`, or ends a group whose branch ends with one.
 } OperandGroups;
 
 static void operand_group_directive(OperandGroups *groups, uint32_t position) {
@@ -35,12 +37,16 @@ static void operand_group_command(OperandGroups *groups, const char *word) {
         if (!directive_grow_items((void **)&groups->items, groups->count, &groups->capacity, sizeof(*groups->items))) return;
         groups->items[groups->count++] = (OperandGroup){.position = groups->position, .parent = groups->open, .after_operand = groups->operand};
         groups->open = groups->count;
-    } else if (groups->open && !strcmp(word, "endif")) {
-        groups->open = groups->items[groups->open - 1].parent;
-    } else if (groups->open && !strncmp(word, "el", 2)) {
+    } else if (groups->open && (!strcmp(word, "endif") || !strncmp(word, "el", 2))) {
         OperandGroup *group = &groups->items[groups->open - 1];
-        group->started = false;
-        groups->operand = group->after_operand;
+        group->operands |= group->started && groups->joins;
+        if (*word == 'e' && word[1] == 'n') {
+            groups->joins = group->operands;
+            groups->open = group->parent;
+        } else {
+            group->started = false;
+            groups->operand = group->after_operand;
+        }
     }
 }
 
@@ -48,8 +54,9 @@ static void operand_group_token(OperandGroups *groups, int32_t c, bool identifie
     // A group that has started lies only in groups that have started too.
     for (uint32_t i = groups->open; i && !groups->items[i - 1].started; i = groups->items[i - 1].parent) {
         groups->items[i - 1].started = true;
-        groups->items[i - 1].continues |= groups->operand && (c == '|' || c == '&');
+        groups->items[i - 1].operands |= groups->operand && (c == '|' || c == '&');
     }
+    groups->joins = c == '|' || c == '&';
     groups->operand = identifier || (c >= '0' && c <= '9') || c == ')' || c == ']' || c == '"' || c == '\'';
 }
 
@@ -67,7 +74,7 @@ static bool operand_group_at(const OperandGroups *groups, TSLexer *lexer) {
         if (groups->items[mid].position < position.bytes) low = mid + 1;
         else high = mid;
     }
-    return low < groups->count && groups->items[low].position == position.bytes && groups->items[low].continues;
+    return low < groups->count && groups->items[low].position == position.bytes && groups->items[low].operands;
 }
 
 #endif
