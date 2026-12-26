@@ -4,8 +4,6 @@ examples/charm/charm/core/benchmark/benchmarkmodule.c
 examples/cpython/Modules/readline.c
 examples/curl-multi/lib/multi.c
 examples/curl/docs/examples/log_failed_transfers.c
-examples/curl/docs/examples/multi-formadd.c
-examples/curl/docs/examples/postit2-formadd.c
 examples/curl/include/curl/curl.h
 examples/curl/include/curl/multi.h
 examples/curl/lib/cf-haproxy.c
@@ -83,7 +81,6 @@ examples/linux/kernel/freezer.c
 examples/linux/kernel/irq/autoprobe.c
 examples/linux/kernel/irq/irqdesc.c
 examples/linux/kernel/irq/resend.c
-examples/linux/kernel/kcov.c
 examples/linux/kernel/kcsan/debugfs.c
 examples/linux/kernel/kcsan/kcsan_test.c
 examples/linux/kernel/kcsan/report.c

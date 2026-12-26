@@ -2323,6 +2323,7 @@ module.exports = Object.assign(
         sym('_trailing_annotation_start'),
         sym('_specifier_annotation_start'),
         sym('_member_macro_start'),
+        sym('_statement_arguments_open'),
       ],
 
       // A merged state accepts the tokens of all its parts, and merging changes which reading wins a tie of the grammar.
@@ -2364,6 +2365,7 @@ module.exports = Object.assign(
         sym('_parameter_wrapper_name'),
         sym('_guarded_arm_end'),
         sym('_member_macro_start'),
+        sym('_statement_arguments_open'),
         sym('_word_type_name'),
         sym('_braced_signatures_start'),
         sym('_conditional_body_start'),
@@ -5693,7 +5695,11 @@ module.exports = Object.assign(
           branchName: 'preproc_argument_group',
           conflictOwner: '_call_argument_list',
         }),
-        _call_argument_list: () => seq('(', repeat(','), optional(sym('_conditional_call_operands')), ')'),
+        _call_argument_list: ($) =>
+          choice(
+            seq('(', repeat(','), optional(sym('_conditional_call_operands')), ')'),
+            seq(alias(sym('_statement_arguments_open'), '('), repeat1($.expression_statement), ')')
+          ),
         _call_operand: ($) =>
           choice(
             alias('__extension__', $.identifier),
