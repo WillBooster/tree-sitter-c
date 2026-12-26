@@ -368,6 +368,30 @@ module.exports = Object.assign(
       },
 
       conflicts: () => [
+        [
+          sym('_parameter_annotation_type'),
+          sym('_known_parameter_initial'),
+          sym('_declarator'),
+          sym('_parameter_declarator'),
+          sym('_parameter_suffix_plain'),
+          sym('type_specifier'),
+          sym('macro_specifier'),
+        ],
+        [
+          sym('_parameter_annotation_type'),
+          sym('_declarator'),
+          sym('_parameter_declarator'),
+          sym('_parameter_suffix_plain'),
+          sym('type_specifier'),
+        ],
+        [sym('_sized_type_gap_item'), sym('_parameter_post_type_marker')],
+        [
+          sym('_parameter_builtin_prefix'),
+          sym('_parameter_post_type_marker'),
+          sym('type_specifier'),
+          sym('_typed_sizing_run'),
+        ],
+        [sym('_parameter_post_type_marker'), sym('type_specifier'), sym('_typed_sizing_run')],
         [sym('preproc_else_in_logical_suffix'), sym('binary_expression')],
         [sym('_preproc_group_in_logical_suffix'), sym('binary_expression')],
         [sym('expression_statement'), sym('binary_expression'), sym('initializer_pair')],
@@ -561,16 +585,6 @@ module.exports = Object.assign(
         [
           sym('_parameter_annotation_type'),
           sym('_known_parameter_initial'),
-          sym('_parameter_post_type_marker'),
-          sym('_declarator'),
-          sym('_parameter_declarator'),
-          sym('_parameter_suffix_plain'),
-          sym('type_specifier'),
-          sym('macro_specifier'),
-        ],
-        [
-          sym('_parameter_annotation_type'),
-          sym('_known_parameter_initial'),
           sym('_parameter_suffix_plain'),
           sym('type_specifier'),
           sym('macro_specifier'),
@@ -583,14 +597,6 @@ module.exports = Object.assign(
           sym('attributed_declarator'),
           sym('type_specifier'),
           sym('macro_specifier'),
-        ],
-        [
-          sym('_parameter_annotation_type'),
-          sym('_parameter_post_type_marker'),
-          sym('_declarator'),
-          sym('_parameter_declarator'),
-          sym('_parameter_suffix_plain'),
-          sym('type_specifier'),
         ],
         [sym('_parameter_annotation_type'), sym('_parameter_suffix_plain'), sym('type_specifier')],
         [
@@ -677,17 +683,9 @@ module.exports = Object.assign(
         [
           sym('_parameter_annotation_type'),
           sym('_known_parameter_initial'),
-          sym('_parameter_post_type_marker'),
           sym('type_specifier'),
           sym('macro_specifier'),
         ],
-        [
-          sym('_parameter_annotation_type'),
-          sym('_known_parameter_initial'),
-          sym('type_specifier'),
-          sym('macro_specifier'),
-        ],
-        [sym('_parameter_annotation_type'), sym('_parameter_post_type_marker'), sym('type_specifier')],
         [sym('_parameter_annotation_type'), sym('type_specifier')],
         [sym('_header_extra_token_keyword'), sym('_typedef_size'), sym('_sizing_run')],
         [sym('_header_extra_token_keyword'), sym('_sizing_run')],
@@ -771,7 +769,6 @@ module.exports = Object.assign(
           sym('abstract_pointer_declarator'),
           sym('_macro_pointer_chain'),
         ],
-        [sym('_parameter_declaration_specifiers'), sym('_parameter_post_type_marker'), sym('type_descriptor')],
         [sym('_parameter_declaration_specifiers'), sym('type_descriptor')],
         [sym('_sized_type_gap_item'), sym('_enum_underlying_type')],
         [sym('_sized_type_gap_item'), sym('field_declaration')],
@@ -1757,10 +1754,7 @@ module.exports = Object.assign(
         [sym('_header_named_parameter'), sym('_explicit_macro_type_argument')],
         [sym('_header_variadic_arguments'), sym('_header_keyword_evidence')],
         [sym('abstract_function_declarator'), sym('parameter_declaration')],
-        [sym('_parameter_annotation_marker'), sym('_parameter_post_type_marker')],
-        [sym('_parameter_declaration_specifiers'), sym('_parameter_post_type_marker')],
         [sym('_parameter_post_type_marker')],
-        [sym('_parameter_post_type_marker'), sym('type_specifier'), sym('macro_specifier')],
         [sym('preproc_if_in_enumerator_directives'), sym('_parameter_if')],
         [sym('_parameter_modifier_group'), sym('parameter_list')],
         [sym('preproc_ifdef_in_enumerator_directives'), sym('_parameter_if')],
@@ -3924,11 +3918,18 @@ module.exports = Object.assign(
           const tail = repeat(seq(gap, choice(marker, modifier)));
           return choice(
             seq(
-              field('type', choice($._non_identifier_type_specifier, $._type_identifier)),
+              field('type', $._non_identifier_type_specifier),
               alias($._macro_case_macro_specifier, $.macro_specifier)
             ),
-            seq(field('type', $._type_identifier), gap, marker, tail),
-            seq(field('type', $.type_specifier), gap, modifier, repeat(seq(gap, modifier)), gap, marker, tail)
+            seq(
+              field('type', $._non_identifier_type_specifier),
+              gap,
+              modifier,
+              repeat(seq(gap, modifier)),
+              gap,
+              marker,
+              tail
+            )
           );
         },
         // A macro-cased marker after a built-in field type, as `__iomem` in `void __iomem *regs;`; a lowercase name there
