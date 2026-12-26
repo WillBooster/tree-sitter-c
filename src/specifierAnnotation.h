@@ -15,7 +15,8 @@ typedef enum {
 // The last token in the arguments of an annotation.
 typedef enum {
     SPECIFIER_ARGUMENT_OTHER,
-    SPECIFIER_ARGUMENT_OPEN,  // The parenthesis that opens them.
+    SPECIFIER_ARGUMENT_OPEN,   // The parenthesis that opens them.
+    SPECIFIER_ARGUMENT_CLOSE,  // The parenthesis that closes a nested group.
     SPECIFIER_ARGUMENT_NAME,
     SPECIFIER_ARGUMENT_STAR,  // A name and one or more `*`.
 } SpecifierArgument;
@@ -26,7 +27,8 @@ typedef struct {
     AnnotationRun run;
     SpecifierState state, annotation;  // The latter is the state that the end of the arguments restores.
     uint32_t depth;
-    // Whether a type, a built-in type and an annotation with arguments precede, and whether a parameter starts.
+    // Whether a type, a built-in type and an annotation with arguments precede, and whether a parameter starts whose
+    // annotations can have marks.
     bool typed, builtin, call, parameter;
     bool definition;  // Whether `typedef` precedes.
     bool layout;      // Whether an annotation after `struct`, `union` or `enum` can precede `{`, as in `struct __packed { ... }`.
@@ -147,6 +149,10 @@ static void specifier_annotation_settle(SpecifierAnnotations *specifiers) {
 static void specifier_annotation_argument(SpecifierAnnotations *specifiers, unsigned categories) {
     SpecifierArgument last = specifiers->argument;
     specifiers->argument = categories ? SPECIFIER_ARGUMENT_OTHER : SPECIFIER_ARGUMENT_NAME;
+    // The grammar cannot read two annotations in a row in the arguments of a marked one, as in
+    // `_When_(x, _Out_ _At_(y, z))`, so a mark on any annotation of the parameter would cause an error.
+    bool unreadable = last == SPECIFIER_ARGUMENT_NAME || last == SPECIFIER_ARGUMENT_CLOSE;
+    if (specifiers->annotation == SPECIFIER_SAL && unreadable) specifiers->parameter = false;
     if (specifiers->annotation != SPECIFIER_KNOWN || specifiers->depth > 1) return;
     bool adjacent = last == SPECIFIER_ARGUMENT_NAME ||
         (specifiers->typed && last == SPECIFIER_ARGUMENT_STAR);
@@ -164,7 +170,8 @@ static void specifier_annotation_parameters(SpecifierAnnotations *specifiers) {
 static void specifier_annotation_punctuation(SpecifierAnnotations *specifiers, int32_t c) {
     SpecifierArgument argument = specifiers->argument;
     if (c != '!' || argument != SPECIFIER_ARGUMENT_OPEN) {  // `(!=` starts with an operator, unlike `(!x`.
-        specifiers->argument = c == '*' && argument >= SPECIFIER_ARGUMENT_NAME ? SPECIFIER_ARGUMENT_STAR : SPECIFIER_ARGUMENT_OTHER;
+        bool star = c == '*' && argument >= SPECIFIER_ARGUMENT_NAME;
+        specifiers->argument = star ? SPECIFIER_ARGUMENT_STAR : c == ')' ? SPECIFIER_ARGUMENT_CLOSE : SPECIFIER_ARGUMENT_OTHER;
     }
     bool takes_arguments = specifiers->state == SPECIFIER_SAL || specifiers->state == SPECIFIER_KNOWN;
     if (takes_arguments && c == '(') {
