@@ -29,7 +29,8 @@
         "src/trailingAnnotation.h",
         "src/functionSuffix.h",
         "src/conditionalString.h",
-        "src/operandGroup.h"
+        "src/operandGroup.h",
+        "src/specifierAnnotation.h"
       ]
     }
   ],

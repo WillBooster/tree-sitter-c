@@ -4,6 +4,7 @@
 #include "conditionalString.h"
 #include "functionSuffix.h"
 #include "operandGroup.h"
+#include "specifierAnnotation.h"
 
 typedef enum {
     TRAILING_NONE,
@@ -44,6 +45,7 @@ typedef struct {
     FunctionSuffix suffix;
     ConditionalStrings strings;
     OperandGroups operands;
+    SpecifierAnnotations specifiers;
 } Annotations;
 
 static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t position, const char *word, unsigned categories);
@@ -63,6 +65,7 @@ static void annotation_name(Annotations *annotations, uint32_t position, const c
     trailing_annotation_name(&annotations->trailing, position, word, categories);
     function_suffix_name(&annotations->suffix, position, word, categories);
     operand_group_name(&annotations->operands, word);
+    specifier_annotation_name(&annotations->specifiers, position, word, categories);
 }
 
 // `newline` tells whether a line starts here, and `code` whether the token is outside directives.
@@ -74,10 +77,12 @@ static void annotation_token(Annotations *annotations, int32_t c, bool newline, 
         conditional_string_token(&annotations->strings, c, identifier);
         operand_group_token(&annotations->operands, c, identifier);
     }
+    if (!code) annotation_run_drop(&annotations->specifiers.run);  // An annotation can end a conditional, which then holds no declared name.
     if (!code || identifier || c == '\\') return;  // A backslash that continues a line joins tokens.
     marked_pointer_punctuation(&annotations->pointers, c);
     trailing_annotation_punctuation(&annotations->trailing, c);
     function_suffix_punctuation(&annotations->suffix, c);
+    specifier_annotation_punctuation(&annotations->specifiers, c);
 }
 
 static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t position, const char *word, unsigned categories) {
