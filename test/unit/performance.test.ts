@@ -184,6 +184,15 @@ test('walks a long initializer list in approximately linear time', { timeout: 60
   expectAverageCpuTimeLinear(guardedListSource(500), guardedListSource(5000), { walk: true });
 });
 
+test.each(['#if X\n || b\n#endif', '#if 0\n/* b */\n#endif', '#if X\n#else\n#endif', '#if X\n#if Y\n#endif\n#endif'])(
+  'keeps conditional groups after list elements approximately linear: %j',
+  { timeout: 60_000 },
+  (group) => {
+    const source = (count: number): string => `int values[] = {\n${`a\n${group}\n,\n`.repeat(count)}};\n`;
+    expectAverageCpuTimeLinear(source(200), source(2000));
+  }
+);
+
 function guardedListSource(count: number): string {
   return `int x[] = {${'1,\n#if A\n2,\n#endif\n'.repeat(count)}};`;
 }
