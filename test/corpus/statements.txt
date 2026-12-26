@@ -1934,3 +1934,93 @@ void signal_all(struct pid *pid)
           function: (identifier)
           arguments: (argument_list
             (identifier)))))))
+
+================================================================================
+Calls inside a macro argument end before the next statement
+================================================================================
+
+void close_all() {
+  GUARDED(save(); close(file);)
+  release(list);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list)))
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (identifier)))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)))))))
+
+================================================================================
+A macro surrounding a prototype keeps the declaration tokens
+================================================================================
+
+API(static int lookup(int key);)
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)
+      (identifier)
+      (identifier)
+      (argument_list
+        (identifier)
+        (identifier))
+      (preproc_arg))))
+
+================================================================================
+The arguments before a statement sequence are separate expressions
+================================================================================
+
+void check() {
+  REPORT(level, false, dump(state); stop(););
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (false)
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (identifier))))
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list)))))))))
