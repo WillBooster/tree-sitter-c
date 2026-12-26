@@ -369,13 +369,22 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
-        [sym('_header_token_group'), sym('_header_raw_piece'), sym('_string'), sym('argument_list')],
-        [sym('_guarded_operand'), sym('preproc_else_in_logical_suffix')],
-        [sym('_guarded_operand'), sym('initializer_pair')],
-        [sym('_guarded_operand'), sym('preproc_ifdef_in_logical_suffix')],
-        [sym('_guarded_operand'), sym('_braced_macro_init_declarator')],
-        [sym('_guarded_operand'), sym('_guarded_init_declarator')],
-        [sym('_guarded_operand'), sym('enumerator')],
+        [sym('preproc_else_in_logical_suffix'), sym('binary_expression')],
+        [sym('binary_expression'), sym('initializer_pair')],
+        [sym('preproc_ifdef_in_logical_suffix'), sym('binary_expression')],
+        [sym('_braced_macro_init_declarator'), sym('binary_expression')],
+        [sym('_guarded_init_declarator'), sym('binary_expression')],
+        [sym('enumerator'), sym('binary_expression')],
+        [sym('init_declarator'), sym('binary_expression')],
+        [sym('_guarded_value'), sym('binary_expression')],
+        [sym('binary_expression'), sym('_initializer_element')],
+        [sym('binary_expression'), sym('_call_argument_list')],
+        [sym('binary_expression'), sym('extension_expression')],
+        [sym('preproc_elif_in_logical_prefix'), sym('preproc_elif_in_enumerator_directives')],
+        [sym('preproc_elifdef_in_logical_prefix'), sym('preproc_elifdef_in_enumerator_directives')],
+        [sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_enumerator_directives')],
+        [sym('preproc_ifdef_in_logical_prefix'), sym('preproc_ifdef_in_enumerator_directives')],
+        [sym('preproc_else_in_logical_prefix'), sym('preproc_else_in_enumerator_directives')],
         [
           sym('_confirmed_type'),
           sym('_parameter_annotation_type'),
@@ -386,13 +395,7 @@ module.exports = Object.assign(
         ],
         [sym('_confirmed_type'), sym('_parameter_annotation_type'), sym('type_specifier'), sym('expression')],
         [sym('_standalone_header_marker'), sym('_table_marker_name'), sym('expression'), sym('macro_specifier')],
-        [sym('_guarded_operand'), sym('init_declarator')],
-        [sym('_guarded_operand'), sym('_initializer_element')],
-        [sym('_guarded_operand'), sym('_call_argument_list')],
-        [sym('_header_raw_piece'), sym('_string'), sym('argument_list')],
-        [sym('_header_token_group'), sym('_string'), sym('argument_list')],
         [sym('expression'), sym('macro_specifier')],
-        [sym('_guarded_operand'), sym('extension_expression')],
         [sym('_table_marker_name'), sym('expression'), sym('macro_specifier')],
         [sym('_function_declaration_declarator'), sym('_initialized_function_declarator')],
         [$.function_declarator, $._function_declaration_declarator],
@@ -3119,7 +3122,8 @@ module.exports = Object.assign(
               repeat($._block_item)
             )
           ),
-        _guarded_operand: ($) => seq(choice($.expression, sym('_guarded_operand')), logicalDirective('suffix')),
+        // `#ifdef X\n FLAG |\n#endif\n 0`
+        _guarded_value: ($) => seq(repeat1(logicalDirective('prefix')), field('right', $.expression)),
         ...preprocIf('_in_logical_prefix', () =>
           choice(seq(sym('expression'), field('operator', choice(...GUARDED_OPERATORS))), logicalDirective('prefix'))
         ),
@@ -4785,7 +4789,7 @@ module.exports = Object.assign(
           seq(
             field('name', $.identifier),
             repeat(choice($.attribute_declaration, $.attribute_specifier)),
-            optional(seq('=', field('value', $.expression)))
+            optional(seq('=', field('value', guardedValue($))))
           ),
 
         variadic_parameter: () => '...',
@@ -5134,14 +5138,14 @@ module.exports = Object.assign(
               field('initializer', alias($._for_empty_declaration, $.declaration)),
               seq(field('initializer', optional(choice($.expression, $.comma_expression))), ';')
             ),
-            optional(field('condition', guardedLogicalEdges(choice($.expression, $.comma_expression)))),
+            optional(field('condition', choice(guardedValue($), $.comma_expression))),
             ';',
             field('update', optional(choice($.expression, $.comma_expression)))
           ),
 
         _for_empty_declaration: ($) => prec.dynamic(-1, seq($._statement_declaration_specifiers, ';')),
 
-        return_statement: ($) => seq('return', optional(choice($.expression, $.comma_expression)), ';'),
+        return_statement: ($) => seq('return', optional(choice(guardedValue($), $.comma_expression)), ';'),
 
         break_statement: () => seq('break', ';'),
 
@@ -5244,7 +5248,7 @@ module.exports = Object.assign(
             seq(
               field('left', $._assignment_left_expression),
               field('operator', choice('=', '*=', '/=', '%=', '+=', '-=', '<<=', '>>=', '&=', '^=', '|=')),
-              field('right', $.expression)
+              field('right', guardedValue($))
             )
           ),
 
@@ -5256,10 +5260,11 @@ module.exports = Object.assign(
 
         binary_expression: ($) => {
           return choice(
+            prec.right(seq(field('left', $.expression), logicalDirective('suffix'))),
             ...BINARY_OPERATORS.map(([operator, precedence]) => {
               const guarded = GUARDED_OPERATORS.includes(operator);
               const body = seq(
-                field('left', guarded ? choice($.expression, sym('_guarded_operand')) : $.expression),
+                field('left', $.expression),
                 field('operator', operator),
                 ...(guarded ? [repeat(logicalDirective('prefix'))] : []),
                 field('right', $.expression)
@@ -5326,7 +5331,11 @@ module.exports = Object.assign(
               PREC.SIZEOF,
               seq(
                 choice('__alignof__', '__alignof', '_alignof', 'alignof', '_Alignof'),
-                choice(field('value', prec.dynamic(-3, $.expression)), seq('(', field('type', $.type_descriptor), ')'))
+                // Not an unparenthesized operand, since `_Alignof(T)-1` would then contain the cast `(T)-1`.
+                choice(
+                  field('value', prec.dynamic(-3, $.parenthesized_expression)),
+                  seq('(', field('type', $.type_descriptor), ')')
+                )
               )
             )
           ),
@@ -5652,7 +5661,7 @@ module.exports = Object.assign(
         parenthesized_expression: ($) =>
           seq(
             choice('(', alias(sym('_value_group_open'), '(')),
-            choice($.compound_statement, guardedLogicalEdges(choice($.expression, $.comma_expression))),
+            choice($.compound_statement, guardedValue($), $.comma_expression),
             ')'
           ),
 
@@ -5696,7 +5705,7 @@ module.exports = Object.assign(
                 repeat1(choice($.subscript_designator, $.field_designator, $.subscript_range_designator))
               ),
               '=',
-              field('value', choice($.expression, $.initializer_list))
+              field('value', choice(guardedValue($), $.initializer_list))
             ),
             seq(field('designator', $._field_identifier), ':', field('value', choice($.expression, $.initializer_list)))
           ),
@@ -6715,7 +6724,7 @@ function initDeclaratorRule($, declaratorField) {
     repeat(declarationDirectiveTail()),
     '=',
     repeat(sym('_declaration_directive')),
-    field('value', choice($.initializer_list, $.expression))
+    field('value', choice($.initializer_list, guardedValue($)))
   );
 }
 
@@ -7075,12 +7084,12 @@ function linkageGuards(content, kind) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').Rule} condition
+ * A complete value, which can also start with groups that supply its first operands.
  *
- * @returns {import('@willbooster/web-tree-sitter/dsl').SeqRule}
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'expression'>} $
  */
-function guardedLogicalEdges(condition) {
-  return seq(repeat(logicalDirective('prefix')), choice(condition, sym('_guarded_operand')));
+function guardedValue($) {
+  return choice($.expression, alias(sym('_guarded_value'), sym('binary_expression')));
 }
 
 /** @param {'prefix' | 'suffix'} edge */

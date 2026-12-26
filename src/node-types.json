@@ -633,7 +633,7 @@
         "required": false,
         "types": [
           {
-            "type": "expression",
+            "type": "parenthesized_expression",
             "named": true
           }
         ]
@@ -655,19 +655,11 @@
         ]
       },
       "left": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
             "type": "expression",
-            "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
             "named": true
           }
         ]
@@ -1281,8 +1273,8 @@
     "named": true,
     "fields": {
       "left": {
-        "multiple": true,
-        "required": true,
+        "multiple": false,
+        "required": false,
         "types": [
           {
             "type": "expression",
@@ -1291,20 +1283,12 @@
           {
             "type": "preproc_defined",
             "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
-            "named": true
           }
         ]
       },
       "operator": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "!=",
@@ -1382,7 +1366,7 @@
       },
       "right": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "expression",
@@ -2654,7 +2638,7 @@
         ]
       },
       "condition": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
@@ -2663,14 +2647,6 @@
           },
           {
             "type": "expression",
-            "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
             "named": true
           }
         ]
@@ -4136,14 +4112,6 @@
         },
         {
           "type": "preproc_defined",
-          "named": true
-        },
-        {
-          "type": "preproc_if",
-          "named": true
-        },
-        {
-          "type": "preproc_ifdef",
           "named": true
         },
         {

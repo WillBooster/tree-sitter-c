@@ -1496,34 +1496,37 @@ int choose(void) {
     (compound_statement
       (if_statement
         (parenthesized_expression
-          (preproc_ifdef
-            (identifier)
-            (unary_expression
-              (call_expression
-                (identifier)
-                (argument_list))))
-          (number_literal))
+          (binary_expression
+            (preproc_ifdef
+              (identifier)
+              (unary_expression
+                (call_expression
+                  (identifier)
+                  (argument_list))))
+            (number_literal)))
         (compound_statement
           (return_statement
             (number_literal))))
       (return_statement
         (parenthesized_expression
-          (preproc_ifdef
-            (identifier)
-            (call_expression
-              (identifier)
-              (argument_list))
-            (preproc_elif
+          (binary_expression
+            (preproc_ifdef
               (identifier)
               (call_expression
                 (identifier)
-                (argument_list))))
-          (identifier)
-          (preproc_ifdef
-            (identifier)
-            (call_expression
+                (argument_list))
+              (preproc_elif
+                (identifier)
+                (call_expression
+                  (identifier)
+                  (argument_list))))
+            (binary_expression
               (identifier)
-              (argument_list))))))))
+              (preproc_ifdef
+                (identifier)
+                (call_expression
+                  (identifier)
+                  (argument_list))))))))))
 
 ================================================================================
 Preprocessor-guarded operands inside logical chains
@@ -1617,14 +1620,15 @@ int f(int n) {
         (assignment_expression
           (identifier)
           (number_literal))
-        (preproc_ifdef
-          (identifier)
+        (binary_expression
+          (preproc_ifdef
+            (identifier)
+            (binary_expression
+              (identifier)
+              (number_literal)))
           (binary_expression
             (identifier)
-            (number_literal)))
-        (binary_expression
-          (identifier)
-          (identifier))
+            (identifier)))
         (update_expression
           (identifier))
         (compound_statement))
@@ -1633,13 +1637,14 @@ int f(int n) {
           (identifier)
           (number_literal))
         (binary_expression
-          (identifier)
-          (identifier))
-        (preproc_if
-          (identifier)
           (binary_expression
             (identifier)
-            (number_literal)))
+            (identifier))
+          (preproc_if
+            (identifier)
+            (binary_expression
+              (identifier)
+              (number_literal))))
         (update_expression
           (identifier))
         (compound_statement))
@@ -1693,22 +1698,24 @@ int check(struct request *r)
         condition: (parenthesized_expression
           (binary_expression
             left: (binary_expression
-              left: (field_expression
-                argument: (identifier)
-                field: (field_identifier))
-              right: (number_literal))
-            left: (preproc_ifdef
-              name: (identifier)
-              (binary_expression
-                left: (field_expression
+              left: (binary_expression
+                left: (binary_expression
+                  left: (field_expression
+                    argument: (identifier)
+                    field: (field_identifier))
+                  right: (number_literal))
+                (preproc_ifdef
+                  name: (identifier)
+                  (binary_expression
+                    left: (field_expression
+                      argument: (identifier)
+                      field: (field_identifier))
+                    right: (null))))
+              (preproc_if
+                condition: (identifier)
+                (field_expression
                   argument: (identifier)
-                  field: (field_identifier))
-                right: (null)))
-            left: (preproc_if
-              condition: (identifier)
-              (field_expression
-                argument: (identifier)
-                field: (field_identifier)))
+                  field: (field_identifier))))
             right: (field_expression
               argument: (identifier)
               field: (field_identifier))))
@@ -1720,10 +1727,11 @@ int check(struct request *r)
             argument: (identifier)
             field: (field_identifier))
           right: (binary_expression
-            left: (identifier)
-            left: (preproc_ifdef
-              name: (identifier)
-              (identifier))
+            left: (binary_expression
+              left: (identifier)
+              (preproc_ifdef
+                name: (identifier)
+                (identifier)))
             right: (identifier))))
       (return_statement
         (binary_expression
@@ -1771,6 +1779,8 @@ const char *names[] = {
   , "third"
 #endif
 };
+
+int offset = _Alignof(entry_t)-1;
 
 --------------------------------------------------------------------------------
 
@@ -1852,4 +1862,164 @@ const char *names[] = {
         (preproc_ifdef
           name: (identifier)
           (string_literal
-            (string_content)))))))
+            (string_content))))))
+  (declaration
+    type: (primitive_type)
+    declarator: (init_declarator
+      declarator: (identifier)
+      value: (binary_expression
+        left: (alignof_expression
+          type: (type_descriptor
+            type: (type_identifier)))
+        right: (number_literal)))))
+
+================================================================================
+Conditional groups at the edges of a value
+================================================================================
+
+int open_store(struct store *store)
+{
+  unsigned flags =
+#ifdef WITH_CACHE
+    STORE_CACHE |
+#endif
+#ifdef WITH_LOCKS
+    STORE_LOCK |
+#else
+    STORE_SHARED |
+#endif
+    0;
+  store->flags = flags | STORE_OPEN
+#ifdef WITH_LOG
+    | STORE_LOG
+#endif
+    ;
+  configure(store, STORE_READ
+#ifdef WITH_WRITE
+    | STORE_WRITE
+#endif
+  );
+  return store->ready
+#ifdef WITH_LOG
+    && store->log
+#endif
+    ;
+}
+
+enum mode {
+  MODE_ALL = MODE_READ
+#ifdef WITH_WRITE
+    | MODE_WRITE
+#endif
+  ,
+  MODE_NONE
+};
+
+struct store defaults = {
+  .flags = STORE_OPEN
+#ifdef WITH_LOG
+    | STORE_LOG
+#endif
+  ,
+  .size = 1,
+#ifdef WITH_CACHE
+  .cache = 2,
+#endif
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (pointer_declarator
+            declarator: (identifier)))))
+    body: (compound_statement
+      (declaration
+        type: (sized_type_specifier)
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (binary_expression
+            (preproc_ifdef
+              name: (identifier)
+              (identifier))
+            (preproc_ifdef
+              name: (identifier)
+              (identifier)
+              alternative: (preproc_else
+                (identifier)))
+            right: (number_literal))))
+      (expression_statement
+        (assignment_expression
+          left: (field_expression
+            argument: (identifier)
+            field: (field_identifier))
+          right: (binary_expression
+            left: (binary_expression
+              left: (identifier)
+              right: (identifier))
+            (preproc_ifdef
+              name: (identifier)
+              (identifier)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (binary_expression
+              left: (identifier)
+              (preproc_ifdef
+                name: (identifier)
+                (identifier))))))
+      (return_statement
+        (binary_expression
+          left: (field_expression
+            argument: (identifier)
+            field: (field_identifier))
+          (preproc_ifdef
+            name: (identifier)
+            (field_expression
+              argument: (identifier)
+              field: (field_identifier)))))))
+  (enum_specifier
+    name: (type_identifier)
+    body: (enumerator_list
+      (enumerator
+        name: (identifier)
+        value: (binary_expression
+          left: (identifier)
+          (preproc_ifdef
+            name: (identifier)
+            (identifier))))
+      (enumerator
+        name: (identifier))))
+  (declaration
+    type: (struct_specifier
+      name: (type_identifier))
+    declarator: (init_declarator
+      declarator: (identifier)
+      value: (initializer_list
+        (initializer_pair
+          designator: (field_designator
+            (field_identifier))
+          value: (binary_expression
+            left: (identifier)
+            (preproc_ifdef
+              name: (identifier)
+              (identifier))))
+        (initializer_pair
+          designator: (field_designator
+            (field_identifier))
+          value: (number_literal))
+        (preproc_ifdef
+          name: (identifier)
+          (initializer_pair
+            designator: (field_designator
+              (field_identifier))
+            value: (number_literal)))))))

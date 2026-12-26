@@ -7,7 +7,6 @@ examples/curl/docs/examples/multi-formadd.c
 examples/curl/docs/examples/postit2-formadd.c
 examples/curl/include/curl/curl.h
 examples/curl/include/curl/multi.h
-examples/curl/lib/altsvc.c
 examples/curl/lib/cf-haproxy.c
 examples/curl/lib/cf-https-connect.c
 examples/curl/lib/cf-ip-happy.c
@@ -17,7 +16,6 @@ examples/curl/lib/curl_setup.h
 examples/curl/lib/curlx/strerr.c
 examples/curl/lib/getinfo.c
 examples/curl/lib/http.c
-examples/curl/lib/idn.c
 examples/curl/lib/sendf.c
 examples/curl/lib/strerror.c
 examples/curl/lib/url.c
@@ -64,7 +62,6 @@ examples/libuv/src/unix/linux.c
 examples/libuv/src/unix/udp.c
 examples/libuv/src/uv-common.c
 examples/libuv/src/win/fs.c
-examples/libuv/test/test-poll-oob.c
 examples/libuv/test/test-poll.c
 examples/linux/drivers/net/wireless/ath/wil6210/txrx.c
 examples/linux/kernel/async.c
@@ -164,7 +161,6 @@ examples/linux/mm/char-mem.c
 examples/linux/mm/dmapool.c
 examples/linux/mm/early_ioremap.c
 examples/linux/mm/highmem.c
-examples/linux/mm/huge_memory.c
 examples/linux/mm/hugetlb.c
 examples/linux/mm/internal.h
 examples/linux/mm/kasan/kasan_test_c.c
@@ -255,7 +251,6 @@ examples/zlib/contrib/testzlib/testzlib.c
 examples/zlib/crc32.c
 examples/zlib/deflate.c
 examples/zlib/examples/gun.c
-examples/zlib/gzlib.c
 examples/zlib/gzwrite.c
 examples/zlib/infback.c
 examples/zlib/inffast.c
