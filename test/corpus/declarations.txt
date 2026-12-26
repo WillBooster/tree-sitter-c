@@ -1617,3 +1617,284 @@ void check(void) { __attribute__((aligned(16))) int typedef Local; Local *use; }
         (type_identifier)
         (pointer_declarator
           (identifier))))))
+
+================================================================================
+Functions whose name is wrapped in a macro call after a built-in type
+================================================================================
+
+void HELPER(push)(State *state)
+{
+  value *top = (value *)state;
+}
+
+#ifdef WIDE
+static uint32_t FUNC(sum)(int *row, int count)
+#else
+static Total FUNC(sum)(int *row)
+#endif
+{
+  return *row;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (type_identifier))))
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)
+          declarator: (pointer_declarator
+            declarator: (identifier)))))
+    body: (compound_statement
+      (declaration
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (cast_expression
+            type: (type_descriptor
+              type: (type_identifier)
+              declarator: (abstract_pointer_declarator))
+            value: (identifier))))))
+  (function_definition
+    (preproc_ifdef
+      name: (identifier)
+      (declaration
+        (storage_class_specifier)
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (function_declarator
+            declarator: (identifier)
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (type_identifier))))
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type)
+              declarator: (pointer_declarator
+                declarator: (identifier)))
+            (parameter_declaration
+              type: (primitive_type)
+              declarator: (identifier)))))
+      alternative: (preproc_else
+        (declaration
+          (storage_class_specifier)
+          type: (type_identifier)
+          declarator: (function_declarator
+            declarator: (function_declarator
+              declarator: (identifier)
+              parameters: (parameter_list
+                (parameter_declaration
+                  type: (type_identifier))))
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (primitive_type)
+                declarator: (pointer_declarator
+                  declarator: (identifier))))))))
+    body: (compound_statement
+      (return_statement
+        (pointer_expression
+          argument: (identifier))))))
+
+================================================================================
+Pointer after a prototype with one unnamed parameter
+================================================================================
+
+int count(Value);
+struct entry *find(Value key);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)))))
+  (declaration
+    type: (struct_specifier
+      name: (type_identifier))
+    declarator: (pointer_declarator
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (type_identifier)
+            declarator: (identifier)))))))
+
+================================================================================
+Function pointer after an annotation with one argument
+================================================================================
+
+void visit(int CALLS(stack) (*enter)(int), Total CALLS(stack) (*leave)(int));
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          declarator: (function_declarator
+            declarator: (parenthesized_declarator
+              declarator: (pointer_declarator
+                declarator: (identifier)))
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (primitive_type)))))
+        (parameter_declaration
+          type: (type_identifier)
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          declarator: (function_declarator
+            declarator: (parenthesized_declarator
+              declarator: (pointer_declarator
+                declarator: (identifier)))
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (primitive_type)))))))))
+
+================================================================================
+Typedefs that macros name
+================================================================================
+
+typedef struct {
+  int length;
+} NAME(output);
+static int NAME(write)(NAME(output) *out, int length) { return 0; }
+
+typedef Total NAME(count);
+static int NAME(add)(NAME(count) *count, int value) { return 0; }
+
+struct totals {
+  NAME(count) first;
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (type_definition
+    type: (struct_specifier
+      body: (field_declaration_list
+        (field_declaration
+          type: (primitive_type)
+          declarator: (field_identifier))))
+    declarator: (function_declarator
+      declarator: (type_identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)))))
+  (function_definition
+    (storage_class_specifier)
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (type_identifier))))
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (macro_type_specifier
+            name: (identifier)
+            type: (type_descriptor
+              type: (type_identifier)))
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier))))
+    body: (compound_statement
+      (return_statement
+        (number_literal))))
+  (type_definition
+    type: (type_identifier)
+    declarator: (function_declarator
+      declarator: (type_identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)))))
+  (function_definition
+    (storage_class_specifier)
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (type_identifier))))
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (macro_type_specifier
+            name: (identifier)
+            type: (type_descriptor
+              type: (type_identifier)))
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier))))
+    body: (compound_statement
+      (return_statement
+        (number_literal))))
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (field_declaration
+        type: (macro_type_specifier
+          name: (identifier)
+          type: (type_descriptor
+            type: (type_identifier)))
+        declarator: (field_identifier)))))
+
+================================================================================
+Prototypes with one unnamed parameter in a linkage specification
+================================================================================
+
+extern "C" {
+Total count(Value);
+struct entry *find(Value key);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (linkage_specification
+    value: (string_literal
+      (string_content))
+    body: (declaration_list
+      (declaration
+        type: (type_identifier)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (type_identifier)))))
+      (declaration
+        type: (struct_specifier
+          name: (type_identifier))
+        declarator: (pointer_declarator
+          declarator: (function_declarator
+            declarator: (identifier)
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (type_identifier)
+                declarator: (identifier)))))))))
