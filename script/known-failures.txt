@@ -237,5 +237,4 @@ examples/zlib/deflate.c
 examples/zlib/gzlib.c
 examples/zlib/inflate.c
 examples/zlib/test/infcover.c
-examples/zlib/test/minigzip.c
 examples/zstd/zlibWrapper/zstd_zlibwrapper.c
