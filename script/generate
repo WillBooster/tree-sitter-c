@@ -15,10 +15,10 @@ trap 'rmdir "$lock"' EXIT
 # With a trap, a signal to this shell alone waits for the running CLI, so the lock outlives it.
 trap 'exit 1' HUP INT QUIT TERM
 
-# A generation profile (`tree-sitter profile`) and `--optimization 3` make the Wasm 8% larger for a parse about 1% faster.
+# A generation profile (`tree-sitter profile`) and `--optimization 3` make the Wasm 10% larger for a parse about 1% faster.
 script/tree-sitter generate grammar.js
 bun script/generateIdentifierRanges.js
 
 if [[ ${1:-} == --build-wasm ]]; then
-  script/tree-sitter build --wasm --optimization s .
+  script/tree-sitter build --wasm .
 fi
