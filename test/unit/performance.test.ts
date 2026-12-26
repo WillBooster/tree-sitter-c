@@ -115,6 +115,10 @@ test('recovers from an error on each line in linear time', { timeout: 60_000 }, 
   expectAverageCpuTimeLinear('$ a\n'.repeat(2000), '$ a\n'.repeat(20_000), true);
 });
 
+test.each(['[ ', '[[ ', '[\n'])('recovers from unclosed %j in linear time', { timeout: 60_000 }, (brackets) => {
+  expectAverageCpuTimeLinear(brackets.repeat(1000), brackets.repeat(10_000), true);
+});
+
 test('keeps attributed switch statement parsing approximately linear', { timeout: 60_000 }, () => {
   expectAverageCpuTimeLinear(attributedSwitchSource(200), attributedSwitchSource(1000));
 });
