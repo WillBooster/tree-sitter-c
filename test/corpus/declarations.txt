@@ -1851,3 +1851,37 @@ static int NAME(add)(NAME(count) *count, int value) { return 0; }
     body: (compound_statement
       (return_statement
         (number_literal)))))
+
+================================================================================
+Prototypes with one unnamed parameter in a linkage specification
+================================================================================
+
+extern "C" {
+Total count(Value);
+struct entry *find(Value key);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (linkage_specification
+    value: (string_literal
+      (string_content))
+    body: (declaration_list
+      (declaration
+        type: (type_identifier)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (type_identifier)))))
+      (declaration
+        type: (struct_specifier
+          name: (type_identifier))
+        declarator: (pointer_declarator
+          declarator: (function_declarator
+            declarator: (identifier)
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (type_identifier)
+                declarator: (identifier)))))))))

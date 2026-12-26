@@ -31,7 +31,7 @@ typedef enum { TYPEDEF_NONE, TYPEDEF_SPECIFIERS, TYPEDEF_TYPE, TYPEDEF_NAMED } T
 
 typedef struct {
     uint32_t name, pending, wrapper, wrapped_name, prototype_name, parameters_of, braces, typedef_braces;
-    bool named, word, macro_name, declared_name, after_semicolon;
+    bool named, word, macro_name, declared_name, after_semicolon, after_string;
     bool typed;  // Whether a type, and possibly `*`, precedes. In braces, only a type keyword is one: `a * b(c);` can be a product.
     TypedefState typedef_state;  // Outside the braces and parentheses of a typedef.
     MacroWordRole role;
@@ -103,6 +103,7 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         if (identifier) word_list_identifier(lexer, &cursor, groups, annotations);
         else if (!word_list_punctuation(lists, groups, &cursor, lexer, c)) return false;
         cursor.after_semicolon = c == ';';
+        cursor.after_string = c == '"';
         if (code && identifier) macro_line_word(lines, &cursor.line, lexer, cursor.name, cursor.role, cursor.opening);
         else if (code) macro_line_punctuation(lines, &cursor.line, lexer, c);
     }
@@ -112,7 +113,8 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c) {
     WordGroup *group = groups->count ? &groups->items[groups->count - 1] : NULL;
-    if (c == '{' && !cursor->line.directive) cursor->braces++;
+    // `extern "C" {` opens no block.
+    if (c == '{' && !cursor->line.directive && !cursor->after_string) cursor->braces++;
     if (c == '}' && !cursor->line.directive && cursor->braces) cursor->braces--;
     if (cursor->typedef_state && cursor->braces == cursor->typedef_braces) {
         if (c == '}') cursor->typedef_state = TYPEDEF_TYPE;
