@@ -5474,52 +5474,6 @@
         "type": "CHOICE",
         "members": [
           {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "STRING",
-                  "value": "_Generic"
-                },
-                "named": true,
-                "value": "identifier"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_header_token_group"
-                },
-                "named": true,
-                "value": "argument_list"
-              }
-            ]
-          },
-          {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "STRING",
-                  "value": "sizeof"
-                },
-                "named": true,
-                "value": "identifier"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_header_token_group"
-                },
-                "named": true,
-                "value": "argument_list"
-              }
-            ]
-          },
-          {
             "type": "ALIAS",
             "content": {
               "type": "SYMBOL",
@@ -51632,11 +51586,6 @@
     [
       "_header_token_keyword",
       "union_specifier"
-    ],
-    [
-      "_header_token_group",
-      "_header_token_call",
-      "expression"
     ],
     [
       "_header_macro_name",

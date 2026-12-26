@@ -2037,7 +2037,6 @@ module.exports = Object.assign(
         ],
         [sym('_header_token_keyword'), sym('struct_specifier')],
         [sym('_header_token_keyword'), sym('union_specifier')],
-        [sym('_header_token_group'), sym('_header_token_call'), sym('expression')],
         [sym('_header_macro_name'), sym('type_specifier'), sym('expression')],
         [sym('header_macro_invocation'), sym('_implicit_function_name')],
         [sym('_header_token_group'), sym('_header_token_call')],
@@ -2913,8 +2912,6 @@ module.exports = Object.assign(
         _header_token_argument: ($) =>
           repeat1(
             choice(
-              seq(alias('_Generic', $.identifier), alias($._header_token_group, $.argument_list)),
-              seq(alias('sizeof', $.identifier), alias($._header_token_group, $.argument_list)),
               ...conditionalForms('call_argument'),
               $._header_token_call,
               $.field_designator,
