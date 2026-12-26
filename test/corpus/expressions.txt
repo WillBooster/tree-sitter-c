@@ -1947,6 +1947,7 @@ void test_queue(void)
   assert_int(limit, <, queue->size);
   assert_int(limit, <=, queue->size);
   assert_int(mask, << , queue->size);
+  jump(&&label);
   assert_ptr(queue->head, !=, NULL);
 }
 
@@ -1960,6 +1961,9 @@ void run_operators(void)
   ALU_CASE(SHIFT_LEFT, <<);
   ALLOCATE_ARRAY(rows, vector_t(*)[2], 16);
 }
+
+ROUTE(/lib)
+ROUTE(%name)
 
 --------------------------------------------------------------------------------
 
@@ -1980,12 +1984,14 @@ void run_operators(void)
               function: (identifier)
               arguments: (argument_list
                 (identifier)))
+            (preproc_arg)
             (number_literal))))
       (expression_statement
         (call_expression
           function: (identifier)
           arguments: (argument_list
             (identifier)
+            (preproc_arg)
             (field_expression
               argument: (identifier)
               field: (field_identifier)))))
@@ -1994,6 +2000,7 @@ void run_operators(void)
           function: (identifier)
           arguments: (argument_list
             (identifier)
+            (preproc_arg)
             (field_expression
               argument: (identifier)
               field: (field_identifier)))))
@@ -2002,9 +2009,17 @@ void run_operators(void)
           function: (identifier)
           arguments: (argument_list
             (identifier)
+            (preproc_arg)
             (field_expression
               argument: (identifier)
               field: (field_identifier)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (pointer_expression
+              argument: (pointer_expression
+                argument: (identifier))))))
       (expression_statement
         (call_expression
           function: (identifier)
@@ -2012,6 +2027,7 @@ void run_operators(void)
             (field_expression
               argument: (identifier)
               field: (field_identifier))
+            (preproc_arg)
             (null))))))
   (declaration
     type: (type_identifier)
@@ -2029,6 +2045,7 @@ void run_operators(void)
                 (call_expression
                   function: (identifier)
                   arguments: (argument_list
+                    (preproc_arg)
                     (sizeof_expression
                       value: (parenthesized_expression
                         (identifier)))))))
@@ -2038,6 +2055,7 @@ void run_operators(void)
     name: (identifier)
     arguments: (argument_list
       (identifier)
+      (preproc_arg)
       (identifier)))
   (function_definition
     type: (primitive_type)
@@ -2051,12 +2069,14 @@ void run_operators(void)
         (call_expression
           function: (identifier)
           arguments: (argument_list
-            (identifier))))
+            (identifier)
+            (preproc_arg))))
       (expression_statement
         (call_expression
           function: (identifier)
           arguments: (argument_list
-            (identifier))))
+            (identifier)
+            (preproc_arg))))
       (expression_statement
         (call_expression
           function: (identifier)
@@ -2068,4 +2088,14 @@ void run_operators(void)
                 declarator: (abstract_parenthesized_declarator
                   declarator: (abstract_pointer_declarator))
                 size: (number_literal)))
-            (number_literal)))))))
+            (number_literal))))))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (preproc_arg)
+      (identifier)))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (preproc_arg)
+      (identifier))))

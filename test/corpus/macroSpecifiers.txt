@@ -2063,6 +2063,7 @@ int __aligned(8) const constant;
           (attribute_specifier
             (identifier)
             (argument_list
+              (preproc_arg)
               (sizeof_expression
                 (parenthesized_expression
                   (identifier)))))
@@ -2072,6 +2073,7 @@ int __aligned(8) const constant;
           (attribute_specifier
             (identifier)
             (argument_list
+              (preproc_arg)
               (identifier)))
           (type_qualifier)
           (primitive_type)

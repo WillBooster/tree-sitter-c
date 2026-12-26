@@ -4433,6 +4433,10 @@
           "named": true
         },
         {
+          "type": "preproc_arg",
+          "named": true
+        },
+        {
           "type": "preproc_argument_group",
           "named": true
         },
