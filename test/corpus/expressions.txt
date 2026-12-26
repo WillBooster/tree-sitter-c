@@ -1945,6 +1945,8 @@ void test_queue(void)
 {
   assert_int(count(queue), ==, 3);
   assert_int(limit, <, queue->size);
+  assert_int(limit, <=, queue->size);
+  assert_int(mask, << , queue->size);
   assert_ptr(queue->head, !=, NULL);
 }
 
@@ -1979,6 +1981,22 @@ void run_operators(void)
               arguments: (argument_list
                 (identifier)))
             (number_literal))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (field_expression
+              argument: (identifier)
+              field: (field_identifier)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (field_expression
+              argument: (identifier)
+              field: (field_identifier)))))
       (expression_statement
         (call_expression
           function: (identifier)

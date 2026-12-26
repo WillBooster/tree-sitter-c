@@ -7756,8 +7756,13 @@
           "name": "string_literal"
         },
         {
-          "type": "SYMBOL",
-          "name": "system_lib_string"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_header_path"
+          },
+          "named": true,
+          "value": "system_lib_string"
         },
         {
           "type": "SYMBOL",
@@ -49831,6 +49836,38 @@
         }
       }
     },
+    "_header_path": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "<"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "PATTERN",
+                  "value": "[^>\\n]"
+                },
+                {
+                  "type": "STRING",
+                  "value": "\\>"
+                }
+              ]
+            }
+          },
+          {
+            "type": "STRING",
+            "value": ">"
+          }
+        ]
+      }
+    },
     "system_lib_string": {
       "type": "TOKEN",
       "content": {
@@ -49841,46 +49878,20 @@
             "value": "<"
           },
           {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "PATTERN",
-                        "value": "[^>\\n,]"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "\\>"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "PATTERN",
-                          "value": "[^>\\n]"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "\\>"
-                        }
-                      ]
-                    }
-                  }
-                ]
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
+            "type": "REPEAT",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "PATTERN",
+                  "value": "[^>\\n,]"
+                },
+                {
+                  "type": "STRING",
+                  "value": "\\>"
+                }
+              ]
+            }
           },
           {
             "type": "STRING",

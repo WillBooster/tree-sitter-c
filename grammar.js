@@ -3186,7 +3186,7 @@ module.exports = Object.assign(
         _preproc_include_path: ($) =>
           choice(
             $.string_literal,
-            $.system_lib_string,
+            alias($._header_path, $.system_lib_string),
             $.identifier,
             alias($.preproc_call_expression, $.call_expression)
           ),
@@ -5953,10 +5953,9 @@ module.exports = Object.assign(
             )
           ),
 
-        system_lib_string: () =>
-          token(
-            seq('<', optional(seq(choice(/[^>\n,]/, String.raw`\>`), repeat(choice(/[^>\n]/, String.raw`\>`)))), '>')
-          ),
+        _header_path: () => token(seq('<', repeat(choice(/[^>\n]/, String.raw`\>`)), '>')),
+        // Without a comma, so `f(a, <=, b->c)` has three arguments.
+        system_lib_string: () => token(seq('<', repeat(choice(/[^>\n,]/, String.raw`\>`)), '>')),
 
         true: () => 'true',
         false: () => 'false',

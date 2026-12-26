@@ -193,6 +193,7 @@ export type GrammarRuleName =
   | '_header_marker_group'
   | '_header_named_parameter'
   | '_header_other_group'
+  | '_header_path'
   | '_header_preproc_item'
   | '_header_raw_name'
   | '_header_raw_piece'
