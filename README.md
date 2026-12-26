@@ -272,11 +272,11 @@ At file scope, a locally defined function-like macro whose complete replacement 
 Trailing annotations use `_trailing_annotation_start`. They follow the name of a variable or an array or its bounds, also with an initializer or in a comma-separated list, but neither the parameters of a function nor a parenthesized declarator. A name or a call is an annotation when `marker_annotation` lists it, or when it follows array bounds or another annotation and is spelled like a macro. A call on the line of the declared name whose first argument starts with a number or a quoted literal, after any opening parentheses, is also one, as in `int SIZE ALIGN(8);`. Unless the previous paragraph applies, another call is read as a function declarator, as in `int x ATTR(tag) = 1;`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with, at 56.0.0 (`Cargo.lock` records the exact version):
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter). The crate accepts
+`>=56.0.0, <59.0.0` so that grammars can share one runtime. Generation, tests and fuzzing use 56.0.0.
 
 ```sh
-cargo add 'willbooster-tree-sitter@=56.0.0' --rename tree-sitter
+cargo add 'willbooster-tree-sitter@>=56.0.0, <59.0.0' --rename tree-sitter
 cargo add willbooster-tree-sitter-c --rename tree-sitter-c
 ```
 

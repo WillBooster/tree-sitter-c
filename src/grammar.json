@@ -1999,6 +1999,15 @@
                               "type": "ALIAS",
                               "content": {
                                 "type": "SYMBOL",
+                                "name": "_macro_signature_definition"
+                              },
+                              "named": true,
+                              "value": "function_definition"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
                                 "name": "_macro_return_definition"
                               },
                               "named": true,
@@ -2134,6 +2143,15 @@
                         {
                           "type": "CHOICE",
                           "members": [
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_macro_signature_definition"
+                              },
+                              "named": true,
+                              "value": "function_definition"
+                            },
                             {
                               "type": "ALIAS",
                               "content": {
@@ -2275,6 +2293,15 @@
                         {
                           "type": "CHOICE",
                           "members": [
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_macro_signature_definition"
+                              },
+                              "named": true,
+                              "value": "function_definition"
+                            },
                             {
                               "type": "ALIAS",
                               "content": {
@@ -2438,6 +2465,15 @@
                               "type": "ALIAS",
                               "content": {
                                 "type": "SYMBOL",
+                                "name": "_macro_signature_definition"
+                              },
+                              "named": true,
+                              "value": "function_definition"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
                                 "name": "_macro_return_definition"
                               },
                               "named": true,
@@ -2579,6 +2615,15 @@
                               {
                                 "type": "CHOICE",
                                 "members": [
+                                  {
+                                    "type": "ALIAS",
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "_macro_signature_definition"
+                                    },
+                                    "named": true,
+                                    "value": "function_definition"
+                                  },
                                   {
                                     "type": "ALIAS",
                                     "content": {
@@ -2767,6 +2812,15 @@
                       {
                         "type": "CHOICE",
                         "members": [
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_macro_signature_definition"
+                            },
+                            "named": true,
+                            "value": "function_definition"
+                          },
                           {
                             "type": "ALIAS",
                             "content": {
@@ -4051,6 +4105,31 @@
           ]
         }
       ]
+    },
+    "_macro_signature_definition": {
+      "type": "PREC_DYNAMIC",
+      "value": -5,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "declarator",
+            "content": {
+              "type": "SYMBOL",
+              "name": "identifier"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "body",
+            "content": {
+              "type": "SYMBOL",
+              "name": "compound_statement"
+            }
+          }
+        ]
+      }
     },
     "_macro_return_definition": {
       "type": "PREC_DYNAMIC",
@@ -6392,6 +6471,15 @@
               "type": "ALIAS",
               "content": {
                 "type": "SYMBOL",
+                "name": "_macro_signature_definition"
+              },
+              "named": true,
+              "value": "function_definition"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
                 "name": "_macro_return_definition"
               },
               "named": true,
@@ -7272,6 +7360,15 @@
             {
               "type": "CHOICE",
               "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_macro_signature_definition"
+                  },
+                  "named": true,
+                  "value": "function_definition"
+                },
                 {
                   "type": "ALIAS",
                   "content": {
@@ -22473,8 +22570,17 @@
               "type": "FIELD",
               "name": "type",
               "content": {
-                "type": "SYMBOL",
-                "name": "_non_identifier_type_specifier"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_non_identifier_type_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_type_identifier"
+                  }
+                ]
               }
             },
             {
@@ -46480,34 +46586,98 @@
       "conflict_owner": "_call_argument_list"
     },
     "_call_argument_list": {
-      "type": "SEQ",
+      "type": "CHOICE",
       "members": [
         {
-          "type": "STRING",
-          "value": "("
-        },
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "STRING",
-            "value": ","
-          }
-        },
-        {
-          "type": "CHOICE",
+          "type": "SEQ",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "_conditional_call_operands"
+              "type": "STRING",
+              "value": "("
             },
             {
-              "type": "BLANK"
+              "type": "REPEAT",
+              "content": {
+                "type": "STRING",
+                "value": ","
+              }
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_conditional_call_operands"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "STRING",
+              "value": ")"
             }
           ]
         },
         {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_statement_arguments_open"
+              },
+              "named": false,
+              "value": "("
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "expression"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": ","
+                  }
+                ]
+              }
+            },
+            {
+              "type": "REPEAT1",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_macro_argument_statement"
+                },
+                "named": true,
+                "value": "expression_statement"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        }
+      ]
+    },
+    "_macro_argument_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "expression"
+        },
+        {
           "type": "STRING",
-          "value": ")"
+          "value": ";"
         }
       ]
     },
@@ -50067,6 +50237,20 @@
     }
   ],
   "conflicts": [
+    [
+      "_confirmed_type",
+      "_parameter_annotation_type",
+      "_known_parameter_initial",
+      "_parameter_post_type_marker",
+      "type_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_confirmed_type",
+      "_parameter_annotation_type",
+      "_parameter_post_type_marker",
+      "type_specifier"
+    ],
     [
       "_confirmed_type",
       "_parameter_annotation_type",
@@ -54091,6 +54275,10 @@
     {
       "type": "SYMBOL",
       "name": "_member_macro_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_statement_arguments_open"
     }
   ],
   "inline": [
@@ -54536,6 +54724,7 @@
     "_parameter_wrapper_name",
     "_guarded_arm_end",
     "_member_macro_start",
+    "_statement_arguments_open",
     "_word_type_name",
     "_braced_signatures_start",
     "_conditional_body_start",

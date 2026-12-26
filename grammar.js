@@ -372,6 +372,20 @@ module.exports = Object.assign(
           sym('_confirmed_type'),
           sym('_parameter_annotation_type'),
           sym('_known_parameter_initial'),
+          sym('_parameter_post_type_marker'),
+          sym('type_specifier'),
+          sym('macro_specifier'),
+        ],
+        [
+          sym('_confirmed_type'),
+          sym('_parameter_annotation_type'),
+          sym('_parameter_post_type_marker'),
+          sym('type_specifier'),
+        ],
+        [
+          sym('_confirmed_type'),
+          sym('_parameter_annotation_type'),
+          sym('_known_parameter_initial'),
           sym('_declarator'),
           sym('_parameter_declarator'),
           sym('_parameter_suffix_plain'),
@@ -2310,6 +2324,7 @@ module.exports = Object.assign(
         sym('_trailing_annotation_start'),
         sym('_specifier_annotation_start'),
         sym('_member_macro_start'),
+        sym('_statement_arguments_open'),
       ],
 
       // A merged state accepts the tokens of all its parts, and merging changes which reading wins a tie of the grammar.
@@ -2352,6 +2367,7 @@ module.exports = Object.assign(
         sym('_parameter_wrapper_name'),
         sym('_guarded_arm_end'),
         sym('_member_macro_start'),
+        sym('_statement_arguments_open'),
         sym('_word_type_name'),
         sym('_braced_signatures_start'),
         sym('_conditional_body_start'),
@@ -2775,6 +2791,9 @@ module.exports = Object.assign(
             $._declaration_modifiers,
             false
           ),
+        // The macro contains the whole signature, as `YY_DECL` does in the scanners that flex generates.
+        _macro_signature_definition: ($) =>
+          prec.dynamic(-5, seq(field('declarator', $.identifier), field('body', $.compound_statement))),
         _macro_return_definition: ($) =>
           prec.dynamic(
             20,
@@ -3956,6 +3975,9 @@ module.exports = Object.assign(
             field('type', $._non_identifier_type_specifier),
             repeat(seq(repeat($._nonconditional_directive), $._non_macro_declaration_modifiers))
           ),
+        // The named type looks like a duplicate of `_parameter_typed_marked`, but without it the runtime, which keeps eight
+        // links per stack node (WillBooster/tree-sitter#570), drops the right reading of `_In_ PDRIVER_OBJECT object` in
+        // some files that have an earlier error.
         _parameter_post_type_marker: ($) => {
           const marker = $._parameter_annotation_marker;
           const gap = repeat($._nonconditional_directive);
@@ -3963,7 +3985,7 @@ module.exports = Object.assign(
           const tail = repeat(seq(gap, choice(marker, modifier)));
           return choice(
             seq(
-              field('type', $._non_identifier_type_specifier),
+              field('type', choice($._non_identifier_type_specifier, $._type_identifier)),
               alias($._macro_case_macro_specifier, $.macro_specifier)
             ),
             seq(
@@ -5814,7 +5836,17 @@ module.exports = Object.assign(
           branchName: 'preproc_argument_group',
           conflictOwner: '_call_argument_list',
         }),
-        _call_argument_list: () => seq('(', repeat(','), optional(sym('_conditional_call_operands')), ')'),
+        _call_argument_list: ($) =>
+          choice(
+            seq('(', repeat(','), optional(sym('_conditional_call_operands')), ')'),
+            seq(
+              alias(sym('_statement_arguments_open'), '('),
+              repeat(seq($.expression, ',')),
+              repeat1(alias(sym('_macro_argument_statement'), $.expression_statement)),
+              ')'
+            )
+          ),
+        _macro_argument_statement: ($) => seq($.expression, ';'),
         _call_operand: ($) =>
           choice(
             alias('__extension__', $.identifier),
@@ -6361,6 +6393,7 @@ function oldStyleParameters($) {
  */
 function ordinaryHeaderItem($, statement) {
   return choice(
+    alias(sym('_macro_signature_definition'), $.function_definition),
     alias(sym('_macro_return_definition'), $.function_definition),
     alias(sym('_macro_return_declaration'), $.declaration),
     $.function_definition,

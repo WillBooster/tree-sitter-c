@@ -68,6 +68,8 @@ export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 # Each line ends with the SPDX identifier of the repository's license. The repositories download in parallel because
 # each download waits mostly on the network.
 pids=()
+clone kernel-omap https://github.com/CyanogenMod/kernel-omap ed8a37aa0a9d85d5140d2b2ab5e4f0f33f00f102 '/drivers/dsp/bridge/rmgr/node.c' & # GPL-2.0-only
+pids+=($!)
 clone busybox https://github.com/mirror/busybox 371fe9f71d445d18be28c82a2a6d82115c8af19d '/editors/vi.c' & # GPL-2.0-only
 pids+=($!)
 clone mcu https://github.com/eseawind/MCU f937d38d3c4b116fa0dedf989bbe0d6b6934c13b '/C51/DS18B20/temp.c' & # MIT
@@ -106,11 +108,16 @@ clone curl https://github.com/curl/curl c345611dc9d7425fbb3d8e3a3e374d798b2ec53a
 pids+=($!)
 clone curl-multi https://github.com/curl/curl 83bedbd730d62b83744cc26fa0433d3f6e2e4cd6 '/lib/multi.c' & # curl
 pids+=($!)
+clone gst-plugins-bad https://github.com/GStreamer/gst-plugins-bad ca8068c6d793d7aaa6f2e2cc6324fdedfe2f33fa '/ext/webrtc/gstwebrtcice.c' & # LGPL-2.0-or-later
+pids+=($!)
+clone nightingale-deps https://github.com/nightingale-media-player/nightingale-deps 4647e52002cf089b4dfae5893742afd83058fda6 '/glib/gio/gmemoryinputstream.c' & # LGPL-2.0-or-later
+pids+=($!)
 clone git https://github.com/git/git 34f06850c16c7f7ac822b1adc71354f11b0f2ca3 & # GPL-2.0-only
 pids+=($!)
 clone libuv https://github.com/libuv/libuv 2b4b918d3381100854250c89d5159d4206daafb7 & # MIT
 pids+=($!)
 clone linux https://github.com/torvalds/linux 5dff0c81e94cd72d52bdfbb6044462c1be10f8d0 \
+  '/fs/dlm/lock.c' '/fs/dlm/recover.c' \
   '/arch/arm/vfp/vfpmodule.c' '/arch/loongarch/kernel/signal.c' '/arch/x86/kernel/apic/apic_numachip.c' '/drivers/net/ethernet/sun/cassini.h' '/drivers/net/wireless/ath/wil6210/txrx.c' '/drivers/bus/mhi/common.h' '/fs/exec.c' '/fs/nfs/nfsroot.c' '/fs/verity/fsverity_private.h' '/include/linux/panic.h' '/include/linux/printk.h' '/kernel/**/*.[ch]' '/mm/**/*.[ch]' '/net/core/sock.c' '/net/wireless/reg.c' '/tools/include/nolibc/dirent.h' & # GPL-2.0 WITH Linux-syscall-note
 pids+=($!)
 clone zephyr https://github.com/zephyrproject-rtos/zephyr 66471af5d4d0473546d5b4a70456ea6e5065a63f \
@@ -157,11 +164,18 @@ clone pico-keys-sdk https://github.com/polhenarejos/pico-keys-sdk c9a722795cc8de
 pids+=($!)
 clone charm https://github.com/JHUISI/charm bf613cc70f9d371d13be5c1f7eb6da34583a0b5a '/charm/core/benchmark/benchmarkmodule.c' & # LGPL-3.0
 pids+=($!)
+clone httpd https://github.com/apache/httpd fbd154c88fd5586aca685a9e80191a6f543eefde '/server/util_expr_scan.c' & # Apache-2.0
+pids+=($!)
 clone jq https://github.com/jqlang/jq dd3604ae37f8c0790590aa6c61feefb447ee15a5 '/src/main.c' & # MIT
 pids+=($!)
 clone openmpt https://github.com/OpenMPT/openmpt e5624a9f26a868283e28fb4ce2cc4986123b51ab '/examples/libopenmpt_example_c.c' & # BSD-3-Clause
 pids+=($!)
-clone reactos https://github.com/reactos/reactos 5bb68edce565fb7314bfbd08678eb4e489e279de '/dll/win32/jscript/global.c' & # LGPL-2.1-or-later
+clone ruby https://github.com/ruby/ruby 0c96fe922058d25c878a2ba68ed59fc8424e6bf4 '/gc/default/default.c' '/strftime.c' & # BSD-2-Clause
+pids+=($!)
+clone reactos https://github.com/reactos/reactos 5bb68edce565fb7314bfbd08678eb4e489e279de \
+  '/base/services/nfsd/lookup.c' '/base/services/nfsd/name_cache.c' \
+  '/base/services/nfsd/nfs41_server.c' '/base/services/nfsd/pnfs_io.c' '/base/services/nfsd/util.h' \
+  '/dll/win32/jscript/global.c' '/sdk/lib/conutils/pager.h' & # LGPL-2.1-or-later, pager.h GPL-2.0-or-later
 pids+=($!)
 clone netdata https://github.com/netdata/netdata 4ca8ebf9c40a2e36b42b0255269a2a97948c752b '/src/database/rrddim-collection.c' & # GPL-3.0-or-later
 pids+=($!)

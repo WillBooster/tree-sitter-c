@@ -20,10 +20,14 @@ path = "bindings/rust/lib.rs"
 
 [dependencies]
 tree-sitter-language = "0.1"
-tree-sitter = { package = "willbooster-tree-sitter", version = "=56.0.0" }
+tree-sitter = { package = "willbooster-tree-sitter", version = ">=56.0.0, <59.0.0" }
 
 [build-dependencies]
 cc = "1.2"
+
+[dev-dependencies]
+# The generator, fuzzing and tests use the same release as @willbooster/web-tree-sitter.
+tree-sitter = { package = "willbooster-tree-sitter", version = "=56.0.0" }
 
 [features]
 web = ["dep:js-sys", "dep:serde", "dep:serde-wasm-bindgen", "dep:wasm-bindgen"]
@@ -32,4 +36,8 @@ web = ["dep:js-sys", "dep:serde", "dep:serde-wasm-bindgen", "dep:wasm-bindgen"]
 js-sys = { version = "0.3", optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 serde-wasm-bindgen = { version = "0.6", optional = true }
-wasm-bindgen = { version = "=0.2.129", optional = true }
+wasm-bindgen = { version = "0.2.129", optional = true }
+
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dev-dependencies]
+# The generated bindings require the exact schema of the CLI in mise.toml.
+wasm-bindgen = "=0.2.129"
