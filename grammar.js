@@ -6004,7 +6004,7 @@ module.exports = Object.assign(
             alias($._macro_object_declaration, $.declaration)
           ),
 
-        // A storage class or an explicit type argument and braced initializer distinguish these macro declarations.
+        // A storage class or a qualifier before the call, or a braced initializer after it, distinguishes these declarations.
         // A declaration such as `auto T (x) = 1;` with a visible typedef `T` still outranks the macro interpretation.
         _expression_operand_call: ($) => {
           const operand = choice(
