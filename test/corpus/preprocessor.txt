@@ -2103,6 +2103,21 @@ void f(void)
     mode);
 }
 
+int next(va_list arguments)
+{
+  return va_arg(arguments,
+#if 0
+    /* long */
+#endif
+    int);
+}
+
+MODULE_MODE(speed,
+#if 0
+  /* 0600 */
+#endif
+  0644);
+
 --------------------------------------------------------------------------------
 
 (translation_unit
@@ -2146,4 +2161,32 @@ void f(void)
             (identifier)
             (preproc_argument_group
               (identifier))
-            (identifier)))))))
+            (identifier))))))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)
+          declarator: (identifier))))
+    body: (compound_statement
+      (return_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (preproc_argument_group
+              (number_literal)
+              (comment))
+            (type_descriptor
+              type: (primitive_type)))))))
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (preproc_if
+          condition: (number_literal)
+          (comment))
+        (number_literal)))))

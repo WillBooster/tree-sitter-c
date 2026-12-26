@@ -94,6 +94,8 @@ const ANNOTATED_TYPE_PRECEDENCE = 20;
 // `STEP(x)` also reads as a macro type whose declarator is on the next line, as in `STEP(x)\n done(x);`.
 const MACRO_LINE_PRECEDENCE = 100;
 const TRAILING_ANNOTATION_PRECEDENCE = 20;
+// Below every reading of a list in which a conditional group is an item of its own.
+const LEADING_GROUP_PRECEDENCE = -50;
 const TYPE_ARGUMENT_PRECEDENCE = PREC.PAREN_DECLARATOR;
 const MACRO_CALL_ARGUMENT_PRECEDENCE = 2 - TYPE_ARGUMENT_PRECEDENCE;
 
@@ -7128,7 +7130,7 @@ function guardedValue($) {
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'expression' | '_guarded_value' | 'binary_expression'>} $
  */
 function guardedListValue($) {
-  return choice($.expression, prec.dynamic(-1, alias($._guarded_value, $.binary_expression)));
+  return choice($.expression, prec.dynamic(LEADING_GROUP_PRECEDENCE, alias($._guarded_value, $.binary_expression)));
 }
 
 /** @param {'prefix' | 'suffix'} edge */
