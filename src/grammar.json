@@ -207,54 +207,6 @@
         }
       ]
     },
-    "_header_split_invocation": {
-      "type": "PREC_DYNAMIC",
-      "value": 1,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "FIELD",
-            "name": "name",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_header_split_name"
-            }
-          },
-          {
-            "type": "FIELD",
-            "name": "arguments",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "argument_list"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_header_token_arguments"
-                  },
-                  "named": true,
-                  "value": "argument_list"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_header_wrapped_definition"
-                  },
-                  "named": true,
-                  "value": "argument_list"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    },
     "_literal_attribute_name": {
       "type": "SYMBOL",
       "name": "identifier"
@@ -19660,19 +19612,6 @@
         {
           "type": "SYMBOL",
           "name": "_typedef_annotation"
-        }
-      ]
-    },
-    "_type_name_gap_item": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "type_qualifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_nonconditional_directive"
         }
       ]
     },
@@ -50993,11 +50932,6 @@
       "_macro_type_name"
     ],
     [
-      "_type_name_gap_item",
-      "_sized_type_gap_item",
-      "_marked_parameter_specifiers"
-    ],
-    [
       "type_specifier",
       "expression",
       "_typed_initialized_macro_call",
@@ -51238,18 +51172,6 @@
     [
       "_typedef_modifier",
       "_declaration_modifiers"
-    ],
-    [
-      "_type_name_gap_item",
-      "_enum_underlying_type"
-    ],
-    [
-      "_type_name_gap_item",
-      "field_declaration"
-    ],
-    [
-      "_type_name_gap_item",
-      "_sized_type_gap_item"
     ],
     [
       "_evidenced_attribute_specs",
@@ -51840,7 +51762,6 @@
       "_confirmed_type",
       "_parameter_annotation_type"
     ],
-    [],
     [
       "_declarator",
       "_parameter_declarator",
@@ -51904,10 +51825,6 @@
       "_header_variadic_arguments",
       "_header_following_keyword_arguments",
       "argument_list"
-    ],
-    [
-      "_header_split_invocation",
-      "_header_following_raw_call"
     ],
     [
       "_header_named_parameter",
@@ -53672,7 +53589,6 @@
     "_case_label_statement",
     "_case_label_chain_statement",
     "type_specifier",
-    "type_specifier",
     "_guarded_type_specifier",
     "_annotation_type_specifier",
     "_known_annotation_type_specifier",
@@ -53750,7 +53666,6 @@
         "_confirmed_parameter_macro_case_type",
         "_parameter_annotation_type",
         "_parameter_macro_case_type",
-        "type_specifier",
         "type_specifier",
         "_annotation_type_specifier"
       ],

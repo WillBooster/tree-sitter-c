@@ -253,10 +253,12 @@ function parseAverageCpuTime(source: string, { expectedError, walk }: Required<M
 
 function visitEveryNode(tree: Tree): void {
   const cursor = tree.walk();
-  for (;;) {
+  let done = false;
+  while (!done) {
     if (cursor.gotoFirstChild()) continue;
-    while (!cursor.gotoNextSibling()) if (!cursor.gotoParent()) return;
+    while (!done && !cursor.gotoNextSibling()) done = !cursor.gotoParent();
   }
+  cursor.delete();
 }
 
 function nestedCallSource(depth: number): string {

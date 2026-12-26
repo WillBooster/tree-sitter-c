@@ -255,7 +255,6 @@ module.exports = Object.assign(
             '_parameter_annotation_type',
             '_parameter_macro_case_type',
             'type_specifier',
-            'type_specifier',
             '_annotation_type_specifier',
           ],
           suffixObjectMacro: ['_known_suffix_marker'],
@@ -1319,7 +1318,6 @@ module.exports = Object.assign(
           sym('expression'),
           sym('_macro_type_name'),
         ],
-        [sym('_type_name_gap_item'), sym('_sized_type_gap_item'), sym('_marked_parameter_specifiers')],
         [
           sym('type_specifier'),
           sym('expression'),
@@ -1473,9 +1471,6 @@ module.exports = Object.assign(
         ],
         [sym('_typedef_modifier'), sym('_declaration_modifiers'), sym('_empty_declaration')],
         [sym('_typedef_modifier'), sym('_declaration_modifiers')],
-        [sym('_type_name_gap_item'), sym('_enum_underlying_type')],
-        [sym('_type_name_gap_item'), sym('field_declaration')],
-        [sym('_type_name_gap_item'), sym('_sized_type_gap_item')],
         [sym('_evidenced_attribute_specs'), sym('_sized_type_gap_item')],
         [sym('_header_extra_token_keyword'), sym('_typedef_size')],
         [sym('_block_directive_item'), sym('_nonconditional_directive')],
@@ -1740,7 +1735,6 @@ module.exports = Object.assign(
           sym('_macro_case_macro_specifier'),
         ],
         [sym('_confirmed_type'), sym('_parameter_annotation_type')],
-        [],
         [
           sym('_declarator'),
           sym('_parameter_declarator'),
@@ -1760,7 +1754,6 @@ module.exports = Object.assign(
         [sym('_known_header_macro_name'), sym('_terminated_header_macro_name'), sym('_header_run_name')],
         [sym('_header_variadic_arguments'), sym('_header_following_keyword_arguments')],
         [sym('_header_variadic_arguments'), sym('_header_following_keyword_arguments'), sym('argument_list')],
-        [sym('_header_split_invocation'), sym('_header_following_raw_call')],
         [sym('_header_named_parameter'), sym('_explicit_macro_type_argument')],
         [sym('_header_variadic_arguments'), sym('_header_keyword_evidence')],
         [sym('abstract_function_declarator'), sym('parameter_declaration')],
@@ -2406,7 +2399,6 @@ module.exports = Object.assign(
         $._case_label_statement,
         $._case_label_chain_statement,
         $.type_specifier,
-        $.type_specifier,
         $._guarded_type_specifier,
         sym('_annotation_type_specifier'),
         sym('_known_annotation_type_specifier'),
@@ -2472,7 +2464,6 @@ module.exports = Object.assign(
           );
         },
         _header_line_invocation: ($) => seq($.header_macro_invocation, alias(token(/\r\n?|\n\r?/), '\n')),
-        _header_split_invocation: ($) => headerInvocation($, $._header_split_name, 1),
         _literal_attribute_name: ($) => $.identifier,
         _known_header_macro_name: ($) => $.identifier,
         _terminated_header_macro_name: ($) => $.identifier,
@@ -3649,7 +3640,6 @@ module.exports = Object.assign(
         _guarded_specifier: ($) => choice($.storage_class_specifier, $.macro_specifier),
         _typedef_branch_item: ($) =>
           choice($._typedef_gap_item, typedefSize(), $._typedef_base, $.storage_class_specifier, $._typedef_annotation),
-        _type_name_gap_item: ($) => choice($.type_qualifier, $._nonconditional_directive),
         _sized_type_gap_item: () =>
           choice(
             sym('type_qualifier'),
@@ -6873,7 +6863,7 @@ function macroAttributeArgument($, type = prec.dynamic(-1, $.type_descriptor)) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_specifier_annotation' | 'type_qualifier' | 'attribute_specifier' | '_abstract_declarator' | 'type_specifier' | 'type_specifier' | 'abstract_pointer_declarator' | 'abstract_array_declarator' | 'abstract_parenthesized_declarator'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_specifier_annotation' | 'type_qualifier' | 'attribute_specifier' | '_abstract_declarator' | 'type_specifier' | 'abstract_pointer_declarator' | 'abstract_array_declarator' | 'abstract_parenthesized_declarator'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} [unambiguousType]
  */
 function typeDescriptorRule($, unambiguousType) {
