@@ -39,6 +39,8 @@
     "src/macroLines.h",
     "src/markedPointer.h",
     "src/trailingAnnotation.h",
+    "src/conditionalString.h",
+    "src/operandGroup.h",
     "src/functionSuffix.h",
     "src/specifierAnnotation.h",
     "src/scanner.c",
