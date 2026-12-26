@@ -19,7 +19,7 @@ typedef struct {
 typedef struct {
     uint32_t index, words, identifiers;
     bool valid, call, keyword, pointer, adjacent_names;
-    bool macro_name, wrapped, simple_name, grouped_expression, adjacent_groups, operator_seen, ends_in_group;
+    bool macro_name, declared_name, wrapped, simple_name, grouped_expression, adjacent_groups, operator_seen, ends_in_group;
 } WordGroup;
 
 typedef struct {
@@ -28,9 +28,9 @@ typedef struct {
 } WordGroups;
 
 typedef struct {
-    uint32_t name, pending, wrapper, wrapped_name, braces;
-    bool named, word, macro_name, after_semicolon;
-    bool typed;  // The previous token is a type keyword.
+    uint32_t name, pending, wrapper, wrapped_name, prototype_name, parameters_of, braces;
+    bool named, word, macro_name, declared_name, after_semicolon;
+    bool typed;  // Whether a type, and possibly `*`, precedes. In braces, only a type keyword is one: `a * b(c);` can be a product.
     MacroWordRole role;
     bool opening;
     MacroArgumentWord token;
@@ -69,8 +69,11 @@ static void collect_word_lists(WordLists *lists, MacroLines *lines, Annotations 
 static void classify_closed_group(WordLists *lists, WordCursor *cursor, int32_t c, bool identifier) {
     if (cursor->wrapper && c == '{') lists->items[cursor->wrapper - 1].kind = WORD_LIST_PARAMETERS;
     cursor->wrapper = 0;
-    if (cursor->wrapped_name && c == '(') lists->items[cursor->wrapped_name - 1].kind = WORD_LIST_WRAPPED_NAME;
-    cursor->wrapped_name = 0;
+    // `int CC(T) (*f)(int a);` declares `f`.
+    if (cursor->parameters_of && c != '*') lists->items[cursor->parameters_of - 1].kind = WORD_LIST_WRAPPED_NAME;
+    cursor->parameters_of = c == '(' ? cursor->wrapped_name : 0;
+    if (cursor->prototype_name && c == ';') lists->items[cursor->prototype_name - 1].kind = WORD_LIST_WRAPPED_NAME;
+    cursor->wrapped_name = cursor->prototype_name = 0;
     if (cursor->pending && (identifier || c == '*')) lists->items[cursor->pending - 1].kind = WORD_LIST_TYPE;
     cursor->pending = 0;
 }
@@ -112,12 +115,14 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
         if (!open_word_group(lists, groups, cursor->name, open.bytes, called)) return false;
         groups->items[groups->count - 1].grouped_expression = cursor->named;
         groups->items[groups->count - 1].macro_name = cursor->macro_name;
+        groups->items[groups->count - 1].declared_name = cursor->declared_name;
     } else if (c == ')' && group) {
         cursor->pending = close_word_group(lists, groups, cursor);
     } else if (group) {
         word_group_punctuation(group, c);
     }
-    cursor->macro_name = cursor->named = cursor->word = cursor->typed = false;
+    cursor->typed = c == '*' && (cursor->typed || (cursor->named && !cursor->braces));
+    cursor->macro_name = cursor->declared_name = cursor->named = cursor->word = false;
     if (c == '/') return true;
     if (function_macro_argument_token(lexer, &cursor->token, NULL) == MACRO_ARGUMENT_PLAIN) {
         advance_macro_argument_word(&cursor->token, c);
@@ -195,6 +200,7 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     }
     bool previous_name = cursor->named;
     cursor->macro_name = (previous_name || cursor->typed) && spelling.ascii && macro_case_name(word);
+    cursor->declared_name = !cursor->macro_name && (cursor->typed || (previous_name && !cursor->braces));
     cursor->typed = categories & WORD_TYPE;
     cursor->word = true;
     cursor->named = !(categories & WORD_KEYWORD);
@@ -234,8 +240,10 @@ static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name,
 
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor) {
     const WordGroup *group = &groups->items[--groups->count];
-    if (group->macro_name && group->identifiers == 1 && group->words == 1 && !group->operator_seen && !group->call)
-        cursor->wrapped_name = group->index + 1;
+    if (group->identifiers == 1 && group->words == 1 && !group->operator_seen && !group->call) {
+        if (group->macro_name) cursor->wrapped_name = group->index + 1;
+        if (group->declared_name) cursor->prototype_name = group->index + 1;
+    }
     if (group->wrapped && !group->words && !group->operator_seen) cursor->wrapper = group->index + 1;
     WordList *entry = &lists->items[group->index];
     if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, entry);
