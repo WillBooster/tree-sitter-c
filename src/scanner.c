@@ -447,7 +447,8 @@ static bool scan_parenthesis_start(const WordLists *lists, TSLexer *lexer, const
     if (valid_symbols[SHARED_PARAMETERS_START]) {
         TSLexerCheckpoint start;
         lexer->get_checkpoint(lexer, &start);
-        if (function_macro_modifier_balanced(lexer, '(', ')', NULL) && scan_pragma_spacing(lexer) && lexer->lookahead == ';') return false;
+        if (function_macro_modifier_balanced(lexer, '(', ')', NULL) && scan_pragma_spacing(lexer) &&
+            (lexer->lookahead == ';' || lexer->lookahead == '(')) return false;  // The first list in `FUNC(name)(int x)` holds the name.
         lexer->mark_end_at(lexer, &start);
         lexer->result_symbol = SHARED_PARAMETERS_START;
         return true;

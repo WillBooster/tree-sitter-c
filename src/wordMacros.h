@@ -30,6 +30,7 @@ typedef struct {
 typedef struct {
     uint32_t name, pending, wrapper, wrapped_name;
     bool named, word, macro_name;
+    bool typed;  // The previous token is a type keyword.
     MacroWordRole role;
     bool opening;
     MacroArgumentWord token;
@@ -111,7 +112,7 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
         if (c == '*') group->pointer = true;
         else group->valid = false;
     }
-    cursor->macro_name = cursor->named = cursor->word = false;
+    cursor->macro_name = cursor->named = cursor->word = cursor->typed = false;
     if (c == '/') return true;
     if (function_macro_argument_token(lexer, &cursor->token, NULL) == MACRO_ARGUMENT_PLAIN) {
         advance_macro_argument_word(&cursor->token, c);
@@ -173,7 +174,8 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
         for (unsigned i = 0; i < spelling.length; i++) advance_macro_argument_word(&cursor->token, word[i]);
     }
     bool previous_name = cursor->named;
-    cursor->macro_name = previous_name && spelling.ascii && macro_case_name(word);
+    cursor->macro_name = (previous_name || cursor->typed) && spelling.ascii && macro_case_name(word);
+    cursor->typed = categories & WORD_TYPE;
     cursor->word = true;
     cursor->named = !(categories & WORD_KEYWORD);
     cursor->role = !cursor->named ? macro_keyword_role(word) : spelling.ascii && macro_statement_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
