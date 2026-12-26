@@ -512,8 +512,9 @@ static bool scan_parenthesis_start(const WordLists *lists, TSLexer *lexer, const
     return true;
 }
 
-// The parenthesis before a name that is a type by its spelling, where an operator that is unary and binary follows, as
-// in `(time_t)-1`. The grammar alone cannot tell the cast from a subtraction.
+// The parenthesis before a name that is a type by its spelling, where an operator that is unary and binary or another
+// parenthesis follows, as in `(time_t)-1` and `(time_t)(x)`. The grammar alone cannot tell the cast from a subtraction or
+// a call.
 static bool scan_type_name_open(TSLexer *lexer, const bool *valid_symbols) {
     lexer->advance(lexer, false);
     lexer->mark_end(lexer);
@@ -531,6 +532,10 @@ static bool scan_type_name_open(TSLexer *lexer, const bool *valid_symbols) {
         lexer->advance(lexer, false);
     } while (is_c_space(lexer->lookahead));
     int32_t operator = lexer->lookahead;
+    if (operator == '(' && !valid_symbols[TYPE_NAME_OPERAND_OPEN]) {
+        lexer->result_symbol = TYPE_NAME_CAST_OPEN;
+        return true;
+    }
     if (operator != '-' && operator != '+' && operator != '*' && operator != '&') return false;
     lexer->advance(lexer, false);
     // `->`, `&&`, `++` and `-=` do not start the operand of a cast to such a name.

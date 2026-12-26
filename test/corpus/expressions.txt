@@ -2108,7 +2108,7 @@ ROUTE(%name)
       (identifier))))
 
 ================================================================================
-Casts to type names before a sign, a star or an ampersand
+Casts to type names before a sign, a star, an ampersand or a parenthesis
 ================================================================================
 
 int offset = (off_t)-1;
@@ -2122,6 +2122,8 @@ void reset(struct item *item) {
   size = sizeof(entry_t) - 1;
   (count_t)++;
   total = (first) - 1;
+  limit = (size_t)(-1);
+  (first)(second);
 }
 
 --------------------------------------------------------------------------------
@@ -2213,4 +2215,18 @@ void reset(struct item *item) {
           right: (binary_expression
             left: (parenthesized_expression
               (identifier))
-            right: (number_literal)))))))
+            right: (number_literal))))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (cast_expression
+            type: (type_descriptor
+              type: (primitive_type))
+            value: (parenthesized_expression
+              (number_literal)))))
+      (expression_statement
+        (call_expression
+          function: (parenthesized_expression
+            (identifier))
+          arguments: (argument_list
+            (identifier)))))))

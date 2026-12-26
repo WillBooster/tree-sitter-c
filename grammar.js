@@ -5479,7 +5479,7 @@ module.exports = Object.assign(
           ),
         _visible_cast_name: () => field('type', sym('_visible_cast_type')),
         _visible_cast_type: ($) => $._type_identifier,
-        _type_name_descriptor: ($) => field('type', $._type_identifier),
+        _type_name_descriptor: ($) => field('type', choice($.primitive_type, $._type_identifier)),
 
         type_descriptor: ($) => typeDescriptorRule($),
 
