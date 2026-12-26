@@ -120,10 +120,12 @@ int after(void) { return 0; }
 --------------------------------------------------------------------------------
 
 (translation_unit
-  (preproc_def name: (identifier))
+  (preproc_def
+    name: (identifier))
   (preproc_ifdef
     name: (identifier)
-    (macro_specifier name: (identifier)))
+    (macro_specifier
+      name: (identifier)))
   (struct_specifier
     name: (type_identifier)
     body: (field_declaration_list
@@ -135,9 +137,11 @@ int after(void) { return 0; }
     declarator: (function_declarator
       declarator: (identifier)
       parameters: (parameter_list
-        (parameter_declaration type: (primitive_type))))
+        (parameter_declaration
+          type: (primitive_type))))
     body: (compound_statement
-      (return_statement (number_literal)))))
+      (return_statement
+        (number_literal)))))
 
 ================================================================================
 Conditional object marker between typedef and its type
@@ -154,7 +158,28 @@ int after(void) { return 0; }
 
 --------------------------------------------------------------------------------
 
-(translation_unit (preproc_def name: (identifier)) (preproc_def name: (identifier)) (type_definition (preproc_ifdef name: (identifier) (macro_specifier name: (identifier))) type: (primitive_type) declarator: (type_identifier)) (function_definition type: (primitive_type) declarator: (function_declarator declarator: (identifier) parameters: (parameter_list (parameter_declaration type: (primitive_type)))) body: (compound_statement (return_statement (number_literal)))))
+(translation_unit
+  (preproc_def
+    name: (identifier))
+  (preproc_def
+    name: (identifier))
+  (type_definition
+    (preproc_ifdef
+      name: (identifier)
+      (macro_specifier
+        name: (identifier)))
+    type: (primitive_type)
+    declarator: (type_identifier))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (return_statement
+        (number_literal)))))
 
 ================================================================================
 Conditional object marker before a prototype
@@ -172,7 +197,44 @@ void i(void) { }
 
 --------------------------------------------------------------------------------
 
-(translation_unit (preproc_def name: (identifier)) (declaration (storage_class_specifier) type: (primitive_type) (preproc_ifdef name: (identifier) (macro_specifier name: (identifier))) declarator: (function_declarator declarator: (identifier) parameters: (parameter_list (parameter_declaration type: (primitive_type))))) (declaration type: (primitive_type) declarator: (function_declarator declarator: (identifier) parameters: (parameter_list (parameter_declaration type: (primitive_type))))) (declaration type: (primitive_type) declarator: (function_declarator declarator: (identifier) parameters: (parameter_list (parameter_declaration type: (primitive_type) declarator: (identifier))))) (function_definition type: (primitive_type) declarator: (function_declarator declarator: (identifier) parameters: (parameter_list (parameter_declaration type: (primitive_type)))) body: (compound_statement)))
+(translation_unit
+  (preproc_def
+    name: (identifier))
+  (declaration
+    (storage_class_specifier)
+    type: (primitive_type)
+    (preproc_ifdef
+      name: (identifier)
+      (macro_specifier
+        name: (identifier)))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier)))))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement)))
 
 ================================================================================
 Conditional object marker after an alias return type
@@ -330,6 +392,11 @@ VISIBILITY_PUSH_HIDDEN
 extern const int q_limits[4];
 VISIBILITY_POP_HIDDEN
 
+Q_BEGIN_STATUS
+
+Q_STATUS
+q_reset (void);
+
 CPU_START_BLOCK
 NTAPI
 find_cpu (int id);
@@ -384,6 +451,15 @@ find_cpu (int id);
         size: (number_literal)))
     (macro_specifier
       name: (identifier))
+    (macro_specifier
+      name: (identifier))
+    (declaration
+      type: (type_identifier)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type)))))
     (declaration
       type: (type_identifier)
       (macro_specifier

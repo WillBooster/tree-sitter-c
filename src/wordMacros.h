@@ -80,6 +80,7 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         int32_t c = lexer->lookahead;
         if (word_list_trivia(lexer, &cursor)) {
             cursor.token = (MacroArgumentWord){0};
+            if (c == '\n') block_marker_newline(&annotations->blocks);
             continue;
         }
         bool identifier = preproc_word(c, false);

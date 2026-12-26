@@ -5,7 +5,8 @@
 
 typedef enum {
     BLOCK_MARKER_NONE,
-    BLOCK_MARKER_LINE,        // After such a macro that starts its line.
+    BLOCK_MARKER_WORD,        // After such a macro that starts its line.
+    BLOCK_MARKER_LINE,        // After the end of its line.
     BLOCK_MARKER_MACRO,       // After another macro that starts a line below it. It can annotate a function or be a type.
     BLOCK_MARKER_ANNOTATION,  // After an annotation below it, such as `NTAPI`.
     BLOCK_MARKER_NAME,        // After the first other name.
@@ -19,23 +20,35 @@ typedef struct {
 
 static bool block_marker_name(const char *word);
 static BlockMarkerState block_marker_follower(const char *word, unsigned categories, bool line_start);
+static void block_marker_end(BlockMarkers *markers, bool marker);
 static bool macro_case_name(const char *word);
 static bool specifier_annotation(const char *word);
 
+// No line without code separates a return type from its function.
+static void block_marker_newline(BlockMarkers *markers) {
+    if (markers->state == BLOCK_MARKER_WORD) markers->state = BLOCK_MARKER_LINE;
+    else if (markers->state == BLOCK_MARKER_LINE) block_marker_end(markers, true);
+}
+
 // The macro is a type if a declarator follows, as in `CPU_START_BLOCK\nNTAPI\nfind(void) {}`.
 static void block_marker_token(BlockMarkers *markers, int32_t c, bool newline, bool identifier) {
-    bool marker = true;
     switch (markers->state) {
         case BLOCK_MARKER_NONE: return;
-        case BLOCK_MARKER_NAME: marker = !c || c >= 128 || !strchr("(;=[,", (int)c); break;
-        case BLOCK_MARKER_LINE: marker = newline; break;
+        case BLOCK_MARKER_WORD: block_marker_end(markers, newline); return;
+        case BLOCK_MARKER_NAME: block_marker_end(markers, !c || c >= 128 || !strchr("(;=[,", (int)c)); return;
         case BLOCK_MARKER_MACRO:
+            if (!newline) {
+                block_marker_end(markers, true);
+                return;
+            }
+            break;
+        case BLOCK_MARKER_LINE:
         case BLOCK_MARKER_ANNOTATION: break;
     }
-    if (markers->state != BLOCK_MARKER_NAME && (newline || markers->state == BLOCK_MARKER_ANNOTATION)) {
-        if (identifier) return;
-        marker = c != '*';
-    }
+    if (!identifier) block_marker_end(markers, c != '*');
+}
+
+static void block_marker_end(BlockMarkers *markers, bool marker) {
     if (marker) annotation_run_confirm(&markers->names);
     annotation_run_drop(&markers->names);
     markers->state = BLOCK_MARKER_NONE;
@@ -49,7 +62,7 @@ static void block_marker_word(BlockMarkers *markers, uint32_t position, const ch
         annotation_run_confirm(&markers->names);
     }
     if (!marker) return;
-    markers->state = BLOCK_MARKER_LINE;
+    markers->state = BLOCK_MARKER_WORD;
     annotation_run_add(&markers->names, position, true);
 }
 
