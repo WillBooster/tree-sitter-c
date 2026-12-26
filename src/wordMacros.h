@@ -27,10 +27,13 @@ typedef struct {
     uint32_t count, capacity;
 } WordGroups;
 
+typedef enum { TYPEDEF_NONE, TYPEDEF_SPECIFIERS, TYPEDEF_TYPE, TYPEDEF_NAMED } TypedefState;
+
 typedef struct {
-    uint32_t name, pending, wrapper, wrapped_name, prototype_name, parameters_of, braces;
+    uint32_t name, pending, wrapper, wrapped_name, prototype_name, parameters_of, braces, typedef_braces;
     bool named, word, macro_name, declared_name, after_semicolon;
     bool typed;  // Whether a type, and possibly `*`, precedes. In braces, only a type keyword is one: `a * b(c);` can be a product.
+    TypedefState typedef_state;  // Outside the braces and parentheses of a typedef.
     MacroWordRole role;
     bool opening;
     MacroArgumentWord token;
@@ -42,6 +45,7 @@ static void word_group_punctuation(WordGroup *group, int32_t c);
 static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, Annotations *annotations, TSLexer *lexer);
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, Annotations *annotations);
 static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name);
+static void typedef_word(WordCursor *cursor, const char *word, unsigned categories);
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named);
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor);
 static bool is_statement_group(const WordGroup *group, const WordCursor *cursor);
@@ -110,6 +114,10 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
     WordGroup *group = groups->count ? &groups->items[groups->count - 1] : NULL;
     if (c == '{' && !cursor->line.directive) cursor->braces++;
     if (c == '}' && !cursor->line.directive && cursor->braces) cursor->braces--;
+    if (cursor->typedef_state && cursor->braces == cursor->typedef_braces) {
+        if (c == '}') cursor->typedef_state = TYPEDEF_TYPE;
+        if (c == ';') cursor->typedef_state = TYPEDEF_NONE;
+    }
     if (c == '(') {
         TSLexerPosition open;
         lexer->get_position(lexer, &open);
@@ -203,12 +211,32 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     bool previous_name = cursor->named;
     cursor->macro_name = (previous_name || cursor->typed) && spelling.ascii && macro_case_name(word);
     cursor->declared_name = !cursor->macro_name && (cursor->typed || (previous_name && !cursor->braces));
+    if (!cursor->line.directive && !groups->count) typedef_word(cursor, ascii, categories);
     cursor->typed = categories & WORD_TYPE;
     cursor->word = true;
     cursor->named = !(categories & WORD_KEYWORD);
     cursor->role = !cursor->named ? macro_keyword_role(word) : spelling.ascii && macro_statement_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
     cursor->opening = spelling.ascii && macro_opening_name(word);
     if (groups->count) word_group_word(&groups->items[groups->count - 1], ascii, cursor->named, previous_name);
+}
+
+// `typedef int NAME(output);` declares the type `NAME(output)`, as its uses show. After another name, as in
+// `typedef int number DEPRECATED_FOR(int64);`, the call is an annotation.
+static void typedef_word(WordCursor *cursor, const char *word, unsigned categories) {
+    if (!strcmp(word, "typedef")) {
+        cursor->typedef_state = TYPEDEF_SPECIFIERS;
+        cursor->typedef_braces = cursor->braces;
+        return;
+    }
+    if (!cursor->typedef_state || cursor->braces != cursor->typedef_braces) return;
+    cursor->declared_name = cursor->typedef_state == TYPEDEF_TYPE && macro_case_name(word) && !(categories & WORD_KEYWORD);
+    cursor->macro_name = false;
+    if (categories & WORD_KEYWORD) {
+        bool tag = !strcmp(word, "struct") || !strcmp(word, "union") || !strcmp(word, "enum");
+        if (categories & WORD_TYPE && !(categories & WORD_TYPE_QUALIFIER) && !tag) cursor->typedef_state = TYPEDEF_TYPE;
+    } else {
+        cursor->typedef_state = cursor->typedef_state == TYPEDEF_SPECIFIERS ? TYPEDEF_TYPE : TYPEDEF_NAMED;
+    }
 }
 
 static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name) {

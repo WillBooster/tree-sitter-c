@@ -4678,7 +4678,10 @@ module.exports = Object.assign(
         function_field_declarator: ($) =>
           prec(1, seq(field('declarator', $._field_declarator), field('parameters', $.parameter_list))),
         function_type_declarator: ($) =>
-          seq(field('declarator', $._type_suffix_operand), field('parameters', $.parameter_list)),
+          seq(
+            field('declarator', choice($._type_suffix_operand, alias(sym('_wrapped_name'), sym('type_identifier')))),
+            field('parameters', $.parameter_list)
+          ),
         abstract_function_declarator: ($) =>
           prec(
             1,

@@ -1771,3 +1771,83 @@ void visit(int CALLS(stack) (*enter)(int), Total CALLS(stack) (*leave)(int));
             parameters: (parameter_list
               (parameter_declaration
                 type: (primitive_type)))))))))
+
+================================================================================
+Typedefs that macros name
+================================================================================
+
+typedef struct {
+  int length;
+} NAME(output);
+static int NAME(write)(NAME(output) *out, int length) { return 0; }
+
+typedef Total NAME(count);
+static int NAME(add)(NAME(count) *count, int value) { return 0; }
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (type_definition
+    type: (struct_specifier
+      body: (field_declaration_list
+        (field_declaration
+          type: (primitive_type)
+          declarator: (field_identifier))))
+    declarator: (function_declarator
+      declarator: (type_identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)))))
+  (function_definition
+    (storage_class_specifier)
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (type_identifier))))
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (macro_type_specifier
+            name: (identifier)
+            type: (type_descriptor
+              type: (type_identifier)))
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier))))
+    body: (compound_statement
+      (return_statement
+        (number_literal))))
+  (type_definition
+    type: (type_identifier)
+    declarator: (function_declarator
+      declarator: (type_identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)))))
+  (function_definition
+    (storage_class_specifier)
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (type_identifier))))
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (macro_type_specifier
+            name: (identifier)
+            type: (type_descriptor
+              type: (type_identifier)))
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier))))
+    body: (compound_statement
+      (return_statement
+        (number_literal)))))
