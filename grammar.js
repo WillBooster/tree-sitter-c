@@ -5806,7 +5806,8 @@ module.exports = Object.assign(
           choice(
             // `T(*)[2]` is a type.
             ...BINARY_OPERATORS.map(([operator]) => (operator === '*' ? prec.dynamic(-100, operator) : operator)),
-            ...ASSIGNMENT_OPERATORS
+            // No known C file passes `=`, and with it error recovery loses functions of other files.
+            ...ASSIGNMENT_OPERATORS.filter((operator) => operator !== '=')
           ),
         _call_operand: ($) =>
           choice(
