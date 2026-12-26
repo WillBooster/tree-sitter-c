@@ -400,18 +400,18 @@ static unsigned function_macro_type_trivia(TSLexer *lexer, const MacroTypeState 
     }
 }
 
-// An unclosed `[` is read to the end of the file, so without a limit many of them take quadratic time.
 static MacroTypeResult function_macro_type_attribute(TSLexer *lexer, MacroTypeState *state, const MacroAttributeSymbols *symbols) {
     MacroProofMemo *memo = symbols->proof_memo;
-    if (memo && memo->rejected_brackets > 1 << 20) return MACRO_TYPE_REJECT;
-    if (!state->started) lexer->mark_end(lexer);
-    state->started = true;
     TSLexerPosition start, end;
     lexer->get_position(lexer, &start);
-    if (function_macro_bracket_attribute(lexer, &symbols->trivia)) return MACRO_TYPE_CONTINUE;
+    // Recovery can retry inside even a balanced attribute. Let the budget grow with progress through the file.
+    if (memo && memo->bracket_bytes > (1 << 20) + 8ULL * start.bytes) return MACRO_TYPE_REJECT;
+    if (!state->started) lexer->mark_end(lexer);
+    state->started = true;
+    bool matched = function_macro_bracket_attribute(lexer, &symbols->trivia);
     lexer->get_position(lexer, &end);
-    if (memo) memo->rejected_brackets += end.bytes - start.bytes;
-    return MACRO_TYPE_REJECT;
+    if (memo) memo->bracket_bytes += end.bytes - start.bytes;
+    return matched ? MACRO_TYPE_CONTINUE : MACRO_TYPE_REJECT;
 }
 
 static MacroTypeResult function_macro_type_group(TSLexer *lexer, MacroTypeState *state, const PragmaTrivia *trivia) {
