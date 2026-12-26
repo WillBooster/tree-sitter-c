@@ -368,6 +368,247 @@ module.exports = Object.assign(
 
       conflicts: () => [
         [
+          sym('_parameter_annotation_type'),
+          sym('_known_parameter_initial'),
+          sym('_parameter_post_type_marker'),
+          sym('_declarator'),
+          sym('_parameter_declarator'),
+          sym('_parameter_suffix_plain'),
+          sym('type_specifier'),
+          sym('macro_specifier'),
+        ],
+        [
+          sym('_parameter_annotation_type'),
+          sym('_known_parameter_initial'),
+          sym('_parameter_suffix_plain'),
+          sym('type_specifier'),
+          sym('macro_specifier'),
+        ],
+        [
+          sym('_parameter_annotation_type'),
+          sym('_known_parameter_initial'),
+          sym('_declarator'),
+          sym('_parameter_suffix_plain'),
+          sym('attributed_declarator'),
+          sym('type_specifier'),
+          sym('macro_specifier'),
+        ],
+        [
+          sym('_parameter_annotation_type'),
+          sym('_parameter_post_type_marker'),
+          sym('_declarator'),
+          sym('_parameter_declarator'),
+          sym('_parameter_suffix_plain'),
+          sym('type_specifier'),
+        ],
+        [sym('_parameter_annotation_type'), sym('_parameter_suffix_plain'), sym('type_specifier')],
+        [
+          sym('_parameter_annotation_type'),
+          sym('_declarator'),
+          sym('_parameter_suffix_plain'),
+          sym('attributed_declarator'),
+          sym('type_specifier'),
+        ],
+        [
+          sym('_parameter_annotation_type'),
+          sym('_known_parameter_initial'),
+          sym('_declarator'),
+          sym('attributed_declarator'),
+          sym('type_specifier'),
+          sym('macro_specifier'),
+        ],
+        [sym('_parameter_annotation_type'), sym('_declarator'), sym('attributed_declarator'), sym('type_specifier')],
+        [sym('_declaration_modifiers'), sym('_parameter_modifier'), sym('type_descriptor')],
+        [
+          sym('_parameter_annotation_type'),
+          sym('_known_parameter_initial'),
+          sym('type_specifier'),
+          sym('expression'),
+          sym('macro_specifier'),
+        ],
+        [sym('_parameter_annotation_type'), sym('type_specifier'), sym('expression')],
+        [sym('_parameter_declaration_specifiers'), sym('_parameter_modifier'), sym('_parameter_modifier_group')],
+        [sym('_declaration_modifiers'), sym('_parameter_modifier'), sym('_parameter_modifier_group')],
+        [sym('_parameter_marked_prefix'), sym('_parameter_called_prefix'), sym('_parameter_modifier_group')],
+        [sym('_parameter_marked_prefix'), sym('_parameter_modifier_group')],
+        [sym('_parameter_known_type'), sym('_sizing_run')],
+        [sym('_parameter_builtin_prefix'), sym('_sizing_run')],
+        [sym('_parameter_modifier'), sym('_abstract_annotation_group')],
+        [sym('_parameter_modifier'), sym('parameter_declaration')],
+        [
+          sym('_known_parameter_initial'),
+          sym('_declarator'),
+          sym('_parameter_declarator'),
+          sym('_parameter_suffix_plain'),
+          sym('macro_specifier'),
+        ],
+        [
+          sym('_known_parameter_initial'),
+          sym('_parameter_declarator'),
+          sym('_parameter_suffix_plain'),
+          sym('macro_specifier'),
+        ],
+        [
+          sym('_known_parameter_initial'),
+          sym('_declarator'),
+          sym('_parameter_suffix_plain'),
+          sym('attributed_declarator'),
+          sym('macro_specifier'),
+        ],
+        [sym('_known_parameter_initial'), sym('_parameter_declarator'), sym('macro_specifier')],
+        [
+          sym('_known_parameter_initial'),
+          sym('_literal_parameter_attribute_name'),
+          sym('_known_post_type_name'),
+          sym('_declarator'),
+          sym('_later_macro_call_expression'),
+          sym('macro_specifier'),
+        ],
+        [
+          sym('_known_parameter_marker'),
+          sym('_macro_case_macro_specifier'),
+          sym('_macro_case_unattributed_declarator'),
+        ],
+        [
+          sym('_known_parameter_marker'),
+          sym('_literal_parameter_attribute_name'),
+          sym('_known_post_type_name'),
+          sym('_later_macro_call_expression'),
+          sym('_macro_case_macro_specifier'),
+          sym('_macro_case_unattributed_declarator'),
+        ],
+        [sym('_declaration_modifiers'), sym('_parameter_marked_prefix')],
+        [sym('_parameter_declaration_specifiers'), sym('_parameter_modifier')],
+        [sym('_parameter_builtin_prefix'), sym('type_specifier'), sym('_sizing_run')],
+        [sym('_parameter_builtin_prefix'), sym('_parameter_post_type_marker'), sym('type_specifier')],
+        [sym('_parameter_builtin_prefix'), sym('type_specifier')],
+        [sym('_declaration_modifiers'), sym('_parameter_modifier')],
+        [sym('_marked_parameter_specifiers'), sym('parameter_declaration')],
+        [sym('_parameter_marked_prefix'), sym('_parameter_called_prefix')],
+        [sym('_parameter_builtin_prefix'), sym('_parameter_post_type_marker')],
+        [
+          sym('_parameter_annotation_type'),
+          sym('_known_parameter_initial'),
+          sym('_parameter_post_type_marker'),
+          sym('type_specifier'),
+          sym('macro_specifier'),
+        ],
+        [
+          sym('_parameter_annotation_type'),
+          sym('_known_parameter_initial'),
+          sym('type_specifier'),
+          sym('macro_specifier'),
+        ],
+        [sym('_parameter_annotation_type'), sym('_parameter_post_type_marker'), sym('type_specifier')],
+        [sym('_parameter_annotation_type'), sym('type_specifier')],
+        [sym('type_specifier'), sym('_sizing_run'), sym('_conditional_call_operand')],
+        [sym('_sizing_run'), sym('_conditional_call_operand')],
+        [sym('_header_extra_token_keyword'), sym('_typedef_size'), sym('_sizing_run')],
+        [sym('_sizing_run'), sym('_explicit_macro_type_argument')],
+        [sym('_header_token_group'), sym('_annotation_type_specifier'), sym('type_specifier'), sym('_sizing_run')],
+        [sym('type_specifier'), sym('_sizing_run'), sym('field_declaration')],
+        [sym('_header_token_group'), sym('type_specifier'), sym('_sizing_run')],
+        [sym('_header_token_group'), sym('_sizing_run')],
+        [sym('_header_extra_token_keyword'), sym('_sizing_run')],
+        [sym('_known_annotation_type_specifier'), sym('_sizing_run')],
+        [sym('_known_annotation_type_specifier'), sym('type_specifier'), sym('_sizing_run')],
+        [sym('_annotation_type_specifier'), sym('_sizing_run')],
+        [sym('_evidenced_attribute_specs'), sym('type_specifier'), sym('_sizing_run')],
+        [sym('_annotation_type_specifier'), sym('_typedef_base'), sym('type_specifier'), sym('_sizing_run')],
+        [sym('_annotation_type_specifier'), sym('type_specifier'), sym('_sizing_run')],
+        [
+          sym('_annotation_type_specifier'),
+          sym('_known_annotation_type_specifier'),
+          sym('type_specifier'),
+          sym('_sizing_run'),
+        ],
+        [sym('type_specifier'), sym('_sizing_run')],
+        [sym('_typedef_base'), sym('type_specifier'), sym('_sizing_run')],
+        [
+          sym('_evidenced_attribute_specs'),
+          sym('_annotation_type_specifier'),
+          sym('_typedef_base'),
+          sym('type_specifier'),
+          sym('_sizing_run'),
+        ],
+        [sym('_typedef_base'), sym('_sizing_run')],
+        [
+          sym('_evidenced_attribute_specs'),
+          sym('_annotation_type_specifier'),
+          sym('type_specifier'),
+          sym('_sizing_run'),
+        ],
+        [sym('sized_type_specifier'), sym('_sizing_run')],
+        [sym('_parenthesized_type_specifier'), sym('_sizing_run')],
+        [sym('_parenthesized_type_specifier'), sym('type_specifier'), sym('_sizing_run')],
+        [sym('_typedef_size'), sym('_sizing_run')],
+        [sym('_preproc_group_in_declarator_suffix'), sym('_preproc_group_in_function_body')],
+        [sym('_preproc_branch_in_enumerator_list'), sym('_preproc_branch_in_enumerator_list_no_comma')],
+        [sym('_declarator_suffix_directive'), sym('_preproc_group_in_function_body')],
+        [sym('_preproc_group_in_enumerator_directives'), sym('_preproc_group_in_declarator_suffix')],
+        [sym('_preproc_group_in_raw_macro_group'), sym('_preproc_group_in_statement')],
+        [sym('_preproc_group_in_raw_macro_group'), sym('_preproc_group_in_logical_prefix')],
+        [
+          sym('_preproc_group_in_raw_macro_group'),
+          sym('_preproc_group_in_logical_prefix'),
+          sym('_preproc_group_in_call_argument'),
+        ],
+        [sym('_preproc_group_in_raw_macro_group'), sym('_preproc_group_in_call_argument')],
+        [sym('_header_call_or_markers_ifdef'), sym('_preproc_group_in_table'), sym('_header_preproc_item')],
+        [sym('_preproc_group_in_table'), sym('_preproc_group_in_header')],
+        [sym('_preproc_group_in_declarator_suffix'), sym('_declaration_modifiers')],
+        [sym('_preproc_group_in_declarator_suffix'), sym('_preproc_group_in_function_signature')],
+        [sym('_preproc_group_in_statement'), sym('_preproc_group_in_initializer_list')],
+        [
+          sym('_preproc_group_in_raw_macro_group'),
+          sym('_preproc_group_in_statement'),
+          sym('_preproc_group_in_initializer_list'),
+        ],
+        [sym('_preproc_group_in_logical_prefix'), sym('_preproc_group_in_call_argument')],
+        [sym('_preproc_group_in_enumerator_list'), sym('_preproc_group_in_enumerator_list_no_comma')],
+        [sym('_preproc_group_in_table'), sym('_header_marker_group'), sym('_header_preproc_item')],
+        [sym('_preproc_group_in_table'), sym('_header_preproc_item')],
+        [sym('_function_rest'), sym('_initialized_declarator')],
+        [sym('_header_extra_token_keyword'), sym('_case_label')],
+        [
+          sym('_macro_declaration_specifiers'),
+          sym('_typedef_modifier'),
+          sym('_statement_declaration_modifiers'),
+          sym('attributed_statement'),
+          sym('_case_label'),
+        ],
+        [
+          sym('_macro_declaration_specifiers'),
+          sym('_statement_declaration_modifiers'),
+          sym('_guarded_type_specifiers'),
+          sym('attributed_statement'),
+          sym('_case_label'),
+        ],
+        [
+          sym('_macro_declaration_specifiers'),
+          sym('_typedef_modifier'),
+          sym('_statement_declaration_modifiers'),
+          sym('_guarded_type_specifiers'),
+          sym('attributed_statement'),
+          sym('_case_label'),
+        ],
+        [
+          sym('_macro_declaration_specifiers'),
+          sym('_statement_declaration_modifiers'),
+          sym('attributed_statement'),
+          sym('_case_label'),
+        ],
+        [
+          sym('_evidenced_attribute_specs'),
+          sym('type_definition'),
+          sym('_macro_declaration_specifiers'),
+          sym('_typedef_modifier'),
+          sym('_declaration_modifiers'),
+          sym('_guarded_type_specifiers'),
+          sym('_file_attributed_statement'),
+          sym('_case_label'),
+        ],
+        [
           sym('_parameter_pointer_with_directive'),
           sym('_parameter_pointer_declarator'),
           sym('abstract_pointer_declarator'),
@@ -472,13 +713,6 @@ module.exports = Object.assign(
           sym('_macro_object_declaration'),
         ],
         [
-          sym('_macro_declaration_specifiers'),
-          sym('_statement_declaration_modifiers'),
-          sym('_guarded_type_specifiers'),
-          sym('attributed_statement'),
-          sym('case_statement'),
-        ],
-        [
           sym('declaration'),
           sym('type_definition'),
           sym('_macro_declaration_specifiers'),
@@ -535,12 +769,6 @@ module.exports = Object.assign(
         [sym('_typedef_after_size'), sym('_typedef_specifiers')],
         [sym('_typedef_annotation'), sym('_typedef_base_marker')],
         [sym('_literal_attribute_name'), sym('_modifier_call'), sym('macro_specifier')],
-        [
-          sym('_declaration_modifiers'),
-          sym('_marked_parameter_specifiers'),
-          sym('_marked_parameter_abstract_specifiers'),
-          sym('type_descriptor'),
-        ],
         [sym('_macro_attribute_argument_list'), sym('parameter_list')],
         [sym('_typedef_marker')],
         [
@@ -556,7 +784,6 @@ module.exports = Object.assign(
         [sym('_conditional_call_operand'), sym('field_designator')],
         [sym('_header_other_group'), sym('field_designator')],
         [sym('_header_token_group'), sym('field_designator')],
-        [sym('_evidenced_attribute_specs'), sym('type_specifier'), sym('sized_type_specifier')],
         [sym('_evidenced_attribute_specs'), sym('type_specifier')],
         [
           sym('_literal_attribute_name'),
@@ -888,16 +1115,6 @@ module.exports = Object.assign(
           sym('_evidenced_attribute_specs'),
           sym('type_definition'),
           sym('_macro_declaration_specifiers'),
-          sym('_typedef_modifier'),
-          sym('_declaration_modifiers'),
-          sym('_guarded_type_specifiers'),
-          sym('_file_attributed_statement'),
-          sym('case_statement'),
-        ],
-        [
-          sym('_evidenced_attribute_specs'),
-          sym('type_definition'),
-          sym('_macro_declaration_specifiers'),
           sym('_declaration_modifiers'),
         ],
         [
@@ -950,15 +1167,6 @@ module.exports = Object.assign(
         [sym('_literal_attribute_name'), sym('_macro_type_name')],
         [
           sym('_literal_attribute_name'),
-          sym('_header_macro_name'),
-          sym('type_specifier'),
-          sym('expression'),
-          sym('_typed_initialized_macro_call'),
-          sym('_empty_type_macro'),
-          sym('_macro_type_name'),
-        ],
-        [
-          sym('_literal_attribute_name'),
           sym('_known_header_macro_name'),
           sym('_terminated_header_macro_name'),
           sym('_header_run_name'),
@@ -970,17 +1178,6 @@ module.exports = Object.assign(
           sym('_header_raw_name'),
           sym('_header_macro_name'),
           sym('_header_split_name'),
-          sym('type_specifier'),
-          sym('expression'),
-          sym('_typed_initialized_macro_call'),
-          sym('_empty_type_macro'),
-          sym('_macro_type_name'),
-        ],
-        [
-          sym('_literal_attribute_name'),
-          sym('_table_terminated_name'),
-          sym('_table_function_name'),
-          sym('_header_macro_name'),
           sym('type_specifier'),
           sym('expression'),
           sym('_typed_initialized_macro_call'),
@@ -1035,27 +1232,6 @@ module.exports = Object.assign(
         [sym('type_definition'), sym('_typedef_specifiers')],
         [sym('type_definition')],
         [
-          sym('_marked_parameter_specifiers'),
-          sym('_marked_parameter_abstract_specifiers'),
-          sym('type_specifier'),
-          sym('sized_type_specifier'),
-        ],
-        [
-          sym('_confirmed_type'),
-          sym('_parameter_annotation_type'),
-          sym('_known_parameter_initial'),
-          sym('type_specifier'),
-          sym('macro_specifier'),
-        ],
-        [
-          sym('_confirmed_type'),
-          sym('_parameter_annotation_type'),
-          sym('_known_parameter_initial'),
-          sym('type_specifier'),
-          sym('expression'),
-          sym('macro_specifier'),
-        ],
-        [
           sym('_literal_attribute_name'),
           sym('_known_header_macro_name'),
           sym('_visible_annotation_name'),
@@ -1064,16 +1240,7 @@ module.exports = Object.assign(
           sym('expression'),
           sym('_macro_type_name'),
         ],
-        [sym('_confirmed_type'), sym('_parameter_annotation_type'), sym('type_specifier')],
-        [sym('_confirmed_type'), sym('_parameter_annotation_type'), sym('type_specifier'), sym('expression')],
-        [
-          sym('_type_name_gap_item'),
-          sym('_sized_type_gap_item'),
-          sym('_marked_parameter_specifiers'),
-          sym('_marked_parameter_abstract_specifiers'),
-        ],
-        [sym('_marked_parameter_specifiers'), sym('_marked_parameter_abstract_specifiers'), sym('type_specifier')],
-        [sym('_parenthesized_type_specifier'), sym('type_specifier'), sym('sized_type_specifier')],
+        [sym('_type_name_gap_item'), sym('_sized_type_gap_item'), sym('_marked_parameter_specifiers')],
         [
           sym('type_specifier'),
           sym('expression'),
@@ -1094,7 +1261,6 @@ module.exports = Object.assign(
         [sym('_annotation_type_specifier'), sym('_explicit_macro_type_argument')],
         [sym('_annotation_type_specifier'), sym('_typedef_base')],
         [sym('_annotation_type_specifier'), sym('_known_annotation_type_specifier')],
-        [sym('_parenthesized_type_specifier'), sym('sized_type_specifier')],
         [sym('_evidenced_attribute_specs'), sym('_evidenced_attribute_declarator'), sym('_typedef_base')],
         [sym('_evidenced_attribute_specs'), sym('_annotation_type_specifier'), sym('_typedef_base')],
         [sym('_evidenced_attribute_specs'), sym('_annotation_type_specifier')],
@@ -1202,21 +1368,6 @@ module.exports = Object.assign(
           sym('_statement_empty_declaration'),
           sym('_macro_object_declaration'),
         ],
-        [
-          sym('_macro_declaration_specifiers'),
-          sym('_typedef_modifier'),
-          sym('_statement_declaration_modifiers'),
-          sym('_guarded_type_specifiers'),
-          sym('attributed_statement'),
-          sym('case_statement'),
-        ],
-        [
-          sym('_macro_declaration_specifiers'),
-          sym('_typedef_modifier'),
-          sym('_statement_declaration_modifiers'),
-          sym('attributed_statement'),
-          sym('case_statement'),
-        ],
         [sym('_typedef_modifier'), sym('_statement_declaration_modifiers')],
         [
           sym('_macro_declaration_specifiers'),
@@ -1225,7 +1376,6 @@ module.exports = Object.assign(
           sym('_guarded_type_specifiers'),
         ],
         [sym('_macro_declaration_specifiers'), sym('_typedef_modifier'), sym('_statement_declaration_modifiers')],
-        [sym('_sized_type_gap_item'), sym('_typedef_modifier')],
         [sym('_typedef_modifier'), sym('extension_expression')],
         [
           sym('_typedef_modifier'),
@@ -1251,29 +1401,16 @@ module.exports = Object.assign(
         ],
         [sym('_typedef_modifier'), sym('_declaration_modifiers'), sym('_empty_declaration')],
         [sym('_typedef_modifier'), sym('_declaration_modifiers')],
-        [
-          sym('_sized_type_gap_item'),
-          sym('_marked_parameter_specifiers'),
-          sym('_marked_parameter_abstract_specifiers'),
-        ],
         [sym('_type_name_gap_item'), sym('_enum_underlying_type')],
         [sym('_type_name_gap_item'), sym('field_declaration')],
         [sym('_type_name_gap_item'), sym('_sized_type_gap_item')],
         [sym('_evidenced_attribute_specs'), sym('_sized_type_gap_item')],
-        [sym('_sized_type_gap_item'), sym('_typedef_gap_item')],
         [sym('_header_extra_token_keyword'), sym('_typedef_size')],
-        [sym('_header_extra_token_keyword'), sym('_typedef_size'), sym('sized_type_specifier')],
-        [sym('_typedef_size'), sym('sized_type_specifier')],
         [sym('_block_directive_item'), sym('_nonconditional_directive')],
         [sym('_block_directive_item'), sym('_initializer_directive')],
         [sym('_block_directive_item'), sym('_nonconditional_directive'), sym('_initializer_directive')],
         [sym('_evidenced_attribute_specs'), sym('_typedef_attribute')],
-        [sym('type_specifier'), sym('sized_type_specifier')],
         [sym('sized_type_specifier')],
-        [sym('_header_extra_token_keyword'), sym('sized_type_specifier')],
-        [sym('preproc_if_in_typedef'), sym('_parameter_if')],
-        [sym('preproc_ifdef_in_typedef'), sym('_parameter_if')],
-        [sym('sized_type_specifier'), sym('_explicit_macro_type_argument')],
         [sym('_bare_post_type_markers'), sym('_typedef_base'), sym('type_specifier')],
         [
           sym('_evidenced_attribute_specs'),
@@ -1288,18 +1425,8 @@ module.exports = Object.assign(
           sym('_typedef_base'),
           sym('type_specifier'),
         ],
-        [sym('_typedef_base'), sym('type_specifier'), sym('sized_type_specifier')],
-        [sym('_annotation_type_specifier'), sym('_typedef_base'), sym('type_specifier'), sym('sized_type_specifier')],
         [sym('_annotation_type_specifier'), sym('_typedef_base'), sym('type_specifier')],
         [sym('_typedef_base'), sym('type_specifier')],
-        [
-          sym('_evidenced_attribute_specs'),
-          sym('_annotation_type_specifier'),
-          sym('_typedef_base'),
-          sym('type_specifier'),
-          sym('sized_type_specifier'),
-        ],
-        [sym('_typedef_base'), sym('sized_type_specifier')],
         [
           sym('_evidenced_attribute_specs'),
           sym('_annotation_type_specifier'),
@@ -1341,18 +1468,6 @@ module.exports = Object.assign(
         [
           sym('_confirmed_parameter_macro_case_type'),
           sym('_parameter_macro_case_type'),
-          sym('_literal_parameter_attribute_name'),
-          sym('_known_post_type_name'),
-          sym('_later_macro_call_expression'),
-        ],
-        [
-          sym('_confirmed_type'),
-          sym('_literal_parameter_attribute_name'),
-          sym('_known_post_type_name'),
-          sym('_later_macro_call_expression'),
-        ],
-        [
-          sym('_confirmed_parameter_macro_case_type'),
           sym('_literal_parameter_attribute_name'),
           sym('_known_post_type_name'),
           sym('_later_macro_call_expression'),
@@ -1404,24 +1519,11 @@ module.exports = Object.assign(
         [sym('_known_parameter_marker'), sym('_literal_parameter_attribute_name'), sym('_known_post_type_name')],
         [
           sym('_literal_attribute_name'),
-          sym('_visible_annotation_name'),
-          sym('_leading_macro_call_expression'),
-          sym('type_specifier'),
-          sym('_macro_type_name'),
-        ],
-        [
-          sym('_literal_attribute_name'),
           sym('_known_header_macro_name'),
           sym('_visible_annotation_name'),
           sym('_leading_macro_call_expression'),
         ],
         [sym('_literal_parameter_attribute_name'), sym('_known_post_type_name'), sym('_later_macro_call_expression')],
-        [
-          sym('_literal_parameter_attribute_name'),
-          sym('_known_post_type_name'),
-          sym('_later_macro_call_expression'),
-          sym('_macro_case_macro_specifier'),
-        ],
         [sym('_literal_attribute_name'), sym('_known_header_macro_name'), sym('_visible_annotation_name')],
         [
           sym('_literal_attribute_name'),
@@ -1463,12 +1565,6 @@ module.exports = Object.assign(
         ],
         [sym('_evidenced_attribute_specs'), sym('_annotation_type_specifier'), sym('type_specifier')],
         [sym('_evidenced_attribute_declarator'), sym('type_specifier')],
-        [
-          sym('_evidenced_attribute_specs'),
-          sym('_annotation_type_specifier'),
-          sym('type_specifier'),
-          sym('sized_type_specifier'),
-        ],
         [sym('_confirmed_type'), sym('type_specifier'), sym('expression')],
         [sym('_confirmed_type'), sym('type_specifier')],
         [
@@ -1490,7 +1586,6 @@ module.exports = Object.assign(
           sym('_known_suffix_marker'),
         ],
         [sym('_after_empty_marker_call')],
-        [sym('_known_table_group'), sym('expression_statement')],
         [sym('_table_marker_name'), sym('concatenated_string')],
         [sym('_table_marker_name'), sym('type_specifier')],
         [sym('_table_marker_name'), sym('type_specifier'), sym('expression')],
@@ -1501,13 +1596,9 @@ module.exports = Object.assign(
         [sym('_table_terminated_name'), sym('_table_function_name')],
         [sym('_known_header_macro_name'), sym('_terminated_header_macro_name')],
         [sym('preproc_else_in_table'), sym('_header_marker_group'), sym('_header_preproc_item')],
-        [sym('preproc_ifdef_in_table'), sym('_header_marker_group'), sym('_header_preproc_item')],
         [sym('_header_annotations')],
         [sym('_header_token_group'), sym('_header_raw_piece'), sym('argument_list')],
-        [sym('preproc_ifdef_in_declarator_suffix'), sym('preproc_ifdef_in_function_body')],
         [sym('type_specifier'), sym('_conditional_call_operand')],
-        [sym('type_specifier'), sym('sized_type_specifier'), sym('_conditional_call_operand')],
-        [sym('sized_type_specifier'), sym('_conditional_call_operand')],
         [sym('expression'), sym('_conditional_call_operand')],
         [
           sym('_header_token_call'),
@@ -1526,11 +1617,8 @@ module.exports = Object.assign(
         [sym('_header_raw_piece'), sym('_conditional_call_operand'), sym('concatenated_string')],
         [sym('_header_raw_piece'), sym('expression'), sym('_conditional_call_operand')],
         [sym('expression'), sym('_call_argument_list')],
-        [sym('_declarator_suffix_directive'), sym('preproc_ifdef_in_function_body')],
         [sym('_declarator_suffix_directive'), sym('preproc_else_in_function_body')],
         [sym('preproc_else_in_declarator_suffix'), sym('preproc_else_in_function_body')],
-        [sym('preproc_ifdef_in_declarator_suffix'), sym('preproc_ifdef_in_function_signature')],
-        [sym('preproc_ifdef_in_declarator_suffix'), sym('_declaration_modifiers')],
         [sym('type_specifier'), sym('_shared_old_style_parameters')],
         [sym('parameter_list'), sym('_shared_old_style_parameters')],
         [sym('_visible_cast_type'), sym('expression')],
@@ -1546,145 +1634,19 @@ module.exports = Object.assign(
           sym('type_specifier'),
           sym('macro_specifier'),
         ],
-        [
-          sym('_known_parameter_call'),
-          sym('_marked_parameter_specifiers'),
-          sym('_marked_parameter_abstract_specifiers'),
-        ],
         [sym('preproc_elif_in_table'), sym('preproc_elif_in_header')],
         [sym('preproc_elifdef_in_table'), sym('preproc_elifdef_in_header')],
         [sym('preproc_else_in_table'), sym('_header_preproc_item')],
-        [sym('preproc_if_in_table'), sym('preproc_if_in_header')],
         [sym('_header_preproc_item'), sym('_nonconditional_directive')],
-        [sym('preproc_ifdef_in_table'), sym('_header_preproc_item')],
-        [sym('_header_call_or_markers_ifdef'), sym('preproc_ifdef_in_table'), sym('_header_preproc_item')],
-        [sym('preproc_ifdef_in_table'), sym('preproc_ifdef_in_header')],
         [sym('preproc_else_in_table'), sym('preproc_else_in_header')],
         [sym('_header_token_group'), sym('_parameter_macro_argument_list')],
         [sym('_evidenced_attribute_specs')],
         [sym('_header_call_or_markers_ifdef'), sym('_header_preproc_item')],
         [sym('_header_marker_group'), sym('_header_preproc_item')],
         [sym('_header_marker_group'), sym('_top_level_item')],
-        [sym('_marked_parameter_abstract_specifiers'), sym('_parameter_modifier_group')],
-        [
-          sym('_marked_parameter_specifiers'),
-          sym('_marked_parameter_abstract_specifiers'),
-          sym('_parameter_modifier_group'),
-        ],
         [sym('_known_parameter_initial'), sym('type_specifier')],
-        [
-          sym('_known_parameter_initial'),
-          sym('_parameter_post_type_marker'),
-          sym('type_specifier'),
-          sym('macro_specifier'),
-        ],
         [sym('_known_parameter_initial'), sym('_trailing_macro_specifier')],
         [sym('_known_parameter_marker'), sym('_trailing_macro_specifier')],
-        [
-          sym('_marked_parameter_specifiers'),
-          sym('_marked_parameter_abstract_specifiers'),
-          sym('_parameter_post_type_marker'),
-          sym('type_specifier'),
-        ],
-        [
-          sym('_parameter_declaration_specifiers'),
-          sym('_marked_parameter_specifiers'),
-          sym('_marked_parameter_abstract_specifiers'),
-          sym('_parameter_modifier_group'),
-        ],
-        [
-          sym('_confirmed_type'),
-          sym('_parameter_annotation_type'),
-          sym('_known_parameter_initial'),
-          sym('_parameter_post_type_marker'),
-          sym('_declarator'),
-          sym('_parameter_declarator'),
-          sym('_parameter_suffix_plain'),
-          sym('type_specifier'),
-          sym('macro_specifier'),
-        ],
-        [
-          sym('_confirmed_type'),
-          sym('_parameter_annotation_type'),
-          sym('_known_parameter_initial'),
-          sym('_parameter_suffix_plain'),
-          sym('type_specifier'),
-          sym('macro_specifier'),
-        ],
-        [
-          sym('_confirmed_type'),
-          sym('_parameter_annotation_type'),
-          sym('_known_parameter_initial'),
-          sym('_declarator'),
-          sym('_parameter_suffix_plain'),
-          sym('attributed_declarator'),
-          sym('type_specifier'),
-          sym('macro_specifier'),
-        ],
-        [
-          sym('_confirmed_type'),
-          sym('_parameter_annotation_type'),
-          sym('_parameter_post_type_marker'),
-          sym('_declarator'),
-          sym('_parameter_declarator'),
-          sym('_parameter_suffix_plain'),
-          sym('type_specifier'),
-        ],
-        [
-          sym('_confirmed_type'),
-          sym('_parameter_annotation_type'),
-          sym('_parameter_suffix_plain'),
-          sym('type_specifier'),
-        ],
-        [
-          sym('_confirmed_type'),
-          sym('_parameter_annotation_type'),
-          sym('_declarator'),
-          sym('_parameter_suffix_plain'),
-          sym('attributed_declarator'),
-          sym('type_specifier'),
-        ],
-        [
-          sym('_confirmed_type'),
-          sym('_parameter_annotation_type'),
-          sym('_known_parameter_initial'),
-          sym('_declarator'),
-          sym('attributed_declarator'),
-          sym('type_specifier'),
-          sym('macro_specifier'),
-        ],
-        [
-          sym('_confirmed_type'),
-          sym('_parameter_annotation_type'),
-          sym('_declarator'),
-          sym('attributed_declarator'),
-          sym('type_specifier'),
-        ],
-        [
-          sym('_confirmed_type'),
-          sym('_parameter_annotation_type'),
-          sym('_known_parameter_initial'),
-          sym('_parameter_post_type_marker'),
-          sym('type_specifier'),
-          sym('macro_specifier'),
-        ],
-        [
-          sym('_confirmed_type'),
-          sym('_parameter_annotation_type'),
-          sym('_parameter_post_type_marker'),
-          sym('type_specifier'),
-        ],
-        [
-          sym('_marked_parameter_specifiers'),
-          sym('_marked_parameter_abstract_specifiers'),
-          sym('sized_type_specifier'),
-        ],
-        [
-          sym('_declaration_modifiers'),
-          sym('_marked_parameter_specifiers'),
-          sym('_marked_parameter_abstract_specifiers'),
-          sym('_parameter_modifier_group'),
-        ],
         [sym('_known_parameter_initial'), sym('_sized_type_identifier'), sym('macro_specifier')],
         [
           sym('_header_keyword_evidence'),
@@ -1694,12 +1656,6 @@ module.exports = Object.assign(
           sym('_macro_type_name'),
         ],
         [sym('_header_bracket_base'), sym('type_specifier'), sym('expression')],
-        [sym('_confirmed_type'), sym('_known_parameter_initial'), sym('macro_specifier')],
-        [
-          sym('_confirmed_parameter_macro_case_type'),
-          sym('_known_parameter_marker'),
-          sym('_macro_case_macro_specifier'),
-        ],
         [
           sym('_confirmed_type'),
           sym('_parameter_annotation_type'),
@@ -1714,7 +1670,7 @@ module.exports = Object.assign(
           sym('_macro_case_macro_specifier'),
         ],
         [sym('_confirmed_type'), sym('_parameter_annotation_type')],
-        [sym('_marked_parameter_abstract_specifiers')],
+        [],
         [
           sym('_declarator'),
           sym('_parameter_declarator'),
@@ -1722,17 +1678,6 @@ module.exports = Object.assign(
           sym('attributed_declarator'),
         ],
         [sym('_parameter_annotation_type'), sym('_known_parameter_initial'), sym('macro_specifier')],
-        [sym('_marked_parameter_specifiers'), sym('_marked_parameter_abstract_specifiers')],
-        [
-          sym('_declaration_modifiers'),
-          sym('_marked_parameter_specifiers'),
-          sym('_marked_parameter_abstract_specifiers'),
-        ],
-        [
-          sym('_parameter_declaration_specifiers'),
-          sym('_marked_parameter_specifiers'),
-          sym('_marked_parameter_abstract_specifiers'),
-        ],
         [sym('_known_parameter_initial'), sym('macro_specifier')],
         [sym('_known_parameter_initial'), sym('type_specifier'), sym('macro_specifier')],
         [sym('_parameter_macro_case_type'), sym('_known_parameter_marker'), sym('_macro_case_macro_specifier')],
@@ -1751,7 +1696,6 @@ module.exports = Object.assign(
         [sym('abstract_function_declarator'), sym('parameter_declaration')],
         [sym('_parameter_annotation_marker'), sym('_parameter_post_type_marker')],
         [sym('_parameter_declaration_specifiers'), sym('_parameter_post_type_marker')],
-        [sym('_marked_parameter_specifiers')],
         [sym('_parameter_post_type_marker')],
         [sym('_parameter_post_type_marker'), sym('type_specifier'), sym('macro_specifier')],
         [sym('preproc_if_in_enumerator_directives'), sym('_parameter_if')],
@@ -1822,7 +1766,6 @@ module.exports = Object.assign(
         [sym('_header_extra_token_keyword'), sym('linkage_specification')],
         [sym('_header_extra_token_keyword'), sym('_statement_declaration')],
         [sym('_header_extra_token_keyword'), sym('_statement_declaration'), sym('storage_class_specifier')],
-        [sym('_header_extra_token_keyword'), sym('case_statement')],
         [
           sym('_header_extra_token_keyword'),
           sym('type_specifier'),
@@ -1947,8 +1890,6 @@ module.exports = Object.assign(
         [sym('_header_raw_piece'), sym('_string')],
         [sym('_header_brace_group'), sym('compound_statement'), sym('initializer_list')],
         [sym('_header_extra_token_keyword'), sym('expression'), sym('va_arg_expression')],
-        [sym('_header_token_group'), sym('type_specifier'), sym('sized_type_specifier')],
-        [sym('_header_token_group'), sym('sized_type_specifier')],
         [sym('_header_token_group'), sym('_sized_type_identifier')],
         [sym('_header_extra_token_keyword'), sym('type_specifier'), sym('_compound_literal_storage_class_specifier')],
         [sym('_header_extra_token_keyword'), sym('_compound_literal_storage_class_specifier')],
@@ -1956,12 +1897,6 @@ module.exports = Object.assign(
         [sym('_header_token_group'), sym('_sized_type_identifier'), sym('macro_specifier')],
         [sym('_header_token_group'), sym('type_specifier')],
         [sym('_header_token_group'), sym('_annotation_type_specifier'), sym('type_specifier'), sym('macro_specifier')],
-        [
-          sym('_header_token_group'),
-          sym('_annotation_type_specifier'),
-          sym('type_specifier'),
-          sym('sized_type_specifier'),
-        ],
         [sym('_header_token_group'), sym('_annotation_type_specifier'), sym('type_specifier')],
         [sym('_header_token_group'), sym('type_specifier'), sym('_macro_initialized_declaration')],
         [sym('_header_extra_token_keyword'), sym('null')],
@@ -2067,14 +2002,11 @@ module.exports = Object.assign(
         ],
         [sym('function_definition'), sym('_macro_declaration_specifiers'), sym('_declaration_modifiers')],
         [sym('parameter_declaration')],
-        [sym('_statement_function_definition'), sym('_initialized_declarator')],
         [sym('_declaration_declarator'), sym('_value_initializer_name')],
         [sym('_declarator'), sym('_declaration_declarator'), sym('_macro_declaration_declarator')],
         [sym('_declaration_declarator'), sym('_macro_declaration_declarator')],
         [sym('_ordinary_item'), sym('_guarded_initialized_declarator')],
         [sym('_macro_declaration_declarator'), sym('_value_initializer_name')],
-        [sym('function_definition'), sym('_initialized_declarator')],
-        [sym('_conditional_function_definition'), sym('_initialized_declarator')],
         [sym('_function_declarator_with_directives'), sym('_ordinary_item')],
         [
           sym('_statement_declaration_modifiers'),
@@ -2115,7 +2047,6 @@ module.exports = Object.assign(
         [sym('_bare_post_type_markers')],
         [sym('_macro_case_attributed_field_declarator')],
         [sym('_macro_case_field_declarator'), sym('_macro_case_macro_specifier')],
-        [sym('type_specifier'), sym('sized_type_specifier'), sym('field_declaration')],
         [sym('type_specifier'), sym('field_declaration')],
         [sym('_parameter_declaration_specifiers')],
         [sym('_bare_post_type_markers'), sym('type_specifier')],
@@ -2145,13 +2076,10 @@ module.exports = Object.assign(
         [sym('storage_class_specifier'), sym('type_specifier'), sym('expression')],
         [sym('storage_class_specifier'), sym('type_specifier')],
         [sym('type_specifier'), sym('expression'), sym('va_arg_expression'), sym('macro_type_specifier')],
-        [sym('type_specifier')],
         [sym('type_specifier'), sym('expression')],
-        [sym('_known_annotation_type_specifier'), sym('sized_type_specifier')],
         [sym('_braced_macro_attribute_argument_list'), sym('_variadic_macro_type_specifier')],
         [sym('_annotation_type_specifier'), sym('macro_specifier')],
         [sym('_macro_attribute_specifier'), sym('_braced_leading_macro_attribute_specifier')],
-        [sym('_annotation_type_specifier'), sym('sized_type_specifier')],
         [sym('_bare_initializer_type'), sym('_annotation_type_specifier'), sym('type_specifier')],
         [
           sym('_bare_initializer_type'),
@@ -2160,7 +2088,6 @@ module.exports = Object.assign(
           sym('macro_specifier'),
         ],
         [sym('_annotation_type_specifier'), sym('type_specifier'), sym('macro_specifier')],
-        [sym('_annotation_type_specifier'), sym('type_specifier'), sym('sized_type_specifier')],
         [
           sym('_macro_declaration_specifiers'),
           sym('_statement_declaration_modifiers'),
@@ -2169,12 +2096,6 @@ module.exports = Object.assign(
         ],
         [sym('_statement_declaration'), sym('_macro_declaration_specifiers'), sym('_statement_declaration_modifiers')],
         [sym('_macro_declaration_specifiers'), sym('_statement_declaration_modifiers')],
-        [
-          sym('_macro_declaration_specifiers'),
-          sym('_statement_declaration_modifiers'),
-          sym('attributed_statement'),
-          sym('case_statement'),
-        ],
         [sym('_bare_initializer_type'), sym('macro_specifier')],
         [sym('_bare_initializer_type'), sym('type_specifier'), sym('macro_specifier')],
         [sym('_bare_initializer_type'), sym('type_specifier'), sym('macro_type_specifier')],
@@ -2222,14 +2143,10 @@ module.exports = Object.assign(
         [sym('macro_specifier'), sym('_declarator')],
         [sym('macro_specifier'), sym('_declarator'), sym('attributed_declarator')],
         [sym('_macro_declaration_specifiers'), sym('_declaration_modifiers')],
-        [sym('preproc_include_argument')],
         [sym('_preproc_include_token'), sym('preproc_argument_list')],
-        [sym('_preproc_include_path'), sym('preproc_include_argument')],
         [sym('compound_statement'), sym('initializer_list')],
         [sym('comma_expression'), sym('_initializer_element')],
         [sym('comma_expression'), sym('initializer_pair')],
-        [sym('preproc_if_in_statement'), sym('preproc_if_in_initializer_list')],
-        [sym('preproc_ifdef_in_statement'), sym('preproc_ifdef_in_initializer_list')],
         [sym('preproc_else_in_statement'), sym('preproc_else_in_initializer_list')],
         [sym('preproc_elif_in_statement'), sym('preproc_elif_in_initializer_list')],
         [sym('preproc_elifdef_in_statement'), sym('preproc_elifdef_in_initializer_list')],
@@ -2250,8 +2167,6 @@ module.exports = Object.assign(
         [sym('type_qualifier'), sym('atomic_type_specifier')],
         [sym('case_statement')],
         [sym('enum_specifier')],
-        [sym('preproc_if_in_enumerator_list'), sym('preproc_if_in_enumerator_list_no_comma')],
-        [sym('preproc_ifdef_in_enumerator_list'), sym('preproc_ifdef_in_enumerator_list_no_comma')],
         [sym('preproc_else_in_enumerator_list'), sym('preproc_else_in_enumerator_list_no_comma')],
         [sym('preproc_elif_in_enumerator_list'), sym('preproc_elif_in_enumerator_list_no_comma')],
         [sym('preproc_elifdef_in_enumerator_list'), sym('preproc_elifdef_in_enumerator_list_no_comma')],
@@ -2277,14 +2192,7 @@ module.exports = Object.assign(
         [sym('_marked_macro_type_specifiers')],
         [sym('_braced_leading_macro_attribute_specifier'), sym('_post_type_macro_attribute_specifier')],
         [sym('_annotation_type_specifier'), sym('_known_annotation_type_specifier'), sym('type_specifier')],
-        [
-          sym('_annotation_type_specifier'),
-          sym('_known_annotation_type_specifier'),
-          sym('type_specifier'),
-          sym('sized_type_specifier'),
-        ],
         [sym('_annotation_type_specifier'), sym('macro_type_specifier')],
-        [sym('_known_annotation_type_specifier'), sym('type_specifier'), sym('sized_type_specifier')],
         [sym('_known_annotation_type_specifier'), sym('type_specifier')],
       ],
 
@@ -2646,33 +2554,19 @@ module.exports = Object.assign(
             field('name', choice($._table_terminated_name, $._table_function_name)),
             field('arguments', choice($.argument_list, alias($._header_token_arguments, $.argument_list)))
           ),
+        // Without a marker, the rank lets the items stand alone. Without a group, `F() A int x;` would lose `A` to the table.
         _known_table_group: ($) => {
-          const marker = prec.dynamic(8, alias($._table_marker_name, $.macro_specifier));
           const call = alias($._visible_table_call, $.header_macro_invocation);
-          const gap = $._nonconditional_directive;
-          const ordinary = ordinaryHeaderItem($, $.expression_statement);
-          const prefixOrdinary = ordinaryHeaderItem(
-            $,
-            alias(seq(choice($.expression, $.comma_expression), ';'), $.expression_statement)
+          const item = choice(
+            prec.dynamic(8, alias($._table_marker_name, $.macro_specifier)),
+            call,
+            $._nonconditional_directive,
+            ordinaryHeaderItem($, $.expression_statement)
           );
-          const item = choice(marker, call, gap, ordinary);
           const group = choice(...conditionalForms('table'));
           return prec.dynamic(
             -2,
-            seq(
-              seq(call, optional(alias(token(/\r\n?|\n\r?/), '\n')), repeat(gap)),
-              choice(
-                seq(repeat(choice(call, gap, ordinary)), marker, repeat(item), group),
-                seq(
-                  repeat(choice(call, gap, prefixOrdinary)),
-                  group,
-                  repeat(choice(call, gap, ordinary, group)),
-                  marker,
-                  repeat(seq(repeat(choice(gap, ordinary, group)), choice(marker, call)))
-                )
-              ),
-              repeat(seq(repeat(item), group))
-            )
+            seq(call, optional(alias(token(/\r\n?|\n\r?/), '\n')), repeat(item), group, repeat(choice(item, group)))
           );
         },
         _header_invocation_successor: ($) => {
@@ -3216,12 +3110,13 @@ module.exports = Object.assign(
         ...preprocIf('_in_logical_suffix', () =>
           choice(seq(field('operator', choice('&&', '||')), sym('expression')), logicalDirective('suffix'))
         ),
+        _if_alternative_code: ($) => seq(choice($.else_clause, $._block_code_item), repeat($._block_item)),
         ...preprocIf(
           '_in_if_alternative',
           () =>
-            seq(
-              repeat(sym('_block_directive_item')),
-              optional(seq(choice(sym('else_clause'), sym('_block_code_item')), repeat(sym('_block_item'))))
+            choice(
+              seq(repeat1(sym('_block_directive_item')), optional(sym('_if_alternative_code'))),
+              sym('_if_alternative_code')
             ),
           0,
           false,
@@ -3476,6 +3371,39 @@ module.exports = Object.assign(
 
         _old_style_pointer_declarator: ($) => prec.dynamic(1, pointerDeclaratorRule($, $._old_style_declarator)),
 
+        // What follows the specifiers of every function definition.
+        _function_rest: ($) =>
+          seq(
+            optional($.ms_call_modifier),
+            choice(
+              seq(
+                optional(choice(sym('_post_type_function_attribute_start'), sym('_braced_function_attribute_start'))),
+                field('declarator', $._declarator)
+              ),
+              field('declarator', alias($._wrapped_parameter_declarator, $.function_declarator)),
+              field('declarator', alias($._wrapped_parameter_pointer, $.pointer_declarator)),
+              seq(
+                sym('_braced_function_attribute_start'),
+                field('declarator', alias(sym('_braced_macro_declarator'), $._declarator))
+              )
+            ),
+            repeat($._declaration_directive),
+            field('body', choice($.compound_statement, alias($._marked_function_body, $.compound_statement)))
+          ),
+        _old_style_function_rest: ($) =>
+          seq(
+            optional(choice(sym('_post_type_function_attribute_start'), sym('_braced_function_attribute_start'))),
+            field('declarator', $._old_style_declarator),
+            choice(
+              prec.dynamic(4, seq(repeat($._declaration_directive), sym('_typed_old_style_body'))),
+              seq(
+                repeat1(seq(repeat($._declaration_directive), $.declaration)),
+                repeat($._declaration_directive),
+                field('body', $.compound_statement)
+              )
+            )
+          ),
+
         _conditional_function_definition: ($) =>
           choice(
             functionDefinitionRule($, sym('_conditional_function_specifiers'), false),
@@ -3492,7 +3420,10 @@ module.exports = Object.assign(
             )
           ),
 
-        _declaration_declarators: () => declaratorList(sym('_ordinary_item')),
+        _declaration_declarators: ($) => seq($._ordinary_item, optional($._more_declarators)),
+        // The forms of a declaration differ only up to their first declarator.
+        _more_declarators: ($) =>
+          repeat1(seq(',', repeat(choice($._declaration_directive, $.attribute_specifier)), $._ordinary_item)),
         _ordinary_item: ($) => seq(field('declarator', declarationItems($).item), repeat(declarationDirectiveTail())),
         // A marker macro after a built-in type, as `CALLBACK` in `void CALLBACK f(void)`. A type named by an identifier is
         // left out, since `T M x` would otherwise read every two-word declaration two ways.
@@ -3820,8 +3751,115 @@ module.exports = Object.assign(
               )
             )
           ),
-        _marked_parameter_specifiers: ($) => markedParameterSpecifiers($, true),
-        _marked_parameter_abstract_specifiers: ($) => markedParameterSpecifiers($, false),
+        // Specifiers with a marker or a call before or after the type. The left-recursive rules have the same few states
+        // for every order of the items.
+        _marked_parameter_specifiers: ($) =>
+          choice(
+            seq($._parameter_marked_prefix, $._parameter_unknown_type),
+            seq($._parameter_called_prefix, $._parameter_known_type),
+            seq($._parameter_typed_prefix, repeat($._nonconditional_directive), $._parameter_mark),
+            // `int name` must not start a parse of its own, so a built-in type needs a call or a group after it.
+            seq(
+              choice($._parameter_builtin_prefix, $._parameter_builtin_marked),
+              repeat($._nonconditional_directive),
+              choice($._parameter_mark_call, alias($._parameter_modifier_group, sym('preproc_parameter_group')))
+            ),
+            seq(
+              $._marked_parameter_specifiers,
+              repeat($._nonconditional_directive),
+              choice($._parameter_mark, $._parameter_modifier)
+            )
+          ),
+        // Without a declared name, `FIELD(int, a) FIELD` in `F(FIELD(int, a) FIELD(int, b))` is not a parameter.
+        _called_parameter_specifiers: ($) =>
+          choice(
+            seq($._parameter_called_prefix, $._parameter_unknown_type),
+            seq(
+              $._called_parameter_specifiers,
+              repeat($._nonconditional_directive),
+              choice($._parameter_mark, $._parameter_modifier)
+            )
+          ),
+        _parameter_known_type: ($) =>
+          field(
+            'type',
+            choice(
+              $._non_identifier_type_specifier,
+              prec.dynamic(ANNOTATED_TYPE_PRECEDENCE, choice($._confirmed_type, $._confirmed_parameter_macro_case_type))
+            )
+          ),
+        _parameter_unknown_type: ($) =>
+          field('type', prec.dynamic(2, choice($._parameter_macro_case_type, $._parameter_annotation_type))),
+        _parameter_mark: ($) => choice($._parameter_annotation_marker, $._parameter_mark_call),
+        _parameter_mark_call: ($) =>
+          choice(
+            alias($._later_macro_call_expression, $.call_expression),
+            alias($._known_post_type_call, $.call_expression)
+          ),
+        _parameter_modifier: ($) =>
+          choice(
+            $._non_macro_declaration_modifiers,
+            alias($._parameter_modifier_group, sym('preproc_parameter_group'))
+          ),
+        _parameter_modifiers: ($) => repeat1(seq($._parameter_modifier, repeat($._nonconditional_directive))),
+        _parameter_marked_prefix: ($) =>
+          choice(
+            seq(
+              optional($._parameter_modifiers),
+              choice(
+                $.macro_specifier,
+                alias($._known_parameter_initial, $.macro_specifier),
+                alias($._known_parameter_call, $.call_expression)
+              )
+            ),
+            seq(
+              $._parameter_marked_prefix,
+              // Every name before the type is a marker, unlike a name after it, which `_parameter_annotation_marker` ranks low.
+              choice(
+                $._nonconditional_directive,
+                $._parameter_modifier,
+                $.macro_specifier,
+                prec.dynamic(2, alias($._macro_case_macro_specifier, $.macro_specifier)),
+                prec.dynamic(1, alias($._known_parameter_marker, $.macro_specifier)),
+                prec.dynamic(1, alias($._known_parameter_initial, $.macro_specifier))
+              )
+            )
+          ),
+        // A call before the type confirms a type that the file declares.
+        _parameter_called_prefix: ($) =>
+          choice(
+            seq(
+              optional($._parameter_modifiers),
+              choice(
+                alias($._leading_macro_call_expression, $.call_expression),
+                alias($._known_parameter_call, $.call_expression)
+              )
+            ),
+            seq($._parameter_marked_prefix, $._parameter_mark_call),
+            seq(
+              $._parameter_called_prefix,
+              choice($._nonconditional_directive, prec.dynamic(1, $._parameter_mark), $._parameter_modifier)
+            )
+          ),
+        _parameter_typed_prefix: ($) =>
+          choice(
+            seq(optional($._parameter_modifiers), field('type', $._parameter_annotation_type)),
+            seq($._parameter_typed_prefix, repeat($._nonconditional_directive), $._parameter_modifier)
+          ),
+        _parameter_builtin_marked: ($) =>
+          choice(
+            seq($._parameter_builtin_prefix, repeat($._nonconditional_directive), $._parameter_annotation_marker),
+            seq(
+              $._parameter_builtin_marked,
+              repeat($._nonconditional_directive),
+              choice($._parameter_annotation_marker, $._non_macro_declaration_modifiers)
+            )
+          ),
+        _parameter_builtin_prefix: ($) =>
+          choice(
+            seq(optional($._parameter_modifiers), field('type', $._non_identifier_type_specifier)),
+            seq($._parameter_builtin_prefix, repeat($._nonconditional_directive), $._non_macro_declaration_modifiers)
+          ),
         _parameter_post_type_marker: ($) => {
           const marker = $._parameter_annotation_marker;
           const gap = repeat($._nonconditional_directive);
@@ -4670,7 +4708,21 @@ module.exports = Object.assign(
         bit_int_specifier: ($) => seq('_BitInt', '(', $.expression, ')'),
 
         sized_type_specifier: ($) =>
-          sizedTypeSpecifier(choice($.primitive_type, $.bit_int_specifier), $._sized_type_identifier),
+          choice(
+            $._sizing_run,
+            seq($._sizing_run, repeat($._sized_type_gap_item), field('type', $._sized_type_identifier))
+          ),
+        // One left-recursive rule keeps a single state for every order of the words.
+        _sizing_run: ($) => {
+          const word = choice(...SIZED_TYPE_MODIFIERS);
+          const type = field('type', choice($.primitive_type, $.bit_int_specifier));
+          return choice(
+            word,
+            seq(type, repeat($._sized_type_gap_item), word),
+            seq(field('type', $._sized_type_identifier), word),
+            seq($._sizing_run, repeat($._sized_type_gap_item), choice(word, type))
+          );
+        },
 
         // Stay three points below a post-type marker so unsigned long API leaves API outside the type.
         _sized_type_identifier: ($) =>
@@ -4711,11 +4763,11 @@ module.exports = Object.assign(
             optional($.attribute_specifier)
           ),
 
+        _enum_colon: ($) => choice(':', seq($._enum_colon, $.type_qualifier)),
         _enum_underlying_type: ($) =>
           prec.right(
             seq(
-              ':',
-              repeat($.type_qualifier),
+              $._enum_colon,
               field(
                 'underlying_type',
                 choice($.primitive_type, $.sized_type_specifier, $.typeof_specifier, $._type_identifier)
@@ -4902,7 +4954,11 @@ module.exports = Object.assign(
           const gap = repeat(sym('_nonconditional_directive'));
           return choice(
             seq(
-              choice(sym('_parameter_declaration_specifiers'), $._marked_parameter_specifiers),
+              choice(
+                sym('_parameter_declaration_specifiers'),
+                $._marked_parameter_specifiers,
+                $._called_parameter_specifiers
+              ),
               gap,
               field('declarator', choice($._parameter_declarator, $._macro_case_parameter_declarator)),
               repeat(
@@ -4921,10 +4977,7 @@ module.exports = Object.assign(
               )
             ),
             seq(
-              choice(
-                sym('_parameter_declaration_specifiers'),
-                prec.dynamic(-8, $._marked_parameter_abstract_specifiers)
-              ),
+              choice(sym('_parameter_declaration_specifiers'), prec.dynamic(-8, $._marked_parameter_specifiers)),
               gap,
               optional(field('declarator', $._abstract_declarator)),
               repeat(choice(seq($.attribute_specifier, gap), $._abstract_annotation_group)),
@@ -5079,21 +5132,7 @@ module.exports = Object.assign(
             alias($._named_macro_block_statement, $.macro_block_statement)
           ),
 
-        _single_case_statement: ($) =>
-          prec.dynamic(
-            1,
-            prec.right(
-              seq(
-                repeat($.attribute_declaration),
-                choice(
-                  seq('case', field('value', $.expression), optional(seq('...', field('end_value', $.expression)))),
-                  'default'
-                ),
-                ':',
-                optional($._single_case_body)
-              )
-            )
-          ),
+        _single_case_statement: ($) => prec.dynamic(1, prec.right(seq($._case_label, optional($._single_case_body)))),
         _single_case_body: ($) =>
           prec.dynamic(
             1,
@@ -5108,17 +5147,18 @@ module.exports = Object.assign(
 
         _single_attributed_body_statement: ($) => $._single_unattributed_non_case_statement,
 
-        case_statement: ($) =>
+        _case_label: ($) =>
           seq(
             repeat($.attribute_declaration),
             choice(
               seq('case', field('value', $.expression), optional(seq('...', field('end_value', $.expression)))),
               prec.dynamic(2, 'default')
             ),
-            ':',
-            repeat($._case_statement_item),
-            optional(alias($._case_label_tail, $.statement))
+            ':'
           ),
+
+        case_statement: ($) =>
+          seq($._case_label, repeat($._case_statement_item), optional(alias($._case_label_tail, $.statement))),
 
         _case_statement_item: ($) =>
           prec.dynamic(1, choice(alias($._case_body_statement, $.statement), blockDeclaration())),
@@ -6257,86 +6297,6 @@ function identifierExcept(words, first, rest) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_parameter_annotation_marker' | '_nonconditional_directive' | '_non_macro_declaration_modifiers' | '_parameter_annotation_type' | '_parameter_macro_case_type' | '_declaration_modifiers' | 'macro_specifier' | '_known_parameter_initial' | '_leading_macro_call_expression' | '_visible_annotation_call' | '_later_macro_call_expression' | '_known_parameter_call' | '_confirmed_type' | '_confirmed_parameter_macro_case_type' | '_non_identifier_type_specifier' | 'call_expression'>} $
- * @param {boolean} allowCall
- */
-function markedParameterSpecifiers($, allowCall) {
-  const marker = $._parameter_annotation_marker;
-  const gap = repeat($._nonconditional_directive);
-  const group = alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'));
-  const item = choice(marker, $._non_macro_declaration_modifiers, group);
-  const prefix = repeat(seq(choice($._non_macro_declaration_modifiers, group), gap));
-  const call = choice(
-    alias($._later_macro_call_expression, $.call_expression),
-    alias(sym('_known_post_type_call'), $.call_expression)
-  );
-  const callItem = choice(item, call);
-  const first = [$.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)];
-  if (allowCall) first.push(alias($._leading_macro_call_expression, $.call_expression));
-  else first.push(alias($._known_parameter_call, $.call_expression));
-  return choice(
-    seq(
-      prefix,
-      field('type', $._non_identifier_type_specifier),
-      repeat(seq(gap, $._non_macro_declaration_modifiers)),
-      gap,
-      choice(seq(group, repeat(seq(gap, item)), gap, marker), seq(marker, repeat(seq(gap, item)), gap, group)),
-      repeat(seq(gap, item))
-    ),
-    seq(
-      repeat(seq(choice($._declaration_modifiers, group), gap)),
-      choice(
-        alias($._leading_macro_call_expression, $.call_expression),
-        alias($._visible_annotation_call, $.call_expression),
-        seq(
-          choice($.macro_specifier, alias($._known_parameter_initial, $.macro_specifier)),
-          gap,
-          repeat(seq(item, gap)),
-          call
-        )
-      ),
-
-      gap,
-      repeat(seq(callItem, gap)),
-      field(
-        'type',
-        choice(
-          $._non_identifier_type_specifier,
-          prec.dynamic(ANNOTATED_TYPE_PRECEDENCE, choice($._confirmed_type, $._confirmed_parameter_macro_case_type))
-        )
-      ),
-      repeat(seq(gap, choice(item, call)))
-    ),
-    seq(
-      prefix,
-      field('type', choice($._confirmed_type, $._non_identifier_type_specifier)),
-      repeat(seq(gap, item)),
-      gap,
-      call,
-      repeat(seq(gap, choice(item, call)))
-    ),
-    seq(
-      prefix,
-      field('type', $._parameter_annotation_type),
-      repeat(seq(gap, choice($._non_macro_declaration_modifiers, group))),
-      repeat1(seq(gap, marker)),
-      repeat(seq(gap, item))
-    ),
-    prec.dynamic(
-      2,
-      seq(
-        repeat($._declaration_modifiers),
-        choice(...first),
-        gap,
-        repeat(seq(choice(prec.dynamic(1, marker), $._non_macro_declaration_modifiers, group), gap)),
-        field('type', choice($._parameter_macro_case_type, $._parameter_annotation_type)),
-        repeat(seq(gap, item))
-      )
-    )
-  );
-}
-
-/**
  * Build declaration specifiers, optionally retaining real types after a braced group guard.
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_declaration_specifiers' | '_declaration_modifiers' | 'type_specifier' | '_non_macro_declaration_modifiers'>} $
  * @param {boolean} [braced=false] Enable the guard for declaration owners; parameter and annotation readers keep it off.
@@ -6522,7 +6482,7 @@ function abstractPointerDeclaratorRule($, declarator) {
 }
 
 /**
- * @param {Parameters<typeof functionDefinitionRule>[0] & Parameters<typeof functionDefinitionSpecifiers>[0]} $
+ * @param {Parameters<typeof functionDefinitionRule>[0] & Parameters<typeof functionDefinitionSpecifiers>[0] & import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'compound_statement'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} specifiers
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
  */
@@ -6596,47 +6556,12 @@ function functionDefinitionSpecifiers($, ordinary) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier' | '_old_style_declarator' | '_declarator' | 'declaration' | 'compound_statement'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier' | '_old_style_function_rest' | '_function_rest'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} specifiers
  * @param {boolean} oldStyle
  */
 function functionDefinitionRule($, specifiers, oldStyle) {
-  return seq(
-    optional($.ms_call_modifier),
-    specifiers,
-    ...(oldStyle ? [] : [optional($.ms_call_modifier)]),
-    choice(
-      seq(
-        optional(choice(sym('_post_type_function_attribute_start'), sym('_braced_function_attribute_start'))),
-        field('declarator', oldStyle ? $._old_style_declarator : $._declarator)
-      ),
-      ...(oldStyle
-        ? []
-        : [
-            field('declarator', alias(sym('_wrapped_parameter_declarator'), sym('function_declarator'))),
-            field('declarator', alias(sym('_wrapped_parameter_pointer'), sym('pointer_declarator'))),
-            seq(
-              sym('_braced_function_attribute_start'),
-              field('declarator', alias(sym('_braced_macro_declarator'), $._declarator))
-            ),
-          ])
-    ),
-    ...(oldStyle
-      ? [
-          choice(
-            prec.dynamic(4, seq(repeat(sym('_declaration_directive')), sym('_typed_old_style_body'))),
-            seq(
-              repeat1(seq(repeat(sym('_declaration_directive')), $.declaration)),
-              repeat(sym('_declaration_directive')),
-              field('body', $.compound_statement)
-            )
-          ),
-        ]
-      : [
-          repeat(sym('_declaration_directive')),
-          field('body', choice($.compound_statement, alias(sym('_marked_function_body'), $.compound_statement))),
-        ])
-  );
+  return seq(optional($.ms_call_modifier), specifiers, oldStyle ? $._old_style_function_rest : $._function_rest);
 }
 
 /**
@@ -6706,14 +6631,11 @@ function declarationItems(
     seq(sym('_braced_function_attribute_start'), alias(sym('_braced_macro_declarator'), $._declarator)),
     initialized
   );
-  const declaratorItem = seq(field('declarator', item), repeat(declarationDirectiveTail()));
-  const list = bareMarkerInitializer
-    ? seq(
-        field('declarator', initialized),
-        repeat(declarationDirectiveTail()),
-        repeat(seq(',', repeat(choice(sym('_declaration_directive'), sym('attribute_specifier'))), declaratorItem))
-      )
-    : declaratorList(declaratorItem);
+  const list = seq(
+    field('declarator', bareMarkerInitializer ? initialized : item),
+    repeat(declarationDirectiveTail()),
+    optional(sym('_more_declarators'))
+  );
   return { item, list };
 }
 
@@ -6953,30 +6875,6 @@ function parenthesizedTypeSpecifiers() {
   return ['typeof_specifier', 'bit_int_specifier', 'atomic_type_specifier'].map((name) => sym(name));
 }
 
-/**
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} knownType
- * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} [opaqueType]
- * @param {boolean} [allowStorage]
- */
-function sizedTypeSpecifier(knownType, opaqueType, allowStorage = true) {
-  const type = opaqueType === undefined ? knownType : choice(opaqueType, knownType);
-  const gap = allowStorage ? repeat(sym('_sized_type_gap_item')) : repeat(sym('_type_name_gap_item'));
-  const { sizing, suffix, modifier } = sizingWords(gap);
-  const typedTail = seq(gap, field('type', type), suffix);
-  return choice(
-    seq(field('type', knownType), gap, sizing),
-    ...(opaqueType === undefined ? [] : [seq(field('type', opaqueType), modifier, suffix)]),
-    seq(sizing, opaqueType === undefined ? typedTail : optional(typedTail))
-  );
-}
-
-/** @param {import('@willbooster/web-tree-sitter/dsl').Rule} gap */
-function sizingWords(gap) {
-  const modifier = choice(...SIZED_TYPE_MODIFIERS);
-  const suffix = repeat(seq(gap, modifier));
-  return { modifier, suffix, sizing: seq(modifier, suffix) };
-}
-
 /** @param {string} context */
 function conditionalForms(context) {
   return ['preproc_if', 'preproc_ifdef'].map((form) => alias(sym(form + '_in_' + context), sym(form)));
@@ -7019,53 +6917,52 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
   }
 
   return {
-    ['preproc_if' + suffix]: ($) =>
+    // `#if` and `#ifdef`, and `#elif` and `#elifdef`, differ only in their first line.
+    ['_preproc_group' + suffix]: ($) => seq(items($), optional(alternativeBlock()), preprocessor('endif')),
+
+    ['_preproc_branch' + suffix]: ($) =>
+      choice(
+        seq(branch === repeat ? repeat1(content($)) : content($), optional(alternativeBlock())),
+        alternativeBlock()
+      ),
+
+    ['preproc_if' + suffix]: () =>
       prec(
         precedence,
         seq(
           opener('if'),
           field('condition', sym('_preproc_expression')),
           alias(token(/\r\n?|\n\r?/), '\n'),
-          items($),
-          optional(alternativeBlock()),
-          preprocessor('endif')
+          sym('_preproc_group' + suffix)
         )
       ),
 
-    ['preproc_ifdef' + suffix]: ($) =>
+    ['preproc_ifdef' + suffix]: () =>
       prec(
         precedence,
-        seq(
-          choice(opener('ifdef'), opener('ifndef')),
-          field('name', sym('identifier')),
-          items($),
-          optional(alternativeBlock()),
-          preprocessor('endif')
-        )
+        seq(choice(opener('ifdef'), opener('ifndef')), field('name', sym('identifier')), sym('_preproc_group' + suffix))
       ),
 
     ['preproc_else' + suffix]: ($) => prec(precedence, seq(preprocessor('else'), items($))),
 
-    ['preproc_elif' + suffix]: ($) =>
+    ['preproc_elif' + suffix]: () =>
       prec(
         precedence,
         seq(
           preprocessor('elif'),
           field('condition', sym('_preproc_expression')),
           alias(token(/\r\n?|\n\r?/), '\n'),
-          items($),
-          optional(alternativeBlock())
+          optional(sym('_preproc_branch' + suffix))
         )
       ),
 
-    ['preproc_elifdef' + suffix]: ($) =>
+    ['preproc_elifdef' + suffix]: () =>
       prec(
         precedence,
         seq(
           choice(preprocessor('elifdef'), preprocessor('elifndef')),
           field('name', sym('identifier')),
-          items($),
-          optional(alternativeBlock())
+          optional(sym('_preproc_branch' + suffix))
         )
       ),
   };

@@ -286,8 +286,6 @@ examples/zlib/gzwrite.c
 examples/zlib/infback.c
 examples/zlib/inffast.c
 examples/zlib/inflate.c
-examples/zlib/test/example.c
-examples/zlib/test/infcover.c
 examples/zlib/test/minigzip.c
 examples/zlib/uncompr.c
 examples/zlib/zutil.c
