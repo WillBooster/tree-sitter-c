@@ -1,6 +1,7 @@
 #ifndef TREE_SITTER_C_TRAILING_ANNOTATION_H_
 #define TREE_SITTER_C_TRAILING_ANNOTATION_H_
 
+#include "blockMarker.h"
 #include "functionSuffix.h"
 
 typedef enum {
@@ -40,6 +41,7 @@ typedef struct {
     MarkedPointers pointers;
     TrailingAnnotations trailing;
     FunctionSuffix suffix;
+    BlockMarkers blocks;
 } Annotations;
 
 static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t position, const char *word, unsigned categories);
@@ -58,11 +60,13 @@ static void annotation_name(Annotations *annotations, uint32_t position, const c
     marked_pointer_name(&annotations->pointers, position, word, categories);
     trailing_annotation_name(&annotations->trailing, position, word, categories);
     function_suffix_name(&annotations->suffix, position, word, categories);
+    if (annotations->trailing.line_start) block_marker_word(&annotations->blocks, position, word);
 }
 
 // `newline` tells whether a line starts here, and `code` whether the token is outside directives.
 static void annotation_token(Annotations *annotations, int32_t c, bool newline, bool code, bool identifier) {
     annotations->trailing.line_start = newline;
+    block_marker_token(&annotations->blocks, newline);
     if (newline && annotations->trailing.state == TRAILING_BRACE) annotations->trailing.state = TRAILING_NONE;
     if (!code) annotation_run_drop(&annotations->pointers.run);  // A marker is adjacent to its star, without a directive between.
     if (!code || identifier || c == '\\') return;  // A backslash that continues a line joins tokens.

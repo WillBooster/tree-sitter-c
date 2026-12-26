@@ -633,6 +633,23 @@
         "name": "identifier"
       }
     },
+    "_block_marker": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_block_marker_start"
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        }
+      ]
+    },
     "_header_marker_else": {
       "type": "SEQ",
       "members": [
@@ -6802,6 +6819,15 @@
           ]
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_block_marker"
+          },
+          "named": true,
+          "value": "macro_specifier"
+        },
+        {
           "type": "SYMBOL",
           "name": "_header_annotations"
         },
@@ -7712,6 +7738,15 @@
                   "name": "_empty_declaration"
                 }
               ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_block_marker"
+              },
+              "named": true,
+              "value": "macro_specifier"
             },
             {
               "type": "SYMBOL",
@@ -59326,6 +59361,10 @@
     },
     {
       "type": "SYMBOL",
+      "name": "_block_marker_start"
+    },
+    {
+      "type": "SYMBOL",
       "name": "_old_style_declarations_start"
     },
     {
@@ -59855,6 +59894,7 @@
     ]
   },
   "mergeable_externals": [
+    "_block_marker_start",
     "_alternative_else_start",
     "_preproc_undef",
     "_preproc_if",

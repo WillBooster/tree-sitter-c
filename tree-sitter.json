@@ -27,7 +27,8 @@
         "src/macroLines.h",
         "src/markedPointer.h",
         "src/trailingAnnotation.h",
-        "src/functionSuffix.h"
+        "src/functionSuffix.h",
+        "src/blockMarker.h"
       ]
     }
   ],
