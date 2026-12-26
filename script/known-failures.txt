@@ -142,7 +142,6 @@ examples/linux/mm/memremap.c
 examples/linux/mm/shrinker.c
 examples/linux/mm/slab.h
 examples/linux/mm/slub.c
-examples/linux/mm/sparse-vmemmap.c
 examples/linux/mm/vmalloc.c
 examples/linux/mm/vmstat.c
 examples/mingw-w64/mingw-w64-headers/include/clusapi.h
@@ -181,15 +180,12 @@ examples/windows-driver-samples/serial/serenum/pnp.c
 examples/windows-driver-samples/usb/usbview/codeanalysis.h
 examples/windows-driver-samples/usb/usbview/uvcview.c
 examples/windows-driver-samples/usb/usbview/vndrlist.h
-examples/zephyr/drivers/gpio/gpio_mcp23xxx.c
-examples/zephyr/drivers/gpio/gpio_mmio32.c
 examples/zephyr/drivers/gpio/gpio_nrfx.c
 examples/zephyr/drivers/gpio/gpio_pca_series.c
 examples/zephyr/drivers/gpio/gpio_renesas_rz.c
 examples/zephyr/drivers/gpio/gpio_renesas_rza2m.c
 examples/zephyr/drivers/gpio/gpio_rzt2m.c
 examples/zephyr/drivers/gpio/gpio_sf32lb.c
-examples/zephyr/drivers/gpio/gpio_stm32.c
 examples/zephyr/drivers/serial/uart_emul.c
 examples/zephyr/drivers/serial/uart_hostlink.c
 examples/zephyr/drivers/serial/uart_native_pty.c

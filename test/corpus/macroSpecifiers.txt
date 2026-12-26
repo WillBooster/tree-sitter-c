@@ -2419,6 +2419,159 @@ int last;
     declarator: (identifier)))
 
 ================================================================================
+Objects that macros declare
+================================================================================
+
+DEFINE_TABLE(primes, 3) = { 2, 3, 5 };
+DECLARE_ALIGNED(16, const short, weights)[2][4] = { { 1 }, { 2 } };
+static DECLARE_ALIGNED(16, float, window)[WINDOW_SIZE];
+RingEncodingDefine(ascii, ASCII) = {
+  .name = "ascii",
+};
+EVENT_FIELDS(start) = {
+  FIELD(start, time),
+} EVENT_FIELDS_END(start)
+
+struct filter {
+  DECLARE_ALIGNED(16, short, block)[2][64];
+  int used;
+};
+
+void reset(void) {
+  DECLARE_BITMAP(map, 8) = { 0 };
+  foo_t (item) = { 1 };
+  REGISTER(map)[1] = 0;
+  REGISTER(item) = 1;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    declarator: (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (number_literal)))
+    value: (initializer_list
+      (number_literal)
+      (number_literal)
+      (number_literal)))
+  (declaration
+    declarator: (array_declarator
+      declarator: (array_declarator
+        declarator: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (number_literal)
+            (type_descriptor
+              (type_qualifier)
+              type: (sized_type_specifier))
+            (identifier)))
+        size: (number_literal))
+      size: (number_literal))
+    value: (initializer_list
+      (initializer_list
+        (number_literal))
+      (initializer_list
+        (number_literal))))
+  (declaration
+    (storage_class_specifier)
+    declarator: (array_declarator
+      declarator: (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (number_literal)
+          (type_descriptor
+            type: (primitive_type))
+          (identifier)))
+      size: (identifier)))
+  (declaration
+    declarator: (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier)))
+    value: (initializer_list
+      (initializer_pair
+        designator: (field_designator
+          (field_identifier))
+        value: (string_literal
+          (string_content)))))
+  (declaration
+    declarator: (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier)))
+    value: (initializer_list
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)
+          (identifier))))
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier))))
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (field_declaration
+        declarator: (array_declarator
+          declarator: (array_declarator
+            declarator: (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (number_literal)
+                (type_descriptor
+                  type: (sized_type_specifier))
+                (identifier)))
+            size: (number_literal))
+          size: (number_literal)))
+      (field_declaration
+        type: (primitive_type)
+        declarator: (field_identifier))))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (declaration
+        declarator: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (number_literal)))
+        value: (initializer_list
+          (number_literal)))
+      (declaration
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (parenthesized_declarator
+            declarator: (identifier))
+          value: (initializer_list
+            (number_literal))))
+      (expression_statement
+        (assignment_expression
+          left: (subscript_expression
+            argument: (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)))
+            index: (number_literal))
+          right: (number_literal)))
+      (expression_statement
+        (assignment_expression
+          left: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          right: (number_literal))))))
+
+================================================================================
 Macro types with several arguments
 ================================================================================
 
