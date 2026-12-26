@@ -74,18 +74,18 @@
     "@vitest/browser-playwright": "5.1.2",
     "@willbooster/oxlint-config": "1.4.9",
     "@willbooster/wb": "24.6.0",
-    "@willbooster/web-tree-sitter": "55.0.0",
+    "@willbooster/web-tree-sitter": "56.0.0",
     "lefthook": "2.3.2",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.1.2000",
     "playwright": "1.66.0",
     "semantic-release": "26.0.3",
-    "toml-eslint-parser": "0.10.0",
+    "toml-eslint-parser": "1.0.3",
     "vitest": "5.1.2",
     "wrangler": "4.156.0"
   },
   "peerDependencies": {
-    "@willbooster/web-tree-sitter": "^34.1.0 || ^38.0.0 || ^52.0.2 || ^55.0.0"
+    "@willbooster/web-tree-sitter": "^56.0.0"
   },
   "peerDependenciesMeta": {
     "@willbooster/web-tree-sitter": {
