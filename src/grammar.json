@@ -6365,31 +6365,17 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "STRING",
-                  "value": "_Generic"
-                },
-                "named": true,
-                "value": "identifier"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_header_token_group"
-                },
-                "named": true,
-                "value": "argument_list"
-              }
-            ]
-          },
-          {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "STRING",
-                  "value": "sizeof"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "sizeof"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "_Generic"
+                    }
+                  ]
                 },
                 "named": true,
                 "value": "identifier"
@@ -6487,22 +6473,26 @@
             }
           },
           {
-            "type": "ALIAS",
+            "type": "PREC",
+            "value": -1,
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "sizeof"
-                },
-                {
-                  "type": "STRING",
-                  "value": "_Generic"
-                }
-              ]
-            },
-            "named": true,
-            "value": "identifier"
+              "type": "ALIAS",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "sizeof"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "_Generic"
+                  }
+                ]
+              },
+              "named": true,
+              "value": "identifier"
+            }
           },
           {
             "type": "PREC_DYNAMIC",
