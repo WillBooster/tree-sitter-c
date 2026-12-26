@@ -179,6 +179,15 @@ test.each([
   expectAverageCpuTimeLinear(source(200), source(2000));
 });
 
+test.each(['#if X\n || b\n#endif', '#if 0\n/* b */\n#endif', '#if X\n#else\n#endif', '#if X\n#if Y\n#endif\n#endif'])(
+  'keeps conditional groups after list elements approximately linear: %j',
+  { timeout: 60_000 },
+  (group) => {
+    const source = (count: number): string => `int values[] = {\n${`a\n${group}\n,\n`.repeat(count)}};\n`;
+    expectAverageCpuTimeLinear(source(200), source(2000));
+  }
+);
+
 function attributedSwitchSource(count: number): string {
   return `void f(int x){switch(x){${Array.from({ length: count }, (_, index) => `case ${index}: [[a]] x++; break;`).join('')}}}`;
 }
