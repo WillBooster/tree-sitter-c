@@ -561,6 +561,10 @@
           "named": true
         },
         {
+          "type": "ms_based_modifier",
+          "named": true
+        },
+        {
           "type": "ms_call_modifier",
           "named": true
         },
@@ -4471,20 +4475,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -4515,20 +4505,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -5256,20 +5232,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -5786,20 +5748,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -5815,19 +5763,11 @@
           "named": true
         },
         {
-          "type": "comment",
-          "named": true
-        },
-        {
           "type": "identifier",
           "named": true
         },
         {
           "type": "number_literal",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
           "named": true
         },
         {

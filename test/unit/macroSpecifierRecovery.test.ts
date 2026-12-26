@@ -1909,7 +1909,7 @@ test('keeps guarded annotations on unnamed parameters', async () => {
           const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
           expect(parameter?.childForFieldName('type')?.text).toBe(type);
           const declarator = parameter?.childForFieldName('declarator');
-          // Either name can be the type in `WORD OPT *`, and `OUT` can follow the type or start the pointer in `int OUT OPT *`.
+          // `OUT` can belong to the parameter or to its pointer in `int OUT OPT *`.
           if (type !== 'WORD' && tail === ' *') expect(declarator?.text).toMatch(/^(?:OUT )?OPT \*$/);
           else expect(declarator?.text).toBe(tail.trim() || undefined);
           if (declarator) expect(declarator.type.startsWith('abstract_')).toBe(true);
@@ -2680,6 +2680,26 @@ test.each([
       } finally {
         tree.delete();
       }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
+test('keeps a macro row at the end of a conditional group from swallowing the following declaration', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  try {
+    const tree = parser.parse('#define D(n) int x\nD(a);\n#ifdef B\nint y;\nROWS\n#endif\nint following;\n');
+    if (!tree) throw new Error('Parsing returned no tree.');
+    try {
+      const { type, namedChildren } = tree.rootNode;
+      expect(type).toBe('translation_unit');
+      expect(namedChildren.map((node) => node.type)).toContain('preproc_ifdef');
+      expect(namedChildren.at(-1)?.type).toBe('declaration');
+      expect(namedChildren.at(-1)?.text).toBe('int following;');
+    } finally {
+      tree.delete();
     }
   } finally {
     parser.delete();
