@@ -401,6 +401,12 @@ CPU_START_BLOCK
 NTAPI
 find_cpu (int id);
 
+UNIT_START_TEST
+    (push_twice)
+{
+  run();
+}
+
 #endif
 
 --------------------------------------------------------------------------------
@@ -469,4 +475,14 @@ find_cpu (int id);
         parameters: (parameter_list
           (parameter_declaration
             type: (primitive_type)
-            declarator: (identifier)))))))
+            declarator: (identifier)))))
+    (function_definition
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (identifier)))
+      body: (compound_statement
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list)))))))

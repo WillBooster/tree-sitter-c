@@ -31,6 +31,7 @@ static void block_marker_newline(BlockMarkers *markers) {
 }
 
 // The macro is a type if a declarator follows, as in `CPU_START_BLOCK\nNTAPI\nfind(void) {}`.
+// Its arguments can start on the next line, as in `UNIT_START_TEST\n    (push_twice) {}`.
 static void block_marker_token(BlockMarkers *markers, int32_t c, bool newline, bool identifier) {
     switch (markers->state) {
         case BLOCK_MARKER_NONE: return;
@@ -45,7 +46,7 @@ static void block_marker_token(BlockMarkers *markers, int32_t c, bool newline, b
         case BLOCK_MARKER_LINE:
         case BLOCK_MARKER_ANNOTATION: break;
     }
-    if (!identifier) block_marker_end(markers, c != '*');
+    if (!identifier) block_marker_end(markers, c != '*' && c != '(');
 }
 
 static void block_marker_end(BlockMarkers *markers, bool marker) {
