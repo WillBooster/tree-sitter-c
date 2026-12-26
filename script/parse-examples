@@ -167,6 +167,12 @@ clone netdata https://github.com/netdata/netdata 4ca8ebf9c40a2e36b42b0255269a2a9
 pids+=($!)
 clone calibre https://github.com/kovidgoyal/calibre 31afb37374a44b99fa5a7c6325326f7da3a5ac14 '/src/calibre/utils/ffmpeg.c' & # GPL-3.0
 pids+=($!)
+clone ffmpeg https://github.com/FFmpeg/FFmpeg 9047fa1b084f76b1b4d065af2d743df1b40dfb56 '/libavcodec/h264pred_template.c' & # LGPL-2.1-or-later
+pids+=($!)
+clone emacs https://github.com/emacs-mirror/emacs bc399cbc242a27bcae2de05814373c9283e04176 '/src/module-env-25.h' & # GPL-3.0-or-later
+pids+=($!)
+clone llvm https://github.com/llvm/llvm-project 9b8fbbe26435fbbd14109ad848db29c56b2e97c7 '/compiler-rt/lib/profile/InstrProfilingFile.c' & # Apache-2.0 WITH LLVM-exception
+pids+=($!)
 for pid in "${pids[@]}"; do
   wait "$pid"
 done

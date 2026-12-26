@@ -369,6 +369,16 @@ module.exports = Object.assign(
 
       conflicts: () => [
         [
+          sym('_literal_attribute_name'),
+          sym('_header_macro_name'),
+          sym('type_specifier'),
+          sym('expression'),
+          sym('_typed_initialized_macro_call'),
+          sym('_empty_type_macro'),
+          sym('_macro_type_name'),
+        ],
+        [sym('_known_table_group'), sym('expression_statement')],
+        [
           sym('_parameter_annotation_type'),
           sym('_known_parameter_initial'),
           sym('_parameter_post_type_marker'),
@@ -2280,6 +2290,10 @@ module.exports = Object.assign(
         sym('_member_macro_start'),
       ],
 
+      // A merged state accepts the tokens of all its parts, and merging changes which reading wins a tie of the grammar.
+      // No check proves an entry safe: compare the trees of real code before adding one. These, for example, change
+      // correct trees: `_specifier_annotation_start`, `_trailing_annotation_start` and `_wrapped_name`. `_marked_pointer_start`
+      // makes a conditional group that has an error swallow the rest of mingw-w64's `winnt.h`.
       mergeableExternals: () => [
         sym('_conditional_string_start'),
         sym('_operand_group_start'),
@@ -2298,8 +2312,29 @@ module.exports = Object.assign(
         sym('_guarded_else_if'),
         sym('_guarded_else_ifdef'),
         sym('_guarded_else_ifndef'),
-        sym('_specifier_annotation_start'),
         sym('_table_row_name'),
+        sym('pragma_operator'),
+        sym('_conditional_marker_ifdef'),
+        sym('_conditional_marker_ifndef'),
+        sym('_leading_conditional_marker_ifdef'),
+        sym('_leading_conditional_marker_ifndef'),
+        sym('_braced_macro_type_start'),
+        sym('_line_marker_block_start'),
+        sym('_header_marker_line'),
+        sym('_table_rows_context'),
+        sym('conditional_body_open'),
+        sym('_macro_words_open'),
+        sym('_word_macro_context'),
+        sym('_value_group_open'),
+        sym('_grouped_call_name'),
+        sym('_parameter_wrapper_name'),
+        sym('_guarded_arm_end'),
+        sym('_member_macro_start'),
+        sym('_word_type_name'),
+        sym('_braced_signatures_start'),
+        sym('_conditional_body_start'),
+        sym('_preproc_define'),
+        sym('_preproc_include'),
       ],
 
       extras: ($) => [
@@ -2543,18 +2578,31 @@ module.exports = Object.assign(
         // Without a group, `F() A int x;` would lose `A` to the table, and without a marker, nothing tells a group of a table
         // from a group of declarations.
         _known_table_group: ($) => {
-          const call = alias($._visible_table_call, $.header_macro_invocation);
           const marker = prec.dynamic(8, alias($._table_marker_name, $.macro_specifier));
-          const item = choice(call, $._nonconditional_directive, ordinaryHeaderItem($, $.expression_statement));
+          const call = alias($._visible_table_call, $.header_macro_invocation);
+          const gap = $._nonconditional_directive;
+          const ordinary = ordinaryHeaderItem($, $.expression_statement);
+          const prefixOrdinary = ordinaryHeaderItem(
+            $,
+            alias(seq(choice($.expression, $.comma_expression), ';'), $.expression_statement)
+          );
+          const item = choice(marker, call, gap, ordinary);
           const group = choice(...conditionalForms('table'));
           return prec.dynamic(
             -2,
             seq(
-              call,
-              optional(alias(token(/\r\n?|\n\r?/), '\n')),
-              repeat(item),
-              choice(seq(marker, repeat(choice(item, marker)), group), seq(group, repeat(choice(item, group)), marker)),
-              repeat(choice(item, marker, group))
+              seq(call, optional(alias(token(/\r\n?|\n\r?/), '\n')), repeat(gap)),
+              choice(
+                seq(repeat(choice(call, gap, ordinary)), marker, repeat(item), group),
+                seq(
+                  repeat(choice(call, gap, prefixOrdinary)),
+                  group,
+                  repeat(choice(call, gap, ordinary, group)),
+                  marker,
+                  repeat(seq(repeat(choice(gap, ordinary, group)), choice(marker, call)))
+                )
+              ),
+              repeat(seq(repeat(item), group))
             )
           );
         },
@@ -5401,7 +5449,11 @@ module.exports = Object.assign(
               PREC.SIZEOF,
               seq(
                 'sizeof',
-                choice(field('value', prec.dynamic(3, $.expression)), seq('(', field('type', $.type_descriptor), ')'))
+                // C allows no cast here without parentheses: `sizeof (a) - 1` subtracts from the size.
+                choice(
+                  field('value', choice(prec.dynamic(3, $.expression), prec.dynamic(-3, $.cast_expression))),
+                  seq('(', field('type', $.type_descriptor), ')')
+                )
               )
             )
           ),
