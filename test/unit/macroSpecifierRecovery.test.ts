@@ -1909,7 +1909,7 @@ test('keeps guarded annotations on unnamed parameters', async () => {
           const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0];
           expect(parameter?.childForFieldName('type')?.text).toBe(type);
           const declarator = parameter?.childForFieldName('declarator');
-          // Either name can be the type in `WORD OPT *`, and `OUT` can precede the type or the pointer in `int OUT OPT *`.
+          // Either name can be the type in `WORD OPT *`, and `OUT` can follow the type or start the pointer in `int OUT OPT *`.
           if (type !== 'WORD' && tail === ' *') expect(declarator?.text).toMatch(/^(?:OUT )?OPT \*$/);
           else expect(declarator?.text).toBe(tail.trim() || undefined);
           if (declarator) expect(declarator.type.startsWith('abstract_')).toBe(true);
