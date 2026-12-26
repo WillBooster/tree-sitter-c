@@ -35,9 +35,10 @@ typedef struct {
     bool layout;      // Whether an annotation before a tag is about the layout of the type.
     bool unnamed;     // Whether at most one name follows the parenthesis of a cast, as in `(u64 __force)value`.
     SpecifierArgument argument;
-    // Whether the last arguments start with an operator, as in `_Acquires_(*port)` and `_In_range_(==, size)`. In a
-    // parameter, other SAL annotations are calls to the grammar, which also occur in the arguments of macros.
-    bool operator;
+    // Whether the grammar misreads the last annotation of a parameter without a mark: as the declared name if its
+    // arguments start with an operator, as in `_In_range_(==, size)`, and as the type if it has none but follows some,
+    // as in `_In_reads_(n) _Post_z_ LPWSTR s`. Others stay calls, which also occur in the arguments of macros.
+    bool misread;
     bool names;  // Whether the last arguments are only names, as the parameters in `int __exit(status) int status; { }`.
     // One more than the known annotations since a `}`. Two of them follow the members of a type, as in
     // `struct { int a; } __packed __aligned(4);`, while a single one can be a call after a block.
@@ -67,6 +68,7 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
     if (specifiers->state == SPECIFIER_SAL && (known || sal || !categories)) {
         if (known || sal) annotation_run_add(&specifiers->run, position, true);
         else specifiers->state = SPECIFIER_SAL_NAME;
+        specifiers->misread |= (known || sal) && specifiers->call;
         return;
     }
     specifier_annotation_parameter_type(specifiers);
@@ -152,7 +154,7 @@ static bool specifier_annotation_attribute(const char *word) {
 
 // A word after the SAL annotations of a parameter, or after the name that follows them, shows that a type follows them.
 static void specifier_annotation_parameter_type(SpecifierAnnotations *specifiers) {
-    if (!specifiers->parameter || !specifiers->operator) return;
+    if (!specifiers->parameter || !specifiers->misread) return;
     if (specifiers->state != SPECIFIER_SAL && specifiers->state != SPECIFIER_SAL_NAME) return;
     annotation_run_confirm(&specifiers->run);
     specifiers->typed = true;
@@ -196,9 +198,9 @@ static void specifier_annotation_punctuation(SpecifierAnnotations *specifiers, i
         specifiers->depth = 1;
         specifiers->argument = SPECIFIER_ARGUMENT_OPEN;
         specifiers->names = true;
-        specifiers->operator = false;
+        specifiers->misread = false;
     } else if (specifiers->state == SPECIFIER_ARGUMENTS && c != ';' && c != '{') {
-        specifiers->operator |= argument == SPECIFIER_ARGUMENT_OPEN && (c == '*' || c == '=' || c == '<' || c == '>');
+        specifiers->misread |= argument == SPECIFIER_ARGUMENT_OPEN && (c == '*' || c == '=' || c == '<' || c == '>');
         specifiers->names &= c == ',' || c == ')';
         if (c == '(') specifiers->depth++;
         if (c == ')' && !--specifiers->depth) specifier_annotation_close(specifiers, argument);
@@ -220,7 +222,7 @@ static void specifier_annotation_end(SpecifierAnnotations *specifiers, int32_t c
     annotation_run_drop(&specifiers->run);
     specifiers->state = SPECIFIER_NONE;
     specifiers->unnamed = c == '(' && !specifiers->typed;  // `f(bool __unused)` names its parameter.
-    specifiers->typed = specifiers->builtin = specifiers->call = specifiers->operator = false;
+    specifiers->typed = specifiers->builtin = specifiers->call = specifiers->misread = false;
     specifiers->definition &= c != ';' && c != '{';
     specifiers->parameter = c == '(' || c == ',';
     specifiers->closing = c == '}';
@@ -230,7 +232,7 @@ static void specifier_annotation_end(SpecifierAnnotations *specifiers, int32_t c
 static bool specifier_annotation_confirmed_at(const SpecifierAnnotations *specifiers, int32_t c) {
     switch (specifiers->state) {
         case SPECIFIER_SAL_NAME:
-            return c == '(' || (c == '*' && specifiers->parameter && specifiers->operator);
+            return c == '(' || (c == '*' && specifiers->parameter && specifiers->misread);
         case SPECIFIER_LEADING_NAME:
             // `__used ALIAS(f, g);` has no type, so the annotation takes its place. `(WINAPI F)` in
             // `typedef VOID (WINAPI F)(VOID *p);` holds a declared name instead of a type.

@@ -122,7 +122,7 @@ pids+=($!)
 clone windows-driver-samples https://github.com/microsoft/Windows-driver-samples bc620750290b6bd463a8168ade5e54255ab9cac7 \
   '/filesys/miniFilter/cancelSafe/cancelSafe.c' '/filesys/miniFilter/cdo/CdoOperations.c' \
   '/filesys/miniFilter/ctx/CtxProc.h' '/general/**/*.[ch]' '/network/wsk/echosrv/wsksmple.c' \
-  '/serial/**/*.[ch]' '/usb/**/*.[ch]' \
+  '/serial/**/*.[ch]' '/storage/miniports/storahci/src/common.h' '/usb/**/*.[ch]' \
   '!/general/DCHU/*/osrfx2_DCHU_usersvc/**' '!/general/DCHU/*/osrfx2_DCHU_componentsoftware/**' '!/general/PLX9x5x/test/**' \
   '!/general/SimpleMediaSource/MediaSource/**' '!/general/echo/*/exe/**' '!/general/obcallback/control/**' \
   '!/general/toaster/toastDrv/exe/wmi/**' '!/general/tracing/SystemTraceControl/**' '!/usb/UcmCxUcsi/**' \
