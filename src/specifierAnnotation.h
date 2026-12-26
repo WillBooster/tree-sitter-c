@@ -128,7 +128,7 @@ static bool specifier_annotation_first(SpecifierAnnotations *specifiers, const c
     bool type = categories & (WORD_TYPE | WORD_TAGGED_TYPE);
     // `g_autofree const char *s`
     if (specifiers->state == SPECIFIER_FIRST_NAME && !type && categories & WORD_TYPE_QUALIFIER) return true;
-    if (specifiers->state == SPECIFIER_FIRST_NAME && !categories && !specifier_annotation(word) && !sal_annotation(word)) {
+    if (specifiers->state == SPECIFIER_FIRST_NAME && !categories && !specifier_annotation(word) && !sal_annotation(word) && !memory_space(word)) {
         specifiers->state = SPECIFIER_SECOND_NAME;
         return true;
     }

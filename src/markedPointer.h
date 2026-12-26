@@ -7,6 +7,7 @@
 // The previous token, as far as it decides whether the next name can mark a pointer.
 typedef enum {
     MARKER_NONE,
+    MARKER_NAME,   // After a name that can be a type.
     MARKER_OPEN,   // After `(`, where a declarator can start, as in `T (CALLBACK *f)(int)`.
     MARKER_TAG,    // After `struct`, `union` or `enum`.
     MARKER_TYPED,  // After a type that is certain: a type keyword, a tag name or a `*`.
@@ -25,6 +26,7 @@ typedef struct {
 } MarkedPointers;
 
 static bool marker_calling_convention(unsigned categories);
+static bool memory_space(const char *word);
 static bool marker_annotation(const char *word);
 static bool marker_spelling(const char *word);
 static void annotation_run_add(AnnotationRun *run, uint32_t position, bool annotation);
@@ -40,15 +42,23 @@ static void marked_pointer_name(MarkedPointers *markers, uint32_t position, cons
     else if (categories && before == MARKER_OPEN && !marker_calling_convention(categories)) markers->state = MARKER_NONE;  // `BYTE` in `f(const BYTE *p)` is the type.
     if (categories & (WORD_TAGGED_TYPE | WORD_TYPE)) annotation_run_drop(&markers->run);  // A marker follows the type.
     if (categories) return;
-    bool marker = before != MARKER_TAG && (marker_annotation(word) || (before != MARKER_NONE && marker_spelling(word)));
+    bool certain = before == MARKER_OPEN || before == MARKER_TYPED;
+    bool marker = before != MARKER_TAG &&
+        (marker_annotation(word) || (certain && marker_spelling(word)) || ((before == MARKER_NAME || before == MARKER_TYPED) && memory_space(word)));
     if (before == MARKER_TAG) markers->state = MARKER_TYPED;
-    else if (!marker || before == MARKER_OPEN) markers->state = MARKER_NONE;
+    else if (!marker || before == MARKER_OPEN) markers->state = MARKER_NAME;
     annotation_run_add(&markers->run, position, marker);
 }
 
 // `__stdcall` and the like, which a type never follows. `__attribute__` and `alignas` share the category, but take arguments.
 static bool marker_calling_convention(unsigned categories) {
     return (categories & (WORD_DECLARATION_MODIFIER | WORD_TYPE_QUALIFIER)) == WORD_DECLARATION_MODIFIER;
+}
+
+// Keywords of compilers for small processors, and ordinary names elsewhere.
+static bool memory_space(const char *word) {
+    static const char *const spaces[] = {"far", "huge", "idata", "near", "pdata", "xdata"};
+    return function_macro_word_in(word, spaces, sizeof spaces / sizeof *spaces);
 }
 
 // Words that never name a type.
@@ -76,8 +86,7 @@ static bool marker_annotation(const char *word) {
         "__refconst", "__refdata", "__ro_after_init", "__rodata_dummy", "__rte_guarded_var", "__rte_packed_end",
         "__rte_unused", "__sched", "__sdt_used", "__section", "__secure_data", "__tag1", "__tag2",
         "__tracepoint_string", "__tracer_data", "__uninitialized", "__unused", "__usbdebug_used", "__used", "__user",
-        "__visible", "__weak", "_packed_", "_unused_", "far", "huge", "idata", "near",
-        "notrace", "pdata", "pg_attribute_unused", "pg_node_attr", "xdata",
+        "__visible", "__weak", "_packed_", "_unused_", "notrace", "pg_attribute_unused", "pg_node_attr",
     };
     return function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
 }

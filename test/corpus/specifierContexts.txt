@@ -461,6 +461,9 @@ _alias_(run) main;
 
 struct _entry_ const *entry;
 
+const far limits[] = { 1 };
+void (*set_range)(float far, char near *name);
+
 static fast_call int read_name(struct stream *stream) {
   _cleanup_free_ const char *name = NULL;
   _cleanup_(stream_close) struct stream *copy = open_copy(stream);
@@ -528,6 +531,30 @@ _alias_(run) init;
     (type_qualifier)
     declarator: (pointer_declarator
       declarator: (identifier)))
+  (declaration
+    (type_qualifier)
+    type: (type_identifier)
+    declarator: (init_declarator
+      declarator: (array_declarator
+        declarator: (identifier))
+      value: (initializer_list
+        (number_literal))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (parenthesized_declarator
+        declarator: (pointer_declarator
+          declarator: (identifier)))
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier))
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (pointer_declarator
+            (macro_specifier
+              name: (identifier))
+            declarator: (identifier))))))
   (function_definition
     (storage_class_specifier)
     (macro_specifier
