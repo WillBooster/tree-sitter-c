@@ -165,15 +165,11 @@ examples/reactos/base/services/nfsd/pnfs_io.c
 examples/reactos/base/services/nfsd/util.h
 examples/ruby/gc/default/default.c
 examples/ruby/strftime.c
-examples/rvvm/src/gui/x11_window.c
 examples/valkey/src/allocator_defrag.c
 examples/valkey/src/config.c
 examples/valkey/src/valkey-benchmark.c
 examples/valkey/src/valkey-cli.c
 examples/valkey/src/zmalloc.c
-examples/windows-driver-samples/general/SimpleMediaSource/SimpleMediaSourceDriver/Device.h
-examples/windows-driver-samples/general/SimpleMediaSource/SimpleMediaSourceDriver/Driver.h
-examples/windows-driver-samples/general/SimpleMediaSource/SimpleMediaSourceDriver/Queue.h
 examples/windows-driver-samples/general/cancel/startio/cancel.c
 examples/windows-driver-samples/general/cancel/startio/cancel.h
 examples/windows-driver-samples/general/cancel/sys/cancel.c

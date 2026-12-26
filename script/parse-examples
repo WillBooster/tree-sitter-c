@@ -189,6 +189,10 @@ clone flatpak https://github.com/flatpak/flatpak 7f83d9ed987b3bc00aeff005cca4ff7
 pids+=($!)
 clone ffmpeg https://github.com/FFmpeg/FFmpeg 9047fa1b084f76b1b4d065af2d743df1b40dfb56 '/libavcodec/h264pred_template.c' & # LGPL-2.1-or-later
 pids+=($!)
+clone libernt https://github.com/LiberNT/LiberNT c02651ff486108f6e904000c1ddaecba850dc7f2 '/ntos/ex/expushauto.c' '/ntos/ex/expushcache.c' & # GPL-3.0
+pids+=($!)
+clone systeminformer https://github.com/winsiderss/systeminformer 0a57c888923fabcd6d990075919c0e68fe1fadc6 '/phlib/include/phbasesup.h' & # MIT
+pids+=($!)
 clone emacs https://github.com/emacs-mirror/emacs bc399cbc242a27bcae2de05814373c9283e04176 '/src/module-env-25.h' & # GPL-3.0-or-later
 pids+=($!)
 clone llvm https://github.com/llvm/llvm-project 9b8fbbe26435fbbd14109ad848db29c56b2e97c7 '/compiler-rt/lib/profile/InstrProfilingFile.c' & # Apache-2.0 WITH LLVM-exception
