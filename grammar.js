@@ -368,6 +368,7 @@ module.exports = Object.assign(
       },
 
       conflicts: () => [
+        [sym('_header_token_group'), sym('_operator_argument')],
         [sym('preproc_if_in_typedef'), sym('_parameter_if')],
         [sym('preproc_ifdef_in_typedef'), sym('_parameter_if')],
         [sym('_parameter_declaration_specifiers'), sym('_parameter_post_type_marker'), sym('type_descriptor')],
@@ -2419,6 +2420,7 @@ module.exports = Object.assign(
         sym('_specifier_annotation_start'),
         sym('_member_macro_start'),
         sym('_statement_arguments_open'),
+        sym('_lone_operator'),
       ],
 
       // A merged state accepts the tokens of all its parts, and merging changes which reading wins a tie of the grammar.
@@ -3068,6 +3070,7 @@ module.exports = Object.assign(
               prec.dynamic(TYPE_ARGUMENT_PRECEDENCE - 1, alias(token(prec(-1, /\*+/)), $.preproc_arg)),
               // oxlint-disable-next-line no-useless-escape -- The generator uses Rust regex character classes.
               alias(token(prec(-2, /[!%&*+\-./:;<=>?\[\]^|~]+/)), $.preproc_arg),
+              alias(sym('_lone_operator'), $.preproc_arg),
               alias(
                 choice(
                   '.',
@@ -4109,6 +4112,7 @@ module.exports = Object.assign(
             choice(
               prec.dynamic(MACRO_CALL_ARGUMENT_PRECEDENCE, $.call_expression),
               macroAttributeArgument($),
+              alias(sym('_operator_argument'), $.preproc_arg),
               $.system_lib_string
             )
           ),
@@ -4584,12 +4588,7 @@ module.exports = Object.assign(
         _annotation_pp_arguments: ($) =>
           seq(
             '(',
-            choice(
-              $.field_designator,
-              seq($.identifier, choice(';', '##', '\\')),
-              // As in Microsoft's `_In_range_(==, sizeof(header))`.
-              seq(choice('==', '!=', '<', '<=', '>', '>='), ',')
-            ),
+            choice($.field_designator, seq($.identifier, choice(';', '##', '\\'))),
             repeat('{'),
             optional(alias(sym('_raw_macro_type_tail'), $.preproc_arg)),
             ')'
@@ -5803,8 +5802,10 @@ module.exports = Object.assign(
             )
           ),
         _macro_argument_statement: ($) => seq($.expression, ';'),
+        _operator_argument: () => choice(sym('_lone_operator'), prec.dynamic(-100, '*')),
         _call_operand: ($) =>
           choice(
+            alias(sym('_operator_argument'), $.preproc_arg),
             alias('__extension__', $.identifier),
             prec.dynamic(MACRO_CALL_ARGUMENT_PRECEDENCE, $.call_expression),
             guardedValue($),
