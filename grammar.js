@@ -4667,7 +4667,13 @@ module.exports = Object.assign(
         function_field_declarator: ($) =>
           prec(1, seq(field('declarator', $._field_declarator), field('parameters', $.parameter_list))),
         function_type_declarator: ($) =>
-          seq(field('declarator', $._type_suffix_operand), field('parameters', $.parameter_list)),
+          seq(
+            choice(field('declarator', $._type_suffix_operand), $._macro_typedef_name),
+            field('parameters', $.parameter_list)
+          ),
+        // A rule of its own keeps the macro out of the names of types: `NAME(output) first;` below does not declare
+        // `output` with the type `NAME`.
+        _macro_typedef_name: () => field('declarator', alias(sym('_wrapped_name'), sym('type_identifier'))),
         abstract_function_declarator: ($) =>
           prec(
             1,

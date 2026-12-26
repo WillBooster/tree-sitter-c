@@ -30026,12 +30026,21 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "FIELD",
-          "name": "declarator",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_type_suffix_operand"
-          }
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "declarator",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_type_suffix_operand"
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_macro_typedef_name"
+            }
+          ]
         },
         {
           "type": "FIELD",
@@ -30042,6 +30051,19 @@
           }
         }
       ]
+    },
+    "_macro_typedef_name": {
+      "type": "FIELD",
+      "name": "declarator",
+      "content": {
+        "type": "ALIAS",
+        "content": {
+          "type": "SYMBOL",
+          "name": "_wrapped_name"
+        },
+        "named": true,
+        "value": "type_identifier"
+      }
     },
     "abstract_function_declarator": {
       "type": "PREC",
