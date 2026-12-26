@@ -98,7 +98,7 @@ clone collatz https://github.com/McDaMastR/CollatzConjectureSimulator ba5ecb14a4
 pids+=($!)
 clone pg-influx https://github.com/timescale/pg_influx 2b7017ea351e199f9f7b72822dd4a9f9c467024d '/worker.c' & # Apache-2.0
 pids+=($!)
-clone openssl https://github.com/openssl/openssl 7c7d4fdd966d4b73fb65ca769f433797120854b3 '/ssl/quic/quic_engine_local.h' & # Apache-2.0
+clone openssl https://github.com/openssl/openssl 7c7d4fdd966d4b73fb65ca769f433797120854b3 '/crypto/asn1/x_val.c' '/ssl/quic/quic_engine_local.h' & # Apache-2.0
 pids+=($!)
 clone optee https://github.com/OP-TEE/optee_os b124438b52056f3e7af5dcf3e5e835e20d07765b '/core/drivers/gic.c' & # BSD-2-Clause
 pids+=($!)
@@ -172,7 +172,7 @@ clone jq https://github.com/jqlang/jq dd3604ae37f8c0790590aa6c61feefb447ee15a5 '
 pids+=($!)
 clone openmpt https://github.com/OpenMPT/openmpt e5624a9f26a868283e28fb4ce2cc4986123b51ab '/examples/libopenmpt_example_c.c' & # BSD-3-Clause
 pids+=($!)
-clone ruby https://github.com/ruby/ruby 0c96fe922058d25c878a2ba68ed59fc8424e6bf4 '/gc/default/default.c' '/internal/string.h' '/strftime.c' & # BSD-2-Clause
+clone ruby https://github.com/ruby/ruby 0c96fe922058d25c878a2ba68ed59fc8424e6bf4 '/enc/us_ascii.c' '/gc/default/default.c' '/internal/string.h' '/strftime.c' & # BSD-2-Clause
 pids+=($!)
 clone reactos https://github.com/reactos/reactos 5bb68edce565fb7314bfbd08678eb4e489e279de \
   '/base/services/nfsd/lookup.c' '/base/services/nfsd/name_cache.c' \
@@ -189,7 +189,7 @@ clone qemu https://github.com/qemu/qemu 90f510207ed9b3dbef2ac81bd89fcbe0e8b07093
 pids+=($!)
 clone flatpak https://github.com/flatpak/flatpak 7f83d9ed987b3bc00aeff005cca4ff7df09f635a '/common/flatpak-xml-utils.c' & # LGPL-2.1-or-later
 pids+=($!)
-clone ffmpeg https://github.com/FFmpeg/FFmpeg 9047fa1b084f76b1b4d065af2d743df1b40dfb56 '/libavcodec/h264pred_template.c' & # LGPL-2.1-or-later
+clone ffmpeg https://github.com/FFmpeg/FFmpeg 9047fa1b084f76b1b4d065af2d743df1b40dfb56 '/libavcodec/h264pred_template.c' '/libavcodec/rtjpeg.h' & # LGPL-2.1-or-later
 pids+=($!)
 clone libernt https://github.com/LiberNT/LiberNT c02651ff486108f6e904000c1ddaecba850dc7f2 '/ntos/ex/expushauto.c' '/ntos/ex/expushcache.c' & # GPL-3.0
 pids+=($!)
