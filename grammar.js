@@ -2325,6 +2325,10 @@ module.exports = Object.assign(
         sym('_member_macro_start'),
       ],
 
+      // A merged state accepts the tokens of all its parts, and merging changes which reading wins a tie of the grammar.
+      // No check proves an entry safe: compare the trees of real code before adding one. These, for example, change
+      // correct trees: `_specifier_annotation_start`, `_trailing_annotation_start` and `_wrapped_name`. `_marked_pointer_start`
+      // makes a conditional group that has an error swallow the rest of mingw-w64's `winnt.h`.
       mergeableExternals: () => [
         sym('_conditional_string_start'),
         sym('_operand_group_start'),
@@ -2343,7 +2347,28 @@ module.exports = Object.assign(
         sym('_guarded_else_if'),
         sym('_guarded_else_ifdef'),
         sym('_guarded_else_ifndef'),
-        sym('_specifier_annotation_start'),
+        sym('pragma_operator'),
+        sym('_conditional_marker_ifdef'),
+        sym('_conditional_marker_ifndef'),
+        sym('_leading_conditional_marker_ifdef'),
+        sym('_leading_conditional_marker_ifndef'),
+        sym('_braced_macro_type_start'),
+        sym('_line_marker_block_start'),
+        sym('_header_marker_line'),
+        sym('_table_rows_context'),
+        sym('conditional_body_open'),
+        sym('_macro_words_open'),
+        sym('_word_macro_context'),
+        sym('_value_group_open'),
+        sym('_grouped_call_name'),
+        sym('_parameter_wrapper_name'),
+        sym('_guarded_arm_end'),
+        sym('_member_macro_start'),
+        sym('_word_type_name'),
+        sym('_braced_signatures_start'),
+        sym('_conditional_body_start'),
+        sym('_preproc_define'),
+        sym('_preproc_include'),
       ],
 
       extras: ($) => [
@@ -5360,7 +5385,11 @@ module.exports = Object.assign(
               PREC.SIZEOF,
               seq(
                 'sizeof',
-                choice(field('value', prec.dynamic(3, $.expression)), seq('(', field('type', $.type_descriptor), ')'))
+                // C allows no cast here without parentheses: `sizeof (a) - 1` subtracts from the size.
+                choice(
+                  field('value', choice(prec.dynamic(3, $.expression), prec.dynamic(-3, $.cast_expression))),
+                  seq('(', field('type', $.type_descriptor), ')')
+                )
               )
             )
           ),

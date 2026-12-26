@@ -100,3 +100,71 @@ void f(void) {
         (sizeof_expression
           (type_descriptor
             (primitive_type)))))))
+
+================================================================================
+Signs after the operand of sizeof
+================================================================================
+
+int size[sizeof(pixel)-1];
+void f(void) {
+  stride >>= sizeof(pixel)-1;
+  g(n * sizeof(pixel)+1, sizeof(pixel)*2, sizeof(pixel)&3);
+  sizeof((pixel)-1);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (array_declarator
+      (identifier)
+      (binary_expression
+        (sizeof_expression
+          (parenthesized_expression
+            (identifier)))
+        (number_literal))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (binary_expression
+            (sizeof_expression
+              (parenthesized_expression
+                (identifier)))
+            (number_literal))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (binary_expression
+              (binary_expression
+                (identifier)
+                (sizeof_expression
+                  (parenthesized_expression
+                    (identifier))))
+              (number_literal))
+            (binary_expression
+              (sizeof_expression
+                (parenthesized_expression
+                  (identifier)))
+              (number_literal))
+            (binary_expression
+              (sizeof_expression
+                (parenthesized_expression
+                  (identifier)))
+              (number_literal)))))
+      (expression_statement
+        (sizeof_expression
+          (parenthesized_expression
+            (binary_expression
+              (parenthesized_expression
+                (identifier))
+              (number_literal))))))))
