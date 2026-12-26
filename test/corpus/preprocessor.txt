@@ -2190,3 +2190,103 @@ MODULE_MODE(speed,
           condition: (number_literal)
           (comment))
         (number_literal)))))
+
+================================================================================
+Conditional groups with only a comment after a value or a string
+================================================================================
+
+int widths[] = { 1, 2
+#if 0
+  /* 3 */
+#endif
+};
+
+int check(void)
+{
+  if (ready
+#if 0
+      // || forced
+#endif
+  )
+    usage("first"
+#if WIDE
+      "second"
+#endif
+#if 0
+      // "third"
+#endif
+#if LONG
+      "fourth"
+#if 0
+      // "fifth"
+#endif
+#endif
+      "last");
+  return size > limit ? small : large
+#if 0
+      // || other
+#endif
+      ;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    type: (primitive_type)
+    declarator: (init_declarator
+      declarator: (array_declarator
+        declarator: (identifier))
+      value: (initializer_list
+        (number_literal)
+        (number_literal)
+        (preproc_if
+          condition: (number_literal)
+          (comment)))))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (if_statement
+        condition: (parenthesized_expression
+          (identifier)
+          (preproc_if
+            condition: (number_literal)
+            (comment)))
+        consequence: (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (concatenated_string
+                (string_literal
+                  (string_content))
+                (preproc_if
+                  condition: (identifier)
+                  (string_literal
+                    (string_content)))
+                (preproc_if
+                  condition: (number_literal)
+                  (comment))
+                (preproc_if
+                  condition: (identifier)
+                  (string_literal
+                    (string_content))
+                  (preproc_if
+                    condition: (number_literal)
+                    (comment)))
+                (string_literal
+                  (string_content)))))))
+      (return_statement
+        (conditional_expression
+          condition: (binary_expression
+            left: (identifier)
+            right: (identifier))
+          consequence: (identifier)
+          alternative: (identifier)
+          (preproc_if
+            condition: (number_literal)
+            (comment)))))))

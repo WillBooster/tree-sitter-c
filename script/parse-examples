@@ -68,6 +68,8 @@ export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 # Each line ends with the SPDX identifier of the repository's license. The repositories download in parallel because
 # each download waits mostly on the network.
 pids=()
+clone busybox https://github.com/mirror/busybox 371fe9f71d445d18be28c82a2a6d82115c8af19d '/editors/vi.c' & # GPL-2.0-only
+pids+=($!)
 clone mcu https://github.com/eseawind/MCU f937d38d3c4b116fa0dedf989bbe0d6b6934c13b '/C51/DS18B20/temp.c' & # MIT
 pids+=($!)
 clone musl https://github.com/kraj/musl 7813e9119eb5fe681b6750b8a033a0490bca0941 '/src/include/stdio.h' & # MIT

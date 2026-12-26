@@ -371,6 +371,13 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('preproc_elif_in_logical_suffix'), sym('preproc_elif_in_empty_value')],
+        [sym('preproc_elifdef_in_logical_suffix'), sym('preproc_elifdef_in_empty_value')],
+        [sym('expression_statement'), sym('binary_expression'), sym('initializer_pair')],
+        [sym('preproc_ifdef_in_logical_suffix'), sym('preproc_ifdef_in_empty_value')],
+        [sym('preproc_else_in_logical_suffix'), sym('preproc_else_in_empty_value')],
+        [sym('comma_expression'), sym('binary_expression')],
+        [sym('expression_statement'), sym('binary_expression'), sym('_initializer_element')],
         [sym('preproc_elif_in_logical_prefix'), sym('preproc_elif_in_initializer_list')],
         [
           sym('preproc_elif_in_statement'),
@@ -3159,9 +3166,18 @@ module.exports = Object.assign(
         ...preprocIf('_in_logical_prefix', () =>
           choice(seq(sym('expression'), field('operator', choice(...GUARDED_OPERATORS))), logicalDirective('prefix'))
         ),
-        ...preprocIf('_in_logical_suffix', () =>
-          choice(seq(field('operator', choice(...GUARDED_OPERATORS)), sym('expression')), logicalDirective('suffix'))
+        ...preprocIf(
+          '_in_logical_suffix',
+          () =>
+            choice(
+              seq(field('operator', choice(...GUARDED_OPERATORS)), sym('expression')),
+              logicalDirective('suffix'),
+              emptyDirective()
+            ),
+          0,
+          'filled'
         ),
+        ...preprocIf('_in_empty_value', emptyDirective),
         ...preprocIf(
           '_in_if_alternative',
           () =>
@@ -5006,7 +5022,8 @@ module.exports = Object.assign(
         // This is missing binary expressions, others were kept so that macro code can be parsed better and code examples
         _top_level_expression_statement: ($) => seq(optional($._expression_not_binary), ';'),
 
-        expression_statement: ($) => seq(optional(choice($.expression, $.comma_expression)), ';'),
+        expression_statement: ($) =>
+          seq(optional(seq(choice($.expression, $.comma_expression), repeat(emptyDirective()))), ';'),
         _macro_line_statement: ($) =>
           prec.dynamic(MACRO_LINE_PRECEDENCE, seq(choice($.identifier, $.call_expression), sym('_macro_line_end'))),
 
@@ -5170,14 +5187,15 @@ module.exports = Object.assign(
               field('initializer', alias($._for_empty_declaration, $.declaration)),
               seq(field('initializer', optional(choice($.expression, $.comma_expression))), ';')
             ),
-            optional(field('condition', choice(guardedValue($), $.comma_expression))),
+            optional(seq(field('condition', choice(guardedValue($), $.comma_expression)), repeat(emptyDirective()))),
             ';',
             field('update', optional(choice($.expression, $.comma_expression)))
           ),
 
         _for_empty_declaration: ($) => prec.dynamic(-1, seq($._statement_declaration_specifiers, ';')),
 
-        return_statement: ($) => seq('return', optional(choice(guardedValue($), $.comma_expression)), ';'),
+        return_statement: ($) =>
+          seq('return', optional(seq(choice(guardedValue($), $.comma_expression), repeat(emptyDirective()))), ';'),
 
         break_statement: () => seq('break', ';'),
 
@@ -5259,7 +5277,9 @@ module.exports = Object.assign(
               '?',
               optional(field('consequence', choice($.expression, $.comma_expression))),
               ':',
-              field('alternative', $.expression)
+              field('alternative', $.expression),
+              // The operand before a group takes it, as its operators bind tighter, so the group cannot follow this rule.
+              repeat(emptyDirective())
             )
           ),
 
@@ -5280,7 +5300,8 @@ module.exports = Object.assign(
             seq(
               field('left', $._assignment_left_expression),
               field('operator', choice('=', '*=', '/=', '%=', '+=', '-=', '<<=', '>>=', '&=', '^=', '|=')),
-              field('right', guardedValue($))
+              field('right', guardedValue($)),
+              repeat(emptyDirective())
             )
           ),
 
@@ -5292,7 +5313,10 @@ module.exports = Object.assign(
 
         binary_expression: ($) => {
           return choice(
-            prec.right(seq(field('left', $.expression), logicalDirective('suffix'))),
+            // Below the reading of a group without operands as an item of its own.
+            prec.right(
+              prec.dynamic(LEADING_GROUP_PRECEDENCE, seq(field('left', $.expression), logicalDirective('suffix')))
+            ),
             ...BINARY_OPERATORS.map(([operator, precedence]) => {
               const guarded = GUARDED_OPERATORS.includes(operator);
               const body = seq(
@@ -5693,7 +5717,7 @@ module.exports = Object.assign(
         parenthesized_expression: ($) =>
           seq(
             choice('(', alias(sym('_value_group_open'), '(')),
-            choice($.compound_statement, guardedValue($), $.comma_expression),
+            choice($.compound_statement, seq(choice(guardedValue($), $.comma_expression), repeat(emptyDirective()))),
             ')'
           ),
 
@@ -7005,7 +7029,7 @@ function conditionalForms(context) {
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleBuilder<string>} content
  *
  * @param {number} precedence
- * @param {boolean | 'required'} repeatContent
+ * @param {boolean | 'required' | 'filled'} repeatContent
  * @param {(command: string) => import('@willbooster/web-tree-sitter/dsl').AliasRule} opener Creates the `#if`, `#ifdef`, and
  *   `#ifndef` tokens; the scanner emits a distinct opener for a conditional group that a grammar context recognizes
  *   before it reaches the group's content.
@@ -7016,6 +7040,11 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
   const branch = repeatContent === 'required' ? undefined : repeatContent ? repeat : optional;
   /** @param {Parameters<typeof content>[0]} $ */
   const items = ($) => (branch ? branch(content($)) : content($));
+  /** @param {Parameters<typeof content>[0]} $ */
+  const body = ($) =>
+    repeatContent === 'filled'
+      ? choice(seq(repeat1(content($)), optional(alternativeBlock())), alternativeBlock())
+      : seq(items($), optional(alternativeBlock()));
   function alternativeBlock() {
     const ordinary = alternatives();
     return suffix === '_in_statement' || suffix === '_in_if_alternative'
@@ -7042,8 +7071,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
           opener('if'),
           field('condition', sym('_preproc_expression')),
           alias(token(/\r\n?|\n\r?/), '\n'),
-          items($),
-          optional(alternativeBlock()),
+          body($),
           preprocessor('endif')
         )
       ),
@@ -7051,13 +7079,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
     ['preproc_ifdef' + suffix]: ($) =>
       prec(
         precedence,
-        seq(
-          choice(opener('ifdef'), opener('ifndef')),
-          field('name', sym('identifier')),
-          items($),
-          optional(alternativeBlock()),
-          preprocessor('endif')
-        )
+        seq(choice(opener('ifdef'), opener('ifndef')), field('name', sym('identifier')), body($), preprocessor('endif'))
       ),
 
     ['preproc_else' + suffix]: ($) => prec(precedence, seq(preprocessor('else'), items($))),
@@ -7131,6 +7153,11 @@ function guardedValue($) {
  */
 function guardedListValue($) {
   return choice($.expression, prec.dynamic(LEADING_GROUP_PRECEDENCE, alias($._guarded_value, $.binary_expression)));
+}
+
+/** A group with only comments or directives like itself. */
+function emptyDirective() {
+  return choice(...conditionalForms('empty_value'));
 }
 
 /** @param {'prefix' | 'suffix'} edge */
