@@ -27,7 +27,7 @@ field names, and the trees that error recovery produces may change; such changes
 
 ## Usage
 
-The runtime can affect the tree even when the grammar ABI matches. For example, with runtime 56.0.0,
+The runtime can affect the tree even when the grammar ABI matches. For example, with runtime 58.0.3,
 both `sizeof` operands in this prototype have a `type` field. The unnamed function parameters
 leave the typedefs visible in the array bounds.
 
@@ -273,7 +273,7 @@ Trailing annotations use `_trailing_annotation_start`. They follow the name of a
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter). The crate accepts
-`>=56.0.0, <59.0.0` so that grammars can share one runtime. Generation, tests and fuzzing use 56.0.0.
+`>=56.0.0, <59.0.0` so that grammars can share one runtime. Generation, tests and fuzzing use 58.0.3.
 
 ```sh
 cargo add 'willbooster-tree-sitter@>=56.0.0, <59.0.0' --rename tree-sitter
