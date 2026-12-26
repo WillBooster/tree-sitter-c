@@ -42,6 +42,7 @@ typedef struct {
     // operator, as in `_In_range_(==, size)`, or one that follows arguments, as in `_In_reads_(n) _Post_z_ LPWSTR s`.
     // A single one with other arguments stays a call, which also occurs in the arguments of macros.
     bool misread;
+    bool wrapped;  // Whether the last annotation is one such as `_cleanup_free_`.
     bool names;  // Whether the last arguments are only names, as the parameters in `int __exit(status) int status; { }`.
     // One more than the known annotations since a `}`. Two of them follow the members of a type, as in
     // `struct { int a; } __packed __aligned(4);`, while a single one can be a call after a block.
@@ -50,6 +51,7 @@ typedef struct {
 
 static bool specifier_annotation(const char *word);
 static bool sal_annotation(const char *word);
+static bool wrapped_annotation(const char *word);
 static bool parameter_direction(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories);
 static bool specifier_annotation_continued(SpecifierAnnotations *specifiers, const char *word, unsigned categories);
 static bool specifier_annotation_first(SpecifierAnnotations *specifiers, const char *word, unsigned categories);
@@ -93,10 +95,11 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
     if (definition) annotation_run_drop(&specifiers->run);
     else if (specifier_annotation_pending(specifiers) && categories && specifiers->names) specifier_annotation_parameters(specifiers);
     else if (!leading && !(specifiers->state == SPECIFIER_KNOWN && known)) specifier_annotation_settle(specifiers);
-    if (!leading) specifiers->closing = known && specifiers->closing ? specifiers->closing + 1 : 0;
+    specifiers->closing = known && specifiers->closing ? specifiers->closing + 1 : 0;
     if (known || (sal && (specifiers->typed || specifiers->parameter))) {
         annotation_run_add(&specifiers->run, position, true);
         specifiers->state = known ? SPECIFIER_KNOWN : SPECIFIER_SAL;
+        specifiers->wrapped = wrapped_annotation(word);
         specifiers->layout |= specifiers->tagged && specifier_annotation_layout(word);
         return;
     }
@@ -278,8 +281,8 @@ static bool specifier_annotation_confirmed_at(const SpecifierAnnotations *specif
         case SPECIFIER_LEADING_NAME:
             // `struct __private data;` declares `data`.
             if (specifiers->tagged && !specifiers->call && !specifiers->layout && c != '{' && c != '*') return false;
-            // The arguments give the type in `_alias_(run) main;`, but not in `struct { int a; } __aligned(4) b;`.
-            if (!specifiers->tagged && !specifiers->closing && specifiers->call && (c == ';' || c == '=')) return false;
+            // The macro gives the type in `_alias_(run) main;`.
+            if (specifiers->wrapped && specifiers->call && (c == ';' || c == '=')) return false;
             // `__used ALIAS(f, g);` has no type, so the annotation takes its place. `(WINAPI F)` in
             // `typedef VOID (WINAPI F)(VOID *p);` holds a declared name instead of a type.
             return c != '(' && !(c == ')' && specifiers->definition);
@@ -300,10 +303,14 @@ static bool specifier_annotation(const char *word) {
         "WINAPIV", "WSAAPI", "XMLCALL", "ZCALLBACK", "ZEXPORT", "ZEXPORTVA", "ZLIB_INTERNAL", "__init_memblock",
         "__printf", "__scanf", "noinstr", "z_const",
     };
-    // systemd writes its annotations as in `_cleanup_free_`.
-    if (word[0] == '_' && word[1] >= 'a' && word[1] <= 'z' && word[strlen(word) - 1] == '_') return true;
+    if (wrapped_annotation(word)) return true;
     // A bare `UNUSED` is also an ordinary row of a macro table.
     return (marker_annotation(word) && strcmp(word, "UNUSED") != 0) || function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
+}
+
+// systemd writes its annotations as in `_cleanup_free_`.
+static bool wrapped_annotation(const char *word) {
+    return word[0] == '_' && word[1] >= 'a' && word[1] <= 'z' && word[strlen(word) - 1] == '_';
 }
 
 // Annotations of Microsoft's source-code annotation language, such as `_Success_`.

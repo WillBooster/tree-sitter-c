@@ -475,6 +475,7 @@ static fast_call int read_name(struct stream *stream) {
   first * second;
   return parse(line);
 }
+_alias_(run) init;
 
 --------------------------------------------------------------------------------
 
@@ -640,4 +641,10 @@ static fast_call int read_name(struct stream *stream) {
         (call_expression
           function: (identifier)
           arguments: (argument_list
-            (identifier)))))))
+            (identifier))))))
+  (declaration
+    type: (macro_type_specifier
+      name: (identifier)
+      type: (type_descriptor
+        type: (type_identifier)))
+    declarator: (identifier)))
