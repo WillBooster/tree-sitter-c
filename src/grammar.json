@@ -61399,7 +61399,6 @@
     "_leading_conditional_marker_ifdef",
     "_leading_conditional_marker_ifndef",
     "_braced_macro_type_start",
-    "_marked_pointer_start",
     "_line_marker_block_start",
     "_header_marker_line",
     "_table_rows_context",

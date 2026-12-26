@@ -2327,7 +2327,8 @@ module.exports = Object.assign(
 
       // A merged state accepts the tokens of all its parts, and merging changes which reading wins a tie of the grammar.
       // No check proves an entry safe: compare the trees of real code before adding one. These, for example, change
-      // correct trees: `_specifier_annotation_start`, `_trailing_annotation_start` and `_wrapped_name`.
+      // correct trees: `_specifier_annotation_start`, `_trailing_annotation_start` and `_wrapped_name`. `_marked_pointer_start`
+      // makes a conditional group that has an error swallow the rest of mingw-w64's `winnt.h`.
       mergeableExternals: () => [
         sym('_conditional_string_start'),
         sym('_operand_group_start'),
@@ -2352,7 +2353,6 @@ module.exports = Object.assign(
         sym('_leading_conditional_marker_ifdef'),
         sym('_leading_conditional_marker_ifndef'),
         sym('_braced_macro_type_start'),
-        sym('_marked_pointer_start'),
         sym('_line_marker_block_start'),
         sym('_header_marker_line'),
         sym('_table_rows_context'),
