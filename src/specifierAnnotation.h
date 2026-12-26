@@ -99,7 +99,7 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
     if (known || (sal && (specifiers->typed || specifiers->parameter))) {
         annotation_run_add(&specifiers->run, position, true);
         specifiers->state = known ? SPECIFIER_KNOWN : SPECIFIER_SAL;
-        specifiers->wrapped = wrapped_annotation(word);
+        specifiers->wrapped = wrapped_annotation(word) && !marker_annotation(word);
         specifiers->layout |= specifiers->tagged && specifier_annotation_layout(word);
         return;
     }
@@ -282,7 +282,7 @@ static bool specifier_annotation_confirmed_at(const SpecifierAnnotations *specif
             // `struct __private data;` declares `data`.
             if (specifiers->tagged && !specifiers->call && !specifiers->layout && c != '{' && c != '*') return false;
             // The macro gives the type in `_alias_(run) main;`.
-            if (specifiers->wrapped && specifiers->call && (c == ';' || c == '=')) return false;
+            if (specifiers->wrapped && specifiers->call) return c == '*' || c == '{';
             // `__used ALIAS(f, g);` has no type, so the annotation takes its place. `(WINAPI F)` in
             // `typedef VOID (WINAPI F)(VOID *p);` holds a declared name instead of a type.
             return c != '(' && !(c == ')' && specifiers->definition);
