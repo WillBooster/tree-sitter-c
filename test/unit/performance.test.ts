@@ -183,6 +183,17 @@ test('walks a long initializer list in approximately linear time', { timeout: 60
   expectAverageCpuTimeLinear(guardedListSource(500), guardedListSource(5000), { walk: true });
 });
 
+test.each([
+  ['', 'unsigned long ', 'value;'],
+  ['enum ', '[[a]] ', 'E { A };'],
+  ['enum E : ', 'const ', 'int { A };'],
+  ['void f(', 'IN(1) const ', 'T value);'],
+  ['void f(T ', 'const OUT ', 'value);'],
+])('walks a long run of specifiers in approximately linear time: %j %j', { timeout: 60_000 }, (before, run, after) => {
+  const source = (count: number): string => `${before}${run.repeat(count)}${after}`;
+  expectAverageCpuTimeLinear(source(500), source(5000), { walk: true });
+});
+
 test.each(['#if X\n || b\n#endif', '#if 0\n/* b */\n#endif', '#if X\n#else\n#endif', '#if X\n#if Y\n#endif\n#endif'])(
   'keeps conditional groups after list elements approximately linear: %j',
   { timeout: 60_000 },

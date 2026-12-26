@@ -2184,3 +2184,69 @@ int __aligned(8) const constant;
         (number_literal)))
     (type_qualifier)
     (identifier)))
+
+================================================================================
+Built-in type names after a complete sized type
+================================================================================
+
+TYPEDEF signed char int8_t;
+extern unsigned int size_t;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (macro_specifier
+      name: (identifier))
+    type: (sized_type_specifier
+      type: (primitive_type))
+    declarator: (identifier))
+  (declaration
+    (storage_class_specifier)
+    type: (sized_type_specifier
+      type: (primitive_type))
+    declarator: (identifier)))
+
+================================================================================
+Groups of declarations after a macro call
+================================================================================
+
+#define ACCESSOR(field) int get_##field(void);
+ACCESSOR(size)
+#ifdef FEATURE
+address_t first_address(void);
+word_t next_word(int offset) { return offset; }
+#endif
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_function_def
+    name: (identifier)
+    parameters: (preproc_params
+      (identifier))
+    value: (preproc_arg))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)))
+  (preproc_ifdef
+    name: (identifier)
+    (declaration
+      type: (type_identifier)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type)))))
+    (function_definition
+      type: (type_identifier)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type)
+            declarator: (identifier))))
+      body: (compound_statement
+        (return_statement
+          (identifier))))))
