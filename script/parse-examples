@@ -165,6 +165,10 @@ clone netdata https://github.com/netdata/netdata 4ca8ebf9c40a2e36b42b0255269a2a9
 pids+=($!)
 clone calibre https://github.com/kovidgoyal/calibre 31afb37374a44b99fa5a7c6325326f7da3a5ac14 '/src/calibre/utils/ffmpeg.c' & # GPL-3.0
 pids+=($!)
+clone systemd https://github.com/systemd/systemd edac1094f1fda563ca173a78371957876b708c35 '/src/shared/fido2-util.c' & # LGPL-2.1-or-later
+pids+=($!)
+clone qemu https://github.com/qemu/qemu 90f510207ed9b3dbef2ac81bd89fcbe0e8b07093 '/hw/uefi/ovmf-log.c' & # GPL-2.0-or-later
+pids+=($!)
 for pid in "${pids[@]}"; do
   wait "$pid"
 done

@@ -10,6 +10,8 @@ typedef enum {
     SPECIFIER_ARGUMENTS,
     SPECIFIER_SAL_NAME,      // After the name that follows SAL annotations.
     SPECIFIER_LEADING_NAME,  // After the name that follows a known annotation, without a type before them.
+    SPECIFIER_FIRST_NAME,    // After a lower-case name that starts the specifiers.
+    SPECIFIER_SECOND_NAME,   // After another such name.
 } SpecifierState;
 
 // The last token in the arguments of an annotation.
@@ -48,6 +50,8 @@ typedef struct {
 static bool specifier_annotation(const char *word);
 static bool sal_annotation(const char *word);
 static bool specifier_annotation_continued(SpecifierAnnotations *specifiers, const char *word, unsigned categories);
+static bool specifier_annotation_first(SpecifierAnnotations *specifiers, const char *word, unsigned categories);
+static bool lower_case_name(const char *word, unsigned categories);
 static bool specifier_annotation_pending(const SpecifierAnnotations *specifiers);
 static bool specifier_annotation_layout(const char *word);
 static bool specifier_annotation_attribute(const char *word);
@@ -63,7 +67,7 @@ static bool specifier_annotation_confirmed_at(const SpecifierAnnotations *specif
 // code-gauge-allow functionCognitiveComplexity -- Each kind of name before the declared one is a condition of its own.
 // code-gauge-allow functionNcss -- Each kind of name before the declared one is a condition of its own.
 static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories) {
-    if (specifier_annotation_continued(specifiers, word, categories)) return;
+    if (specifier_annotation_continued(specifiers, word, categories) || specifier_annotation_first(specifiers, word, categories)) return;
     bool known = specifier_annotation(word), sal = sal_annotation(word);
     if (specifiers->state == SPECIFIER_SAL && (known || sal || !categories)) {
         if (known || sal) annotation_run_add(&specifiers->run, position, true);
@@ -85,8 +89,30 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
         specifiers->layout |= specifiers->tagged && specifier_annotation_layout(word);
         return;
     }
+    bool first = !specifiers->typed && !specifiers->tagged && !leading && lower_case_name(word, categories);
     specifier_annotation_specifier(specifiers, word, categories);
     if (leading) specifiers->state = SPECIFIER_LEADING_NAME;
+    if (first) {
+        annotation_run_add(&specifiers->run, position, true);
+        specifiers->state = SPECIFIER_FIRST_NAME;
+    }
+}
+
+static bool lower_case_name(const char *word, unsigned categories) {
+    return !categories && *word >= 'a' && *word <= 'z';
+}
+
+// The first name in `g_autofree char *s` and `g_autofree gchar *s` annotates the type after it.
+static bool specifier_annotation_first(SpecifierAnnotations *specifiers, const char *word, unsigned categories) {
+    if (specifiers->state != SPECIFIER_FIRST_NAME && specifiers->state != SPECIFIER_SECOND_NAME) return false;
+    if (specifiers->state == SPECIFIER_FIRST_NAME && lower_case_name(word, categories) && !specifier_annotation(word)) {
+        specifiers->state = SPECIFIER_SECOND_NAME;
+        return true;
+    }
+    if (specifiers->state == SPECIFIER_FIRST_NAME && categories & (WORD_TYPE | WORD_TAGGED_TYPE)) annotation_run_confirm(&specifiers->run);
+    annotation_run_drop(&specifiers->run);
+    specifiers->state = SPECIFIER_NONE;
+    return false;
 }
 
 static void specifier_annotation_specifier(SpecifierAnnotations *specifiers, const char *word, unsigned categories) {
@@ -214,6 +240,8 @@ static bool specifier_annotation_confirmed_at(const SpecifierAnnotations *specif
     switch (specifiers->state) {
         case SPECIFIER_SAL_NAME:
             return c == '(' || (c == '*' && specifiers->parameter && specifiers->misread);
+        case SPECIFIER_SECOND_NAME:
+            return c == '*';
         case SPECIFIER_LEADING_NAME:
             // `struct __private data;` declares `data`.
             if (specifiers->tagged && !specifiers->call && !specifiers->layout && c != '{' && c != '*') return false;
@@ -237,6 +265,8 @@ static bool specifier_annotation(const char *word) {
         "WINAPIV", "WSAAPI", "XMLCALL", "ZCALLBACK", "ZEXPORT", "ZEXPORTVA", "ZLIB_INTERNAL", "__init_memblock",
         "__printf", "__scanf", "noinstr", "z_const",
     };
+    // systemd writes its annotations as in `_cleanup_free_`.
+    if (word[0] == '_' && word[1] >= 'a' && word[1] <= 'z' && word[strlen(word) - 1] == '_') return true;
     // A bare `UNUSED` is also an ordinary row of a macro table.
     return (marker_annotation(word) && strcmp(word, "UNUSED") != 0) || function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
 }

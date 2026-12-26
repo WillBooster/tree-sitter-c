@@ -446,3 +446,121 @@ struct range __weak find_range(void)
               type: (primitive_type)
               declarator: (abstract_pointer_declarator))
             value: (identifier)))))))
+
+================================================================================
+Lower-case annotations before the type of a declaration
+================================================================================
+
+_printf_(2, 3)
+static int print(struct stream *stream, const char *format, ...);
+
+static fast_call int read_name(struct stream *stream) {
+  _cleanup_free_ const char *name = NULL;
+  _cleanup_(stream_close) struct stream *copy = open_copy(stream);
+  _cleanup_buffer_ Buffer *buffer = make_buffer();
+  g_autofree char *path = NULL;
+  g_autofree gchar *line = next_line(copy);
+  first * second;
+  return parse(line);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (number_literal)
+        (number_literal)))
+    (storage_class_specifier)
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (parameter_declaration
+          (type_qualifier)
+          type: (primitive_type)
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (variadic_parameter))))
+  (function_definition
+    (storage_class_specifier)
+    (macro_specifier
+      name: (identifier))
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (pointer_declarator
+            declarator: (identifier)))))
+    body: (compound_statement
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        (type_qualifier)
+        type: (primitive_type)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (null)))
+      (declaration
+        (attribute_specifier
+          name: (identifier)
+          arguments: (argument_list
+            (identifier)))
+        type: (struct_specifier
+          name: (type_identifier))
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))))
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        type: (primitive_type)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (null)))
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))))
+      (declaration
+        type: (type_identifier)
+        declarator: (pointer_declarator
+          declarator: (identifier)))
+      (return_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)))))))
