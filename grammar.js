@@ -367,6 +367,8 @@ module.exports = Object.assign(
       },
 
       conflicts: () => [
+        [sym('_header_keyword_evidence'), sym('_header_other_group'), sym('_header_token_call')],
+        [sym('_header_token_group'), sym('_header_token_call'), sym('expression')],
         [sym('_specifier_annotation_call'), sym('macro_specifier')],
         [
           sym('_statement_declaration'),
@@ -2906,7 +2908,7 @@ module.exports = Object.assign(
           ),
         _header_token_call: ($) =>
           seq(
-            choice($.identifier, alias($._header_token_keyword, $.identifier)),
+            choice($.identifier, alias(choice($._header_token_keyword, 'sizeof', '_Generic'), $.identifier)),
             alias($._header_token_group, $.argument_list)
           ),
         _header_token_argument: ($) =>

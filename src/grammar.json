@@ -5449,8 +5449,21 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "SYMBOL",
-                "name": "_header_token_keyword"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_header_token_keyword"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "sizeof"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "_Generic"
+                  }
+                ]
               },
               "named": true,
               "value": "identifier"
@@ -48508,6 +48521,16 @@
     }
   ],
   "conflicts": [
+    [
+      "_header_keyword_evidence",
+      "_header_other_group",
+      "_header_token_call"
+    ],
+    [
+      "_header_token_group",
+      "_header_token_call",
+      "expression"
+    ],
     [
       "_specifier_annotation_call",
       "macro_specifier"
