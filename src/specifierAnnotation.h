@@ -5,7 +5,7 @@
 
 typedef enum {
     SPECIFIER_NONE,
-    SPECIFIER_KNOWN,  // After a known annotation, which counts when a word follows it, unlike the one in `int x __read_mostly;`.
+    SPECIFIER_KNOWN,  // After a known annotation.
     SPECIFIER_SAL,    // After SAL annotations, which count when `name(` follows them. In a parameter, those with arguments count before a type.
     SPECIFIER_ARGUMENTS,
     SPECIFIER_SAL_NAME,      // After the name that follows SAL annotations.
@@ -33,7 +33,7 @@ typedef struct {
     bool typed, builtin, call, parameter;
     bool definition;  // Whether `typedef` precedes.
     bool layout;      // Whether the last annotation before a tag is about the layout of the type.
-    bool unnamed;     // Whether at most one name follows an open parenthesis, as in `(u64 __force)value`.
+    bool unnamed;     // Whether at most one name follows the parenthesis of a cast, as in `(u64 __force)value`.
     SpecifierArgument argument;
     bool names;  // Whether the last arguments are only names, as the parameters in `int __exit(status) int status; { }`.
     // One more than the known annotations since a `}`. Two of them follow the members of a type, as in
@@ -206,11 +206,11 @@ static void specifier_annotation_end(SpecifierAnnotations *specifiers, int32_t c
     if (specifier_annotation_confirmed_at(specifiers, c)) annotation_run_confirm(&specifiers->run);
     annotation_run_drop(&specifiers->run);
     specifiers->state = SPECIFIER_NONE;
+    specifiers->unnamed = c == '(' && !specifiers->typed;  // `f(bool __unused)` names its parameter.
     specifiers->typed = specifiers->builtin = specifiers->call = false;
     specifiers->definition &= c != ';' && c != '{';
     specifiers->parameter = c == '(' || c == ',';
     specifiers->closing = c == '}';
-    specifiers->unnamed = c == '(';
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Each state has its own characters that confirm the run.
