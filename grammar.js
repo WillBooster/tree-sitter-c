@@ -1871,7 +1871,6 @@ module.exports = Object.assign(
         [$._header_token_keyword, $.struct_specifier],
         [$._header_token_keyword, $.union_specifier],
         [$._header_token_keyword, $.enum_specifier],
-        [$._header_token_group, $._header_token_call, $.expression],
         [$._header_macro_name, $._type_name_specifier, $.expression],
         [$.header_macro_invocation, $._implicit_function_name],
         [$._header_token_group, $._header_token_call],
@@ -2954,8 +2953,6 @@ module.exports = Object.assign(
         _header_token_argument: ($) =>
           repeat1(
             choice(
-              seq(alias('_Generic', $.identifier), alias($._header_token_group, $.argument_list)),
-              seq(alias('sizeof', $.identifier), alias($._header_token_group, $.argument_list)),
               ...conditionalForms('call_argument'),
               $._header_token_call,
               $.field_designator,
