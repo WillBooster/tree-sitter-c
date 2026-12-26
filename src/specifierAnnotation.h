@@ -35,9 +35,9 @@ typedef struct {
     bool layout;      // Whether an annotation before a tag is about the layout of the type.
     bool unnamed;     // Whether at most one name follows the parenthesis of a cast, as in `(u64 __force)value`.
     SpecifierArgument argument;
-    // Whether the grammar misreads the last annotation of a parameter without a mark: as the declared name if its
-    // arguments start with an operator, as in `_In_range_(==, size)`, and as the type if it has none but follows some,
-    // as in `_In_reads_(n) _Post_z_ LPWSTR s`. Others stay calls, which also occur in the arguments of macros.
+    // Whether the grammar misreads an annotation of a parameter without a mark: one whose arguments start with an
+    // operator, as in `_In_range_(==, size)`, or one that follows arguments, as in `_In_reads_(n) _Post_z_ LPWSTR s`.
+    // A single one with other arguments stays a call, which also occurs in the arguments of macros.
     bool misread;
     bool names;  // Whether the last arguments are only names, as the parameters in `int __exit(status) int status; { }`.
     // One more than the known annotations since a `}`. Two of them follow the members of a type, as in
@@ -198,7 +198,6 @@ static void specifier_annotation_punctuation(SpecifierAnnotations *specifiers, i
         specifiers->depth = 1;
         specifiers->argument = SPECIFIER_ARGUMENT_OPEN;
         specifiers->names = true;
-        specifiers->misread = false;
     } else if (specifiers->state == SPECIFIER_ARGUMENTS && c != ';' && c != '{') {
         specifiers->misread |= argument == SPECIFIER_ARGUMENT_OPEN && (c == '*' || c == '=' || c == '<' || c == '>');
         specifiers->names &= c == ',' || c == ')';
