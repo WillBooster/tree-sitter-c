@@ -57,6 +57,8 @@ enum TokenType {
     STRUCTURAL_GNU_SUFFIX_START,
     MARKED_POINTER_START,
     FUNCTION_SUFFIX_START,
+    CONDITIONAL_STRING_START,
+    OPERAND_GROUP_START,
     BLOCK_MARKER_START,
     OLD_STYLE_DECLARATIONS_START,
     TYPED_OLD_STYLE_DECLARATIONS_START,
@@ -176,6 +178,8 @@ void tree_sitter_c_external_scanner_destroy(void *payload) {
     free(scanner->annotations.pointers.run.items);
     free(scanner->annotations.trailing.run.items);
     free(scanner->annotations.suffix.starts.items);
+    free(scanner->annotations.strings.groups.items);
+    free(scanner->annotations.operands.items);
     free(scanner->annotations.blocks.names.items);
     free(scanner->annotations.specifiers.run.items);
     free(scanner->signature_groups.items);
@@ -404,6 +408,8 @@ static bool scan_annotation_start(const Annotations *annotations, TSLexer *lexer
     if (valid_symbols[MARKED_POINTER_START] && annotation_run_at(&annotations->pointers.run, lexer)) symbol = MARKED_POINTER_START;
     else if (valid_symbols[TRAILING_ANNOTATION_START] && annotation_run_at(&annotations->trailing.run, lexer)) symbol = TRAILING_ANNOTATION_START;
     else if (valid_symbols[FUNCTION_SUFFIX_START] && annotation_run_at(&annotations->suffix.starts, lexer)) symbol = FUNCTION_SUFFIX_START;
+    else if (valid_symbols[CONDITIONAL_STRING_START] && annotation_run_at(&annotations->strings.groups, lexer)) symbol = CONDITIONAL_STRING_START;
+    else if (valid_symbols[OPERAND_GROUP_START] && operand_group_at(&annotations->operands, lexer)) symbol = OPERAND_GROUP_START;
     else if (valid_symbols[BLOCK_MARKER_START] && annotation_run_at(&annotations->blocks.names, lexer)) symbol = BLOCK_MARKER_START;
     else if (valid_symbols[SPECIFIER_ANNOTATION_START] && annotation_run_at(&annotations->specifiers.run, lexer)) symbol = SPECIFIER_ANNOTATION_START;
     else return false;
@@ -545,8 +551,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 72, "update the extras mask and scanner dispatch when changing external tokens");
-    return !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TRAILING_ANNOTATION_START] && !valid_symbols[BLOCK_MARKER_START] && !valid_symbols[MEMBER_MACRO_START] && !valid_symbols[SPECIFIER_ANNOTATION_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] &&
+    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 74, "update the extras mask and scanner dispatch when changing external tokens");
+    return !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !valid_symbols[VALUE_GROUP_OPEN] && !valid_symbols[SHARED_PARAMETERS_START] && !valid_symbols[MACRO_WORDS_OPEN] && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TRAILING_ANNOTATION_START] && !valid_symbols[CONDITIONAL_STRING_START] && !valid_symbols[OPERAND_GROUP_START] && !valid_symbols[BLOCK_MARKER_START] && !valid_symbols[MEMBER_MACRO_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] && !valid_symbols[SPECIFIER_ANNOTATION_START] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[CONDITIONAL_BODY_OPEN] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 

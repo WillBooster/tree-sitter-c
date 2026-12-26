@@ -1,8 +1,10 @@
 #ifndef TREE_SITTER_C_TRAILING_ANNOTATION_H_
 #define TREE_SITTER_C_TRAILING_ANNOTATION_H_
 
+#include "conditionalString.h"
 #include "blockMarker.h"
 #include "functionSuffix.h"
+#include "operandGroup.h"
 #include "specifierAnnotation.h"
 
 typedef enum {
@@ -42,6 +44,8 @@ typedef struct {
     MarkedPointers pointers;
     TrailingAnnotations trailing;
     FunctionSuffix suffix;
+    ConditionalStrings strings;
+    OperandGroups operands;
     BlockMarkers blocks;
     SpecifierAnnotations specifiers;
 } Annotations;
@@ -62,6 +66,7 @@ static void annotation_name(Annotations *annotations, uint32_t position, const c
     marked_pointer_name(&annotations->pointers, position, word, categories);
     trailing_annotation_name(&annotations->trailing, position, word, categories);
     function_suffix_name(&annotations->suffix, position, word, categories);
+    operand_group_name(&annotations->operands, word);
     if (annotations->trailing.line_start) block_marker_word(&annotations->blocks, position, word);
     specifier_annotation_name(&annotations->specifiers, position, word, categories);
 }
@@ -72,6 +77,10 @@ static void annotation_token(Annotations *annotations, int32_t c, bool newline, 
     block_marker_token(&annotations->blocks, newline);
     if (newline && annotations->trailing.state == TRAILING_BRACE) annotations->trailing.state = TRAILING_NONE;
     if (!code) annotation_run_drop(&annotations->pointers.run);  // A marker is adjacent to its star, without a directive between.
+    if (code && c != '\\') {
+        conditional_string_token(&annotations->strings, c, identifier);
+        operand_group_token(&annotations->operands, c, identifier);
+    }
     if (!code) annotation_run_drop(&annotations->specifiers.run);  // An annotation can end a conditional, which then holds no declared name.
     if (!code || identifier || c == '\\') return;  // A backslash that continues a line joins tokens.
     marked_pointer_punctuation(&annotations->pointers, c);
