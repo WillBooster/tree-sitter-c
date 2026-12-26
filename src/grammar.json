@@ -23094,6 +23094,37 @@
         {
           "type": "SYMBOL",
           "name": "ms_declspec_modifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_specifier_annotation"
+        }
+      ]
+    },
+    "_specifier_annotation": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_specifier_annotation_start"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "macro_specifier"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_specifier_annotation_call"
+              },
+              "named": true,
+              "value": "attribute_specifier"
+            }
+          ]
         }
       ]
     },
@@ -30848,6 +30879,46 @@
         ]
       }
     },
+    "_specifier_annotation_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_macro_attribute_argument_list"
+                },
+                "named": true,
+                "value": "argument_list"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_annotation_pp_arguments"
+                },
+                "named": true,
+                "value": "argument_list"
+              }
+            ]
+          }
+        }
+      ]
+    },
     "_annotation_pp_arguments": {
       "type": "SEQ",
       "members": [
@@ -30885,6 +30956,44 @@
                       "value": "\\"
                     }
                   ]
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "=="
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "!="
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "<"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "<="
+                    },
+                    {
+                      "type": "STRING",
+                      "value": ">"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": ">="
+                    }
+                  ]
+                },
+                {
+                  "type": "STRING",
+                  "value": ","
                 }
               ]
             }
@@ -35002,6 +35111,10 @@
               {
                 "type": "SYMBOL",
                 "name": "attribute_declaration"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_specifier_annotation"
               }
             ]
           }
@@ -35371,6 +35484,10 @@
                             {
                               "type": "SYMBOL",
                               "name": "ms_declspec_modifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_specifier_annotation"
                             }
                           ]
                         }
@@ -35424,6 +35541,10 @@
                             {
                               "type": "SYMBOL",
                               "name": "ms_declspec_modifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_specifier_annotation"
                             }
                           ]
                         }
@@ -35530,6 +35651,10 @@
                             {
                               "type": "SYMBOL",
                               "name": "ms_declspec_modifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_specifier_annotation"
                             }
                           ]
                         }
@@ -35583,6 +35708,10 @@
                             {
                               "type": "SYMBOL",
                               "name": "ms_declspec_modifier"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_specifier_annotation"
                             }
                           ]
                         }
@@ -36150,6 +36279,18 @@
                 {
                   "type": "STRING",
                   "value": "="
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "preproc_include"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
                 },
                 {
                   "type": "FIELD",
@@ -43661,6 +43802,10 @@
               {
                 "type": "SYMBOL",
                 "name": "attribute_specifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_specifier_annotation"
               }
             ]
           }
@@ -43690,6 +43835,10 @@
               {
                 "type": "SYMBOL",
                 "name": "attribute_specifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_specifier_annotation"
               }
             ]
           }
@@ -51704,6 +51853,10 @@
                   {
                     "type": "SYMBOL",
                     "name": "attribute_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_specifier_annotation"
                   }
                 ]
               }
@@ -51733,6 +51886,10 @@
                   {
                     "type": "SYMBOL",
                     "name": "attribute_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_specifier_annotation"
                   }
                 ]
               }
@@ -51783,6 +51940,10 @@
                   {
                     "type": "SYMBOL",
                     "name": "attribute_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_specifier_annotation"
                   }
                 ]
               }
@@ -53395,6 +53556,10 @@
                     "name": "ms_declspec_modifier"
                   },
                   {
+                    "type": "SYMBOL",
+                    "name": "_specifier_annotation"
+                  },
+                  {
                     "type": "PREC_DYNAMIC",
                     "value": -1,
                     "content": {
@@ -53425,6 +53590,10 @@
                   {
                     "type": "SYMBOL",
                     "name": "type_qualifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_specifier_annotation"
                   },
                   {
                     "type": "PREC_DYNAMIC",
@@ -55019,12 +55188,18 @@
   ],
   "conflicts": [
     [
-      "_function_declaration_declarator",
-      "_initialized_function_declarator"
+      "_specifier_annotation_call",
+      "macro_specifier"
     ],
     [
-      "function_declarator",
-      "_function_declaration_declarator"
+      "_annotation_type_specifier",
+      "type_specifier",
+      "_type_name_specifier",
+      "macro_specifier"
+    ],
+    [
+      "_function_declaration_declarator",
+      "_initialized_function_declarator"
     ],
     [
       "_literal_attribute_tail",
@@ -55094,13 +55269,6 @@
       "_case_label_attributes"
     ],
     [
-      "_statement_declaration",
-      "_macro_declaration_specifiers",
-      "_statement_declaration_modifiers",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
-    ],
-    [
       "_macro_declaration_specifiers",
       "_statement_declaration_modifiers",
       "_guarded_type_specifiers",
@@ -55145,14 +55313,6 @@
       "_evidenced_attribute_specs",
       "_declaration_modifiers",
       "_empty_declaration"
-    ],
-    [
-      "declaration",
-      "type_definition",
-      "_macro_declaration_specifiers",
-      "_declaration_modifiers",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
     ],
     [
       "_evidenced_attribute_specs",
@@ -55318,14 +55478,6 @@
       "_macro_object_declaration"
     ],
     [
-      "type_definition",
-      "_macro_declaration_specifiers",
-      "_typedef_modifier",
-      "_declaration_modifiers",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
-    ],
-    [
       "declaration",
       "type_definition",
       "_macro_declaration_specifiers",
@@ -55351,13 +55503,6 @@
       "_guarded_type_specifiers"
     ],
     [
-      "type_definition",
-      "_macro_declaration_specifiers",
-      "_declaration_modifiers",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
-    ],
-    [
       "function_definition",
       "type_definition",
       "_macro_only_declaration",
@@ -55369,14 +55514,6 @@
     ],
     [
       "type_definition",
-      "_macro_declaration_specifiers",
-      "_declaration_modifiers",
-      "_empty_declaration",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
-    ],
-    [
-      "type_definition",
       "_macro_only_declaration",
       "_macro_declaration_specifiers",
       "_declaration_modifiers",
@@ -55416,15 +55553,6 @@
       "_typedef_modifier",
       "_declaration_modifiers",
       "_guarded_type_specifiers"
-    ],
-    [
-      "type_definition",
-      "_macro_declaration_specifiers",
-      "_typedef_modifier",
-      "_declaration_modifiers",
-      "_empty_declaration",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
     ],
     [
       "type_definition",
@@ -55540,15 +55668,6 @@
     [
       "_evidenced_attribute_specs",
       "type_definition",
-      "_macro_declaration_specifiers",
-      "_declaration_modifiers",
-      "_empty_declaration",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
-    ],
-    [
-      "_evidenced_attribute_specs",
-      "type_definition",
       "_macro_only_declaration",
       "_macro_declaration_specifiers",
       "_declaration_modifiers",
@@ -55585,16 +55704,6 @@
       "_typedef_modifier",
       "_declaration_modifiers",
       "_guarded_type_specifiers"
-    ],
-    [
-      "_evidenced_attribute_specs",
-      "type_definition",
-      "_macro_declaration_specifiers",
-      "_typedef_modifier",
-      "_declaration_modifiers",
-      "_empty_declaration",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
     ],
     [
       "_evidenced_attribute_specs",
@@ -56059,13 +56168,6 @@
       "_typedef_modifier",
       "_statement_declaration_modifiers",
       "_guarded_type_specifiers"
-    ],
-    [
-      "_macro_declaration_specifiers",
-      "_typedef_modifier",
-      "_statement_declaration_modifiers",
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
     ],
     [
       "_macro_declaration_specifiers",
@@ -56653,9 +56755,6 @@
       "expression"
     ],
     [
-      "_abstract_pointer_annotation_group"
-    ],
-    [
       "_parameter_pointer_with_directive",
       "_parameter_pointer_declarator",
       "_abstract_pointer_annotation_group"
@@ -56786,20 +56885,6 @@
       "_declaration_modifiers"
     ],
     [
-      "_raw_known_table_name",
-      "_visible_table_call"
-    ],
-    [
-      "_visible_return_name",
-      "_header_token_group",
-      "_header_token_call"
-    ],
-    [
-      "_header_bracket_base",
-      "_header_token_group",
-      "_header_token_call"
-    ],
-    [
       "type_specifier",
       "_shared_old_style_parameters"
     ],
@@ -56845,13 +56930,6 @@
       "_known_parameter_call",
       "_marked_parameter_specifiers",
       "_marked_parameter_abstract_specifiers"
-    ],
-    [
-      "_abstract_annotation_group"
-    ],
-    [
-      "preproc_elifdef_in_table",
-      "_header_preproc_item"
     ],
     [
       "preproc_elif_in_table",
@@ -57211,10 +57289,6 @@
       "_header_keyword_evidence"
     ],
     [
-      "_header_raw_name",
-      "_header_split_name"
-    ],
-    [
       "abstract_function_declarator",
       "parameter_declaration"
     ],
@@ -57260,11 +57334,6 @@
     ],
     [
       "_header_bracket_base",
-      "_header_token_call"
-    ],
-    [
-      "_header_bracket_base",
-      "_header_other_group",
       "_header_token_call"
     ],
     [
@@ -57350,11 +57419,6 @@
       "_header_other_group"
     ],
     [
-      "_header_keyword_evidence",
-      "_header_other_group",
-      "expression"
-    ],
-    [
       "_header_following_keyword_arguments",
       "_header_token_group",
       "_type_name_specifier"
@@ -57392,10 +57456,6 @@
     [
       "_header_following_keyword_arguments",
       "argument_list"
-    ],
-    [
-      "_header_keyword_evidence",
-      "expression"
     ],
     [
       "_header_following_keyword_arguments",
@@ -57598,10 +57658,6 @@
       "subscript_range_designator"
     ],
     [
-      "_header_following_raw_call",
-      "_implicit_function_name"
-    ],
-    [
       "_header_other_group",
       "_header_raw_piece"
     ],
@@ -57633,10 +57689,6 @@
     ],
     [
       "_parameter_attributed_with_directive"
-    ],
-    [
-      "_parameter_attributed_with_directive",
-      "_parameter_pointer_with_directive"
     ],
     [
       "_header_following_keyword_arguments",
@@ -57763,10 +57815,6 @@
       "_parameter_pointer_with_directive",
       "_parameter_pointer_declarator",
       "abstract_pointer_declarator"
-    ],
-    [
-      "_parameter_array_with_directive",
-      "_parameter_pointer_with_directive"
     ],
     [
       "_parameter_declarator",
@@ -58381,8 +58429,129 @@
       "_macro_object_declaration"
     ],
     [
-      "_statement_empty_declaration",
-      "_macro_object_declaration"
+      "_evidenced_attribute_specs",
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_empty_declaration",
+      "_statement_empty_declaration"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_typedef_modifier",
+      "_declaration_modifiers",
+      "_empty_declaration",
+      "_statement_empty_declaration"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "type_definition",
+      "_macro_only_declaration",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "declaration",
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_typedef_modifier",
+      "_declaration_modifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_empty_declaration",
+      "_statement_empty_declaration"
+    ],
+    [
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_typedef_modifier",
+      "_declaration_modifiers",
+      "_empty_declaration",
+      "_statement_empty_declaration"
+    ],
+    [
+      "type_definition",
+      "_macro_only_declaration",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "_declaration_modifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "_macro_declaration_specifiers",
+      "_typedef_modifier",
+      "_statement_declaration_modifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "_macro_only_declaration",
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_statement_empty_declaration"
+    ],
+    [
+      "_statement_declaration",
+      "_macro_declaration_specifiers",
+      "_statement_declaration_modifiers",
+      "_statement_empty_declaration"
     ],
     [
       "_declaration_modifiers",
@@ -58930,10 +59099,6 @@
       "parameter_list"
     ],
     [
-      "_implicit_parameter_list",
-      "type_specifier"
-    ],
-    [
       "va_arg_expression",
       "expression"
     ],
@@ -59439,6 +59604,10 @@
     {
       "type": "SYMBOL",
       "name": "_trailing_annotation_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_specifier_annotation_start"
     },
     {
       "type": "SYMBOL",
