@@ -41,8 +41,14 @@ mod tests {
     #[test]
     fn test_can_load_grammar() {
         let mut parser = tree_sitter::Parser::new();
+        let language = tree_sitter::Language::from(super::LANGUAGE);
+        assert_eq!(
+            language.abi_version(),
+            0x5742_0016,
+            "Check the minimum Rust and npm runtime versions against the generated ABI"
+        );
         parser
-            .set_language(&super::LANGUAGE.into())
+            .set_language(&language)
             .expect("Error loading C parser");
     }
 
