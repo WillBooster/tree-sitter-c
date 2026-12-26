@@ -92,6 +92,7 @@ enum TokenType {
     SPECIFIER_ANNOTATION_START,
     MEMBER_MACRO_START,
     STATEMENT_ARGUMENTS_OPEN,
+    LONE_OPERATOR,
     TOKEN_COUNT
 };
 
@@ -143,6 +144,8 @@ static bool scan_parenthesis_start(const WordLists *lists, TSLexer *lexer, const
 static bool scan_block_marker_line(TSLexer *lexer);
 static bool scan_block_call_line(TSLexer *lexer);
 static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, const TSLexerCheckpoint *line_end);
+static inline bool operator_character(int32_t c);
+static bool scan_lone_operator(TSLexer *lexer);
 static bool scan_annotation_start(const Annotations *annotations, TSLexer *lexer, const bool *valid_symbols);
 static bool active_token_can_start(CScanner *scanner, int32_t peeked, const bool *valid_symbols);
 static inline bool signature_declarators_valid(const CScanner *scanner, const bool *valid_symbols);
@@ -329,6 +332,7 @@ static inline bool can_start_spaced_c_token(uint32_t c, const CScanner *scanner,
     if (c == '{') return valid_symbols[LINE_MARKER_BLOCK_START] || valid_symbols[CONDITIONAL_BODY_OPEN];
     if (c == '#') return state->directive_starts.count > 0;
     if (c == '[') return valid_symbols[BRACED_MACRO_TYPE_START];
+    if (valid_symbols[LONE_OPERATOR] && operator_character((int32_t)c)) return true;
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
     return indexed_name_valid(valid_symbols) || (valid_symbols[TABLE_ROW_NAME] && c >= 'A' && c <= 'Z') || any_attribute_valid(valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
         (c == '_' && valid_symbols[PRAGMA_OPERATOR] && state->pragmas) || starts_annotation((int32_t)c, valid_symbols) ||
@@ -400,6 +404,7 @@ static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const b
         lexer->result_symbol = MEMBER_MACRO_START;
         return true;
     }
+    if (!consumed_backslash && valid_symbols[LONE_OPERATOR] && operator_character(lexer->lookahead)) return scan_lone_operator(lexer);
     if (!consumed_backslash && lexer->lookahead == '(') return scan_parenthesis_start(&scanner->word_lists, lexer, valid_symbols);
     if (!consumed_backslash && scan_conditional_signatures_start(scanner, lexer, valid_symbols)) return true;
     if (!consumed_backslash && lexer->lookahead == '#') return scan_hash_directive(scanner_directives(scanner), lexer, valid_symbols, false);
@@ -407,6 +412,30 @@ static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const b
     if (!consumed_backslash && lexer->lookahead == '{' && valid_symbols[LINE_MARKER_BLOCK_START]) return scan_line_marker_block(lexer);
     const TSLexerCheckpoint *header_line = lexer->lookahead >= 'A' && lexer->lookahead <= 'Z' ? line_end : NULL;
     return scan_declaration_tokens(scanner, lexer, valid_symbols, consumed_backslash, header_line);
+}
+
+static inline bool operator_character(int32_t c) {
+    return c > 0 && c < 0x80 && strchr("!%&*+-/<=>^|", c);
+}
+
+// An operator that is a whole macro argument, as in `g_assert_cmpint(a, <, b->c)` and `ATOMIC_OP(add, +=)`. What
+// follows it decides, because arguments also start with an operator in `Q(/lib)` and `f(&&label)`.
+static bool scan_lone_operator(TSLexer *lexer) {
+    int32_t first = lexer->lookahead, last = first;
+    bool doubled = false;
+    lexer->advance(lexer, false);
+    if (lexer->lookahead == first && strchr("&<>|", first)) {
+        doubled = true;
+        lexer->advance(lexer, false);
+    }
+    if (lexer->lookahead == '=' && !(doubled && strchr("&|", first))) {
+        last = '=';
+        lexer->advance(lexer, false);
+    }
+    if (last == '!' || last == '*') return false;  // `T(*)[2]` is a type.
+    lexer->mark_end(lexer);
+    lexer->result_symbol = LONE_OPERATOR;
+    return scan_pragma_spacing(lexer) && (lexer->lookahead == ',' || lexer->lookahead == ')');
 }
 
 static bool scan_annotation_start(const Annotations *annotations, TSLexer *lexer, const bool *valid_symbols) {
@@ -520,7 +549,7 @@ static bool active_token_can_start(CScanner *scanner, int32_t peeked, const bool
     bool ident = starts_macro_scan(peeked, false) &&
         (any_attribute_valid(valid_symbols) || signature_declarators_valid(scanner, valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
          (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state)));
-    return ident || starts_annotation(peeked, valid_symbols) || ((indexed_name_valid(valid_symbols)) && starts_macro_scan(peeked, false)) || (peeked == '(' && parenthesis_start_valid(valid_symbols)) || (valid_symbols[TABLE_ROW_NAME] && peeked >= 'A' && peeked <= 'Z') || (peeked == '{' && (valid_symbols[LINE_MARKER_BLOCK_START] || valid_symbols[CONDITIONAL_BODY_OPEN])) || (peeked == '#' && empty_directives_has_directives(state)) ||
+    return ident || (valid_symbols[LONE_OPERATOR] && operator_character(peeked)) || starts_annotation(peeked, valid_symbols) || ((indexed_name_valid(valid_symbols)) && starts_macro_scan(peeked, false)) || (peeked == '(' && parenthesis_start_valid(valid_symbols)) || (valid_symbols[TABLE_ROW_NAME] && peeked >= 'A' && peeked <= 'Z') || (peeked == '{' && (valid_symbols[LINE_MARKER_BLOCK_START] || valid_symbols[CONDITIONAL_BODY_OPEN])) || (peeked == '#' && empty_directives_has_directives(state)) ||
         (peeked == '[' && valid_symbols[BRACED_MACRO_TYPE_START]);
 }
 
@@ -558,8 +587,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 75, "update the extras mask and scanner dispatch when changing external tokens");
-    return !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !parenthesis_start_valid(valid_symbols) && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TRAILING_ANNOTATION_START] && !valid_symbols[CONDITIONAL_STRING_START] && !valid_symbols[OPERAND_GROUP_START] && !valid_symbols[BLOCK_MARKER_START] && !valid_symbols[MEMBER_MACRO_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] && !valid_symbols[SPECIFIER_ANNOTATION_START] &&
+    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 76, "update the extras mask and scanner dispatch when changing external tokens");
+    return !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !parenthesis_start_valid(valid_symbols) && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TRAILING_ANNOTATION_START] && !valid_symbols[CONDITIONAL_STRING_START] && !valid_symbols[OPERAND_GROUP_START] && !valid_symbols[LONE_OPERATOR] && !valid_symbols[BLOCK_MARKER_START] && !valid_symbols[MEMBER_MACRO_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] && !valid_symbols[SPECIFIER_ANNOTATION_START] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[CONDITIONAL_BODY_OPEN] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
