@@ -2214,6 +2214,15 @@ int modes[] = {
 #endif
 };
 
+struct option *options[] = {
+#ifdef DEBUG
+  DEBUG_OPTIONS
+#endif
+#ifdef NETWORK
+  &network_option,
+#endif
+};
+
 int check(void)
 {
   if (ready
@@ -2276,6 +2285,21 @@ int check(void)
             name: (identifier)
             alternative: (preproc_else
               (identifier)))))))
+  (declaration
+    type: (struct_specifier
+      name: (type_identifier))
+    declarator: (init_declarator
+      declarator: (pointer_declarator
+        declarator: (array_declarator
+          declarator: (identifier)))
+      value: (initializer_list
+        (preproc_ifdef
+          name: (identifier)
+          (identifier))
+        (preproc_ifdef
+          name: (identifier)
+          (pointer_expression
+            argument: (identifier))))))
   (function_definition
     type: (primitive_type)
     declarator: (function_declarator

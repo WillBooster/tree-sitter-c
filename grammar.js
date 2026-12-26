@@ -5319,7 +5319,7 @@ module.exports = Object.assign(
               const body = seq(
                 field('left', $.expression),
                 field('operator', operator),
-                ...(guarded ? [repeat(choice(prefixDirective(), emptyDirective()))] : []),
+                ...(guarded ? [repeat(choice(prefixDirective(), ...conditionalForms('logical_prefix')))] : []),
                 field('right', $.expression)
               );
               return prec.left(precedence, operator === '&&' ? prec.dynamic(1, body) : body);

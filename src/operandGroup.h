@@ -9,6 +9,7 @@ typedef struct {
     uint32_t parent;  // One more than the index of the group around it, or 0.
     bool after_operand;
     bool started;     // The current branch has a token.
+    bool ampersand;   // The current branch has only a `&` after the operand: `&&` continues it, and `&x` is another value.
     bool operands;    // A branch starts with an operator after the operand, or ends with one.
 } OperandGroup;
 
@@ -44,17 +45,22 @@ static void operand_group_command(OperandGroups *groups, const char *word) {
             groups->joins = group->operands;
             groups->open = group->parent;
         } else {
-            group->started = false;
+            group->started = group->ampersand = false;
             groups->operand = group->after_operand;
         }
     }
 }
 
 static void operand_group_token(OperandGroups *groups, int32_t c, bool identifier) {
+    for (uint32_t i = groups->open; i && groups->items[i - 1].ampersand; i = groups->items[i - 1].parent) {
+        groups->items[i - 1].ampersand = false;
+        groups->items[i - 1].operands |= c == '&';
+    }
     // A group that has started lies only in groups that have started too.
     for (uint32_t i = groups->open; i && !groups->items[i - 1].started; i = groups->items[i - 1].parent) {
         groups->items[i - 1].started = true;
-        groups->items[i - 1].operands |= groups->operand && (c == '|' || c == '&');
+        groups->items[i - 1].operands |= groups->operand && c == '|';
+        groups->items[i - 1].ampersand = groups->operand && c == '&';
     }
     groups->joins = c == '|' || c == '&';
     groups->operand = identifier || (c >= '0' && c <= '9') || c == ')' || c == ']' || c == '"' || c == '\'';
