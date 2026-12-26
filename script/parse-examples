@@ -68,6 +68,8 @@ export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 # Each line ends with the SPDX identifier of the repository's license. The repositories download in parallel because
 # each download waits mostly on the network.
 pids=()
+clone kernel-omap https://github.com/CyanogenMod/kernel-omap ed8a37aa0a9d85d5140d2b2ab5e4f0f33f00f102 '/drivers/dsp/bridge/rmgr/node.c' & # GPL-2.0-only
+pids+=($!)
 clone busybox https://github.com/mirror/busybox 371fe9f71d445d18be28c82a2a6d82115c8af19d '/editors/vi.c' & # GPL-2.0-only
 pids+=($!)
 clone mcu https://github.com/eseawind/MCU f937d38d3c4b116fa0dedf989bbe0d6b6934c13b '/C51/DS18B20/temp.c' & # MIT
@@ -168,7 +170,10 @@ clone openmpt https://github.com/OpenMPT/openmpt e5624a9f26a868283e28fb4ce2cc498
 pids+=($!)
 clone ruby https://github.com/ruby/ruby 0c96fe922058d25c878a2ba68ed59fc8424e6bf4 '/gc/default/default.c' '/strftime.c' & # BSD-2-Clause
 pids+=($!)
-clone reactos https://github.com/reactos/reactos 5bb68edce565fb7314bfbd08678eb4e489e279de '/dll/win32/jscript/global.c' & # LGPL-2.1-or-later
+clone reactos https://github.com/reactos/reactos 5bb68edce565fb7314bfbd08678eb4e489e279de \
+  '/base/services/nfsd/lookup.c' '/base/services/nfsd/name_cache.c' \
+  '/base/services/nfsd/nfs41_server.c' '/base/services/nfsd/pnfs_io.c' '/base/services/nfsd/util.h' \
+  '/dll/win32/jscript/global.c' '/sdk/lib/conutils/pager.h' & # LGPL-2.1-or-later, pager.h GPL-2.0-or-later
 pids+=($!)
 clone netdata https://github.com/netdata/netdata 4ca8ebf9c40a2e36b42b0255269a2a97948c752b '/src/database/rrddim-collection.c' & # GPL-3.0-or-later
 pids+=($!)
