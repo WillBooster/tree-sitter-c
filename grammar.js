@@ -3014,7 +3014,7 @@ module.exports = Object.assign(
             field('name', alias(sym('_word_type_name'), $.identifier)),
             field('arguments', alias(sym('_indexed_word_arguments'), $.argument_list))
           ),
-        _indexed_word_arguments: () => seq('(', repeat1(sym('_indexed_word_piece')), ')'),
+        _indexed_word_arguments: () => seq('(', repeat1(choice(',', sym('_indexed_word_piece'))), ')'),
         _indexed_word_piece: ($) =>
           choice(
             sym('_indexed_macro_word'),
