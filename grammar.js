@@ -2264,6 +2264,8 @@ module.exports = Object.assign(
         sym('_member_macro_start'),
       ],
 
+      // A merged state accepts these tokens where one of its parts did not, so the scanner must emit each of them only
+      // where the source calls for it, whichever other tokens are valid. `preproc_arg`, for one, fails that test.
       mergeableExternals: () => [
         sym('_alternative_else_start'),
         sym('_preproc_undef'),
@@ -2280,6 +2282,31 @@ module.exports = Object.assign(
         sym('_guarded_else_if'),
         sym('_guarded_else_ifdef'),
         sym('_guarded_else_ifndef'),
+        sym('pragma_operator'),
+        sym('_conditional_marker_ifdef'),
+        sym('_conditional_marker_ifndef'),
+        sym('_leading_conditional_marker_ifdef'),
+        sym('_leading_conditional_marker_ifndef'),
+        sym('_braced_macro_type_start'),
+        sym('_marked_pointer_start'),
+        sym('_line_marker_block_start'),
+        sym('_header_marker_line'),
+        sym('_table_rows_context'),
+        sym('conditional_body_open'),
+        sym('_macro_words_open'),
+        sym('_word_macro_context'),
+        sym('_value_group_open'),
+        sym('_grouped_call_name'),
+        sym('_parameter_wrapper_name'),
+        sym('_wrapped_name'),
+        sym('_guarded_arm_end'),
+        sym('_trailing_annotation_start'),
+        sym('_member_macro_start'),
+        sym('_word_type_name'),
+        sym('_braced_signatures_start'),
+        sym('_conditional_body_start'),
+        sym('_preproc_define'),
+        sym('_preproc_include'),
       ],
 
       extras: ($) => [
