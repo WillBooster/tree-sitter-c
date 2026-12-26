@@ -106,6 +106,10 @@ clone curl https://github.com/curl/curl c345611dc9d7425fbb3d8e3a3e374d798b2ec53a
 pids+=($!)
 clone curl-multi https://github.com/curl/curl 83bedbd730d62b83744cc26fa0433d3f6e2e4cd6 '/lib/multi.c' & # curl
 pids+=($!)
+clone gst-plugins-bad https://github.com/GStreamer/gst-plugins-bad ca8068c6d793d7aaa6f2e2cc6324fdedfe2f33fa '/ext/webrtc/gstwebrtcice.c' & # LGPL-2.0-or-later
+pids+=($!)
+clone nightingale-deps https://github.com/nightingale-media-player/nightingale-deps 4647e52002cf089b4dfae5893742afd83058fda6 '/glib/gio/gmemoryinputstream.c' & # LGPL-2.0-or-later
+pids+=($!)
 clone git https://github.com/git/git 34f06850c16c7f7ac822b1adc71354f11b0f2ca3 & # GPL-2.0-only
 pids+=($!)
 clone libuv https://github.com/libuv/libuv 2b4b918d3381100854250c89d5159d4206daafb7 & # MIT

@@ -28,7 +28,7 @@ typedef struct {
 } WordGroups;
 
 typedef struct {
-    uint32_t name, pending, wrapper, wrapped_name;
+    uint32_t name, pending, wrapper, wrapped_name, braces;
     bool named, word, macro_name, after_semicolon;
     MacroWordRole role;
     bool opening;
@@ -43,6 +43,7 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
 static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name);
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named);
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor);
+static bool is_statement_group(const WordGroup *group, const WordCursor *cursor);
 static bool is_header_word_group(const WordGroup *group);
 static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor);
 static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry);
@@ -101,6 +102,8 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c) {
     WordGroup *group = groups->count ? &groups->items[groups->count - 1] : NULL;
+    if (c == '{' && !cursor->line.directive) cursor->braces++;
+    if (c == '}' && !cursor->line.directive && cursor->braces) cursor->braces--;
     if (c == '(') {
         TSLexerPosition open;
         lexer->get_position(lexer, &open);
@@ -234,8 +237,7 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
     if (group->wrapped && !group->words && !group->operator_seen) cursor->wrapper = group->index + 1;
     WordList *entry = &lists->items[group->index];
     if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, entry);
-    bool prototype = group->keyword || group->adjacent_names || group->pointer;
-    if (!groups->count && group->call && !prototype && cursor->after_semicolon && cursor->line.group == MACRO_PHASE_CALL) {
+    if (!groups->count && is_statement_group(group, cursor)) {
         entry->kind = WORD_LIST_STATEMENTS;
     } else if (group->grouped_expression && group->operator_seen && group->adjacent_groups && group->ends_in_group) {
         entry->kind = WORD_LIST_EXPRESSION;
@@ -244,6 +246,11 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
         return group->index + 1;
     }
     return 0;
+}
+
+static bool is_statement_group(const WordGroup *group, const WordCursor *cursor) {
+    if (!cursor->braces || !cursor->after_semicolon || cursor->line.group != MACRO_PHASE_CALL) return false;
+    return group->call && !group->keyword && !group->adjacent_names && !group->pointer;
 }
 
 static bool is_header_word_group(const WordGroup *group) {
