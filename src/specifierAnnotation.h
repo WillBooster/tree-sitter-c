@@ -6,7 +6,7 @@
 typedef enum {
     SPECIFIER_NONE,
     SPECIFIER_KNOWN,  // After a known annotation.
-    SPECIFIER_SAL,    // After SAL annotations, which count when `name(` follows them. In a parameter, those with arguments count before a type.
+    SPECIFIER_SAL,    // After SAL annotations, which count when `name(` follows them.
     SPECIFIER_ARGUMENTS,
     SPECIFIER_SAL_NAME,      // After the name that follows SAL annotations.
     SPECIFIER_LEADING_NAME,  // After the name that follows a known annotation, without a type before them.
