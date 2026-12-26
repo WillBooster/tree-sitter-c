@@ -1936,3 +1936,118 @@ void f(void) {
       (declaration
         (primitive_type)
         (identifier)))))
+
+================================================================================
+Operators as macro arguments
+================================================================================
+
+void test_queue(void)
+{
+  assert_int(count(queue), ==, 3);
+  assert_int(limit, <, queue->size);
+  assert_ptr(queue->head, !=, NULL);
+}
+
+queue_t *create_queue(_When_(limit != 0, _Out_range_(>=, sizeof(entry_t))) size_ptr_t limit);
+
+DEFINE_ATOMIC(add, +=, add)
+
+void run_operators(void)
+{
+  ALU_CASE(MULTIPLY, *);
+  ALU_CASE(SHIFT_LEFT, <<);
+  ALLOCATE_ARRAY(rows, vector_t(*)[2], 16);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)))
+            (number_literal))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (field_expression
+              argument: (identifier)
+              field: (field_identifier)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (field_expression
+              argument: (identifier)
+              field: (field_identifier))
+            (null))))))
+  (declaration
+    type: (type_identifier)
+    declarator: (pointer_declarator
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (binary_expression
+                  left: (identifier)
+                  right: (number_literal))
+                (call_expression
+                  function: (identifier)
+                  arguments: (argument_list
+                    (sizeof_expression
+                      value: (parenthesized_expression
+                        (identifier)))))))
+            type: (type_identifier)
+            declarator: (identifier))))))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)
+      (identifier)))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (type_descriptor
+              type: (type_identifier)
+              declarator: (abstract_array_declarator
+                declarator: (abstract_parenthesized_declarator
+                  declarator: (abstract_pointer_declarator))
+                size: (number_literal)))
+            (number_literal)))))))

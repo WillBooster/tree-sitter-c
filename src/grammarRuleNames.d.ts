@@ -314,6 +314,7 @@ export type GrammarRuleName =
   | '_open_linkage_specification'
   | '_open_return_declarator'
   | '_open_return_pointer'
+  | '_operator_argument'
   | '_ordinary_item'
   | '_ordinary_preproc_function_def'
   | '_parameter_annotation_marker'

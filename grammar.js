@@ -97,6 +97,8 @@ const TRAILING_ANNOTATION_PRECEDENCE = 20;
 const TYPE_ARGUMENT_PRECEDENCE = PREC.PAREN_DECLARATOR;
 const MACRO_CALL_ARGUMENT_PRECEDENCE = 2 - TYPE_ARGUMENT_PRECEDENCE;
 
+const ASSIGNMENT_OPERATORS = ['=', '*=', '/=', '%=', '+=', '-=', '<<=', '>>=', '&=', '^=', '|='];
+
 /** @type {[string, number][]} */
 const BINARY_OPERATORS = [
   ['+', PREC.ADD],
@@ -367,6 +369,7 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_header_token_group'), sym('_operator_argument')],
         [sym('_function_declaration_declarator'), sym('_initialized_function_declarator')],
         [$.function_declarator, $._function_declaration_declarator],
         [$._literal_attribute_tail, $._object_annotation_call],
@@ -3893,6 +3896,7 @@ module.exports = Object.assign(
             choice(
               prec.dynamic(MACRO_CALL_ARGUMENT_PRECEDENCE, $.call_expression),
               macroAttributeArgument($),
+              sym('_operator_argument'),
               $.system_lib_string
             )
           ),
@@ -5213,7 +5217,7 @@ module.exports = Object.assign(
             PREC.ASSIGNMENT,
             seq(
               field('left', $._assignment_left_expression),
-              field('operator', choice('=', '*=', '/=', '%=', '+=', '-=', '<<=', '>>=', '&=', '^=', '|=')),
+              field('operator', choice(...ASSIGNMENT_OPERATORS)),
               field('right', $.expression)
             )
           ),
@@ -5574,8 +5578,16 @@ module.exports = Object.assign(
             conditionalStringArgumentList($),
             seq('(', repeat(','), optional(sym('_conditional_call_operands')), ')')
           ),
+        // `g_assert_cmpint(a, ==, b)`, `ATOMIC_OP(add, +=)`
+        _operator_argument: () =>
+          choice(
+            // `T(*)[2]` is a type.
+            ...BINARY_OPERATORS.map(([operator]) => (operator === '*' ? prec.dynamic(-100, operator) : operator)),
+            ...ASSIGNMENT_OPERATORS
+          ),
         _call_operand: ($) =>
           choice(
+            sym('_operator_argument'),
             alias('__extension__', $.identifier),
             prec.dynamic(MACRO_CALL_ARGUMENT_PRECEDENCE, $.call_expression),
             $.expression,
@@ -5718,7 +5730,10 @@ module.exports = Object.assign(
             )
           ),
 
-        system_lib_string: () => token(seq('<', repeat(choice(/[^>\n]/, String.raw`\>`)), '>')),
+        system_lib_string: () =>
+          token(
+            seq('<', optional(seq(choice(/[^>\n,]/, String.raw`\>`), repeat(choice(/[^>\n]/, String.raw`\>`)))), '>')
+          ),
 
         true: () => 'true',
         false: () => 'false',
