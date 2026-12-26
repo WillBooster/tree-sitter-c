@@ -16,6 +16,7 @@ typedef struct {
     bool (*skip_empty)(TSLexer *, void *);
     void *empty_context;
     bool bound;
+    uint64_t bracket_bytes;
 } MacroProofMemo;
 
 static MacroProofPage *macro_proof_page(MacroProofMemo *memo, uint32_t byte, bool create);

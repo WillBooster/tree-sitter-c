@@ -15,9 +15,9 @@
 //! ```
 //!
 //! The parser uses the ABI of the WillBooster/tree-sitter generator, which upstream tree-sitter runtimes reject. Use
-//! the `willbooster-tree-sitter` runtime that this crate is tested with, 54.0.0.
+//! `willbooster-tree-sitter` in the range `>=56.0.0, <59.0.0`. This crate is tested with 58.0.3.
 //!
-//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/54.0.0/tree_sitter/struct.Parser.html
+//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/58.0.3/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
 
 pub mod configuration;
@@ -41,8 +41,14 @@ mod tests {
     #[test]
     fn test_can_load_grammar() {
         let mut parser = tree_sitter::Parser::new();
+        let language = tree_sitter::Language::from(super::LANGUAGE);
+        assert_eq!(
+            language.abi_version(),
+            0x5742_0016,
+            "Check the minimum Rust and npm runtime versions against the generated ABI"
+        );
         parser
-            .set_language(&super::LANGUAGE.into())
+            .set_language(&language)
             .expect("Error loading C parser");
     }
 

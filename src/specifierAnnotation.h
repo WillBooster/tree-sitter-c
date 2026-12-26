@@ -6,6 +6,7 @@
 typedef enum {
     SPECIFIER_NONE,
     SPECIFIER_KNOWN,  // After a known annotation.
+    SPECIFIER_DIRECTION,
     SPECIFIER_SAL,    // After SAL annotations, which count when `name(` follows them.
     SPECIFIER_ARGUMENTS,
     SPECIFIER_SAL_NAME,      // After the name that follows SAL annotations.
@@ -49,6 +50,7 @@ typedef struct {
 
 static bool specifier_annotation(const char *word);
 static bool sal_annotation(const char *word);
+static bool parameter_direction(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories);
 static bool specifier_annotation_continued(SpecifierAnnotations *specifiers, const char *word, unsigned categories);
 static bool specifier_annotation_first(SpecifierAnnotations *specifiers, const char *word, unsigned categories);
 static bool lower_case_name(const char *word, unsigned categories);
@@ -67,7 +69,9 @@ static bool specifier_annotation_confirmed_at(const SpecifierAnnotations *specif
 // code-gauge-allow functionCognitiveComplexity -- Each kind of name before the declared one is a condition of its own.
 // code-gauge-allow functionNcss -- Each kind of name before the declared one is a condition of its own.
 static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories) {
-    if (specifier_annotation_continued(specifiers, word, categories) || specifier_annotation_first(specifiers, word, categories)) return;
+    if (specifier_annotation_continued(specifiers, word, categories)) return;
+    if (parameter_direction(specifiers, position, word, categories)) return;
+    if (specifier_annotation_first(specifiers, word, categories)) return;
     bool known = specifier_annotation(word), sal = sal_annotation(word);
     if (specifiers->state == SPECIFIER_SAL && (known || sal || !categories)) {
         if (known || sal) annotation_run_add(&specifiers->run, position, true);
@@ -112,6 +116,19 @@ static bool specifier_annotation_first(SpecifierAnnotations *specifiers, const c
     if (specifiers->state == SPECIFIER_FIRST_NAME && categories & (WORD_TYPE | WORD_TAGGED_TYPE)) annotation_run_confirm(&specifiers->run);
     annotation_run_drop(&specifiers->run);
     specifiers->state = SPECIFIER_NONE;
+    return false;
+}
+
+static bool parameter_direction(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories) {
+    if (!specifiers->parameter || (specifiers->state != SPECIFIER_NONE && specifiers->state != SPECIFIER_DIRECTION)) return false;
+    bool qualifier = specifiers->state == SPECIFIER_DIRECTION && !strcmp(word, "CONST");
+    if (qualifier || !strcmp(word, "IN") || !strcmp(word, "OUT") || !strcmp(word, "OPTIONAL")) {
+        annotation_run_add(&specifiers->run, position, true);
+        specifiers->state = SPECIFIER_DIRECTION;
+        return true;
+    }
+    if (specifiers->state == SPECIFIER_DIRECTION && (categories & WORD_TYPE_QUALIFIER)) return true;
+    if (categories & (WORD_TYPE | WORD_TAGGED_TYPE)) annotation_run_confirm(&specifiers->run);
     return false;
 }
 

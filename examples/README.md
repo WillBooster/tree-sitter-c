@@ -1,6 +1,6 @@
 # Committed examples
 
-`script/generate` records the parser's generation profile from these files. They came into this fork with
+`script/parse-examples` checks these files along with the repositories that it clones. They came into this fork with
 `tree-sitter/tree-sitter-c` commit `973f25a` (2017-06-20), which took them from the projects below.
 
 | File        | Origin                                                                                                                                 | SPDX         |

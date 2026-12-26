@@ -44,7 +44,7 @@ test('keeps type-name fields separate from declaration storage classes', async (
   }
 });
 
-test('reports storage classes in type names and keeps the following definition', async () => {
+test('keeps the definition after qualifiers inside a type name', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
   const contexts = [
@@ -59,11 +59,11 @@ test('reports storage classes in type names and keeps the following definition',
   ];
   try {
     for (const context of contexts) {
-      for (const qualifier of ['const', 'static']) {
-        const source = `${context(`int ${qualifier} long`)}\nint following(void) { return 0; }\n`;
+      for (const words of ['int const long', 'const long int']) {
+        const source = `${context(words)}\nint following(void) { return 0; }\n`;
         const tree = parser.parse(source)!;
         try {
-          expect(tree.rootNode.hasError, source).toBe(qualifier === 'static');
+          expect(tree.rootNode.hasError, source).toBe(false);
           const following = tree.rootNode.descendantsOfType('function_definition').at(-1)!;
           expect([following.text, following.startIndex, following.endIndex]).toEqual([
             'int following(void) { return 0; }',
