@@ -11,7 +11,8 @@ typedef enum {
     SPECIFIER_SAL_NAME,      // After the name that follows SAL annotations.
     SPECIFIER_LEADING_NAME,  // After the name that follows a known annotation, without a type before them.
     SPECIFIER_TAG,            // After `struct`, `union` or `enum`.
-    SPECIFIER_TAG_ANNOTATED,  // After an annotation of a tag, as in `struct __packed s`.
+    SPECIFIER_TAG_ANNOTATED,  // After an annotation there, which is the tag itself in `struct __cleanup *p;`.
+    SPECIFIER_TAG_NAME,       // After the next name, which is the declared one in `struct __private data;`.
 } SpecifierState;
 
 // The last token in the arguments of an annotation.
@@ -31,6 +32,7 @@ typedef struct {
     // Whether a type, a built-in type and an annotation with arguments precede, and whether a parameter starts.
     bool typed, builtin, call, parameter;
     bool definition;  // Whether `typedef` precedes.
+    bool layout;      // Whether the last annotation before a tag is about the layout of the type.
     bool unnamed;     // Whether at most one name follows an open parenthesis, as in `(u64 __force)value`.
     SpecifierArgument argument;
     bool names;  // Whether the last arguments are only names, as the parameters in `int __exit(status) int status; { }`.
@@ -43,7 +45,7 @@ static bool specifier_annotation(const char *word);
 static bool sal_annotation(const char *word);
 static bool specifier_annotation_continued(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories);
 static bool specifier_annotation_pending(const SpecifierAnnotations *specifiers);
-static void specifier_annotation_tag(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories);
+static bool specifier_annotation_tag(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories);
 static bool specifier_annotation_layout(const char *word);
 static bool specifier_annotation_attribute(const char *word);
 static void specifier_annotation_argument(SpecifierAnnotations *specifiers, unsigned categories);
@@ -96,10 +98,7 @@ static bool specifier_annotation_continued(SpecifierAnnotations *specifiers, uin
         specifier_annotation_argument(specifiers, categories);
         return true;
     }
-    if (specifiers->state >= SPECIFIER_TAG) {
-        specifier_annotation_tag(specifiers, position, word, categories);
-        return true;
-    }
+    if (specifiers->state >= SPECIFIER_TAG) return specifier_annotation_tag(specifiers, position, word, categories);
     return specifiers->state == SPECIFIER_KNOWN && specifier_annotation_attribute(word);
 }
 
@@ -108,26 +107,34 @@ static bool specifier_annotation_pending(const SpecifierAnnotations *specifiers)
     return specifiers->state == SPECIFIER_KNOWN && specifiers->typed && specifiers->call;
 }
 
-// A tag shows that the words between it and `struct`, `union` or `enum` annotate it.
-static void specifier_annotation_tag(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories) {
-    if (specifier_annotation_attribute(word)) return;
-    if (specifier_annotation_layout(word)) {
+// The words before a tag annotate it, but the names of most annotations also occur as tags.
+static bool specifier_annotation_tag(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories) {
+    if (specifiers->state == SPECIFIER_TAG_NAME) {
+        if (!specifier_annotation(word) && !specifier_annotation_attribute(word)) annotation_run_confirm(&specifiers->run);
+        annotation_run_drop(&specifiers->run);
+        specifiers->state = SPECIFIER_NONE;
+        return false;
+    }
+    if (specifier_annotation_attribute(word)) return true;
+    if (specifier_annotation(word)) {
         annotation_run_add(&specifiers->run, position, true);
         specifiers->state = SPECIFIER_TAG_ANNOTATED;
-        return;
+        specifiers->call = false;
+        specifiers->layout = specifier_annotation_layout(word);
+        return true;
     }
-    if (!categories) annotation_run_confirm(&specifiers->run);
-    annotation_run_drop(&specifiers->run);
-    specifiers->state = SPECIFIER_NONE;
+    bool named = specifiers->state == SPECIFIER_TAG_ANNOTATED && !categories;
+    if (!named) annotation_run_drop(&specifiers->run);
+    specifiers->state = named ? SPECIFIER_TAG_NAME : SPECIFIER_NONE;
     specifiers->typed = true;
+    return true;
 }
 
-// Other annotations also occur as tags, as in `struct __cleanup { ... }`.
+// Before `{`, only these names annotate without arguments. `struct __cleanup { ... }` declares a tag.
 static bool specifier_annotation_layout(const char *word) {
     static const char *const annotations[] = {
-        "ALIGNED", "__ALIGNED__", "____cacheline_aligned", "____cacheline_aligned_in_smp",
-        "____cacheline_internodealigned_in_smp", "__aligned", "__cacheline_aligned", "__cacheline_aligned_in_smp",
-        "__maybe_unused", "__packed", "__randomize_layout", "_packed_",
+        "____cacheline_aligned", "____cacheline_aligned_in_smp", "____cacheline_internodealigned_in_smp",
+        "__cacheline_aligned", "__cacheline_aligned_in_smp", "__packed", "__randomize_layout", "_packed_",
     };
     return function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
 }
@@ -170,7 +177,8 @@ static void specifier_annotation_parameters(SpecifierAnnotations *specifiers) {
 static void specifier_annotation_punctuation(SpecifierAnnotations *specifiers, int32_t c) {
     SpecifierArgument argument = specifiers->argument;
     specifiers->argument = c == '*' && argument >= SPECIFIER_ARGUMENT_NAME ? SPECIFIER_ARGUMENT_STAR : SPECIFIER_ARGUMENT_OTHER;
-    bool takes_arguments = specifiers->state == SPECIFIER_SAL || specifiers->state == SPECIFIER_KNOWN || specifiers->state >= SPECIFIER_TAG;
+    bool takes_arguments = specifiers->state == SPECIFIER_SAL || specifiers->state == SPECIFIER_KNOWN ||
+        specifiers->state == SPECIFIER_TAG || specifiers->state == SPECIFIER_TAG_ANNOTATED;
     if (takes_arguments && c == '(') {
         specifiers->annotation = specifiers->state;
         specifiers->state = SPECIFIER_ARGUMENTS;
@@ -205,6 +213,7 @@ static void specifier_annotation_end(SpecifierAnnotations *specifiers, int32_t c
     specifiers->unnamed = c == '(';
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Each state has its own characters that confirm the run.
 static bool specifier_annotation_confirmed_at(const SpecifierAnnotations *specifiers, int32_t c) {
     switch (specifiers->state) {
         case SPECIFIER_SAL_NAME:
@@ -214,7 +223,9 @@ static bool specifier_annotation_confirmed_at(const SpecifierAnnotations *specif
             // `typedef VOID (WINAPI F)(VOID *p);` holds a declared name instead of a type.
             return c != '(' && !(c == ')' && specifiers->definition);
         case SPECIFIER_TAG_ANNOTATED:
-            return c == '{';
+            return c == '{' && (specifiers->call || specifiers->layout);
+        case SPECIFIER_TAG_NAME:
+            return c == '{' || c == '*';
         case SPECIFIER_KNOWN:
             if (specifiers->closing > 2 && (c == ';' || c == '*')) return true;
             if (!specifiers->typed || specifiers->definition) return false;

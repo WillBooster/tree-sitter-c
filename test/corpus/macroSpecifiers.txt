@@ -1710,6 +1710,10 @@ struct { int a; } __packed __aligned(4) *p;
 struct __cleanup { int a; } handler;
 struct __private data;
 struct ALIGNED(64) lock { int state; };
+static struct __initdata resource *resources;
+static const struct __initconst config configs[] = { 1 };
+struct __cleanup *cleanup;
+struct __private create(void);
 struct { int a; } __packed __attribute__((aligned(4))) attributed;
 typedef uint64_t __aligned(1) unaligned_t;
 typedef VOID (WINAPI free_t)(VOID *p);
@@ -1808,6 +1812,39 @@ __used __extension__ typedef int number_t;
       (field_declaration
         (primitive_type)
         (field_identifier))))
+  (declaration
+    (storage_class_specifier)
+    (struct_specifier
+      (macro_specifier
+        (identifier))
+      (type_identifier))
+    (pointer_declarator
+      (identifier)))
+  (declaration
+    (storage_class_specifier)
+    (type_qualifier)
+    (struct_specifier
+      (macro_specifier
+        (identifier))
+      (type_identifier))
+    (init_declarator
+      (array_declarator
+        (identifier))
+      (initializer_list
+        (number_literal))))
+  (declaration
+    (struct_specifier
+      (type_identifier))
+    (pointer_declarator
+      (identifier)))
+  (declaration
+    (struct_specifier
+      (type_identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)))))
   (declaration
     (struct_specifier
       (field_declaration_list
