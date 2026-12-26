@@ -3064,7 +3064,7 @@ module.exports = Object.assign(
               alias($.primitive_type, $.identifier),
               alias($._header_token_keyword, $.identifier),
               prec.dynamic(-20, alias($._header_extra_token_keyword, $.identifier)),
-              alias(choice('sizeof', '_Generic'), $.identifier),
+              prec(-1, alias(choice('sizeof', '_Generic'), $.identifier)),
               prec.dynamic(TYPE_ARGUMENT_PRECEDENCE - 1, alias(token(prec(-1, /\*+/)), $.preproc_arg)),
               // oxlint-disable-next-line no-useless-escape -- The generator uses Rust regex character classes.
               alias(token(prec(-2, /[!%&*+\-./:;<=>?\[\]^|~]+/)), $.preproc_arg),

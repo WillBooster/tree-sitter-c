@@ -6225,22 +6225,26 @@
             }
           },
           {
-            "type": "ALIAS",
+            "type": "PREC",
+            "value": -1,
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "sizeof"
-                },
-                {
-                  "type": "STRING",
-                  "value": "_Generic"
-                }
-              ]
-            },
-            "named": true,
-            "value": "identifier"
+              "type": "ALIAS",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "sizeof"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "_Generic"
+                  }
+                ]
+              },
+              "named": true,
+              "value": "identifier"
+            }
           },
           {
             "type": "PREC_DYNAMIC",
