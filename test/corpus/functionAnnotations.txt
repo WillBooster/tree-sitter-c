@@ -262,3 +262,28 @@ foo_t (*make)(foo_t *a, size_type n) NONNULL(1);
         (identifier)
         (argument_list
           (number_literal))))))
+
+================================================================================
+Direction annotations before parameter types
+================================================================================
+
+void run(IN OUT struct item *entry, OUT OPTIONAL enum mode *result);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          (macro_specifier name: (identifier))
+          (macro_specifier name: (identifier))
+          type: (struct_specifier name: (type_identifier))
+          declarator: (pointer_declarator declarator: (identifier)))
+        (parameter_declaration
+          (macro_specifier name: (identifier))
+          (macro_specifier name: (identifier))
+          type: (enum_specifier name: (type_identifier))
+          declarator: (pointer_declarator declarator: (identifier)))))))

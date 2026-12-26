@@ -161,7 +161,9 @@ clone jq https://github.com/jqlang/jq dd3604ae37f8c0790590aa6c61feefb447ee15a5 '
 pids+=($!)
 clone openmpt https://github.com/OpenMPT/openmpt e5624a9f26a868283e28fb4ce2cc4986123b51ab '/examples/libopenmpt_example_c.c' & # BSD-3-Clause
 pids+=($!)
-clone reactos https://github.com/reactos/reactos 5bb68edce565fb7314bfbd08678eb4e489e279de '/dll/win32/jscript/global.c' & # LGPL-2.1-or-later
+clone reactos https://github.com/reactos/reactos 5bb68edce565fb7314bfbd08678eb4e489e279de \
+  '/base/services/nfsd/nfs41_server.c' '/base/services/nfsd/pnfs_io.c' '/base/services/nfsd/util.h' \
+  '/dll/win32/jscript/global.c' '/sdk/lib/conutils/pager.h' & # LGPL-2.1-or-later, pager.h GPL-2.0-or-later
 pids+=($!)
 clone netdata https://github.com/netdata/netdata 4ca8ebf9c40a2e36b42b0255269a2a97948c752b '/src/database/rrddim-collection.c' & # GPL-3.0-or-later
 pids+=($!)
