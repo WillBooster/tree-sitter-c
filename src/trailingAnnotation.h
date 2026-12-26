@@ -67,14 +67,14 @@ static void annotation_name(Annotations *annotations, uint32_t position, const c
     trailing_annotation_name(&annotations->trailing, position, word, categories);
     function_suffix_name(&annotations->suffix, position, word, categories);
     operand_group_name(&annotations->operands, word);
-    if (annotations->trailing.line_start) block_marker_word(&annotations->blocks, position, word);
+    if (annotations->trailing.line_start) block_marker_word(&annotations->blocks, position, word, categories);
     specifier_annotation_name(&annotations->specifiers, position, word, categories);
 }
 
 // `newline` tells whether a line starts here, and `code` whether the token is outside directives.
 static void annotation_token(Annotations *annotations, int32_t c, bool newline, bool code, bool identifier) {
     annotations->trailing.line_start = newline;
-    block_marker_token(&annotations->blocks, newline);
+    block_marker_token(&annotations->blocks, c, newline, identifier);
     if (newline && annotations->trailing.state == TRAILING_BRACE) annotations->trailing.state = TRAILING_NONE;
     if (!code) annotation_run_drop(&annotations->pointers.run);  // A marker is adjacent to its star, without a directive between.
     if (code && c != '\\') {

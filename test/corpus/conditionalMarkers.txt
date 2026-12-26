@@ -330,6 +330,9 @@ VISIBILITY_PUSH_HIDDEN
 extern const int q_limits[4];
 VISIBILITY_POP_HIDDEN
 
+CPU_START_BLOCK
+find_cpu (int id);
+
 #endif
 
 --------------------------------------------------------------------------------
@@ -379,4 +382,12 @@ VISIBILITY_POP_HIDDEN
         declarator: (identifier)
         size: (number_literal)))
     (macro_specifier
-      name: (identifier))))
+      name: (identifier))
+    (declaration
+      type: (type_identifier)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type)
+            declarator: (identifier)))))))
