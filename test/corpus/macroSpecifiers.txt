@@ -2313,3 +2313,59 @@ void g(count_t _In_reads_(n) *items, count_t SIZED(n) value, count_t MARK() last
             function: (identifier)
             arguments: (argument_list))
           declarator: (identifier))))))
+
+================================================================================
+Markers and calls around a parameter type that the file does not declare
+================================================================================
+
+void f(_In_ _In_reads_(n) word_t X, size n);
+void g(SIZED(n) CONST struct item one, word_t *items);
+void h(word_t LAST);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          (macro_specifier
+            name: (identifier))
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          type: (type_identifier)
+          declarator: (identifier))
+        (parameter_declaration
+          type: (type_identifier)
+          declarator: (identifier)))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          (macro_specifier
+            name: (identifier))
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (identifier))
+        (parameter_declaration
+          type: (type_identifier)
+          declarator: (pointer_declarator
+            declarator: (identifier))))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)
+          declarator: (identifier))))))
