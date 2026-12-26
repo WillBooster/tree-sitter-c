@@ -3554,7 +3554,6 @@ module.exports = Object.assign(
 
         _old_style_pointer_declarator: ($) => prec.dynamic(1, pointerDeclaratorRule($, $._old_style_declarator)),
 
-        // What follows the specifiers of every function definition.
         _function_rest: ($) =>
           seq(
             optional($.ms_call_modifier),
