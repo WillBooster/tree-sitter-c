@@ -15,7 +15,7 @@
 //! ```
 //!
 //! The parser uses the ABI of the WillBooster/tree-sitter generator, which upstream tree-sitter runtimes reject. Use
-//! the `willbooster-tree-sitter` runtime that this crate is tested with, 56.0.0.
+//! `willbooster-tree-sitter` in the range `>=56.0.0, <59.0.0`. This crate is tested with 56.0.0.
 //!
 //! [`Parser`]: https://docs.rs/willbooster-tree-sitter/56.0.0/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
