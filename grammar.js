@@ -3111,14 +3111,11 @@ module.exports = Object.assign(
             )
           ),
 
-        // Every directive line ends with this rule, so that the states of its trailing comments exist once per context.
-        _directive_end: ($) => seq(repeat(choice($.comment, $.pragma_operator)), sym('_preproc_newline')),
-
         preproc_include: ($) =>
           seq(
             preprocessor('include'),
             field('path', choice($._preproc_include_path, $.preproc_include_argument)),
-            $._directive_end
+            sym('_preproc_newline')
           ),
 
         _preproc_include_path: ($) =>
@@ -3131,8 +3128,7 @@ module.exports = Object.assign(
 
         preproc_include_argument: ($) => prec.dynamic(-1, seq($.identifier, repeat1($._preproc_include_segment))),
 
-        _preproc_include_segment: ($) =>
-          prec.dynamic(-1, seq(repeat(choice($.comment, $.pragma_operator)), $._preproc_include_token)),
+        _preproc_include_segment: ($) => prec.dynamic(-1, $._preproc_include_token),
 
         _preproc_include_token: ($) =>
           choice(
@@ -3174,9 +3170,8 @@ module.exports = Object.assign(
         _preproc_undef_directive: ($) =>
           seq(
             field('directive', alias(sym('_preproc_undef'), sym('preproc_directive'))),
-            repeat(choice($.comment, $.pragma_operator)),
             field('argument', alias($.identifier, $.preproc_arg)),
-            $._directive_end
+            sym('_preproc_newline')
           ),
         preproc_call: ($) =>
           choice(
@@ -3319,8 +3314,6 @@ module.exports = Object.assign(
           ),
 
         _enumerator_directives: ($) => prec.right(repeat1($._declaration_directive)),
-
-        _preproc_newline: () => token.immediate(/\r?\n/),
 
         _preproc_lparen: () => token.immediate(/\(/),
 
@@ -6416,44 +6409,44 @@ function parameterDirectivesBeforeGroups(rule) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_directive_end' | 'identifier' | 'comment' | 'pragma_operator' | '_macro_replacement'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | '_macro_replacement'>} $
  * @param {boolean} hasValue
  */
 function preprocObjectDefinition($, hasValue) {
   return seq(
     preprocessor('define'),
     field('name', $.identifier),
-    ...(hasValue ? [repeat(choice($.comment, $.pragma_operator)), field('value', $._macro_replacement)] : []),
-    $._directive_end
+    ...(hasValue ? [field('value', $._macro_replacement)] : []),
+    sym('_preproc_newline')
   );
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_directive_end' | 'comment' | 'pragma_operator' | 'identifier' | 'preproc_params'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | 'preproc_params'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} replacement
  * @param {boolean} required
  */
 function preprocFunctionDefinition($, replacement, required = false) {
-  const value = seq(repeat(choice($.comment, $.pragma_operator)), field('value', replacement));
+  const value = field('value', replacement);
   return seq(
     preprocessor('define'),
     field('name', alias(sym('_preproc_function_name'), $.identifier)),
     field('parameters', $.preproc_params),
     required ? value : optional(value),
-    $._directive_end
+    sym('_preproc_newline')
   );
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_directive_end' | 'comment' | 'pragma_operator' | 'preproc_arg'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'preproc_arg'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} directive
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} argument
  */
 function preprocCall($, directive, argument) {
   return seq(
     field('directive', directive),
-    optional(seq(repeat(choice($.comment, $.pragma_operator)), field('argument', alias(argument, $.preproc_arg)))),
-    $._directive_end
+    optional(field('argument', alias(argument, $.preproc_arg))),
+    sym('_preproc_newline')
   );
 }
 
