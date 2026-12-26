@@ -7756,8 +7756,13 @@
           "name": "string_literal"
         },
         {
-          "type": "SYMBOL",
-          "name": "system_lib_string"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_header_path"
+          },
+          "named": true,
+          "value": "system_lib_string"
         },
         {
           "type": "SYMBOL",
@@ -25331,6 +25336,10 @@
                 },
                 {
                   "type": "SYMBOL",
+                  "name": "_operator_argument"
+                },
+                {
+                  "type": "SYMBOL",
                   "name": "system_lib_string"
                 }
               ]
@@ -25404,6 +25413,10 @@
                             }
                           }
                         ]
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_operator_argument"
                       },
                       {
                         "type": "SYMBOL",
@@ -28997,44 +29010,6 @@
                       "value": "\\"
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "=="
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "!="
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "<"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "<="
-                    },
-                    {
-                      "type": "STRING",
-                      "value": ">"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": ">="
-                    }
-                  ]
-                },
-                {
-                  "type": "STRING",
-                  "value": ","
                 }
               ]
             }
@@ -48053,9 +48028,134 @@
         }
       ]
     },
+    "_operator_argument": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "+"
+        },
+        {
+          "type": "STRING",
+          "value": "-"
+        },
+        {
+          "type": "PREC_DYNAMIC",
+          "value": -100,
+          "content": {
+            "type": "STRING",
+            "value": "*"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "/"
+        },
+        {
+          "type": "STRING",
+          "value": "%"
+        },
+        {
+          "type": "STRING",
+          "value": "||"
+        },
+        {
+          "type": "STRING",
+          "value": "&&"
+        },
+        {
+          "type": "STRING",
+          "value": "|"
+        },
+        {
+          "type": "STRING",
+          "value": "^"
+        },
+        {
+          "type": "STRING",
+          "value": "&"
+        },
+        {
+          "type": "STRING",
+          "value": "=="
+        },
+        {
+          "type": "STRING",
+          "value": "!="
+        },
+        {
+          "type": "STRING",
+          "value": ">"
+        },
+        {
+          "type": "STRING",
+          "value": ">="
+        },
+        {
+          "type": "STRING",
+          "value": "<="
+        },
+        {
+          "type": "STRING",
+          "value": "<"
+        },
+        {
+          "type": "STRING",
+          "value": "<<"
+        },
+        {
+          "type": "STRING",
+          "value": ">>"
+        },
+        {
+          "type": "STRING",
+          "value": "*="
+        },
+        {
+          "type": "STRING",
+          "value": "/="
+        },
+        {
+          "type": "STRING",
+          "value": "%="
+        },
+        {
+          "type": "STRING",
+          "value": "+="
+        },
+        {
+          "type": "STRING",
+          "value": "-="
+        },
+        {
+          "type": "STRING",
+          "value": "<<="
+        },
+        {
+          "type": "STRING",
+          "value": ">>="
+        },
+        {
+          "type": "STRING",
+          "value": "&="
+        },
+        {
+          "type": "STRING",
+          "value": "^="
+        },
+        {
+          "type": "STRING",
+          "value": "|="
+        }
+      ]
+    },
     "_call_operand": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_operator_argument"
+        },
         {
           "type": "ALIAS",
           "content": {
@@ -49736,7 +49836,7 @@
         }
       }
     },
-    "system_lib_string": {
+    "_header_path": {
       "type": "TOKEN",
       "content": {
         "type": "SEQ",
@@ -49753,6 +49853,38 @@
                 {
                   "type": "PATTERN",
                   "value": "[^>\\n]"
+                },
+                {
+                  "type": "STRING",
+                  "value": "\\>"
+                }
+              ]
+            }
+          },
+          {
+            "type": "STRING",
+            "value": ">"
+          }
+        ]
+      }
+    },
+    "system_lib_string": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "<"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "PATTERN",
+                  "value": "[^>\\n,]"
                 },
                 {
                   "type": "STRING",
@@ -51609,6 +51741,10 @@
     }
   ],
   "conflicts": [
+    [
+      "_header_token_group",
+      "_operator_argument"
+    ],
     [
       "preproc_if_in_typedef",
       "_parameter_if"

@@ -97,6 +97,7 @@ const TRAILING_ANNOTATION_PRECEDENCE = 20;
 const TYPE_ARGUMENT_PRECEDENCE = PREC.PAREN_DECLARATOR;
 const MACRO_CALL_ARGUMENT_PRECEDENCE = 2 - TYPE_ARGUMENT_PRECEDENCE;
 
+const ASSIGNMENT_OPERATORS = ['=', '*=', '/=', '%=', '+=', '-=', '<<=', '>>=', '&=', '^=', '|='];
 const GUARDED_OPERATORS = ['&&', '||', '|'];
 
 /** @type {[string, number][]} */
@@ -368,6 +369,7 @@ module.exports = Object.assign(
       },
 
       conflicts: () => [
+        [sym('_header_token_group'), sym('_operator_argument')],
         [sym('preproc_if_in_typedef'), sym('_parameter_if')],
         [sym('preproc_ifdef_in_typedef'), sym('_parameter_if')],
         [sym('_parameter_declaration_specifiers'), sym('_parameter_post_type_marker'), sym('type_descriptor')],
@@ -3184,7 +3186,7 @@ module.exports = Object.assign(
         _preproc_include_path: ($) =>
           choice(
             $.string_literal,
-            $.system_lib_string,
+            alias($._header_path, $.system_lib_string),
             $.identifier,
             alias($.preproc_call_expression, $.call_expression)
           ),
@@ -4109,6 +4111,7 @@ module.exports = Object.assign(
             choice(
               prec.dynamic(MACRO_CALL_ARGUMENT_PRECEDENCE, $.call_expression),
               macroAttributeArgument($),
+              sym('_operator_argument'),
               $.system_lib_string
             )
           ),
@@ -4584,12 +4587,7 @@ module.exports = Object.assign(
         _annotation_pp_arguments: ($) =>
           seq(
             '(',
-            choice(
-              $.field_designator,
-              seq($.identifier, choice(';', '##', '\\')),
-              // As in Microsoft's `_In_range_(==, sizeof(header))`.
-              seq(choice('==', '!=', '<', '<=', '>', '>='), ',')
-            ),
+            choice($.field_designator, seq($.identifier, choice(';', '##', '\\'))),
             repeat('{'),
             optional(alias(sym('_raw_macro_type_tail'), $.preproc_arg)),
             ')'
@@ -5423,7 +5421,7 @@ module.exports = Object.assign(
             PREC.ASSIGNMENT,
             seq(
               field('left', $._assignment_left_expression),
-              field('operator', choice('=', '*=', '/=', '%=', '+=', '-=', '<<=', '>>=', '&=', '^=', '|=')),
+              field('operator', choice(...ASSIGNMENT_OPERATORS)),
               field('right', guardedValue($)),
               optional($._empty_directives)
             )
@@ -5803,8 +5801,17 @@ module.exports = Object.assign(
             )
           ),
         _macro_argument_statement: ($) => seq($.expression, ';'),
+        // `g_assert_cmpint(a, ==, b)`, `ATOMIC_OP(add, +=)`
+        _operator_argument: () =>
+          choice(
+            // `T(*)[2]` is a type.
+            ...BINARY_OPERATORS.map(([operator]) => (operator === '*' ? prec.dynamic(-100, operator) : operator)),
+            // No known C file passes `=`, and with it error recovery loses functions of other files.
+            ...ASSIGNMENT_OPERATORS.filter((operator) => operator !== '=')
+          ),
         _call_operand: ($) =>
           choice(
+            sym('_operator_argument'),
             alias('__extension__', $.identifier),
             prec.dynamic(MACRO_CALL_ARGUMENT_PRECEDENCE, $.call_expression),
             guardedValue($),
@@ -5946,7 +5953,9 @@ module.exports = Object.assign(
             )
           ),
 
-        system_lib_string: () => token(seq('<', repeat(choice(/[^>\n]/, String.raw`\>`)), '>')),
+        _header_path: () => token(seq('<', repeat(choice(/[^>\n]/, String.raw`\>`)), '>')),
+        // Without a comma, so `f(a, <=, b->c)` has three arguments.
+        system_lib_string: () => token(seq('<', repeat(choice(/[^>\n,]/, String.raw`\>`)), '>')),
 
         true: () => 'true',
         false: () => 'false',

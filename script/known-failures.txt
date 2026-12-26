@@ -40,7 +40,6 @@ examples/git/http-walker.c
 examples/git/packfile.c
 examples/git/read-cache.c
 examples/git/sideband.c
-examples/git/t/helper/test-example-tap.c
 examples/git/t/t4051/appended1.c
 examples/git/t/t4051/appended2.c
 examples/git/t/unit-tests/clar/example/main.c
@@ -113,7 +112,6 @@ examples/linux/kernel/sched/topology.c
 examples/linux/kernel/seccomp.c
 examples/linux/kernel/static_call_inline.c
 examples/linux/kernel/stop_machine.c
-examples/linux/kernel/sys.c
 examples/linux/kernel/sysctl.c
 examples/linux/kernel/time/test_udelay.c
 examples/linux/kernel/trace/ring_buffer_benchmark.c
