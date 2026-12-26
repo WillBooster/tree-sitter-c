@@ -123,7 +123,7 @@ test.each([
   ['[[', ']]'],
 ])('recovers from repeated %j and %j in linear time', { timeout: 60_000 }, (open, close) => {
   const source = (count: number): string => open.repeat(count) + close.repeat(count);
-  expectAverageCpuTimeLinear(source(1000), source(10_000), true);
+  expectAverageCpuTimeLinear(source(1000), source(10_000), { expectedError: true });
 });
 
 test('keeps attributed switch statement parsing approximately linear', { timeout: 60_000 }, () => {
