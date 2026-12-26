@@ -367,6 +367,53 @@ module.exports = Object.assign(
       },
 
       conflicts: () => [
+        [sym('type_specifier'), sym('_typed_sizing_run'), sym('_conditional_call_operand')],
+        [sym('_typed_sizing_run'), sym('_conditional_call_operand')],
+        [sym('_parameter_known_type'), sym('_typed_sizing_run')],
+        [sym('_parameter_builtin_prefix'), sym('_typed_sizing_run')],
+        [sym('_typed_sizing_run'), sym('_explicit_macro_type_argument')],
+        [sym('_parameter_builtin_prefix'), sym('type_specifier'), sym('_typed_sizing_run')],
+        [
+          sym('_header_token_group'),
+          sym('_annotation_type_specifier'),
+          sym('type_specifier'),
+          sym('_typed_sizing_run'),
+        ],
+        [sym('type_specifier'), sym('_typed_sizing_run'), sym('field_declaration')],
+        [sym('_header_token_group'), sym('type_specifier'), sym('_typed_sizing_run')],
+        [sym('_header_token_group'), sym('_typed_sizing_run')],
+        [sym('_known_annotation_type_specifier'), sym('_typed_sizing_run')],
+        [sym('_known_annotation_type_specifier'), sym('type_specifier'), sym('_typed_sizing_run')],
+        [sym('_annotation_type_specifier'), sym('_typed_sizing_run')],
+        [sym('_evidenced_attribute_specs'), sym('type_specifier'), sym('_typed_sizing_run')],
+        [sym('_annotation_type_specifier'), sym('_typedef_base'), sym('type_specifier'), sym('_typed_sizing_run')],
+        [sym('_annotation_type_specifier'), sym('type_specifier'), sym('_typed_sizing_run')],
+        [
+          sym('_annotation_type_specifier'),
+          sym('_known_annotation_type_specifier'),
+          sym('type_specifier'),
+          sym('_typed_sizing_run'),
+        ],
+        [sym('type_specifier'), sym('_typed_sizing_run')],
+        [sym('_typedef_base'), sym('type_specifier'), sym('_typed_sizing_run')],
+        [
+          sym('_evidenced_attribute_specs'),
+          sym('_annotation_type_specifier'),
+          sym('_typedef_base'),
+          sym('type_specifier'),
+          sym('_typed_sizing_run'),
+        ],
+        [sym('_typedef_base'), sym('_typed_sizing_run')],
+        [
+          sym('_evidenced_attribute_specs'),
+          sym('_annotation_type_specifier'),
+          sym('type_specifier'),
+          sym('_typed_sizing_run'),
+        ],
+        [sym('sized_type_specifier'), sym('_typed_sizing_run')],
+        [sym('sized_type_specifier'), sym('_sizing_run'), sym('_typed_sizing_run')],
+        [sym('_parenthesized_type_specifier'), sym('_typed_sizing_run')],
+        [sym('_parenthesized_type_specifier'), sym('type_specifier'), sym('_typed_sizing_run')],
         [sym('_header_token_keyword'), sym('_enum_start')],
         [
           sym('_parameter_annotation_type'),
@@ -432,8 +479,6 @@ module.exports = Object.assign(
         [sym('_declaration_modifiers'), sym('_parameter_modifier'), sym('_parameter_modifier_group')],
         [sym('_parameter_marked_prefix'), sym('_parameter_called_prefix'), sym('_parameter_modifier_group')],
         [sym('_parameter_marked_prefix'), sym('_parameter_modifier_group')],
-        [sym('_parameter_known_type'), sym('_sizing_run')],
-        [sym('_parameter_builtin_prefix'), sym('_sizing_run')],
         [sym('_parameter_modifier'), sym('_abstract_annotation_group')],
         [sym('_parameter_modifier'), sym('parameter_declaration')],
         [
@@ -480,7 +525,6 @@ module.exports = Object.assign(
         ],
         [sym('_declaration_modifiers'), sym('_parameter_marked_prefix')],
         [sym('_parameter_declaration_specifiers'), sym('_parameter_modifier')],
-        [sym('_parameter_builtin_prefix'), sym('type_specifier'), sym('_sizing_run')],
         [sym('_parameter_builtin_prefix'), sym('_parameter_post_type_marker'), sym('type_specifier')],
         [sym('_parameter_builtin_prefix'), sym('type_specifier')],
         [sym('_declaration_modifiers'), sym('_parameter_modifier')],
@@ -502,46 +546,9 @@ module.exports = Object.assign(
         ],
         [sym('_parameter_annotation_type'), sym('_parameter_post_type_marker'), sym('type_specifier')],
         [sym('_parameter_annotation_type'), sym('type_specifier')],
-        [sym('type_specifier'), sym('_sizing_run'), sym('_conditional_call_operand')],
-        [sym('_sizing_run'), sym('_conditional_call_operand')],
         [sym('_header_extra_token_keyword'), sym('_typedef_size'), sym('_sizing_run')],
-        [sym('_sizing_run'), sym('_explicit_macro_type_argument')],
-        [sym('_header_token_group'), sym('_annotation_type_specifier'), sym('type_specifier'), sym('_sizing_run')],
-        [sym('type_specifier'), sym('_sizing_run'), sym('field_declaration')],
-        [sym('_header_token_group'), sym('type_specifier'), sym('_sizing_run')],
-        [sym('_header_token_group'), sym('_sizing_run')],
         [sym('_header_extra_token_keyword'), sym('_sizing_run')],
-        [sym('_known_annotation_type_specifier'), sym('_sizing_run')],
-        [sym('_known_annotation_type_specifier'), sym('type_specifier'), sym('_sizing_run')],
-        [sym('_annotation_type_specifier'), sym('_sizing_run')],
-        [sym('_evidenced_attribute_specs'), sym('type_specifier'), sym('_sizing_run')],
-        [sym('_annotation_type_specifier'), sym('_typedef_base'), sym('type_specifier'), sym('_sizing_run')],
-        [sym('_annotation_type_specifier'), sym('type_specifier'), sym('_sizing_run')],
-        [
-          sym('_annotation_type_specifier'),
-          sym('_known_annotation_type_specifier'),
-          sym('type_specifier'),
-          sym('_sizing_run'),
-        ],
-        [sym('type_specifier'), sym('_sizing_run')],
-        [sym('_typedef_base'), sym('type_specifier'), sym('_sizing_run')],
-        [
-          sym('_evidenced_attribute_specs'),
-          sym('_annotation_type_specifier'),
-          sym('_typedef_base'),
-          sym('type_specifier'),
-          sym('_sizing_run'),
-        ],
-        [sym('_typedef_base'), sym('_sizing_run')],
-        [
-          sym('_evidenced_attribute_specs'),
-          sym('_annotation_type_specifier'),
-          sym('type_specifier'),
-          sym('_sizing_run'),
-        ],
         [sym('sized_type_specifier'), sym('_sizing_run')],
-        [sym('_parenthesized_type_specifier'), sym('_sizing_run')],
-        [sym('_parenthesized_type_specifier'), sym('type_specifier'), sym('_sizing_run')],
         [sym('_typedef_size'), sym('_sizing_run')],
         [sym('_preproc_group_in_declarator_suffix'), sym('_preproc_group_in_function_body')],
         [sym('_preproc_branch_in_enumerator_list'), sym('_preproc_branch_in_enumerator_list_no_comma')],
@@ -4711,17 +4718,23 @@ module.exports = Object.assign(
         sized_type_specifier: ($) =>
           choice(
             $._sizing_run,
+            $._typed_sizing_run,
             seq($._sizing_run, repeat($._sized_type_gap_item), field('type', $._sized_type_identifier))
           ),
-        // One left-recursive rule keeps a single state for every order of the words.
+        // Left-recursive rules keep one state for every order of the words, and only size words alone can have a type name
+        // after them, as `state` in `F(unsigned int state)` is not a type.
         _sizing_run: ($) => {
+          const word = choice(...SIZED_TYPE_MODIFIERS);
+          return choice(word, seq($._sizing_run, repeat($._sized_type_gap_item), word));
+        },
+        _typed_sizing_run: ($) => {
           const word = choice(...SIZED_TYPE_MODIFIERS);
           const type = field('type', choice($.primitive_type, $.bit_int_specifier));
           return choice(
-            word,
             seq(type, repeat($._sized_type_gap_item), word),
             seq(field('type', $._sized_type_identifier), word),
-            seq($._sizing_run, repeat($._sized_type_gap_item), choice(word, type))
+            seq($._sizing_run, repeat($._sized_type_gap_item), type),
+            seq($._typed_sizing_run, repeat($._sized_type_gap_item), choice(word, type))
           );
         },
 

@@ -28566,6 +28566,10 @@
           "name": "_sizing_run"
         },
         {
+          "type": "SYMBOL",
+          "name": "_typed_sizing_run"
+        },
+        {
           "type": "SEQ",
           "members": [
             {
@@ -28627,6 +28631,60 @@
             }
           ]
         },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_sizing_run"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_sized_type_gap_item"
+              }
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "signed"
+                },
+                {
+                  "type": "STRING",
+                  "value": "unsigned"
+                },
+                {
+                  "type": "STRING",
+                  "value": "long"
+                },
+                {
+                  "type": "STRING",
+                  "value": "short"
+                },
+                {
+                  "type": "STRING",
+                  "value": "_Complex"
+                },
+                {
+                  "type": "STRING",
+                  "value": "_Imaginary"
+                },
+                {
+                  "type": "STRING",
+                  "value": "__complex__"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_typed_sizing_run": {
+      "type": "CHOICE",
+      "members": [
         {
           "type": "SEQ",
           "members": [
@@ -28741,6 +28799,39 @@
             {
               "type": "SYMBOL",
               "name": "_sizing_run"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_sized_type_gap_item"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "primitive_type"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "bit_int_specifier"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_typed_sizing_run"
             },
             {
               "type": "REPEAT",
@@ -48295,6 +48386,131 @@
   ],
   "conflicts": [
     [
+      "type_specifier",
+      "_typed_sizing_run",
+      "_conditional_call_operand"
+    ],
+    [
+      "_typed_sizing_run",
+      "_conditional_call_operand"
+    ],
+    [
+      "_parameter_known_type",
+      "_typed_sizing_run"
+    ],
+    [
+      "_parameter_builtin_prefix",
+      "_typed_sizing_run"
+    ],
+    [
+      "_typed_sizing_run",
+      "_explicit_macro_type_argument"
+    ],
+    [
+      "_parameter_builtin_prefix",
+      "type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "_header_token_group",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "type_specifier",
+      "_typed_sizing_run",
+      "field_declaration"
+    ],
+    [
+      "_header_token_group",
+      "type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "_header_token_group",
+      "_typed_sizing_run"
+    ],
+    [
+      "_known_annotation_type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "_known_annotation_type_specifier",
+      "type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "_annotation_type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "_annotation_type_specifier",
+      "_typedef_base",
+      "type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "_annotation_type_specifier",
+      "type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "_annotation_type_specifier",
+      "_known_annotation_type_specifier",
+      "type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "_typedef_base",
+      "type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "_annotation_type_specifier",
+      "_typedef_base",
+      "type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "_typedef_base",
+      "_typed_sizing_run"
+    ],
+    [
+      "_evidenced_attribute_specs",
+      "_annotation_type_specifier",
+      "type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "sized_type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "sized_type_specifier",
+      "_sizing_run",
+      "_typed_sizing_run"
+    ],
+    [
+      "_parenthesized_type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
+      "_parenthesized_type_specifier",
+      "type_specifier",
+      "_typed_sizing_run"
+    ],
+    [
       "_header_token_keyword",
       "_enum_start"
     ],
@@ -48395,14 +48611,6 @@
       "_parameter_modifier_group"
     ],
     [
-      "_parameter_known_type",
-      "_sizing_run"
-    ],
-    [
-      "_parameter_builtin_prefix",
-      "_sizing_run"
-    ],
-    [
       "_parameter_modifier",
       "_abstract_annotation_group"
     ],
@@ -48466,11 +48674,6 @@
     ],
     [
       "_parameter_builtin_prefix",
-      "type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "_parameter_builtin_prefix",
       "_parameter_post_type_marker",
       "type_specifier"
     ],
@@ -48517,119 +48720,16 @@
       "type_specifier"
     ],
     [
-      "type_specifier",
-      "_sizing_run",
-      "_conditional_call_operand"
-    ],
-    [
-      "_sizing_run",
-      "_conditional_call_operand"
-    ],
-    [
       "_header_extra_token_keyword",
       "_typedef_size",
       "_sizing_run"
     ],
     [
-      "_sizing_run",
-      "_explicit_macro_type_argument"
-    ],
-    [
-      "_header_token_group",
-      "_annotation_type_specifier",
-      "type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "type_specifier",
-      "_sizing_run",
-      "field_declaration"
-    ],
-    [
-      "_header_token_group",
-      "type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "_header_token_group",
-      "_sizing_run"
-    ],
-    [
       "_header_extra_token_keyword",
       "_sizing_run"
     ],
     [
-      "_known_annotation_type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "_known_annotation_type_specifier",
-      "type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "_annotation_type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "_evidenced_attribute_specs",
-      "type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "_annotation_type_specifier",
-      "_typedef_base",
-      "type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "_annotation_type_specifier",
-      "type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "_annotation_type_specifier",
-      "_known_annotation_type_specifier",
-      "type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "_typedef_base",
-      "type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "_evidenced_attribute_specs",
-      "_annotation_type_specifier",
-      "_typedef_base",
-      "type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "_typedef_base",
-      "_sizing_run"
-    ],
-    [
-      "_evidenced_attribute_specs",
-      "_annotation_type_specifier",
-      "type_specifier",
-      "_sizing_run"
-    ],
-    [
       "sized_type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "_parenthesized_type_specifier",
-      "_sizing_run"
-    ],
-    [
-      "_parenthesized_type_specifier",
-      "type_specifier",
       "_sizing_run"
     ],
     [
