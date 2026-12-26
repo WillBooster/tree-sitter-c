@@ -267,7 +267,7 @@ foo_t (*make)(foo_t *a, size_type n) NONNULL(1);
 Direction annotations before parameter types
 ================================================================================
 
-void run(IN OUT const struct item *entry, OUT OPTIONAL enum mode *result);
+void run(IN OUT const struct item *entry, OUT OPTIONAL CONST enum mode *result);
 
 --------------------------------------------------------------------------------
 
@@ -284,6 +284,7 @@ void run(IN OUT const struct item *entry, OUT OPTIONAL enum mode *result);
           type: (struct_specifier name: (type_identifier))
           declarator: (pointer_declarator declarator: (identifier)))
         (parameter_declaration
+          (macro_specifier name: (identifier))
           (macro_specifier name: (identifier))
           (macro_specifier name: (identifier))
           type: (enum_specifier name: (type_identifier))

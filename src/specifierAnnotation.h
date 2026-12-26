@@ -94,7 +94,8 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
 
 static bool parameter_direction(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories) {
     if (!specifiers->parameter || (specifiers->state != SPECIFIER_NONE && specifiers->state != SPECIFIER_DIRECTION)) return false;
-    if (!strcmp(word, "IN") || !strcmp(word, "OUT") || !strcmp(word, "OPTIONAL")) {
+    bool qualifier = specifiers->state == SPECIFIER_DIRECTION && !strcmp(word, "CONST");
+    if (qualifier || !strcmp(word, "IN") || !strcmp(word, "OUT") || !strcmp(word, "OPTIONAL")) {
         annotation_run_add(&specifiers->run, position, true);
         specifiers->state = SPECIFIER_DIRECTION;
         return true;
