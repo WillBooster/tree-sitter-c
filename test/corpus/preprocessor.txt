@@ -1927,6 +1927,25 @@ struct store defaults = {
 #endif
 };
 
+unsigned levels[] = {
+#ifdef WITH_CACHE
+  STORE_CACHE |
+#endif
+  STORE_OPEN,
+#ifdef WITH_LOCKS
+  STORE_LOCK,
+#endif
+};
+
+int open_file(const char *path)
+{
+  return open(path,
+#ifdef O_BINARY
+    O_BINARY |
+#endif
+    O_RDONLY);
+}
+
 --------------------------------------------------------------------------------
 
 (translation_unit
@@ -2022,4 +2041,39 @@ struct store defaults = {
           (initializer_pair
             designator: (field_designator
               (field_identifier))
-            value: (number_literal)))))))
+            value: (number_literal))))))
+  (declaration
+    type: (sized_type_specifier)
+    declarator: (init_declarator
+      declarator: (array_declarator
+        declarator: (identifier))
+      value: (initializer_list
+        (binary_expression
+          (preproc_ifdef
+            name: (identifier)
+            (identifier))
+          right: (identifier))
+        (preproc_ifdef
+          name: (identifier)
+          (identifier)))))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          type: (primitive_type)
+          declarator: (pointer_declarator
+            declarator: (identifier)))))
+    body: (compound_statement
+      (return_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (binary_expression
+              (preproc_ifdef
+                name: (identifier)
+                (identifier))
+              right: (identifier))))))))

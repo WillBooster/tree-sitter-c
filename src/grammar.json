@@ -51567,8 +51567,22 @@
           }
         },
         {
-          "type": "SYMBOL",
-          "name": "expression"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "expression"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_guarded_value"
+              },
+              "named": true,
+              "value": "binary_expression"
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -52297,8 +52311,22 @@
           "name": "initializer_pair"
         },
         {
-          "type": "SYMBOL",
-          "name": "expression"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "expression"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_guarded_value"
+              },
+              "named": true,
+              "value": "binary_expression"
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -55117,6 +55145,67 @@
     }
   ],
   "conflicts": [
+    [
+      "preproc_elif_in_logical_prefix",
+      "preproc_elif_in_initializer_list"
+    ],
+    [
+      "preproc_elif_in_statement",
+      "preproc_elif_in_logical_prefix",
+      "preproc_elif_in_initializer_list"
+    ],
+    [
+      "preproc_elifdef_in_logical_prefix",
+      "preproc_elifdef_in_initializer_list"
+    ],
+    [
+      "preproc_if_in_logical_prefix",
+      "preproc_if_in_initializer_list"
+    ],
+    [
+      "preproc_elifdef_in_statement",
+      "preproc_elifdef_in_logical_prefix",
+      "preproc_elifdef_in_initializer_list"
+    ],
+    [
+      "_guarded_value",
+      "preproc_else_in_logical_prefix"
+    ],
+    [
+      "preproc_if_in_statement",
+      "preproc_if_in_logical_prefix",
+      "preproc_if_in_initializer_list"
+    ],
+    [
+      "preproc_ifdef_in_logical_prefix",
+      "preproc_ifdef_in_initializer_list"
+    ],
+    [
+      "preproc_else_in_logical_prefix",
+      "preproc_else_in_initializer_list"
+    ],
+    [
+      "_guarded_value",
+      "preproc_ifdef_in_logical_prefix"
+    ],
+    [
+      "preproc_ifdef_in_statement",
+      "preproc_ifdef_in_logical_prefix",
+      "preproc_ifdef_in_initializer_list"
+    ],
+    [
+      "preproc_else_in_statement",
+      "preproc_else_in_logical_prefix",
+      "preproc_else_in_initializer_list"
+    ],
+    [
+      "preproc_if_in_logical_prefix",
+      "_parameter_if"
+    ],
+    [
+      "preproc_ifdef_in_logical_prefix",
+      "_parameter_if"
+    ],
     [
       "preproc_else_in_logical_suffix",
       "binary_expression"

@@ -369,6 +369,36 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('preproc_elif_in_logical_prefix'), sym('preproc_elif_in_initializer_list')],
+        [
+          sym('preproc_elif_in_statement'),
+          sym('preproc_elif_in_logical_prefix'),
+          sym('preproc_elif_in_initializer_list'),
+        ],
+        [sym('preproc_elifdef_in_logical_prefix'), sym('preproc_elifdef_in_initializer_list')],
+        [sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_initializer_list')],
+        [
+          sym('preproc_elifdef_in_statement'),
+          sym('preproc_elifdef_in_logical_prefix'),
+          sym('preproc_elifdef_in_initializer_list'),
+        ],
+        [sym('_guarded_value'), sym('preproc_else_in_logical_prefix')],
+        [sym('preproc_if_in_statement'), sym('preproc_if_in_logical_prefix'), sym('preproc_if_in_initializer_list')],
+        [sym('preproc_ifdef_in_logical_prefix'), sym('preproc_ifdef_in_initializer_list')],
+        [sym('preproc_else_in_logical_prefix'), sym('preproc_else_in_initializer_list')],
+        [sym('_guarded_value'), sym('preproc_ifdef_in_logical_prefix')],
+        [
+          sym('preproc_ifdef_in_statement'),
+          sym('preproc_ifdef_in_logical_prefix'),
+          sym('preproc_ifdef_in_initializer_list'),
+        ],
+        [
+          sym('preproc_else_in_statement'),
+          sym('preproc_else_in_logical_prefix'),
+          sym('preproc_else_in_initializer_list'),
+        ],
+        [sym('preproc_if_in_logical_prefix'), sym('_parameter_if')],
+        [sym('preproc_ifdef_in_logical_prefix'), sym('_parameter_if')],
         [sym('preproc_else_in_logical_suffix'), sym('binary_expression')],
         [sym('binary_expression'), sym('initializer_pair')],
         [sym('preproc_ifdef_in_logical_suffix'), sym('binary_expression')],
@@ -5616,7 +5646,7 @@ module.exports = Object.assign(
           choice(
             alias('__extension__', $.identifier),
             prec.dynamic(MACRO_CALL_ARGUMENT_PRECEDENCE, $.call_expression),
-            $.expression,
+            guardedValue($),
             $.system_lib_string,
             // Ranks below a parenthesized pointer declarator, so `T (*cb)(const char *)` with `T` from an unparsed
             // header declares a callback instead of chaining calls. A call used as an argument recovers that cost,
@@ -5691,7 +5721,7 @@ module.exports = Object.assign(
             $.preproc_call
           ),
 
-        _initializer_element: ($) => choice($.initializer_pair, $.expression, $.initializer_list),
+        _initializer_element: ($) => choice($.initializer_pair, guardedValue($), $.initializer_list),
 
         _initializer_branch: ($) => choice(seq(',', optional($._initializer_sequence)), $._initializer_sequence),
 
