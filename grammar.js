@@ -3969,8 +3969,9 @@ module.exports = Object.assign(
             field('type', $._non_identifier_type_specifier),
             repeat(seq(repeat($._nonconditional_directive), $._non_macro_declaration_modifiers))
           ),
-        // The named type looks like a duplicate of `_parameter_typed_marked`, but without it the runtime, which keeps six
-        // versions, drops the right reading of `_In_ PDRIVER_OBJECT object` in some files that have an earlier error.
+        // The named type looks like a duplicate of `_parameter_typed_marked`, but without it the runtime, which keeps eight
+        // links per stack node (WillBooster/tree-sitter#570), drops the right reading of `_In_ PDRIVER_OBJECT object` in
+        // some files that have an earlier error.
         _parameter_post_type_marker: ($) => {
           const marker = $._parameter_annotation_marker;
           const gap = repeat($._nonconditional_directive);
