@@ -37,6 +37,7 @@ typedef struct {
 } WordCursor;
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c);
+static void word_group_punctuation(WordGroup *group, int32_t c);
 static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, Annotations *annotations, TSLexer *lexer);
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, Annotations *annotations);
 static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name);
@@ -110,12 +111,7 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
     } else if (c == ')' && group) {
         cursor->pending = close_word_group(lists, groups, cursor);
     } else if (group) {
-        group->simple_name = false;
-        group->grouped_expression &= group->ends_in_group && c > 0 && c < 128 && strchr("+-*&=", (int)c);
-        group->ends_in_group = false;
-        group->operator_seen = true;
-        if (c == '*') group->pointer = true;
-        else group->valid = false;
+        word_group_punctuation(group, c);
     }
     cursor->macro_name = cursor->named = cursor->word = false;
     if (c == '/') return true;
@@ -124,6 +120,16 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
         lexer->advance(lexer, false);
     }
     return true;
+}
+
+static void word_group_punctuation(WordGroup *group, int32_t c) {
+    group->simple_name = false;
+    group->grouped_expression &= group->ends_in_group && c > 0 && c < 128 && strchr("+-*&=", (int)c);
+    group->ends_in_group = false;
+    group->operator_seen = true;
+    if (c == ',') group->call = group->keyword = group->adjacent_names = group->pointer = false;
+    if (c == '*') group->pointer = true;
+    else group->valid = false;
 }
 
 static bool macro_case_name(const char *word) {

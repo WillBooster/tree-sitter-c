@@ -1991,3 +1991,36 @@ API(static int lookup(int key);)
         (identifier)
         (identifier))
       (preproc_arg))))
+
+================================================================================
+The arguments before a statement sequence are separate expressions
+================================================================================
+
+void check() {
+  REPORT(level, false, dump(state); stop(););
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (false)
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (identifier))))
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list)))))))))

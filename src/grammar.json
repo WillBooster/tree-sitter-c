@@ -52843,10 +52843,31 @@
               "value": "("
             },
             {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "expression"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": ","
+                  }
+                ]
+              }
+            },
+            {
               "type": "REPEAT1",
               "content": {
-                "type": "SYMBOL",
-                "name": "expression_statement"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_macro_argument_statement"
+                },
+                "named": true,
+                "value": "expression_statement"
               }
             },
             {
@@ -52854,6 +52875,19 @@
               "value": ")"
             }
           ]
+        }
+      ]
+    },
+    "_macro_argument_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "expression"
+        },
+        {
+          "type": "STRING",
+          "value": ";"
         }
       ]
     },

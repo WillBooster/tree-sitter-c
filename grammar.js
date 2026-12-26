@@ -5698,8 +5698,14 @@ module.exports = Object.assign(
         _call_argument_list: ($) =>
           choice(
             seq('(', repeat(','), optional(sym('_conditional_call_operands')), ')'),
-            seq(alias(sym('_statement_arguments_open'), '('), repeat1($.expression_statement), ')')
+            seq(
+              alias(sym('_statement_arguments_open'), '('),
+              repeat(seq($.expression, ',')),
+              repeat1(alias(sym('_macro_argument_statement'), $.expression_statement)),
+              ')'
+            )
           ),
+        _macro_argument_statement: ($) => seq($.expression, ';'),
         _call_operand: ($) =>
           choice(
             alias('__extension__', $.identifier),
