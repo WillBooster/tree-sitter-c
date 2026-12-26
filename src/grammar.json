@@ -21942,106 +21942,94 @@
       ]
     },
     "_parameter_builtin_marked": {
-      "type": "CHOICE",
+      "type": "SEQ",
       "members": [
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_parameter_builtin_prefix"
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_nonconditional_directive"
-              }
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_parameter_annotation_marker"
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "_parameter_builtin_prefix"
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_parameter_builtin_marked"
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_nonconditional_directive"
-              }
-            },
-            {
-              "type": "CHOICE",
-              "members": [
-                {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_nonconditional_directive"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_parameter_annotation_marker"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "REPEAT",
+                "content": {
                   "type": "SYMBOL",
-                  "name": "_parameter_annotation_marker"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "_non_macro_declaration_modifiers"
+                  "name": "_nonconditional_directive"
                 }
-              ]
-            }
-          ]
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_parameter_annotation_marker"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_non_macro_declaration_modifiers"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     },
     "_parameter_builtin_prefix": {
-      "type": "CHOICE",
+      "type": "SEQ",
       "members": [
         {
-          "type": "SEQ",
+          "type": "CHOICE",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_parameter_modifiers"
-                },
-                {
-                  "type": "BLANK"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_parameter_modifiers"
             },
             {
-              "type": "FIELD",
-              "name": "type",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_non_identifier_type_specifier"
-              }
+              "type": "BLANK"
             }
           ]
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_parameter_builtin_prefix"
-            },
-            {
-              "type": "REPEAT",
-              "content": {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_non_identifier_type_specifier"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_nonconditional_directive"
+                }
+              },
+              {
                 "type": "SYMBOL",
-                "name": "_nonconditional_directive"
+                "name": "_non_macro_declaration_modifiers"
               }
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_non_macro_declaration_modifiers"
-            }
-          ]
+            ]
+          }
         }
       ]
     },
@@ -49636,6 +49624,21 @@
     }
   ],
   "conflicts": [
+    [
+      "_sized_type_gap_item",
+      "_parameter_builtin_prefix"
+    ],
+    [
+      "_sized_type_gap_item",
+      "_parameter_builtin_prefix",
+      "_parameter_post_type_marker"
+    ],
+    [
+      "_parameter_builtin_marked"
+    ],
+    [
+      "_parameter_builtin_prefix"
+    ],
     [
       "_parameter_marked_prefix",
       "_parameter_first_call",

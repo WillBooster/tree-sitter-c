@@ -189,6 +189,7 @@ test.each([
   ['enum E : ', 'const ', 'int { A };'],
   ['void f(', 'IN(1) const ', 'T value);'],
   ['void f(T ', 'const OUT ', 'value);'],
+  ['void f(int ', 'const ', 'IN(1) value);'],
 ])('walks a long run of specifiers in approximately linear time: %j %j', { timeout: 60_000 }, (before, run, after) => {
   const source = (count: number): string => `${before}${run.repeat(count)}${after}`;
   expectAverageCpuTimeLinear(source(500), source(5000), { walk: true });

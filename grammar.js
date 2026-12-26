@@ -368,6 +368,10 @@ module.exports = Object.assign(
       },
 
       conflicts: () => [
+        [sym('_sized_type_gap_item'), sym('_parameter_builtin_prefix')],
+        [sym('_sized_type_gap_item'), sym('_parameter_builtin_prefix'), sym('_parameter_post_type_marker')],
+        [sym('_parameter_builtin_marked')],
+        [sym('_parameter_builtin_prefix')],
         [sym('_parameter_marked_prefix'), sym('_parameter_first_call'), sym('_parameter_modifier_group')],
         [sym('_called_parameter_specifiers')],
         [sym('_parameter_called_prefix')],
@@ -3834,19 +3838,20 @@ module.exports = Object.assign(
             field('type', $._parameter_annotation_type),
             repeat(seq(repeat($._nonconditional_directive), $._parameter_modifier))
           ),
-        _parameter_builtin_marked: ($) =>
-          choice(
-            seq($._parameter_builtin_prefix, repeat($._nonconditional_directive), $._parameter_annotation_marker),
-            seq(
-              $._parameter_builtin_marked,
-              repeat($._nonconditional_directive),
-              choice($._parameter_annotation_marker, $._non_macro_declaration_modifiers)
-            )
-          ),
+        _parameter_builtin_marked: ($) => {
+          const gap = repeat($._nonconditional_directive);
+          return seq(
+            $._parameter_builtin_prefix,
+            gap,
+            $._parameter_annotation_marker,
+            repeat(seq(gap, choice($._parameter_annotation_marker, $._non_macro_declaration_modifiers)))
+          );
+        },
         _parameter_builtin_prefix: ($) =>
-          choice(
-            seq(optional($._parameter_modifiers), field('type', $._non_identifier_type_specifier)),
-            seq($._parameter_builtin_prefix, repeat($._nonconditional_directive), $._non_macro_declaration_modifiers)
+          seq(
+            optional($._parameter_modifiers),
+            field('type', $._non_identifier_type_specifier),
+            repeat(seq(repeat($._nonconditional_directive), $._non_macro_declaration_modifiers))
           ),
         _parameter_post_type_marker: ($) => {
           const marker = $._parameter_annotation_marker;
