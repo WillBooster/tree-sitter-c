@@ -605,7 +605,6 @@ module.exports = Object.assign(
           sym('_header_macro_name'),
           sym('type_specifier'),
           sym('expression'),
-          sym('_typed_initialized_macro_call'),
           sym('_empty_type_macro'),
           sym('_macro_type_name'),
         ],
@@ -622,7 +621,6 @@ module.exports = Object.assign(
           sym('_header_macro_name'),
           sym('type_specifier'),
           sym('expression'),
-          sym('_typed_initialized_macro_call'),
           sym('_empty_type_macro'),
           sym('_macro_type_name'),
         ],
@@ -1379,7 +1377,6 @@ module.exports = Object.assign(
           sym('_header_split_name'),
           sym('type_specifier'),
           sym('expression'),
-          sym('_typed_initialized_macro_call'),
           sym('_empty_type_macro'),
           sym('_macro_type_name'),
         ],
@@ -1403,7 +1400,6 @@ module.exports = Object.assign(
           sym('_header_macro_name'),
           sym('type_specifier'),
           sym('expression'),
-          sym('_typed_initialized_macro_call'),
           sym('_empty_type_macro'),
           sym('_macro_type_name'),
         ],
@@ -1423,7 +1419,6 @@ module.exports = Object.assign(
           sym('_header_split_name'),
           sym('type_specifier'),
           sym('expression'),
-          sym('_typed_initialized_macro_call'),
           sym('_empty_type_macro'),
           sym('_macro_type_name'),
         ],
@@ -1439,19 +1434,12 @@ module.exports = Object.assign(
           sym('expression'),
           sym('_macro_type_name'),
         ],
-        [
-          sym('type_specifier'),
-          sym('expression'),
-          sym('_typed_initialized_macro_call'),
-          sym('_empty_type_macro'),
-          sym('_macro_type_name'),
-        ],
+        [sym('type_specifier'), sym('expression'), sym('_empty_type_macro'), sym('_macro_type_name')],
         [
           sym('_header_keyword_evidence'),
           sym('_header_bracket_base'),
           sym('type_specifier'),
           sym('expression'),
-          sym('_typed_initialized_macro_call'),
           sym('_empty_type_macro'),
           sym('_macro_type_name'),
         ],
@@ -1764,7 +1752,6 @@ module.exports = Object.assign(
         [sym('_table_marker_name'), sym('type_specifier'), sym('expression')],
         [sym('_table_marker_name'), sym('_annotation_type_specifier'), sym('type_specifier'), sym('macro_specifier')],
         [sym('_table_marker_name'), sym('expression')],
-        [sym('_header_call_operand'), sym('_typed_initialized_macro_call')],
         [sym('_known_table_group')],
         [sym('_table_terminated_name'), sym('_table_function_name')],
         [sym('_known_header_macro_name'), sym('_terminated_header_macro_name')],
@@ -2421,6 +2408,7 @@ module.exports = Object.assign(
         sym('_member_macro_start'),
         sym('_statement_arguments_open'),
         sym('_lone_operator'),
+        sym('_macro_object_start'),
       ],
 
       // A merged state accepts the tokens of all its parts, and merging changes which reading wins a tie of the grammar.
@@ -2462,6 +2450,7 @@ module.exports = Object.assign(
         sym('_parameter_wrapper_name'),
         sym('_guarded_arm_end'),
         sym('_member_macro_start'),
+        sym('_macro_object_start'),
         sym('_statement_arguments_open'),
         sym('_word_type_name'),
         sym('_braced_signatures_start'),
@@ -4286,7 +4275,7 @@ module.exports = Object.assign(
                   repeat($._nonconditional_directive)
                 )
               ),
-              arraySuffix($)
+              $._array_bounds
             )
           ),
 
@@ -4421,7 +4410,7 @@ module.exports = Object.assign(
             seq(
               field('declarator', $._macro_case_parameter_declarator),
               repeat($._nonconditional_directive),
-              arraySuffix($)
+              $._array_bounds
             )
           ),
 
@@ -4695,11 +4684,18 @@ module.exports = Object.assign(
             field('parameters', alias($._old_style_parameter_list, $.parameter_list))
           ),
 
-        array_declarator: ($) => prec(1, seq(field('declarator', $._declarator), arraySuffix($))),
-        array_field_declarator: ($) => prec(1, seq(field('declarator', $._field_declarator), arraySuffix($))),
-        array_type_declarator: ($) => seq(field('declarator', $._type_suffix_operand), arraySuffix($)),
+        _array_bounds: ($) =>
+          seq(
+            '[',
+            repeat(choice($.type_qualifier, 'static', $._nonconditional_directive)),
+            optional(seq(field('size', choice($.expression, '*')), repeat($._nonconditional_directive))),
+            ']'
+          ),
+        array_declarator: ($) => prec(1, seq(field('declarator', $._declarator), $._array_bounds)),
+        array_field_declarator: ($) => prec(1, seq(field('declarator', $._field_declarator), $._array_bounds)),
+        array_type_declarator: ($) => seq(field('declarator', $._type_suffix_operand), $._array_bounds),
         abstract_array_declarator: ($) =>
-          prec(1, seq(field('declarator', optional($._abstract_declarator)), arraySuffix($))),
+          prec(1, seq(field('declarator', optional($._abstract_declarator)), $._array_bounds)),
 
         init_declarator: ($) => initDeclaratorRule($, sym('_value_initializer_name')),
         _value_initializer_name: ($) =>
@@ -4904,11 +4900,13 @@ module.exports = Object.assign(
 
         // Members that a macro declares, as in `DECLARE_BITMAP(map, 8);`.
         _member_macro: ($) =>
-          seq(
-            sym('_member_macro_start'),
-            field('declarator', alias($._member_macro_call, $.call_expression)),
-            choice(';', sym('_macro_line_end'))
+          seq(sym('_member_macro_start'), $._member_macro_declarator, choice(';', sym('_macro_line_end'))),
+        _member_macro_declarator: ($) =>
+          field(
+            'declarator',
+            choice(alias($._member_macro_call, $.call_expression), alias($._member_macro_array, $.array_declarator))
           ),
+        _member_macro_array: ($) => seq($._member_macro_declarator, $._array_bounds),
         _member_macro_call: ($) =>
           seq(
             field('function', $.identifier),
@@ -6019,23 +6017,6 @@ module.exports = Object.assign(
           );
         },
         _macro_object_call: ($) => seq(field('function', $.identifier), field('arguments', $.argument_list)),
-        _typed_initialized_macro_call: ($) =>
-          seq(
-            field('function', $.identifier),
-            field(
-              'arguments',
-              alias(
-                seq(
-                  '(',
-                  alias($._explicit_macro_type_argument, $.type_descriptor),
-                  repeat(seq(',', $.expression)),
-                  ')'
-                ),
-                $.argument_list
-              )
-            )
-          ),
-
         _macro_object_declaration: ($) =>
           choice(
             seq(
@@ -6043,14 +6024,13 @@ module.exports = Object.assign(
               field('declarator', alias($._expression_operand_call, $.call_expression)),
               alias(token(/\r\n?|\n\r?/), '\n')
             ),
-            prec(
-              -1,
-              seq(
-                field('declarator', alias($._typed_initialized_macro_call, $.call_expression)),
-                '=',
-                field('value', $.initializer_list),
-                ';'
-              )
+            seq(
+              sym('_macro_object_start'),
+              $._macro_object_declarator,
+              '=',
+              field('value', $.initializer_list),
+              // A macro can end the object, as in `ASN1_SEQUENCE(X) = { A } ASN1_SEQUENCE_END(X)`.
+              choice(';', alias($._object_annotation_call, $.call_expression))
             ),
             prec.dynamic(
               2 * TYPE_ARGUMENT_PRECEDENCE,
@@ -6064,12 +6044,19 @@ module.exports = Object.assign(
                   )
                 ),
                 choice($.storage_class_specifier, $.type_qualifier),
-                field('declarator', alias($._macro_object_call, $.call_expression)),
+                $._macro_object_declarator,
                 optional(seq('=', field('value', choice($.initializer_list, $.expression)))),
                 ';'
               )
             )
           ),
+
+        _macro_object_declarator: ($) =>
+          field(
+            'declarator',
+            choice(alias($._macro_object_call, $.call_expression), alias($._macro_object_array, $.array_declarator))
+          ),
+        _macro_object_array: ($) => seq($._macro_object_declarator, $._array_bounds),
 
         _empty_type_macro: ($) =>
           seq(
@@ -7188,16 +7175,6 @@ function prepareCGrammar(schema) {
   );
   schema.grammar.rules._header_extra_token_keyword = choice(...words);
   return assertMacroCaseIdentifierSpellsNoKeyword(schema);
-}
-
-/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_nonconditional_directive' | 'type_qualifier' | 'expression'>} $ */
-function arraySuffix($) {
-  return seq(
-    '[',
-    repeat(choice($.type_qualifier, 'static', $._nonconditional_directive)),
-    optional(seq(field('size', choice($.expression, '*')), repeat($._nonconditional_directive))),
-    ']'
-  );
 }
 
 /**

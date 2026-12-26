@@ -1477,10 +1477,6 @@
           {
             "type": "argument_list",
             "named": true
-          },
-          {
-            "type": "type_descriptor",
-            "named": true
           }
         ]
       },

@@ -16,6 +16,7 @@ typedef struct {
     MacroLine *items;
     uint32_t count, capacity;
     AnnotationRun calls;  // Starts of the statements that consist of a macro call, as `DECLARE_BITMAP(map, 8);`.
+    AnnotationRun objects;  // Starts of the calls that a braced initializer follows, as `DEVICE_API(gpio, api) = { 0 };`.
 } MacroLines;
 
 typedef enum {
@@ -31,6 +32,10 @@ typedef enum { MACRO_PHASE_CODE, MACRO_PHASE_START, MACRO_PHASE_NAME, MACRO_PHAS
 // The tokens since a member ended at a newline. One name before a `;` declares that member, as in `LIST(port)\n ports;`.
 typedef enum { MEMBER_END_CERTAIN, MEMBER_END_LINE, MEMBER_END_NAME } MacroMemberEnd;
 
+// The tokens after a call that starts a statement. Only a braced initializer shows that the macro declares an object:
+// `REGISTER(x) = 1;` assigns to one.
+typedef enum { MACRO_OBJECT_NONE, MACRO_OBJECT_BOUNDS, MACRO_OBJECT_BOUND, MACRO_OBJECT_ASSIGNED } MacroObjectState;
+
 typedef struct {
     MacroPhase phase, group;
     // `body_group` is one more than the index of the line whose body starts with a group that is still undecided.
@@ -39,6 +44,9 @@ typedef struct {
     int32_t previous;
     bool newline, directive, commented, sign, macro_case, opening, opened;
     MacroMemberEnd member_end;
+    MacroObjectState object;
+    bool several_arguments;
+    uint32_t brackets;
 } MacroLineCursor;
 
 static uint32_t macro_line_position(TSLexer *lexer) {
@@ -122,6 +130,7 @@ static void macro_line_word(MacroLines *lines, MacroLineCursor *cursor, TSLexer 
     if (cursor->depth) return;
     cursor->member_end = cursor->member_end == MEMBER_END_LINE && role != MACRO_WORD_ORDINARY ? MEMBER_END_NAME : MEMBER_END_CERTAIN;
     annotation_run_drop(&lines->calls);
+    if (cursor->object != MACRO_OBJECT_BOUNDS) cursor->object = MACRO_OBJECT_NONE;
     cursor->body_group = 0;
     cursor->body_call = 0;
     // `API(int) f(void);` is a declaration.
@@ -133,6 +142,8 @@ static void macro_line_word(MacroLines *lines, MacroLineCursor *cursor, TSLexer 
     else if (cursor->phase == MACRO_PHASE_START && name) {
         cursor->phase = MACRO_PHASE_NAME;
         annotation_run_add(&lines->calls, start, true);
+        annotation_run_drop(&lines->objects);
+        annotation_run_add(&lines->objects, start, true);
         cursor->macro_case = role == MACRO_WORD_MACRO_CASE;
         cursor->opening = opening;
         cursor->statement_indent = cursor->indent;
@@ -146,6 +157,7 @@ static MacroPhase macro_line_group(MacroPhase phase) {
 }
 
 static void macro_line_nested_punctuation(MacroLineCursor *cursor, TSLexer *lexer, int32_t c) {
+    if (c == ',' && cursor->depth == 1) cursor->several_arguments = true;
     if (c == '(') cursor->depth++;
     if (c != ')' || --cursor->depth) return;
     cursor->phase = cursor->group;
@@ -157,7 +169,7 @@ static void macro_line_call_punctuation(MacroLines *lines, MacroLineCursor *curs
     cursor->opened = !cursor->depth && c == '(';
     if (cursor->member_end == MEMBER_END_NAME && (c == ';' || c == ',' || c == '[' || c == ':')) lines->calls.confirmed--;
     cursor->member_end = MEMBER_END_CERTAIN;
-    if (!cursor->depth && c == ';' && cursor->phase == MACRO_PHASE_CALL) annotation_run_confirm(&lines->calls);
+    if (!cursor->depth && (c == ';' || (c == '[' && cursor->macro_case)) && cursor->phase == MACRO_PHASE_CALL) annotation_run_confirm(&lines->calls);
     if (pointer || (!cursor->depth && !(c == '(' && cursor->phase == MACRO_PHASE_NAME))) annotation_run_drop(&lines->calls);
 }
 
@@ -168,6 +180,21 @@ static void macro_line_settle_body(MacroLines *lines, MacroLineCursor *cursor, b
     cursor->body_group = cursor->body_call = 0;
 }
 
+// Runs outside parentheses.
+static void macro_line_object(MacroLines *lines, MacroLineCursor *cursor, int32_t c) {
+    if (cursor->object == MACRO_OBJECT_BOUNDS) {
+        cursor->brackets += c == '[' ? 1 : 0;
+        if (c == ']' && !--cursor->brackets) cursor->object = MACRO_OBJECT_BOUND;
+        return;
+    }
+    // `foo_t (x) = { 1 };` declares `x`.
+    bool call = cursor->phase == MACRO_PHASE_CALL && (cursor->macro_case || cursor->several_arguments);
+    bool declarator = call || cursor->object == MACRO_OBJECT_BOUND;
+    if (cursor->object == MACRO_OBJECT_ASSIGNED && c == '{') annotation_run_confirm(&lines->objects);
+    cursor->object = !declarator ? MACRO_OBJECT_NONE : c == '[' ? MACRO_OBJECT_BOUNDS : c == '=' ? MACRO_OBJECT_ASSIGNED : MACRO_OBJECT_NONE;
+    cursor->brackets = 1;
+}
+
 static void macro_line_punctuation(MacroLines *lines, MacroLineCursor *cursor, TSLexer *lexer, int32_t c) {
     if (cursor->sign) macro_line_begin(lines, cursor, c, lexer->lookahead);
     macro_line_call_punctuation(lines, cursor, c);
@@ -175,12 +202,14 @@ static void macro_line_punctuation(MacroLines *lines, MacroLineCursor *cursor, T
         macro_line_nested_punctuation(cursor, lexer, c);
         return;
     }
+    macro_line_object(lines, cursor, c);
     if (c == '(') {
         // Another group after the first one, as in `(*f)(x);`, makes the line a statement.
         if (cursor->phase == MACRO_PHASE_CODE) cursor->body_group = 0;
         cursor->body_call = cursor->phase == MACRO_PHASE_BODY ? macro_line_push(lines, cursor->statement_end, MACRO_LINE_NONE) : 0;
         cursor->group = macro_line_group(cursor->phase);
         cursor->depth = 1;
+        cursor->several_arguments = false;
     } else {
         macro_line_settle_body(lines, cursor, c == ';');
     }
