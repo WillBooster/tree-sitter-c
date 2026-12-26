@@ -22470,59 +22470,7 @@
               "name": "type",
               "content": {
                 "type": "SYMBOL",
-                "name": "_type_identifier"
-              }
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_nonconditional_directive"
-              }
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_parameter_annotation_marker"
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_nonconditional_directive"
-                    }
-                  },
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "_parameter_annotation_marker"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "_non_macro_declaration_modifiers"
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "FIELD",
-              "name": "type",
-              "content": {
-                "type": "SYMBOL",
-                "name": "type_specifier"
+                "name": "_non_identifier_type_specifier"
               }
             },
             {
@@ -50098,9 +50046,6 @@
       "_parameter_annotation_type",
       "_known_parameter_initial",
       "_parameter_post_type_marker",
-      "_declarator",
-      "_parameter_declarator",
-      "_parameter_suffix_plain",
       "type_specifier",
       "macro_specifier"
     ],
@@ -50108,42 +50053,45 @@
       "_confirmed_type",
       "_parameter_annotation_type",
       "_parameter_post_type_marker",
-      "_declarator",
-      "_parameter_declarator",
-      "_parameter_suffix_plain",
       "type_specifier"
-    ],
-    [
-      "_parameter_declaration_specifiers",
-      "_parameter_post_type_marker",
-      "type_descriptor"
-    ],
-    [
-      "_parameter_annotation_marker",
-      "_parameter_post_type_marker"
-    ],
-    [
-      "_parameter_declaration_specifiers",
-      "_parameter_post_type_marker"
     ],
     [
       "_confirmed_type",
       "_parameter_annotation_type",
       "_known_parameter_initial",
-      "_parameter_post_type_marker",
+      "_declarator",
+      "_parameter_declarator",
+      "_parameter_suffix_plain",
       "type_specifier",
       "macro_specifier"
     ],
     [
       "_confirmed_type",
       "_parameter_annotation_type",
-      "_parameter_post_type_marker",
+      "_declarator",
+      "_parameter_declarator",
+      "_parameter_suffix_plain",
       "type_specifier"
+    ],
+    [
+      "_sized_type_gap_item",
+      "_parameter_builtin_prefix",
+      "_parameter_post_type_marker"
+    ],
+    [
+      "_sized_type_gap_item",
+      "_parameter_post_type_marker"
+    ],
+    [
+      "_parameter_builtin_prefix",
+      "_parameter_post_type_marker",
+      "type_specifier",
+      "_typed_sizing_run"
     ],
     [
       "_parameter_post_type_marker",
       "type_specifier",
-      "macro_specifier"
+      "_typed_sizing_run"
     ],
     [
       "_confirmed_type",
