@@ -1936,3 +1936,111 @@ void f(void) {
       (declaration
         (primitive_type)
         (identifier)))))
+
+================================================================================
+Casts to type names before a sign, a star or an ampersand
+================================================================================
+
+int offset = (off_t)-1;
+
+void reset(struct item *item) {
+  item->id = (id_t) +1;
+  time = (time_t) *item->time;
+  item->tag = (tag_t) &module;
+  if (item->size == (pos_t) - 1) return;
+  size = sizeof (entry_t) * 4;
+  size = sizeof(entry_t) - 1;
+  (count_t)++;
+  total = (first) - 1;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    type: (primitive_type)
+    declarator: (init_declarator
+      declarator: (identifier)
+      value: (cast_expression
+        type: (type_descriptor
+          type: (type_identifier))
+        value: (number_literal))))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (pointer_declarator
+            declarator: (identifier)))))
+    body: (compound_statement
+      (expression_statement
+        (assignment_expression
+          left: (field_expression
+            argument: (identifier)
+            field: (field_identifier))
+          right: (cast_expression
+            type: (type_descriptor
+              type: (type_identifier))
+            value: (number_literal))))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (cast_expression
+            type: (type_descriptor
+              type: (type_identifier))
+            value: (pointer_expression
+              argument: (field_expression
+                argument: (identifier)
+                field: (field_identifier))))))
+      (expression_statement
+        (assignment_expression
+          left: (field_expression
+            argument: (identifier)
+            field: (field_identifier))
+          right: (cast_expression
+            type: (type_descriptor
+              type: (type_identifier))
+            value: (pointer_expression
+              argument: (identifier)))))
+      (if_statement
+        condition: (parenthesized_expression
+          (binary_expression
+            left: (field_expression
+              argument: (identifier)
+              field: (field_identifier))
+            right: (cast_expression
+              type: (type_descriptor
+                type: (type_identifier))
+              value: (unary_expression
+                argument: (number_literal)))))
+        consequence: (return_statement))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (binary_expression
+            left: (sizeof_expression
+              type: (type_descriptor
+                type: (type_identifier)))
+            right: (number_literal))))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (binary_expression
+            left: (sizeof_expression
+              type: (type_descriptor
+                type: (type_identifier)))
+            right: (number_literal))))
+      (expression_statement
+        (update_expression
+          argument: (parenthesized_expression
+            (identifier))))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (binary_expression
+            left: (parenthesized_expression
+              (identifier))
+            right: (number_literal)))))))
