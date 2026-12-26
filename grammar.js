@@ -2388,6 +2388,7 @@ module.exports = Object.assign(
         sym('_function_suffix_start'),
         sym('_conditional_string_start'),
         sym('_operand_group_start'),
+        sym('_block_marker_start'),
         sym('_old_style_declarations_start'),
         sym('_typed_old_style_declarations_start'),
         sym('_old_style_body_semicolon'),
@@ -2430,6 +2431,7 @@ module.exports = Object.assign(
       mergeableExternals: () => [
         sym('_conditional_string_start'),
         sym('_operand_group_start'),
+        sym('_block_marker_start'),
         sym('_alternative_else_start'),
         sym('_preproc_undef'),
         sym('_preproc_if'),
@@ -2622,6 +2624,7 @@ module.exports = Object.assign(
           );
         },
         _standalone_header_marker: ($) => field('name', $.identifier),
+        _block_marker: ($) => seq(sym('_block_marker_start'), field('name', $.identifier)),
         _header_marker_else: ($) =>
           seq(
             preprocessor('else'),
@@ -6230,6 +6233,7 @@ function headerInvocation($, name, precedence) {
 function headerItem($, statement) {
   return choice(
     ordinaryHeaderItem($, statement),
+    alias(sym('_block_marker'), sym('macro_specifier')),
     sym('_header_annotations'),
     sym('_header_invocation_successor'),
     sym('_header_line_invocation'),
