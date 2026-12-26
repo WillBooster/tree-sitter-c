@@ -43881,12 +43881,25 @@
                   "type": "FIELD",
                   "name": "value",
                   "content": {
-                    "type": "PREC_DYNAMIC",
-                    "value": 3,
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "expression"
-                    }
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "PREC_DYNAMIC",
+                        "value": 3,
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "expression"
+                        }
+                      },
+                      {
+                        "type": "PREC_DYNAMIC",
+                        "value": -3,
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "cast_expression"
+                        }
+                      }
+                    ]
                   }
                 },
                 {

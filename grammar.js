@@ -5337,7 +5337,11 @@ module.exports = Object.assign(
               PREC.SIZEOF,
               seq(
                 'sizeof',
-                choice(field('value', prec.dynamic(3, $.expression)), seq('(', field('type', $.type_descriptor), ')'))
+                // C allows no cast here without parentheses: `sizeof (a) - 1` subtracts from the size.
+                choice(
+                  field('value', choice(prec.dynamic(3, $.expression), prec.dynamic(-3, $.cast_expression))),
+                  seq('(', field('type', $.type_descriptor), ')')
+                )
               )
             )
           ),
