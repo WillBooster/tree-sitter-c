@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { Language, Parser } from '@willbooster/web-tree-sitter';
+import { Language, Parser, type Tree } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
 import { generationInputMtime } from '../helpers/generationInputs.js';
@@ -46,7 +46,7 @@ test.each([
     const expectedError = prefix.length > 0;
     const small = source(1000);
     const large = source(10_000);
-    expectAverageCpuTimeLinear(small, large, expectedError);
+    expectAverageCpuTimeLinear(small, large, { expectedError });
   }
 );
 
@@ -55,7 +55,7 @@ test.each(['#define M R"(\n', '# /* */ define M R"(\n'])(
   { timeout: 60_000 },
   (line) => {
     for (const suffix of ['', '#include <stddef.h>\n']) {
-      expectAverageCpuTimeLinear(line.repeat(200) + suffix, line.repeat(2000) + suffix, true);
+      expectAverageCpuTimeLinear(line.repeat(200) + suffix, line.repeat(2000) + suffix, { expectedError: true });
     }
   }
 );
@@ -63,7 +63,7 @@ test.each(['#define M R"(\n', '# /* */ define M R"(\n'])(
 test('keeps the search for a leading comment approximately linear over slashes', { timeout: 60_000 }, () => {
   const small = `${'/ '.repeat(1000)}/**/\nint following;\n`;
   const large = `${'/ '.repeat(10_000)}/**/\nint following;\n`;
-  expectAverageCpuTimeLinear(small, large, true);
+  expectAverageCpuTimeLinear(small, large, { expectedError: true });
 });
 
 test.each(['A ', 'A B '])(
@@ -73,7 +73,7 @@ test.each(['A ', 'A B '])(
     const source = (count: number): string => `void f(void) { ${markers.repeat(count)}x; }`;
     const small = source(1000);
     const large = source(10_000);
-    expectAverageCpuTimeLinear(small, large, true);
+    expectAverageCpuTimeLinear(small, large, { expectedError: true });
   }
 );
 
@@ -113,7 +113,7 @@ test.each(['leading', 'post-type', 'trailing', 'object'])(
 );
 
 test('recovers from an error on each line in linear time', { timeout: 60_000 }, () => {
-  expectAverageCpuTimeLinear('$ a\n'.repeat(2000), '$ a\n'.repeat(20_000), true);
+  expectAverageCpuTimeLinear('$ a\n'.repeat(2000), '$ a\n'.repeat(20_000), { expectedError: true });
 });
 
 test('keeps attributed switch statement parsing approximately linear', { timeout: 60_000 }, () => {
@@ -164,7 +164,7 @@ test.each(
   const expectedError = !completeRawType && (!line.startsWith('_Pragma') || suffix === '' || suffix === ')"');
   const small = line.repeat(100) + suffix;
   const large = line.repeat(1000) + suffix;
-  expectAverageCpuTimeLinear(small, large, expectedError);
+  expectAverageCpuTimeLinear(small, large, { expectedError });
 });
 
 test.each([
@@ -179,8 +179,22 @@ test.each([
   expectAverageCpuTimeLinear(source(200), source(2000));
 });
 
+// The runtime balances only the nodes of a repetition, so a right-recursive list makes each step to a sibling longer.
+test('walks a long initializer list in approximately linear time', { timeout: 60_000 }, () => {
+  expectAverageCpuTimeLinear(guardedListSource(500), guardedListSource(5000), { walk: true });
+});
+
+function guardedListSource(count: number): string {
+  return `int x[] = {${'1,\n#if A\n2,\n#endif\n'.repeat(count)}};`;
+}
+
 function attributedSwitchSource(count: number): string {
   return `void f(int x){switch(x){${Array.from({ length: count }, (_, index) => `case ${index}: [[a]] x++; break;`).join('')}}}`;
+}
+
+interface MeasureOptions {
+  expectedError?: boolean;
+  walk?: boolean;
 }
 
 // Linear growth gives exponent 1 and the quadratic growth these tests guard against gives 2. A shared CI runner has
@@ -193,21 +207,25 @@ const MaxRounds = 20;
 // Wasm compilation and garbage collection. Contention only adds CPU time, so the fastest sample of each size estimates
 // the undisturbed parse; sampling continues while the estimate is over the limit, so that one undisturbed sample of the
 // large input is enough to pass and superlinear growth still fails.
-function expectAverageCpuTimeLinear(small: string, large: string, expectedError = false): void {
+function expectAverageCpuTimeLinear(
+  small: string,
+  large: string,
+  { expectedError = false, walk = false }: MeasureOptions = {}
+): void {
   const limit = (large.length / small.length) ** MaxGrowthExponent;
-  parseAverageCpuTime(large, expectedError);
+  parseAverageCpuTime(large, { expectedError, walk });
   let smallFastest = Infinity;
   let largeFastest = Infinity;
   for (let round = 0; round < MaxRounds; round++) {
-    smallFastest = Math.min(smallFastest, parseAverageCpuTime(small, expectedError));
-    largeFastest = Math.min(largeFastest, parseAverageCpuTime(large, expectedError));
+    smallFastest = Math.min(smallFastest, parseAverageCpuTime(small, { expectedError, walk }));
+    largeFastest = Math.min(largeFastest, parseAverageCpuTime(large, { expectedError, walk }));
     if (round + 1 >= MinRounds && largeFastest / smallFastest < limit) break;
   }
   expect(largeFastest / smallFastest).toBeLessThan(limit);
 }
 
 // Linux CPU accounting can report zero for a short parse. Accumulate enough CPU time before normalizing per parse.
-function parseAverageCpuTime(source: string, expectedError = false): number {
+function parseAverageCpuTime(source: string, { expectedError, walk }: Required<MeasureOptions>): number {
   const start = process.threadCpuUsage();
   let parses = 0;
   let elapsed = 0;
@@ -215,6 +233,7 @@ function parseAverageCpuTime(source: string, expectedError = false): number {
     const tree = parser.parse(source);
     if (!tree) throw new Error('The parser returned no tree');
     const { hasError } = tree.rootNode;
+    if (walk) visitEveryNode(tree);
     tree.delete();
     expect(hasError).toBe(expectedError);
     parses++;
@@ -222,6 +241,14 @@ function parseAverageCpuTime(source: string, expectedError = false): number {
     elapsed = system + user;
   } while (elapsed < 20_000);
   return elapsed / parses;
+}
+
+function visitEveryNode(tree: Tree): void {
+  const cursor = tree.walk();
+  for (;;) {
+    if (cursor.gotoFirstChild()) continue;
+    while (!cursor.gotoNextSibling()) if (!cursor.gotoParent()) return;
+  }
 }
 
 function nestedCallSource(depth: number): string {

@@ -5719,18 +5719,13 @@ module.exports = Object.assign(
         initializer_list: ($) => seq('{', optional($._initializer_sequence), '}'),
 
         _initializer_sequence: ($) =>
-          choice(
-            seq(
-              $._initializer_element,
-              optional(choice(seq(',', optional($._initializer_sequence)), $._initializer_directives))
-            ),
-            $._initializer_directives
-          ),
+          choice(seq(repeat1($._initializer_item), optional($._initializer_element)), $._initializer_element),
 
-        _initializer_directives: ($) =>
-          seq(
-            $._initializer_directive,
-            optional(choice($._initializer_sequence, seq(',', optional($._initializer_sequence))))
+        // The runtime balances the nodes of a repetition, so a walk over a long list takes linear time.
+        _initializer_item: ($) =>
+          choice(
+            seq($._initializer_element, ','),
+            seq(optional($._initializer_element), $._initializer_directive, optional(','))
           ),
 
         _initializer_directive: ($) =>
