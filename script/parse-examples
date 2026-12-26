@@ -68,6 +68,8 @@ export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 # Each line ends with the SPDX identifier of the repository's license. The repositories download in parallel because
 # each download waits mostly on the network.
 pids=()
+clone busybox https://github.com/mirror/busybox 371fe9f71d445d18be28c82a2a6d82115c8af19d '/editors/vi.c' & # GPL-2.0-only
+pids+=($!)
 clone mcu https://github.com/eseawind/MCU f937d38d3c4b116fa0dedf989bbe0d6b6934c13b '/C51/DS18B20/temp.c' & # MIT
 pids+=($!)
 clone musl https://github.com/kraj/musl 7813e9119eb5fe681b6750b8a033a0490bca0941 '/src/include/stdio.h' & # MIT
@@ -109,7 +111,7 @@ pids+=($!)
 clone libuv https://github.com/libuv/libuv 2b4b918d3381100854250c89d5159d4206daafb7 & # MIT
 pids+=($!)
 clone linux https://github.com/torvalds/linux 5dff0c81e94cd72d52bdfbb6044462c1be10f8d0 \
-  '/arch/arm/vfp/vfpmodule.c' '/arch/loongarch/kernel/signal.c' '/arch/x86/kernel/apic/apic_numachip.c' '/drivers/net/wireless/ath/wil6210/txrx.c' '/drivers/bus/mhi/common.h' '/fs/exec.c' '/fs/nfs/nfsroot.c' '/fs/verity/fsverity_private.h' '/include/linux/panic.h' '/include/linux/printk.h' '/kernel/**/*.[ch]' '/mm/**/*.[ch]' '/net/core/sock.c' '/net/wireless/reg.c' '/tools/include/nolibc/dirent.h' & # GPL-2.0 WITH Linux-syscall-note
+  '/arch/arm/vfp/vfpmodule.c' '/arch/loongarch/kernel/signal.c' '/arch/x86/kernel/apic/apic_numachip.c' '/drivers/net/ethernet/sun/cassini.h' '/drivers/net/wireless/ath/wil6210/txrx.c' '/drivers/bus/mhi/common.h' '/fs/exec.c' '/fs/nfs/nfsroot.c' '/fs/verity/fsverity_private.h' '/include/linux/panic.h' '/include/linux/printk.h' '/kernel/**/*.[ch]' '/mm/**/*.[ch]' '/net/core/sock.c' '/net/wireless/reg.c' '/tools/include/nolibc/dirent.h' & # GPL-2.0 WITH Linux-syscall-note
 pids+=($!)
 clone zephyr https://github.com/zephyrproject-rtos/zephyr 66471af5d4d0473546d5b4a70456ea6e5065a63f \
   '/kernel/**/*.[ch]' '/drivers/gpio/**/*.[ch]' '/drivers/serial/**/*.[ch]' '/subsys/net/lib/midi2/netmidi2.c' & # Apache-2.0

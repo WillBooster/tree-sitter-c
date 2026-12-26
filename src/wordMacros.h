@@ -84,6 +84,10 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         bool code = macro_line_token(lines, &cursor.line, c);
         classify_closed_group(lists, &cursor, c, identifier);
         annotation_token(annotations, c, newline, code, identifier);
+        if (newline && !code) {
+            conditional_string_directive(&annotations->strings, macro_line_position(lexer));
+            operand_group_directive(&annotations->operands, macro_line_position(lexer));
+        }
         if (identifier) word_list_identifier(lexer, &cursor, groups, annotations);
         else if (!word_list_punctuation(lists, groups, &cursor, lexer, c)) return false;
         if (code && identifier) macro_line_word(lines, &cursor.line, lexer, cursor.name, cursor.role, cursor.opening);
@@ -167,7 +171,12 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     scan_macro_name_from(lexer, &spelling, false);
     const char *ascii = spelling.ascii ? word : "";
     unsigned categories = macro_keyword_categories(ascii);
-    if (!cursor->line.directive) annotation_name(annotations, start.bytes, ascii, categories);
+    if (cursor->line.directive) {
+        conditional_string_command(&annotations->strings, ascii);
+        operand_group_command(&annotations->operands, ascii);
+    } else {
+        annotation_name(annotations, start.bytes, ascii, categories);
+    }
     cursor->token = (MacroArgumentWord){0};
     if (spelling.ascii && spelling.length <= 3) {
         for (unsigned i = 0; i < spelling.length; i++) advance_macro_argument_word(&cursor->token, word[i]);
