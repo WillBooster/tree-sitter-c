@@ -5802,7 +5802,6 @@ module.exports = Object.assign(
             )
           ),
         _macro_argument_statement: ($) => seq($.expression, ';'),
-        // `T(*)[2]` is a type.
         _operator_argument: () => choice(sym('_lone_operator'), prec.dynamic(-100, '*')),
         _call_operand: ($) =>
           choice(

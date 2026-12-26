@@ -413,7 +413,7 @@ static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const b
 }
 
 static inline bool operator_character(int32_t c) {
-    return c > 0 && c < 0x80 && strchr("!%&+-/<=>^|", c);
+    return c > 0 && c < 0x80 && strchr("!%&*+-/<=>^|", c);
 }
 
 // An operator that is a whole macro argument, as in `g_assert_cmpint(a, <, b->c)` and `ATOMIC_OP(add, +=)`. What
@@ -430,7 +430,7 @@ static bool scan_lone_operator(TSLexer *lexer) {
         last = '=';
         lexer->advance(lexer, false);
     }
-    if (last == '!') return false;
+    if (last == '!' || last == '*') return false;  // `T(*)[2]` is a type.
     lexer->mark_end(lexer);
     lexer->result_symbol = LONE_OPERATOR;
     return scan_pragma_spacing(lexer) && (lexer->lookahead == ',' || lexer->lookahead == ')');

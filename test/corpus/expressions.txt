@@ -1958,6 +1958,7 @@ DEFINE_ATOMIC(add, +=, add)
 void run_operators(void)
 {
   ALU_CASE(MULTIPLY, *);
+  ALU_CASE(MULTIPLY_ASSIGN, *=);
   ALU_CASE(SHIFT_LEFT, <<);
   ALLOCATE_ARRAY(rows, vector_t(*)[2], 16);
 }
@@ -2065,6 +2066,12 @@ ROUTE(%name)
         (parameter_declaration
           type: (primitive_type))))
     body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (preproc_arg))))
       (expression_statement
         (call_expression
           function: (identifier)
