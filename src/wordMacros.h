@@ -40,7 +40,7 @@ typedef enum {
 typedef struct {
     ListTypeState state;
     uint32_t list;
-    bool unnamed;  // Whether the first argument is empty, which no statement does.
+    bool multiline;  // Whether the declared name may stand on a later line.
     bool certain;  // Otherwise the call may head a statement, as in `FOR_EACH(i, n) total[i] = 0;`.
 } ListTypeCall;
 
@@ -307,7 +307,7 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
     }
     if (group->wrapped && !group->words && !group->operator_seen) cursor->wrapper = group->index + 1;
     WordList *entry = &lists->items[group->index];
-    if (!groups->count) list_type_arguments(&cursor->list_type, group, !cursor->braces);
+    if (!groups->count && !cursor->line.directive) list_type_arguments(&cursor->list_type, group, !cursor->braces);
     if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, entry);
     if (!groups->count && is_statement_group(group, cursor)) {
         entry->kind = WORD_LIST_STATEMENTS;
@@ -324,7 +324,7 @@ static void list_type_arguments(ListTypeCall *call, const WordGroup *group, bool
     bool list = call->state == LIST_TYPE_NAME && group->listed && group->several && group->started;
     call->state = list ? LIST_TYPE_CALL : LIST_TYPE_NONE;
     call->list = group->index;
-    call->unnamed = group->empty_first;
+    call->multiline = call->certain || group->empty_first;
     call->certain |= file_scope || group->empty_first;
 }
 
@@ -373,8 +373,8 @@ static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor) {
         lexer->advance(lexer, false);
         if (directive_newline(c)) {
             cursor->pending = 0;
-            // A statement can end here, as `INIT(a, b)` above `a = 0;`.
-            if (cursor->list_type.state == LIST_TYPE_CALL && !cursor->list_type.unnamed) cursor->list_type.state = LIST_TYPE_NONE;
+            // A statement can end here, as `INIT(a, b)` above `a = 0;`, unless a specifier such as `static` precedes the call.
+            if (cursor->list_type.state == LIST_TYPE_CALL && !cursor->list_type.multiline) cursor->list_type.state = LIST_TYPE_NONE;
         }
         macro_line_space(&cursor->line, c);
         return true;

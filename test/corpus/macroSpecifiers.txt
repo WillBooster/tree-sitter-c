@@ -2579,6 +2579,12 @@ typedef RING_HEAD(, Entry) EntryRing;
 static RING_HEAD(, Entry) entries = RING_HEAD_INITIALIZER(entries);
 RING_HEAD(entry_ring, Entry) rings[4];
 
+typedef RING_HEAD(entry_queue, Entry)
+    EntryQueue;
+
+#define RING_LIMIT (4)
+RING_HEAD(entry_list, Entry) entry_lists;
+
 struct cache {
   RING_HEAD(, struct entry) buckets[BUCKET_COUNT];
   RING_HEAD(idle_ring, struct entry) idle, *current;
@@ -2620,6 +2626,23 @@ void drain(void) {
     declarator: (array_declarator
       declarator: (identifier)
       size: (number_literal)))
+  (type_definition
+    type: (macro_type_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier)))
+    declarator: (type_identifier))
+  (preproc_def
+    name: (identifier)
+    value: (preproc_arg))
+  (declaration
+    type: (macro_type_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier)))
+    declarator: (identifier))
   (struct_specifier
     name: (type_identifier)
     body: (field_declaration_list
