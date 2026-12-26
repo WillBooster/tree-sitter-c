@@ -12,7 +12,7 @@ typedef enum {
     SPECIFIER_SAL_NAME,      // After the name that follows SAL annotations.
     SPECIFIER_LEADING_NAME,  // After the name that follows a known annotation, without a type before them.
     SPECIFIER_FIRST_NAME,    // After a lower-case name that starts the specifiers.
-    SPECIFIER_SECOND_NAME,   // After another such name.
+    SPECIFIER_SECOND_NAME,   // After the name of any spelling that follows it.
 } SpecifierState;
 
 // The last token in the arguments of an annotation.
