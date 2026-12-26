@@ -54,6 +54,7 @@ static bool parameter_direction(SpecifierAnnotations *specifiers, uint32_t posit
 static bool specifier_annotation_continued(SpecifierAnnotations *specifiers, const char *word, unsigned categories);
 static bool specifier_annotation_first(SpecifierAnnotations *specifiers, const char *word, unsigned categories);
 static bool lower_case_name(const char *word, unsigned categories);
+static bool standard_type_name(const char *word);
 static bool specifier_annotation_pending(const SpecifierAnnotations *specifiers);
 static bool specifier_annotation_layout(const char *word);
 static bool specifier_annotation_attribute(const char *word);
@@ -93,7 +94,7 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
         specifiers->layout |= specifiers->tagged && specifier_annotation_layout(word);
         return;
     }
-    bool first = !specifiers->typed && !specifiers->tagged && !leading && lower_case_name(word, categories);
+    bool first = !specifiers->typed && !specifiers->tagged && !leading && lower_case_name(word, categories) && !standard_type_name(word);
     specifier_annotation_specifier(specifiers, word, categories);
     if (leading) specifiers->state = SPECIFIER_LEADING_NAME;
     if (first) {
@@ -104,6 +105,12 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
 
 static bool lower_case_name(const char *word, unsigned categories) {
     return !categories && *word >= 'a' && *word <= 'z';
+}
+
+// The first name in `word_t near *p` is the type.
+static bool standard_type_name(const char *word) {
+    size_t length = strlen(word);
+    return length > 2 && !strcmp(word + length - 2, "_t");
 }
 
 // The first name in `g_autofree char *s` and `g_autofree gchar *s` annotates the type after it.
