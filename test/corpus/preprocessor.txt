@@ -1645,3 +1645,38 @@ int f(int n) {
         (compound_statement))
       (return_statement
         (identifier)))))
+
+================================================================================
+Included operands of an enumerator value
+================================================================================
+
+enum {
+#define STATE(name) USED_##name |
+  USED_ALL =
+#include "states.h"
+  0,
+#undef STATE
+  LAST
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (enum_specifier
+    (enumerator_list
+      (preproc_function_def
+        (identifier)
+        (preproc_params
+          (identifier))
+        (preproc_arg))
+      (enumerator
+        (identifier)
+        (preproc_include
+          (string_literal
+            (string_content)))
+        (number_literal))
+      (preproc_call
+        (preproc_directive)
+        (preproc_arg))
+      (enumerator
+        (identifier)))))

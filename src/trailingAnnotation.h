@@ -2,6 +2,7 @@
 #define TREE_SITTER_C_TRAILING_ANNOTATION_H_
 
 #include "functionSuffix.h"
+#include "specifierAnnotation.h"
 
 typedef enum {
     TRAILING_NONE,
@@ -40,6 +41,7 @@ typedef struct {
     MarkedPointers pointers;
     TrailingAnnotations trailing;
     FunctionSuffix suffix;
+    SpecifierAnnotations specifiers;
 } Annotations;
 
 static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t position, const char *word, unsigned categories);
@@ -58,6 +60,7 @@ static void annotation_name(Annotations *annotations, uint32_t position, const c
     marked_pointer_name(&annotations->pointers, position, word, categories);
     trailing_annotation_name(&annotations->trailing, position, word, categories);
     function_suffix_name(&annotations->suffix, position, word, categories);
+    specifier_annotation_name(&annotations->specifiers, position, word, categories);
 }
 
 // `newline` tells whether a line starts here, and `code` whether the token is outside directives.
@@ -65,10 +68,12 @@ static void annotation_token(Annotations *annotations, int32_t c, bool newline, 
     annotations->trailing.line_start = newline;
     if (newline && annotations->trailing.state == TRAILING_BRACE) annotations->trailing.state = TRAILING_NONE;
     if (!code) annotation_run_drop(&annotations->pointers.run);  // A marker is adjacent to its star, without a directive between.
+    if (!code) annotation_run_drop(&annotations->specifiers.run);  // An annotation can end a conditional, which then holds no declared name.
     if (!code || identifier || c == '\\') return;  // A backslash that continues a line joins tokens.
     marked_pointer_punctuation(&annotations->pointers, c);
     trailing_annotation_punctuation(&annotations->trailing, c);
     function_suffix_punctuation(&annotations->suffix, c);
+    specifier_annotation_punctuation(&annotations->specifiers, c);
 }
 
 static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t position, const char *word, unsigned categories) {
