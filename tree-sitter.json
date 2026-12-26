@@ -28,7 +28,8 @@
         "src/markedPointer.h",
         "src/trailingAnnotation.h",
         "src/functionSuffix.h",
-        "src/blockMarker.h"
+        "src/blockMarker.h",
+        "src/specifierAnnotation.h"
       ]
     }
   ],

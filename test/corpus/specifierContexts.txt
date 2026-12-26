@@ -222,3 +222,227 @@ void f(int n) {
         (update_expression
           (identifier))
         (compound_statement)))))
+
+================================================================================
+Annotations among the specifiers of a declaration
+================================================================================
+
+static STATUS WINAPI worker(void *context)
+{
+  return run(context);
+}
+
+LIB_EXPORT handle_t WINAPI open_port(int number);
+
+VOID
+_Requires_level_(LEVEL_HIGH)
+_Acquires_lock_((OWNER_OF(port, owner_t, port))->lock)
+lock_port(
+  _Inout_ _Requires_unlocked_(*port) _When_(wait, _Acquires_(*port)) handle_t *port,
+  _In_ flag_t wait);
+
+static __printf(2, 3) int report(int level, const char *format, ...);
+
+void __cold __printf(1, 2) warn(const char *format, ...);
+
+unsigned int __aligned(8) __used counter;
+
+void __exit(int) __attribute__((__noreturn__));
+
+int __free(struct range *range) __must_check;
+
+struct range __weak find_range(void)
+{
+  __maybe_unused const struct config *current = config;
+  count_t __maybe_unused total = 0;
+  source = (__force const void *)address;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (storage_class_specifier)
+    type: (type_identifier)
+    (macro_specifier
+      name: (identifier))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (pointer_declarator
+            declarator: (identifier)))))
+    body: (compound_statement
+      (return_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier))))))
+  (declaration
+    (macro_specifier
+      name: (identifier))
+    type: (type_identifier)
+    (macro_specifier
+      name: (identifier))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier)))))
+  (declaration
+    type: (type_identifier)
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)))
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (field_expression
+          argument: (parenthesized_expression
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)
+                (identifier)
+                (identifier))))
+          field: (field_identifier))))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          (macro_specifier
+            name: (identifier))
+          (attribute_specifier
+            name: (identifier)
+            arguments: (argument_list
+              (pointer_expression
+                argument: (identifier))))
+          (attribute_specifier
+            name: (identifier)
+            arguments: (argument_list
+              (identifier)
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (pointer_expression
+                    argument: (identifier))))))
+          type: (type_identifier)
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (parameter_declaration
+          (macro_specifier
+            name: (identifier))
+          type: (type_identifier)
+          declarator: (identifier)))))
+  (declaration
+    (storage_class_specifier)
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (number_literal)
+        (number_literal)))
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier))
+        (parameter_declaration
+          (type_qualifier)
+          type: (primitive_type)
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (variadic_parameter))))
+  (declaration
+    type: (primitive_type)
+    (macro_specifier
+      name: (identifier))
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (number_literal)
+        (number_literal)))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          type: (primitive_type)
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (variadic_parameter))))
+  (declaration
+    type: (sized_type_specifier
+      type: (primitive_type))
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (number_literal)))
+    (macro_specifier
+      name: (identifier))
+    declarator: (identifier))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))
+      (attribute_specifier
+        (argument_list
+          (identifier)))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (pointer_declarator
+            declarator: (identifier))))
+      (macro_specifier
+        name: (identifier))))
+  (function_definition
+    type: (struct_specifier
+      name: (type_identifier))
+    (macro_specifier
+      name: (identifier))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        (type_qualifier)
+        type: (struct_specifier
+          name: (type_identifier))
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (identifier)))
+      (declaration
+        type: (type_identifier)
+        (macro_specifier
+          name: (identifier))
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (number_literal)))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (cast_expression
+            type: (type_descriptor
+              (macro_specifier
+                name: (identifier))
+              (type_qualifier)
+              type: (primitive_type)
+              declarator: (abstract_pointer_declarator))
+            value: (identifier)))))))
