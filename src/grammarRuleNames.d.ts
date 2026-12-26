@@ -115,6 +115,7 @@ export type GrammarRuleName =
   | '_declarator_keyword'
   | '_declarator_suffix_directive'
   | '_direct_type_declarator'
+  | '_directive_end'
   | '_empty_declaration'
   | '_empty_preproc_def'
   | '_empty_suffix_callee'

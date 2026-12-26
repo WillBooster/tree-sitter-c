@@ -2145,6 +2145,7 @@ module.exports = Object.assign(
         [sym('storage_class_specifier'), sym('type_specifier'), sym('expression')],
         [sym('storage_class_specifier'), sym('type_specifier')],
         [sym('type_specifier'), sym('expression'), sym('va_arg_expression'), sym('macro_type_specifier')],
+        [sym('type_specifier')],
         [sym('type_specifier'), sym('expression')],
         [sym('_known_annotation_type_specifier'), sym('sized_type_specifier')],
         [sym('_braced_macro_attribute_argument_list'), sym('_variadic_macro_type_specifier')],
@@ -3110,12 +3111,14 @@ module.exports = Object.assign(
             )
           ),
 
+        // Every directive line ends with this rule, so that the states of its trailing comments exist once per context.
+        _directive_end: ($) => seq(repeat(choice($.comment, $.pragma_operator)), sym('_preproc_newline')),
+
         preproc_include: ($) =>
           seq(
             preprocessor('include'),
             field('path', choice($._preproc_include_path, $.preproc_include_argument)),
-            repeat(choice($.comment, $.pragma_operator)),
-            sym('_preproc_newline')
+            $._directive_end
           ),
 
         _preproc_include_path: ($) =>
@@ -3173,8 +3176,7 @@ module.exports = Object.assign(
             field('directive', alias(sym('_preproc_undef'), sym('preproc_directive'))),
             repeat(choice($.comment, $.pragma_operator)),
             field('argument', alias($.identifier, $.preproc_arg)),
-            repeat(choice($.comment, $.pragma_operator)),
-            sym('_preproc_newline')
+            $._directive_end
           ),
         preproc_call: ($) =>
           choice(
@@ -6419,47 +6421,44 @@ function parameterDirectivesBeforeGroups(rule) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | 'comment' | 'pragma_operator' | '_macro_replacement'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_directive_end' | 'identifier' | 'comment' | 'pragma_operator' | '_macro_replacement'>} $
  * @param {boolean} hasValue
  */
 function preprocObjectDefinition($, hasValue) {
   return seq(
     preprocessor('define'),
     field('name', $.identifier),
-    repeat(choice($.comment, $.pragma_operator)),
-    ...(hasValue ? [field('value', $._macro_replacement), repeat(choice($.comment, $.pragma_operator))] : []),
-    sym('_preproc_newline')
+    ...(hasValue ? [repeat(choice($.comment, $.pragma_operator)), field('value', $._macro_replacement)] : []),
+    $._directive_end
   );
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'comment' | 'pragma_operator' | 'identifier' | 'preproc_params'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_directive_end' | 'comment' | 'pragma_operator' | 'identifier' | 'preproc_params'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} replacement
  * @param {boolean} required
  */
 function preprocFunctionDefinition($, replacement, required = false) {
-  const value = seq(field('value', replacement), repeat(choice($.comment, $.pragma_operator)));
+  const value = seq(repeat(choice($.comment, $.pragma_operator)), field('value', replacement));
   return seq(
     preprocessor('define'),
     field('name', alias(sym('_preproc_function_name'), $.identifier)),
     field('parameters', $.preproc_params),
-    repeat(choice($.comment, $.pragma_operator)),
     required ? value : optional(value),
-    sym('_preproc_newline')
+    $._directive_end
   );
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'comment' | 'pragma_operator' | 'preproc_arg'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_directive_end' | 'comment' | 'pragma_operator' | 'preproc_arg'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} directive
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} argument
  */
 function preprocCall($, directive, argument) {
   return seq(
     field('directive', directive),
-    repeat(choice($.comment, $.pragma_operator)),
-    optional(seq(field('argument', alias(argument, $.preproc_arg)), repeat(choice($.comment, $.pragma_operator)))),
-    sym('_preproc_newline')
+    optional(seq(repeat(choice($.comment, $.pragma_operator)), field('argument', alias(argument, $.preproc_arg)))),
+    $._directive_end
   );
 }
 
