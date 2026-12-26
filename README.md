@@ -27,7 +27,7 @@ field names, and the trees that error recovery produces may change; such changes
 
 ## Usage
 
-The runtime can affect the tree even when the grammar ABI matches. For example, with runtime 54.0.0,
+The runtime can affect the tree even when the grammar ABI matches. For example, with runtime 58.0.3,
 both `sizeof` operands in this prototype have a `type` field. The unnamed function parameters
 leave the typedefs visible in the array bounds.
 
@@ -37,7 +37,7 @@ int f(int (T), int (*g)(int (U), int a[sizeof(U)]), int b[sizeof(T)]);
 ```
 
 The npm package ships `tree-sitter-c.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) with the peer range `^34.1.0 || ^38.0.0 || ^52.0.2 || ^54.0.0`, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420015`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) with the peer range `>=56.0.0`, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420016`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -272,11 +272,11 @@ At file scope, a locally defined function-like macro whose complete replacement 
 Trailing annotations use `_trailing_annotation_start`. They follow the name of a variable or an array or its bounds, also with an initializer or in a comma-separated list, but neither the parameters of a function nor a parenthesized declarator. A name or a call is an annotation when `marker_annotation` lists it, or when it follows array bounds or another annotation and is spelled like a macro. A call on the line of the declared name whose first argument starts with a number or a quoted literal, after any opening parentheses, is also one, as in `int SIZE ALIGN(8);`. Unless the previous paragraph applies, another call is read as a function declarator, as in `int x ATTR(tag) = 1;`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with, at 54.0.0 (`Cargo.lock` records the exact version):
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter). The crate accepts
+`>=56.0.0, <59.0.0` so that grammars can share one runtime. Generation, tests and fuzzing use 58.0.3.
 
 ```sh
-cargo add 'willbooster-tree-sitter@=54.0.0' --rename tree-sitter
+cargo add 'willbooster-tree-sitter@>=56.0.0, <59.0.0' --rename tree-sitter
 cargo add willbooster-tree-sitter-c --rename tree-sitter-c
 ```
 

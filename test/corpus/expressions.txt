@@ -1938,109 +1938,171 @@ void f(void) {
         (identifier)))))
 
 ================================================================================
-Casts to type names before a sign, a star or an ampersand
+Operators as macro arguments
 ================================================================================
 
-int offset = (off_t)-1;
-
-void reset(struct item *item) {
-  item->id = (id_t) +1;
-  time = (time_t) *item->time;
-  item->tag = (tag_t) &module;
-  if (item->size == (pos_t) - 1) return;
-  size = sizeof (entry_t) * 4;
-  size = sizeof(entry_t) - 1;
-  (count_t)++;
-  total = (first) - 1;
+void test_queue(void)
+{
+  assert_int(count(queue), ==, 3);
+  assert_int(limit, <, queue->size);
+  assert_int(limit, <=, queue->size);
+  assert_int(mask, << , queue->size);
+  jump(&&label);
+  assert_ptr(queue->head, !=, NULL);
 }
+
+queue_t *create_queue(_When_(limit != 0, _Out_range_(>=, sizeof(entry_t))) size_ptr_t limit);
+
+DEFINE_ATOMIC(add, +=, add)
+
+void run_operators(void)
+{
+  ALU_CASE(MULTIPLY, *);
+  ALU_CASE(MULTIPLY_ASSIGN, *=);
+  ALU_CASE(SHIFT_LEFT, <<);
+  ALLOCATE_ARRAY(rows, vector_t(*)[2], 16);
+}
+
+ROUTE(/lib)
+ROUTE(%name)
 
 --------------------------------------------------------------------------------
 
 (translation_unit
-  (declaration
-    type: (primitive_type)
-    declarator: (init_declarator
-      declarator: (identifier)
-      value: (cast_expression
-        type: (type_descriptor
-          type: (type_identifier))
-        value: (number_literal))))
   (function_definition
     type: (primitive_type)
     declarator: (function_declarator
       declarator: (identifier)
       parameters: (parameter_list
         (parameter_declaration
-          type: (struct_specifier
-            name: (type_identifier))
-          declarator: (pointer_declarator
-            declarator: (identifier)))))
+          type: (primitive_type))))
     body: (compound_statement
       (expression_statement
-        (assignment_expression
-          left: (field_expression
-            argument: (identifier)
-            field: (field_identifier))
-          right: (cast_expression
-            type: (type_descriptor
-              type: (type_identifier))
-            value: (number_literal))))
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)))
+            (preproc_arg)
+            (number_literal))))
       (expression_statement
-        (assignment_expression
-          left: (identifier)
-          right: (cast_expression
-            type: (type_descriptor
-              type: (type_identifier))
-            value: (pointer_expression
-              argument: (field_expression
-                argument: (identifier)
-                field: (field_identifier))))))
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (preproc_arg)
+            (field_expression
+              argument: (identifier)
+              field: (field_identifier)))))
       (expression_statement
-        (assignment_expression
-          left: (field_expression
-            argument: (identifier)
-            field: (field_identifier))
-          right: (cast_expression
-            type: (type_descriptor
-              type: (type_identifier))
-            value: (pointer_expression
-              argument: (identifier)))))
-      (if_statement
-        condition: (parenthesized_expression
-          (binary_expression
-            left: (field_expression
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (preproc_arg)
+            (field_expression
+              argument: (identifier)
+              field: (field_identifier)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (preproc_arg)
+            (field_expression
+              argument: (identifier)
+              field: (field_identifier)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (pointer_expression
+              argument: (pointer_expression
+                argument: (identifier))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (field_expression
               argument: (identifier)
               field: (field_identifier))
-            right: (cast_expression
-              type: (type_descriptor
-                type: (type_identifier))
-              value: (unary_expression
-                argument: (number_literal)))))
-        consequence: (return_statement))
+            (preproc_arg)
+            (null))))))
+  (declaration
+    type: (type_identifier)
+    declarator: (pointer_declarator
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (binary_expression
+                  left: (identifier)
+                  right: (number_literal))
+                (call_expression
+                  function: (identifier)
+                  arguments: (argument_list
+                    (preproc_arg)
+                    (sizeof_expression
+                      value: (parenthesized_expression
+                        (identifier)))))))
+            type: (type_identifier)
+            declarator: (identifier))))))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)
+      (preproc_arg)
+      (identifier)))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
       (expression_statement
-        (assignment_expression
-          left: (identifier)
-          right: (binary_expression
-            left: (sizeof_expression
-              type: (type_descriptor
-                type: (type_identifier)))
-            right: (number_literal))))
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (preproc_arg))))
       (expression_statement
-        (assignment_expression
-          left: (identifier)
-          right: (binary_expression
-            left: (sizeof_expression
-              type: (type_descriptor
-                type: (type_identifier)))
-            right: (number_literal))))
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (preproc_arg))))
       (expression_statement
-        (update_expression
-          argument: (parenthesized_expression
-            (identifier))))
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (preproc_arg))))
       (expression_statement
-        (assignment_expression
-          left: (identifier)
-          right: (binary_expression
-            left: (parenthesized_expression
-              (identifier))
-            right: (number_literal)))))))
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (type_descriptor
+              type: (type_identifier)
+              declarator: (abstract_array_declarator
+                declarator: (abstract_parenthesized_declarator
+                  declarator: (abstract_pointer_declarator))
+                size: (number_literal)))
+            (number_literal))))))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (preproc_arg)
+      (identifier)))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (preproc_arg)
+      (identifier))))
