@@ -315,13 +315,13 @@ struct range __weak find_range(void)
         (parameter_declaration
           (macro_specifier
             name: (identifier))
-          (attribute_specifier
-            name: (identifier)
+          (call_expression
+            function: (identifier)
             arguments: (argument_list
               (pointer_expression
                 argument: (identifier))))
-          (attribute_specifier
-            name: (identifier)
+          (call_expression
+            function: (identifier)
             arguments: (argument_list
               (identifier)
               (call_expression
