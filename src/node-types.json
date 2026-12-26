@@ -561,6 +561,10 @@
           "named": true
         },
         {
+          "type": "ms_based_modifier",
+          "named": true
+        },
+        {
           "type": "ms_call_modifier",
           "named": true
         },
@@ -620,10 +624,20 @@
     "fields": {
       "type": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "type_descriptor",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "parenthesized_expression",
             "named": true
           }
         ]
@@ -1056,6 +1070,20 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -1264,7 +1292,7 @@
     "fields": {
       "left": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "expression",
@@ -1278,7 +1306,7 @@
       },
       "operator": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "!=",
@@ -1356,7 +1384,7 @@
       },
       "right": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "expression",
@@ -1766,22 +1794,22 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
-        {
-          "type": "escape_sequence",
-          "named": true
-        },
         {
           "type": "identifier",
           "named": true
         },
         {
-          "type": "raw_string_literal",
+          "type": "preproc_if",
           "named": true
         },
         {
-          "type": "string_content",
+          "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "raw_string_literal",
           "named": true
         },
         {
@@ -1829,6 +1857,20 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -2394,34 +2436,9 @@
   {
     "type": "expression_statement",
     "named": true,
-    "fields": {
-      "left": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "expression",
-            "named": true
-          }
-        ]
-      },
-      "right": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "comma_expression",
-            "named": true
-          },
-          {
-            "type": "expression",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
@@ -2430,6 +2447,14 @@
         },
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
           "named": true
         }
       ]
@@ -2640,7 +2665,7 @@
         ]
       },
       "condition": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
@@ -2649,14 +2674,6 @@
           },
           {
             "type": "expression",
-            "named": true
-          },
-          {
-            "type": "preproc_if",
-            "named": true
-          },
-          {
-            "type": "preproc_ifdef",
             "named": true
           }
         ]
@@ -2693,6 +2710,20 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -4415,20 +4446,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -4459,20 +4476,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -4556,6 +4559,10 @@
         "types": [
           {
             "type": "&&",
+            "named": false
+          },
+          {
+            "type": "|",
             "named": false
           },
           {
@@ -4779,6 +4786,10 @@
             "named": false
           },
           {
+            "type": "|",
+            "named": false
+          },
+          {
             "type": "||",
             "named": false
           }
@@ -4968,6 +4979,10 @@
         "types": [
           {
             "type": "&&",
+            "named": false
+          },
+          {
+            "type": "|",
             "named": false
           },
           {
@@ -5188,20 +5203,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -5270,6 +5271,10 @@
         "types": [
           {
             "type": "&&",
+            "named": false
+          },
+          {
+            "type": "|",
             "named": false
           },
           {
@@ -5497,6 +5502,10 @@
             "named": false
           },
           {
+            "type": "|",
+            "named": false
+          },
+          {
             "type": "||",
             "named": false
           }
@@ -5710,20 +5719,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "comment",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -5739,19 +5734,11 @@
           "named": true
         },
         {
-          "type": "comment",
-          "named": true
-        },
-        {
           "type": "identifier",
           "named": true
         },
         {
           "type": "number_literal",
-          "named": true
-        },
-        {
-          "type": "pragma_operator",
           "named": true
         },
         {
@@ -5890,7 +5877,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
@@ -5899,6 +5886,14 @@
         },
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
           "named": true
         }
       ]

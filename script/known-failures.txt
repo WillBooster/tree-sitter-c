@@ -1,3 +1,4 @@
+examples/busybox/editors/vi.c
 examples/calibre/src/calibre/utils/ffmpeg.c
 examples/charm/charm/core/benchmark/benchmarkmodule.c
 examples/cpython/Modules/readline.c
@@ -7,7 +8,6 @@ examples/curl/docs/examples/multi-formadd.c
 examples/curl/docs/examples/postit2-formadd.c
 examples/curl/include/curl/curl.h
 examples/curl/include/curl/multi.h
-examples/curl/lib/altsvc.c
 examples/curl/lib/cf-haproxy.c
 examples/curl/lib/cf-https-connect.c
 examples/curl/lib/cf-ip-happy.c
@@ -16,7 +16,6 @@ examples/curl/lib/curl_setup.h
 examples/curl/lib/curlx/strerr.c
 examples/curl/lib/getinfo.c
 examples/curl/lib/http.c
-examples/curl/lib/idn.c
 examples/curl/lib/sendf.c
 examples/curl/lib/strerror.c
 examples/curl/lib/url.c
@@ -25,15 +24,10 @@ examples/curl/lib/vauth/gsasl.c
 examples/curl/lib/vdns/dnscache.c
 examples/curl/lib/vquic/vquic.c
 examples/curl/lib/vtls/apple.c
-examples/curl/lib/vtls/cipher_suite.c
 examples/curl/lib/vtls/mbedtls.c
 examples/curl/lib/vtls/openssl.c
 examples/curl/lib/vtls/vtls.c
 examples/curl/lib/vtls/wolfssl.c
-examples/curl/src/tool_help.c
-examples/curl/src/tool_msgs.c
-examples/curl/tests/server/resolve.c
-examples/curl/tests/server/sws.c
 examples/curl/tests/server/util.c
 examples/gempak/gempak/source/programs/upc/ldmlog/ulog.c
 examples/git/attr.c
@@ -57,7 +51,6 @@ examples/git/t/unit-tests/u-ctype.c
 examples/git/tempfile.c
 examples/git/trailer.c
 examples/glibc/posix/unistd.h
-examples/jq/src/main.c
 examples/libuv/include/uv.h
 examples/libuv/src/threadpool.c
 examples/libuv/src/unix/async.c
@@ -66,7 +59,6 @@ examples/libuv/src/unix/linux.c
 examples/libuv/src/unix/udp.c
 examples/libuv/src/uv-common.c
 examples/libuv/src/win/fs.c
-examples/libuv/test/test-poll-oob.c
 examples/libuv/test/test-poll.c
 examples/linux/kernel/async.c
 examples/linux/kernel/bpf/bpf_iter.c
@@ -76,7 +68,6 @@ examples/linux/kernel/bpf/core.c
 examples/linux/kernel/bpf/dmabuf_iter.c
 examples/linux/kernel/bpf/helpers.c
 examples/linux/kernel/bpf/inode.c
-examples/linux/kernel/bpf/kmem_cache_iter.c
 examples/linux/kernel/bpf/offload.c
 examples/linux/kernel/bpf/syscall.c
 examples/linux/kernel/bpf/verifier.c
@@ -90,7 +81,6 @@ examples/linux/kernel/dma/debug.c
 examples/linux/kernel/freezer.c
 examples/linux/kernel/irq/autoprobe.c
 examples/linux/kernel/irq/irqdesc.c
-examples/linux/kernel/irq/matrix.c
 examples/linux/kernel/irq/resend.c
 examples/linux/kernel/kcov.c
 examples/linux/kernel/kcsan/debugfs.c
@@ -100,12 +90,10 @@ examples/linux/kernel/kcsan/selftest.c
 examples/linux/kernel/kstack_erase.c
 examples/linux/kernel/ksysfs.c
 examples/linux/kernel/latencytop.c
-examples/linux/kernel/livepatch/patch.c
 examples/linux/kernel/livepatch/shadow.c
 examples/linux/kernel/liveupdate/luo_file.c
 examples/linux/kernel/locking/lockdep.c
 examples/linux/kernel/module/decompress.c
-examples/linux/kernel/module/kallsyms.c
 examples/linux/kernel/module/main.c
 examples/linux/kernel/module/stats.c
 examples/linux/kernel/module/tracking.c
@@ -122,7 +110,6 @@ examples/linux/kernel/rcu/refscale.c
 examples/linux/kernel/rcu/srcutiny.c
 examples/linux/kernel/rcu/tiny.c
 examples/linux/kernel/rcu/tree_stall.h
-examples/linux/kernel/sched/debug.c
 examples/linux/kernel/sched/ext/internal.h
 examples/linux/kernel/sched/topology.c
 examples/linux/kernel/seccomp.c
@@ -146,9 +133,7 @@ examples/linux/kernel/user_namespace.c
 examples/linux/kernel/utsname_sysctl.c
 examples/linux/kernel/workqueue.c
 examples/linux/mm/balloon.c
-examples/linux/mm/debug.c
 examples/linux/mm/dmapool.c
-examples/linux/mm/huge_memory.c
 examples/linux/mm/hugetlb.c
 examples/linux/mm/kasan/kasan_test_c.c
 examples/linux/mm/kasan/quarantine.c
@@ -157,10 +142,6 @@ examples/linux/mm/kmsan/report.c
 examples/linux/mm/memory.c
 examples/linux/mm/mempool.c
 examples/linux/mm/memremap.c
-examples/linux/mm/mm_init.c
-examples/linux/mm/page_alloc.c
-examples/linux/mm/percpu.c
-examples/linux/mm/show_mem.c
 examples/linux/mm/shrinker.c
 examples/linux/mm/slab.h
 examples/linux/mm/slub.c
@@ -169,20 +150,13 @@ examples/linux/mm/vmalloc.c
 examples/linux/mm/vmstat.c
 examples/mingw-w64/mingw-w64-headers/include/clusapi.h
 examples/mingw-w64/mingw-w64-headers/include/winnt.h
-examples/nginx/src/core/nginx.c
-examples/nginx/src/core/ngx_connection.c
-examples/nginx/src/core/ngx_output_chain.c
 examples/nginx/src/core/ngx_proxy_protocol.c
 examples/nginx/src/core/ngx_resolver.c
 examples/nginx/src/event/modules/ngx_epoll_module.c
 examples/nginx/src/event/modules/ngx_kqueue_module.c
-examples/nginx/src/event/ngx_event_connect.c
 examples/nginx/src/event/ngx_event_openssl.c
-examples/nginx/src/http/modules/ngx_http_proxy_module.c
 examples/nginx/src/http/modules/ngx_http_ssl_module.c
 examples/nginx/src/http/modules/perl/ngx_http_perl_module.c
-examples/nginx/src/http/ngx_http.c
-examples/nginx/src/http/ngx_http_core_module.c
 examples/nginx/src/http/ngx_http_upstream_round_robin.c
 examples/nginx/src/os/win32/ngx_service.c
 examples/openbsd/gnu/usr.bin/binutils/bfd/coff-i386.c
@@ -190,8 +164,6 @@ examples/postgres/src/include/lib/radixtree.h
 examples/rvvm/src/gui/x11_window.c
 examples/valkey/src/allocator_defrag.c
 examples/valkey/src/config.c
-examples/valkey/src/lzf_c.c
-examples/valkey/src/syscheck.c
 examples/valkey/src/valkey-benchmark.c
 examples/valkey/src/valkey-cli.c
 examples/valkey/src/zmalloc.c
@@ -224,7 +196,6 @@ examples/zephyr/drivers/serial/uart_native_pty.c
 examples/zephyr/drivers/serial/uart_native_tty.c
 examples/zephyr/drivers/serial/uart_nrfx_uarte.c
 examples/zephyr/drivers/serial/uart_ns16550.c
-examples/zephyr/drivers/serial/uart_sam0.c
 examples/zephyr/drivers/serial/uart_stm32.c
 examples/zephyr/drivers/serial/uart_virtio_console.c
 examples/zephyr/kernel/scheduler.c
@@ -232,8 +203,6 @@ examples/zlib/contrib/puff/puff.c
 examples/zlib/contrib/testzlib/testzlib.c
 examples/zlib/crc32.c
 examples/zlib/deflate.c
-examples/zlib/gzlib.c
 examples/zlib/inflate.c
 examples/zlib/test/infcover.c
 examples/zlib/test/minigzip.c
-examples/zstd/zlibWrapper/zstd_zlibwrapper.c
