@@ -620,10 +620,20 @@
     "fields": {
       "type": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "type_descriptor",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "expression",
             "named": true
           }
         ]
@@ -645,11 +655,19 @@
         ]
       },
       "left": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
             "named": true
           }
         ]
@@ -1263,7 +1281,7 @@
     "named": true,
     "fields": {
       "left": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -1272,6 +1290,14 @@
           },
           {
             "type": "preproc_defined",
+            "named": true
+          },
+          {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
             "named": true
           }
         ]
@@ -1762,22 +1788,22 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
-        {
-          "type": "escape_sequence",
-          "named": true
-        },
         {
           "type": "identifier",
           "named": true
         },
         {
-          "type": "raw_string_literal",
+          "type": "preproc_if",
           "named": true
         },
         {
-          "type": "string_content",
+          "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "raw_string_literal",
           "named": true
         },
         {
@@ -4539,6 +4565,10 @@
             "named": false
           },
           {
+            "type": "|",
+            "named": false
+          },
+          {
             "type": "||",
             "named": false
           }
@@ -4759,6 +4789,10 @@
             "named": false
           },
           {
+            "type": "|",
+            "named": false
+          },
+          {
             "type": "||",
             "named": false
           }
@@ -4948,6 +4982,10 @@
         "types": [
           {
             "type": "&&",
+            "named": false
+          },
+          {
+            "type": "|",
             "named": false
           },
           {
@@ -5253,6 +5291,10 @@
             "named": false
           },
           {
+            "type": "|",
+            "named": false
+          },
+          {
             "type": "||",
             "named": false
           }
@@ -5474,6 +5516,10 @@
         "types": [
           {
             "type": "&&",
+            "named": false
+          },
+          {
+            "type": "|",
             "named": false
           },
           {

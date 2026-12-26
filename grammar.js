@@ -97,6 +97,8 @@ const TRAILING_ANNOTATION_PRECEDENCE = 20;
 const TYPE_ARGUMENT_PRECEDENCE = PREC.PAREN_DECLARATOR;
 const MACRO_CALL_ARGUMENT_PRECEDENCE = 2 - TYPE_ARGUMENT_PRECEDENCE;
 
+const GUARDED_OPERATORS = ['&&', '||', '|'];
+
 /** @type {[string, number][]} */
 const BINARY_OPERATORS = [
   ['+', PREC.ADD],
@@ -367,6 +369,31 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [sym('_header_token_group'), sym('_header_raw_piece'), sym('_string'), sym('argument_list')],
+        [sym('_guarded_operand'), sym('preproc_else_in_logical_suffix')],
+        [sym('_guarded_operand'), sym('initializer_pair')],
+        [sym('_guarded_operand'), sym('preproc_ifdef_in_logical_suffix')],
+        [sym('_guarded_operand'), sym('_braced_macro_init_declarator')],
+        [sym('_guarded_operand'), sym('_guarded_init_declarator')],
+        [sym('_guarded_operand'), sym('enumerator')],
+        [
+          sym('_confirmed_type'),
+          sym('_parameter_annotation_type'),
+          sym('_known_parameter_initial'),
+          sym('type_specifier'),
+          sym('expression'),
+          sym('macro_specifier'),
+        ],
+        [sym('_confirmed_type'), sym('_parameter_annotation_type'), sym('type_specifier'), sym('expression')],
+        [sym('_standalone_header_marker'), sym('_table_marker_name'), sym('expression'), sym('macro_specifier')],
+        [sym('_guarded_operand'), sym('init_declarator')],
+        [sym('_guarded_operand'), sym('_initializer_element')],
+        [sym('_guarded_operand'), sym('_call_argument_list')],
+        [sym('_header_raw_piece'), sym('_string'), sym('argument_list')],
+        [sym('_header_token_group'), sym('_string'), sym('argument_list')],
+        [sym('expression'), sym('macro_specifier')],
+        [sym('_guarded_operand'), sym('extension_expression')],
+        [sym('_table_marker_name'), sym('expression'), sym('macro_specifier')],
         [sym('_function_declaration_declarator'), sym('_initialized_function_declarator')],
         [$.function_declarator, $._function_declaration_declarator],
         [$._literal_attribute_tail, $._object_annotation_call],
@@ -2232,6 +2259,7 @@ module.exports = Object.assign(
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
         sym('_function_suffix_start'),
+        sym('_conditional_string_start'),
         sym('_old_style_declarations_start'),
         sym('_typed_old_style_declarations_start'),
         sym('_old_style_body_semicolon'),
@@ -2265,6 +2293,7 @@ module.exports = Object.assign(
       ],
 
       mergeableExternals: () => [
+        sym('_conditional_string_start'),
         sym('_alternative_else_start'),
         sym('_preproc_undef'),
         sym('_preproc_if'),
@@ -3090,11 +3119,12 @@ module.exports = Object.assign(
               repeat($._block_item)
             )
           ),
+        _guarded_operand: ($) => seq(choice($.expression, sym('_guarded_operand')), logicalDirective('suffix')),
         ...preprocIf('_in_logical_prefix', () =>
-          choice(seq(sym('expression'), field('operator', choice('&&', '||'))), logicalDirective('prefix'))
+          choice(seq(sym('expression'), field('operator', choice(...GUARDED_OPERATORS))), logicalDirective('prefix'))
         ),
         ...preprocIf('_in_logical_suffix', () =>
-          choice(seq(field('operator', choice('&&', '||')), sym('expression')), logicalDirective('suffix'))
+          choice(seq(field('operator', choice(...GUARDED_OPERATORS)), sym('expression')), logicalDirective('suffix'))
         ),
         ...preprocIf(
           '_in_if_alternative',
@@ -5227,10 +5257,11 @@ module.exports = Object.assign(
         binary_expression: ($) => {
           return choice(
             ...BINARY_OPERATORS.map(([operator, precedence]) => {
+              const guarded = GUARDED_OPERATORS.includes(operator);
               const body = seq(
-                field('left', $.expression),
+                field('left', guarded ? choice($.expression, sym('_guarded_operand')) : $.expression),
                 field('operator', operator),
-                ...(operator === '&&' || operator === '||' ? [repeat(logicalDirective('prefix'))] : []),
+                ...(guarded ? [repeat(logicalDirective('prefix'))] : []),
                 field('right', $.expression)
               );
               return prec.left(precedence, operator === '&&' ? prec.dynamic(1, body) : body);
@@ -5295,7 +5326,7 @@ module.exports = Object.assign(
               PREC.SIZEOF,
               seq(
                 choice('__alignof__', '__alignof', '_alignof', 'alignof', '_Alignof'),
-                seq('(', field('type', $.type_descriptor), ')')
+                choice(field('value', prec.dynamic(-3, $.expression)), seq('(', field('type', $.type_descriptor), ')'))
               )
             )
           ),
@@ -5556,7 +5587,9 @@ module.exports = Object.assign(
           1,
           false
         ),
-        ...preprocIf('_in_string', () => choice(sym('string_literal'), sym('raw_string_literal'))),
+        ...preprocIf('_in_string', () =>
+          choice(sym('string_literal'), sym('raw_string_literal'), sym('identifier'), sym('_conditional_strings'))
+        ),
         ...conditionalList('_conditional_call_operands', {
           item: sym('_call_operand'),
           separator: repeat1(','),
@@ -5569,11 +5602,7 @@ module.exports = Object.assign(
           branchName: 'preproc_argument_group',
           conflictOwner: '_call_argument_list',
         }),
-        _call_argument_list: ($) =>
-          choice(
-            conditionalStringArgumentList($),
-            seq('(', repeat(','), optional(sym('_conditional_call_operands')), ')')
-          ),
+        _call_argument_list: () => seq('(', repeat(','), optional(sym('_conditional_call_operands')), ')'),
         _call_operand: ($) =>
           choice(
             alias('__extension__', $.identifier),
@@ -5589,8 +5618,7 @@ module.exports = Object.assign(
             $.initializer_pair,
             prec.dynamic(-1, $.initializer_list)
           ),
-        argument_list: ($) =>
-          choice(conditionalStringArgumentList($), macroAttributeArgumentList(sym('_call_operand'))),
+        argument_list: () => macroAttributeArgumentList(sym('_call_operand')),
         _grouped_expression_arguments: ($) => seq('(', $.expression, ')'),
         _grouped_macro_invocation: ($) =>
           seq(
@@ -5690,6 +5718,7 @@ module.exports = Object.assign(
             "'"
           ),
 
+        _conditional_strings: () => seq(sym('_conditional_string_start'), choice(...conditionalForms('string'))),
         // Identifier is added to parse macros that are strings, like PRIu64.
         concatenated_string: ($) =>
           prec.right(
@@ -5697,9 +5726,10 @@ module.exports = Object.assign(
               choice(
                 seq($.identifier, choice($.string_literal, $.raw_string_literal)),
                 seq(choice($.string_literal, $.raw_string_literal), choice($.string_literal, $.raw_string_literal)),
-                seq(choice($.string_literal, $.raw_string_literal), $.identifier)
+                seq(choice($.string_literal, $.raw_string_literal), $.identifier),
+                seq(choice($.string_literal, $.raw_string_literal), sym('_conditional_strings'))
               ),
-              repeat(choice($.string_literal, $.raw_string_literal, $.identifier))
+              repeat(choice($.string_literal, $.raw_string_literal, $.identifier, sym('_conditional_strings')))
             )
           ),
 
@@ -6828,19 +6858,6 @@ function typeDescriptorRule($, unambiguousType) {
   );
 }
 
-/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'string_literal' | 'raw_string_literal' | 'concatenated_string' | 'expression'>} $ */
-function conditionalStringArgumentList($) {
-  return seq(
-    '(',
-    alias(
-      seq(choice($.string_literal, $.raw_string_literal, $.concatenated_string), choice(...conditionalForms('string'))),
-      $.concatenated_string
-    ),
-    repeat(seq(',', $.expression)),
-    ')'
-  );
-}
-
 /**
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'attribute_specifier' | 'attribute_declaration' | 'ms_declspec_modifier' | '_type_identifier' | 'field_declaration_list'>} $
  * @param {string} keyword
@@ -7063,7 +7080,7 @@ function linkageGuards(content, kind) {
  * @returns {import('@willbooster/web-tree-sitter/dsl').SeqRule}
  */
 function guardedLogicalEdges(condition) {
-  return seq(repeat(logicalDirective('prefix')), condition, repeat(logicalDirective('suffix')));
+  return seq(repeat(logicalDirective('prefix')), choice(condition, sym('_guarded_operand')));
 }
 
 /** @param {'prefix' | 'suffix'} edge */

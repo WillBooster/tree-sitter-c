@@ -1,6 +1,7 @@
 #ifndef TREE_SITTER_C_TRAILING_ANNOTATION_H_
 #define TREE_SITTER_C_TRAILING_ANNOTATION_H_
 
+#include "conditionalString.h"
 #include "functionSuffix.h"
 
 typedef enum {
@@ -40,6 +41,7 @@ typedef struct {
     MarkedPointers pointers;
     TrailingAnnotations trailing;
     FunctionSuffix suffix;
+    ConditionalStrings strings;
 } Annotations;
 
 static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t position, const char *word, unsigned categories);
@@ -65,6 +67,7 @@ static void annotation_token(Annotations *annotations, int32_t c, bool newline, 
     annotations->trailing.line_start = newline;
     if (newline && annotations->trailing.state == TRAILING_BRACE) annotations->trailing.state = TRAILING_NONE;
     if (!code) annotation_run_drop(&annotations->pointers.run);  // A marker is adjacent to its star, without a directive between.
+    if (code && c != '\\') conditional_string_token(&annotations->strings, c, identifier);
     if (!code || identifier || c == '\\') return;  // A backslash that continues a line joins tokens.
     marked_pointer_punctuation(&annotations->pointers, c);
     trailing_annotation_punctuation(&annotations->trailing, c);
