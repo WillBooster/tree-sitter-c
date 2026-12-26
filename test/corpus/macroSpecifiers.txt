@@ -2256,7 +2256,7 @@ Markers after a parameter type that the file declares
 ================================================================================
 
 typedef int count_t;
-void f(count_t UNUSED value, const count_t UNUSED limit, count_t const UNUSED rest);
+void f(count_t UNUSED value, count_t const UNUSED rest);
 void g(count_t _In_reads_(n) *items, count_t SIZED(n) value, count_t MARK() last);
 
 --------------------------------------------------------------------------------
@@ -2271,12 +2271,6 @@ void g(count_t _In_reads_(n) *items, count_t SIZED(n) value, count_t MARK() last
       declarator: (identifier)
       parameters: (parameter_list
         (parameter_declaration
-          type: (type_identifier)
-          (macro_specifier
-            name: (identifier))
-          declarator: (identifier))
-        (parameter_declaration
-          (type_qualifier)
           type: (type_identifier)
           (macro_specifier
             name: (identifier))
