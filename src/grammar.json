@@ -29084,28 +29084,43 @@
         ]
       }
     },
-    "enum_specifier": {
-      "type": "SEQ",
+    "_enum_start": {
+      "type": "CHOICE",
       "members": [
         {
           "type": "STRING",
           "value": "enum"
         },
         {
-          "type": "REPEAT",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "attribute_specifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "attribute_declaration"
-              }
-            ]
-          }
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_enum_start"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "attribute_specifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "attribute_declaration"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "enum_specifier": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_enum_start"
         },
         {
           "type": "CHOICE",
@@ -48280,6 +48295,10 @@
   ],
   "conflicts": [
     [
+      "_header_token_keyword",
+      "_enum_start"
+    ],
+    [
       "_parameter_annotation_type",
       "_known_parameter_initial",
       "_parameter_post_type_marker",
@@ -51290,10 +51309,6 @@
       "union_specifier"
     ],
     [
-      "_header_token_keyword",
-      "enum_specifier"
-    ],
-    [
       "_header_token_group",
       "_header_token_call",
       "expression"
@@ -52675,7 +52690,8 @@
     "_braced_signatures_start",
     "_conditional_body_start",
     "_preproc_define",
-    "_preproc_include"
+    "_preproc_include",
+    "_table_row_name"
   ],
   "reserved": {
     "global": [],

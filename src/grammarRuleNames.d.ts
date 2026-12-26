@@ -122,6 +122,7 @@ export type GrammarRuleName =
   | '_empty_suffix_callee'
   | '_empty_type_macro'
   | '_enum_colon'
+  | '_enum_start'
   | '_enum_underlying_type'
   | '_enumerator_directives'
   | '_enumerator_list_item'

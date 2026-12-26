@@ -367,6 +367,7 @@ module.exports = Object.assign(
       },
 
       conflicts: () => [
+        [sym('_header_token_keyword'), sym('_enum_start')],
         [
           sym('_parameter_annotation_type'),
           sym('_known_parameter_initial'),
@@ -1979,7 +1980,6 @@ module.exports = Object.assign(
         ],
         [sym('_header_token_keyword'), sym('struct_specifier')],
         [sym('_header_token_keyword'), sym('union_specifier')],
-        [sym('_header_token_keyword'), sym('enum_specifier')],
         [sym('_header_token_group'), sym('_header_token_call'), sym('expression')],
         [sym('_header_macro_name'), sym('type_specifier'), sym('expression')],
         [sym('header_macro_invocation'), sym('_implicit_function_name')],
@@ -2312,6 +2312,7 @@ module.exports = Object.assign(
         sym('_conditional_body_start'),
         sym('_preproc_define'),
         sym('_preproc_include'),
+        sym('_table_row_name'),
       ],
 
       extras: ($) => [
@@ -4748,10 +4749,10 @@ module.exports = Object.assign(
             )
           ),
 
+        _enum_start: ($) => choice('enum', seq($._enum_start, choice($.attribute_specifier, $.attribute_declaration))),
         enum_specifier: ($) =>
           seq(
-            'enum',
-            repeat(choice($.attribute_specifier, $.attribute_declaration)),
+            $._enum_start,
             choice(
               seq(
                 field('name', $._type_identifier),
