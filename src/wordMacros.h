@@ -89,6 +89,7 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         if (code && identifier) macro_line_word(lines, &cursor.line, lexer, cursor.name, cursor.role, cursor.opening);
         else if (code) macro_line_punctuation(lines, &cursor.line, lexer, c);
     }
+    block_marker_token(&annotations->blocks, true);
     return true;
 }
 

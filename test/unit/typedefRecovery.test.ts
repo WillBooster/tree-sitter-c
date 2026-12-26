@@ -26,8 +26,9 @@ test('parses typedefs after an unexpanded header macro', async () => {
         expect(guard.type).toBe('preproc_ifdef');
         expect(tree.rootNode.hasError).toBe(false);
         const parsed = guard.descendantsOfType('type_definition')[0]!;
-        expect(parsed.text).toBe(`BEGIN_DECLS\ntypedef ${declaration}`);
-        expect(parsed.descendantsOfType('macro_specifier').map((node) => node.text)).toEqual(['BEGIN_DECLS']);
+        expect(parsed.text).toBe(`typedef ${declaration}`);
+        expect(parsed.previousNamedSibling?.type).toBe('macro_specifier');
+        expect(parsed.previousNamedSibling?.text).toBe('BEGIN_DECLS');
         expect(parsed.children.some((node) => node.type === 'typedef')).toBe(true);
         expect(
           parsed
