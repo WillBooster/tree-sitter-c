@@ -1906,6 +1906,7 @@ void __cold __printf(1, 2) __used warn(const char *f, ...);
 struct range __free(kfree) *range = parse((u64 __force)start, (struct s __force)end);
 void unused(int x __unused, buffer_t *y __unused);
 int setup(bool __unused) { return 0; }
+void ping(_In_ _In_range_(==, sizeof(header_t)) ULONG size);
 extern asmlinkage __printf(1, 2) void log(const char *f, ...);
 PROJECT_API __aligned(8) struct s value;
 void __cold __exit(status) int status; { }
@@ -2032,6 +2033,20 @@ int __aligned(8) const constant;
     (compound_statement
       (return_statement
         (number_literal))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (macro_specifier
+            (identifier))
+          (attribute_specifier
+            (identifier)
+            (argument_list
+              (preproc_arg)))
+          (type_identifier)
+          (identifier)))))
   (declaration
     (storage_class_specifier)
     (macro_specifier

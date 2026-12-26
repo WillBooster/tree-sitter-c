@@ -4417,7 +4417,12 @@ module.exports = Object.assign(
         _annotation_pp_arguments: ($) =>
           seq(
             '(',
-            choice($.field_designator, seq($.identifier, choice(';', '##', '\\'))),
+            choice(
+              $.field_designator,
+              seq($.identifier, choice(';', '##', '\\')),
+              // As in Microsoft's `_In_range_(==, sizeof(header))`.
+              seq(choice('==', '!=', '<', '<=', '>', '>='), ',')
+            ),
             repeat('{'),
             optional(alias(sym('_raw_macro_type_tail'), $.preproc_arg)),
             ')'

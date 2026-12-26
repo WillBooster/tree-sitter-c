@@ -174,6 +174,7 @@ static void specifier_annotation_parameters(SpecifierAnnotations *specifiers) {
     specifiers->state = SPECIFIER_NONE;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- Each condition on the arguments is one of its own.
 static void specifier_annotation_punctuation(SpecifierAnnotations *specifiers, int32_t c) {
     SpecifierArgument argument = specifiers->argument;
     specifiers->argument = c == '*' && argument >= SPECIFIER_ARGUMENT_NAME ? SPECIFIER_ARGUMENT_STAR : SPECIFIER_ARGUMENT_OTHER;
@@ -186,6 +187,10 @@ static void specifier_annotation_punctuation(SpecifierAnnotations *specifiers, i
         specifiers->argument = SPECIFIER_ARGUMENT_OPEN;
         specifiers->names = true;
     } else if (specifiers->state == SPECIFIER_ARGUMENTS && c != ';' && c != '{') {
+        // The grammar takes no bare operator in a nested call, as in `_When_(x, _Out_range_(>=, y))`.
+        bool nested_operator = specifiers->depth > 1 && argument == SPECIFIER_ARGUMENT_OPEN && (c == '>' || c == '<' || c == '=');
+        if (nested_operator && specifiers->annotation == SPECIFIER_SAL) annotation_run_drop(&specifiers->run);
+        if (c == '(') specifiers->argument = SPECIFIER_ARGUMENT_OPEN;
         specifiers->names &= c == ',' || c == ')';
         if (c == '(') specifiers->depth++;
         if (c == ')' && !--specifiers->depth) specifier_annotation_close(specifiers, argument);
