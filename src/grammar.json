@@ -40944,6 +40944,33 @@
                     }
                   }
                 ]
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_type_name_cast_open"
+                    },
+                    "named": false,
+                    "value": "("
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "type",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_type_name_descriptor"
+                      },
+                      "named": true,
+                      "value": "type_descriptor"
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -40973,6 +41000,14 @@
     "_visible_cast_type": {
       "type": "SYMBOL",
       "name": "_type_identifier"
+    },
+    "_type_name_descriptor": {
+      "type": "FIELD",
+      "name": "type",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_type_identifier"
+      }
     },
     "type_descriptor": {
       "type": "SEQ",
@@ -41104,6 +41139,37 @@
                       "value": ")"
                     }
                   ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_type_name_operand_open"
+                      },
+                      "named": false,
+                      "value": "("
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "type",
+                      "content": {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_type_name_descriptor"
+                        },
+                        "named": true,
+                        "value": "type_descriptor"
+                      }
+                    },
+                    {
+                      "type": "STRING",
+                      "value": ")"
+                    }
+                  ]
                 }
               ]
             }
@@ -41140,23 +41206,59 @@
                 "type": "PREC_DYNAMIC",
                 "value": 2,
                 "content": {
-                  "type": "SEQ",
+                  "type": "CHOICE",
                   "members": [
                     {
-                      "type": "STRING",
-                      "value": "("
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "("
+                        },
+                        {
+                          "type": "FIELD",
+                          "name": "type",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "type_descriptor"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": ")"
+                        }
+                      ]
                     },
                     {
-                      "type": "FIELD",
-                      "name": "type",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "type_descriptor"
-                      }
-                    },
-                    {
-                      "type": "STRING",
-                      "value": ")"
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_type_name_operand_open"
+                          },
+                          "named": false,
+                          "value": "("
+                        },
+                        {
+                          "type": "FIELD",
+                          "name": "type",
+                          "content": {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_type_name_descriptor"
+                            },
+                            "named": true,
+                            "value": "type_descriptor"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": ")"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -41228,6 +41330,37 @@
                       "content": {
                         "type": "SYMBOL",
                         "name": "type_descriptor"
+                      }
+                    },
+                    {
+                      "type": "STRING",
+                      "value": ")"
+                    }
+                  ]
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_type_name_operand_open"
+                      },
+                      "named": false,
+                      "value": "("
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "type",
+                      "content": {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_type_name_descriptor"
+                        },
+                        "named": true,
+                        "value": "type_descriptor"
                       }
                     },
                     {
@@ -55735,6 +55868,14 @@
     {
       "type": "SYMBOL",
       "name": "_lone_operator"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_type_name_cast_open"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_type_name_operand_open"
     }
   ],
   "inline": [
