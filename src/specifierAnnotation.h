@@ -81,13 +81,19 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
         return;
     }
     specifier_annotation_parameter_type(specifiers);
+    // No keyword is a tag, so `_type_` is the tag in `struct _type_ const *p`.
+    if (categories && specifiers->tagged && specifiers->state == SPECIFIER_KNOWN && !specifiers->call) {
+        annotation_run_drop(&specifiers->run);
+        specifiers->state = SPECIFIER_NONE;
+        specifiers->typed = true;
+    }
     bool leading = specifiers->state == SPECIFIER_KNOWN && !specifiers->typed && !known && !categories;
     // The grammar takes an unmarked macro before `typedef`, as in `__packed typedef struct { int a; } s;`.
     bool definition = strcmp(word, "typedef") == 0 || strcmp(word, "__extension__") == 0;
     if (definition) annotation_run_drop(&specifiers->run);
     else if (specifier_annotation_pending(specifiers) && categories && specifiers->names) specifier_annotation_parameters(specifiers);
     else if (!leading && !(specifiers->state == SPECIFIER_KNOWN && known)) specifier_annotation_settle(specifiers);
-    specifiers->closing = known && specifiers->closing ? specifiers->closing + 1 : 0;
+    if (!leading) specifiers->closing = known && specifiers->closing ? specifiers->closing + 1 : 0;
     if (known || (sal && (specifiers->typed || specifiers->parameter))) {
         annotation_run_add(&specifiers->run, position, true);
         specifiers->state = known ? SPECIFIER_KNOWN : SPECIFIER_SAL;
@@ -119,7 +125,7 @@ static bool specifier_annotation_first(SpecifierAnnotations *specifiers, const c
     bool type = categories & (WORD_TYPE | WORD_TAGGED_TYPE);
     // `g_autofree const char *s`
     if (specifiers->state == SPECIFIER_FIRST_NAME && !type && categories & WORD_TYPE_QUALIFIER) return true;
-    if (specifiers->state == SPECIFIER_FIRST_NAME && lower_case_name(word, categories) && !specifier_annotation(word)) {
+    if (specifiers->state == SPECIFIER_FIRST_NAME && !categories && !specifier_annotation(word) && !sal_annotation(word)) {
         specifiers->state = SPECIFIER_SECOND_NAME;
         return true;
     }
@@ -272,6 +278,8 @@ static bool specifier_annotation_confirmed_at(const SpecifierAnnotations *specif
         case SPECIFIER_LEADING_NAME:
             // `struct __private data;` declares `data`.
             if (specifiers->tagged && !specifiers->call && !specifiers->layout && c != '{' && c != '*') return false;
+            // The arguments give the type in `_alias_(run) main;`, but not in `struct { int a; } __aligned(4) b;`.
+            if (!specifiers->tagged && !specifiers->closing && specifiers->call && (c == ';' || c == '=')) return false;
             // `__used ALIAS(f, g);` has no type, so the annotation takes its place. `(WINAPI F)` in
             // `typedef VOID (WINAPI F)(VOID *p);` holds a declared name instead of a type.
             return c != '(' && !(c == ')' && specifiers->definition);

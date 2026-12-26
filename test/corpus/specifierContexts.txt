@@ -457,6 +457,10 @@ static int print(struct stream *stream, const char *format, ...);
 typedef unsigned word_t;
 void fill(word_t near *words);
 
+_alias_(run) main;
+
+struct _entry_ const *entry;
+
 static fast_call int read_name(struct stream *stream) {
   _cleanup_free_ const char *name = NULL;
   _cleanup_(stream_close) struct stream *copy = open_copy(stream);
@@ -466,6 +470,8 @@ static fast_call int read_name(struct stream *stream) {
   g_autofree const char *suffix = NULL;
   g_autofree volatile gchar *shared = NULL;
   buffer const *view;
+  g_autofree Buffer *buffer = NULL;
+  buffer_info far *info = NULL;
   first * second;
   return parse(line);
 }
@@ -505,10 +511,22 @@ static fast_call int read_name(struct stream *stream) {
       parameters: (parameter_list
         (parameter_declaration
           type: (type_identifier)
-          (macro_specifier
-            name: (identifier))
           declarator: (pointer_declarator
+            (macro_specifier
+              name: (identifier))
             declarator: (identifier))))))
+  (declaration
+    type: (macro_type_specifier
+      name: (identifier)
+      type: (type_descriptor
+        type: (type_identifier)))
+    declarator: (identifier))
+  (declaration
+    type: (struct_specifier
+      name: (type_identifier))
+    (type_qualifier)
+    declarator: (pointer_declarator
+      declarator: (identifier)))
   (function_definition
     (storage_class_specifier)
     (macro_specifier
@@ -598,6 +616,22 @@ static fast_call int read_name(struct stream *stream) {
         (type_qualifier)
         declarator: (pointer_declarator
           declarator: (identifier)))
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (null)))
+      (declaration
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            (macro_specifier
+              name: (identifier))
+            declarator: (identifier))
+          value: (null)))
       (declaration
         type: (type_identifier)
         declarator: (pointer_declarator
