@@ -355,6 +355,7 @@ static MacroTypePrefix function_macro_macro_type_item(TSLexer *lexer, const Macr
 
 static MacroTypeResult function_macro_type_transition(MacroTypeState *state, MacroTypePrefix kind);
 static MacroTypeResult function_macro_type_group(TSLexer *lexer, MacroTypeState *state, const PragmaTrivia *trivia);
+static MacroTypeResult function_macro_type_attribute(TSLexer *lexer, MacroTypeState *state, const MacroAttributeSymbols *symbols);
 static MacroTypeResult function_macro_type_word(TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols,
     const char *const *reserved_words, unsigned reserved_count, MacroTypeState *state);
 
@@ -383,8 +384,8 @@ static bool function_macro_prove_braced_type(TSLexer *lexer, bool consumed_backs
         if (cached) return cached == 2;
         bool escaped = consumed_backslash;
         consumed_backslash = false;
-        MacroTypeResult result = !escaped && (lexer->lookahead == '[' || lexer->lookahead == '{')
-            ? function_macro_type_group(lexer, &state, trivia)
+        MacroTypeResult result = !escaped && lexer->lookahead == '[' ? function_macro_type_attribute(lexer, &state, symbols)
+            : !escaped && lexer->lookahead == '{' ? function_macro_type_group(lexer, &state, trivia)
             : function_macro_type_word(lexer, escaped, symbols, reserved_words, reserved_count, &state);
         if (result != MACRO_TYPE_CONTINUE) return result == MACRO_TYPE_ACCEPT;
     }
@@ -399,12 +400,21 @@ static unsigned function_macro_type_trivia(TSLexer *lexer, const MacroTypeState 
     }
 }
 
+static MacroTypeResult function_macro_type_attribute(TSLexer *lexer, MacroTypeState *state, const MacroAttributeSymbols *symbols) {
+    MacroProofMemo *memo = symbols->proof_memo;
+    TSLexerPosition start, end;
+    lexer->get_position(lexer, &start);
+    // Recovery can retry inside even a balanced attribute. Let the budget grow with progress through the file.
+    if (memo && memo->bracket_bytes > (1 << 20) + 8ULL * start.bytes) return MACRO_TYPE_REJECT;
+    if (!state->started) lexer->mark_end(lexer);
+    state->started = true;
+    bool matched = function_macro_bracket_attribute(lexer, &symbols->trivia);
+    lexer->get_position(lexer, &end);
+    if (memo) memo->bracket_bytes += end.bytes - start.bytes;
+    return matched ? MACRO_TYPE_CONTINUE : MACRO_TYPE_REJECT;
+}
+
 static MacroTypeResult function_macro_type_group(TSLexer *lexer, MacroTypeState *state, const PragmaTrivia *trivia) {
-    if (lexer->lookahead == '[') {
-        if (!state->started) lexer->mark_end(lexer);
-        state->started = true;
-        return function_macro_bracket_attribute(lexer, trivia) ? MACRO_TYPE_CONTINUE : MACRO_TYPE_REJECT;
-    }
     if (!state->body || !function_macro_modifier_balanced(lexer, '{', '}', trivia)) return MACRO_TYPE_REJECT;
     state->body = state->tag = false;
     return MACRO_TYPE_CONTINUE;
