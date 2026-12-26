@@ -205,7 +205,6 @@ examples/windows-driver-samples/general/cancel/startio/cancel.h
 examples/windows-driver-samples/general/cancel/sys/cancel.c
 examples/windows-driver-samples/general/cancel/sys/cancel.h
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_init.c
-examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_req.c
 examples/windows-driver-samples/general/pcidrv/test/myping.c
 examples/windows-driver-samples/general/registry/regfltr/sys/capture.c
 examples/windows-driver-samples/network/wsk/echosrv/wsksmple.c

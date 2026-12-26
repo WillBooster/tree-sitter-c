@@ -1709,6 +1709,7 @@ struct { int a; } __packed __aligned(4);
 struct { int a; } __packed __aligned(4) *p;
 struct __cleanup { int a; } handler;
 struct __private data;
+struct ALIGNED(64) lock { int state; };
 struct { int a; } __packed __attribute__((aligned(4))) attributed;
 typedef uint64_t __aligned(1) unaligned_t;
 typedef VOID (WINAPI free_t)(VOID *p);
@@ -1797,6 +1798,16 @@ __used __extension__ typedef int number_t;
     (struct_specifier
       (type_identifier))
     (identifier))
+  (struct_specifier
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (number_literal)))
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (field_identifier))))
   (declaration
     (struct_specifier
       (field_declaration_list
@@ -1855,6 +1866,8 @@ int __free(node_t *n) __must_check;
 void __free(node_t *) __THROW;
 int __exit(status) register int status; { }
 void __cold __printf(1, 2) __used warn(const char *f, ...);
+struct range __free(kfree) *range = parse((u64 __force)start, (struct s __force)end);
+void unused(int x __unused, buffer_t *y __unused);
 extern asmlinkage __printf(1, 2) void log(const char *f, ...);
 PROJECT_API __aligned(8) struct s value;
 void __cold __exit(status) int status; { }
@@ -1928,6 +1941,48 @@ int __aligned(8) const constant;
           (pointer_declarator
             (identifier)))
         (variadic_parameter))))
+  (declaration
+    (struct_specifier
+      (type_identifier))
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (identifier)))
+    (init_declarator
+      (pointer_declarator
+        (identifier))
+      (call_expression
+        (identifier)
+        (argument_list
+          (cast_expression
+            (type_descriptor
+              (type_identifier)
+              (macro_specifier
+                (identifier)))
+            (identifier))
+          (cast_expression
+            (type_descriptor
+              (struct_specifier
+                (type_identifier))
+              (macro_specifier
+                (identifier)))
+            (identifier))))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier)
+          (macro_specifier
+            (identifier)))
+        (parameter_declaration
+          (type_identifier)
+          (pointer_declarator
+            (identifier))
+          (macro_specifier
+            (identifier))))))
   (declaration
     (storage_class_specifier)
     (macro_specifier
