@@ -1924,7 +1924,7 @@ void __cold __printf(1, 2) __used warn(const char *f, ...);
 struct range __free(kfree) *range = parse((u64 __force)start, (struct s __force)end);
 void unused(int x __unused, buffer_t *y __unused);
 int setup(bool __unused) { return 0; }
-void ping(_In_ _In_range_(==, sizeof(header_t)) ULONG size);
+void ping(_In_ _In_range_(==, sizeof(header_t)) ULONG size, _In_range_(!=, size) const void *data);
 DEFINE_OVERLOAD(_Success_(return >= 0) int, name, _Always_(_Post_z_) wchar_t, buffer, _In_z_ wchar_t const *, format)
 extern asmlinkage __printf(1, 2) void log(const char *f, ...);
 PROJECT_API __aligned(8) struct s value;
@@ -2065,7 +2065,16 @@ int __aligned(8) const constant;
             (argument_list
               (preproc_arg)))
           (type_identifier)
-          (identifier)))))
+          (identifier))
+        (parameter_declaration
+          (attribute_specifier
+            (identifier)
+            (argument_list
+              (preproc_arg)))
+          (type_qualifier)
+          (primitive_type)
+          (pointer_declarator
+            (identifier))))))
   (header_macro_invocation
     (identifier)
     (argument_list

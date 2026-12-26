@@ -185,7 +185,9 @@ static void specifier_annotation_parameters(SpecifierAnnotations *specifiers) {
 // code-gauge-allow functionCognitiveComplexity -- Each condition on the arguments is one of its own.
 static void specifier_annotation_punctuation(SpecifierAnnotations *specifiers, int32_t c) {
     SpecifierArgument argument = specifiers->argument;
-    specifiers->argument = c == '*' && argument >= SPECIFIER_ARGUMENT_NAME ? SPECIFIER_ARGUMENT_STAR : SPECIFIER_ARGUMENT_OTHER;
+    if (c != '!' || argument != SPECIFIER_ARGUMENT_OPEN) {  // `(!=` starts with an operator, unlike `(!x`.
+        specifiers->argument = c == '*' && argument >= SPECIFIER_ARGUMENT_NAME ? SPECIFIER_ARGUMENT_STAR : SPECIFIER_ARGUMENT_OTHER;
+    }
     bool takes_arguments = specifiers->state == SPECIFIER_SAL || specifiers->state == SPECIFIER_KNOWN ||
         specifiers->state == SPECIFIER_TAG || specifiers->state == SPECIFIER_TAG_ANNOTATED;
     if (takes_arguments && c == '(') {
