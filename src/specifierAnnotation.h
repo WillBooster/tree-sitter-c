@@ -11,7 +11,7 @@ typedef enum {
     SPECIFIER_ARGUMENTS,
     SPECIFIER_SAL_NAME,      // After the name that follows SAL annotations.
     SPECIFIER_LEADING_NAME,  // After the name that follows a known annotation, without a type before them.
-    SPECIFIER_FIRST_NAME,    // After a lower-case name that starts the specifiers.
+    SPECIFIER_FIRST_NAME,    // After a lower-case name without a type before it.
     SPECIFIER_SECOND_NAME,   // After a name that follows it and can be the type.
 } SpecifierState;
 
