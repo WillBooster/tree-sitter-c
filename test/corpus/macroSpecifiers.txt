@@ -551,8 +551,8 @@ int following(void) { return 0; }
           declarator: (pointer_declarator
             (macro_specifier
               name: (identifier))
-            (macro_specifier
-              name: (identifier))
+            (ms_pointer_modifier
+              (ms_restrict_modifier))
             declarator: (identifier))))))
   (declaration
     type: (primitive_type)

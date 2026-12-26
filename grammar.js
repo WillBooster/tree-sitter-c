@@ -367,8 +367,43 @@ module.exports = Object.assign(
       },
 
       conflicts: ($) => [
+        [
+          sym('_declarator'),
+          sym('_parameter_declarator'),
+          sym('_parameter_suffix_plain'),
+          sym('attributed_declarator'),
+          sym('macro_specifier'),
+        ],
+        [sym('_parameter_pointer_with_directive'), sym('_abstract_pointer_annotations')],
+        [sym('_parameter_pointer_group'), sym('_abstract_pointer_annotation_group')],
+        [
+          sym('_parameter_pointer_declarator'),
+          sym('_abstract_pointer_annotations'),
+          sym('abstract_pointer_declarator'),
+        ],
+        [
+          sym('_parameter_pointer_with_directive'),
+          sym('_parameter_pointer_declarator'),
+          sym('_abstract_pointer_annotations'),
+          sym('abstract_pointer_declarator'),
+        ],
+        [sym('_parameter_pointer_groups'), sym('_pointer_macros')],
+        [sym('_parameter_pointer_macros'), sym('_pointer_macros')],
+        [sym('_parameter_pointer_macros')],
+        [sym('_parameter_pointer_groups')],
+        [sym('_declarator'), sym('_parameter_suffix_plain'), sym('attributed_declarator'), sym('macro_specifier')],
+        [sym('_field_declarator'), sym('attributed_field_declarator'), sym('macro_specifier')],
+        [sym('_abstract_pointer_annotations')],
+        [sym('_abstract_pointer_annotations'), sym('abstract_pointer_declarator')],
+        [
+          sym('_type_declarator'),
+          sym('attributed_type_declarator'),
+          sym('array_type_declarator'),
+          sym('macro_specifier'),
+        ],
+        [sym('_pointer_macros')],
+        [sym('_pointer_head')],
         [sym('_function_declaration_declarator'), sym('_initialized_function_declarator')],
-        [$.function_declarator, $._function_declaration_declarator],
         [$._literal_attribute_tail, $._object_annotation_call],
         [sym('_wrapped_function_name'), sym('_declarator')],
         [sym('_joined_suffix_callee'), sym('_visible_annotation_name'), sym('_declarator')],
@@ -1388,8 +1423,6 @@ module.exports = Object.assign(
         [sym('_table_marker_name'), sym('type_specifier'), sym('expression')],
         [sym('_table_marker_name'), sym('_annotation_type_specifier'), sym('type_specifier'), sym('macro_specifier')],
         [sym('_table_marker_name'), sym('expression')],
-        [$._abstract_pointer_annotation_group],
-        [$._parameter_pointer_with_directive, $._parameter_pointer_declarator, $._abstract_pointer_annotation_group],
         [sym('_header_call_operand'), sym('_typed_initialized_macro_call')],
         [$._known_table_group],
         [$._table_terminated_name, $._table_function_name],
@@ -1425,9 +1458,6 @@ module.exports = Object.assign(
         [sym('preproc_else_in_declarator_suffix'), sym('preproc_else_in_function_body')],
         [sym('preproc_ifdef_in_declarator_suffix'), sym('preproc_ifdef_in_function_signature')],
         [sym('preproc_ifdef_in_declarator_suffix'), sym('_declaration_modifiers')],
-        [sym('_raw_known_table_name'), sym('_visible_table_call')],
-        [sym('_visible_return_name'), sym('_header_token_group'), sym('_header_token_call')],
-        [sym('_header_bracket_base'), sym('_header_token_group'), sym('_header_token_call')],
         [sym('type_specifier'), sym('_shared_old_style_parameters')],
         [sym('parameter_list'), sym('_shared_old_style_parameters')],
         [sym('_visible_cast_type'), sym('expression')],
@@ -1439,8 +1469,6 @@ module.exports = Object.assign(
         [$._header_marker_group],
         [$._standalone_header_marker, $._annotation_type_specifier, $.type_specifier, $.macro_specifier],
         [$._known_parameter_call, $._marked_parameter_specifiers, $._marked_parameter_abstract_specifiers],
-        [$._abstract_annotation_group],
-        [sym('preproc_elifdef_in_table'), $._header_preproc_item],
         [sym('preproc_elif_in_table'), sym('preproc_elif_in_header')],
         [sym('preproc_elifdef_in_table'), sym('preproc_elifdef_in_header')],
         [sym('preproc_else_in_table'), $._header_preproc_item],
@@ -1604,7 +1632,6 @@ module.exports = Object.assign(
         [$._header_split_invocation, $._header_following_raw_call],
         [$._header_named_parameter, $._explicit_macro_type_argument],
         [$._header_variadic_arguments, $._header_keyword_evidence],
-        [$._header_raw_name, $._header_split_name],
         [$.abstract_function_declarator, $.parameter_declaration],
         [$._parameter_annotation_marker, $._parameter_post_type_marker],
         [$._parameter_declaration_specifiers, $._parameter_post_type_marker],
@@ -1617,7 +1644,6 @@ module.exports = Object.assign(
         [$._declaration_directive, $._nonconditional_directive],
         [$.type_specifier, $._sized_type_name, $.sized_type_specifier],
         [$._header_bracket_base, $._header_token_call],
-        [$._header_bracket_base, $._header_other_group, $._header_token_call],
         [$._header_bracket_base, $._header_token_group, $.expression],
         [$._header_bracket_base, $._header_other_group, $.expression],
         [$._header_keyword_evidence, $._header_bracket_base, $._header_other_group, $._header_token_call],
@@ -1642,7 +1668,6 @@ module.exports = Object.assign(
         [$._header_bracket_base],
         [$._header_bracket_base, $._type_name_specifier, $.expression],
         [$._header_following_piece, $._header_other_group],
-        [$._header_keyword_evidence, $._header_other_group, $.expression],
         [$._header_following_keyword_arguments, $._header_token_group, $._type_name_specifier],
         [$._header_following_piece, $._header_token_group],
         [$._header_following_keyword_arguments, $._header_token_group, $._explicit_macro_type_argument],
@@ -1652,7 +1677,6 @@ module.exports = Object.assign(
         [$._header_call_operand, $.argument_list],
         [$._header_following_keyword_arguments, $._header_call_operand],
         [$._header_following_keyword_arguments, $.argument_list],
-        [$._header_keyword_evidence, $.expression],
         [$._header_following_keyword_arguments, $._explicit_macro_type_argument],
         [$._parameter_declarator, $._parameter_suffix_with_directive, $._parameter_array_with_directive],
         [$._parameter_suffix_with_directive, $._parameter_array_with_directive],
@@ -1713,7 +1737,6 @@ module.exports = Object.assign(
           $.subscript_designator,
           $.subscript_range_designator,
         ],
-        [$._header_following_raw_call, $._implicit_function_name],
         [$._header_other_group, $._header_raw_piece],
         [$._header_following_piece, $._header_raw_piece],
         [$._header_token_group, $._header_raw_piece],
@@ -1722,7 +1745,6 @@ module.exports = Object.assign(
         [$._header_keyword_evidence, $._header_following_piece, $._header_token_group],
         [$._header_other_group, $._header_loose_delimiter, $._header_raw_piece],
         [$._parameter_attributed_with_directive],
-        [$._parameter_attributed_with_directive, $._parameter_pointer_with_directive],
         [$._header_following_keyword_arguments, $._header_token_group],
         [$.type_specifier, $._type_name_specifier, $.expression, $._macro_type_name],
         [$._header_token_group, $._header_token_call, $._type_name_specifier, $.expression, $._macro_type_name],
@@ -1761,7 +1783,6 @@ module.exports = Object.assign(
         [$._header_other_group, $._header_loose_delimiter],
         [$._header_other_group, $._header_loose_delimiter, $.subscript_designator, $.subscript_range_designator],
         [$._parameter_pointer_with_directive, $._parameter_pointer_declarator, $.abstract_pointer_declarator],
-        [$._parameter_array_with_directive, $._parameter_pointer_with_directive],
         [$._parameter_declarator, $._parameter_declarator_with_directive],
         [$._parameter_pointer_with_directive],
         [$._parameter_pointer_with_directive, $._parameter_pointer_declarator],
@@ -1792,7 +1813,6 @@ module.exports = Object.assign(
         ],
         [$._header_token_group, $._sized_type_identifier, $.macro_specifier],
         [$._header_token_group, $.type_specifier, $._type_name_specifier],
-        [$._header_token_group, $.type_specifier],
         [
           $._header_token_group,
           $._annotation_type_specifier,
@@ -1914,14 +1934,6 @@ module.exports = Object.assign(
         [$._header_token_group, $._sized_type_name],
         [$._header_token_group, $._sized_type_name, $.sized_type_specifier],
         [$.function_definition, $._guarded_type_specifiers],
-        [
-          $._parameter_pointer_with_directive,
-          $._parameter_pointer_declarator,
-          $.pointer_declarator,
-          $.abstract_pointer_declarator,
-        ],
-        [$._parameter_pointer_with_directive, $._parameter_pointer_declarator, $.pointer_declarator],
-        [$._parameter_pointer_declarator],
         [$._parameter_declarator, $.type_specifier],
         [$._declarator, $._parameter_declarator],
         [$.function_definition, $._macro_declaration_specifiers, $._declaration_modifiers, $._guarded_type_specifiers],
@@ -1950,7 +1962,6 @@ module.exports = Object.assign(
         [$._macro_return_type, $.macro_type_specifier],
         [$._macro_return_type, $.type_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
         [$.function_definition, $._macro_declaration_specifiers, $._declaration_modifiers],
-        [$._parameter_pointer_declarator, $.abstract_pointer_declarator],
         [$.parameter_declaration],
         [$._statement_function_definition, $._initialized_declarator],
         [$._declaration_declarator, $._value_initializer_name],
@@ -1961,7 +1972,6 @@ module.exports = Object.assign(
         [$.function_definition, $._initialized_declarator],
         [$._conditional_function_definition, $._initialized_declarator],
         [$._declaration_declarator, $._value_initializer_name],
-        [$._old_style_pointer_declarator],
         [sym('_function_declarator_with_directives'), sym('_ordinary_item')],
         [
           sym('_statement_declaration_modifiers'),
@@ -1999,10 +2009,8 @@ module.exports = Object.assign(
         [sym('_type_name_specifier'), sym('_explicit_macro_type_argument')],
         [sym('_type_name_specifier'), sym('_sized_type_name'), $.sized_type_specifier],
         [sym('_type_name_specifier'), sym('_macro_initialized_declaration'), sym('_explicit_macro_type_argument')],
-        [$.pointer_declarator, $.abstract_pointer_declarator, sym('_initialized_pointer_declarator')],
         [sym('_gnu_suffix_body'), $.function_declarator],
         [$.macro_specifier, sym('_function_macro_specifier')],
-        [sym('_wrapped_parameter_pointer')],
         [$._declarator, $._declaration_declarator],
         [$._declarator, $._macro_declaration_declarator],
         [sym('_bare_post_type_markers')],
@@ -2130,7 +2138,6 @@ module.exports = Object.assign(
         [$._macro_parameter_list, $.type_specifier],
         [$._header_token_group, $._macro_attribute_argument_list],
         [$._implicit_parameter_list, $.parameter_list],
-        [$._implicit_parameter_list, $.type_specifier],
         [$.va_arg_expression, $.expression],
         [$._statement_declaration_modifiers, $._statement_empty_declaration],
         [$.declaration, $.storage_class_specifier],
@@ -2158,20 +2165,9 @@ module.exports = Object.assign(
         [$._later_macro_call_expression, $._macro_case_macro_specifier],
         [$._macro_case_attributed_declarator],
         [$._macro_case_parameter_declarator, $._macro_case_attributed_declarator],
-        [$._declarator, $._later_macro_call_expression, $.macro_specifier],
-        [$._macro_case_macro_specifier, $._macro_case_unattributed_declarator],
-        [$._later_macro_call_expression, $._macro_case_macro_specifier, $._macro_case_unattributed_declarator],
-        [$._parameter_pointer_declarator, $.pointer_declarator],
-        [$._parameter_pointer_with_directive, $.abstract_pointer_declarator],
         [$._declarator, $._leading_macro_call_expression, $.macro_specifier],
         [$._parameter_declarator, $.macro_specifier],
-        [$.pointer_declarator],
         [$.pointer_declarator, $._initialized_declarator],
-        [$._initialized_pointer_declarator],
-        [$.pointer_declarator, $.abstract_pointer_declarator],
-        [$.pointer_field_declarator],
-        [$.pointer_type_declarator],
-        [$.abstract_pointer_declarator],
         [$.type_specifier, $._top_level_expression_statement],
         [$.storage_class_specifier, $.type_specifier],
         [$.storage_class_specifier, $.type_specifier, $.expression],
@@ -3383,29 +3379,7 @@ module.exports = Object.assign(
 
         _old_style_parenthesized_declarator: ($) => parenthesizedDeclaratorRule($, $._old_style_declarator),
 
-        _old_style_pointer_declarator: ($) =>
-          prec.dynamic(
-            1,
-            prec.right(
-              seq(
-                optional($.ms_based_modifier),
-                optional(prec.dynamic(2, $.ms_call_modifier)),
-                '*',
-                repeat($.attribute_declaration),
-                repeat($.ms_pointer_modifier),
-                repeat(
-                  choice(
-                    $.type_qualifier,
-                    $.attribute_specifier,
-                    prec(-1, $.ms_call_modifier),
-                    $.macro_specifier,
-                    $._conditional_macro_specifier
-                  )
-                ),
-                field('declarator', $._old_style_declarator)
-              )
-            )
-          ),
+        _old_style_pointer_declarator: ($) => prec.dynamic(1, pointerDeclaratorRule($, $._old_style_declarator)),
 
         _conditional_function_definition: ($) =>
           choice(
@@ -4122,25 +4096,14 @@ module.exports = Object.assign(
           ),
         _parameter_pointer_with_directive: ($) =>
           seq(
-            ...pointerDeclaratorHead($),
-            repeat(
-              pointerDeclaratorModifier($, alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group')))
-            ),
+            $._pointer_head,
+            optional($._parameter_pointer_groups),
             choice(
               seq(
                 repeat1(
                   seq(
                     $._nonconditional_directive,
-                    repeat(
-                      choice(
-                        $.attribute_declaration,
-                        $.ms_pointer_modifier,
-                        pointerDeclaratorModifier(
-                          $,
-                          alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'))
-                        )
-                      )
-                    )
+                    repeat(choice(pointerQualifier($), $._conditional_macro_specifier, $._parameter_pointer_group))
                   )
                 ),
                 field('declarator', $._parameter_declarator)
@@ -4148,39 +4111,46 @@ module.exports = Object.assign(
               field('declarator', $._parameter_declarator_with_directive)
             )
           ),
+        _parameter_pointer_group: () => alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group')),
+        _parameter_pointer_groups: ($) =>
+          seq(
+            choice($._conditional_macro_specifier, $._parameter_pointer_group),
+            repeat(choice(pointerQualifier($), $._conditional_macro_specifier, $._parameter_pointer_group))
+          ),
 
         // After a first leading marker, a macro-cased name lexes as `_macro_case_identifier`, since the marker may also
         // be the declarator and the name a trailing annotation, so later markers and the pointee may be named by it too,
         // as `FOO` in `int *CC FOO[3]`. It is not valid right after `*`, where it would take the operand of an
         // expression reading such as `foo(width * HEIGHT)`.
-        _parameter_pointer_declarator: ($) => {
-          const modifier = pointerDeclaratorModifier(
-            $,
-            alias(sym('_parameter_modifier_group'), sym('preproc_parameter_group'))
-          );
-          return prec.right(
+        _parameter_pointer_declarator: ($) =>
+          prec.right(
             seq(
-              ...pointerDeclaratorHead($),
-              repeat(modifier),
+              $._pointer_head,
+              optional($._parameter_pointer_groups),
               repeat(sym('_nonconditional_directive')),
               choice(
                 field('declarator', $._parameter_declarator),
                 seq(
-                  choice($.macro_specifier, alias($._leading_macro_call_expression, $.call_expression)),
-                  repeat(
-                    choice(
-                      modifier,
-                      $.macro_specifier,
-                      alias($._macro_case_macro_specifier, $.macro_specifier),
-                      alias($._later_macro_call_expression, $.call_expression)
-                    )
-                  ),
+                  $._parameter_pointer_macros,
                   field('declarator', choice($._parameter_declarator, $._macro_case_parameter_declarator))
                 )
               )
             )
-          );
-        },
+          ),
+        _parameter_pointer_macros: ($) =>
+          seq(
+            choice($.macro_specifier, alias($._leading_macro_call_expression, $.call_expression)),
+            repeat(
+              choice(
+                pointerQualifier($),
+                $._conditional_macro_specifier,
+                $._parameter_pointer_group,
+                $.macro_specifier,
+                alias($._macro_case_macro_specifier, $.macro_specifier),
+                alias($._later_macro_call_expression, $.call_expression)
+              )
+            )
+          ),
 
         // A first leading marker with arguments, as in `const void *__sized_by(n) buffer`, outranks the reading of its
         // name and arguments as a function declarator whose following name is a trailing annotation (-1), whatever the
@@ -4421,26 +4391,27 @@ module.exports = Object.assign(
         attributed_type_declarator: ($) =>
           seq(field('declarator', $._unattributed_type_declarator), repeat1($.attribute_declaration)),
 
-        pointer_declarator: ($) => pointerDeclaratorRule($, $._declarator),
-        pointer_field_declarator: ($) =>
-          prec.dynamic(
-            1,
-            prec.right(
-              seq(
-                ...pointerDeclaratorHead($),
-                repeat(
-                  choice(
-                    $.type_qualifier,
-                    $.attribute_specifier,
-                    prec(-1, $.ms_call_modifier),
-                    $.macro_specifier,
-                    $._conditional_macro_specifier
-                  )
-                ),
-                field('declarator', $._field_declarator)
-              )
-            )
+        // Every pointer declarator starts with this rule, so that the states of the star and its qualifiers exist once.
+        _pointer_head: ($) =>
+          seq(
+            choice(
+              seq(optional($.ms_based_modifier), optional(prec.dynamic(2, $.ms_call_modifier)), '*'),
+              sym('_marked_star')
+            ),
+            repeat(pointerQualifier($))
           ),
+        _pointer_macros: ($) =>
+          seq(
+            choice($.macro_specifier, $._conditional_macro_specifier),
+            repeat(choice(pointerQualifier($), $.macro_specifier, $._conditional_macro_specifier))
+          ),
+        _abstract_pointer_annotations: ($) =>
+          seq(
+            choice($._nonconditional_directive, sym('_abstract_pointer_annotation_group')),
+            repeat(choice(pointerQualifier($), $._nonconditional_directive, sym('_abstract_pointer_annotation_group')))
+          ),
+        pointer_declarator: ($) => pointerDeclaratorRule($, $._declarator),
+        pointer_field_declarator: ($) => prec.dynamic(1, pointerDeclaratorRule($, $._field_declarator)),
         pointer_type_declarator: ($) => prec.dynamic(3, pointerDeclaratorRule($, $._type_declarator)),
         abstract_pointer_declarator: ($) => abstractPointerDeclaratorRule($, $._abstract_declarator),
         _macro_pointer_chain: ($) =>
@@ -6437,49 +6408,28 @@ function parenthesizedDeclaratorRule($, declarator, allowDirectives = false) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_based_modifier' | 'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier' | 'macro_specifier' | '_conditional_macro_specifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_pointer_head' | '_pointer_macros'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
  */
 function pointerDeclaratorRule($, declarator) {
-  return prec.right(
-    seq(
-      ...pointerDeclaratorHead($),
-      repeat(pointerDeclaratorModifier($, $.macro_specifier)),
-      field('declarator', declarator)
-    )
-  );
+  return prec.right(seq($._pointer_head, optional(sym('_pointer_macros')), field('declarator', declarator)));
 }
 
 /**
- * The tokens of a pointer declarator up to its `*` and the modifiers that only follow it.
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_based_modifier' | 'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'type_qualifier' | 'attribute_specifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'ms_call_modifier'>} $
  */
-function pointerDeclaratorHead($) {
-  return [
-    choice(seq(optional($.ms_based_modifier), optional(prec.dynamic(2, $.ms_call_modifier)), '*'), sym('_marked_star')),
-    repeat($.attribute_declaration),
-    repeat($.ms_pointer_modifier),
-  ];
-}
-
-/**
- * A pointer declarator's modifier between its `*` and its declarator: a qualifier, attribute, calling convention or
- * conditional marker, or one of `markers`.
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'type_qualifier' | 'attribute_specifier' | 'ms_call_modifier' | '_conditional_macro_specifier'>} $
- * @param {...import('@willbooster/web-tree-sitter/dsl').Rule} markers
- */
-function pointerDeclaratorModifier($, ...markers) {
+function pointerQualifier($) {
   return choice(
     $.type_qualifier,
     $.attribute_specifier,
-    prec(-1, $.ms_call_modifier),
-    ...markers,
-    $._conditional_macro_specifier
+    $.attribute_declaration,
+    $.ms_pointer_modifier,
+    prec(-1, $.ms_call_modifier)
   );
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'ms_call_modifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier' | '_nonconditional_directive'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_pointer_head' | 'type_qualifier' | 'attribute_specifier' | 'attribute_declaration' | 'ms_pointer_modifier' | 'ms_call_modifier' | '_nonconditional_directive'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declarator
  */
 function abstractPointerDeclaratorRule($, declarator) {
@@ -6487,18 +6437,8 @@ function abstractPointerDeclaratorRule($, declarator) {
     1,
     prec.right(
       seq(
-        choice(seq(optional(prec.dynamic(2, $.ms_call_modifier)), '*'), sym('_marked_star')),
-        repeat($.attribute_declaration),
-        repeat($.ms_pointer_modifier),
-        repeat(
-          choice(
-            $.type_qualifier,
-            $.attribute_specifier,
-            prec(-1, $.ms_call_modifier),
-            $._nonconditional_directive,
-            sym('_abstract_pointer_annotation_group')
-          )
-        ),
+        $._pointer_head,
+        optional(sym('_abstract_pointer_annotations')),
         field('declarator', optional(declarator)),
         repeat($._nonconditional_directive)
       )
