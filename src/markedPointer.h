@@ -76,7 +76,7 @@ static bool marker_annotation(const char *word) {
         "__refconst", "__refdata", "__ro_after_init", "__rodata_dummy", "__rte_guarded_var", "__rte_packed_end",
         "__rte_unused", "__sched", "__sdt_used", "__section", "__secure_data", "__tag1", "__tag2",
         "__tracepoint_string", "__tracer_data", "__uninitialized", "__unused", "__usbdebug_used", "__used", "__user",
-        "__visible", "__weak", "_packed_", "_unused_", "pg_attribute_unused", "pg_node_attr",
+        "__visible", "__weak", "_packed_", "_unused_", "notrace", "pg_attribute_unused", "pg_node_attr",
     };
     return function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
 }

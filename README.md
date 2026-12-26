@@ -27,7 +27,7 @@ field names, and the trees that error recovery produces may change; such changes
 
 ## Usage
 
-The runtime can affect the tree even when the grammar ABI matches. For example, with runtime 56.0.0,
+The runtime can affect the tree even when the grammar ABI matches. For example, with runtime 54.0.0,
 both `sizeof` operands in this prototype have a `type` field. The unnamed function parameters
 leave the typedefs visible in the array bounds.
 
@@ -37,7 +37,7 @@ int f(int (T), int (*g)(int (U), int a[sizeof(U)]), int b[sizeof(T)]);
 ```
 
 The npm package ships `tree-sitter-c.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) with the peer range `^56.0.0`, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420016`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) with the peer range `^34.1.0 || ^38.0.0 || ^52.0.2 || ^54.0.0`, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420015`), so it loads only with that runtime; upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -78,7 +78,7 @@ parser.setLanguage(await Language.load(c));
 
 The package also ships `grammar.js`, scanner sources under `src/`,
 and the node types in `src/node-types.json` for grammars extending C (such as C++).
-For the complete list of scanner inputs, see the grammar's `external-files` in [tree-sitter.json](tree-sitter.json). The zero-width `_table_rows_context` extra initializes the positions collected by `tableRows.h`. A derived scanner uses those positions for table-row names (`_table_row_name`), header-marker line boundaries (`_header_marker_line`) and conditional signatures. For a shared return type, `_conditional_signatures_start` precedes the declaration specifiers. For full signatures it precedes the group when the opening brace follows the group and any intervening directives or attributes. When each full signature opens the body itself, `_braced_signatures_start` precedes the group. A branch brace before an alternative or closing directive becomes `conditional_body_open` so the parameter bindings can join before entering the body. Before a parameter list in a shared signature, `_shared_parameters_start` selects the parameter scope for that branch. The `_word_macro_context` extra indexes lists of adjacent identifiers and calls in one pass over the input. For a header invocation, `_macro_words_open` consumes the opening parenthesis of such a list. When a written declarator follows the list, `_word_type_name` selects its macro type at the callee. The same pass finds statements inside functions that consist of a macro name or call and end at a newline (`macroLines.h`): the zero-width `_macro_line_end` ends such a statement, and `_macro_body_start` follows a call whose unbraced body is indented deeper on the next line. It also finds annotations next to a declarator: the zero-width `_marked_pointer_start` precedes one between a type and `*`, as in `char __user *p` (`markedPointer.h`), and `_trailing_annotation_start` precedes one after the name of a variable or an array, or after its bounds, as in `int x __read_mostly = 1;` (`trailingAnnotation.h`). `_function_suffix_start` precedes the annotations that end the declaration of a function, as in `void f(void) __THROW;` (`functionSuffix.h`). `_member_macro_start` precedes a macro call that forms a whole structure member, as `DECLARE_BITMAP(map, 8);` (`macroLines.h`).
+For the complete list of scanner inputs, see the grammar's `external-files` in [tree-sitter.json](tree-sitter.json). The zero-width `_table_rows_context` extra initializes the positions collected by `tableRows.h`. A derived scanner uses those positions for table-row names (`_table_row_name`), header-marker line boundaries (`_header_marker_line`) and conditional signatures. For a shared return type, `_conditional_signatures_start` precedes the declaration specifiers. For full signatures it precedes the group when the opening brace follows the group and any intervening directives or attributes. When each full signature opens the body itself, `_braced_signatures_start` precedes the group. A branch brace before an alternative or closing directive becomes `conditional_body_open` so the parameter bindings can join before entering the body. Before a parameter list in a shared signature, `_shared_parameters_start` selects the parameter scope for that branch. The `_word_macro_context` extra indexes lists of adjacent identifiers and calls in one pass over the input. For a header invocation, `_macro_words_open` consumes the opening parenthesis of such a list. When a written declarator follows the list, `_word_type_name` selects its macro type at the callee. The same pass finds statements inside functions that consist of a macro name or call and end at a newline (`macroLines.h`): the zero-width `_macro_line_end` ends such a statement, and `_macro_body_start` follows a call whose unbraced body is indented deeper on the next line. It also finds annotations next to a declarator: the zero-width `_marked_pointer_start` precedes one between a type and `*`, as in `char __user *p` (`markedPointer.h`), and `_trailing_annotation_start` precedes one after the name of a variable or an array, or after its bounds, as in `int x __read_mostly = 1;` (`trailingAnnotation.h`). `_function_suffix_start` precedes the annotations that end the declaration of a function, as in `void f(void) __THROW;` (`functionSuffix.h`). `_specifier_annotation_start` precedes each annotation among the specifiers of a declaration, a cast or a tag, as in `DWORD WINAPI f(void);`, `(u64 __force)value` and `struct __packed s`: a known name before or after the type, or a SAL annotation, such as `_Success_(return)`, between a type and a function name. Before the type of a parameter, a SAL annotation with arguments gets it only where the grammar would misread an annotation, as in `_In_range_(==, size) ULONG n` and `_In_reads_(n) _Post_z_ LPWSTR s` (`specifierAnnotation.h`). `_member_macro_start` precedes a macro call that forms a whole structure member, as `DECLARE_BITMAP(map, 8);` (`macroLines.h`).
 
 A derived grammar that replaces the C scanner must implement each inherited external token in the order its grammar declares. Retain `_old_style_declarations_start`, `_typed_old_style_declarations_start`, and `_old_style_body_semicolon` in the inherited order and port their scanner dispatch for old-style function definitions.
 Generate derived parsers with the CLI version recorded in `Cargo.lock` and use the matching runtime.
@@ -273,10 +273,10 @@ Trailing annotations use `_trailing_annotation_start`. They follow the name of a
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with, at 56.0.0 (`Cargo.lock` records the exact version):
+fuzzed with, at 54.0.0 (`Cargo.lock` records the exact version):
 
 ```sh
-cargo add 'willbooster-tree-sitter@=56.0.0' --rename tree-sitter
+cargo add 'willbooster-tree-sitter@=54.0.0' --rename tree-sitter
 cargo add willbooster-tree-sitter-c --rename tree-sitter-c
 ```
 
