@@ -2250,3 +2250,39 @@ word_t next_word(int offset) { return offset; }
       body: (compound_statement
         (return_statement
           (identifier))))))
+
+================================================================================
+Markers after a parameter type that the file declares
+================================================================================
+
+typedef int count_t;
+void f(count_t UNUSED value, const count_t UNUSED limit, count_t const UNUSED rest);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (type_definition
+    type: (primitive_type)
+    declarator: (type_identifier))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)
+          (macro_specifier
+            name: (identifier))
+          declarator: (identifier))
+        (parameter_declaration
+          (type_qualifier)
+          type: (type_identifier)
+          (macro_specifier
+            name: (identifier))
+          declarator: (identifier))
+        (parameter_declaration
+          type: (type_identifier)
+          (type_qualifier)
+          (macro_specifier
+            name: (identifier))
+          declarator: (identifier))))))
