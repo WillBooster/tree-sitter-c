@@ -11,6 +11,8 @@ typedef enum {
     SPECIFIER_ARGUMENTS,
     SPECIFIER_SAL_NAME,      // After the name that follows SAL annotations.
     SPECIFIER_LEADING_NAME,  // After the name that follows a known annotation, without a type before them.
+    SPECIFIER_FIRST_NAME,    // After a lower-case name without a type before it.
+    SPECIFIER_SECOND_NAME,   // After a name that follows it and can be the type.
 } SpecifierState;
 
 // The last token in the arguments of an annotation.
@@ -40,6 +42,7 @@ typedef struct {
     // operator, as in `_In_range_(==, size)`, or one that follows arguments, as in `_In_reads_(n) _Post_z_ LPWSTR s`.
     // A single one with other arguments stays a call, which also occurs in the arguments of macros.
     bool misread;
+    bool wrapped;  // Whether the last annotation is one such as `_cleanup_free_`.
     bool names;  // Whether the last arguments are only names, as the parameters in `int __exit(status) int status; { }`.
     // One more than the known annotations since a `}`. Two of them follow the members of a type, as in
     // `struct { int a; } __packed __aligned(4);`, while a single one can be a call after a block.
@@ -48,8 +51,12 @@ typedef struct {
 
 static bool specifier_annotation(const char *word);
 static bool sal_annotation(const char *word);
+static bool wrapped_annotation(const char *word);
 static bool parameter_direction(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories);
 static bool specifier_annotation_continued(SpecifierAnnotations *specifiers, const char *word, unsigned categories);
+static bool specifier_annotation_first(SpecifierAnnotations *specifiers, const char *word, unsigned categories);
+static bool lower_case_name(const char *word, unsigned categories);
+static bool standard_type_name(const char *word);
 static bool specifier_annotation_pending(const SpecifierAnnotations *specifiers);
 static bool specifier_annotation_layout(const char *word);
 static bool specifier_annotation_attribute(const char *word);
@@ -67,6 +74,7 @@ static bool specifier_annotation_confirmed_at(const SpecifierAnnotations *specif
 static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories) {
     if (specifier_annotation_continued(specifiers, word, categories)) return;
     if (parameter_direction(specifiers, position, word, categories)) return;
+    if (specifier_annotation_first(specifiers, word, categories)) return;
     bool known = specifier_annotation(word), sal = sal_annotation(word);
     if (specifiers->state == SPECIFIER_SAL && (known || sal || !categories)) {
         if (known || sal) annotation_run_add(&specifiers->run, position, true);
@@ -75,6 +83,12 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
         return;
     }
     specifier_annotation_parameter_type(specifiers);
+    // No keyword is a tag, so `_type_` is the tag in `struct _type_ const *p`.
+    if (categories && specifiers->tagged && specifiers->state == SPECIFIER_KNOWN && !specifiers->call) {
+        annotation_run_drop(&specifiers->run);
+        specifiers->state = SPECIFIER_NONE;
+        specifiers->typed = true;
+    }
     bool leading = specifiers->state == SPECIFIER_KNOWN && !specifiers->typed && !known && !categories;
     // The grammar takes an unmarked macro before `typedef`, as in `__packed typedef struct { int a; } s;`.
     bool definition = strcmp(word, "typedef") == 0 || strcmp(word, "__extension__") == 0;
@@ -85,11 +99,43 @@ static void specifier_annotation_name(SpecifierAnnotations *specifiers, uint32_t
     if (known || (sal && (specifiers->typed || specifiers->parameter))) {
         annotation_run_add(&specifiers->run, position, true);
         specifiers->state = known ? SPECIFIER_KNOWN : SPECIFIER_SAL;
+        specifiers->wrapped = wrapped_annotation(word) && !marker_annotation(word);
         specifiers->layout |= specifiers->tagged && specifier_annotation_layout(word);
         return;
     }
+    bool first = !specifiers->typed && !specifiers->tagged && !leading && lower_case_name(word, categories) && !standard_type_name(word);
     specifier_annotation_specifier(specifiers, word, categories);
     if (leading) specifiers->state = SPECIFIER_LEADING_NAME;
+    if (first) {
+        annotation_run_add(&specifiers->run, position, true);
+        specifiers->state = SPECIFIER_FIRST_NAME;
+    }
+}
+
+static bool lower_case_name(const char *word, unsigned categories) {
+    return !categories && *word >= 'a' && *word <= 'z';
+}
+
+// The first name in `word_t near *p` is the type.
+static bool standard_type_name(const char *word) {
+    size_t length = strlen(word);
+    return length > 2 && !strcmp(word + length - 2, "_t");
+}
+
+// The first name in `g_autofree char *s` and `g_autofree gchar *s` annotates the type after it.
+static bool specifier_annotation_first(SpecifierAnnotations *specifiers, const char *word, unsigned categories) {
+    if (specifiers->state != SPECIFIER_FIRST_NAME && specifiers->state != SPECIFIER_SECOND_NAME) return false;
+    bool type = categories & (WORD_TYPE | WORD_TAGGED_TYPE);
+    // `g_autofree const char *s`
+    if (specifiers->state == SPECIFIER_FIRST_NAME && !type && categories & WORD_TYPE_QUALIFIER) return true;
+    if (specifiers->state == SPECIFIER_FIRST_NAME && !categories && !specifier_annotation(word) && !sal_annotation(word) && !memory_space(word)) {
+        specifiers->state = SPECIFIER_SECOND_NAME;
+        return true;
+    }
+    if (specifiers->state == SPECIFIER_FIRST_NAME && type) annotation_run_confirm(&specifiers->run);
+    annotation_run_drop(&specifiers->run);
+    specifiers->state = SPECIFIER_NONE;
+    return false;
 }
 
 static bool parameter_direction(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories) {
@@ -230,9 +276,13 @@ static bool specifier_annotation_confirmed_at(const SpecifierAnnotations *specif
     switch (specifiers->state) {
         case SPECIFIER_SAL_NAME:
             return c == '(' || (c == '*' && specifiers->parameter && specifiers->misread);
+        case SPECIFIER_SECOND_NAME:
+            return c == '*';
         case SPECIFIER_LEADING_NAME:
             // `struct __private data;` declares `data`.
             if (specifiers->tagged && !specifiers->call && !specifiers->layout && c != '{' && c != '*') return false;
+            // The macro gives the type in `_alias_(run) main;`.
+            if (specifiers->wrapped && specifiers->call) return c == '*' || c == '{';
             // `__used ALIAS(f, g);` has no type, so the annotation takes its place. `(WINAPI F)` in
             // `typedef VOID (WINAPI F)(VOID *p);` holds a declared name instead of a type.
             return c != '(' && !(c == ')' && specifiers->definition);
@@ -253,8 +303,14 @@ static bool specifier_annotation(const char *word) {
         "WINAPIV", "WSAAPI", "XMLCALL", "ZCALLBACK", "ZEXPORT", "ZEXPORTVA", "ZLIB_INTERNAL", "__init_memblock",
         "__printf", "__scanf", "noinstr", "z_const",
     };
+    if (wrapped_annotation(word)) return true;
     // A bare `UNUSED` is also an ordinary row of a macro table.
     return (marker_annotation(word) && strcmp(word, "UNUSED") != 0) || function_macro_word_in(word, annotations, sizeof annotations / sizeof *annotations);
+}
+
+// systemd writes its annotations as in `_cleanup_free_`.
+static bool wrapped_annotation(const char *word) {
+    return word[0] == '_' && word[1] >= 'a' && word[1] <= 'z' && word[strlen(word) - 1] == '_';
 }
 
 // Annotations of Microsoft's source-code annotation language, such as `_Success_`.

@@ -209,4 +209,3 @@ examples/zlib/crc32.c
 examples/zlib/deflate.c
 examples/zlib/inflate.c
 examples/zlib/test/infcover.c
-examples/zlib/test/minigzip.c

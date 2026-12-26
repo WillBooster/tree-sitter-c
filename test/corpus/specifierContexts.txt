@@ -446,3 +446,240 @@ struct range __weak find_range(void)
               type: (primitive_type)
               declarator: (abstract_pointer_declarator))
             value: (identifier)))))))
+
+================================================================================
+Lower-case annotations before the type of a declaration
+================================================================================
+
+_printf_(2, 3)
+static int print(struct stream *stream, const char *format, ...);
+
+typedef unsigned word_t;
+void fill(word_t near *words);
+
+_alias_(run) main;
+
+struct _entry_ const *entry;
+
+const far limits[] = { 1 };
+void (*set_range)(float far, char near *name);
+
+static fast_call int read_name(struct stream *stream) {
+  _cleanup_free_ const char *name = NULL;
+  _cleanup_(stream_close) struct stream *copy = open_copy(stream);
+  _cleanup_buffer_ Buffer *buffer = make_buffer();
+  g_autofree char *path = NULL;
+  g_autofree gchar *line = next_line(copy);
+  g_autofree const char *suffix = NULL;
+  g_autofree volatile gchar *shared = NULL;
+  buffer const *view;
+  g_autofree Buffer *buffer = NULL;
+  buffer_info far *info = NULL;
+  first * second;
+  return parse(line);
+}
+_alias_(run) init;
+_alias_(run) start, stop;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (number_literal)
+        (number_literal)))
+    (storage_class_specifier)
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (parameter_declaration
+          (type_qualifier)
+          type: (primitive_type)
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        (variadic_parameter))))
+  (type_definition
+    type: (sized_type_specifier)
+    declarator: (type_identifier))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)
+          declarator: (pointer_declarator
+            (macro_specifier
+              name: (identifier))
+            declarator: (identifier))))))
+  (declaration
+    type: (macro_type_specifier
+      name: (identifier)
+      type: (type_descriptor
+        type: (type_identifier)))
+    declarator: (identifier))
+  (declaration
+    type: (struct_specifier
+      name: (type_identifier))
+    (type_qualifier)
+    declarator: (pointer_declarator
+      declarator: (identifier)))
+  (declaration
+    (type_qualifier)
+    type: (type_identifier)
+    declarator: (init_declarator
+      declarator: (array_declarator
+        declarator: (identifier))
+      value: (initializer_list
+        (number_literal))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (parenthesized_declarator
+        declarator: (pointer_declarator
+          declarator: (identifier)))
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier))
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (pointer_declarator
+            (macro_specifier
+              name: (identifier))
+            declarator: (identifier))))))
+  (function_definition
+    (storage_class_specifier)
+    (macro_specifier
+      name: (identifier))
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (struct_specifier
+            name: (type_identifier))
+          declarator: (pointer_declarator
+            declarator: (identifier)))))
+    body: (compound_statement
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        (type_qualifier)
+        type: (primitive_type)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (null)))
+      (declaration
+        (attribute_specifier
+          name: (identifier)
+          arguments: (argument_list
+            (identifier)))
+        type: (struct_specifier
+          name: (type_identifier))
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))))
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        type: (primitive_type)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (null)))
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))))
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        (type_qualifier)
+        type: (primitive_type)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (null)))
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        (type_qualifier)
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (null)))
+      (declaration
+        type: (type_identifier)
+        (type_qualifier)
+        declarator: (pointer_declarator
+          declarator: (identifier)))
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (null)))
+      (declaration
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            (macro_specifier
+              name: (identifier))
+            declarator: (identifier))
+          value: (null)))
+      (declaration
+        type: (type_identifier)
+        declarator: (pointer_declarator
+          declarator: (identifier)))
+      (return_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier))))))
+  (declaration
+    type: (macro_type_specifier
+      name: (identifier)
+      type: (type_descriptor
+        type: (type_identifier)))
+    declarator: (identifier))
+  (declaration
+    type: (macro_type_specifier
+      name: (identifier)
+      type: (type_descriptor
+        type: (type_identifier)))
+    declarator: (identifier)
+    declarator: (identifier)))
