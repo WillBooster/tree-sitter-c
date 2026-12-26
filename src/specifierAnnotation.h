@@ -116,11 +116,14 @@ static bool standard_type_name(const char *word) {
 // The first name in `g_autofree char *s` and `g_autofree gchar *s` annotates the type after it.
 static bool specifier_annotation_first(SpecifierAnnotations *specifiers, const char *word, unsigned categories) {
     if (specifiers->state != SPECIFIER_FIRST_NAME && specifiers->state != SPECIFIER_SECOND_NAME) return false;
+    bool type = categories & (WORD_TYPE | WORD_TAGGED_TYPE);
+    // `g_autofree const char *s`
+    if (specifiers->state == SPECIFIER_FIRST_NAME && !type && categories & WORD_TYPE_QUALIFIER) return true;
     if (specifiers->state == SPECIFIER_FIRST_NAME && lower_case_name(word, categories) && !specifier_annotation(word)) {
         specifiers->state = SPECIFIER_SECOND_NAME;
         return true;
     }
-    if (specifiers->state == SPECIFIER_FIRST_NAME && categories & (WORD_TYPE | WORD_TAGGED_TYPE)) annotation_run_confirm(&specifiers->run);
+    if (specifiers->state == SPECIFIER_FIRST_NAME && type) annotation_run_confirm(&specifiers->run);
     annotation_run_drop(&specifiers->run);
     specifiers->state = SPECIFIER_NONE;
     return false;

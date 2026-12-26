@@ -185,6 +185,8 @@ clone systemd https://github.com/systemd/systemd edac1094f1fda563ca173a783719578
 pids+=($!)
 clone qemu https://github.com/qemu/qemu 90f510207ed9b3dbef2ac81bd89fcbe0e8b07093 '/hw/uefi/ovmf-log.c' & # GPL-2.0-or-later
 pids+=($!)
+clone flatpak https://github.com/flatpak/flatpak 7f83d9ed987b3bc00aeff005cca4ff7df09f635a '/common/flatpak-xml-utils.c' & # LGPL-2.1-or-later
+pids+=($!)
 clone ffmpeg https://github.com/FFmpeg/FFmpeg 9047fa1b084f76b1b4d065af2d743df1b40dfb56 '/libavcodec/h264pred_template.c' & # LGPL-2.1-or-later
 pids+=($!)
 clone emacs https://github.com/emacs-mirror/emacs bc399cbc242a27bcae2de05814373c9283e04176 '/src/module-env-25.h' & # GPL-3.0-or-later
