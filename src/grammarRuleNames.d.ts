@@ -294,6 +294,7 @@ export type GrammarRuleName =
   | '_macro_return_declaration'
   | '_macro_return_definition'
   | '_macro_return_type'
+  | '_macro_signature_definition'
   | '_macro_type_name'
   | '_marked_declaration_specifiers'
   | '_marked_function_body'

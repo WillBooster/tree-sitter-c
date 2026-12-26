@@ -2788,6 +2788,9 @@ module.exports = Object.assign(
             $._declaration_modifiers,
             false
           ),
+        // The macro contains the whole signature, as `YY_DECL` does in the scanners that flex generates.
+        _macro_signature_definition: ($) =>
+          prec.dynamic(-5, seq(field('declarator', $.identifier), field('body', $.compound_statement))),
         _macro_return_definition: ($) =>
           prec.dynamic(
             20,
@@ -6386,6 +6389,7 @@ function oldStyleParameters($) {
  */
 function ordinaryHeaderItem($, statement) {
   return choice(
+    alias(sym('_macro_signature_definition'), $.function_definition),
     alias(sym('_macro_return_definition'), $.function_definition),
     alias(sym('_macro_return_declaration'), $.declaration),
     $.function_definition,

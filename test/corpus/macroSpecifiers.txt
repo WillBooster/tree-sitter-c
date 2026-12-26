@@ -2369,3 +2369,53 @@ void h(word_t LAST);
         (parameter_declaration
           type: (type_identifier)
           declarator: (identifier))))))
+
+================================================================================
+A macro that stands for the whole signature of a function
+================================================================================
+
+static int count;
+
+SCAN_DECL
+{
+  int state = 0;
+  return state;
+}
+
+#ifdef TRACE
+trace_decl {
+  report();
+}
+#endif
+
+int last;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (storage_class_specifier)
+    type: (primitive_type)
+    declarator: (identifier))
+  (function_definition
+    declarator: (identifier)
+    body: (compound_statement
+      (declaration
+        type: (primitive_type)
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (number_literal)))
+      (return_statement
+        (identifier))))
+  (preproc_ifdef
+    name: (identifier)
+    (function_definition
+      declarator: (identifier)
+      body: (compound_statement
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list))))))
+  (declaration
+    type: (primitive_type)
+    declarator: (identifier)))
