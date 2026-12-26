@@ -1971,3 +1971,23 @@ void close_all() {
           function: (identifier)
           arguments: (argument_list
             (identifier)))))))
+
+================================================================================
+A macro surrounding a prototype keeps the declaration tokens
+================================================================================
+
+API(static int lookup(int key);)
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)
+      (identifier)
+      (identifier)
+      (argument_list
+        (identifier)
+        (identifier))
+      (preproc_arg))))

@@ -228,7 +228,8 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
     if (group->wrapped && !group->words && !group->operator_seen) cursor->wrapper = group->index + 1;
     WordList *entry = &lists->items[group->index];
     if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, entry);
-    if (!groups->count && group->call && cursor->after_semicolon && cursor->line.group == MACRO_PHASE_CALL) {
+    bool prototype = group->keyword || group->adjacent_names || group->pointer;
+    if (!groups->count && group->call && !prototype && cursor->after_semicolon && cursor->line.group == MACRO_PHASE_CALL) {
         entry->kind = WORD_LIST_STATEMENTS;
     } else if (group->grouped_expression && group->operator_seen && group->adjacent_groups && group->ends_in_group) {
         entry->kind = WORD_LIST_EXPRESSION;

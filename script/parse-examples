@@ -161,6 +161,8 @@ clone jq https://github.com/jqlang/jq dd3604ae37f8c0790590aa6c61feefb447ee15a5 '
 pids+=($!)
 clone openmpt https://github.com/OpenMPT/openmpt e5624a9f26a868283e28fb4ce2cc4986123b51ab '/examples/libopenmpt_example_c.c' & # BSD-3-Clause
 pids+=($!)
+clone ruby https://github.com/ruby/ruby 0c96fe922058d25c878a2ba68ed59fc8424e6bf4 '/gc/default/default.c' '/strftime.c' & # BSD-2-Clause
+pids+=($!)
 clone reactos https://github.com/reactos/reactos 5bb68edce565fb7314bfbd08678eb4e489e279de '/dll/win32/jscript/global.c' & # LGPL-2.1-or-later
 pids+=($!)
 clone netdata https://github.com/netdata/netdata 4ca8ebf9c40a2e36b42b0255269a2a97948c752b '/src/database/rrddim-collection.c' & # GPL-3.0-or-later
