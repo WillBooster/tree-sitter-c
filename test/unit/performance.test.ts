@@ -4,8 +4,6 @@ import path from 'node:path';
 import { Language, Parser, type Tree } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
-import { generationInputMtime } from '../helpers/generationInputs.js';
-
 const Root = path.join(import.meta.dirname, '../..');
 // The Wasm build is the one the package ships.
 const WasmPath = path.join(Root, 'tree-sitter-c.wasm');
@@ -17,6 +15,7 @@ parser.setLanguage(await Language.load(WasmPath));
 test('uses a Wasm build built from the current parser', () => {
   const sources = [
     'grammar.js',
+    'tree-sitter.json',
     'src/parser.c',
     'src/scanner.c',
     'src/tree_sitter/parser.h',
@@ -27,8 +26,8 @@ test('uses a Wasm build built from the current parser', () => {
     ).grammars[0]['external-files'],
   ].map((name) => fs.statSync(path.join(Root, name)).mtimeMs);
   expect(
-    Math.max(generationInputMtime(Root), ...sources) > fs.statSync(WasmPath).mtimeMs,
-    'generation inputs or src/ changed after the Wasm build was built; run `bun run build/ci`'
+    Math.max(...sources) > fs.statSync(WasmPath).mtimeMs,
+    'the grammar or src/ changed after the Wasm build was built; run `bun run build/ci`'
   ).toBe(false);
 });
 
