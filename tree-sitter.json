@@ -28,7 +28,8 @@
         "src/markedPointer.h",
         "src/trailingAnnotation.h",
         "src/functionSuffix.h",
-        "src/conditionalString.h"
+        "src/conditionalString.h",
+        "src/operandGroup.h"
       ]
     }
   ],

@@ -2201,11 +2201,27 @@ int widths[] = { 1, 2
 #endif
 };
 
+int modes[] = {
+  NARROW
+#ifdef WIDE
+#else
+  /* | COMPACT */
+#endif
+  , TALL
+#ifdef WIDE
+#else
+  | COMPACT
+#endif
+};
+
 int check(void)
 {
   if (ready
 #if 0
       // || forced
+#endif
+#ifdef NETWORK
+      && connected
 #endif
   )
     usage("first"
@@ -2243,6 +2259,23 @@ int check(void)
         (preproc_if
           condition: (number_literal)
           (comment)))))
+  (declaration
+    type: (primitive_type)
+    declarator: (init_declarator
+      declarator: (array_declarator
+        declarator: (identifier))
+      value: (initializer_list
+        (identifier)
+        (preproc_ifdef
+          name: (identifier)
+          alternative: (preproc_else)
+          (comment))
+        (binary_expression
+          left: (identifier)
+          (preproc_ifdef
+            name: (identifier)
+            alternative: (preproc_else
+              (identifier)))))))
   (function_definition
     type: (primitive_type)
     declarator: (function_declarator
@@ -2253,10 +2286,14 @@ int check(void)
     body: (compound_statement
       (if_statement
         condition: (parenthesized_expression
-          (identifier)
-          (preproc_if
-            condition: (number_literal)
-            (comment)))
+          (binary_expression
+            left: (identifier)
+            (preproc_if
+              condition: (number_literal)
+              (comment))
+            (preproc_ifdef
+              name: (identifier)
+              (identifier))))
         consequence: (expression_statement
           (call_expression
             function: (identifier)

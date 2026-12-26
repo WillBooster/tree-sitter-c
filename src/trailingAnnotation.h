@@ -3,6 +3,7 @@
 
 #include "conditionalString.h"
 #include "functionSuffix.h"
+#include "operandGroup.h"
 
 typedef enum {
     TRAILING_NONE,
@@ -42,6 +43,7 @@ typedef struct {
     TrailingAnnotations trailing;
     FunctionSuffix suffix;
     ConditionalStrings strings;
+    OperandGroups operands;
 } Annotations;
 
 static void trailing_annotation_name(TrailingAnnotations *trailing, uint32_t position, const char *word, unsigned categories);
@@ -60,6 +62,7 @@ static void annotation_name(Annotations *annotations, uint32_t position, const c
     marked_pointer_name(&annotations->pointers, position, word, categories);
     trailing_annotation_name(&annotations->trailing, position, word, categories);
     function_suffix_name(&annotations->suffix, position, word, categories);
+    operand_group_name(&annotations->operands, word);
 }
 
 // `newline` tells whether a line starts here, and `code` whether the token is outside directives.
@@ -67,7 +70,10 @@ static void annotation_token(Annotations *annotations, int32_t c, bool newline, 
     annotations->trailing.line_start = newline;
     if (newline && annotations->trailing.state == TRAILING_BRACE) annotations->trailing.state = TRAILING_NONE;
     if (!code) annotation_run_drop(&annotations->pointers.run);  // A marker is adjacent to its star, without a directive between.
-    if (code && c != '\\') conditional_string_token(&annotations->strings, c, identifier);
+    if (code && c != '\\') {
+        conditional_string_token(&annotations->strings, c, identifier);
+        operand_group_token(&annotations->operands, c, identifier);
+    }
     if (!code || identifier || c == '\\') return;  // A backslash that continues a line joins tokens.
     marked_pointer_punctuation(&annotations->pointers, c);
     trailing_annotation_punctuation(&annotations->trailing, c);
