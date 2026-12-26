@@ -84,6 +84,7 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         int32_t c = lexer->lookahead;
         if (word_list_trivia(lexer, &cursor)) {
             cursor.token = (MacroArgumentWord){0};
+            if (c == '\n') block_marker_newline(&annotations->blocks);
             continue;
         }
         bool identifier = preproc_word(c, false);
@@ -101,6 +102,7 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         if (code && identifier) macro_line_word(lines, &cursor.line, lexer, cursor.name, cursor.role, cursor.opening);
         else if (code) macro_line_punctuation(lines, &cursor.line, lexer, c);
     }
+    block_marker_token(&annotations->blocks, 0, true, false);
     return true;
 }
 
