@@ -99,6 +99,7 @@ static bool parameter_direction(SpecifierAnnotations *specifiers, uint32_t posit
         specifiers->state = SPECIFIER_DIRECTION;
         return true;
     }
+    if (specifiers->state == SPECIFIER_DIRECTION && (categories & WORD_TYPE_QUALIFIER)) return true;
     if (categories & (WORD_TYPE | WORD_TAGGED_TYPE)) annotation_run_confirm(&specifiers->run);
     return false;
 }
