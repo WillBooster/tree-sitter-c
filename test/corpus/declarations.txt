@@ -1784,6 +1784,10 @@ static int NAME(write)(NAME(output) *out, int length) { return 0; }
 typedef Total NAME(count);
 static int NAME(add)(NAME(count) *count, int value) { return 0; }
 
+struct totals {
+  NAME(count) first;
+};
+
 --------------------------------------------------------------------------------
 
 (translation_unit
@@ -1850,7 +1854,16 @@ static int NAME(add)(NAME(count) *count, int value) { return 0; }
           declarator: (identifier))))
     body: (compound_statement
       (return_statement
-        (number_literal)))))
+        (number_literal))))
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (field_declaration
+        type: (macro_type_specifier
+          name: (identifier)
+          type: (type_descriptor
+            type: (type_identifier)))
+        declarator: (field_identifier)))))
 
 ================================================================================
 Prototypes with one unnamed parameter in a linkage specification
