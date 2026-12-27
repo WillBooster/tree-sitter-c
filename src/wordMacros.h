@@ -35,6 +35,7 @@ typedef enum {
     LIST_TYPE_NAME,      // After the name of the macro.
     LIST_TYPE_CALL,      // After its arguments.
     LIST_TYPE_DECLARED,  // After the declared name.
+    LIST_TYPE_SIZE,      // In brackets after the declared name.
 } ListTypeState;
 
 typedef struct {
@@ -331,6 +332,7 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
 }
 
 static void list_type_arguments(ListTypeCall *call, const WordGroup *group, bool file_scope) {
+    if (call->state == LIST_TYPE_SIZE) return;
     bool list = call->state == LIST_TYPE_NAME && group->listed && group->several && group->started;
     call->state = list ? LIST_TYPE_CALL : LIST_TYPE_NONE;
     call->list = group->index;
@@ -339,6 +341,7 @@ static void list_type_arguments(ListTypeCall *call, const WordGroup *group, bool
 }
 
 static void list_type_word(ListTypeCall *call, const char *word, unsigned categories) {
+    if (call->state == LIST_TYPE_SIZE) return;
     bool prefix = categories & WORD_OBJECT_PREFIX && !(categories & WORD_TYPE);
     // A storage class also starts a declaration below a macro call without `;`.
     if (prefix && (call->state == LIST_TYPE_START || !(categories & WORD_TYPE_QUALIFIER))) {
@@ -352,8 +355,10 @@ static void list_type_word(ListTypeCall *call, const char *word, unsigned catego
 
 // Returns whether the token shows that the call is a type.
 static bool list_type_punctuation(ListTypeCall *call, int32_t c) {
-    bool declared = call->state == LIST_TYPE_DECLARED && (c == ';' || c == ',' || (call->certain && (c == '=' || c == '[')));
+    bool declared = call->state == LIST_TYPE_DECLARED && (c == ';' || c == ',' || (call->certain && c == '='));
     if (c == ';' || c == '{' || c == '}') *call = (ListTypeCall){.state = LIST_TYPE_START, .list = call->list};
+    else if (call->state == LIST_TYPE_SIZE) call->state = c == ']' ? LIST_TYPE_DECLARED : LIST_TYPE_SIZE;
+    else if (c == '[' && call->state == LIST_TYPE_DECLARED) call->state = LIST_TYPE_SIZE;
     else if (!(c == '(' && call->state == LIST_TYPE_NAME) && !(c == '*' && call->state == LIST_TYPE_CALL)) call->state = LIST_TYPE_NONE;
     return declared;
 }

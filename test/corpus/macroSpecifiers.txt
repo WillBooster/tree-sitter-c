@@ -2592,7 +2592,7 @@ DECLARE_BITMAP(features, FEATURE_COUNT) __read_mostly;
 struct cache {
   RING_HEAD(, struct entry) buckets[BUCKET_COUNT];
   RING_HEAD(idle_ring, struct entry) idle, *current;
-  RING_HEAD(old_ring, struct entry) *old;
+  RING_HEAD(old_ring, struct entry) *old, slots[SLOTS(4)][2];
 };
 
 void drain(void) {
@@ -2699,7 +2699,15 @@ void drain(void) {
             (identifier)
             (identifier)))
         declarator: (pointer_declarator
-          declarator: (field_identifier)))))
+          declarator: (field_identifier))
+        declarator: (array_declarator
+          declarator: (array_declarator
+            declarator: (field_identifier)
+            size: (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (number_literal))))
+          size: (number_literal)))))
   (function_definition
     type: (primitive_type)
     declarator: (function_declarator
