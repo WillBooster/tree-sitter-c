@@ -549,7 +549,7 @@ static bool scan_type_name_open(TSLexer *lexer, const bool *valid_symbols) {
     }
     if (operator != '-' && operator != '+' && operator != '*' && operator != '&') return false;
     lexer->advance(lexer, false);
-    // `->`, `&&`, `++` and `-=` do not start the operand of a cast to such a name.
+    // `->` and `-=` cannot start an operand. `&&`, `++` and `--` can, but follow a value more often.
     if (lexer->lookahead == '>' || lexer->lookahead == '=' || (lexer->lookahead == operator && operator != '*')) return false;
     lexer->result_symbol = valid_symbols[TYPE_NAME_OPERAND_OPEN] ? TYPE_NAME_OPERAND_OPEN : TYPE_NAME_CAST_OPEN;
     return true;
