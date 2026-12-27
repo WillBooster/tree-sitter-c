@@ -2587,7 +2587,6 @@ RING_HEAD(entry_list, Entry) entry_lists;
 
 DEFINE_LOCAL(int, depth)
 typedef RING_HEAD(depth_ring, Entry) DepthRing;
-DECLARE_BITMAP(features, FEATURE_COUNT) __read_mostly;
 
 struct cache {
   RING_HEAD(, struct entry) buckets[BUCKET_COUNT];
@@ -2662,13 +2661,6 @@ void drain(void) {
         (identifier)
         (identifier)))
     declarator: (type_identifier))
-  (header_macro_invocation
-    name: (identifier)
-    arguments: (argument_list
-      (identifier)
-      (identifier)))
-  (expression_statement
-    (identifier))
   (struct_specifier
     name: (type_identifier)
     body: (field_declaration_list

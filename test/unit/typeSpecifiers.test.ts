@@ -651,6 +651,18 @@ API signed char byte;`)!;
   }
 });
 
+test('does not declare the annotation after a macro call', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
+  const tree = parser.parse('DECLARE_BITMAP(features, FEATURE_COUNT) __read_mostly;\n')!;
+  try {
+    expect(tree.rootNode.descendantsOfType('macro_type_specifier')).toHaveLength(0);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 function collectCompoundLiteralRoles(root: Node): { storage: string[]; types: string[]; values: string[] } {
   const literals = root.descendantsOfType('compound_literal_expression');
   return {
