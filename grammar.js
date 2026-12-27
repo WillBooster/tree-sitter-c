@@ -2427,8 +2427,8 @@ module.exports = Object.assign(
       // No check proves an entry safe: compare the trees of real code before adding one. These, for example, change
       // correct trees: `_specifier_annotation_start`, `_trailing_annotation_start` and `_wrapped_name`. `_marked_pointer_start`
       // makes a conditional group that has an error swallow the rest of mingw-w64's `winnt.h`.
+      // Merging `_table_row_name` hides functions inside an error in CPython's `_cursesmodule.c`.
       mergeableExternals: () => [
-        sym('_table_row_name'),
         sym('_post_type_function_attribute_start'),
         sym('_conditional_string_start'),
         sym('_operand_group_start'),

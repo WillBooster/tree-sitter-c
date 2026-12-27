@@ -7,6 +7,38 @@ import { hasSupertype } from '../helpers/ast.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 
+test('keeps functions after conditional macro rows outside a later error', async () => {
+  const source = String.raw`#define ROW(X) \
+    X
+
+ROW(red)
+ROW(green)
+ROW(blue)
+#ifndef SKIP
+ROW(orange)
+#endif
+
+static int
+count(void)
+{
+    return 0;
+}
+
+/* unfinished
+`;
+  await Parser.init();
+  const language = await Language.load(path.join(root, 'tree-sitter-c.wasm'));
+  const parser = new Parser().setLanguage(language);
+  const tree = parser.parse(source)!;
+  try {
+    const definition = tree.rootNode.namedChildren.find((node) => node.type === 'function_definition');
+    expect(definition?.childForFieldName('declarator')?.text).toBe('count(void)');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('retains declarations after standalone calls', async () => {
   const prefix = 'GENERATE(a)\nGENERATE(b)\nGENERATE(c)\n#define BOUNDARY 1';
   await Parser.init();
