@@ -444,7 +444,7 @@
         "required": false,
         "types": [
           {
-            "type": "_abstract_declarator",
+            "type": "abstract_parenthesized_declarator",
             "named": true
           }
         ]
@@ -4129,6 +4129,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "attribute_specifier",
+          "named": true
+        },
         {
           "type": "macro_specifier",
           "named": true

@@ -1837,7 +1837,13 @@ module.exports = Object.assign(
         [sym('_header_variadic_arguments'), sym('_header_following_keyword_arguments'), sym('argument_list')],
         [sym('_header_named_parameter'), sym('_explicit_macro_type_argument')],
         [sym('_header_variadic_arguments'), sym('_header_keyword_evidence')],
-        [sym('abstract_function_declarator'), sym('parameter_declaration')],
+        [sym('_parameter_annotation_type'), sym('_marked_callback_name')],
+        [
+          sym('_declaration_modifiers'),
+          sym('_marked_parameter_specifiers'),
+          sym('_marked_parameter_abstract_specifiers'),
+          sym('_marked_callback_name'),
+        ],
         [sym('_parameter_post_type_marker')],
         [sym('preproc_if_in_enumerator_directives'), sym('_parameter_if')],
         [sym('_parameter_modifier_group'), sym('parameter_list')],
@@ -4652,6 +4658,9 @@ module.exports = Object.assign(
         // Only the marker can follow `_marked_pointer_start`, so it is an ordinary identifier.
         _pointer_marker: ($) => field('name', $.identifier),
 
+        _marked_callback_name: ($) =>
+          seq('(', choice($.macro_specifier, $._specifier_annotation), field('declarator', $.identifier), ')'),
+
         // Reduce `(*callback)(int)` here so the parameter keeps its trailing marker. The general function_declarator
         // can shift that marker into the function's annotation list.
         _parameter_function_declarator: ($) =>
@@ -4660,7 +4669,11 @@ module.exports = Object.assign(
             seq(
               field(
                 'declarator',
-                choice($._declarator, alias($._parameter_parenthesized_declarator, $.parenthesized_declarator))
+                choice(
+                  $._declarator,
+                  alias($._parameter_parenthesized_declarator, $.parenthesized_declarator),
+                  alias($._marked_callback_name, $.parenthesized_declarator)
+                )
               ),
               repeat($._nonconditional_directive),
               field('parameters', $.parameter_list),
@@ -4684,7 +4697,7 @@ module.exports = Object.assign(
             1,
             choice(
               seq(
-                field('declarator', $._abstract_declarator),
+                field('declarator', $.abstract_parenthesized_declarator),
                 repeat($._nonconditional_directive),
                 field('parameters', $.parameter_list)
               ),
