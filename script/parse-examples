@@ -119,6 +119,7 @@ pids+=($!)
 clone jemalloc https://github.com/jemalloc/jemalloc 54eaed1d8b56b1aa528be3bdd1877e59c56fa90c '/src/jemalloc.c' & # BSD-2-Clause
 pids+=($!)
 clone linux https://github.com/torvalds/linux 5dff0c81e94cd72d52bdfbb6044462c1be10f8d0 \
+  '/tools/perf/util/python.c' '/drivers/scsi/ncr53c8xx.c' \
   '/fs/dlm/lock.c' '/fs/dlm/recover.c' \
   '/arch/arm/vfp/vfpmodule.c' '/arch/loongarch/kernel/signal.c' '/arch/x86/kernel/apic/apic_numachip.c' '/drivers/net/ethernet/sun/cassini.h' '/drivers/net/wireless/ath/wil6210/txrx.c' '/drivers/bus/mhi/common.h' '/fs/exec.c' '/fs/nfs/nfsroot.c' '/fs/verity/fsverity_private.h' '/include/linux/panic.h' '/include/linux/printk.h' '/kernel/**/*.[ch]' '/mm/**/*.[ch]' '/net/core/sock.c' '/net/wireless/reg.c' '/tools/include/nolibc/dirent.h' & # GPL-2.0 WITH Linux-syscall-note
 pids+=($!)
@@ -191,7 +192,8 @@ clone qemu https://github.com/qemu/qemu 90f510207ed9b3dbef2ac81bd89fcbe0e8b07093
 pids+=($!)
 clone flatpak https://github.com/flatpak/flatpak 7f83d9ed987b3bc00aeff005cca4ff7df09f635a '/common/flatpak-xml-utils.c' & # LGPL-2.1-or-later
 pids+=($!)
-clone ffmpeg https://github.com/FFmpeg/FFmpeg 9047fa1b084f76b1b4d065af2d743df1b40dfb56 '/libavcodec/h264pred_template.c' '/libavcodec/rtjpeg.h' & # LGPL-2.1-or-later
+clone ffmpeg https://github.com/FFmpeg/FFmpeg 9047fa1b084f76b1b4d065af2d743df1b40dfb56 \
+  '/libavcodec/h264pred_template.c' '/libavcodec/mediacodecenc.c' '/libavcodec/rtjpeg.h' & # LGPL-2.1-or-later
 pids+=($!)
 clone libernt https://github.com/LiberNT/LiberNT c02651ff486108f6e904000c1ddaecba850dc7f2 '/ntos/ex/expushauto.c' '/ntos/ex/expushcache.c' & # GPL-3.0
 pids+=($!)

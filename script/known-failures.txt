@@ -34,7 +34,6 @@ examples/git/compat/regex/regcomp.c
 examples/git/compat/regex/regex_internal.h
 examples/git/compat/win32/flush.c
 examples/git/contrib/credential/wincred/git-credential-wincred.c
-examples/git/fsck.c
 examples/git/http-walker.c
 examples/git/packfile.c
 examples/git/read-cache.c
@@ -58,11 +57,11 @@ examples/libuv/src/unix/udp.c
 examples/libuv/src/uv-common.c
 examples/libuv/src/win/fs.c
 examples/libuv/test/test-poll.c
+examples/linux/drivers/scsi/ncr53c8xx.c
 examples/linux/kernel/async.c
 examples/linux/kernel/bpf/bpf_iter.c
 examples/linux/kernel/bpf/btf.c
 examples/linux/kernel/bpf/cnum_defs.h
-examples/linux/kernel/bpf/core.c
 examples/linux/kernel/bpf/dmabuf_iter.c
 examples/linux/kernel/bpf/helpers.c
 examples/linux/kernel/bpf/inode.c
@@ -139,7 +138,6 @@ examples/linux/mm/shrinker.c
 examples/linux/mm/slab.h
 examples/linux/mm/slub.c
 examples/linux/mm/vmalloc.c
-examples/linux/mm/vmstat.c
 examples/mingw-w64/mingw-w64-headers/include/clusapi.h
 examples/mingw-w64/mingw-w64-headers/include/winnt.h
 examples/nginx/src/core/ngx_proxy_protocol.c
@@ -184,8 +182,6 @@ examples/zephyr/drivers/gpio/gpio_rzt2m.c
 examples/zephyr/drivers/gpio/gpio_sf32lb.c
 examples/zephyr/drivers/serial/uart_emul.c
 examples/zephyr/drivers/serial/uart_hostlink.c
-examples/zephyr/drivers/serial/uart_native_pty.c
-examples/zephyr/drivers/serial/uart_native_tty.c
 examples/zephyr/drivers/serial/uart_nrfx_uarte.c
 examples/zephyr/drivers/serial/uart_ns16550.c
 examples/zephyr/drivers/serial/uart_stm32.c

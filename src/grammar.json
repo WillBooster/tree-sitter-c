@@ -48578,24 +48578,26 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "PREC",
-          "value": -1,
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "identifier"
-              },
-              {
-                "type": "REPEAT1",
-                "content": {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
                   "type": "SYMBOL",
                   "name": "identifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "call_expression"
                 }
-              }
-            ]
-          }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_initializer_macro_end"
+            }
+          ]
         },
         {
           "type": "SEQ",
@@ -55983,6 +55985,10 @@
     {
       "type": "SYMBOL",
       "name": "_macro_object_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_initializer_macro_end"
     }
   ],
   "inline": [

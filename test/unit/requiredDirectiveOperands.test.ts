@@ -11,7 +11,8 @@ beforeAll(async () => {
 test.each(['ifdef', 'ifndef'])('keeps the #%s name between initializer macros', (directive) => {
   const entries = '  ENTRY\n'.repeat(5);
   const source = `int table[] = {
-  BASE+1,
+  ENTRY BASE+1,
+  ENTRY MAKE(a, b),
 ${entries}#${directive} ACTIVE
   ITEM
 #endif
@@ -21,6 +22,9 @@ ${entries}  0
   withTree(source, (tree) => {
     expect(tree.rootNode.hasError).toBe(false);
     expect(tree.rootNode.descendantsOfType('binary_expression')[0]?.text).toBe('BASE+1');
+    const [call] = tree.rootNode.descendantsOfType('call_expression');
+    expect(call?.childForFieldName('function')?.text).toBe('MAKE');
+    expect(call?.childForFieldName('arguments')?.text).toBe('(a, b)');
     const guard = tree.rootNode.descendantsOfType('preproc_ifdef')[0]!;
     expect(guard.childForFieldName('name')?.text).toBe('ACTIVE');
     expect(guard.lastNamedChild?.text).toBe('ITEM');

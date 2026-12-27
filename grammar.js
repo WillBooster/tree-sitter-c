@@ -2410,6 +2410,7 @@ module.exports = Object.assign(
         sym('_type_name_cast_open'),
         sym('_type_name_operand_open'),
         sym('_macro_object_start'),
+        sym('_initializer_macro_end'),
       ],
 
       // A merged state accepts the tokens of all its parts, and merging changes which reading wins a tie of the grammar.
@@ -5874,7 +5875,7 @@ module.exports = Object.assign(
         // The runtime balances the nodes of a repetition, so a walk over a long list takes linear time.
         _initializer_item: ($) =>
           choice(
-            prec(-1, seq($.identifier, repeat1($.identifier))),
+            seq(choice($.identifier, $.call_expression), sym('_initializer_macro_end')),
             seq($._initializer_element, ','),
             seq(optional($._initializer_element), $._initializer_directive, optional(','))
           ),
