@@ -70,7 +70,7 @@ static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name,
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor);
 static bool is_statement_group(const WordGroup *group, const WordCursor *cursor);
 static void list_type_arguments(ListTypeCall *call, const WordGroup *group, bool file_scope);
-static void list_type_word(ListTypeCall *call, const char *word, unsigned categories);
+static void list_type_word(ListTypeCall *call, unsigned categories, bool declarable);
 static bool list_type_punctuation(ListTypeCall *call, int32_t c);
 static bool is_header_word_group(const WordGroup *group);
 static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor);
@@ -250,7 +250,8 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     cursor->declared_name = !cursor->macro_name && (cursor->typed || (previous_name && !cursor->braces));
     if (!cursor->line.directive && !groups->count) {
         typedef_word(cursor, ascii, categories);
-        list_type_word(&cursor->list_type, ascii, categories);
+        bool typedef_name = cursor->typedef_state && cursor->braces == cursor->typedef_braces;
+        list_type_word(&cursor->list_type, categories, typedef_name || (!macro_case_name(ascii) && !marker_annotation(ascii)));
     }
     cursor->typed = categories & WORD_TYPE;
     cursor->word = true;
@@ -338,7 +339,7 @@ static void list_type_arguments(ListTypeCall *call, const WordGroup *group, bool
     call->certain |= file_scope || group->empty_first;
 }
 
-static void list_type_word(ListTypeCall *call, const char *word, unsigned categories) {
+static void list_type_word(ListTypeCall *call, unsigned categories, bool declarable) {
     if (call->state == LIST_TYPE_SIZE) return;
     bool prefix = categories & WORD_OBJECT_PREFIX && !(categories & WORD_TYPE);
     // A storage class also starts a declaration below a macro call without `;`.
@@ -348,7 +349,7 @@ static void list_type_word(ListTypeCall *call, const char *word, unsigned catego
     }
     if (categories & WORD_KEYWORD) call->state = LIST_TYPE_NONE;
     else if (call->state == LIST_TYPE_START) call->state = LIST_TYPE_NAME;
-    else call->state = call->state == LIST_TYPE_CALL && !macro_case_name(word) && !marker_annotation(word) ? LIST_TYPE_DECLARED : LIST_TYPE_NONE;
+    else call->state = call->state == LIST_TYPE_CALL && declarable ? LIST_TYPE_DECLARED : LIST_TYPE_NONE;
 }
 
 // Returns whether the token shows that the call is a type.

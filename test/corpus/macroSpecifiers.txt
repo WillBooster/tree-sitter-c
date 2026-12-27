@@ -2580,7 +2580,7 @@ static RING_HEAD(, Entry) entries = RING_HEAD_INITIALIZER(entries);
 RING_HEAD(entry_ring, Entry) rings[4];
 
 typedef RING_HEAD(entry_queue, Entry)
-    EntryQueue;
+    ENTRY_QUEUE;
 
 #define RING_BEGIN(x) begin((x)
 RING_HEAD(entry_list, Entry) entry_lists;

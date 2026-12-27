@@ -651,10 +651,12 @@ API signed char byte;`)!;
   }
 });
 
-test('does not declare the annotation after a macro call', async () => {
+test('does not declare an annotation after a macro call', async () => {
   await Parser.init();
   const parser = new Parser().setLanguage(await Language.load('tree-sitter-c.wasm'));
-  const tree = parser.parse('DECLARE_BITMAP(features, FEATURE_COUNT) __read_mostly;\n')!;
+  const tree = parser.parse(
+    'DECLARE_BITMAP(features, FEATURE_COUNT) __read_mostly;\nlocked_map(, users) attribute_hidden;\n'
+  )!;
   try {
     expect(tree.rootNode.descendantsOfType('macro_type_specifier')).toHaveLength(0);
   } finally {
