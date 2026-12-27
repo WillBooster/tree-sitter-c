@@ -2570,3 +2570,125 @@ void reset(void) {
             arguments: (argument_list
               (identifier)))
           right: (number_literal))))))
+
+================================================================================
+Macro types with several arguments
+================================================================================
+
+typedef RING_HEAD(, Entry) ENTRY_RING;
+static RING_HEAD(, Entry) entries = RING_HEAD_INITIALIZER(entries);
+RING_GENERATE(entry_heap, Entry)
+RING_HEAD(entry_heap, Entry)
+    heaps[4];
+
+struct cache {
+  RING_HEAD(, struct entry) buckets[BUCKET_COUNT];
+  RING_HEAD(idle_ring, struct entry) idle, *current;
+  RING_HEAD(old_ring, struct entry) (*old);
+};
+
+void drain(void) {
+  RING_HEAD(done_ring, Entry) done = RING_HEAD_INITIALIZER(done);
+  RING_EACH(entry, entries)
+    counts[entry] = 0;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (type_definition
+    type: (macro_type_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)))
+    declarator: (type_identifier))
+  (declaration
+    (storage_class_specifier)
+    type: (macro_type_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)))
+    declarator: (init_declarator
+      declarator: (identifier)
+      value: (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)
+      (identifier)))
+  (declaration
+    type: (macro_type_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier)))
+    declarator: (array_declarator
+      declarator: (identifier)
+      size: (number_literal)))
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (field_declaration
+        type: (macro_type_specifier
+          name: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (identifier)))
+        declarator: (array_declarator
+          declarator: (field_identifier)
+          size: (identifier)))
+      (field_declaration
+        type: (macro_type_specifier
+          name: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (identifier)
+            (identifier)))
+        declarator: (field_identifier)
+        declarator: (pointer_declarator
+          declarator: (field_identifier)))
+      (field_declaration
+        type: (macro_type_specifier
+          name: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (identifier)
+            (identifier)))
+        declarator: (parenthesized_declarator
+          declarator: (pointer_declarator
+            declarator: (field_identifier))))))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (declaration
+        type: (macro_type_specifier
+          name: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (identifier)))
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))))
+      (macro_block_statement
+        macro: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (identifier)))
+        body: (expression_statement
+          (assignment_expression
+            left: (subscript_expression
+              argument: (identifier)
+              index: (identifier))
+            right: (number_literal)))))))

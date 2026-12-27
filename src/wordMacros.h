@@ -19,6 +19,7 @@ typedef struct {
 typedef struct {
     uint32_t index, words, identifiers;
     bool valid, call, keyword, pointer, adjacent_names;
+    bool list_head, listed, several;
     bool macro_name, declared_name, wrapped, simple_name, grouped_expression, adjacent_groups, operator_seen, ends_in_group;
 } WordGroup;
 
@@ -30,8 +31,8 @@ typedef struct {
 typedef enum { TYPEDEF_NONE, TYPEDEF_SPECIFIERS, TYPEDEF_TYPE, TYPEDEF_NAMED } TypedefState;
 
 typedef struct {
-    uint32_t name, pending, wrapper, wrapped_name, prototype_name, parameters_of, braces, typedef_braces;
-    bool named, word, macro_name, declared_name, after_semicolon, after_string;
+    uint32_t name, pending, list_head, wrapper, wrapped_name, prototype_name, parameters_of, braces, typedef_braces;
+    bool named, word, list_head_name, macro_name, declared_name, after_semicolon, after_string;
     bool typed;  // Whether a type, and possibly `*`, precedes. In braces, only a type keyword is one: `a * b(c);` can be a product.
     TypedefState typedef_state;  // Outside the braces and parentheses of a typedef.
     MacroWordRole role;
@@ -80,6 +81,8 @@ static void classify_closed_group(WordLists *lists, WordCursor *cursor, int32_t 
     cursor->wrapped_name = cursor->prototype_name = 0;
     if (cursor->pending && (identifier || c == '*')) lists->items[cursor->pending - 1].kind = WORD_LIST_TYPE;
     cursor->pending = 0;
+    if (cursor->list_head && (identifier || c == '*' || c == '(')) lists->items[cursor->list_head - 1].kind = WORD_LIST_TYPE;
+    cursor->list_head = 0;
 }
 
 static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, Annotations *annotations, TSLexer *lexer) {
@@ -126,6 +129,7 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
         bool called = group ? cursor->word : cursor->named;
         if (!open_word_group(lists, groups, cursor->name, open.bytes, called)) return false;
         groups->items[groups->count - 1].grouped_expression = cursor->named;
+        groups->items[groups->count - 1].list_head = cursor->list_head_name;
         groups->items[groups->count - 1].macro_name = cursor->macro_name;
         groups->items[groups->count - 1].declared_name = cursor->declared_name;
     } else if (c == ')' && group) {
@@ -134,7 +138,7 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
         word_group_punctuation(group, c);
     }
     cursor->typed = c == '*' && (cursor->typed || (cursor->named && !cursor->braces));
-    cursor->macro_name = cursor->declared_name = cursor->named = cursor->word = false;
+    cursor->list_head_name = cursor->macro_name = cursor->declared_name = cursor->named = cursor->word = false;
     if (c == '/') return true;
     if (function_macro_argument_token(lexer, &cursor->token, NULL) == MACRO_ARGUMENT_PLAIN) {
         advance_macro_argument_word(&cursor->token, c);
@@ -148,9 +152,17 @@ static void word_group_punctuation(WordGroup *group, int32_t c) {
     group->grouped_expression &= group->ends_in_group && c > 0 && c < 128 && strchr("+-*&=", (int)c);
     group->ends_in_group = false;
     group->operator_seen = true;
+    group->listed &= c == ',' || c == '*';
+    group->several |= c == ',';
     if (c == ',') group->call = group->keyword = group->adjacent_names = group->pointer = false;
     if (c == '*') group->pointer = true;
     else group->valid = false;
+}
+
+// `QLIST_HEAD(, Node) nodes;` declares `nodes`: macros of this name, as in BSD's sys/queue.h and sys/tree.h, are types.
+static bool list_head_name(const char *word) {
+    size_t length = strlen(word);
+    return length > 5 && !strcmp(word + length - 5, "_HEAD");
 }
 
 static bool macro_case_name(const char *word) {
@@ -211,6 +223,7 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
         for (unsigned i = 0; i < spelling.length; i++) advance_macro_argument_word(&cursor->token, word[i]);
     }
     bool previous_name = cursor->named;
+    cursor->list_head_name = spelling.ascii && list_head_name(word);
     cursor->macro_name = (previous_name || cursor->typed) && spelling.ascii && macro_case_name(word);
     cursor->declared_name = !cursor->macro_name && (cursor->typed || (previous_name && !cursor->braces));
     if (!cursor->line.directive && !groups->count) typedef_word(cursor, ascii, categories);
@@ -255,7 +268,7 @@ static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name,
     uint32_t parent_index = 0;
     if (groups->count) {
         WordGroup *parent = &groups->items[groups->count - 1];
-        parent->simple_name = false;
+        parent->simple_name = parent->listed = false;
         parent_index = parent->index;
         // Only a single parenthesized argument can supply the entire parameter list in NAME((...)) {.
         parent->wrapped = parent->valid && !parent->call && !named;
@@ -263,7 +276,7 @@ static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name,
         parent->valid &= named;
     }
     if (!directive_grow_items((void **)&groups->items, groups->count, &groups->capacity, sizeof(*groups->items))) return false;
-    WordGroup group = {.valid = named, .index = lists->count, .simple_name = !named};
+    WordGroup group = {.valid = named, .listed = true, .index = lists->count, .simple_name = !named};
     if (!directive_grow_items((void **)&lists->items, lists->count, &lists->capacity, sizeof(*lists->items))) return false;
     lists->items[lists->count++] = (WordList){.name = named ? name : open, .open = open, .parent = parent_index};
     groups->items[groups->count++] = group;
@@ -277,6 +290,7 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
         if (group->declared_name) cursor->prototype_name = group->index + 1;
     }
     if (group->wrapped && !group->words && !group->operator_seen) cursor->wrapper = group->index + 1;
+    if (group->list_head && group->listed && group->several) cursor->list_head = group->index + 1;
     WordList *entry = &lists->items[group->index];
     if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, entry);
     if (!groups->count && is_statement_group(group, cursor)) {
