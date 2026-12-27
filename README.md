@@ -274,10 +274,10 @@ Trailing annotations use `_trailing_annotation_start`. They follow the name of a
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter). The crate accepts
-`>=56.0.0, <60.0.0` so that grammars can share one runtime. Generation, tests and fuzzing use 58.0.3.
+`>=56.0.0, <61.0.0` so that grammars can share one runtime. Generation, tests and fuzzing use 58.0.3.
 
 ```sh
-cargo add 'willbooster-tree-sitter@>=56.0.0, <60.0.0' --rename tree-sitter
+cargo add 'willbooster-tree-sitter@>=56.0.0, <61.0.0' --rename tree-sitter
 cargo add willbooster-tree-sitter-c --rename tree-sitter-c
 ```
 
