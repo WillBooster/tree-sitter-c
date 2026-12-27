@@ -154,7 +154,7 @@ clone glibc https://github.com/bminor/glibc 04e750e75b73957cf1c791535a3f4319534a
 pids+=($!)
 clone binutils https://github.com/RTEMS/sourceware-mirror-binutils-gdb 49d4d3fafa4ec4ff5a3460d91d5b1ed5286487db '/binutils/bucomm.h' & # GPL-3.0-or-later
 pids+=($!)
-clone cpython https://github.com/python/cpython c6c060843b7635b5a1f82e0983d803eb0d185b5d '/Modules/readline.c' & # PSF-2.0
+clone cpython https://github.com/python/cpython c6c060843b7635b5a1f82e0983d803eb0d185b5d '/Modules/_cursesmodule.c' '/Modules/readline.c' & # PSF-2.0
 pids+=($!)
 clone openbsd https://github.com/openbsd/src 9ab99c05688d3f94d24cf4e0ea5e2d6c02eceaaf \
   '/gnu/usr.bin/binutils/bfd/coff-i386.c' '/sys/net/pf.c' '/usr.sbin/ripd/kroute.c' & # GPL-2.0-or-later, BSD-2-Clause and ISC

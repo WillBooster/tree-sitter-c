@@ -1,6 +1,7 @@
 examples/busybox/editors/vi.c
 examples/calibre/src/calibre/utils/ffmpeg.c
 examples/charm/charm/core/benchmark/benchmarkmodule.c
+examples/cpython/Modules/_cursesmodule.c
 examples/cpython/Modules/readline.c
 examples/curl-multi/lib/multi.c
 examples/curl/docs/examples/log_failed_transfers.c

@@ -56551,6 +56551,7 @@
     ]
   },
   "mergeable_externals": [
+    "_post_type_function_attribute_start",
     "_conditional_string_start",
     "_operand_group_start",
     "_block_marker_start",

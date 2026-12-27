@@ -5,9 +5,9 @@
 #include "directiveScan.h"
 #include <stdlib.h>
 
-#define DIRECTIVE_PAGE_SHIFT 12
+#define DIRECTIVE_PAGE_SHIFT 10
 #define DIRECTIVE_PAGE_SIZE (1 << DIRECTIVE_PAGE_SHIFT)
-#define DIRECTIVE_SEGMENT_UNITS (DIRECTIVE_PAGE_SIZE * 16)
+#define DIRECTIVE_SEGMENT_UNITS (1 << 16)
 #define DIRECTIVE_FILL_UNITS 256
 
 typedef struct {
