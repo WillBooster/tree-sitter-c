@@ -2409,6 +2409,8 @@ module.exports = Object.assign(
         sym('_member_macro_start'),
         sym('_statement_arguments_open'),
         sym('_lone_operator'),
+        sym('_type_name_cast_open'),
+        sym('_type_name_operand_open'),
         sym('_macro_object_start'),
       ],
 
@@ -5472,6 +5474,10 @@ module.exports = Object.assign(
                 seq(
                   alias(sym('_value_group_open'), '('),
                   field('type', alias(sym('_visible_cast_name'), $.type_descriptor))
+                ),
+                seq(
+                  alias(sym('_type_name_cast_open'), '('),
+                  field('type', alias(sym('_type_name_descriptor'), $.type_descriptor))
                 )
               ),
               ')',
@@ -5480,6 +5486,7 @@ module.exports = Object.assign(
           ),
         _visible_cast_name: () => field('type', sym('_visible_cast_type')),
         _visible_cast_type: ($) => $._type_identifier,
+        _type_name_descriptor: ($) => field('type', choice($.primitive_type, $._type_identifier)),
 
         type_descriptor: ($) => typeDescriptorRule($),
 
@@ -5493,7 +5500,7 @@ module.exports = Object.assign(
                 // C allows no cast here without parentheses: `sizeof (a) - 1` subtracts from the size.
                 choice(
                   field('value', choice(prec.dynamic(3, $.expression), prec.dynamic(-3, $.cast_expression))),
-                  seq('(', field('type', $.type_descriptor), ')')
+                  ...typeOperands($)
                 )
               )
             )
@@ -5504,10 +5511,7 @@ module.exports = Object.assign(
             PREC.SIZEOF,
             seq(
               '_Countof',
-              choice(
-                field('value', prec.dynamic(3, $.expression)),
-                prec.dynamic(2, seq('(', field('type', $.type_descriptor), ')'))
-              )
+              choice(field('value', prec.dynamic(3, $.expression)), prec.dynamic(2, choice(...typeOperands($))))
             )
           ),
 
@@ -5519,10 +5523,7 @@ module.exports = Object.assign(
               seq(
                 choice('__alignof__', '__alignof', '_alignof', 'alignof', '_Alignof'),
                 // Not an unparenthesized operand, since `_Alignof(T)-1` would then contain the cast `(T)-1`.
-                choice(
-                  field('value', prec.dynamic(-3, $.parenthesized_expression)),
-                  seq('(', field('type', $.type_descriptor), ')')
-                )
+                choice(field('value', prec.dynamic(-3, $.parenthesized_expression)), ...typeOperands($))
               )
             )
           ),
@@ -6374,6 +6375,21 @@ function trailingAnnotationRule($, annotation) {
     prec.dynamic(-1, annotation(alias($._macro_case_identifier, $.identifier))),
     prec.dynamic(-3, annotation(reserved('marker', $.identifier)))
   );
+}
+
+/**
+ * The forms of a type after `sizeof` and the like.
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'type_descriptor'>} $
+ */
+function typeOperands($) {
+  return [
+    seq('(', field('type', $.type_descriptor), ')'),
+    seq(
+      alias(sym('_type_name_operand_open'), '('),
+      field('type', alias(sym('_type_name_descriptor'), $.type_descriptor)),
+      ')'
+    ),
+  ];
 }
 
 /**

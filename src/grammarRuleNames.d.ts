@@ -489,6 +489,7 @@ export type GrammarRuleName =
   | '_type_declarator'
   | '_type_definition_declarators'
   | '_type_identifier'
+  | '_type_name_descriptor'
   | '_type_suffix_operand'
   | '_typed_old_style_body'
   | '_typed_sizing_run'

@@ -93,6 +93,8 @@ enum TokenType {
     MEMBER_MACRO_START,
     STATEMENT_ARGUMENTS_OPEN,
     LONE_OPERATOR,
+    TYPE_NAME_CAST_OPEN,
+    TYPE_NAME_OPERAND_OPEN,
     MACRO_OBJECT_START,
     TOKEN_COUNT
 };
@@ -134,6 +136,7 @@ static bool scan_extras(CScanner *scanner, TSLexer *lexer, const bool *valid_sym
 static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
 static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool scan_type_name_open(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_line_marker_block(TSLexer *lexer);
 static bool scan_conditional_body_open(CScanner *scanner, TSLexer *lexer);
 static bool ends_conditional_arm(const char *word);
@@ -325,7 +328,8 @@ static bool scan_old_style_body_semicolon(TSLexer *lexer, EmptyDirectives *state
 
 static bool parenthesis_start_valid(const bool *valid_symbols) {
     return valid_symbols[SHARED_PARAMETERS_START] || valid_symbols[MACRO_WORDS_OPEN] ||
-        valid_symbols[VALUE_GROUP_OPEN] || valid_symbols[STATEMENT_ARGUMENTS_OPEN];
+        valid_symbols[VALUE_GROUP_OPEN] || valid_symbols[STATEMENT_ARGUMENTS_OPEN] ||
+        valid_symbols[TYPE_NAME_CAST_OPEN] || valid_symbols[TYPE_NAME_OPERAND_OPEN];
 }
 
 static inline bool can_start_spaced_c_token(uint32_t c, const CScanner *scanner, const bool *valid_symbols) {
@@ -509,12 +513,45 @@ static bool scan_parenthesis_start(const WordLists *lists, TSLexer *lexer, const
     }
     if (!parenthesis_start_valid(valid_symbols)) return false;
     WordListKind kind = word_list_at(lists, lexer, false);
+    if (kind == WORD_LIST_NONE) return (valid_symbols[TYPE_NAME_CAST_OPEN] || valid_symbols[TYPE_NAME_OPERAND_OPEN]) && scan_type_name_open(lexer, valid_symbols);
     if (kind == WORD_LIST_HEADER && valid_symbols[MACRO_WORDS_OPEN]) lexer->result_symbol = MACRO_WORDS_OPEN;
     else if (kind == WORD_LIST_VALUE && valid_symbols[VALUE_GROUP_OPEN]) lexer->result_symbol = VALUE_GROUP_OPEN;
     else if (kind == WORD_LIST_STATEMENTS && valid_symbols[STATEMENT_ARGUMENTS_OPEN]) lexer->result_symbol = STATEMENT_ARGUMENTS_OPEN;
     else return false;
     lexer->advance(lexer, false);
     lexer->mark_end(lexer);
+    return true;
+}
+
+// The parenthesis before a name that is a type by its spelling, where an operator that is unary and binary or another
+// parenthesis follows, as in `(time_t)-1` and `(time_t)(x)`. The grammar alone cannot tell the cast from a subtraction or
+// a call.
+static bool scan_type_name_open(TSLexer *lexer, const bool *valid_symbols) {
+    lexer->advance(lexer, false);
+    lexer->mark_end(lexer);
+    while (is_c_space(lexer->lookahead)) lexer->advance(lexer, false);
+    if (!preproc_word(lexer->lookahead, false)) return false;
+    int32_t before = 0, last = 0;
+    for (; preproc_word(lexer->lookahead, true); lexer->advance(lexer, false)) {
+        before = last;
+        last = lexer->lookahead;
+    }
+    if (before != '_' || last != 't') return false;
+    while (is_c_space(lexer->lookahead)) lexer->advance(lexer, false);
+    if (lexer->lookahead != ')') return false;
+    do {
+        lexer->advance(lexer, false);
+    } while (is_c_space(lexer->lookahead));
+    int32_t operator = lexer->lookahead;
+    if (operator == '(' && !valid_symbols[TYPE_NAME_OPERAND_OPEN]) {
+        lexer->result_symbol = TYPE_NAME_CAST_OPEN;
+        return true;
+    }
+    if (operator != '-' && operator != '+' && operator != '*' && operator != '&') return false;
+    lexer->advance(lexer, false);
+    // `->` and `-=` cannot start an operand. `&&`, `++` and `--` can, but follow a value more often.
+    if (lexer->lookahead == '>' || lexer->lookahead == '=' || (lexer->lookahead == operator && operator != '*')) return false;
+    lexer->result_symbol = valid_symbols[TYPE_NAME_OPERAND_OPEN] ? TYPE_NAME_OPERAND_OPEN : TYPE_NAME_CAST_OPEN;
     return true;
 }
 
@@ -595,7 +632,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 77, "update the extras mask and scanner dispatch when changing external tokens");
+    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 79, "update the extras mask and scanner dispatch when changing external tokens");
     return !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !parenthesis_start_valid(valid_symbols) && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TRAILING_ANNOTATION_START] && !valid_symbols[CONDITIONAL_STRING_START] && !valid_symbols[OPERAND_GROUP_START] && !valid_symbols[LONE_OPERATOR] && !valid_symbols[BLOCK_MARKER_START] && !valid_symbols[MEMBER_MACRO_START] && !valid_symbols[MACRO_OBJECT_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] && !valid_symbols[SPECIFIER_ANNOTATION_START] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[CONDITIONAL_BODY_OPEN] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
