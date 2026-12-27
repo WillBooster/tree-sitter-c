@@ -19,8 +19,8 @@ typedef struct {
 typedef struct {
     uint32_t index, words, identifiers;
     bool valid, call, keyword, pointer, adjacent_names;
+    bool list_head, listed, several;
     bool macro_name, declared_name, wrapped, simple_name, grouped_expression, adjacent_groups, operator_seen, ends_in_group;
-    bool started, listed, several, empty_first;
 } WordGroup;
 
 typedef struct {
@@ -28,51 +28,28 @@ typedef struct {
     uint32_t count, capacity;
 } WordGroups;
 
-// `QLIST_HEAD(, Node) nodes;` declares `nodes`, where a call with several arguments is the type.
-typedef enum {
-    LIST_TYPE_NONE,
-    LIST_TYPE_START,     // A declaration can start here.
-    LIST_TYPE_NAME,      // After the name of the macro.
-    LIST_TYPE_CALL,      // After its arguments.
-    LIST_TYPE_DECLARED,  // After the declared name.
-    LIST_TYPE_SIZE,      // In brackets after the declared name.
-} ListTypeState;
-
-typedef struct {
-    ListTypeState state;
-    uint32_t list;
-    bool certain;  // Otherwise the call may head a statement, as in `FOR_EACH(i, n) total[i] = 0;`.
-    bool adjacent;  // Whether a name without brackets follows on the same line.
-} ListTypeCall;
-
 typedef enum { TYPEDEF_NONE, TYPEDEF_SPECIFIERS, TYPEDEF_TYPE, TYPEDEF_NAMED } TypedefState;
 
 typedef struct {
-    uint32_t name, pending, wrapper, wrapped_name, prototype_name, parameters_of, braces, typedef_braces, outer_groups;
-    bool named, word, macro_name, declared_name, after_semicolon, after_string;
+    uint32_t name, pending, list_head, wrapper, wrapped_name, prototype_name, parameters_of, braces, typedef_braces;
+    bool named, word, list_head_name, macro_name, declared_name, after_semicolon, after_string;
     bool typed;  // Whether a type, and possibly `*`, precedes. In braces, only a type keyword is one: `a * b(c);` can be a product.
     TypedefState typedef_state;  // Outside the braces and parentheses of a typedef.
     MacroWordRole role;
     bool opening;
     MacroArgumentWord token;
     MacroLineCursor line;
-    bool directive;
-    ListTypeCall list_type;
 } WordCursor;
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c);
 static void word_group_punctuation(WordGroup *group, int32_t c);
 static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, Annotations *annotations, TSLexer *lexer);
-static void directive_groups(WordGroups *groups, WordCursor *cursor);
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, Annotations *annotations);
 static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name);
 static void typedef_word(WordCursor *cursor, const char *word, unsigned categories);
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named);
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor);
 static bool is_statement_group(const WordGroup *group, const WordCursor *cursor);
-static void list_type_arguments(ListTypeCall *call, const WordGroup *group, bool file_scope);
-static void list_type_word(ListTypeCall *call, unsigned categories, bool declarable);
-static bool list_type_punctuation(ListTypeCall *call, int32_t c);
 static bool is_header_word_group(const WordGroup *group);
 static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor);
 static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry);
@@ -104,10 +81,12 @@ static void classify_closed_group(WordLists *lists, WordCursor *cursor, int32_t 
     cursor->wrapped_name = cursor->prototype_name = 0;
     if (cursor->pending && (identifier || c == '*')) lists->items[cursor->pending - 1].kind = WORD_LIST_TYPE;
     cursor->pending = 0;
+    if (cursor->list_head && (identifier || c == '*' || c == '(')) lists->items[cursor->list_head - 1].kind = WORD_LIST_TYPE;
+    cursor->list_head = 0;
 }
 
 static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, Annotations *annotations, TSLexer *lexer) {
-    WordCursor cursor = {.line.newline = true, .line.phase = MACRO_PHASE_START, .list_type.state = LIST_TYPE_START};
+    WordCursor cursor = {.line.newline = true, .line.phase = MACRO_PHASE_START};
     while (!pragma_eof(lexer)) {
         int32_t c = lexer->lookahead;
         if (word_list_trivia(lexer, &cursor)) {
@@ -118,7 +97,6 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         bool identifier = preproc_word(c, false);
         bool newline = cursor.line.newline;
         bool code = macro_line_token(lines, &cursor.line, c);
-        directive_groups(groups, &cursor);
         classify_closed_group(lists, &cursor, c, identifier);
         annotation_token(annotations, c, newline, code, identifier);
         if (newline && !code) {
@@ -136,13 +114,6 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
     return true;
 }
 
-// Drops the groups that a directive leaves open, as `#define BEGIN(x) f((x)` does.
-static void directive_groups(WordGroups *groups, WordCursor *cursor) {
-    if (!cursor->directive) cursor->outer_groups = groups->count;
-    else if (!cursor->line.directive && groups->count > cursor->outer_groups) groups->count = cursor->outer_groups;
-    cursor->directive = cursor->line.directive;
-}
-
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c) {
     WordGroup *group = groups->count ? &groups->items[groups->count - 1] : NULL;
     // `extern "C" {` opens no block.
@@ -152,13 +123,13 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
         if (c == '}') cursor->typedef_state = TYPEDEF_TYPE;
         if (c == ';') cursor->typedef_state = TYPEDEF_NONE;
     }
-    if (!group && !cursor->line.directive && list_type_punctuation(&cursor->list_type, c)) lists->items[cursor->list_type.list].kind = WORD_LIST_TYPE;
     if (c == '(') {
         TSLexerPosition open;
         lexer->get_position(lexer, &open);
         bool called = group ? cursor->word : cursor->named;
         if (!open_word_group(lists, groups, cursor->name, open.bytes, called)) return false;
         groups->items[groups->count - 1].grouped_expression = cursor->named;
+        groups->items[groups->count - 1].list_head = cursor->list_head_name;
         groups->items[groups->count - 1].macro_name = cursor->macro_name;
         groups->items[groups->count - 1].declared_name = cursor->declared_name;
     } else if (c == ')' && group) {
@@ -167,7 +138,7 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
         word_group_punctuation(group, c);
     }
     cursor->typed = c == '*' && (cursor->typed || (cursor->named && !cursor->braces));
-    cursor->macro_name = cursor->declared_name = cursor->named = cursor->word = false;
+    cursor->list_head_name = cursor->macro_name = cursor->declared_name = cursor->named = cursor->word = false;
     if (c == '/') return true;
     if (function_macro_argument_token(lexer, &cursor->token, NULL) == MACRO_ARGUMENT_PLAIN) {
         advance_macro_argument_word(&cursor->token, c);
@@ -177,16 +148,21 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
 }
 
 static void word_group_punctuation(WordGroup *group, int32_t c) {
-    group->listed &= c == ',' || c == '*';
-    group->empty_first |= c == ',' && !group->started && !group->several;
-    group->several |= c == ',';
     group->simple_name = false;
     group->grouped_expression &= group->ends_in_group && c > 0 && c < 128 && strchr("+-*&=", (int)c);
     group->ends_in_group = false;
     group->operator_seen = true;
+    group->listed &= c == ',' || c == '*';
+    group->several |= c == ',';
     if (c == ',') group->call = group->keyword = group->adjacent_names = group->pointer = false;
     if (c == '*') group->pointer = true;
     else group->valid = false;
+}
+
+// `QLIST_HEAD(, Node) nodes;` declares `nodes`: macros of this name, as in BSD's sys/queue.h and sys/tree.h, are types.
+static bool list_head_name(const char *word) {
+    size_t length = strlen(word);
+    return length > 5 && !strcmp(word + length - 5, "_HEAD");
 }
 
 static bool macro_case_name(const char *word) {
@@ -247,13 +223,10 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
         for (unsigned i = 0; i < spelling.length; i++) advance_macro_argument_word(&cursor->token, word[i]);
     }
     bool previous_name = cursor->named;
+    cursor->list_head_name = spelling.ascii && list_head_name(word);
     cursor->macro_name = (previous_name || cursor->typed) && spelling.ascii && macro_case_name(word);
     cursor->declared_name = !cursor->macro_name && (cursor->typed || (previous_name && !cursor->braces));
-    if (!cursor->line.directive && !groups->count) {
-        typedef_word(cursor, ascii, categories);
-        bool typedef_name = cursor->typedef_state && cursor->braces == cursor->typedef_braces;
-        list_type_word(&cursor->list_type, categories, typedef_name || (!macro_case_name(ascii) && !marker_annotation(ascii)));
-    }
+    if (!cursor->line.directive && !groups->count) typedef_word(cursor, ascii, categories);
     cursor->typed = categories & WORD_TYPE;
     cursor->word = true;
     cursor->named = !(categories & WORD_KEYWORD);
@@ -282,7 +255,6 @@ static void typedef_word(WordCursor *cursor, const char *word, unsigned categori
 }
 
 static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name) {
-    group->started = true;
     group->grouped_expression = false;
     // Annotations that open a group belong to a declarator, as in `BOOL (FAR WINAPI *f)(int)`.
     if (!group->words && named && (marker_annotation(word) || !strncmp(word, "__", 2))) return;
@@ -318,8 +290,8 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
         if (group->declared_name) cursor->prototype_name = group->index + 1;
     }
     if (group->wrapped && !group->words && !group->operator_seen) cursor->wrapper = group->index + 1;
+    if (group->list_head && group->listed && group->several) cursor->list_head = group->index + 1;
     WordList *entry = &lists->items[group->index];
-    if (!groups->count && !cursor->line.directive) list_type_arguments(&cursor->list_type, group, !cursor->braces);
     if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, entry);
     if (!groups->count && is_statement_group(group, cursor)) {
         entry->kind = WORD_LIST_STATEMENTS;
@@ -330,44 +302,6 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
         return group->index + 1;
     }
     return 0;
-}
-
-static void list_type_arguments(ListTypeCall *call, const WordGroup *group, bool file_scope) {
-    if (call->state == LIST_TYPE_SIZE) return;
-    bool list = call->state == LIST_TYPE_NAME && group->listed && group->several && group->started;
-    call->state = list ? LIST_TYPE_CALL : LIST_TYPE_NONE;
-    call->list = group->index;
-    call->certain |= file_scope || group->empty_first;
-    call->adjacent = true;
-}
-
-static void list_type_word(ListTypeCall *call, unsigned categories, bool declarable) {
-    if (call->state == LIST_TYPE_SIZE) return;
-    bool prefix = categories & WORD_OBJECT_PREFIX && !(categories & WORD_TYPE);
-    // A storage class also starts a declaration below a macro call without `;`.
-    if (prefix && (call->state == LIST_TYPE_START || !(categories & WORD_TYPE_QUALIFIER))) {
-        *call = (ListTypeCall){.state = LIST_TYPE_START, .list = call->list, .certain = true};
-        return;
-    }
-    if (categories & WORD_KEYWORD) call->state = LIST_TYPE_NONE;
-    else if (call->state == LIST_TYPE_START) call->state = LIST_TYPE_NAME;
-    else if (call->state != LIST_TYPE_CALL) call->state = LIST_TYPE_NONE;
-    else if (declarable) call->state = LIST_TYPE_DECLARED;
-    // The call can be an item of its own, as `RB_GENERATE(a, b)` above `RB_HEAD(c, d) e;`.
-    else call->state = call->certain ? LIST_TYPE_NAME : LIST_TYPE_NONE;
-}
-
-// Returns whether the token shows that the call is a type.
-static bool list_type_punctuation(ListTypeCall *call, int32_t c) {
-    bool declared = call->state == LIST_TYPE_DECLARED && (c == ';' || c == ',' || ((call->certain || call->adjacent) && c == '='));
-    if (c == ';' || c == '{' || c == '}') *call = (ListTypeCall){.state = LIST_TYPE_START, .list = call->list};
-    else if (call->state == LIST_TYPE_SIZE) call->state = c == ']' ? LIST_TYPE_DECLARED : LIST_TYPE_SIZE;
-    else if (c == '[' && call->state == LIST_TYPE_DECLARED) {
-        call->state = LIST_TYPE_SIZE;
-        call->adjacent = false;
-    }
-    else if (!(c == '(' && call->state == LIST_TYPE_NAME) && !(c == '*' && call->state == LIST_TYPE_CALL)) call->state = LIST_TYPE_NONE;
-    return declared;
 }
 
 static bool is_statement_group(const WordGroup *group, const WordCursor *cursor) {
@@ -395,10 +329,7 @@ static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor) {
     int32_t c = lexer->lookahead;
     if (pragma_space(c)) {
         lexer->advance(lexer, false);
-        if (directive_newline(c)) {
-            cursor->pending = 0;
-            if (cursor->list_type.state == LIST_TYPE_CALL) cursor->list_type.adjacent = false;
-        }
+        if (directive_newline(c)) cursor->pending = 0;
         macro_line_space(&cursor->line, c);
         return true;
     }

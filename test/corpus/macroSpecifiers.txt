@@ -2575,32 +2575,20 @@ void reset(void) {
 Macro types with several arguments
 ================================================================================
 
-typedef RING_HEAD(, Entry) EntryRing;
+typedef RING_HEAD(, Entry) ENTRY_RING;
 static RING_HEAD(, Entry) entries = RING_HEAD_INITIALIZER(entries);
-RING_HEAD(entry_ring, Entry) rings[4];
-
-typedef RING_HEAD(entry_queue, Entry)
-    ENTRY_QUEUE;
-
-#define RING_BEGIN(x) begin((x)
-RING_HEAD(entry_list, Entry) entry_lists;
-
-DEFINE_LOCAL(int, depth)
-typedef RING_HEAD(depth_ring, Entry) DepthRing;
-
-RING_GENERATE(entry_list, Entry)
-RING_HEAD(entry_heap, Entry) entry_heap;
+RING_GENERATE(entry_heap, Entry)
+RING_HEAD(entry_heap, Entry)
+    heaps[4];
 
 struct cache {
   RING_HEAD(, struct entry) buckets[BUCKET_COUNT];
-  RING_HEAD(idle_ring, struct entry)
-    idle, *current;
-  RING_HEAD(old_ring, struct entry) *old, slots[SLOTS(4)][2];
+  RING_HEAD(idle_ring, struct entry) idle, *current;
+  RING_HEAD(old_ring, struct entry) (*old);
 };
 
 void drain(void) {
-  RING_HEAD(, Entry) pending;
-  RING_HEAD(done_ring, Entry) done = RING_HEAD_INITIALIZER(done), *last = &done;
+  RING_HEAD(done_ring, Entry) done = RING_HEAD_INITIALIZER(done);
   RING_EACH(entry, entries)
     counts[entry] = 0;
 }
@@ -2626,6 +2614,11 @@ void drain(void) {
         function: (identifier)
         arguments: (argument_list
           (identifier)))))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)
+      (identifier)))
   (declaration
     type: (macro_type_specifier
       name: (identifier)
@@ -2635,49 +2628,6 @@ void drain(void) {
     declarator: (array_declarator
       declarator: (identifier)
       size: (number_literal)))
-  (type_definition
-    type: (macro_type_specifier
-      name: (identifier)
-      arguments: (argument_list
-        (identifier)
-        (identifier)))
-    declarator: (type_identifier))
-  (preproc_function_def
-    name: (identifier)
-    parameters: (preproc_params
-      (identifier))
-    value: (preproc_arg))
-  (declaration
-    type: (macro_type_specifier
-      name: (identifier)
-      arguments: (argument_list
-        (identifier)
-        (identifier)))
-    declarator: (identifier))
-  (header_macro_invocation
-    name: (identifier)
-    arguments: (argument_list
-      (identifier)
-      (identifier)))
-  (type_definition
-    type: (macro_type_specifier
-      name: (identifier)
-      arguments: (argument_list
-        (identifier)
-        (identifier)))
-    declarator: (type_identifier))
-  (header_macro_invocation
-    name: (identifier)
-    arguments: (argument_list
-      (identifier)
-      (identifier)))
-  (declaration
-    type: (macro_type_specifier
-      name: (identifier)
-      arguments: (argument_list
-        (identifier)
-        (identifier)))
-    declarator: (identifier))
   (struct_specifier
     name: (type_identifier)
     body: (field_declaration_list
@@ -2707,16 +2657,9 @@ void drain(void) {
             (identifier)
             (identifier)
             (identifier)))
-        declarator: (pointer_declarator
-          declarator: (field_identifier))
-        declarator: (array_declarator
-          declarator: (array_declarator
-            declarator: (field_identifier)
-            size: (call_expression
-              function: (identifier)
-              arguments: (argument_list
-                (number_literal))))
-          size: (number_literal)))))
+        declarator: (parenthesized_declarator
+          declarator: (pointer_declarator
+            declarator: (field_identifier))))))
   (function_definition
     type: (primitive_type)
     declarator: (function_declarator
@@ -2729,12 +2672,6 @@ void drain(void) {
         type: (macro_type_specifier
           name: (identifier)
           arguments: (argument_list
-            (identifier)))
-        declarator: (identifier))
-      (declaration
-        type: (macro_type_specifier
-          name: (identifier)
-          arguments: (argument_list
             (identifier)
             (identifier)))
         declarator: (init_declarator
@@ -2742,12 +2679,7 @@ void drain(void) {
           value: (call_expression
             function: (identifier)
             arguments: (argument_list
-              (identifier))))
-        declarator: (init_declarator
-          declarator: (pointer_declarator
-            declarator: (identifier))
-          value: (pointer_expression
-            argument: (identifier))))
+              (identifier)))))
       (macro_block_statement
         macro: (call_expression
           function: (identifier)
