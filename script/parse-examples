@@ -106,7 +106,27 @@ clone postgres https://github.com/postgres/postgres 53f0278cba36102a3a1d05d7fbfb
 pids+=($!)
 clone curl https://github.com/curl/curl c345611dc9d7425fbb3d8e3a3e374d798b2ec53a & # curl
 pids+=($!)
-clone curl-multi https://github.com/curl/curl 83bedbd730d62b83744cc26fa0433d3f6e2e4cd6 '/lib/multi.c' & # curl
+clone vmrp https://github.com/vmrp/vmrp ffe01e9fc203a830ad55b6b9636500e0fdc971b4 '/bridge.c' & # GPL-3.0
+pids+=($!)
+clone pike-legacy https://github.com/johan/pike 2e918a2dc309f712677b774f10bf82269b5b2e50 '/src/interpret_functions.h' & # GPL-2.0, LGPL-2.1, MPL-1.1
+pids+=($!)
+clone yottadb https://github.com/YottaDB/YDB 07ea681a2e53c0745a02ab25e12a85f297d40c0f '/sr_port/t_write_map.c' '/sr_port/util_base_ch.c' & # AGPL-3.0
+pids+=($!)
+clone ghc https://github.com/ghc/ghc 92ba17a1366602b33a79f9eeee27cf77848905ec '/rts/RtsFlags.c' & # BSD-3-Clause
+pids+=($!)
+clone espresso https://github.com/RudolfWeeber/espresso-virtual-sites 38f595be22b9111e0645388c73129efcc7630b7d '/polymer.c' & # GPL-3.0
+pids+=($!)
+clone portpipeline https://github.com/GeneralAtrox/PortPipeline e5624acf9e4aeee22c30ac47bb412052001a7211 '/port/base/live_agent_tap.c' & # MIT
+pids+=($!)
+clone pike https://github.com/pikelang/Pike 9a967ba3c99d59e37095b3b9897a64f824b931c1 '/src/interpret_functions.h' & # GPL-2.0, LGPL-2.1, MPL-1.1
+pids+=($!)
+clone silverfir https://github.com/mbbill/Silverfir 0542a05e2d447f634c7589750d350433670edfc9 '/src/interpreter/in_place_dt.c' & # Apache-2.0
+pids+=($!)
+clone konoha3 https://github.com/konoha-project/konoha3 93e091e6f0970b0e58b6cbd61026999e434e95cb '/src/parser/import/syntax.h' & # BSD-2-Clause
+pids+=($!)
+clone libfyaml https://github.com/anujdeshpande/libfyaml-zephyr-module fac81df3b27bd1a46d5a30a7003a5257b28dd781 '/src/reflection/fy-reflection.c' & # MIT
+pids+=($!)
+clone curl-multi https://github.com/curl/curl 83bedbd730d62b83744cc26fa0433d3f6e2e4cd6 '/lib/multi.c' '/tests/libtest/lib1912.c' & # curl
 pids+=($!)
 clone gst-plugins-bad https://github.com/GStreamer/gst-plugins-bad ca8068c6d793d7aaa6f2e2cc6324fdedfe2f33fa '/ext/webrtc/gstwebrtcice.c' & # LGPL-2.0-or-later
 pids+=($!)

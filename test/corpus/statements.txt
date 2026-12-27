@@ -2024,3 +2024,281 @@ void check() {
               (call_expression
                 function: (identifier)
                 arguments: (argument_list)))))))))
+
+================================================================================
+A macro wraps consecutive conditional statements
+================================================================================
+
+void sync(void) {
+  DO_BOTH(
+    if (ready) { begin(); }
+    if (pending) { finish(); }
+  )
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (if_statement
+              condition: (parenthesized_expression
+                (identifier))
+              consequence: (compound_statement
+                (expression_statement
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list)))))
+            (if_statement
+              condition: (parenthesized_expression
+                (identifier))
+              consequence: (compound_statement
+                (expression_statement
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list)))))))))))
+
+================================================================================
+Keyword arguments alongside a conditional statement argument
+================================================================================
+
+void dispatch(void) {
+  if (tag == TOKEN(if)) { emit(WORD(if, 1)); }
+  APPLY(/* guard */ if (ready) { run(); })
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (if_statement
+        condition: (parenthesized_expression
+          (binary_expression
+            left: (identifier)
+            right: (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)))))
+        consequence: (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (call_expression
+                  function: (identifier)
+                  arguments: (argument_list
+                    (identifier)
+                    (number_literal))))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (comment)
+            (if_statement
+              condition: (parenthesized_expression
+                (identifier))
+              consequence: (compound_statement
+                (expression_statement
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list)))))))))))
+
+================================================================================
+An opcode macro contains a conditional macro and another statement
+================================================================================
+
+OPERATION(read, {
+  DEBUG_ONLY(if (stale) reset(););
+  if (ready) copy();
+});
+
+---
+
+(translation_unit
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (if_statement
+                  condition: (parenthesized_expression
+                    (identifier))
+                  consequence: (expression_statement
+                    (call_expression
+                      function: (identifier)
+                      arguments: (argument_list)))))))
+          (if_statement
+            condition: (parenthesized_expression
+              (identifier))
+            consequence: (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list)))))))))
+
+================================================================================
+A keyword names the handler in the following block
+================================================================================
+
+HANDLE(if, { run(); });
+
+---
+
+(translation_unit
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list))))))))
+
+================================================================================
+File-scope blocks after a parameter list and without a semicolon
+================================================================================
+
+EXPORT(run, (int value), { if (value) start(); });
+TEST(check, { verify(); })
+
+---
+
+(translation_unit
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (argument_list
+          (identifier)
+          (identifier))
+        (preproc_arg)
+        (identifier)
+        (argument_list
+          (identifier))
+        (identifier)
+        (argument_list)
+        (preproc_arg)
+        (preproc_arg))))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)
+      (compound_statement
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list)))))))
+
+================================================================================
+A comma in a conditional argument belongs to the statement
+================================================================================
+
+void clear(void) {
+  GUARDED(if (ok) { x = 0, y = 0; });
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (if_statement
+              condition: (parenthesized_expression
+                (identifier))
+              consequence: (compound_statement
+                (expression_statement
+                  (comma_expression
+                    left: (assignment_expression
+                      left: (identifier)
+                      right: (number_literal))
+                    right: (assignment_expression
+                      left: (identifier)
+                      right: (number_literal))))))))))))
+
+================================================================================
+A conditional followed by an assignment and loop in the same macro argument
+================================================================================
+
+void process(void) {
+  GUARDED(
+    if (empty) { stop(); }
+    n = count;
+    while (n--) { tick(); }
+  )
+  finish();
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (if_statement
+              condition: (parenthesized_expression
+                (identifier))
+              consequence: (compound_statement
+                (expression_statement
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list)))))
+            (expression_statement
+              (assignment_expression
+                left: (identifier)
+                right: (identifier)))
+            (while_statement
+              condition: (parenthesized_expression
+                (update_expression
+                  argument: (identifier)))
+              body: (compound_statement
+                (expression_statement
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list))))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list))))))

@@ -339,7 +339,7 @@ module.exports = Object.assign(
           { open: '_old_style_declarations_start', owner: '_implicit_old_style_body' },
           { open: '_typed_old_style_declarations_start', owner: '_typed_old_style_body' },
           { open: 'for', owner: 'for_statement' },
-          { open: 'if', close: ['if_statement', '_open_if_header'] },
+          { open: 'if', close: ['if_statement', '_open_if_header', '_header_if_keyword'] },
           { open: 'while', owner: 'while_statement' },
           { open: 'switch', owner: 'switch_statement' },
           {
@@ -2986,6 +2986,9 @@ module.exports = Object.assign(
         _header_wrapped_definition: ($) =>
           seq('(', alias($._header_explicit_function_definition, $.function_definition), ')'),
         _header_token_arguments: ($) => prec.dynamic(-4, $._header_token_group),
+        // Shifting 'if' opens a name scope even in a token argument. Close it here, since this
+        // reading never reduces an if_statement and the parser could not merge later calls otherwise.
+        _header_if_keyword: () => 'if',
         _header_token_keyword: () =>
           prec.dynamic(
             20,
@@ -2996,7 +2999,7 @@ module.exports = Object.assign(
               'else',
               'for',
               'goto',
-              'if',
+              sym('_header_if_keyword'),
               'return',
               'switch',
               'while',
@@ -5820,6 +5823,20 @@ module.exports = Object.assign(
         }),
         _call_argument_list: ($) =>
           choice(
+            seq(
+              alias(sym('_statement_arguments_open'), '('),
+              $.if_statement,
+              repeat(
+                choice(
+                  $.if_statement,
+                  $.while_statement,
+                  $.for_statement,
+                  $.do_statement,
+                  alias(sym('_macro_argument_statement'), $.expression_statement)
+                )
+              ),
+              ')'
+            ),
             seq('(', repeat(','), optional(sym('_conditional_call_operands')), ')'),
             seq(
               alias(sym('_statement_arguments_open'), '('),
@@ -7218,6 +7235,7 @@ function commaSep1(rule) {
 function prepareCGrammar(schema) {
   const handled = new Set([
     ...keywordStrings(schema.grammar.rules._header_token_keyword),
+    ...keywordStrings(schema.grammar.rules._header_if_keyword),
     ...primitiveTypeKeywords,
     'sizeof',
     '_Generic',

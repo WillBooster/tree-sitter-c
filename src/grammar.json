@@ -4862,6 +4862,10 @@
         "name": "_header_token_group"
       }
     },
+    "_header_if_keyword": {
+      "type": "STRING",
+      "value": "if"
+    },
     "_header_token_keyword": {
       "type": "PREC_DYNAMIC",
       "value": 20,
@@ -4893,8 +4897,8 @@
             "value": "goto"
           },
           {
-            "type": "STRING",
-            "value": "if"
+            "type": "SYMBOL",
+            "name": "_header_if_keyword"
           },
           {
             "type": "STRING",
@@ -47888,6 +47892,61 @@
           "type": "SEQ",
           "members": [
             {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_statement_arguments_open"
+              },
+              "named": false,
+              "value": "("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "if_statement"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "if_statement"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "while_statement"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "for_statement"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "do_statement"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_macro_argument_statement"
+                    },
+                    "named": true,
+                    "value": "expression_statement"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
               "type": "STRING",
               "value": "("
             },
@@ -56487,7 +56546,8 @@
         "open": "if",
         "close": [
           "if_statement",
-          "_open_if_header"
+          "_open_if_header",
+          "_header_if_keyword"
         ]
       },
       {

@@ -830,6 +830,10 @@
           "named": true
         },
         {
+          "type": "do_statement",
+          "named": true
+        },
+        {
           "type": "escape_sequence",
           "named": true
         },
@@ -846,7 +850,15 @@
           "named": true
         },
         {
+          "type": "for_statement",
+          "named": true
+        },
+        {
           "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "if_statement",
           "named": true
         },
         {
@@ -907,6 +919,10 @@
         },
         {
           "type": "type_descriptor",
+          "named": true
+        },
+        {
+          "type": "while_statement",
           "named": true
         }
       ]

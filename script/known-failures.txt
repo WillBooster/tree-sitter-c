@@ -27,7 +27,9 @@ examples/curl/lib/vtls/openssl.c
 examples/curl/lib/vtls/vtls.c
 examples/curl/lib/vtls/wolfssl.c
 examples/curl/tests/server/util.c
+examples/espresso/polymer.c
 examples/gempak/gempak/source/programs/upc/ldmlog/ulog.c
+examples/ghc/rts/RtsFlags.c
 examples/git/attr.c
 examples/git/builtin/index-pack.c
 examples/git/chdir-notify.c
@@ -49,6 +51,8 @@ examples/git/tempfile.c
 examples/git/trailer.c
 examples/glibc/posix/unistd.h
 examples/jemalloc/src/jemalloc.c
+examples/konoha3/src/parser/import/syntax.h
+examples/libfyaml/src/reflection/fy-reflection.c
 examples/libuv/include/uv.h
 examples/libuv/src/threadpool.c
 examples/libuv/src/unix/async.c
@@ -152,6 +156,7 @@ examples/nginx/src/http/modules/perl/ngx_http_perl_module.c
 examples/nginx/src/http/ngx_http_upstream_round_robin.c
 examples/nginx/src/os/win32/ngx_service.c
 examples/openbsd/gnu/usr.bin/binutils/bfd/coff-i386.c
+examples/portpipeline/port/base/live_agent_tap.c
 examples/postgres/src/include/lib/radixtree.h
 examples/reactos/base/services/nfsd/lookup.c
 examples/reactos/base/services/nfsd/name_cache.c
@@ -160,6 +165,7 @@ examples/reactos/base/services/nfsd/pnfs_io.c
 examples/reactos/base/services/nfsd/util.h
 examples/ruby/gc/default/default.c
 examples/ruby/strftime.c
+examples/silverfir/src/interpreter/in_place_dt.c
 examples/valkey/src/allocator_defrag.c
 examples/valkey/src/config.c
 examples/valkey/src/valkey-benchmark.c
@@ -176,6 +182,7 @@ examples/windows-driver-samples/serial/serenum/pnp.c
 examples/windows-driver-samples/usb/usbview/codeanalysis.h
 examples/windows-driver-samples/usb/usbview/uvcview.c
 examples/windows-driver-samples/usb/usbview/vndrlist.h
+examples/yottadb/sr_port/util_base_ch.c
 examples/zephyr/drivers/gpio/gpio_nrfx.c
 examples/zephyr/drivers/gpio/gpio_pca_series.c
 examples/zephyr/drivers/gpio/gpio_renesas_rz.c

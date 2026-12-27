@@ -183,6 +183,7 @@ export type GrammarRuleName =
   | '_header_following_keyword_arguments'
   | '_header_following_piece'
   | '_header_following_raw_call'
+  | '_header_if_keyword'
   | '_header_invocation_successor'
   | '_header_keyword_content'
   | '_header_keyword_evidence'
