@@ -300,6 +300,7 @@ export type GrammarRuleName =
   | '_macro_signature_definition'
   | '_macro_type_name'
   | '_macro_typedef_name'
+  | '_marked_callback_name'
   | '_marked_declaration_specifiers'
   | '_marked_function_body'
   | '_marked_macro_type_specifiers'

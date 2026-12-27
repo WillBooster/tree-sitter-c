@@ -1929,3 +1929,47 @@ void install(void *(read_item)(unsigned), void *(size_t));
               (parameter_list
                 (parameter_declaration
                   (primitive_type))))))))))
+
+================================================================================
+Callback name after a calling convention macro
+================================================================================
+
+void register_io(int (IOENTRY read_byte)(void *), char *(CALLBACK write_byte)(int), int (T data));
+
+---
+
+(translation_unit
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (function_declarator
+            declarator: (parenthesized_declarator
+              (macro_specifier
+                name: (identifier))
+              declarator: (identifier))
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (primitive_type)
+                declarator: (abstract_pointer_declarator)))))
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (pointer_declarator
+            declarator: (function_declarator
+              declarator: (parenthesized_declarator
+                (macro_specifier
+                  name: (identifier))
+                declarator: (identifier))
+              parameters: (parameter_list
+                (parameter_declaration
+                  type: (primitive_type))))))
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (abstract_function_declarator
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (type_identifier)
+                declarator: (identifier)))))))))

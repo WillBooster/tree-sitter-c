@@ -29941,6 +29941,40 @@
         "name": "identifier"
       }
     },
+    "_marked_callback_name": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "macro_specifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_specifier_annotation"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
     "_parameter_function_declarator": {
       "type": "PREC_RIGHT",
       "value": 2,
@@ -29962,6 +29996,15 @@
                   "content": {
                     "type": "SYMBOL",
                     "name": "_parameter_parenthesized_declarator"
+                  },
+                  "named": true,
+                  "value": "parenthesized_declarator"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_marked_callback_name"
                   },
                   "named": true,
                   "value": "parenthesized_declarator"
@@ -54353,6 +54396,16 @@
     [
       "_header_variadic_arguments",
       "_header_keyword_evidence"
+    ],
+    [
+      "_parameter_annotation_type",
+      "_marked_callback_name"
+    ],
+    [
+      "_declaration_modifiers",
+      "_marked_parameter_specifiers",
+      "_marked_parameter_abstract_specifiers",
+      "_marked_callback_name"
     ],
     [
       "_parameter_post_type_marker"

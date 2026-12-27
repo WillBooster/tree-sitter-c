@@ -4130,6 +4130,10 @@
       "required": false,
       "types": [
         {
+          "type": "attribute_specifier",
+          "named": true
+        },
+        {
           "type": "macro_specifier",
           "named": true
         },
