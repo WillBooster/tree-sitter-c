@@ -30088,7 +30088,7 @@
                 "name": "declarator",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_abstract_declarator"
+                  "name": "abstract_parenthesized_declarator"
                 }
               },
               {
@@ -54353,10 +54353,6 @@
     [
       "_header_variadic_arguments",
       "_header_keyword_evidence"
-    ],
-    [
-      "abstract_function_declarator",
-      "parameter_declaration"
     ],
     [
       "_parameter_post_type_marker"

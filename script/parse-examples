@@ -116,7 +116,7 @@ clone git https://github.com/git/git 34f06850c16c7f7ac822b1adc71354f11b0f2ca3 & 
 pids+=($!)
 clone libuv https://github.com/libuv/libuv 2b4b918d3381100854250c89d5159d4206daafb7 & # MIT
 pids+=($!)
-clone jemalloc https://github.com/jemalloc/jemalloc 54eaed1d8b56b1aa528be3bdd1877e59c56fa90c '/src/jemalloc.c' & # BSD-2-Clause
+clone jemalloc https://github.com/jemalloc/jemalloc 54eaed1d8b56b1aa528be3bdd1877e59c56fa90c '/src/jemalloc.c' '/include/jemalloc/internal/jemalloc_internal_inlines_c.h' & # BSD-2-Clause
 pids+=($!)
 clone linux https://github.com/torvalds/linux 5dff0c81e94cd72d52bdfbb6044462c1be10f8d0 \
   '/tools/perf/util/python.c' '/drivers/scsi/ncr53c8xx.c' \

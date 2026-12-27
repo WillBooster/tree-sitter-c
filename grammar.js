@@ -1837,7 +1837,6 @@ module.exports = Object.assign(
         [sym('_header_variadic_arguments'), sym('_header_following_keyword_arguments'), sym('argument_list')],
         [sym('_header_named_parameter'), sym('_explicit_macro_type_argument')],
         [sym('_header_variadic_arguments'), sym('_header_keyword_evidence')],
-        [sym('abstract_function_declarator'), sym('parameter_declaration')],
         [sym('_parameter_post_type_marker')],
         [sym('preproc_if_in_enumerator_directives'), sym('_parameter_if')],
         [sym('_parameter_modifier_group'), sym('parameter_list')],
@@ -4684,7 +4683,7 @@ module.exports = Object.assign(
             1,
             choice(
               seq(
-                field('declarator', $._abstract_declarator),
+                field('declarator', $.abstract_parenthesized_declarator),
                 repeat($._nonconditional_directive),
                 field('parameters', $.parameter_list)
               ),
