@@ -4862,6 +4862,10 @@
         "name": "_header_token_group"
       }
     },
+    "_header_if_keyword": {
+      "type": "STRING",
+      "value": "if"
+    },
     "_header_token_keyword": {
       "type": "PREC_DYNAMIC",
       "value": 20,
@@ -4893,8 +4897,8 @@
             "value": "goto"
           },
           {
-            "type": "STRING",
-            "value": "if"
+            "type": "SYMBOL",
+            "name": "_header_if_keyword"
           },
           {
             "type": "STRING",
@@ -47959,22 +47963,8 @@
                 "type": "SEQ",
                 "members": [
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "expression"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "STRING",
-                          "value": "if"
-                        },
-                        "named": true,
-                        "value": "identifier"
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "expression"
                   },
                   {
                     "type": "STRING",
@@ -47984,25 +47974,16 @@
               }
             },
             {
-              "type": "CHOICE",
-              "members": [
-                {
+              "type": "REPEAT1",
+              "content": {
+                "type": "ALIAS",
+                "content": {
                   "type": "SYMBOL",
-                  "name": "compound_statement"
+                  "name": "_macro_argument_statement"
                 },
-                {
-                  "type": "REPEAT1",
-                  "content": {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_macro_argument_statement"
-                    },
-                    "named": true,
-                    "value": "expression_statement"
-                  }
-                }
-              ]
+                "named": true,
+                "value": "expression_statement"
+              }
             },
             {
               "type": "STRING",
@@ -56535,7 +56516,8 @@
         "open": "if",
         "close": [
           "if_statement",
-          "_open_if_header"
+          "_open_if_header",
+          "_header_if_keyword"
         ]
       },
       {

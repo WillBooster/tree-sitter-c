@@ -106,6 +106,10 @@ clone postgres https://github.com/postgres/postgres 53f0278cba36102a3a1d05d7fbfb
 pids+=($!)
 clone curl https://github.com/curl/curl c345611dc9d7425fbb3d8e3a3e374d798b2ec53a & # curl
 pids+=($!)
+clone vmrp https://github.com/vmrp/vmrp ffe01e9fc203a830ad55b6b9636500e0fdc971b4 '/bridge.c' & # GPL-3.0
+pids+=($!)
+clone pike-legacy https://github.com/johan/pike 2e918a2dc309f712677b774f10bf82269b5b2e50 '/src/interpret_functions.h' & # GPL-2.0, LGPL-2.1, MPL-1.1
+pids+=($!)
 clone pike https://github.com/pikelang/Pike 9a967ba3c99d59e37095b3b9897a64f824b931c1 '/src/interpret_functions.h' & # GPL-2.0, LGPL-2.1, MPL-1.1
 pids+=($!)
 clone silverfir https://github.com/mbbill/Silverfir 0542a05e2d447f634c7589750d350433670edfc9 '/src/interpreter/in_place_dt.c' & # Apache-2.0

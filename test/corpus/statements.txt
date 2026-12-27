@@ -2176,3 +2176,39 @@ HANDLE(if, { run(); });
             (call_expression
               function: (identifier)
               arguments: (argument_list))))))))
+
+================================================================================
+File-scope blocks after a parameter list and without a semicolon
+================================================================================
+
+EXPORT(run, (int value), { if (value) start(); });
+TEST(check, { verify(); })
+
+---
+
+(translation_unit
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (argument_list
+          (identifier)
+          (identifier))
+        (preproc_arg)
+        (identifier)
+        (argument_list
+          (identifier))
+        (identifier)
+        (argument_list)
+        (preproc_arg)
+        (preproc_arg))))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)
+      (compound_statement
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list)))))))
