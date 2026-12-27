@@ -2590,7 +2590,8 @@ typedef RING_HEAD(depth_ring, Entry) DepthRing;
 
 struct cache {
   RING_HEAD(, struct entry) buckets[BUCKET_COUNT];
-  RING_HEAD(idle_ring, struct entry) idle, *current;
+  RING_HEAD(idle_ring, struct entry)
+    idle, *current;
   RING_HEAD(old_ring, struct entry) *old, slots[SLOTS(4)][2];
 };
 

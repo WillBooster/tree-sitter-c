@@ -41,7 +41,6 @@ typedef enum {
 typedef struct {
     ListTypeState state;
     uint32_t list;
-    bool multiline;  // Whether the declared name may stand on a later line.
     bool certain;  // Otherwise the call may head a statement, as in `FOR_EACH(i, n) total[i] = 0;`.
 } ListTypeCall;
 
@@ -336,7 +335,6 @@ static void list_type_arguments(ListTypeCall *call, const WordGroup *group, bool
     bool list = call->state == LIST_TYPE_NAME && group->listed && group->several && group->started;
     call->state = list ? LIST_TYPE_CALL : LIST_TYPE_NONE;
     call->list = group->index;
-    call->multiline = call->certain || group->empty_first;
     call->certain |= file_scope || group->empty_first;
 }
 
@@ -388,11 +386,7 @@ static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor) {
     int32_t c = lexer->lookahead;
     if (pragma_space(c)) {
         lexer->advance(lexer, false);
-        if (directive_newline(c)) {
-            cursor->pending = 0;
-            // A statement can end here, as `INIT(a, b)` above `a = 0;`, unless a specifier such as `static` precedes the call.
-            if (cursor->list_type.state == LIST_TYPE_CALL && !cursor->list_type.multiline) cursor->list_type.state = LIST_TYPE_NONE;
-        }
+        if (directive_newline(c)) cursor->pending = 0;
         macro_line_space(&cursor->line, c);
         return true;
     }
