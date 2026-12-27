@@ -27,7 +27,9 @@ examples/curl/lib/vtls/openssl.c
 examples/curl/lib/vtls/vtls.c
 examples/curl/lib/vtls/wolfssl.c
 examples/curl/tests/server/util.c
+examples/espresso/polymer.c
 examples/gempak/gempak/source/programs/upc/ldmlog/ulog.c
+examples/ghc/rts/RtsFlags.c
 examples/git/attr.c
 examples/git/builtin/index-pack.c
 examples/git/chdir-notify.c

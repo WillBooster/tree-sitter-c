@@ -5823,7 +5823,20 @@ module.exports = Object.assign(
         }),
         _call_argument_list: ($) =>
           choice(
-            seq(alias(sym('_statement_arguments_open'), '('), $.if_statement, repeat($._block_item), ')'),
+            seq(
+              alias(sym('_statement_arguments_open'), '('),
+              $.if_statement,
+              repeat(
+                choice(
+                  $.if_statement,
+                  $.while_statement,
+                  $.for_statement,
+                  $.do_statement,
+                  alias(sym('_macro_argument_statement'), $.expression_statement)
+                )
+              ),
+              ')'
+            ),
             seq('(', repeat(','), optional(sym('_conditional_call_operands')), ')'),
             seq(
               alias(sym('_statement_arguments_open'), '('),

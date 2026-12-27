@@ -818,11 +818,11 @@
           "named": true
         },
         {
-          "type": "attribute_specifier",
+          "type": "character",
           "named": true
         },
         {
-          "type": "character",
+          "type": "compound_statement",
           "named": true
         },
         {
@@ -830,7 +830,7 @@
           "named": true
         },
         {
-          "type": "else_clause",
+          "type": "do_statement",
           "named": true
         },
         {
@@ -842,11 +842,23 @@
           "named": true
         },
         {
+          "type": "expression_statement",
+          "named": true
+        },
+        {
           "type": "field_designator",
           "named": true
         },
         {
+          "type": "for_statement",
+          "named": true
+        },
+        {
           "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "if_statement",
           "named": true
         },
         {
@@ -855,18 +867,6 @@
         },
         {
           "type": "initializer_pair",
-          "named": true
-        },
-        {
-          "type": "linkage_specification",
-          "named": true
-        },
-        {
-          "type": "macro_specifier",
-          "named": true
-        },
-        {
-          "type": "ms_declspec_modifier",
           "named": true
         },
         {
@@ -910,14 +910,6 @@
           "named": true
         },
         {
-          "type": "statement",
-          "named": true
-        },
-        {
-          "type": "storage_class_specifier",
-          "named": true
-        },
-        {
           "type": "string_content",
           "named": true
         },
@@ -926,19 +918,11 @@
           "named": true
         },
         {
-          "type": "type_definition",
-          "named": true
-        },
-        {
           "type": "type_descriptor",
           "named": true
         },
         {
-          "type": "type_qualifier",
-          "named": true
-        },
-        {
-          "type": "type_specifier",
+          "type": "while_statement",
           "named": true
         }
       ]
