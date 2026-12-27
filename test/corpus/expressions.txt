@@ -2230,3 +2230,60 @@ void reset(struct item *item) {
             (identifier))
           arguments: (argument_list
             (identifier)))))))
+
+================================================================================
+Visible values take priority over the type suffix
+================================================================================
+
+typedef int sample_t;
+int scale(int offset_t, int x) {
+  int sample_t = x;
+  return x * (sample_t) + (offset_t) - sizeof(sample_t) * 2;
+}
+int limit = (sample_t)-1;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (type_definition
+    (primitive_type)
+    (type_identifier))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (declaration
+        (primitive_type)
+        (init_declarator
+          (identifier)
+          (identifier)))
+      (return_statement
+        (binary_expression
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (parenthesized_expression
+                (identifier)))
+            (parenthesized_expression
+              (identifier)))
+          (binary_expression
+            (sizeof_expression
+              (parenthesized_expression
+                (identifier)))
+            (number_literal))))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (cast_expression
+        (type_descriptor
+          (type_identifier))
+        (number_literal)))))
