@@ -47,7 +47,7 @@ typedef struct {
 typedef enum { TYPEDEF_NONE, TYPEDEF_SPECIFIERS, TYPEDEF_TYPE, TYPEDEF_NAMED } TypedefState;
 
 typedef struct {
-    uint32_t name, pending, wrapper, wrapped_name, prototype_name, parameters_of, braces, typedef_braces;
+    uint32_t name, pending, wrapper, wrapped_name, prototype_name, parameters_of, braces, typedef_braces, outer_groups;
     bool named, word, macro_name, declared_name, after_semicolon, after_string;
     bool typed;  // Whether a type, and possibly `*`, precedes. In braces, only a type keyword is one: `a * b(c);` can be a product.
     TypedefState typedef_state;  // Outside the braces and parentheses of a typedef.
@@ -55,12 +55,14 @@ typedef struct {
     bool opening;
     MacroArgumentWord token;
     MacroLineCursor line;
+    bool directive;
     ListTypeCall list_type;
 } WordCursor;
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c);
 static void word_group_punctuation(WordGroup *group, int32_t c);
 static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, Annotations *annotations, TSLexer *lexer);
+static void directive_groups(WordGroups *groups, WordCursor *cursor);
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, Annotations *annotations);
 static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name);
 static void typedef_word(WordCursor *cursor, const char *word, unsigned categories);
@@ -115,6 +117,7 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         bool identifier = preproc_word(c, false);
         bool newline = cursor.line.newline;
         bool code = macro_line_token(lines, &cursor.line, c);
+        directive_groups(groups, &cursor);
         classify_closed_group(lists, &cursor, c, identifier);
         annotation_token(annotations, c, newline, code, identifier);
         if (newline && !code) {
@@ -130,6 +133,13 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
     }
     block_marker_token(&annotations->blocks, 0, true, false);
     return true;
+}
+
+// Drops the groups that a directive leaves open, as `#define BEGIN(x) f((x)` does.
+static void directive_groups(WordGroups *groups, WordCursor *cursor) {
+    if (!cursor->directive) cursor->outer_groups = groups->count;
+    else if (!cursor->line.directive && groups->count > cursor->outer_groups) groups->count = cursor->outer_groups;
+    cursor->directive = cursor->line.directive;
 }
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c) {
@@ -329,20 +339,22 @@ static void list_type_arguments(ListTypeCall *call, const WordGroup *group, bool
 }
 
 static void list_type_word(ListTypeCall *call, const char *word, unsigned categories) {
-    if (call->state == LIST_TYPE_START && categories & WORD_OBJECT_PREFIX && !(categories & WORD_TYPE)) {
-        call->certain = true;
+    bool prefix = categories & WORD_OBJECT_PREFIX && !(categories & WORD_TYPE);
+    // A storage class also starts a declaration below a macro call without `;`.
+    if (prefix && (call->state == LIST_TYPE_START || !(categories & WORD_TYPE_QUALIFIER))) {
+        *call = (ListTypeCall){.state = LIST_TYPE_START, .list = call->list, .certain = true};
         return;
     }
     if (categories & WORD_KEYWORD) call->state = LIST_TYPE_NONE;
     else if (call->state == LIST_TYPE_START) call->state = LIST_TYPE_NAME;
-    else call->state = call->state == LIST_TYPE_CALL && !macro_case_name(word) ? LIST_TYPE_DECLARED : LIST_TYPE_NONE;
+    else call->state = call->state == LIST_TYPE_CALL && !macro_case_name(word) && !marker_annotation(word) ? LIST_TYPE_DECLARED : LIST_TYPE_NONE;
 }
 
 // Returns whether the token shows that the call is a type.
 static bool list_type_punctuation(ListTypeCall *call, int32_t c) {
     bool declared = call->state == LIST_TYPE_DECLARED && (c == ';' || c == ',' || (call->certain && (c == '=' || c == '[')));
     if (c == ';' || c == '{' || c == '}') *call = (ListTypeCall){.state = LIST_TYPE_START, .list = call->list};
-    else if (!(c == '(' && call->state == LIST_TYPE_NAME) && !(c == '*' && call->state == LIST_TYPE_CALL && call->certain)) call->state = LIST_TYPE_NONE;
+    else if (!(c == '(' && call->state == LIST_TYPE_NAME) && !(c == '*' && call->state == LIST_TYPE_CALL)) call->state = LIST_TYPE_NONE;
     return declared;
 }
 

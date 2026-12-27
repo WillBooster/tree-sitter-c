@@ -2582,12 +2582,17 @@ RING_HEAD(entry_ring, Entry) rings[4];
 typedef RING_HEAD(entry_queue, Entry)
     EntryQueue;
 
-#define RING_LIMIT (4)
+#define RING_BEGIN(x) begin((x)
 RING_HEAD(entry_list, Entry) entry_lists;
+
+DEFINE_LOCAL(int, depth)
+typedef RING_HEAD(depth_ring, Entry) DepthRing;
+DECLARE_BITMAP(features, FEATURE_COUNT) __read_mostly;
 
 struct cache {
   RING_HEAD(, struct entry) buckets[BUCKET_COUNT];
   RING_HEAD(idle_ring, struct entry) idle, *current;
+  RING_HEAD(old_ring, struct entry) *old;
 };
 
 void drain(void) {
@@ -2633,8 +2638,10 @@ void drain(void) {
         (identifier)
         (identifier)))
     declarator: (type_identifier))
-  (preproc_def
+  (preproc_function_def
     name: (identifier)
+    parameters: (preproc_params
+      (identifier))
     value: (preproc_arg))
   (declaration
     type: (macro_type_specifier
@@ -2643,6 +2650,25 @@ void drain(void) {
         (identifier)
         (identifier)))
     declarator: (identifier))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)
+      (identifier)))
+  (type_definition
+    type: (macro_type_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier)))
+    declarator: (type_identifier))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)
+      (identifier)))
+  (expression_statement
+    (identifier))
   (struct_specifier
     name: (type_identifier)
     body: (field_declaration_list
@@ -2663,6 +2689,15 @@ void drain(void) {
             (identifier)
             (identifier)))
         declarator: (field_identifier)
+        declarator: (pointer_declarator
+          declarator: (field_identifier)))
+      (field_declaration
+        type: (macro_type_specifier
+          name: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (identifier)
+            (identifier)))
         declarator: (pointer_declarator
           declarator: (field_identifier)))))
   (function_definition
