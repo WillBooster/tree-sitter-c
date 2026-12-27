@@ -42,6 +42,7 @@ typedef struct {
     ListTypeState state;
     uint32_t list;
     bool certain;  // Otherwise the call may head a statement, as in `FOR_EACH(i, n) total[i] = 0;`.
+    bool adjacent;  // Whether a name without brackets follows on the same line.
 } ListTypeCall;
 
 typedef enum { TYPEDEF_NONE, TYPEDEF_SPECIFIERS, TYPEDEF_TYPE, TYPEDEF_NAMED } TypedefState;
@@ -337,6 +338,7 @@ static void list_type_arguments(ListTypeCall *call, const WordGroup *group, bool
     call->state = list ? LIST_TYPE_CALL : LIST_TYPE_NONE;
     call->list = group->index;
     call->certain |= file_scope || group->empty_first;
+    call->adjacent = true;
 }
 
 static void list_type_word(ListTypeCall *call, unsigned categories, bool declarable) {
@@ -349,15 +351,21 @@ static void list_type_word(ListTypeCall *call, unsigned categories, bool declara
     }
     if (categories & WORD_KEYWORD) call->state = LIST_TYPE_NONE;
     else if (call->state == LIST_TYPE_START) call->state = LIST_TYPE_NAME;
-    else call->state = call->state == LIST_TYPE_CALL && declarable ? LIST_TYPE_DECLARED : LIST_TYPE_NONE;
+    else if (call->state != LIST_TYPE_CALL) call->state = LIST_TYPE_NONE;
+    else if (declarable) call->state = LIST_TYPE_DECLARED;
+    // The call can be an item of its own, as `RB_GENERATE(a, b)` above `RB_HEAD(c, d) e;`.
+    else call->state = call->certain ? LIST_TYPE_NAME : LIST_TYPE_NONE;
 }
 
 // Returns whether the token shows that the call is a type.
 static bool list_type_punctuation(ListTypeCall *call, int32_t c) {
-    bool declared = call->state == LIST_TYPE_DECLARED && (c == ';' || c == ',' || (call->certain && c == '='));
+    bool declared = call->state == LIST_TYPE_DECLARED && (c == ';' || c == ',' || ((call->certain || call->adjacent) && c == '='));
     if (c == ';' || c == '{' || c == '}') *call = (ListTypeCall){.state = LIST_TYPE_START, .list = call->list};
     else if (call->state == LIST_TYPE_SIZE) call->state = c == ']' ? LIST_TYPE_DECLARED : LIST_TYPE_SIZE;
-    else if (c == '[' && call->state == LIST_TYPE_DECLARED) call->state = LIST_TYPE_SIZE;
+    else if (c == '[' && call->state == LIST_TYPE_DECLARED) {
+        call->state = LIST_TYPE_SIZE;
+        call->adjacent = false;
+    }
     else if (!(c == '(' && call->state == LIST_TYPE_NAME) && !(c == '*' && call->state == LIST_TYPE_CALL)) call->state = LIST_TYPE_NONE;
     return declared;
 }
@@ -387,7 +395,10 @@ static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor) {
     int32_t c = lexer->lookahead;
     if (pragma_space(c)) {
         lexer->advance(lexer, false);
-        if (directive_newline(c)) cursor->pending = 0;
+        if (directive_newline(c)) {
+            cursor->pending = 0;
+            if (cursor->list_type.state == LIST_TYPE_CALL) cursor->list_type.adjacent = false;
+        }
         macro_line_space(&cursor->line, c);
         return true;
     }

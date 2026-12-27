@@ -2588,6 +2588,9 @@ RING_HEAD(entry_list, Entry) entry_lists;
 DEFINE_LOCAL(int, depth)
 typedef RING_HEAD(depth_ring, Entry) DepthRing;
 
+RING_GENERATE(entry_list, Entry)
+RING_HEAD(entry_heap, Entry) entry_heap;
+
 struct cache {
   RING_HEAD(, struct entry) buckets[BUCKET_COUNT];
   RING_HEAD(idle_ring, struct entry)
@@ -2597,6 +2600,7 @@ struct cache {
 
 void drain(void) {
   RING_HEAD(, Entry) pending;
+  RING_HEAD(done_ring, Entry) done = RING_HEAD_INITIALIZER(done), *last = &done;
   RING_EACH(entry, entries)
     counts[entry] = 0;
 }
@@ -2662,6 +2666,18 @@ void drain(void) {
         (identifier)
         (identifier)))
     declarator: (type_identifier))
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)
+      (identifier)))
+  (declaration
+    type: (macro_type_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier)))
+    declarator: (identifier))
   (struct_specifier
     name: (type_identifier)
     body: (field_declaration_list
@@ -2715,6 +2731,23 @@ void drain(void) {
           arguments: (argument_list
             (identifier)))
         declarator: (identifier))
+      (declaration
+        type: (macro_type_specifier
+          name: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (identifier)))
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier))))
+        declarator: (init_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier))
+          value: (pointer_expression
+            argument: (identifier))))
       (macro_block_statement
         macro: (call_expression
           function: (identifier)

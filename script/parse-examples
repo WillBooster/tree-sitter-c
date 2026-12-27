@@ -152,7 +152,7 @@ pids+=($!)
 clone cpython https://github.com/python/cpython c6c060843b7635b5a1f82e0983d803eb0d185b5d '/Modules/readline.c' & # PSF-2.0
 pids+=($!)
 clone openbsd https://github.com/openbsd/src 9ab99c05688d3f94d24cf4e0ea5e2d6c02eceaaf \
-  '/gnu/usr.bin/binutils/bfd/coff-i386.c' & # GPL-2.0-or-later
+  '/gnu/usr.bin/binutils/bfd/coff-i386.c' '/sys/net/pf.c' '/usr.sbin/ripd/kroute.c' & # GPL-2.0-or-later, BSD-2-Clause and ISC
 pids+=($!)
 clone wine https://github.com/wine-mirror/wine 4b6832c74120862389b8a273a68a00efd1fbc288 '/dlls/ntdll/printf.h' & # LGPL-2.1-or-later
 pids+=($!)
