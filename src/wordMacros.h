@@ -18,7 +18,7 @@ typedef struct {
 
 typedef struct {
     uint32_t index, words, identifiers;
-    bool valid, call, keyword, pointer, adjacent_names, starts_if;
+    bool valid, call, keyword, pointer, adjacent_names, starts_if, block_argument, semicolon;
     bool list_head, listed, several;
     bool macro_name, declared_name, wrapped, simple_name, grouped_expression, adjacent_groups, operator_seen, ends_in_group;
 } WordGroup;
@@ -44,7 +44,7 @@ typedef struct {
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c);
 static void record_block_boundary(WordCursor *cursor, int32_t c);
-static void word_group_punctuation(WordGroup *group, int32_t c);
+static void word_group_punctuation(WordGroup *group, const WordCursor *cursor, int32_t c);
 static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, Annotations *annotations, TSLexer *lexer);
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, Annotations *annotations);
 static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name);
@@ -54,7 +54,7 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
 static bool is_statement_group(const WordGroup *group, const WordCursor *cursor, bool nested);
 static bool is_header_word_group(const WordGroup *group);
 static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor, BlockMarkers *blocks);
-static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry);
+static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry, const WordCursor *cursor);
 
 static void collect_word_lists(WordLists *lists, MacroLines *lines, Annotations *annotations, TSLexer *lexer) {
     WordGroups groups = {0};
@@ -127,7 +127,7 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
     } else if (c == ')' && group) {
         cursor->pending = close_word_group(lists, groups, cursor);
     } else if (group) {
-        word_group_punctuation(group, c);
+        word_group_punctuation(group, cursor, c);
     }
     cursor->typed = c == '*' && (cursor->typed || (cursor->named && !cursor->braces));
     cursor->list_head_name = cursor->macro_name = cursor->declared_name = cursor->named = cursor->word = false;
@@ -149,7 +149,10 @@ static void record_block_boundary(WordCursor *cursor, int32_t c) {
     }
 }
 
-static void word_group_punctuation(WordGroup *group, int32_t c) {
+static void word_group_punctuation(WordGroup *group, const WordCursor *cursor, int32_t c) {
+    if (c == '{' && cursor->previous == ',' && cursor->braces == 1) group->block_argument = true;
+    if (!group->call) group->starts_if = false;
+    group->semicolon |= c == ';';
     group->simple_name = false;
     group->grouped_expression &= group->ends_in_group && c > 0 && c < 128 && strchr("+-*&=", (int)c);
     group->ends_in_group = false;
@@ -295,7 +298,7 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
     if (group->wrapped && !group->words && !group->operator_seen) cursor->wrapper = group->index + 1;
     if (group->list_head && group->listed && group->several) cursor->list_head = group->index + 1;
     WordList *entry = &lists->items[group->index];
-    if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, entry);
+    if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, entry, cursor);
     if (is_statement_group(group, cursor, groups->count != 0)) {
         entry->kind = WORD_LIST_STATEMENTS;
     } else if (group->grouped_expression && group->operator_seen && group->adjacent_groups && group->ends_in_group) {
@@ -308,6 +311,7 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
 }
 
 static bool is_statement_group(const WordGroup *group, const WordCursor *cursor, bool nested) {
+    if (!nested && !cursor->braces && group->block_argument && group->semicolon && cursor->previous == '}') return true;
     if (group->starts_if && group->call) return cursor->previous == '}' || cursor->previous == ';';
     if (nested || !cursor->braces || cursor->previous != ';' || cursor->line.group != MACRO_PHASE_CALL) return false;
     return group->call && !group->keyword && !group->adjacent_names && !group->pointer;
@@ -319,7 +323,11 @@ static bool is_header_word_group(const WordGroup *group) {
     return !group->pointer || group->adjacent_names;
 }
 
-static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry) {
+static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry, const WordCursor *cursor) {
+    // A nested macro can take incomplete statements as raw tokens. Keep the header token
+    // reading available for its enclosing call unless the inner argument is a complete block or statement.
+    if (cursor->previous != '}' && (child->semicolon || child->starts_if) && !is_statement_group(child, cursor, true))
+        parent->block_argument = false;
     if (!child->simple_name || child->words != 1 || child->identifiers != 1) {
         parent->grouped_expression = false;
         return;

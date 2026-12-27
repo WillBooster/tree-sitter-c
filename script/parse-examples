@@ -108,6 +108,8 @@ clone curl https://github.com/curl/curl c345611dc9d7425fbb3d8e3a3e374d798b2ec53a
 pids+=($!)
 clone pike https://github.com/pikelang/Pike 9a967ba3c99d59e37095b3b9897a64f824b931c1 '/src/interpret_functions.h' & # GPL-2.0, LGPL-2.1, MPL-1.1
 pids+=($!)
+clone silverfir https://github.com/mbbill/Silverfir 0542a05e2d447f634c7589750d350433670edfc9 '/src/interpreter/in_place_dt.c' & # Apache-2.0
+pids+=($!)
 clone konoha3 https://github.com/konoha-project/konoha3 93e091e6f0970b0e58b6cbd61026999e434e95cb '/src/parser/import/syntax.h' & # BSD-2-Clause
 pids+=($!)
 clone libfyaml https://github.com/anujdeshpande/libfyaml-zephyr-module fac81df3b27bd1a46d5a30a7003a5257b28dd781 '/src/reflection/fy-reflection.c' & # MIT

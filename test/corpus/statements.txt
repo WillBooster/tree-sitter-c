@@ -2156,3 +2156,23 @@ OPERATION(read, {
               (call_expression
                 function: (identifier)
                 arguments: (argument_list)))))))))
+
+================================================================================
+A keyword names the handler in the following block
+================================================================================
+
+HANDLE(if, { run(); });
+
+---
+
+(translation_unit
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list))))))))

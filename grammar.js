@@ -5822,8 +5822,8 @@ module.exports = Object.assign(
             seq('(', repeat(','), optional(sym('_conditional_call_operands')), ')'),
             seq(
               alias(sym('_statement_arguments_open'), '('),
-              repeat(seq($.expression, ',')),
-              repeat1(alias(sym('_macro_argument_statement'), $.expression_statement)),
+              repeat(seq(choice($.expression, alias('if', $.identifier)), ',')),
+              choice($.compound_statement, repeat1(alias(sym('_macro_argument_statement'), $.expression_statement))),
               ')'
             )
           ),
