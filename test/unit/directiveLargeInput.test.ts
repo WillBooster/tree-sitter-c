@@ -1,8 +1,7 @@
 import { Language, Parser } from '@willbooster/web-tree-sitter';
 import { beforeAll, expect, test } from 'vitest';
 
-// Initially 512 KiB, the runtime's default, and growable to 2 GiB.
-const memory = new WebAssembly.Memory({ initial: 8, maximum: 32_768 });
+const memory = new WebAssembly.Memory({ initial: 8, maximum: 256 });
 let language: Language;
 
 beforeAll(async () => {
@@ -12,7 +11,7 @@ beforeAll(async () => {
 
 test('validates directives in a large full parse without copying the input', { timeout: 120_000 }, () => {
   const prefix = '#define VALUE 1\nint value = VALUE;\n/*';
-  const bodyLength = 300_000_000;
+  const bodyLength = 48 << 20;
   const chunk = '*'.repeat(1 << 20);
   const suffix = '/\n';
   const length = prefix.length + bodyLength + suffix.length;

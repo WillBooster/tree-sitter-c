@@ -4,8 +4,15 @@
 #include "pragma.h"
 #include <stdlib.h>
 
-typedef struct { void *children[256]; } MacroProofNode;
-typedef struct { uint32_t values[256]; } MacroProofPage;
+enum {
+    MACRO_PROOF_BITS = 6,
+    MACRO_PROOF_SLOTS = 1 << MACRO_PROOF_BITS,
+    MACRO_PROOF_MASK = MACRO_PROOF_SLOTS - 1,
+    MACRO_PROOF_LEVELS = (sizeof(uint32_t) * 8 - 1) / MACRO_PROOF_BITS,
+};
+
+typedef struct { void *children[MACRO_PROOF_SLOTS]; } MacroProofNode;
+typedef struct { uint32_t values[MACRO_PROOF_SLOTS]; } MacroProofPage;
 typedef struct { uint32_t byte; uint8_t state; } MacroProofKey;
 typedef struct {
     MacroProofNode *root;
@@ -41,7 +48,7 @@ static unsigned macro_proof_step(MacroProofMemo *memo, TSLexer *lexer, uint8_t s
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
     MacroProofPage *page = macro_proof_page(memo, position.bytes, false);
-    unsigned result = page ? (page->values[position.bytes & 255] >> (2 * state)) & 3 : 0;
+    unsigned result = page ? (page->values[position.bytes & MACRO_PROOF_MASK] >> (2 * state)) & 3 : 0;
     if (!result) macro_proof_append(memo, (MacroProofKey){position.bytes, state});
     return result;
 }
@@ -53,7 +60,7 @@ static void macro_proof_finish(MacroProofMemo *memo, bool accepted) {
         MacroProofPage *page = macro_proof_page(memo, key.byte, true);
         if (!page) continue;
         unsigned shift = 2 * key.state;
-        uint32_t *value = &page->values[key.byte & 255];
+        uint32_t *value = &page->values[key.byte & MACRO_PROOF_MASK];
         *value = (*value & ~(3u << shift)) | ((accepted ? 2u : 1u) << shift);
     }
 }
@@ -61,7 +68,7 @@ static void macro_proof_finish(MacroProofMemo *memo, bool accepted) {
 static inline void macro_proof_destroy(MacroProofMemo *memo) {
     if (!memo) return;
     if (memo->root) {
-        macro_proof_free_node(memo->root, 3);
+        macro_proof_free_node(memo->root, MACRO_PROOF_LEVELS);
         free(memo->root);
     }
     free(memo->trace);
@@ -71,8 +78,8 @@ static MacroProofPage *macro_proof_page(MacroProofMemo *memo, uint32_t byte, boo
     if (!memo->root && create) memo->root = calloc(1, sizeof(*memo->root));
     MacroProofNode *node = memo->root;
     if (!node) return NULL;
-    for (unsigned level = 3; level > 0; level--) {
-        unsigned index = (byte >> (8 * level)) & 255;
+    for (unsigned level = MACRO_PROOF_LEVELS; level > 0; level--) {
+        unsigned index = (byte >> (MACRO_PROOF_BITS * level)) & MACRO_PROOF_MASK;
         if (!node->children[index] && create) {
             node->children[index] = calloc(1, level == 1 ? sizeof(MacroProofPage) : sizeof(MacroProofNode));
         }
@@ -96,7 +103,7 @@ static void macro_proof_append(MacroProofMemo *memo, MacroProofKey key) {
 }
 
 static void macro_proof_free_node(MacroProofNode *node, unsigned level) {
-    for (unsigned i = 0; i < 256; i++) {
+    for (unsigned i = 0; i < MACRO_PROOF_SLOTS; i++) {
         if (!node->children[i]) continue;
         if (level > 1) macro_proof_free_node((MacroProofNode *)node->children[i], level - 1);
         free(node->children[i]);
