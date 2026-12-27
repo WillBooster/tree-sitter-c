@@ -2248,3 +2248,57 @@ void clear(void) {
                     right: (assignment_expression
                       left: (identifier)
                       right: (number_literal))))))))))))
+
+================================================================================
+A conditional followed by an assignment and loop in the same macro argument
+================================================================================
+
+void process(void) {
+  GUARDED(
+    if (empty) { stop(); }
+    n = count;
+    while (n--) { tick(); }
+  )
+  finish();
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (if_statement
+              condition: (parenthesized_expression
+                (identifier))
+              consequence: (compound_statement
+                (expression_statement
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list)))))
+            (expression_statement
+              (assignment_expression
+                left: (identifier)
+                right: (identifier)))
+            (while_statement
+              condition: (parenthesized_expression
+                (update_expression
+                  argument: (identifier)))
+              body: (compound_statement
+                (expression_statement
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list))))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list))))))

@@ -180,6 +180,7 @@ examples/windows-driver-samples/serial/serenum/pnp.c
 examples/windows-driver-samples/usb/usbview/codeanalysis.h
 examples/windows-driver-samples/usb/usbview/uvcview.c
 examples/windows-driver-samples/usb/usbview/vndrlist.h
+examples/yottadb/sr_port/util_base_ch.c
 examples/zephyr/drivers/gpio/gpio_nrfx.c
 examples/zephyr/drivers/gpio/gpio_pca_series.c
 examples/zephyr/drivers/gpio/gpio_renesas_rz.c

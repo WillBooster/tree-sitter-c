@@ -47901,10 +47901,14 @@
               "value": "("
             },
             {
-              "type": "REPEAT1",
+              "type": "SYMBOL",
+              "name": "if_statement"
+            },
+            {
+              "type": "REPEAT",
               "content": {
                 "type": "SYMBOL",
-                "name": "if_statement"
+                "name": "_block_item"
               }
             },
             {

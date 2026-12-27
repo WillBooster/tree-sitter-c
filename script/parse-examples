@@ -110,6 +110,8 @@ clone vmrp https://github.com/vmrp/vmrp ffe01e9fc203a830ad55b6b9636500e0fdc971b4
 pids+=($!)
 clone pike-legacy https://github.com/johan/pike 2e918a2dc309f712677b774f10bf82269b5b2e50 '/src/interpret_functions.h' & # GPL-2.0, LGPL-2.1, MPL-1.1
 pids+=($!)
+clone yottadb https://github.com/YottaDB/YDB 07ea681a2e53c0745a02ab25e12a85f297d40c0f '/sr_port/t_write_map.c' '/sr_port/util_base_ch.c' & # AGPL-3.0
+pids+=($!)
 clone portpipeline https://github.com/GeneralAtrox/PortPipeline e5624acf9e4aeee22c30ac47bb412052001a7211 '/port/base/live_agent_tap.c' & # MIT
 pids+=($!)
 clone pike https://github.com/pikelang/Pike 9a967ba3c99d59e37095b3b9897a64f824b931c1 '/src/interpret_functions.h' & # GPL-2.0, LGPL-2.1, MPL-1.1
