@@ -20,7 +20,7 @@ typedef struct {
     uint32_t index, words, identifiers;
     bool valid, call, keyword, pointer, adjacent_names;
     bool macro_name, declared_name, wrapped, simple_name, grouped_expression, adjacent_groups, operator_seen, ends_in_group;
-    bool started, listed, several, empty_first;  // Any word yet, only words and commas, a comma, no word before the first comma.
+    bool started, listed, several, empty_first;
 } WordGroup;
 
 typedef struct {
