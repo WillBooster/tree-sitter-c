@@ -22,7 +22,6 @@ examples/curl/lib/vauth/gsasl.c
 examples/curl/lib/vdns/dnscache.c
 examples/curl/lib/vquic/vquic.c
 examples/curl/lib/vtls/apple.c
-examples/curl/lib/vtls/mbedtls.c
 examples/curl/lib/vtls/openssl.c
 examples/curl/lib/vtls/vtls.c
 examples/curl/lib/vtls/wolfssl.c
@@ -49,6 +48,7 @@ examples/git/t/unit-tests/u-ctype.c
 examples/git/tempfile.c
 examples/git/trailer.c
 examples/glibc/posix/unistd.h
+examples/jemalloc/src/jemalloc.c
 examples/libuv/include/uv.h
 examples/libuv/src/threadpool.c
 examples/libuv/src/unix/async.c
@@ -101,9 +101,6 @@ examples/linux/kernel/power/console.c
 examples/linux/kernel/power/energy_model.c
 examples/linux/kernel/power/main.c
 examples/linux/kernel/power/wakelock.c
-examples/linux/kernel/rcu/rcuscale.c
-examples/linux/kernel/rcu/rcutorture.c
-examples/linux/kernel/rcu/refscale.c
 examples/linux/kernel/rcu/srcutiny.c
 examples/linux/kernel/rcu/tiny.c
 examples/linux/kernel/rcu/tree_stall.h
@@ -115,7 +112,6 @@ examples/linux/kernel/stop_machine.c
 examples/linux/kernel/sysctl.c
 examples/linux/kernel/time/test_udelay.c
 examples/linux/kernel/trace/ring_buffer_benchmark.c
-examples/linux/kernel/trace/trace.c
 examples/linux/kernel/trace/trace.h
 examples/linux/kernel/trace/trace_dynevent.c
 examples/linux/kernel/trace/trace_osnoise.c

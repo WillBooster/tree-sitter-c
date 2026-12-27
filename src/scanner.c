@@ -96,7 +96,6 @@ enum TokenType {
     TYPE_NAME_CAST_OPEN,
     TYPE_NAME_OPERAND_OPEN,
     MACRO_OBJECT_START,
-    GUARD_NAME,
     TOKEN_COUNT
 };
 
@@ -127,7 +126,6 @@ static SCANNER_NOINLINE bool scan_c_token_spaced_fast(CScanner *scanner, TSLexer
 static SCANNER_NOINLINE bool scan_c_token_slow(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static EmptyDirectives *scanner_directives(CScanner *scanner);
 static bool in_error_recovery(const bool *valid_symbols);
-static bool scan_guard_name(TSLexer *lexer, EmptyDirectives *state, bool allow_pragma);
 static bool scan_old_style_declarations_start(TSLexer *lexer, EmptyDirectives *state, const bool *valid_symbols);
 static bool scan_old_style_body_semicolon(TSLexer *lexer, EmptyDirectives *state);
 static inline bool any_preproc_body_valid(const bool *valid_symbols);
@@ -263,7 +261,6 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
         if (valid_symbols[WORD_MACRO_CONTEXT] && state && state->ready && !scanner->indexed_words) return initialize_word_lists(scanner, lexer);
         if (valid_symbols[TABLE_ROWS_CONTEXT] && state && state->ready && !scanner->indexed_rows)
             return initialize_table_rows(scanner, lexer);
-        if (valid_symbols[GUARD_NAME]) return scan_guard_name(lexer, state, valid_symbols[PRAGMA_OPERATOR]);
         if (valid_symbols[OLD_STYLE_BODY_SEMICOLON]) return scan_old_style_body_semicolon(lexer, state);
         if (valid_symbols[OLD_STYLE_DECLARATIONS_START] || valid_symbols[TYPED_OLD_STYLE_DECLARATIONS_START])
             return scan_old_style_declarations_start(lexer, state, valid_symbols);
@@ -277,26 +274,6 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
         if (!can_start_spaced_c_token((uint32_t)look, scanner, valid_symbols)) return false;
     }
     return scan_c_token_slow(scanner, lexer, valid_symbols);
-}
-
-static bool scan_guard_name(TSLexer *lexer, EmptyDirectives *state, bool allow_pragma) {
-    bool consumed_backslash, newline = false;
-    skip_leading_spaces_and_splices(lexer, pragma_space, &newline, &consumed_backslash);
-    if (newline) return false;
-    // Recovery can resume at a branch identifier after the lexer has already skipped the newline.
-    if (state && state->ready && !state->failed) {
-        TSLexerPosition position;
-        lexer->get_position(lexer, &position);
-        uint32_t line = directive_offset_lower_bound(&state->directive_line_ends, position.bytes + 1);
-        if (line >= state->directive_starts.count || position.bytes <= state->directive_starts.items[line]) return false;
-    }
-    char word[sizeof(pragma_word)] = {0};
-    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
-    if (!scan_macro_name_from(lexer, &name, consumed_backslash)) return false;
-    bool pragma = allow_pragma && name.ascii && !strcmp(word, pragma_word) &&
-        scan_pragma_suffix_end_with(lexer, true, &(PragmaTrivia){empty_directives_skip, state});
-    lexer->result_symbol = pragma ? PRAGMA_OPERATOR : GUARD_NAME;
-    return true;
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Pragma and declaration lookahead share the token cursor.
@@ -655,7 +632,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 80, "update the extras mask and scanner dispatch when changing external tokens");
+    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 79, "update the extras mask and scanner dispatch when changing external tokens");
     return !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !parenthesis_start_valid(valid_symbols) && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TRAILING_ANNOTATION_START] && !valid_symbols[CONDITIONAL_STRING_START] && !valid_symbols[OPERAND_GROUP_START] && !valid_symbols[LONE_OPERATOR] && !valid_symbols[BLOCK_MARKER_START] && !valid_symbols[MEMBER_MACRO_START] && !valid_symbols[MACRO_OBJECT_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] && !valid_symbols[SPECIFIER_ANNOTATION_START] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[CONDITIONAL_BODY_OPEN] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }

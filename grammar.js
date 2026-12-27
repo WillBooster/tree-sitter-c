@@ -629,11 +629,9 @@ module.exports = Object.assign(
         [sym('expression_statement'), sym('binary_expression'), sym('initializer_pair')],
         [sym('binary_expression'), sym('initializer_pair')],
         [sym('enumerator'), sym('binary_expression')],
-        [sym('_braced_macro_init_declarator'), sym('binary_expression')],
-        [sym('_guarded_init_declarator'), sym('binary_expression')],
         [sym('binary_expression'), sym('_initializer_element')],
         [sym('_standalone_header_marker'), sym('_table_marker_name'), sym('expression'), sym('macro_specifier')],
-        [sym('init_declarator'), sym('binary_expression')],
+        [sym('_initializer_value'), sym('binary_expression')],
         [sym('comma_expression'), sym('binary_expression')],
         [sym('_guarded_value'), sym('binary_expression')],
         [sym('expression_statement'), sym('binary_expression'), sym('_initializer_element')],
@@ -2412,7 +2410,6 @@ module.exports = Object.assign(
         sym('_type_name_cast_open'),
         sym('_type_name_operand_open'),
         sym('_macro_object_start'),
-        sym('_guard_name'),
       ],
 
       // A merged state accepts the tokens of all its parts, and merging changes which reading wins a tie of the grammar.
@@ -2634,7 +2631,7 @@ module.exports = Object.assign(
         _header_call_or_markers_ifdef: ($) =>
           seq(
             choice(preprocessor('ifdef'), preprocessor('ifndef')),
-            field('name', guardIdentifier()),
+            field('name', $.identifier),
             repeat1($.header_macro_invocation),
             field('alternative', alias($._header_marker_else, sym('preproc_else'))),
             preprocessor('endif')
@@ -4709,7 +4706,7 @@ module.exports = Object.assign(
         abstract_array_declarator: ($) =>
           prec(1, seq(field('declarator', optional($._abstract_declarator)), $._array_bounds)),
 
-        init_declarator: ($) => initDeclaratorRule($, sym('_value_initializer_name')),
+        init_declarator: () => initDeclaratorRule(sym('_value_initializer_name')),
         _value_initializer_name: ($) =>
           field(
             'declarator',
@@ -4722,11 +4719,11 @@ module.exports = Object.assign(
           ),
 
         _guarded_init_declarator: ($) =>
-          initDeclaratorRule($, field('declarator', alias(sym('_guarded_initialized_declarator'), $._declarator))),
+          initDeclaratorRule(field('declarator', alias(sym('_guarded_initialized_declarator'), $._declarator))),
         _guarded_initialized_declarator: ($) => field('declarator', $._declaration_declarator),
 
         _braced_macro_init_declarator: ($) =>
-          initDeclaratorRule($, field('declarator', alias(sym('_braced_macro_declarator'), $._declarator))),
+          initDeclaratorRule(field('declarator', alias(sym('_braced_macro_declarator'), $._declarator))),
 
         _initialized_declarator: ($) =>
           field(
@@ -5031,12 +5028,12 @@ module.exports = Object.assign(
         _parameter_if: ($) =>
           choice(
             seq(preprocessor('if'), $._preproc_expression, alias(token(/\r\n?|\n\r?/), '\n')),
-            seq(choice(preprocessor('ifdef'), preprocessor('ifndef')), guardIdentifier())
+            seq(choice(preprocessor('ifdef'), preprocessor('ifndef')), $.identifier)
           ),
         _parameter_elif: ($) =>
           choice(
             seq(preprocessor('elif'), $._preproc_expression, alias(token(/\r\n?|\n\r?/), '\n')),
-            seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), guardIdentifier())
+            seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), $.identifier)
           ),
         parameter_list: ($) => parameterList($),
         _shared_signature_parameters: ($) => parameterList($),
@@ -5877,6 +5874,7 @@ module.exports = Object.assign(
         // The runtime balances the nodes of a repetition, so a walk over a long list takes linear time.
         _initializer_item: ($) =>
           choice(
+            prec(-1, seq($.identifier, repeat1($.identifier))),
             seq($._initializer_element, ','),
             seq(optional($._initializer_element), $._initializer_directive, optional(','))
           ),
@@ -5894,6 +5892,9 @@ module.exports = Object.assign(
 
         _initializer_branch: ($) => choice(seq(',', optional($._initializer_sequence)), $._initializer_sequence),
 
+        _initializer_value: ($) =>
+          choice($.initializer_list, guardedValue($), ...conditionalForms('initializer_value')),
+        ...preprocIf('_in_initializer_value', () => sym('_initializer_value'), 0, 'required'),
         ...preprocIf('_in_initializer_list', () => sym('_initializer_branch'), 0, false),
 
         initializer_pair: ($) =>
@@ -6550,14 +6551,14 @@ function preprocCall($, directive, argument) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'type_qualifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | 'type_qualifier'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} ifdef
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} ifndef
  */
 function conditionalMacroRule($, ifdef, ifndef) {
   return seq(
     choice(alias(ifdef, '#ifdef'), alias(ifndef, '#ifndef')),
-    field('name', guardIdentifier()),
+    field('name', $.identifier),
     choice($.type_qualifier, sym('_guarded_specifier')),
     preprocessor('endif')
   );
@@ -6779,16 +6780,15 @@ function declarationItems(
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'initializer_list' | 'expression'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declaratorField
  */
-function initDeclaratorRule($, declaratorField) {
+function initDeclaratorRule(declaratorField) {
   return seq(
     declaratorField,
     repeat(declarationDirectiveTail()),
     '=',
     repeat(sym('_declaration_directive')),
-    field('value', choice($.initializer_list, guardedValue($)))
+    field('value', sym('_initializer_value'))
   );
 }
 
@@ -7071,7 +7071,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
     ['preproc_ifdef' + suffix]: () =>
       prec(
         precedence,
-        seq(choice(opener('ifdef'), opener('ifndef')), field('name', guardIdentifier()), sym('_preproc_group' + suffix))
+        seq(choice(opener('ifdef'), opener('ifndef')), field('name', sym('identifier')), sym('_preproc_group' + suffix))
       ),
 
     ['preproc_else' + suffix]: ($) => prec(precedence, seq(preprocessor('else'), items($))),
@@ -7092,7 +7092,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
         precedence,
         seq(
           choice(preprocessor('elifdef'), preprocessor('elifndef')),
-          field('name', guardIdentifier()),
+          field('name', sym('identifier')),
           optional(sym('_preproc_branch' + suffix))
         )
       ),
@@ -7120,15 +7120,11 @@ function linkageGuards(content, kind) {
     ['preproc_ifdef_in_linkage_' + kind]: ($) =>
       seq(
         choice(preprocessor('ifdef'), preprocessor('ifndef')),
-        field('name', guardIdentifier()),
+        field('name', sym('identifier')),
         content($),
         preprocessor('endif')
       ),
   };
-}
-
-function guardIdentifier() {
-  return alias(sym('_guard_name'), sym('identifier'));
 }
 
 /**

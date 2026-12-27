@@ -8,9 +8,10 @@ beforeAll(async () => {
   language = await Language.load('tree-sitter-c.wasm');
 });
 
-test.each(['ifdef', 'ifndef'])('keeps the #%s name when recovering between initializer macros', (directive) => {
+test.each(['ifdef', 'ifndef'])('keeps the #%s name between initializer macros', (directive) => {
   const entries = '  ENTRY\n'.repeat(5);
   const source = `int table[] = {
+  BASE+1,
 ${entries}#${directive} ACTIVE
   ITEM
 #endif
@@ -18,23 +19,33 @@ ${entries}  0
 };
 `;
   withTree(source, (tree) => {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('binary_expression')[0]?.text).toBe('BASE+1');
     const guard = tree.rootNode.descendantsOfType('preproc_ifdef')[0]!;
     expect(guard.childForFieldName('name')?.text).toBe('ACTIVE');
     expect(guard.lastNamedChild?.text).toBe('ITEM');
   });
 });
 
-test.each(['ifdef', 'ifndef', 'elifdef', 'elifndef'])('reads the logical line of #%s', (directive) => {
-  const opener = directive.startsWith('elif') ? '#if 0\n' : '';
+test.each(['ifdef', 'ifndef', 'elifdef', 'elifndef'])('keeps the entire #%s initializer value', (directive) => {
+  const opener = directive.startsWith('elif') ? '#if 0\n0\n' : '';
   for (const gap of ['/* first\nsecond */', '\\\n ', '_Pragma("once") ']) {
-    const source = `${opener}#${directive} ${gap}ACTIVE
-int value;
-#endif
+    const value = `${opener}#${directive} ${gap}ACTIVE
+  PRIMARY
+#else
+  SECONDARY
+#endif`;
+    const source = `int item =
+${value}
+;
 `;
     withTree(source, (tree) => {
       expect(tree.rootNode.hasError, source).toBe(false);
+      const [initializer] = tree.rootNode.descendantsOfType('init_declarator');
+      expect(initializer?.childForFieldName('value')?.text).toBe(value);
       const [guard] = tree.rootNode.descendantsOfType(['preproc_ifdef', 'preproc_elifdef']);
       expect(guard?.childForFieldName('name')?.text).toBe('ACTIVE');
+      expect(guard?.childForFieldName('alternative')?.lastNamedChild?.text).toBe('SECONDARY');
     });
   }
 });
