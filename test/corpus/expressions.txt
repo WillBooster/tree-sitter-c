@@ -2287,3 +2287,33 @@ int limit = (sample_t)-1;
         (type_descriptor
           (type_identifier))
         (number_literal)))))
+
+================================================================================
+A parenthesized condition before a pointer assignment
+================================================================================
+
+void set(int *p) {
+  if (enabled_t) *p = 1;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))))
+    (compound_statement
+      (if_statement
+        (parenthesized_expression
+          (identifier))
+        (expression_statement
+          (assignment_expression
+            (pointer_expression
+              (identifier))
+            (number_literal)))))))

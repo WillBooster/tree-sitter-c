@@ -5365,6 +5365,7 @@ module.exports = Object.assign(
             $.unary_expression,
             $.update_expression,
             $.cast_expression,
+            alias(sym('_visible_value_group'), $.parenthesized_expression),
             $.pointer_expression,
             $.sizeof_expression,
             $.countof_expression,
@@ -5862,17 +5863,16 @@ module.exports = Object.assign(
           choice('static', 'constexpr', 'register', 'thread_local', '_Thread_local', '__thread'),
 
         parenthesized_expression: ($) =>
-          choice(
-            seq(
-              choice('(', alias(sym('_value_group_open'), '(')),
-              choice(
-                $.compound_statement,
-                seq(choice(guardedValue($), $.comma_expression), optional($._empty_directives))
-              ),
-              ')'
+          seq(
+            choice('(', alias(sym('_value_group_open'), '(')),
+            choice(
+              $.compound_statement,
+              seq(choice(guardedValue($), $.comma_expression), optional($._empty_directives))
             ),
-            seq(alias(sym('_type_name_cast_open'), '('), sym('_visible_group_value'), ')')
+            ')'
           ),
+
+        _visible_value_group: () => seq(alias(sym('_type_name_cast_open'), '('), sym('_visible_group_value'), ')'),
         _visible_group_value: ($) => $.identifier,
         _visible_value_operand: () => seq(alias(sym('_type_name_operand_open'), '('), sym('_visible_group_value'), ')'),
 

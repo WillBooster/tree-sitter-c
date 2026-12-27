@@ -526,6 +526,7 @@ export type GrammarRuleName =
   | '_visible_group_value'
   | '_visible_return_name'
   | '_visible_table_call'
+  | '_visible_value_group'
   | '_visible_value_operand'
   | '_word_list_arguments'
   | '_word_list_call'

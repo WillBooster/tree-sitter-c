@@ -138,6 +138,7 @@ examples/linux/mm/shrinker.c
 examples/linux/mm/slab.h
 examples/linux/mm/slub.c
 examples/linux/mm/vmalloc.c
+examples/macos/ipsec/ipsec-tools/racoon/ipsec_doi.c
 examples/mingw-w64/mingw-w64-headers/include/clusapi.h
 examples/mingw-w64/mingw-w64-headers/include/winnt.h
 examples/nginx/src/core/ngx_proxy_protocol.c
