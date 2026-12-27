@@ -217,6 +217,7 @@ module.exports = Object.assign(
         ],
         fileRoleGroups: { callableSuffix: ['objectMacro', 'suffixObjectMacro', 'literalAttribute', 'functionMacro'] },
         guardedUses: [
+          '_visible_group_value',
           '_visible_cast_type',
           '_joined_suffix_callee',
           '_literal_suffix_callee',
@@ -249,6 +250,7 @@ module.exports = Object.assign(
             '_literal_attribute_tail',
           ],
           type: [
+            '_type_name_descriptor',
             '_visible_cast_type',
             '_confirmed_type',
             '_confirmed_parameter_macro_case_type',
@@ -273,6 +275,7 @@ module.exports = Object.assign(
           ],
           terminatedMacro: ['_table_terminated_name', '_terminated_header_macro_name'],
           value: [
+            '_visible_group_value',
             'expression',
             'macro_specifier',
             '_header_macro_name',
@@ -1779,6 +1782,7 @@ module.exports = Object.assign(
         [sym('type_specifier'), sym('_shared_old_style_parameters')],
         [sym('parameter_list'), sym('_shared_old_style_parameters')],
         [sym('_visible_cast_type'), sym('expression')],
+        [sym('_type_name_descriptor'), sym('_visible_group_value')],
         [sym('_grouped_macro_invocation'), sym('macro_type_specifier')],
         [sym('header_macro_invocation'), sym('_header_run_invocation')],
         [sym('_standalone_header_marker'), sym('concatenated_string')],
@@ -5361,6 +5365,7 @@ module.exports = Object.assign(
             $.unary_expression,
             $.update_expression,
             $.cast_expression,
+            alias(sym('_visible_value_group'), $.parenthesized_expression),
             $.pointer_expression,
             $.sizeof_expression,
             $.countof_expression,
@@ -5499,7 +5504,7 @@ module.exports = Object.assign(
                 // C allows no cast here without parentheses: `sizeof (a) - 1` subtracts from the size.
                 choice(
                   field('value', choice(prec.dynamic(3, $.expression), prec.dynamic(-3, $.cast_expression))),
-                  ...typeOperands($)
+                  ...typeOrValueOperands($)
                 )
               )
             )
@@ -5510,7 +5515,7 @@ module.exports = Object.assign(
             PREC.SIZEOF,
             seq(
               '_Countof',
-              choice(field('value', prec.dynamic(3, $.expression)), prec.dynamic(2, choice(...typeOperands($))))
+              choice(field('value', prec.dynamic(3, $.expression)), prec.dynamic(2, choice(...typeOrValueOperands($))))
             )
           ),
 
@@ -5522,7 +5527,7 @@ module.exports = Object.assign(
               seq(
                 choice('__alignof__', '__alignof', '_alignof', 'alignof', '_Alignof'),
                 // Not an unparenthesized operand, since `_Alignof(T)-1` would then contain the cast `(T)-1`.
-                choice(field('value', prec.dynamic(-3, $.parenthesized_expression)), ...typeOperands($))
+                choice(field('value', prec.dynamic(-3, $.parenthesized_expression)), ...typeOrValueOperands($))
               )
             )
           ),
@@ -5866,6 +5871,10 @@ module.exports = Object.assign(
             ),
             ')'
           ),
+
+        _visible_value_group: () => seq(alias(sym('_type_name_cast_open'), '('), sym('_visible_group_value'), ')'),
+        _visible_group_value: ($) => $.identifier,
+        _visible_value_operand: () => seq(alias(sym('_type_name_operand_open'), '('), sym('_visible_group_value'), ')'),
 
         initializer_list: ($) => seq('{', optional($._initializer_sequence), '}'),
 
@@ -6381,11 +6390,12 @@ function trailingAnnotationRule($, annotation) {
 }
 
 /**
- * The forms of a type after `sizeof` and the like.
+ * A type or its shadowing value after `sizeof` and the like.
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'type_descriptor'>} $
  */
-function typeOperands($) {
+function typeOrValueOperands($) {
   return [
+    field('value', alias(sym('_visible_value_operand'), sym('parenthesized_expression'))),
     seq('(', field('type', $.type_descriptor), ')'),
     seq(
       alias(sym('_type_name_operand_open'), '('),

@@ -205,6 +205,12 @@ clone llvm https://github.com/llvm/llvm-project 9b8fbbe26435fbbd14109ad848db29c5
 pids+=($!)
 clone spdk https://github.com/spdk/spdk a359027a7a44e41fac89a08a769bf5f95c8aac6a '/include/spdk/bdev_module.h' & # BSD-3-Clause
 pids+=($!)
+clone ocssw https://github.com/xiaoning-Lv/ocssw_src c83746b8bfad9b78e6f542ef835766e4e60740c9 \
+  '/ocssw_src/oel_hdf4/libosmi/calibrate_l1a_osmi.c' & # NASA-1.3
+pids+=($!)
+clone macos https://github.com/apple-open-source/macos 529ea92241cfa360558bdbfcf2f0df09c1af6c54 \
+  '/ipsec/ipsec-tools/racoon/ipsec_doi.c' & # BSD-3-Clause
+pids+=($!)
 for pid in "${pids[@]}"; do
   wait "$pid"
 done
