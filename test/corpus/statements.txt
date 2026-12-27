@@ -2067,3 +2067,55 @@ void sync(void) {
                   (call_expression
                     function: (identifier)
                     arguments: (argument_list)))))))))))
+
+================================================================================
+Keyword arguments alongside a conditional statement argument
+================================================================================
+
+void dispatch(void) {
+  if (tag == TOKEN(if)) { emit(WORD(if, 1)); }
+  APPLY(/* guard */ if (ready) { run(); })
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (if_statement
+        condition: (parenthesized_expression
+          (binary_expression
+            left: (identifier)
+            right: (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)))))
+        consequence: (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (call_expression
+                  function: (identifier)
+                  arguments: (argument_list
+                    (identifier)
+                    (number_literal))))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (comment)
+            (if_statement
+              condition: (parenthesized_expression
+                (identifier))
+              consequence: (compound_statement
+                (expression_statement
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list)))))))))))

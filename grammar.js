@@ -5818,7 +5818,7 @@ module.exports = Object.assign(
         }),
         _call_argument_list: ($) =>
           choice(
-            seq('(', repeat1($.if_statement), ')'),
+            seq(alias(sym('_statement_arguments_open'), '('), repeat1($.if_statement), ')'),
             seq('(', repeat(','), optional(sym('_conditional_call_operands')), ')'),
             seq(
               alias(sym('_statement_arguments_open'), '('),

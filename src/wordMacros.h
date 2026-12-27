@@ -18,7 +18,7 @@ typedef struct {
 
 typedef struct {
     uint32_t index, words, identifiers;
-    bool valid, call, keyword, pointer, adjacent_names;
+    bool valid, call, keyword, pointer, adjacent_names, starts_if;
     bool list_head, listed, several;
     bool macro_name, declared_name, wrapped, simple_name, grouped_expression, adjacent_groups, operator_seen, ends_in_group;
 } WordGroup;
@@ -32,7 +32,8 @@ typedef enum { TYPEDEF_NONE, TYPEDEF_SPECIFIERS, TYPEDEF_TYPE, TYPEDEF_NAMED } T
 
 typedef struct {
     uint32_t name, pending, list_head, wrapper, wrapped_name, prototype_name, parameters_of, braces, typedef_braces;
-    bool named, word, list_head_name, macro_name, declared_name, after_semicolon, after_string;
+    bool named, word, list_head_name, macro_name, declared_name;
+    int32_t previous;
     bool typed;  // Whether a type, and possibly `*`, precedes. In braces, only a type keyword is one: `a * b(c);` can be a product.
     TypedefState typedef_state;  // Outside the braces and parentheses of a typedef.
     MacroWordRole role;
@@ -42,6 +43,7 @@ typedef struct {
 } WordCursor;
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c);
+static void record_block_boundary(WordCursor *cursor, int32_t c);
 static void word_group_punctuation(WordGroup *group, int32_t c);
 static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, Annotations *annotations, TSLexer *lexer);
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, Annotations *annotations);
@@ -51,7 +53,7 @@ static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name,
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor);
 static bool is_statement_group(const WordGroup *group, const WordCursor *cursor);
 static bool is_header_word_group(const WordGroup *group);
-static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor);
+static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor, BlockMarkers *blocks);
 static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry);
 
 static void collect_word_lists(WordLists *lists, MacroLines *lines, Annotations *annotations, TSLexer *lexer) {
@@ -89,11 +91,7 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
     WordCursor cursor = {.line.newline = true, .line.phase = MACRO_PHASE_START};
     while (!pragma_eof(lexer)) {
         int32_t c = lexer->lookahead;
-        if (word_list_trivia(lexer, &cursor)) {
-            cursor.token = (MacroArgumentWord){0};
-            if (c == '\n') block_marker_newline(&annotations->blocks);
-            continue;
-        }
+        if (word_list_trivia(lexer, &cursor, &annotations->blocks)) continue;
         bool identifier = preproc_word(c, false);
         bool newline = cursor.line.newline;
         bool code = macro_line_token(lines, &cursor.line, c);
@@ -105,10 +103,10 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         }
         if (identifier) word_list_identifier(lexer, &cursor, groups, annotations);
         else if (!word_list_punctuation(lists, groups, &cursor, lexer, c)) return false;
-        cursor.after_semicolon = c == ';';
-        cursor.after_string = c == '"';
-        if (code && identifier) macro_line_word(lines, &cursor.line, lexer, cursor.name, cursor.role, cursor.opening);
-        else if (code) macro_line_punctuation(lines, &cursor.line, lexer, c);
+        cursor.previous = c;
+        if (!code) continue;
+        if (identifier) macro_line_word(lines, &cursor.line, lexer, cursor.name, cursor.role, cursor.opening);
+        else macro_line_punctuation(lines, &cursor.line, lexer, c);
     }
     block_marker_token(&annotations->blocks, 0, true, false);
     return true;
@@ -116,13 +114,7 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c) {
     WordGroup *group = groups->count ? &groups->items[groups->count - 1] : NULL;
-    // `extern "C" {` opens no block.
-    if (c == '{' && !cursor->line.directive && !cursor->after_string) cursor->braces++;
-    if (c == '}' && !cursor->line.directive && cursor->braces) cursor->braces--;
-    if (cursor->typedef_state && cursor->braces == cursor->typedef_braces) {
-        if (c == '}') cursor->typedef_state = TYPEDEF_TYPE;
-        if (c == ';') cursor->typedef_state = TYPEDEF_NONE;
-    }
+    record_block_boundary(cursor, c);
     if (c == '(') {
         TSLexerPosition open;
         lexer->get_position(lexer, &open);
@@ -145,6 +137,16 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
         lexer->advance(lexer, false);
     }
     return true;
+}
+
+static void record_block_boundary(WordCursor *cursor, int32_t c) {
+    // `extern "C" {` opens no block.
+    if (c == '{' && !cursor->line.directive && cursor->previous != '"') cursor->braces++;
+    if (c == '}' && !cursor->line.directive && cursor->braces) cursor->braces--;
+    if (cursor->typedef_state && cursor->braces == cursor->typedef_braces) {
+        if (c == '}') cursor->typedef_state = TYPEDEF_TYPE;
+        if (c == ';') cursor->typedef_state = TYPEDEF_NONE;
+    }
 }
 
 static void word_group_punctuation(WordGroup *group, int32_t c) {
@@ -258,6 +260,7 @@ static void word_group_word(WordGroup *group, const char *word, bool named, bool
     group->grouped_expression = false;
     // Annotations that open a group belong to a declarator, as in `BOOL (FAR WINAPI *f)(int)`.
     if (!group->words && named && (marker_annotation(word) || !strncmp(word, "__", 2))) return;
+    if (!group->words && !group->operator_seen && !group->call) group->starts_if = !strcmp(word, "if");
     group->words++;
     group->identifiers += named;
     group->keyword |= !named;
@@ -305,7 +308,8 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
 }
 
 static bool is_statement_group(const WordGroup *group, const WordCursor *cursor) {
-    if (!cursor->braces || !cursor->after_semicolon || cursor->line.group != MACRO_PHASE_CALL) return false;
+    if (group->starts_if && group->call) return cursor->previous == '}' || cursor->previous == ';';
+    if (!cursor->braces || cursor->previous != ';' || cursor->line.group != MACRO_PHASE_CALL) return false;
     return group->call && !group->keyword && !group->adjacent_names && !group->pointer;
 }
 
@@ -325,16 +329,18 @@ static void record_operand_group(WordGroup *parent, const WordGroup *child, Word
     parent->ends_in_group = true;
 }
 
-static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor) {
+static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor, BlockMarkers *blocks) {
     int32_t c = lexer->lookahead;
     if (pragma_space(c)) {
         lexer->advance(lexer, false);
         if (directive_newline(c)) cursor->pending = 0;
         macro_line_space(&cursor->line, c);
-        return true;
+        if (c == '\n') block_marker_newline(blocks);
+    } else {
+        if (c != '/' || !scan_pragma_comment(lexer)) return false;
+        cursor->line.commented = true;
     }
-    if (c != '/' || !scan_pragma_comment(lexer)) return false;
-    cursor->line.commented = true;
+    cursor->token = (MacroArgumentWord){0};
     return true;
 }
 

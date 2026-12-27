@@ -48,6 +48,8 @@ examples/git/tempfile.c
 examples/git/trailer.c
 examples/glibc/posix/unistd.h
 examples/jemalloc/src/jemalloc.c
+examples/konoha3/src/parser/import/syntax.h
+examples/libfyaml/src/reflection/fy-reflection.c
 examples/libuv/include/uv.h
 examples/libuv/src/threadpool.c
 examples/libuv/src/unix/async.c

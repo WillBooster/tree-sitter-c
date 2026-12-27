@@ -47888,7 +47888,12 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "STRING",
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_statement_arguments_open"
+              },
+              "named": false,
               "value": "("
             },
             {
