@@ -2212,3 +2212,39 @@ TEST(check, { verify(); })
           (call_expression
             function: (identifier)
             arguments: (argument_list)))))))
+
+================================================================================
+A comma in a conditional argument belongs to the statement
+================================================================================
+
+void clear(void) {
+  GUARDED(if (ok) { x = 0, y = 0; });
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (if_statement
+              condition: (parenthesized_expression
+                (identifier))
+              consequence: (compound_statement
+                (expression_statement
+                  (comma_expression
+                    left: (assignment_expression
+                      left: (identifier)
+                      right: (number_literal))
+                    right: (assignment_expression
+                      left: (identifier)
+                      right: (number_literal))))))))))))

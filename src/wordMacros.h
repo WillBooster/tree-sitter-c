@@ -157,7 +157,7 @@ static void word_group_punctuation(WordGroup *group, int32_t c) {
     group->operator_seen = true;
     group->listed &= c == ',' || c == '*';
     group->several |= c == ',';
-    if (c == ',') group->call = group->keyword = group->adjacent_names = group->pointer = false;
+    if (c == ',' && !group->starts_if) group->call = group->keyword = group->adjacent_names = group->pointer = false;
     if (c == '*') group->pointer = true;
     else group->valid = false;
 }
