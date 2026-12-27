@@ -2024,3 +2024,46 @@ void check() {
               (call_expression
                 function: (identifier)
                 arguments: (argument_list)))))))))
+
+================================================================================
+A macro wraps consecutive conditional statements
+================================================================================
+
+void sync(void) {
+  DO_BOTH(
+    if (ready) { begin(); }
+    if (pending) { finish(); }
+  )
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (if_statement
+              condition: (parenthesized_expression
+                (identifier))
+              consequence: (compound_statement
+                (expression_statement
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list)))))
+            (if_statement
+              condition: (parenthesized_expression
+                (identifier))
+              consequence: (compound_statement
+                (expression_statement
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list)))))))))))

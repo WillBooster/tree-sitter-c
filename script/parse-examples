@@ -106,7 +106,7 @@ clone postgres https://github.com/postgres/postgres 53f0278cba36102a3a1d05d7fbfb
 pids+=($!)
 clone curl https://github.com/curl/curl c345611dc9d7425fbb3d8e3a3e374d798b2ec53a & # curl
 pids+=($!)
-clone curl-multi https://github.com/curl/curl 83bedbd730d62b83744cc26fa0433d3f6e2e4cd6 '/lib/multi.c' & # curl
+clone curl-multi https://github.com/curl/curl 83bedbd730d62b83744cc26fa0433d3f6e2e4cd6 '/lib/multi.c' '/tests/libtest/lib1912.c' & # curl
 pids+=($!)
 clone gst-plugins-bad https://github.com/GStreamer/gst-plugins-bad ca8068c6d793d7aaa6f2e2cc6324fdedfe2f33fa '/ext/webrtc/gstwebrtcice.c' & # LGPL-2.0-or-later
 pids+=($!)
