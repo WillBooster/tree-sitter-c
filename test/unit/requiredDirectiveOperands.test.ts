@@ -13,6 +13,7 @@ test.each(['ifdef', 'ifndef'])('keeps the #%s name between initializer macros', 
   const source = `int table[] = {
   ENTRY BASE+1,
   ENTRY MAKE(a, b),
+  PREFIX L"wide", PREFIX u8"bytes", PREFIX R"(raw)",
 ${entries}#${directive} ACTIVE
   ITEM
 #endif
@@ -22,6 +23,11 @@ ${entries}  0
   withTree(source, (tree) => {
     expect(tree.rootNode.hasError).toBe(false);
     expect(tree.rootNode.descendantsOfType('binary_expression')[0]?.text).toBe('BASE+1');
+    expect(tree.rootNode.descendantsOfType('concatenated_string').map((node) => node.text)).toEqual([
+      'PREFIX L"wide"',
+      'PREFIX u8"bytes"',
+      'PREFIX R"(raw)"',
+    ]);
     const [call] = tree.rootNode.descendantsOfType('call_expression');
     expect(call?.childForFieldName('function')?.text).toBe('MAKE');
     expect(call?.childForFieldName('arguments')?.text).toBe('(a, b)');

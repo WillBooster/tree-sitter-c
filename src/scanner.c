@@ -405,7 +405,8 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
         (preproc_identifier_character(lexer->lookahead, true) || lexer->lookahead == '{')) {
         lexer->mark_end(lexer);
         lexer->result_symbol = INITIALIZER_MACRO_END;
-        return true;
+        bool raw;
+        return !scan_pragma_string_prefix(lexer, &raw) || lexer->lookahead != '"';
     }
     return scan_active_after_spacing(scanner, lexer, valid_symbols, consumed_backslash, marker ? &line_end : NULL);
 }
