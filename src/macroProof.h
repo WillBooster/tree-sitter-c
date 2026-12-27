@@ -5,7 +5,7 @@
 #include <stdlib.h>
 
 enum {
-    MACRO_PROOF_BITS = 4,
+    MACRO_PROOF_BITS = 6,
     MACRO_PROOF_SLOTS = 1 << MACRO_PROOF_BITS,
     MACRO_PROOF_MASK = MACRO_PROOF_SLOTS - 1,
     MACRO_PROOF_LEVELS = (sizeof(uint32_t) * 8 - 1) / MACRO_PROOF_BITS,
