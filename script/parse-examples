@@ -175,7 +175,7 @@ clone jq https://github.com/jqlang/jq dd3604ae37f8c0790590aa6c61feefb447ee15a5 '
 pids+=($!)
 clone openmpt https://github.com/OpenMPT/openmpt e5624a9f26a868283e28fb4ce2cc4986123b51ab '/examples/libopenmpt_example_c.c' & # BSD-3-Clause
 pids+=($!)
-clone ruby https://github.com/ruby/ruby 0c96fe922058d25c878a2ba68ed59fc8424e6bf4 '/enc/us_ascii.c' '/gc/default/default.c' '/internal/string.h' '/strftime.c' & # BSD-2-Clause
+clone ruby https://github.com/ruby/ruby 0c96fe922058d25c878a2ba68ed59fc8424e6bf4 '/enc/us_ascii.c' '/gc/default/default.c' '/internal/string.h' '/strftime.c' '/vm.c' & # BSD-2-Clause
 pids+=($!)
 clone reactos https://github.com/reactos/reactos 5bb68edce565fb7314bfbd08678eb4e489e279de \
   '/base/services/nfsd/lookup.c' '/base/services/nfsd/name_cache.c' \

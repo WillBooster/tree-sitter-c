@@ -401,7 +401,8 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
     if (peeked >= 0 && !valid_symbols[INITIALIZER_MACRO_END] && !active_token_can_start(scanner, peeked, valid_symbols)) return false;
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
-    if (valid_symbols[INITIALIZER_MACRO_END] && !consumed_backslash &&
+    // A braced argument can still be a statement block while the same name or call admits a macro statement.
+    if (valid_symbols[INITIALIZER_MACRO_END] && !valid_symbols[MACRO_LINE_ENDING] && !consumed_backslash &&
         (preproc_identifier_character(lexer->lookahead, true) || lexer->lookahead == '{')) {
         lexer->mark_end(lexer);
         lexer->result_symbol = INITIALIZER_MACRO_END;
