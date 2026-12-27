@@ -2119,3 +2119,40 @@ void dispatch(void) {
                   (call_expression
                     function: (identifier)
                     arguments: (argument_list)))))))))))
+
+================================================================================
+An opcode macro contains a conditional macro and another statement
+================================================================================
+
+OPERATION(read, {
+  DEBUG_ONLY(if (stale) reset(););
+  if (ready) copy();
+});
+
+---
+
+(translation_unit
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (if_statement
+                  condition: (parenthesized_expression
+                    (identifier))
+                  consequence: (expression_statement
+                    (call_expression
+                      function: (identifier)
+                      arguments: (argument_list)))))))
+          (if_statement
+            condition: (parenthesized_expression
+              (identifier))
+            consequence: (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list)))))))))

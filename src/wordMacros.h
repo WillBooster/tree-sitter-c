@@ -51,7 +51,7 @@ static void word_group_word(WordGroup *group, const char *word, bool named, bool
 static void typedef_word(WordCursor *cursor, const char *word, unsigned categories);
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named);
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor);
-static bool is_statement_group(const WordGroup *group, const WordCursor *cursor);
+static bool is_statement_group(const WordGroup *group, const WordCursor *cursor, bool nested);
 static bool is_header_word_group(const WordGroup *group);
 static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor, BlockMarkers *blocks);
 static void record_operand_group(WordGroup *parent, const WordGroup *child, WordList *entry);
@@ -296,7 +296,7 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
     if (group->list_head && group->listed && group->several) cursor->list_head = group->index + 1;
     WordList *entry = &lists->items[group->index];
     if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, entry);
-    if (!groups->count && is_statement_group(group, cursor)) {
+    if (is_statement_group(group, cursor, groups->count != 0)) {
         entry->kind = WORD_LIST_STATEMENTS;
     } else if (group->grouped_expression && group->operator_seen && group->adjacent_groups && group->ends_in_group) {
         entry->kind = WORD_LIST_EXPRESSION;
@@ -307,9 +307,9 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
     return 0;
 }
 
-static bool is_statement_group(const WordGroup *group, const WordCursor *cursor) {
+static bool is_statement_group(const WordGroup *group, const WordCursor *cursor, bool nested) {
     if (group->starts_if && group->call) return cursor->previous == '}' || cursor->previous == ';';
-    if (!cursor->braces || cursor->previous != ';' || cursor->line.group != MACRO_PHASE_CALL) return false;
+    if (nested || !cursor->braces || cursor->previous != ';' || cursor->line.group != MACRO_PHASE_CALL) return false;
     return group->call && !group->keyword && !group->adjacent_names && !group->pointer;
 }
 
