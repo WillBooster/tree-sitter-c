@@ -629,11 +629,9 @@ module.exports = Object.assign(
         [sym('expression_statement'), sym('binary_expression'), sym('initializer_pair')],
         [sym('binary_expression'), sym('initializer_pair')],
         [sym('enumerator'), sym('binary_expression')],
-        [sym('_braced_macro_init_declarator'), sym('binary_expression')],
-        [sym('_guarded_init_declarator'), sym('binary_expression')],
         [sym('binary_expression'), sym('_initializer_element')],
         [sym('_standalone_header_marker'), sym('_table_marker_name'), sym('expression'), sym('macro_specifier')],
-        [sym('init_declarator'), sym('binary_expression')],
+        [sym('_initializer_value'), sym('binary_expression')],
         [sym('comma_expression'), sym('binary_expression')],
         [sym('_guarded_value'), sym('binary_expression')],
         [sym('expression_statement'), sym('binary_expression'), sym('_initializer_element')],
@@ -2412,6 +2410,7 @@ module.exports = Object.assign(
         sym('_type_name_cast_open'),
         sym('_type_name_operand_open'),
         sym('_macro_object_start'),
+        sym('_initializer_macro_end'),
       ],
 
       // A merged state accepts the tokens of all its parts, and merging changes which reading wins a tie of the grammar.
@@ -4708,7 +4707,7 @@ module.exports = Object.assign(
         abstract_array_declarator: ($) =>
           prec(1, seq(field('declarator', optional($._abstract_declarator)), $._array_bounds)),
 
-        init_declarator: ($) => initDeclaratorRule($, sym('_value_initializer_name')),
+        init_declarator: () => initDeclaratorRule(sym('_value_initializer_name')),
         _value_initializer_name: ($) =>
           field(
             'declarator',
@@ -4721,11 +4720,11 @@ module.exports = Object.assign(
           ),
 
         _guarded_init_declarator: ($) =>
-          initDeclaratorRule($, field('declarator', alias(sym('_guarded_initialized_declarator'), $._declarator))),
+          initDeclaratorRule(field('declarator', alias(sym('_guarded_initialized_declarator'), $._declarator))),
         _guarded_initialized_declarator: ($) => field('declarator', $._declaration_declarator),
 
         _braced_macro_init_declarator: ($) =>
-          initDeclaratorRule($, field('declarator', alias(sym('_braced_macro_declarator'), $._declarator))),
+          initDeclaratorRule(field('declarator', alias(sym('_braced_macro_declarator'), $._declarator))),
 
         _initialized_declarator: ($) =>
           field(
@@ -5876,6 +5875,7 @@ module.exports = Object.assign(
         // The runtime balances the nodes of a repetition, so a walk over a long list takes linear time.
         _initializer_item: ($) =>
           choice(
+            seq(choice($.identifier, $.call_expression), sym('_initializer_macro_end')),
             seq($._initializer_element, ','),
             seq(optional($._initializer_element), $._initializer_directive, optional(','))
           ),
@@ -5893,6 +5893,9 @@ module.exports = Object.assign(
 
         _initializer_branch: ($) => choice(seq(',', optional($._initializer_sequence)), $._initializer_sequence),
 
+        _initializer_value: ($) =>
+          choice($.initializer_list, guardedValue($), ...conditionalForms('initializer_value')),
+        ...preprocIf('_in_initializer_value', () => sym('_initializer_value'), 0, 'required'),
         ...preprocIf('_in_initializer_list', () => sym('_initializer_branch'), 0, false),
 
         initializer_pair: ($) =>
@@ -6778,16 +6781,15 @@ function declarationItems(
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'initializer_list' | 'expression'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} declaratorField
  */
-function initDeclaratorRule($, declaratorField) {
+function initDeclaratorRule(declaratorField) {
   return seq(
     declaratorField,
     repeat(declarationDirectiveTail()),
     '=',
     repeat(sym('_declaration_directive')),
-    field('value', choice($.initializer_list, guardedValue($)))
+    field('value', sym('_initializer_value'))
   );
 }
 

@@ -96,6 +96,7 @@ enum TokenType {
     TYPE_NAME_CAST_OPEN,
     TYPE_NAME_OPERAND_OPEN,
     MACRO_OBJECT_START,
+    INITIALIZER_MACRO_END,
     TOKEN_COUNT
 };
 
@@ -267,7 +268,7 @@ bool tree_sitter_c_external_scanner_scan(void *payload, TSLexer *lexer, const bo
     }
     int32_t look = lexer->lookahead;
     if (look > 0 && look < 0x80 && look != '\\' && state && state->ready && !state->starts && !state->failed &&
-        !any_preproc_body_valid(valid_symbols) && !valid_symbols[HEADER_MARKER_LINE]) {
+        !any_preproc_body_valid(valid_symbols) && !valid_symbols[HEADER_MARKER_LINE] && !valid_symbols[INITIALIZER_MACRO_END]) {
         if (look == ' ' || (uint32_t)(look - '\t') < 5) {
             return scan_c_token_spaced_fast(scanner, lexer, valid_symbols);
         }
@@ -397,9 +398,17 @@ static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *va
         return true;
     }
     int32_t peeked = peek_after_ascii_spaces(lexer);
-    if (peeked >= 0 && !active_token_can_start(scanner, peeked, valid_symbols)) return false;
+    if (peeked >= 0 && !valid_symbols[INITIALIZER_MACRO_END] && !active_token_can_start(scanner, peeked, valid_symbols)) return false;
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_c_space, NULL, &consumed_backslash);
+    // A braced argument can still be a statement block while the same name or call admits a macro statement.
+    if (valid_symbols[INITIALIZER_MACRO_END] && !valid_symbols[MACRO_LINE_ENDING] && !consumed_backslash &&
+        (preproc_identifier_character(lexer->lookahead, true) || lexer->lookahead == '{')) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = INITIALIZER_MACRO_END;
+        bool raw;
+        return !scan_pragma_string_prefix(lexer, &raw) || lexer->lookahead != '"';
+    }
     return scan_active_after_spacing(scanner, lexer, valid_symbols, consumed_backslash, marker ? &line_end : NULL);
 }
 
@@ -632,8 +641,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 79, "update the extras mask and scanner dispatch when changing external tokens");
-    return !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !parenthesis_start_valid(valid_symbols) && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TRAILING_ANNOTATION_START] && !valid_symbols[CONDITIONAL_STRING_START] && !valid_symbols[OPERAND_GROUP_START] && !valid_symbols[LONE_OPERATOR] && !valid_symbols[BLOCK_MARKER_START] && !valid_symbols[MEMBER_MACRO_START] && !valid_symbols[MACRO_OBJECT_START] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] && !valid_symbols[SPECIFIER_ANNOTATION_START] &&
+    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 80, "update the extras mask and scanner dispatch when changing external tokens");
+    return !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !parenthesis_start_valid(valid_symbols) && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TRAILING_ANNOTATION_START] && !valid_symbols[CONDITIONAL_STRING_START] && !valid_symbols[OPERAND_GROUP_START] && !valid_symbols[LONE_OPERATOR] && !valid_symbols[BLOCK_MARKER_START] && !valid_symbols[MEMBER_MACRO_START] && !valid_symbols[MACRO_OBJECT_START] && !valid_symbols[INITIALIZER_MACRO_END] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] && !valid_symbols[SPECIFIER_ANNOTATION_START] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[CONDITIONAL_BODY_OPEN] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 

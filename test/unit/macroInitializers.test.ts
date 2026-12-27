@@ -10,7 +10,7 @@ const source = `void build_ui(void) {
   ui_push_parent(node);
   ui_node({ .name = "item", .padding = { 4, 4, 4, 4 }, });
   int after = 42;
-  BODY({ int local = 1; use(local); });
+  BODY({ Value local = 1; use(local); });
   EMPTY({});
 }
 void following(void) {}

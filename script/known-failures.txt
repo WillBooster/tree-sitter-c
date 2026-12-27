@@ -22,7 +22,6 @@ examples/curl/lib/vauth/gsasl.c
 examples/curl/lib/vdns/dnscache.c
 examples/curl/lib/vquic/vquic.c
 examples/curl/lib/vtls/apple.c
-examples/curl/lib/vtls/mbedtls.c
 examples/curl/lib/vtls/openssl.c
 examples/curl/lib/vtls/vtls.c
 examples/curl/lib/vtls/wolfssl.c
@@ -35,7 +34,6 @@ examples/git/compat/regex/regcomp.c
 examples/git/compat/regex/regex_internal.h
 examples/git/compat/win32/flush.c
 examples/git/contrib/credential/wincred/git-credential-wincred.c
-examples/git/fsck.c
 examples/git/http-walker.c
 examples/git/packfile.c
 examples/git/read-cache.c
@@ -49,6 +47,7 @@ examples/git/t/unit-tests/u-ctype.c
 examples/git/tempfile.c
 examples/git/trailer.c
 examples/glibc/posix/unistd.h
+examples/jemalloc/src/jemalloc.c
 examples/libuv/include/uv.h
 examples/libuv/src/threadpool.c
 examples/libuv/src/unix/async.c
@@ -58,11 +57,11 @@ examples/libuv/src/unix/udp.c
 examples/libuv/src/uv-common.c
 examples/libuv/src/win/fs.c
 examples/libuv/test/test-poll.c
+examples/linux/drivers/scsi/ncr53c8xx.c
 examples/linux/kernel/async.c
 examples/linux/kernel/bpf/bpf_iter.c
 examples/linux/kernel/bpf/btf.c
 examples/linux/kernel/bpf/cnum_defs.h
-examples/linux/kernel/bpf/core.c
 examples/linux/kernel/bpf/dmabuf_iter.c
 examples/linux/kernel/bpf/helpers.c
 examples/linux/kernel/bpf/inode.c
@@ -101,9 +100,6 @@ examples/linux/kernel/power/console.c
 examples/linux/kernel/power/energy_model.c
 examples/linux/kernel/power/main.c
 examples/linux/kernel/power/wakelock.c
-examples/linux/kernel/rcu/rcuscale.c
-examples/linux/kernel/rcu/rcutorture.c
-examples/linux/kernel/rcu/refscale.c
 examples/linux/kernel/rcu/srcutiny.c
 examples/linux/kernel/rcu/tiny.c
 examples/linux/kernel/rcu/tree_stall.h
@@ -115,7 +111,6 @@ examples/linux/kernel/stop_machine.c
 examples/linux/kernel/sysctl.c
 examples/linux/kernel/time/test_udelay.c
 examples/linux/kernel/trace/ring_buffer_benchmark.c
-examples/linux/kernel/trace/trace.c
 examples/linux/kernel/trace/trace.h
 examples/linux/kernel/trace/trace_dynevent.c
 examples/linux/kernel/trace/trace_osnoise.c
@@ -143,7 +138,6 @@ examples/linux/mm/shrinker.c
 examples/linux/mm/slab.h
 examples/linux/mm/slub.c
 examples/linux/mm/vmalloc.c
-examples/linux/mm/vmstat.c
 examples/mingw-w64/mingw-w64-headers/include/clusapi.h
 examples/mingw-w64/mingw-w64-headers/include/winnt.h
 examples/nginx/src/core/ngx_proxy_protocol.c
@@ -188,8 +182,6 @@ examples/zephyr/drivers/gpio/gpio_rzt2m.c
 examples/zephyr/drivers/gpio/gpio_sf32lb.c
 examples/zephyr/drivers/serial/uart_emul.c
 examples/zephyr/drivers/serial/uart_hostlink.c
-examples/zephyr/drivers/serial/uart_native_pty.c
-examples/zephyr/drivers/serial/uart_native_tty.c
 examples/zephyr/drivers/serial/uart_nrfx_uarte.c
 examples/zephyr/drivers/serial/uart_ns16550.c
 examples/zephyr/drivers/serial/uart_stm32.c
