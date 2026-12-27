@@ -8,6 +8,37 @@ beforeAll(async () => {
   language = await Language.load('tree-sitter-c.wasm');
 });
 
+test.each(['ifdef', 'ifndef'])('keeps the #%s name when recovering between initializer macros', (directive) => {
+  const entries = '  ENTRY\n'.repeat(5);
+  const source = `int table[] = {
+${entries}#${directive} ACTIVE
+  ITEM
+#endif
+${entries}  0
+};
+`;
+  withTree(source, (tree) => {
+    const guard = tree.rootNode.descendantsOfType('preproc_ifdef')[0]!;
+    expect(guard.childForFieldName('name')?.text).toBe('ACTIVE');
+    expect(guard.lastNamedChild?.text).toBe('ITEM');
+  });
+});
+
+test.each(['ifdef', 'ifndef', 'elifdef', 'elifndef'])('reads the logical line of #%s', (directive) => {
+  const opener = directive.startsWith('elif') ? '#if 0\n' : '';
+  for (const gap of ['/* first\nsecond */', '\\\n ', '_Pragma("once") ']) {
+    const source = `${opener}#${directive} ${gap}ACTIVE
+int value;
+#endif
+`;
+    withTree(source, (tree) => {
+      expect(tree.rootNode.hasError, source).toBe(false);
+      const [guard] = tree.rootNode.descendantsOfType(['preproc_ifdef', 'preproc_elifdef']);
+      expect(guard?.childForFieldName('name')?.text).toBe('ACTIVE');
+    });
+  }
+});
+
 test.each(['\n', '\r', '\r\n', '\n\r'])(
   'rejects missing directive operands outside conditional groups with newline %j',
   (newline) => {

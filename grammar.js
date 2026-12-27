@@ -2412,6 +2412,7 @@ module.exports = Object.assign(
         sym('_type_name_cast_open'),
         sym('_type_name_operand_open'),
         sym('_macro_object_start'),
+        sym('_guard_name'),
       ],
 
       // A merged state accepts the tokens of all its parts, and merging changes which reading wins a tie of the grammar.
@@ -2633,7 +2634,7 @@ module.exports = Object.assign(
         _header_call_or_markers_ifdef: ($) =>
           seq(
             choice(preprocessor('ifdef'), preprocessor('ifndef')),
-            field('name', $.identifier),
+            field('name', guardIdentifier()),
             repeat1($.header_macro_invocation),
             field('alternative', alias($._header_marker_else, sym('preproc_else'))),
             preprocessor('endif')
@@ -5030,12 +5031,12 @@ module.exports = Object.assign(
         _parameter_if: ($) =>
           choice(
             seq(preprocessor('if'), $._preproc_expression, alias(token(/\r\n?|\n\r?/), '\n')),
-            seq(choice(preprocessor('ifdef'), preprocessor('ifndef')), $.identifier)
+            seq(choice(preprocessor('ifdef'), preprocessor('ifndef')), guardIdentifier())
           ),
         _parameter_elif: ($) =>
           choice(
             seq(preprocessor('elif'), $._preproc_expression, alias(token(/\r\n?|\n\r?/), '\n')),
-            seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), $.identifier)
+            seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), guardIdentifier())
           ),
         parameter_list: ($) => parameterList($),
         _shared_signature_parameters: ($) => parameterList($),
@@ -6549,14 +6550,14 @@ function preprocCall($, directive, argument) {
 }
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'identifier' | 'type_qualifier'>} $
+ * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'type_qualifier'>} $
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} ifdef
  * @param {import('@willbooster/web-tree-sitter/dsl').Rule} ifndef
  */
 function conditionalMacroRule($, ifdef, ifndef) {
   return seq(
     choice(alias(ifdef, '#ifdef'), alias(ifndef, '#ifndef')),
-    field('name', $.identifier),
+    field('name', guardIdentifier()),
     choice($.type_qualifier, sym('_guarded_specifier')),
     preprocessor('endif')
   );
@@ -7070,7 +7071,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
     ['preproc_ifdef' + suffix]: () =>
       prec(
         precedence,
-        seq(choice(opener('ifdef'), opener('ifndef')), field('name', sym('identifier')), sym('_preproc_group' + suffix))
+        seq(choice(opener('ifdef'), opener('ifndef')), field('name', guardIdentifier()), sym('_preproc_group' + suffix))
       ),
 
     ['preproc_else' + suffix]: ($) => prec(precedence, seq(preprocessor('else'), items($))),
@@ -7091,7 +7092,7 @@ function preprocIf(suffix, content, precedence = 0, repeatContent = true, opener
         precedence,
         seq(
           choice(preprocessor('elifdef'), preprocessor('elifndef')),
-          field('name', sym('identifier')),
+          field('name', guardIdentifier()),
           optional(sym('_preproc_branch' + suffix))
         )
       ),
@@ -7119,11 +7120,15 @@ function linkageGuards(content, kind) {
     ['preproc_ifdef_in_linkage_' + kind]: ($) =>
       seq(
         choice(preprocessor('ifdef'), preprocessor('ifndef')),
-        field('name', sym('identifier')),
+        field('name', guardIdentifier()),
         content($),
         preprocessor('endif')
       ),
   };
+}
+
+function guardIdentifier() {
+  return alias(sym('_guard_name'), sym('identifier'));
 }
 
 /**
