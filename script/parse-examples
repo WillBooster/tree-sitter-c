@@ -76,7 +76,7 @@ clone mcu https://github.com/eseawind/MCU f937d38d3c4b116fa0dedf989bbe0d6b6934c1
 pids+=($!)
 clone musl https://github.com/kraj/musl 7813e9119eb5fe681b6750b8a033a0490bca0941 '/src/include/stdio.h' & # MIT
 pids+=($!)
-clone freebsd https://github.com/freebsd/freebsd-src cd2512eaab5cd402a0177a8078b9234b215b39bd '/stand/i386/btx/lib/btxv86.h' '/sys/dev/hwpmc/hwpmc_tsc.c' '/sys/dev/usb/input/uep.c' '/sys/dev/usb/usb_msctest.c' '/sys/sys/malloc.h' & # BSD-3-Clause
+clone freebsd https://github.com/freebsd/freebsd-src ed82fa06f94be8c5048ec9cf31339da200f72277 '/stand/i386/btx/lib/btxv86.h' '/sys/dev/hwpmc/hwpmc_tsc.c' '/sys/dev/usb/input/uep.c' '/sys/dev/usb/usb_msctest.c' '/sys/fs/unionfs/union.h' '/sys/net/altq/altq_var.h' '/sys/netinet/in_var.h' '/sys/netinet/libalias/alias_local.h' '/sys/sys/malloc.h' & # BSD-3-Clause and BSD-2-Clause
 pids+=($!)
 clone linbpq https://github.com/g8bpq/OldLinBPQ 310dc177cba6f6602bc8d657957d44e147e334d5 '/bpq32.h' & # GPL-2.0
 pids+=($!)
@@ -152,7 +152,7 @@ pids+=($!)
 clone cpython https://github.com/python/cpython c6c060843b7635b5a1f82e0983d803eb0d185b5d '/Modules/readline.c' & # PSF-2.0
 pids+=($!)
 clone openbsd https://github.com/openbsd/src 9ab99c05688d3f94d24cf4e0ea5e2d6c02eceaaf \
-  '/gnu/usr.bin/binutils/bfd/coff-i386.c' & # GPL-2.0-or-later
+  '/gnu/usr.bin/binutils/bfd/coff-i386.c' '/sys/net/pf.c' '/usr.sbin/ripd/kroute.c' & # GPL-2.0-or-later, BSD-2-Clause and ISC
 pids+=($!)
 clone wine https://github.com/wine-mirror/wine 4b6832c74120862389b8a273a68a00efd1fbc288 '/dlls/ntdll/printf.h' & # LGPL-2.1-or-later
 pids+=($!)
@@ -185,7 +185,7 @@ clone calibre https://github.com/kovidgoyal/calibre 31afb37374a44b99fa5a7c632532
 pids+=($!)
 clone systemd https://github.com/systemd/systemd edac1094f1fda563ca173a78371957876b708c35 '/src/shared/fido2-util.c' '/src/systemctl/fuzz-systemctl-parse-argv.c' & # LGPL-2.1-or-later
 pids+=($!)
-clone qemu https://github.com/qemu/qemu 90f510207ed9b3dbef2ac81bd89fcbe0e8b07093 '/hw/uefi/ovmf-log.c' & # GPL-2.0-or-later
+clone qemu https://github.com/qemu/qemu 90f510207ed9b3dbef2ac81bd89fcbe0e8b07093 '/hw/ppc/spapr_iommu.c' '/hw/uefi/ovmf-log.c' '/replication.c' '/ui/input.c' '/util/rcu.c' '/util/transactions.c' & # GPL-2.0-or-later and LGPL-2.1-or-later
 pids+=($!)
 clone flatpak https://github.com/flatpak/flatpak 7f83d9ed987b3bc00aeff005cca4ff7df09f635a '/common/flatpak-xml-utils.c' & # LGPL-2.1-or-later
 pids+=($!)
@@ -198,6 +198,8 @@ pids+=($!)
 clone emacs https://github.com/emacs-mirror/emacs bc399cbc242a27bcae2de05814373c9283e04176 '/src/module-env-25.h' & # GPL-3.0-or-later
 pids+=($!)
 clone llvm https://github.com/llvm/llvm-project 9b8fbbe26435fbbd14109ad848db29c56b2e97c7 '/compiler-rt/lib/profile/InstrProfilingFile.c' & # Apache-2.0 WITH LLVM-exception
+pids+=($!)
+clone spdk https://github.com/spdk/spdk a359027a7a44e41fac89a08a769bf5f95c8aac6a '/include/spdk/bdev_module.h' & # BSD-3-Clause
 pids+=($!)
 for pid in "${pids[@]}"; do
   wait "$pid"
