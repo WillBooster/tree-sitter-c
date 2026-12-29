@@ -111,6 +111,16 @@ test.each(['leading', 'post-type', 'trailing', 'object'])(
   }
 );
 
+test('finishes recovery before a distant unmatched endif after a malformed enum', () => {
+  const source = `enum C thread_local int${'\n'.repeat(80)}#endif`;
+  const tree = parser.parse(source, { maxOperations: 10_000 });
+  try {
+    expect(tree?.rootNode.endIndex).toBe(source.length);
+  } finally {
+    tree?.delete();
+  }
+});
+
 test('recovers from an error on each line in linear time', { timeout: 60_000 }, () => {
   expectAverageCpuTimeLinear('$ a\n'.repeat(2000), '$ a\n'.repeat(20_000), { expectedError: true });
 });
