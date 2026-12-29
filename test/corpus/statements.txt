@@ -563,10 +563,13 @@ int classify(int x) {
           (identifier))
         (compound_statement
           (case_statement
-            (number_literal)
-            (number_literal)
+            (unary_expression
+              (number_literal))
+            (unary_expression
+              (number_literal))
             (return_statement
-              (number_literal)))
+              (unary_expression
+                (number_literal))))
           (case_statement
             (binary_expression
               (number_literal)
@@ -854,7 +857,8 @@ int classify(int x) {
             (identifier)
             (number_literal)))
         (return_statement
-          (number_literal)))
+          (unary_expression
+            (number_literal))))
       (preproc_ifdef
         (identifier)
         (if_statement

@@ -32,7 +32,8 @@ double a = {
         (number_literal)
         (number_literal)
         (number_literal)
-        (number_literal)
+        (unary_expression
+          (number_literal))
         (number_literal)
         (number_literal)
         (number_literal)
@@ -682,6 +683,8 @@ int main() {
   sizeof(1) + 1;
   sizeof((1) + 1);
   sizeof(int) + 1;
+  sizeof(unsigned long)-1;
+  sizeof(struct item)+1;
   sizeof(struct foo) + sizeof(struct bar) + 1;
 }
 
@@ -737,6 +740,19 @@ int main() {
           (sizeof_expression
             (type_descriptor
               (primitive_type)))
+          (number_literal)))
+      (expression_statement
+        (binary_expression
+          (sizeof_expression
+            (type_descriptor
+              (sized_type_specifier)))
+          (number_literal)))
+      (expression_statement
+        (binary_expression
+          (sizeof_expression
+            (type_descriptor
+              (struct_specifier
+                (type_identifier))))
           (number_literal)))
       (expression_statement
         (binary_expression
@@ -884,7 +900,8 @@ int main() {
                 (subscript_range_designator
                   (number_literal)
                   (number_literal))
-                (number_literal))
+                (unary_expression
+                  (number_literal)))
               (initializer_pair
                 (field_identifier)
                 (number_literal))))))
@@ -2123,6 +2140,7 @@ void reset(struct item *item) {
   (count_t)++;
   total = (first) - 1;
   limit = (size_t)(-1);
+  limit = (UINT32)((ULONG)-1);
   (first)(second);
 }
 
@@ -2136,7 +2154,8 @@ void reset(struct item *item) {
       value: (cast_expression
         type: (type_descriptor
           type: (type_identifier))
-        value: (number_literal))))
+        value: (unary_expression
+          argument: (number_literal)))))
   (function_definition
     type: (primitive_type)
     declarator: (function_declarator
@@ -2156,7 +2175,8 @@ void reset(struct item *item) {
           right: (cast_expression
             type: (type_descriptor
               type: (type_identifier))
-            value: (number_literal))))
+            value: (unary_expression
+              argument: (number_literal)))))
       (expression_statement
         (assignment_expression
           left: (identifier)
@@ -2223,7 +2243,20 @@ void reset(struct item *item) {
             type: (type_descriptor
               type: (primitive_type))
             value: (parenthesized_expression
-              (number_literal)))))
+              (unary_expression
+                argument: (number_literal))))))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (cast_expression
+            type: (type_descriptor
+              type: (type_identifier))
+            value: (parenthesized_expression
+              (cast_expression
+                type: (type_descriptor
+                  type: (type_identifier))
+                value: (unary_expression
+                  argument: (number_literal)))))))
       (expression_statement
         (call_expression
           function: (parenthesized_expression
@@ -2286,7 +2319,8 @@ int limit = (sample_t)-1;
       (cast_expression
         (type_descriptor
           (type_identifier))
-        (number_literal)))))
+        (unary_expression
+          (number_literal))))))
 
 ================================================================================
 A parenthesized condition before a pointer assignment

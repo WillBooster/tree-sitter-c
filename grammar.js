@@ -5960,7 +5960,7 @@ module.exports = Object.assign(
         field_designator: ($) => seq('.', $._field_identifier),
 
         // A preprocessing number, which also spells every invalid suffix, digit, or separator a compiler rejects.
-        number_literal: () => token(seq(optional(/[-+]/), /(\d|\.\d)([0-9a-zA-Z_.']|[eEpP][-+])*/)),
+        number_literal: () => token(/(\d|\.\d)([0-9a-zA-Z_.']|[eEpP][-+])*/),
 
         char_literal: ($) =>
           seq(

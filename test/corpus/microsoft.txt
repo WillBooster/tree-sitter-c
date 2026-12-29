@@ -275,7 +275,8 @@ int main() {
               (seh_leave_statement))
             (seh_except_clause
               (parenthesized_expression
-                (number_literal))
+                (unary_expression
+                  (number_literal)))
               (compound_statement
                 (expression_statement
                   (assignment_expression

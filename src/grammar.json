@@ -49907,25 +49907,8 @@
     "number_literal": {
       "type": "TOKEN",
       "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "PATTERN",
-                "value": "[-+]"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
-          },
-          {
-            "type": "PATTERN",
-            "value": "(\\d|\\.\\d)([0-9a-zA-Z_.']|[eEpP][-+])*"
-          }
-        ]
+        "type": "PATTERN",
+        "value": "(\\d|\\.\\d)([0-9a-zA-Z_.']|[eEpP][-+])*"
       }
     },
     "char_literal": {

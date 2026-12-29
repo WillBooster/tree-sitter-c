@@ -138,6 +138,7 @@ static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_type_name_open(TSLexer *lexer, const bool *valid_symbols);
+static bool scan_type_name_operator(TSLexer *lexer, bool operand, bool uppercase_cast);
 static bool scan_line_marker_block(TSLexer *lexer);
 static bool scan_conditional_body_open(CScanner *scanner, TSLexer *lexer);
 static bool ends_conditional_arm(const char *word);
@@ -532,36 +533,42 @@ static bool scan_parenthesis_start(const WordLists *lists, TSLexer *lexer, const
     return true;
 }
 
-// The parenthesis before a name that is a type by its spelling, where an operator that is unary and binary or another
-// parenthesis follows, as in `(time_t)-1` and `(time_t)(x)`. The grammar alone cannot tell the cast from a subtraction or
-// a call.
 static bool scan_type_name_open(TSLexer *lexer, const bool *valid_symbols) {
     lexer->advance(lexer, false);
     lexer->mark_end(lexer);
     while (is_c_space(lexer->lookahead)) lexer->advance(lexer, false);
     if (!preproc_word(lexer->lookahead, false)) return false;
+    bool uppercase_cast = !valid_symbols[TYPE_NAME_OPERAND_OPEN];
     int32_t before = 0, last = 0;
     for (; preproc_word(lexer->lookahead, true); lexer->advance(lexer, false)) {
         before = last;
         last = lexer->lookahead;
+        uppercase_cast &= macro_case_character(last);
     }
-    if (before != '_' || last != 't') return false;
+    if (!uppercase_cast && (before != '_' || last != 't')) return false;
     while (is_c_space(lexer->lookahead)) lexer->advance(lexer, false);
     if (lexer->lookahead != ')') return false;
     do {
         lexer->advance(lexer, false);
     } while (is_c_space(lexer->lookahead));
+    bool operand = valid_symbols[TYPE_NAME_OPERAND_OPEN];
+    lexer->result_symbol = operand ? TYPE_NAME_OPERAND_OPEN : TYPE_NAME_CAST_OPEN;
+    return scan_type_name_operator(lexer, operand, uppercase_cast);
+}
+
+static bool scan_type_name_operator(TSLexer *lexer, bool operand, bool uppercase_cast) {
     int32_t operator = lexer->lookahead;
-    if (operator == '(' && !valid_symbols[TYPE_NAME_OPERAND_OPEN]) {
-        lexer->result_symbol = TYPE_NAME_CAST_OPEN;
-        return true;
+    if (operator == '(' && !operand) {
+        lexer->advance(lexer, false);
+        return scan_pragma_spacing(lexer) && lexer->lookahead != ')';
     }
     if (operator != '-' && operator != '+' && operator != '*' && operator != '&') return false;
     lexer->advance(lexer, false);
+    // Uppercase names also spell constants, so leave `(LIMIT) * count` to the expression grammar.
+    if (uppercase_cast) return (operator == '-' || operator == '+') && scan_pragma_spacing(lexer) &&
+        lexer->lookahead >= '0' && lexer->lookahead <= '9';
     // `->` and `-=` cannot start an operand. `&&`, `++` and `--` can, but follow a value more often.
-    if (lexer->lookahead == '>' || lexer->lookahead == '=' || (lexer->lookahead == operator && operator != '*')) return false;
-    lexer->result_symbol = valid_symbols[TYPE_NAME_OPERAND_OPEN] ? TYPE_NAME_OPERAND_OPEN : TYPE_NAME_CAST_OPEN;
-    return true;
+    return lexer->lookahead != '>' && lexer->lookahead != '=' && (lexer->lookahead != operator || operator == '*');
 }
 
 static bool scan_line_marker_block(TSLexer *lexer) {
