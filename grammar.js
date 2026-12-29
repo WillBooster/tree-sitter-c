@@ -1071,6 +1071,7 @@ module.exports = Object.assign(
           sym('type_definition'),
           sym('_macro_declaration_specifiers'),
           sym('_declaration_modifiers'),
+          sym('_header_object_declaration'),
         ],
         [
           sym('declaration'),
@@ -2763,6 +2764,7 @@ module.exports = Object.assign(
                 repeat1(item($._header_run_invocation)),
                 choice(
                   $.declaration,
+                  alias(sym('_header_object_declaration'), $.declaration),
                   $.function_definition,
                   alias($._old_style_function_definition, $.function_definition),
                   alias($._conditional_function_definition, $.function_definition),
@@ -6129,11 +6131,7 @@ module.exports = Object.assign(
         _macro_object_call: ($) => seq(field('function', $.identifier), field('arguments', $.argument_list)),
         _macro_object_declaration: ($) =>
           choice(
-            seq(
-              $.storage_class_specifier,
-              field('declarator', alias(sym('_named_object_call'), $.call_expression)),
-              ';'
-            ),
+            namedObjectDeclaration($),
             seq(
               $.storage_class_specifier,
               field('declarator', alias($._expression_operand_call, $.call_expression)),
@@ -6166,6 +6164,7 @@ module.exports = Object.assign(
             )
           ),
 
+        _header_object_declaration: ($) => namedObjectDeclaration($),
         _named_object_call: ($) =>
           seq(
             field('function', $._header_macro_name),
@@ -6279,6 +6278,11 @@ module.exports = Object.assign(
     assertMacroCaseIdentifierSpellsNoKeyword,
   }
 );
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'storage_class_specifier' | 'call_expression'>} $ */
+function namedObjectDeclaration($) {
+  return seq($.storage_class_specifier, field('declarator', alias(sym('_named_object_call'), $.call_expression)), ';');
+}
 
 /**
  * Throws when `_macro_case_identifier` matches a keyword of the grammar in full, since it would take the keyword's place

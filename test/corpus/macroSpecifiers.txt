@@ -2422,6 +2422,7 @@ int last;
 Single-name object macros and parenthesized declarators
 ================================================================================
 
+LOCK_GROUP(io)
 static QUEUE_HEAD(pending);
 typedef int Count;
 static Count (total);
@@ -2433,6 +2434,10 @@ void start(void) {
 --------------------------------------------------------------------------------
 
 (translation_unit
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)))
   (declaration
     (storage_class_specifier)
     declarator: (call_expression

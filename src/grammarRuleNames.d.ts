@@ -199,6 +199,7 @@ export type GrammarRuleName =
   | '_header_marker_else'
   | '_header_marker_group'
   | '_header_named_parameter'
+  | '_header_object_declaration'
   | '_header_other_group'
   | '_header_preproc_item'
   | '_header_raw_name'

@@ -3026,6 +3026,15 @@
                     "name": "declaration"
                   },
                   {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_header_object_declaration"
+                    },
+                    "named": true,
+                    "value": "declaration"
+                  },
+                  {
                     "type": "SYMBOL",
                     "name": "function_definition"
                   },
@@ -51631,6 +51640,32 @@
         }
       ]
     },
+    "_header_object_declaration": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "storage_class_specifier"
+        },
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_named_object_call"
+            },
+            "named": true,
+            "value": "call_expression"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
+    },
     "_named_object_call": {
       "type": "SEQ",
       "members": [
@@ -54049,7 +54084,8 @@
       "function_definition",
       "type_definition",
       "_macro_declaration_specifiers",
-      "_declaration_modifiers"
+      "_declaration_modifiers",
+      "_header_object_declaration"
     ],
     [
       "declaration",
