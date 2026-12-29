@@ -5696,9 +5696,14 @@ module.exports = Object.assign(
           '_in_function_signature',
           () =>
             seq(
-              repeat(sym('_declarator_suffix_directive')),
+              repeat(
+                choice(sym('_declarator_suffix_directive'), alias(sym('_branch_function'), sym('function_definition')))
+              ),
               choice(
-                alias(sym('_conditional_function_signature'), sym('declaration')),
+                seq(
+                  optional(sym('header_macro_invocation')),
+                  alias(sym('_conditional_function_signature'), sym('declaration'))
+                ),
                 sym('header_macro_invocation'),
                 ...conditionalForms('function_signature')
               ),
