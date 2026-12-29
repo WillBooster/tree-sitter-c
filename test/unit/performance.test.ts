@@ -113,8 +113,7 @@ test.each(['leading', 'post-type', 'trailing', 'object'])(
 
 test('finishes recovery before a distant unmatched endif after a malformed enum', () => {
   const source = `enum C thread_local int${'\n'.repeat(80)}#endif`;
-  let callbacks = 0;
-  const tree = parser.parse(source, { progressCallback: () => ++callbacks > 100 });
+  const tree = parser.parse(source, { maxOperations: 10_000 });
   try {
     expect(tree?.rootNode.endIndex).toBe(source.length);
   } finally {
