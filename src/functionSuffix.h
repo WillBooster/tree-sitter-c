@@ -16,13 +16,13 @@ typedef struct {
 static void function_suffix_bare_name(FunctionSuffix *suffix);
 static bool function_suffix_arguments(FunctionSuffix *suffix, int32_t c);
 
-static void function_suffix_name(FunctionSuffix *suffix, uint32_t position, const char *word, unsigned categories) {
+static void function_suffix_name(FunctionSuffix *suffix, uint32_t position, const char *word, unsigned categories, bool parameters) {
     if (suffix->state == SUFFIX_NAME) function_suffix_bare_name(suffix);
     if (suffix->state != SUFFIX_GROUP && suffix->state != SUFFIX_NAME) return;
     if (!strcmp(word, "_Pragma")) categories = WORD_KEYWORD;
     suffix->first = suffix->state == SUFFIX_GROUP;
     // A macro can supply the entire function body before the next declaration starts.
-    if (suffix->first && categories) annotation_run_confirm(&suffix->starts);
+    if (parameters && suffix->first && categories) annotation_run_confirm(&suffix->starts);
     suffix->plain = !marker_spelling(word);
     suffix->state = categories ? SUFFIX_NONE : SUFFIX_NAME;
     if (categories || suffix->first) annotation_run_add(&suffix->starts, position, !categories);

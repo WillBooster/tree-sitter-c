@@ -2032,3 +2032,33 @@ int (*write_log)(const char *, ...) FORMAT(1, 2) = log_impl;
             (number_literal)
             (number_literal))))
       (identifier))))
+
+================================================================================
+Separate header macros before an extern declaration
+================================================================================
+
+hidden_proto(read)
+hidden_proto(write)
+hidden_proto(send)
+extern __typeof(send) transmit;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (header_macro_invocation
+    (identifier)
+    (argument_list
+      (identifier)))
+  (header_macro_invocation
+    (identifier)
+    (argument_list
+      (identifier)))
+  (header_macro_invocation
+    (identifier)
+    (argument_list
+      (identifier)))
+  (declaration
+    (storage_class_specifier)
+    (typeof_specifier
+      (identifier))
+    (identifier)))

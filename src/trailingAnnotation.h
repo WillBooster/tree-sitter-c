@@ -64,8 +64,8 @@ static TrailingState trailing_state_after(int32_t c, bool named);
 // `word` is empty for a name that is not ASCII.
 static void annotation_name(Annotations *annotations, uint32_t position, const char *word, unsigned categories) {
     marked_pointer_name(&annotations->pointers, position, word, categories);
+    function_suffix_name(&annotations->suffix, position, word, categories, annotations->trailing.state == TRAILING_PARAMETERS);
     trailing_annotation_name(&annotations->trailing, position, word, categories);
-    function_suffix_name(&annotations->suffix, position, word, categories);
     operand_group_name(&annotations->operands, word);
     block_marker_word(&annotations->blocks, position, word, categories, annotations->trailing.line_start);
     specifier_annotation_name(&annotations->specifiers, position, word, categories);

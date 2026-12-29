@@ -49,6 +49,8 @@ examples/git/t/unit-tests/clar/test/suites/main.c
 examples/git/t/unit-tests/u-ctype.c
 examples/git/tempfile.c
 examples/git/trailer.c
+examples/glibc/include/stdio.h
+examples/glibc/include/stdlib.h
 examples/glibc/posix/unistd.h
 examples/jemalloc/src/jemalloc.c
 examples/konoha3/src/parser/import/syntax.h
