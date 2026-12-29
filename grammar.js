@@ -5302,11 +5302,7 @@ module.exports = Object.assign(
           ),
 
         _single_case_statement: ($) => prec.dynamic(1, prec.right(seq($._case_label, optional($._single_case_body)))),
-        _single_case_body: ($) =>
-          prec.dynamic(
-            1,
-            seq(repeat($._declaration_directive), choice($._single_statement, sym('preproc_if'), sym('preproc_ifdef')))
-          ),
+        _single_case_body: ($) => prec.dynamic(1, seq(repeat($._declaration_directive), conditionalStatement($))),
         _single_labeled_statement: ($) => seq(field('label', $._statement_identifier), ':', $._single_case_body),
         _single_attributed_statement: ($) =>
           seq(
@@ -5376,7 +5372,7 @@ module.exports = Object.assign(
         do_statement: ($) =>
           seq(
             'do',
-            field('body', $._single_statement),
+            field('body', conditionalStatement($)),
             choice(
               seq('while', field('condition', $.parenthesized_expression)),
               // A macro such as `while_each_thread(g, t)` can supply `while` and the condition.
@@ -7148,10 +7144,12 @@ function taggedTypes() {
  * @param {(body: import('@willbooster/web-tree-sitter/dsl').Rule) => import('@willbooster/web-tree-sitter/dsl').Rule} wrap
  */
 function guardedArm($, wrap) {
-  return choice(
-    sym('_guarded_arm_end'),
-    seq(repeat($._declaration_directive), wrap(choice($._single_statement, sym('preproc_if'), sym('preproc_ifdef'))))
-  );
+  return choice(sym('_guarded_arm_end'), seq(repeat($._declaration_directive), wrap(conditionalStatement($))));
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_single_statement'>} $ */
+function conditionalStatement($) {
+  return choice($._single_statement, sym('preproc_if'), sym('preproc_ifdef'));
 }
 
 function parenthesizedTypeSpecifiers() {
