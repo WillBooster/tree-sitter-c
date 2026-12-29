@@ -20993,6 +20993,35 @@
                             "type": "SEQ",
                             "members": [
                               {
+                                "type": "FIELD",
+                                "name": "type",
+                                "content": {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "_anonymous_struct"
+                                  },
+                                  "named": true,
+                                  "value": "struct_specifier"
+                                }
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "_specifier_annotation"
+                              },
+                              {
+                                "type": "REPEAT",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "_typedef_gap_item"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "SEQ",
+                            "members": [
+                              {
                                 "type": "SYMBOL",
                                 "name": "_typedef_size"
                               },

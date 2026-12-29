@@ -1973,3 +1973,67 @@ void register_io(int (IOENTRY read_byte)(void *), char *(CALLBACK write_byte)(in
               (parameter_declaration
                 type: (type_identifier)
                 declarator: (identifier)))))))))
+
+================================================================================
+A packed typedef and its shadowing parameter in sizeof
+================================================================================
+
+/* Module */
+#ifdef WITH_IO
+#include <stdio.h>
+#endif
+typedef enum { START } Mode;
+/* Wire format */
+typedef struct { int length; } ATTRIBUTE_PACKED Header;
+int width(void) { return sizeof(Header); }
+int local(int Header) { return sizeof(Header); }
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (comment)
+  (preproc_ifdef
+    (identifier)
+    (preproc_include
+      (system_lib_string)))
+  (type_definition
+    (enum_specifier
+      (enumerator_list
+        (enumerator
+          (identifier))))
+    (type_identifier))
+  (comment)
+  (type_definition
+    (struct_specifier
+      (field_declaration_list
+        (field_declaration
+          (primitive_type)
+          (field_identifier))))
+    (macro_specifier
+      (identifier))
+    (type_identifier))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement
+      (return_statement
+        (sizeof_expression
+          (type_descriptor
+            (type_identifier))))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (return_statement
+        (sizeof_expression
+          (parenthesized_expression
+            (identifier)))))))
