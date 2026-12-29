@@ -165,6 +165,7 @@ static bool platform_type_name(const char *word) {
         "S16", "S32", "S64", "S8", "SHORT", "TCHAR", "U16", "U32", "U64", "U8", "UCHAR", "UINT", "UINT16",
         "UINT32", "UINT64", "UINT8", "ULONG", "ULONGLONG", "ULONG_PTR", "USHORT", "WCHAR", "WORD"
     };
+    if (word[0] == 'L' && word[1] == 'P') word++;  // LPBYTE and PBYTE name the same pointer type.
     return function_macro_word_in(word, types, sizeof(types) / sizeof(*types));
 }
 

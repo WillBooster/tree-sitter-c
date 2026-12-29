@@ -906,6 +906,7 @@ Windows parameter directions precede types also used in casts
 
 void copy(_In_ BOOLEAN enabled, IN PVOID context) {
   BOOL state = (BOOLEAN)(enabled != 0);
+  context = (LPBYTE)-1;
   update((PVOID)(context));
 }
 
@@ -939,6 +940,14 @@ void copy(_In_ BOOLEAN enabled, IN PVOID context) {
               (binary_expression
                 (identifier)
                 (number_literal))))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (cast_expression
+            (type_descriptor
+              (type_identifier))
+            (unary_expression
+              (number_literal)))))
       (expression_statement
         (call_expression
           (identifier)

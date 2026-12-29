@@ -163,6 +163,7 @@ examples/reactos/base/services/nfsd/name_cache.c
 examples/reactos/base/services/nfsd/nfs41_server.c
 examples/reactos/base/services/nfsd/pnfs_io.c
 examples/reactos/base/services/nfsd/util.h
+examples/reactos/win32ss/user/user32/misc/exticon.c
 examples/ruby/gc/default/default.c
 examples/ruby/strftime.c
 examples/silverfir/src/interpreter/in_place_dt.c
