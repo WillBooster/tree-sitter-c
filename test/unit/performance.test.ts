@@ -257,6 +257,7 @@ function expectAverageCpuTimeLinear(
 
 // Linux CPU accounting can report zero for a short parse. Accumulate enough CPU time before normalizing per parse.
 function parseAverageCpuTime(source: string, { expectedError, walk }: Required<MeasureOptions>): number {
+  // Wall time includes competing tests. Process CPU time includes background Wasm compilation and garbage collection.
   const start = process.threadCpuUsage();
   let parses = 0;
   let elapsed = 0;
