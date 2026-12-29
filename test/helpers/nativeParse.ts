@@ -54,7 +54,7 @@ export function parseNative(args: string[]): SpawnSyncReturns<string> {
     ['parse', '--config-path', path.join(directory, 'config.json'), ...args],
     {
       cwd: root,
-      env: { ...process.env, TREE_SITTER_LIBDIR: directory },
+      env: { ...process.env, TREE_SITTER_LIBDIR: directory, XDG_CACHE_HOME: path.join(directory, 'cache') },
       encoding: 'utf8',
       timeout: 300_000,
     }
