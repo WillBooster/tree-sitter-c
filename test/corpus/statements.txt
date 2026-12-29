@@ -2302,3 +2302,48 @@ void process(void) {
         (call_expression
           function: (identifier)
           arguments: (argument_list))))))
+
+================================================================================
+A conditional selects the body of a do loop
+================================================================================
+
+void poll(void) {
+  do
+#if FAST
+    fetch();
+#else
+    wait();
+#endif
+  while (pending);
+  report();
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (do_statement
+        body: (preproc_if
+          condition: (identifier)
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list)))
+          alternative: (preproc_else
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list)))))
+        condition: (parenthesized_expression
+          (identifier)))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list))))))

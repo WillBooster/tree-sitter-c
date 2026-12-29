@@ -55,9 +55,7 @@ examples/libfyaml/src/reflection/fy-reflection.c
 examples/libuv/include/uv.h
 examples/libuv/src/threadpool.c
 examples/libuv/src/unix/async.c
-examples/libuv/src/unix/core.c
 examples/libuv/src/unix/linux.c
-examples/libuv/src/unix/udp.c
 examples/libuv/src/uv-common.c
 examples/libuv/src/win/fs.c
 examples/libuv/test/test-poll.c
