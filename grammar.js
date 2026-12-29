@@ -275,6 +275,7 @@ module.exports = Object.assign(
           ],
           terminatedMacro: ['_table_terminated_name', '_terminated_header_macro_name'],
           value: [
+            '_sizeof_name',
             '_visible_group_value',
             'expression',
             'macro_specifier',
@@ -371,6 +372,7 @@ module.exports = Object.assign(
       },
 
       conflicts: () => [
+        [sym('type_specifier'), sym('_sizeof_name')],
         [sym('_header_token_group'), sym('_operator_argument')],
         [sym('preproc_if_in_typedef'), sym('_parameter_if')],
         [sym('preproc_ifdef_in_typedef'), sym('_parameter_if')],
@@ -2419,6 +2421,7 @@ module.exports = Object.assign(
         sym('_lone_operator'),
         sym('_type_name_cast_open'),
         sym('_type_name_operand_open'),
+        sym('_sizeof_close'),
         sym('_macro_object_start'),
         sym('_initializer_macro_end'),
       ],
@@ -5534,11 +5537,16 @@ module.exports = Object.assign(
                 // C allows no cast here without parentheses: `sizeof (a) - 1` subtracts from the size.
                 choice(
                   field('value', choice(prec.dynamic(3, $.expression), prec.dynamic(-3, $.cast_expression))),
-                  ...typeOrValueOperands($)
+                  ...typeOrValueOperands($),
+                  seq('(', field('type', $.type_descriptor), alias(sym('_sizeof_close'), ')')),
+                  field('value', alias(sym('_sizeof_group'), $.parenthesized_expression))
                 )
               )
             )
           ),
+
+        _sizeof_group: () => seq('(', sym('_sizeof_name'), alias(sym('_sizeof_close'), ')')),
+        _sizeof_name: ($) => $.identifier,
 
         countof_expression: ($) =>
           prec(
@@ -5972,7 +5980,7 @@ module.exports = Object.assign(
         field_designator: ($) => seq('.', $._field_identifier),
 
         // A preprocessing number, which also spells every invalid suffix, digit, or separator a compiler rejects.
-        number_literal: () => token(/(\d|\.\d)([0-9a-zA-Z_.']|[eEpP][-+])*/),
+        number_literal: () => token(seq(optional(/[-+]/), /(\d|\.\d)([0-9a-zA-Z_.']|[eEpP][-+])*/)),
 
         char_literal: ($) =>
           seq(

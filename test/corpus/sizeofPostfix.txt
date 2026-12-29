@@ -105,7 +105,11 @@ void f(void) {
 Signs after the operand of sizeof
 ================================================================================
 
+typedef long Word;
 int size[sizeof(pixel)-1];
+int mask = sizeof(unsigned long)-1;
+int units = sizeof(Word)+1;
+int count(int Word) { return sizeof(Word)-1; }
 void f(void) {
   stride >>= sizeof(pixel)-1;
   g(n * sizeof(pixel)+1, sizeof(pixel)*2, sizeof(pixel)&3);
@@ -115,6 +119,9 @@ void f(void) {
 --------------------------------------------------------------------------------
 
 (translation_unit
+  (type_definition
+    (sized_type_specifier)
+    (type_identifier))
   (declaration
     (primitive_type)
     (array_declarator
@@ -124,6 +131,39 @@ void f(void) {
           (parenthesized_expression
             (identifier)))
         (number_literal))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (binary_expression
+        (sizeof_expression
+          (type_descriptor
+            (sized_type_specifier)))
+        (number_literal))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (binary_expression
+        (sizeof_expression
+          (type_descriptor
+            (type_identifier)))
+        (number_literal))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (return_statement
+        (binary_expression
+          (sizeof_expression
+            (parenthesized_expression
+              (identifier)))
+          (number_literal)))))
   (function_definition
     (primitive_type)
     (function_declarator
