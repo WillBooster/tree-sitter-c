@@ -253,7 +253,8 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     record_macro_word(cursor, ascii, spelling.ascii ? spelling.length : 0);
     if (groups->count) {
         WordGroup *group = &groups->items[groups->count - 1];
-        group->declarator = (previous_name || cursor->typed) && !group->tag && cursor->named && !cursor->macro_name;
+        bool follows_type = cursor->typed || (previous_name && !group->pointer);
+        group->declarator = follows_type && !group->tag && cursor->named && !cursor->macro_name;
         group->tag = categories & WORD_TAGGED_TYPE;
         word_group_word(group, ascii, cursor->named, previous_name);
     }
