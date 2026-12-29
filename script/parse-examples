@@ -76,7 +76,7 @@ clone mcu https://github.com/eseawind/MCU f937d38d3c4b116fa0dedf989bbe0d6b6934c1
 pids+=($!)
 clone musl https://github.com/kraj/musl 7813e9119eb5fe681b6750b8a033a0490bca0941 '/src/include/stdio.h' & # MIT
 pids+=($!)
-clone freebsd https://github.com/freebsd/freebsd-src ed82fa06f94be8c5048ec9cf31339da200f72277 '/stand/i386/btx/lib/btxv86.h' '/sys/dev/hwpmc/hwpmc_tsc.c' '/sys/dev/usb/input/uep.c' '/sys/dev/usb/usb_msctest.c' '/sys/fs/unionfs/union.h' '/sys/net/altq/altq_var.h' '/sys/netinet/in_var.h' '/sys/netinet/libalias/alias_local.h' '/sys/sys/malloc.h' & # BSD-3-Clause and BSD-2-Clause
+clone freebsd https://github.com/freebsd/freebsd-src ed82fa06f94be8c5048ec9cf31339da200f72277 '/contrib/libevent/include/event2/event.h' '/contrib/libevent/include/event2/util.h' '/stand/i386/btx/lib/btxv86.h' '/sys/dev/hwpmc/hwpmc_tsc.c' '/sys/dev/usb/input/uep.c' '/sys/dev/usb/usb_msctest.c' '/sys/fs/unionfs/union.h' '/sys/net/altq/altq_var.h' '/sys/netinet/in_var.h' '/sys/netinet/libalias/alias_local.h' '/sys/sys/malloc.h' & # BSD-3-Clause and BSD-2-Clause
 pids+=($!)
 clone linbpq https://github.com/g8bpq/OldLinBPQ 310dc177cba6f6602bc8d657957d44e147e334d5 '/bpq32.h' & # GPL-2.0
 pids+=($!)
@@ -98,6 +98,8 @@ clone collatz https://github.com/McDaMastR/CollatzConjectureSimulator ba5ecb14a4
 pids+=($!)
 clone pg-influx https://github.com/timescale/pg_influx 2b7017ea351e199f9f7b72822dd4a9f9c467024d '/worker.c' & # Apache-2.0
 pids+=($!)
+clone openvpn https://github.com/OpenVPN/openvpn 6124831c9b482ba7d3f7b5151277d7ea7a6d2644 '/src/openvpn/buffer.c' & # GPL-2.0-only
+pids+=($!)
 clone openssl https://github.com/openssl/openssl 7c7d4fdd966d4b73fb65ca769f433797120854b3 '/crypto/asn1/x_val.c' '/ssl/quic/quic_engine_local.h' & # Apache-2.0
 pids+=($!)
 clone optee https://github.com/OP-TEE/optee_os b124438b52056f3e7af5dcf3e5e835e20d07765b '/core/drivers/gic.c' & # BSD-2-Clause
@@ -113,6 +115,8 @@ pids+=($!)
 clone yottadb https://github.com/YottaDB/YDB 07ea681a2e53c0745a02ab25e12a85f297d40c0f '/sr_port/t_write_map.c' '/sr_port/util_base_ch.c' & # AGPL-3.0
 pids+=($!)
 clone ghc https://github.com/ghc/ghc 92ba17a1366602b33a79f9eeee27cf77848905ec '/rts/RtsFlags.c' & # BSD-3-Clause
+pids+=($!)
+clone dpdk https://github.com/DPDK/dpdk b1d36cf828771e28eb0130b59dcf606c2a0bc94d '/drivers/net/tap/tap_bpf_program.c' & # BSD-3-Clause OR GPL-2.0
 pids+=($!)
 clone espresso https://github.com/RudolfWeeber/espresso-virtual-sites 38f595be22b9111e0645388c73129efcc7630b7d '/polymer.c' & # GPL-3.0
 pids+=($!)

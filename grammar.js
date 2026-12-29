@@ -4928,6 +4928,23 @@ module.exports = Object.assign(
         _anonymous_struct: ($) => seq('struct', field('body', $.field_declaration_list)),
         struct_specifier: ($) => aggregateSpecifier($, 'struct', sym('_anonymous_struct')),
 
+        _conditional_base: ($) =>
+          seq(
+            preprocessor('ifdef'),
+            field('name', $.identifier),
+            ':',
+            commaSep1(seq($.identifier, $._type_identifier)),
+            preprocessor('endif')
+          ),
+
+        _conditional_struct_body: ($) =>
+          seq(
+            preprocessor('ifdef'),
+            field('name', $.identifier),
+            field('body', $.field_declaration_list),
+            preprocessor('endif')
+          ),
+
         _anonymous_union: ($) => seq('union', field('body', $.field_declaration_list)),
         union_specifier: ($) => aggregateSpecifier($, 'union', sym('_anonymous_union')),
 
@@ -7008,15 +7025,23 @@ function aggregateSpecifier($, keyword, anonymous) {
   );
   const name = field('name', $._type_identifier);
   const body = field('body', $.field_declaration_list);
+  const named = seq(keyword, repeat(modifier), name);
+  /** @param {import('@willbooster/web-tree-sitter/dsl').Rule} specifier */
+  const attributed = (specifier) => prec.right(seq(specifier, optional($.attribute_specifier)));
   return choice(
     anonymous,
     prec.right(seq(anonymous, $.attribute_specifier)),
-    prec.right(
-      seq(
-        choice(seq(keyword, repeat(modifier), name, optional(body)), seq(keyword, repeat1(modifier), body)),
-        optional($.attribute_specifier)
-      )
-    )
+    attributed(seq(keyword, repeat1(modifier), body)),
+    // Keep a bare return type and a conditional struct definition in conflict until the directive's body distinguishes them.
+    ...(keyword === 'struct'
+      ? [
+          named,
+          prec.dynamic(-1, seq(named, $.attribute_specifier)),
+          attributed(seq(named, body)),
+          seq(named, alias(sym('_conditional_struct_body'), sym('preproc_ifdef'))),
+          seq(named, alias(sym('_conditional_base'), sym('preproc_ifdef')), body),
+        ]
+      : [attributed(seq(named, optional(body)))])
   );
 }
 
