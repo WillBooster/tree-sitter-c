@@ -299,7 +299,7 @@ static bool specifier_annotation_confirmed_at(const SpecifierAnnotations *specif
 // Names that can annotate the specifiers. Some of them also precede the `*` of a pointer or follow the declared name.
 static bool specifier_annotation(const char *word) {
     static const char *const annotations[] = {
-        "CURL_STDCALL", "GLAPIENTRY", "JNICALL", "NTAPI", "SDLCALL", "STDAPICALLTYPE", "STDMETHODCALLTYPE",
+        "ATTRIBUTE_PACKED", "CURL_STDCALL", "GLAPIENTRY", "JNICALL", "NTAPI", "SDLCALL", "STDAPICALLTYPE", "STDMETHODCALLTYPE",
         "WINAPIV", "WSAAPI", "XMLCALL", "ZCALLBACK", "ZEXPORT", "ZEXPORTVA", "ZLIB_INTERNAL", "__init_memblock",
         "__printf", "__scanf", "noinstr", "z_const",
     };
