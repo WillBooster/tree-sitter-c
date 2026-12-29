@@ -3026,6 +3026,15 @@
                     "name": "declaration"
                   },
                   {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_header_object_declaration"
+                    },
+                    "named": true,
+                    "value": "declaration"
+                  },
+                  {
                     "type": "SYMBOL",
                     "name": "function_definition"
                   },
@@ -51430,6 +51439,44 @@
               "name": "storage_class_specifier"
             },
             {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_specifier_annotation"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "FIELD",
+              "name": "declarator",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_named_object_call"
+                },
+                "named": true,
+                "value": "call_expression"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "storage_class_specifier"
+            },
+            {
               "type": "FIELD",
               "name": "declarator",
               "content": {
@@ -51602,6 +51649,87 @@
               }
             ]
           }
+        }
+      ]
+    },
+    "_header_object_declaration": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "storage_class_specifier"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_specifier_annotation"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_named_object_call"
+            },
+            "named": true,
+            "value": "call_expression"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
+    },
+    "_named_object_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "function",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_header_macro_name"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_object_name_argument"
+            },
+            "named": true,
+            "value": "argument_list"
+          }
+        }
+      ]
+    },
+    "_object_name_argument": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "STRING",
+          "value": ")"
         }
       ]
     },
@@ -53980,7 +54108,15 @@
       "function_definition",
       "type_definition",
       "_macro_declaration_specifiers",
-      "_declaration_modifiers"
+      "_declaration_modifiers",
+      "_header_object_declaration"
+    ],
+    [
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_header_object_declaration"
     ],
     [
       "declaration",
@@ -54756,6 +54892,10 @@
       "_literal_parameter_attribute_name",
       "_known_post_type_name",
       "_later_macro_call_expression"
+    ],
+    [
+      "_implicit_function_name",
+      "_named_object_call"
     ],
     [
       "_header_macro_name",
