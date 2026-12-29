@@ -146,6 +146,8 @@ clone libuv https://github.com/libuv/libuv 2b4b918d3381100854250c89d5159d4206daa
 pids+=($!)
 clone jemalloc https://github.com/jemalloc/jemalloc 54eaed1d8b56b1aa528be3bdd1877e59c56fa90c '/src/jemalloc.c' '/src/background_thread.c' '/include/jemalloc/internal/jemalloc_internal_inlines_c.h' & # BSD-2-Clause
 pids+=($!)
+clone jemalloc-ctl https://github.com/jemalloc/jemalloc 37355d1575cf534e616b2436d2d57697941b2927 '/src/ctl.c' & # BSD-2-Clause
+pids+=($!)
 clone linux https://github.com/torvalds/linux 5dff0c81e94cd72d52bdfbb6044462c1be10f8d0 \
   '/tools/perf/util/python.c' '/drivers/scsi/ncr53c8xx.c' \
   '/fs/dlm/lock.c' '/fs/dlm/recover.c' \

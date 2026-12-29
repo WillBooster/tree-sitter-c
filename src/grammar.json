@@ -6589,6 +6589,33 @@
           "value": "macro_specifier"
         },
         {
+          "type": "PREC_DYNAMIC",
+          "value": -20,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_standalone_header_marker"
+                },
+                "named": true,
+                "value": "macro_specifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_preproc_undef_directive"
+                },
+                "named": true,
+                "value": "preproc_call"
+              }
+            ]
+          }
+        },
+        {
           "type": "SYMBOL",
           "name": "_header_annotations"
         },
@@ -7485,6 +7512,33 @@
               },
               "named": true,
               "value": "macro_specifier"
+            },
+            {
+              "type": "PREC_DYNAMIC",
+              "value": -20,
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_standalone_header_marker"
+                    },
+                    "named": true,
+                    "value": "macro_specifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_preproc_undef_directive"
+                    },
+                    "named": true,
+                    "value": "preproc_call"
+                  }
+                ]
+              }
             },
             {
               "type": "SYMBOL",

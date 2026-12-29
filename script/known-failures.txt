@@ -53,6 +53,7 @@ examples/glibc/include/stdio.h
 examples/glibc/include/stdlib.h
 examples/glibc/libio/bits/stdio2.h
 examples/glibc/posix/unistd.h
+examples/jemalloc-ctl/src/ctl.c
 examples/jemalloc/src/background_thread.c
 examples/jemalloc/src/jemalloc.c
 examples/konoha3/src/parser/import/syntax.h
@@ -69,7 +70,6 @@ examples/libuv/test/test-poll.c
 examples/linux/drivers/scsi/ncr53c8xx.c
 examples/linux/kernel/async.c
 examples/linux/kernel/bpf/bpf_iter.c
-examples/linux/kernel/bpf/btf.c
 examples/linux/kernel/bpf/cnum_defs.h
 examples/linux/kernel/bpf/dmabuf_iter.c
 examples/linux/kernel/bpf/helpers.c

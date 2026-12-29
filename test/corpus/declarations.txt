@@ -2254,3 +2254,55 @@ read_data(char *p, int n) __warn(n < 0, "length") { return n; }
     (compound_statement
       (return_statement
         (identifier)))))
+
+================================================================================
+A standalone macro before undef keeps the following table separate
+================================================================================
+
+#define EMIT(v) FIELDS(v)
+NODES
+#undef EMIT
+static const Entry table[] = {{NAME("flag"), VALUE(1)}};
+int lookup(void) { return 0; }
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier))
+    (preproc_arg))
+  (macro_specifier
+    (identifier))
+  (preproc_call
+    (preproc_directive)
+    (preproc_arg))
+  (declaration
+    (storage_class_specifier)
+    (type_qualifier)
+    (type_identifier)
+    (init_declarator
+      (array_declarator
+        (identifier))
+      (initializer_list
+        (initializer_list
+          (call_expression
+            (identifier)
+            (argument_list
+              (string_literal
+                (string_content))))
+          (call_expression
+            (identifier)
+            (argument_list
+              (number_literal)))))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement
+      (return_statement
+        (number_literal)))))

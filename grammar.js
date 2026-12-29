@@ -6327,6 +6327,13 @@ function headerItem($, statement) {
   return choice(
     ordinaryHeaderItem($, statement),
     alias(sym('_block_marker'), sym('macro_specifier')),
+    prec.dynamic(
+      -20,
+      seq(
+        alias(sym('_standalone_header_marker'), sym('macro_specifier')),
+        alias(sym('_preproc_undef_directive'), $.preproc_call)
+      )
+    ),
     sym('_header_annotations'),
     sym('_header_invocation_successor'),
     sym('_header_line_invocation'),
