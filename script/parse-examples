@@ -134,6 +134,8 @@ clone nightingale-deps https://github.com/nightingale-media-player/nightingale-d
 pids+=($!)
 clone ghostpdl https://github.com/ArtifexSoftware/ghostpdl 08c174469786167ef285beaf72906a4a3b38abf8 '/psi/iapi.h' '/pcl/pl/plapi.h' '/pcl/pl/plapi.c' & # AGPL-3.0-or-later
 pids+=($!)
+clone gimp https://github.com/GNOME/gimp 7e5f38a5c847aef1adb694e7c4616ec391423504 '/app/core/gimpsavable-load.c' & # GPL-3.0-or-later
+pids+=($!)
 clone git https://github.com/git/git 34f06850c16c7f7ac822b1adc71354f11b0f2ca3 & # GPL-2.0-only
 pids+=($!)
 clone libuv https://github.com/libuv/libuv 2b4b918d3381100854250c89d5159d4206daafb7 & # MIT

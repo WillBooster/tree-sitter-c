@@ -30,6 +30,7 @@ examples/curl/tests/server/util.c
 examples/espresso/polymer.c
 examples/gempak/gempak/source/programs/upc/ldmlog/ulog.c
 examples/ghc/rts/RtsFlags.c
+examples/gimp/app/core/gimpsavable-load.c
 examples/git/attr.c
 examples/git/builtin/index-pack.c
 examples/git/chdir-notify.c
