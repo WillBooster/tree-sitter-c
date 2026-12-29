@@ -43,8 +43,8 @@ static void function_suffix_bare_name(FunctionSuffix *suffix) {
 static void function_suffix_punctuation(FunctionSuffix *suffix, int32_t c) {
     if (function_suffix_arguments(suffix, c)) return;
     if (suffix->state == SUFFIX_NAME) function_suffix_bare_name(suffix);
-    // A plain call before a body can be the function itself after a leading annotation.
-    bool body = c == '{' && !suffix->plain;
+    // In ATTR(x) TYPE f(...) the bare type separates two calls. ATTR(x) SIZE(1) f(...) has no such boundary.
+    bool body = c == '{' && (!suffix->plain || !suffix->bare);
     if (suffix->state != SUFFIX_ARGUMENTS && (c == ';' || c == ',' || c == '=' || body)) annotation_run_confirm(&suffix->starts);
     annotation_run_drop(&suffix->starts);
     suffix->state = c == ')' ? SUFFIX_GROUP : SUFFIX_NONE;
