@@ -2442,3 +2442,38 @@ void inspect(void) {
               function: (identifier)
               arguments: (argument_list
                 (identifier)))))))))
+
+================================================================================
+An optional argument before a subscript keeps the directive boundaries
+================================================================================
+
+void f(void) {
+  M(message,
+#ifdef DETAILS
+    fields,
+#endif
+    values[2]);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (preproc_argument_group
+              (identifier)
+              (identifier))
+            (subscript_expression
+              argument: (identifier)
+              index: (number_literal))))))))

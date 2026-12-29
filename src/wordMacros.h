@@ -19,7 +19,7 @@ typedef struct {
 typedef struct {
     uint32_t index, words, identifiers;
     bool valid, call, keyword, pointer, adjacent_names, starts_if;
-    bool tag, declarator, declaration;
+    bool tag, declarator, declaration, directive;
     bool list_head, listed, several;
     bool macro_name, declared_name, wrapped, simple_name, grouped_expression, adjacent_groups, operator_seen, ends_in_group;
 } WordGroup;
@@ -145,6 +145,7 @@ static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCurs
     } else if (c == ')' && group) {
         cursor->pending = close_word_group(lists, groups, cursor);
     } else if (group) {
+        group->directive |= cursor->line.directive;
         word_group_punctuation(group, c);
     }
     cursor->typed = c == '*' && (cursor->typed || (cursor->named && !cursor->braces));
@@ -348,7 +349,7 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
 static bool is_statement_group(const WordGroup *group, const WordCursor *cursor, bool nested) {
     if (group->starts_if && group->call) return cursor->previous == '}' || cursor->previous == ';';
     if (nested || !cursor->braces || cursor->line.group != MACRO_PHASE_CALL) return false;
-    if (cursor->line.macro_case && (group->declarator || group->declaration)) return true;
+    if (cursor->line.macro_case && !group->directive && (group->declarator || group->declaration)) return true;
     if (cursor->previous != ';') return false;
     return group->call && !group->keyword && !group->adjacent_names && !group->pointer;
 }

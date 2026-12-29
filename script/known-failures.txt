@@ -128,6 +128,7 @@ examples/zephyr/drivers/serial/uart_ns16550.c
 examples/zephyr/drivers/serial/uart_stm32.c
 examples/zephyr/drivers/serial/uart_virtio_console.c
 examples/zephyr/kernel/scheduler.c
+examples/zephyr/lib/utils/getopt/getopt_long.c
 examples/zlib/contrib/puff/puff.c
 examples/zlib/contrib/testzlib/testzlib.c
 examples/zlib/crc32.c
