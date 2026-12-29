@@ -29500,22 +29500,56 @@
                   },
                   "named": true,
                   "value": "macro_specifier"
-                },
-                {
-                  "type": "PREC_DYNAMIC",
-                  "value": -10,
-                  "content": {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_object_annotation_call"
-                    },
-                    "named": true,
-                    "value": "call_expression"
-                  }
                 }
               ]
             }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_function_suffix_start"
+                  },
+                  {
+                    "type": "REPEAT1",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_function_macro_specifier"
+                          },
+                          "named": true,
+                          "value": "macro_specifier"
+                        },
+                        {
+                          "type": "PREC_DYNAMIC",
+                          "value": -10,
+                          "content": {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_object_annotation_call"
+                            },
+                            "named": true,
+                            "value": "call_expression"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
@@ -29589,22 +29623,56 @@
                   },
                   "named": true,
                   "value": "macro_specifier"
-                },
-                {
-                  "type": "PREC_DYNAMIC",
-                  "value": -10,
-                  "content": {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_object_annotation_call"
-                    },
-                    "named": true,
-                    "value": "call_expression"
-                  }
                 }
               ]
             }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_function_suffix_start"
+                  },
+                  {
+                    "type": "REPEAT1",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_function_macro_specifier"
+                          },
+                          "named": true,
+                          "value": "macro_specifier"
+                        },
+                        {
+                          "type": "PREC_DYNAMIC",
+                          "value": -10,
+                          "content": {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_object_annotation_call"
+                            },
+                            "named": true,
+                            "value": "call_expression"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
@@ -52075,6 +52143,10 @@
     }
   ],
   "conflicts": [
+    [
+      "function_declarator",
+      "_function_declaration_declarator"
+    ],
     [
       "_header_token_group",
       "_operator_argument"

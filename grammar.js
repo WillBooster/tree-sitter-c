@@ -371,6 +371,7 @@ module.exports = Object.assign(
       },
 
       conflicts: () => [
+        [sym('function_declarator'), sym('_function_declaration_declarator')],
         [sym('_header_token_group'), sym('_operator_argument')],
         [sym('preproc_if_in_typedef'), sym('_parameter_if')],
         [sym('preproc_ifdef_in_typedef'), sym('_parameter_if')],
@@ -6306,10 +6307,10 @@ function functionDeclarator($, parameters, shared = false) {
         choice(
           $.attribute_specifier,
           alias($._evidenced_attribute_suffix, $.attribute_specifier),
-          functionAnnotationName($),
-          functionAnnotationCall($)
+          functionAnnotationName($)
         )
-      )
+      ),
+      optional(seq(sym('_function_suffix_start'), functionAnnotations($)))
     )
   );
 }
@@ -6331,8 +6332,7 @@ function functionDeclarationDeclaratorRule($) {
 }
 
 /**
- * The scanner marks only runs of annotations that end a declaration. Otherwise, error recovery would read a function body
- * after a broken header as annotations.
+ * The scanner marks plausible annotation runs so recovery cannot invent calls that swallow the next block.
  *
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'parameter_list' | '_declarator' | '_function_macro_specifier' | 'macro_specifier' | '_object_annotation_call' | 'call_expression'>} $
  */
@@ -6343,9 +6343,14 @@ function annotatedFunctionDeclarationRule($) {
       field('parameters', $.parameter_list),
       sym('_function_suffix_start'),
       // `API LIST(x) name;` declares an object, so any other complete reading wins.
-      prec.dynamic(-100, repeat1(choice(functionAnnotationName($), functionAnnotationCall($))))
+      prec.dynamic(-100, functionAnnotations($))
     )
   );
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_function_macro_specifier' | 'macro_specifier' | '_object_annotation_call' | 'call_expression'>} $ */
+function functionAnnotations($) {
+  return repeat1(choice(functionAnnotationName($), functionAnnotationCall($)));
 }
 
 /** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_function_macro_specifier' | 'macro_specifier'>} $ */
