@@ -217,6 +217,7 @@ module.exports = Object.assign(
         ],
         fileRoleGroups: { callableSuffix: ['objectMacro', 'suffixObjectMacro', 'literalAttribute', 'functionMacro'] },
         guardedUses: [
+          '_function_body_macro',
           '_visible_group_value',
           '_visible_cast_type',
           '_joined_suffix_callee',
@@ -259,7 +260,7 @@ module.exports = Object.assign(
             'type_specifier',
             '_annotation_type_specifier',
           ],
-          suffixObjectMacro: ['_known_suffix_marker'],
+          suffixObjectMacro: ['_known_suffix_marker', '_function_body_macro'],
           objectMacro: [
             '_empty_suffix_callee',
             '_table_marker_name',
@@ -936,6 +937,7 @@ module.exports = Object.assign(
         [sym('_pointer_head')],
         [sym('_function_declaration_declarator'), sym('_initialized_function_declarator')],
         [sym('_function_gnu_suffix'), sym('function_declarator')],
+        [sym('_stub_declarator'), sym('function_declarator')],
         [sym('_wrapped_function_name'), sym('_declarator')],
         [sym('_joined_suffix_callee'), sym('_visible_annotation_name'), sym('_declarator')],
         [sym('_exported_function'), sym('_declarator')],
@@ -3474,8 +3476,18 @@ module.exports = Object.assign(
           );
         },
 
+        _function_body_macro: ($) => $.identifier,
+        _stub_declarator: ($) => seq(field('declarator', $._declarator), field('parameters', $.parameter_list)),
         function_definition: ($) =>
           choice(
+            prec.dynamic(
+              -100,
+              seq(
+                $._braced_declaration_specifiers,
+                field('declarator', alias(sym('_stub_declarator'), $.function_declarator)),
+                field('body', sym('_function_body_macro'))
+              )
+            ),
             seq(repeat($._declaration_modifiers), sym('_shared_signature_definition')),
             seq(
               $._braced_declaration_specifiers,

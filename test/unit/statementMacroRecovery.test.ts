@@ -33,11 +33,11 @@ ${branch}
 });
 
 test('keeps the alternative after a group of functions with macro bodies', async () => {
-  const stubs = Array.from({ length: 10 }, (_, i) => `void f${i}(T *p) STUB`).join('\n');
+  const stubs = Array.from({ length: 10 }, (_, i) => `void f${i}(T *p) STUB`);
   const definition = 'void f0(T *p) { run(p); }';
   const source = `#ifdef FEATURE
 #define STUB { trap(); }
-${stubs}
+${stubs.join('\n')}
 #undef STUB
 #else
 ${definition}
@@ -47,7 +47,12 @@ ${definition}
   const parser = new Parser().setLanguage(await Language.load(path.join(root, 'tree-sitter-c.wasm')));
   const tree = parser.parse(source)!;
   try {
-    const alternative = tree.rootNode.firstNamedChild?.childForFieldName('alternative');
+    expect(tree.rootNode.hasError).toBe(false);
+    const group = tree.rootNode.firstNamedChild!;
+    const functions = group.namedChildren.filter((node) => node.type === 'function_definition');
+    expect(functions.map((node) => node.text)).toEqual(stubs);
+    expect(functions[0]?.childForFieldName('body')?.text).toBe('STUB');
+    const alternative = group.childForFieldName('alternative');
     expect(alternative?.type).toBe('preproc_else');
     expect(alternative?.firstNamedChild?.text).toBe(definition);
   } finally {

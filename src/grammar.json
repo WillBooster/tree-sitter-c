@@ -16801,9 +16801,68 @@
         }
       ]
     },
+    "_function_body_macro": {
+      "type": "SYMBOL",
+      "name": "identifier"
+    },
+    "_stub_declarator": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_declarator"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "parameters",
+          "content": {
+            "type": "SYMBOL",
+            "name": "parameter_list"
+          }
+        }
+      ]
+    },
     "function_definition": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "PREC_DYNAMIC",
+          "value": -100,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_braced_declaration_specifiers"
+              },
+              {
+                "type": "FIELD",
+                "name": "declarator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_stub_declarator"
+                  },
+                  "named": true,
+                  "value": "function_declarator"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "body",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_function_body_macro"
+                }
+              }
+            ]
+          }
+        },
         {
           "type": "SEQ",
           "members": [
@@ -53618,6 +53677,10 @@
       "function_declarator"
     ],
     [
+      "_stub_declarator",
+      "function_declarator"
+    ],
+    [
       "_wrapped_function_name",
       "_declarator"
     ],
@@ -56935,6 +56998,7 @@
       ]
     },
     "guardedUses": [
+      "_function_body_macro",
       "_visible_group_value",
       "_visible_cast_type",
       "_joined_suffix_callee",
@@ -56980,7 +57044,8 @@
         "_annotation_type_specifier"
       ],
       "suffixObjectMacro": [
-        "_known_suffix_marker"
+        "_known_suffix_marker",
+        "_function_body_macro"
       ],
       "objectMacro": [
         "_empty_suffix_callee",
