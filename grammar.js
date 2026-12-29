@@ -935,6 +935,7 @@ module.exports = Object.assign(
         [sym('_pointer_macros')],
         [sym('_pointer_head')],
         [sym('_function_declaration_declarator'), sym('_initialized_function_declarator')],
+        [sym('_function_gnu_suffix'), sym('function_declarator')],
         [sym('_wrapped_function_name'), sym('_declarator')],
         [sym('_joined_suffix_callee'), sym('_visible_annotation_name'), sym('_declarator')],
         [sym('_exported_function'), sym('_declarator')],
@@ -4585,6 +4586,12 @@ module.exports = Object.assign(
             1,
             seq(optional(seq(sym('_gnu_suffix_start'), sym('_gnu_suffix_markers'))), sym('_gnu_suffix_body'))
           ),
+        _function_gnu_suffix: ($) =>
+          seq(
+            guardedAnnotationCall($),
+            repeat(choice(guardedAnnotationCall($), $.macro_specifier)),
+            sym('_gnu_suffix_body')
+          ),
         _structural_gnu_suffix: () =>
           seq(sym('_structural_gnu_suffix_start'), sym('_gnu_suffix_markers'), sym('_gnu_suffix_body')),
         _gnu_suffix_markers: ($) =>
@@ -6357,7 +6364,11 @@ function functionDeclarationDeclaratorRule($) {
   return prec.right(
     1,
     choice(
-      seq(field('declarator', $._declarator), parameters, optional(sym('_gnu_declarator_suffix'))),
+      seq(
+        field('declarator', $._declarator),
+        parameters,
+        optional(choice(sym('_gnu_declarator_suffix'), sym('_function_gnu_suffix')))
+      ),
       seq(
         field('declarator', alias(sym('_suffix_pointer_group'), $.parenthesized_declarator)),
         parameters,

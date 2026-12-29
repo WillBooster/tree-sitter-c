@@ -28746,6 +28746,63 @@
         ]
       }
     },
+    "_function_gnu_suffix": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_function_annotation_start"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_object_annotation_call"
+              },
+              "named": true,
+              "value": "call_expression"
+            }
+          ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_function_annotation_start"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_object_annotation_call"
+                    },
+                    "named": true,
+                    "value": "call_expression"
+                  }
+                ]
+              },
+              {
+                "type": "SYMBOL",
+                "name": "macro_specifier"
+              }
+            ]
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_gnu_suffix_body"
+        }
+      ]
+    },
     "_structural_gnu_suffix": {
       "type": "SEQ",
       "members": [
@@ -29697,8 +29754,17 @@
                     "type": "CHOICE",
                     "members": [
                       {
-                        "type": "SYMBOL",
-                        "name": "_gnu_declarator_suffix"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "_gnu_declarator_suffix"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_function_gnu_suffix"
+                          }
+                        ]
                       },
                       {
                         "type": "BLANK"
@@ -29834,8 +29900,17 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "_gnu_declarator_suffix"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_gnu_declarator_suffix"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_function_gnu_suffix"
+                      }
+                    ]
                   },
                   {
                     "type": "BLANK"
@@ -53549,6 +53624,10 @@
     [
       "_function_declaration_declarator",
       "_initialized_function_declarator"
+    ],
+    [
+      "_function_gnu_suffix",
+      "function_declarator"
     ],
     [
       "_wrapped_function_name",

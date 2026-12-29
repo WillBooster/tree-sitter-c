@@ -182,6 +182,8 @@ clone mingw-w64 https://github.com/mingw-w64/mingw-w64 6bbf64ca2c67b4571e8bd4602
 pids+=($!)
 clone netbsd https://github.com/NetBSD/src a7ca69981b1e4a85a77ec7fbffe840ad334e6a74 '/sys/ufs/ufs/ufs_lookup.c' '/sys/net/bpf_filter.c' & # BSD-3-Clause
 pids+=($!)
+clone sudo https://github.com/sudo-project/sudo f977e046528689208c485b3323beb03c5f6d6077 '/include/sudo_fatal.h' & # ISC
+pids+=($!)
 clone glibc https://github.com/bminor/glibc 04e750e75b73957cf1c791535a3f4319534a52fc '/include/stdio.h' '/include/stdlib.h' '/libio/bits/stdio2.h' '/misc/err.h' '/misc/error.h' '/posix/unistd.h' '/sysdeps/m68k/setjmp.c' & # LGPL-2.1-or-later
 pids+=($!)
 clone binutils https://github.com/RTEMS/sourceware-mirror-binutils-gdb 49d4d3fafa4ec4ff5a3460d91d5b1ed5286487db '/binutils/bucomm.h' & # GPL-3.0-or-later

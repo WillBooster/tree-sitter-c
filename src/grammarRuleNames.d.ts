@@ -156,6 +156,7 @@ export type GrammarRuleName =
   | '_for_statement_body'
   | '_function_declaration_declarator'
   | '_function_declarator_with_directives'
+  | '_function_gnu_suffix'
   | '_function_macro_specifier'
   | '_function_rest'
   | '_gnu_attribute_list'
