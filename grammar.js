@@ -1074,6 +1074,13 @@ module.exports = Object.assign(
           sym('_header_object_declaration'),
         ],
         [
+          sym('type_definition'),
+          sym('_macro_declaration_specifiers'),
+          sym('_declaration_modifiers'),
+          sym('_guarded_type_specifiers'),
+          sym('_header_object_declaration'),
+        ],
+        [
           sym('declaration'),
           sym('type_definition'),
           sym('_macro_only_declaration'),
@@ -6279,9 +6286,14 @@ module.exports = Object.assign(
   }
 );
 
-/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'storage_class_specifier' | 'call_expression'>} $ */
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'storage_class_specifier' | 'call_expression' | '_specifier_annotation'>} $ */
 function namedObjectDeclaration($) {
-  return seq($.storage_class_specifier, field('declarator', alias(sym('_named_object_call'), $.call_expression)), ';');
+  return seq(
+    $.storage_class_specifier,
+    optional($._specifier_annotation),
+    field('declarator', alias(sym('_named_object_call'), $.call_expression)),
+    ';'
+  );
 }
 
 /**

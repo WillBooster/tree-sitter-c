@@ -51439,6 +51439,18 @@
               "name": "storage_class_specifier"
             },
             {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_specifier_annotation"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
               "type": "FIELD",
               "name": "declarator",
               "content": {
@@ -51646,6 +51658,18 @@
         {
           "type": "SYMBOL",
           "name": "storage_class_specifier"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_specifier_annotation"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "FIELD",
@@ -54085,6 +54109,13 @@
       "type_definition",
       "_macro_declaration_specifiers",
       "_declaration_modifiers",
+      "_header_object_declaration"
+    ],
+    [
+      "type_definition",
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers",
       "_header_object_declaration"
     ],
     [
