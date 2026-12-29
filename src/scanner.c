@@ -539,12 +539,15 @@ static bool scan_type_name_open(TSLexer *lexer, const bool *valid_symbols) {
     while (is_c_space(lexer->lookahead)) lexer->advance(lexer, false);
     if (!preproc_word(lexer->lookahead, false)) return false;
     bool uppercase_cast = !valid_symbols[TYPE_NAME_OPERAND_OPEN];
+    bool separated = false;
     int32_t before = 0, last = 0;
     for (; preproc_word(lexer->lookahead, true); lexer->advance(lexer, false)) {
         before = last;
         last = lexer->lookahead;
         uppercase_cast &= macro_case_character(last);
+        separated |= last == '_';
     }
+    uppercase_cast &= !separated || (before == '_' && last == 'T');
     if (!uppercase_cast && (before != '_' || last != 't')) return false;
     while (is_c_space(lexer->lookahead)) lexer->advance(lexer, false);
     if (lexer->lookahead != ')') return false;
@@ -564,8 +567,8 @@ static bool scan_type_name_operator(TSLexer *lexer, bool operand, bool uppercase
     }
     if (operator != '-' && operator != '+' && operator != '*' && operator != '&') return false;
     lexer->advance(lexer, false);
-    // Uppercase names also spell constants, so leave `(LIMIT) * count` to the expression grammar.
-    if (uppercase_cast) return (operator == '-' || operator == '+') && scan_pragma_spacing(lexer) &&
+    // A space after the sign favors arithmetic on a constant over a signed literal.
+    if (uppercase_cast) return (operator == '-' || operator == '+') &&
         lexer->lookahead >= '0' && lexer->lookahead <= '9';
     // `->` and `-=` cannot start an operand. `&&`, `++` and `--` can, but follow a value more often.
     return lexer->lookahead != '>' && lexer->lookahead != '=' && (lexer->lookahead != operator || operator == '*');
