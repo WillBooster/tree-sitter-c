@@ -32161,7 +32161,164 @@
             "type": "SEQ",
             "members": [
               {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "struct"
+                  },
+                  {
+                    "type": "REPEAT1",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "attribute_specifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "attribute_declaration"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "ms_declspec_modifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_specifier_annotation"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "body",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "field_declaration_list"
+                    }
+                  }
+                ]
+              },
+              {
                 "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_specifier"
+                  },
+                  {
+                    "type": "BLANK"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "struct"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_declaration"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "ms_declspec_modifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_specifier_annotation"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_type_identifier"
+              }
+            }
+          ]
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 0,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "struct"
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "attribute_specifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "attribute_declaration"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "ms_declspec_modifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_specifier_annotation"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "name",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_type_identifier"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "SYMBOL",
+                "name": "attribute_specifier"
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 0,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SEQ",
                 "members": [
                   {
                     "type": "SEQ",
@@ -32201,87 +32358,16 @@
                           "type": "SYMBOL",
                           "name": "_type_identifier"
                         }
-                      },
-                      {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SEQ",
-                            "members": [
-                              {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "ALIAS",
-                                    "content": {
-                                      "type": "SYMBOL",
-                                      "name": "_conditional_base"
-                                    },
-                                    "named": true,
-                                    "value": "preproc_ifdef"
-                                  },
-                                  {
-                                    "type": "BLANK"
-                                  }
-                                ]
-                              },
-                              {
-                                "type": "FIELD",
-                                "name": "body",
-                                "content": {
-                                  "type": "SYMBOL",
-                                  "name": "field_declaration_list"
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "type": "BLANK"
-                          }
-                        ]
                       }
                     ]
                   },
                   {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "struct"
-                      },
-                      {
-                        "type": "REPEAT1",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "SYMBOL",
-                              "name": "attribute_specifier"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "attribute_declaration"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "ms_declspec_modifier"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "_specifier_annotation"
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "type": "FIELD",
-                        "name": "body",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "field_declaration_list"
-                        }
-                      }
-                    ]
+                    "type": "FIELD",
+                    "name": "body",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "field_declaration_list"
+                    }
                   }
                 ]
               },
@@ -32299,6 +32385,69 @@
               }
             ]
           }
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "struct"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "ms_declspec_modifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_specifier_annotation"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "FIELD",
+                  "name": "name",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_type_identifier"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_conditional_base"
+              },
+              "named": true,
+              "value": "preproc_ifdef"
+            },
+            {
+              "type": "FIELD",
+              "name": "body",
+              "content": {
+                "type": "SYMBOL",
+                "name": "field_declaration_list"
+              }
+            }
+          ]
         }
       ]
     },
@@ -32428,7 +32577,69 @@
             "type": "SEQ",
             "members": [
               {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "union"
+                  },
+                  {
+                    "type": "REPEAT1",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "attribute_specifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "attribute_declaration"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "ms_declspec_modifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_specifier_annotation"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "body",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "field_declaration_list"
+                    }
+                  }
+                ]
+              },
+              {
                 "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "attribute_specifier"
+                  },
+                  {
+                    "type": "BLANK"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 0,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SEQ",
                 "members": [
                   {
                     "type": "SEQ",
@@ -32468,56 +32679,12 @@
                           "type": "SYMBOL",
                           "name": "_type_identifier"
                         }
-                      },
-                      {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "FIELD",
-                            "name": "body",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "field_declaration_list"
-                            }
-                          },
-                          {
-                            "type": "BLANK"
-                          }
-                        ]
                       }
                     ]
                   },
                   {
-                    "type": "SEQ",
+                    "type": "CHOICE",
                     "members": [
-                      {
-                        "type": "STRING",
-                        "value": "union"
-                      },
-                      {
-                        "type": "REPEAT1",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "SYMBOL",
-                              "name": "attribute_specifier"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "attribute_declaration"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "ms_declspec_modifier"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "_specifier_annotation"
-                            }
-                          ]
-                        }
-                      },
                       {
                         "type": "FIELD",
                         "name": "body",
@@ -32525,6 +32692,9 @@
                           "type": "SYMBOL",
                           "name": "field_declaration_list"
                         }
+                      },
+                      {
+                        "type": "BLANK"
                       }
                     ]
                   }

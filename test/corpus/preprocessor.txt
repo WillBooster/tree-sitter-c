@@ -2435,3 +2435,44 @@ typedef Entry Item;
     (type_definition
       (type_identifier)
       (type_identifier))))
+
+================================================================================
+A conditional function header follows a struct return type
+================================================================================
+
+struct Entry
+#ifdef CHECKS
+checked(int id)
+#else
+lookup(int id)
+#endif
+{
+  return entries[id];
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (struct_specifier
+      (type_identifier))
+    (preproc_ifdef
+      (identifier)
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type)
+            (identifier))))
+      (preproc_else
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier))))))
+    (compound_statement
+      (return_statement
+        (subscript_expression
+          (identifier)
+          (identifier))))))

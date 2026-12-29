@@ -6997,17 +6997,22 @@ function aggregateSpecifier($, keyword, anonymous) {
   );
   const name = field('name', $._type_identifier);
   const body = field('body', $.field_declaration_list);
-  const namedBody =
-    keyword === 'struct' ? seq(optional(alias(sym('_conditional_base'), sym('preproc_ifdef'))), body) : body;
+  const named = seq(keyword, repeat(modifier), name);
+  /** @param {import('@willbooster/web-tree-sitter/dsl').Rule} specifier */
+  const attributed = (specifier) => prec.right(seq(specifier, optional($.attribute_specifier)));
   return choice(
     anonymous,
     prec.right(seq(anonymous, $.attribute_specifier)),
-    prec.right(
-      seq(
-        choice(seq(keyword, repeat(modifier), name, optional(namedBody)), seq(keyword, repeat1(modifier), body)),
-        optional($.attribute_specifier)
-      )
-    )
+    attributed(seq(keyword, repeat1(modifier), body)),
+    // Keep a bare return type and a conditional base in conflict until the directive's body distinguishes them.
+    ...(keyword === 'struct'
+      ? [
+          named,
+          prec.right(seq(named, $.attribute_specifier)),
+          attributed(seq(named, body)),
+          seq(named, alias(sym('_conditional_base'), sym('preproc_ifdef')), body),
+        ]
+      : [attributed(seq(named, optional(body)))])
   );
 }
 
