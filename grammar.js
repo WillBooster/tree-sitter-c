@@ -4231,7 +4231,10 @@ module.exports = Object.assign(
               alias($._parameter_attributed_with_directive, $.attributed_declarator),
               alias($._parameter_pointer_with_directive, $.pointer_declarator),
               alias($._parameter_pointer_declarator, $.pointer_declarator),
-              alias($._parameter_function_declarator, $.function_declarator),
+              seq(
+                alias($._parameter_function_declarator, $.function_declarator),
+                optional(sym('_function_annotation_start'))
+              ),
               alias($._parameter_function_with_directive, $.function_declarator),
               $.array_declarator,
               alias($._parameter_array_with_directive, $.array_declarator),
@@ -4709,9 +4712,7 @@ module.exports = Object.assign(
               repeat($._nonconditional_directive),
               field('parameters', $.parameter_list),
               optional($.gnu_asm_expression),
-              repeat($.attribute_specifier),
-              // Share the lookahead with function_declarator so the parameter can own the following call.
-              optional(sym('_function_annotation_start'))
+              repeat($.attribute_specifier)
             )
           ),
 

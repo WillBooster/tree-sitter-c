@@ -26473,13 +26473,30 @@
             "value": "pointer_declarator"
           },
           {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_parameter_function_declarator"
-            },
-            "named": true,
-            "value": "function_declarator"
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_parameter_function_declarator"
+                },
+                "named": true,
+                "value": "function_declarator"
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_function_annotation_start"
+                  },
+                  {
+                    "type": "BLANK"
+                  }
+                ]
+              }
+            ]
           },
           {
             "type": "ALIAS",
@@ -30227,18 +30244,6 @@
               "type": "SYMBOL",
               "name": "attribute_specifier"
             }
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_function_annotation_start"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
           }
         ]
       }

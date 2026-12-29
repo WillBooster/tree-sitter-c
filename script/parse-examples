@@ -76,7 +76,7 @@ clone mcu https://github.com/eseawind/MCU f937d38d3c4b116fa0dedf989bbe0d6b6934c1
 pids+=($!)
 clone musl https://github.com/kraj/musl 7813e9119eb5fe681b6750b8a033a0490bca0941 '/src/include/stdio.h' & # MIT
 pids+=($!)
-clone freebsd https://github.com/freebsd/freebsd-src ed82fa06f94be8c5048ec9cf31339da200f72277 '/contrib/libevent/include/event2/event.h' '/contrib/libevent/include/event2/util.h' '/stand/i386/btx/lib/btxv86.h' '/sys/dev/hwpmc/hwpmc_tsc.c' '/sys/dev/usb/input/uep.c' '/sys/dev/usb/usb_msctest.c' '/sys/fs/unionfs/union.h' '/sys/net/altq/altq_var.h' '/sys/netinet/in_var.h' '/sys/netinet/libalias/alias_local.h' '/sys/sys/malloc.h' & # BSD-3-Clause and BSD-2-Clause
+clone freebsd https://github.com/freebsd/freebsd-src ed82fa06f94be8c5048ec9cf31339da200f72277 '/contrib/libevent/include/event2/event.h' '/contrib/libevent/include/event2/util.h' '/stand/i386/btx/lib/btxv86.h' '/sys/dev/hwpmc/hwpmc_tsc.c' '/sys/dev/usb/input/uep.c' '/sys/dev/usb/usb_msctest.c' '/sys/fs/unionfs/union.h' '/sys/net/altq/altq_var.h' '/sys/netinet/in_var.h' '/sys/netinet/libalias/alias_local.h' '/sys/sys/malloc.h' '/sys/sys/vmem.h' & # BSD-3-Clause and BSD-2-Clause
 pids+=($!)
 clone linbpq https://github.com/g8bpq/OldLinBPQ 310dc177cba6f6602bc8d657957d44e147e334d5 '/bpq32.h' & # GPL-2.0
 pids+=($!)
