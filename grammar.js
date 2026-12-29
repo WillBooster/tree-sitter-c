@@ -3818,7 +3818,8 @@ module.exports = Object.assign(
             field('arguments', alias($._macro_attribute_argument_list, $.argument_list))
           ),
         _typedef_attribute: ($) => alias($._evidenced_attribute_call, $.attribute_specifier),
-        _typedef_base_marker: ($) => seq(choice($.macro_specifier, $._typedef_attribute), typedefGap()),
+        _typedef_base_marker: ($) =>
+          seq(choice($.macro_specifier, $._typedef_attribute, $._specifier_annotation), typedefGap()),
         _typedef_marker: ($) => seq($._typedef_annotation, typedefGap()),
         _typedef_size: () => seq(typedefSize(), typedefGap()),
         _typedef_after_size: ($) =>

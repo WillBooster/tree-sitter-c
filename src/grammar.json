@@ -20634,6 +20634,10 @@
             {
               "type": "SYMBOL",
               "name": "_typedef_attribute"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_specifier_annotation"
             }
           ]
         },
