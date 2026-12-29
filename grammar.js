@@ -4922,6 +4922,14 @@ module.exports = Object.assign(
             preprocessor('endif')
           ),
 
+        _conditional_struct_body: ($) =>
+          seq(
+            preprocessor('ifdef'),
+            field('name', $.identifier),
+            field('body', $.field_declaration_list),
+            preprocessor('endif')
+          ),
+
         _anonymous_union: ($) => seq('union', field('body', $.field_declaration_list)),
         union_specifier: ($) => aggregateSpecifier($, 'union', sym('_anonymous_union')),
 
@@ -7004,12 +7012,13 @@ function aggregateSpecifier($, keyword, anonymous) {
     anonymous,
     prec.right(seq(anonymous, $.attribute_specifier)),
     attributed(seq(keyword, repeat1(modifier), body)),
-    // Keep a bare return type and a conditional base in conflict until the directive's body distinguishes them.
+    // Keep a bare return type and a conditional struct definition in conflict until the directive's body distinguishes them.
     ...(keyword === 'struct'
       ? [
           named,
           prec.right(seq(named, $.attribute_specifier)),
           attributed(seq(named, body)),
+          seq(named, alias(sym('_conditional_struct_body'), sym('preproc_ifdef'))),
           seq(named, alias(sym('_conditional_base'), sym('preproc_ifdef')), body),
         ]
       : [attributed(seq(named, optional(body)))])

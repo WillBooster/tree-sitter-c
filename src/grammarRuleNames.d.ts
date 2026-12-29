@@ -108,6 +108,7 @@ export type GrammarRuleName =
   | '_conditional_macro_specifier'
   | '_conditional_parameters'
   | '_conditional_strings'
+  | '_conditional_struct_body'
   | '_confirmed_parameter_macro_case_type'
   | '_confirmed_return_descriptor'
   | '_confirmed_type'

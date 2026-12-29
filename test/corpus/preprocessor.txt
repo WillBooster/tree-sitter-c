@@ -2476,3 +2476,38 @@ lookup(int id)
         (subscript_expression
           (identifier)
           (identifier))))))
+
+================================================================================
+A conditional struct body inside an include guard
+================================================================================
+
+#ifndef HEADER
+struct Record
+#ifdef DOCUMENTATION
+{}
+#endif
+;
+
+extern struct Record *get_record(void);
+#endif
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_ifdef
+    (identifier)
+    (struct_specifier
+      (type_identifier)
+      (preproc_ifdef
+        (identifier)
+        (field_declaration_list)))
+    (declaration
+      (storage_class_specifier)
+      (struct_specifier
+        (type_identifier))
+      (pointer_declarator
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type))))))))
