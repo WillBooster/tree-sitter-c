@@ -289,3 +289,50 @@ void run(IN OUT const struct item *entry, OUT OPTIONAL CONST enum mode *result);
           (macro_specifier name: (identifier))
           type: (enum_specifier name: (type_identifier))
           declarator: (pointer_declarator declarator: (identifier)))))))
+
+================================================================================
+Input annotations leave parameter names visible in a trace call
+================================================================================
+
+void setup(_In_ DEVICE Device, _In_ FLAGS Flags, _In_ MODE Mode) {
+    trace(INFO, ("%d %d %d", Device, Flags, Mode));
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          (macro_specifier
+            name: (identifier))
+          type: (type_identifier)
+          declarator: (identifier))
+        (parameter_declaration
+          (macro_specifier
+            name: (identifier))
+          type: (type_identifier)
+          declarator: (identifier))
+        (parameter_declaration
+          (macro_specifier
+            name: (identifier))
+          type: (type_identifier)
+          declarator: (identifier))))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (parenthesized_expression
+              (comma_expression
+                left: (string_literal
+                  (string_content))
+                right: (comma_expression
+                  left: (identifier)
+                  right: (comma_expression
+                    left: (identifier)
+                    right: (identifier)))))))))))
