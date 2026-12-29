@@ -48914,7 +48914,7 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_macro_initialized_declaration"
+            "name": "_macro_argument_declaration"
           },
           "named": true,
           "value": "declaration"
@@ -49034,26 +49034,54 @@
         }
       ]
     },
-    "_macro_initialized_declaration": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "type",
-          "content": {
-            "type": "SYMBOL",
-            "name": "primitive_type"
+    "_macro_argument_declaration": {
+      "type": "PREC_DYNAMIC",
+      "value": -100,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SYMBOL",
+              "name": "type_qualifier"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "type",
+            "content": {
+              "type": "SYMBOL",
+              "name": "type_specifier"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "declarator",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "pointer_declarator"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "array_declarator"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "init_declarator"
+                }
+              ]
+            }
           }
-        },
-        {
-          "type": "FIELD",
-          "name": "declarator",
-          "content": {
-            "type": "SYMBOL",
-            "name": "init_declarator"
-          }
-        }
-      ]
+        ]
+      }
     },
     "_explicit_macro_type_argument": {
       "type": "CHOICE",
@@ -55941,9 +55969,58 @@
       "type_specifier"
     ],
     [
+      "_declarator",
+      "_macro_argument_declaration"
+    ],
+    [
+      "_parameter_declarator",
+      "_macro_argument_declaration"
+    ],
+    [
+      "_macro_argument_declaration",
+      "_explicit_macro_type_argument"
+    ],
+    [
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_macro_argument_declaration",
+      "_explicit_macro_type_argument"
+    ],
+    [
+      "_macro_declaration_specifiers",
+      "_declaration_modifiers",
+      "_guarded_type_specifiers",
+      "_macro_argument_declaration",
+      "_explicit_macro_type_argument"
+    ],
+    [
+      "_header_named_parameter",
+      "_macro_argument_declaration",
+      "_explicit_macro_type_argument"
+    ],
+    [
+      "_marked_declaration_specifiers",
+      "_macro_argument_declaration",
+      "_explicit_macro_type_argument"
+    ],
+    [
+      "_marked_declaration_specifiers",
+      "_macro_argument_declaration"
+    ],
+    [
       "_header_token_group",
-      "type_specifier",
-      "_macro_initialized_declaration"
+      "_bare_post_type_markers",
+      "type_specifier"
+    ],
+    [
+      "_declarator",
+      "_parameter_suffix_plain",
+      "macro_specifier"
+    ],
+    [
+      "_gnu_suffix_body",
+      "function_declarator",
+      "_parameter_function_declarator"
     ],
     [
       "_header_extra_token_keyword",
@@ -56086,30 +56163,9 @@
     ],
     [
       "_header_token_group",
-      "_bare_post_type_markers",
-      "type_specifier",
-      "_macro_initialized_declaration"
-    ],
-    [
-      "type_specifier",
-      "_macro_initialized_declaration",
-      "_explicit_macro_type_argument"
-    ],
-    [
-      "_header_token_group",
       "_annotation_type_specifier",
       "type_specifier",
       "_explicit_macro_type_argument"
-    ],
-    [
-      "_header_token_group",
-      "type_specifier",
-      "_macro_initialized_declaration",
-      "_explicit_macro_type_argument"
-    ],
-    [
-      "type_specifier",
-      "_macro_initialized_declaration"
     ],
     [
       "_annotation_type_specifier",
@@ -56196,10 +56252,6 @@
     [
       "_header_token_group",
       "expression"
-    ],
-    [
-      "_header_token_group",
-      "_macro_initialized_declaration"
     ],
     [
       "_header_token_group",
