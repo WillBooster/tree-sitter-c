@@ -153,6 +153,7 @@ static bool scan_block_call_line(TSLexer *lexer);
 static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash, const TSLexerCheckpoint *line_end);
 static bool scan_macro_start(const MacroLines *lines, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_sizeof_close(TSLexer *lexer);
+static bool scan_argument_or_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static inline bool operator_character(int32_t c);
 static bool scan_lone_operator(TSLexer *lexer);
 static bool scan_annotation_start(const Annotations *annotations, TSLexer *lexer, const bool *valid_symbols);
@@ -342,7 +343,7 @@ static inline bool can_start_spaced_c_token(uint32_t c, const CScanner *scanner,
     if (c == ')') return valid_symbols[SIZEOF_CLOSE];
     if (c == '(') return parenthesis_start_valid(valid_symbols);
     if (c == '{') return valid_symbols[LINE_MARKER_BLOCK_START] || valid_symbols[CONDITIONAL_BODY_OPEN];
-    if (c == '#') return state->directive_starts.count > 0;
+    if (c == '#') return valid_symbols[LONE_OPERATOR] || state->directive_starts.count > 0;
     if (c == '[') return valid_symbols[BRACED_MACRO_TYPE_START];
     if (valid_symbols[LONE_OPERATOR] && operator_character((int32_t)c)) return true;
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
@@ -426,7 +427,7 @@ static bool scan_active_after_spacing(CScanner *scanner, TSLexer *lexer, const b
     if (lexer->lookahead == ')' && valid_symbols[SIZEOF_CLOSE]) return scan_sizeof_close(lexer);
     if (lexer->lookahead == '(') return scan_parenthesis_start(&scanner->word_lists, lexer, valid_symbols);
     if (scan_conditional_signatures_start(scanner, lexer, valid_symbols)) return true;
-    if (lexer->lookahead == '#') return scan_hash_directive(scanner_directives(scanner), lexer, valid_symbols, false);
+    if (lexer->lookahead == '#') return scan_argument_or_directive(scanner_directives(scanner), lexer, valid_symbols);
     if (lexer->lookahead == '{' && valid_symbols[CONDITIONAL_BODY_OPEN]) return scan_conditional_body_open(scanner, lexer);
     if (lexer->lookahead == '{' && valid_symbols[LINE_MARKER_BLOCK_START]) return scan_line_marker_block(lexer);
     return scan_declaration_tokens(scanner, lexer, valid_symbols, false, header_line);
@@ -449,6 +450,15 @@ static bool scan_sizeof_close(TSLexer *lexer) {
     if (lexer->lookahead == '.') lexer->advance(lexer, false);
     lexer->result_symbol = SIZEOF_CLOSE;
     return lexer->lookahead >= '0' && lexer->lookahead <= '9';
+}
+
+static bool scan_argument_or_directive(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols) {
+    if (!valid_symbols[LONE_OPERATOR] || empty_directives_at_start(state, lexer))
+        return scan_hash_directive(state, lexer, valid_symbols, false);
+    lexer->advance(lexer, false);
+    lexer->mark_end(lexer);
+    lexer->result_symbol = LONE_OPERATOR;
+    return lexer->lookahead != '#';
 }
 
 static inline bool operator_character(int32_t c) {
@@ -620,7 +630,7 @@ static bool active_token_can_start(CScanner *scanner, int32_t peeked, const bool
     bool ident = starts_macro_scan(peeked, false) &&
         (any_attribute_valid(valid_symbols) || signature_declarators_valid(scanner, valid_symbols) || valid_symbols[BRACED_MACRO_TYPE_START] ||
          (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state)));
-    return ident || (peeked == ')' && valid_symbols[SIZEOF_CLOSE]) || (valid_symbols[LONE_OPERATOR] && operator_character(peeked)) || starts_annotation(peeked, valid_symbols) || ((indexed_name_valid(valid_symbols)) && starts_macro_scan(peeked, false)) || (peeked == '(' && parenthesis_start_valid(valid_symbols)) || (valid_symbols[TABLE_ROW_NAME] && peeked >= 'A' && peeked <= 'Z') || (peeked == '{' && (valid_symbols[LINE_MARKER_BLOCK_START] || valid_symbols[CONDITIONAL_BODY_OPEN])) || (peeked == '#' && empty_directives_has_directives(state)) ||
+    return ident || (peeked == ')' && valid_symbols[SIZEOF_CLOSE]) || (valid_symbols[LONE_OPERATOR] && operator_character(peeked)) || starts_annotation(peeked, valid_symbols) || ((indexed_name_valid(valid_symbols)) && starts_macro_scan(peeked, false)) || (peeked == '(' && parenthesis_start_valid(valid_symbols)) || (valid_symbols[TABLE_ROW_NAME] && peeked >= 'A' && peeked <= 'Z') || (peeked == '{' && (valid_symbols[LINE_MARKER_BLOCK_START] || valid_symbols[CONDITIONAL_BODY_OPEN])) || (peeked == '#' && (valid_symbols[LONE_OPERATOR] || empty_directives_has_directives(state))) ||
         (peeked == '[' && valid_symbols[BRACED_MACRO_TYPE_START]);
 }
 

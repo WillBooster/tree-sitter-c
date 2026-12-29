@@ -6454,18 +6454,6 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "IMMEDIATE_TOKEN",
-              "content": {
-                "type": "PATTERN",
-                "value": "[ \\t]*#"
-              }
-            },
-            "named": true,
-            "value": "preproc_arg"
-          },
-          {
-            "type": "ALIAS",
-            "content": {
               "type": "SYMBOL",
               "name": "_header_token_group"
             },

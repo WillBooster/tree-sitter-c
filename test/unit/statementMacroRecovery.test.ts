@@ -32,6 +32,30 @@ ${branch}
   }
 });
 
+test('keeps the alternative after a group of functions with macro bodies', async () => {
+  const stubs = Array.from({ length: 10 }, (_, i) => `void f${i}(T *p) STUB`).join('\n');
+  const definition = 'void f0(T *p) { run(p); }';
+  const source = `#ifdef FEATURE
+#define STUB { trap(); }
+${stubs}
+#undef STUB
+#else
+${definition}
+#endif
+`;
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(path.join(root, 'tree-sitter-c.wasm')));
+  const tree = parser.parse(source)!;
+  try {
+    const alternative = tree.rootNode.firstNamedChild?.childForFieldName('alternative');
+    expect(alternative?.type).toBe('preproc_else');
+    expect(alternative?.firstNamedChild?.text).toBe(definition);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('keeps functions after conditional macro rows outside a later error', async () => {
   const source = String.raw`#define ROW(X) \
     X

@@ -3118,7 +3118,6 @@ module.exports = Object.assign(
                 ),
                 $.preproc_arg
               ),
-              alias(token.immediate(/[ \t]*#/), $.preproc_arg),
               alias($._header_token_group, $.argument_list),
               $._header_other_group,
               $._header_brace_group,
