@@ -1,7 +1,7 @@
 #ifndef TREE_SITTER_C_FUNCTION_SUFFIX_H_
 #define TREE_SITTER_C_FUNCTION_SUFFIX_H_
 
-#include "markedPointer.h"
+#include "specifierAnnotation.h"
 
 typedef enum { SUFFIX_NONE, SUFFIX_GROUP, SUFFIX_NAME, SUFFIX_ARGUMENTS } SuffixState;
 
@@ -23,7 +23,7 @@ static void function_suffix_name(FunctionSuffix *suffix, uint32_t position, cons
     suffix->first = suffix->state == SUFFIX_GROUP;
     // A macro can supply the entire function body before the next declaration starts.
     if (parameters && suffix->first && categories) annotation_run_confirm(&suffix->starts);
-    suffix->plain = !marker_spelling(word);
+    suffix->plain = !marker_spelling(word) && !wrapped_annotation(word);
     suffix->state = categories ? SUFFIX_NONE : SUFFIX_NAME;
     if (categories || suffix->first) annotation_run_add(&suffix->starts, position, !categories);
 }
@@ -43,7 +43,9 @@ static void function_suffix_bare_name(FunctionSuffix *suffix) {
 static void function_suffix_punctuation(FunctionSuffix *suffix, int32_t c) {
     if (function_suffix_arguments(suffix, c)) return;
     if (suffix->state == SUFFIX_NAME) function_suffix_bare_name(suffix);
-    if (suffix->state != SUFFIX_ARGUMENTS && (c == ';' || c == ',' || c == '=' || c == '{')) annotation_run_confirm(&suffix->starts);
+    // A plain call before a body can be the function itself after a leading annotation.
+    bool body = c == '{' && !suffix->plain;
+    if (suffix->state != SUFFIX_ARGUMENTS && (c == ';' || c == ',' || c == '=' || body)) annotation_run_confirm(&suffix->starts);
     annotation_run_drop(&suffix->starts);
     suffix->state = c == ')' ? SUFFIX_GROUP : SUFFIX_NONE;
     suffix->bare = false;

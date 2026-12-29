@@ -51,6 +51,7 @@ examples/git/tempfile.c
 examples/git/trailer.c
 examples/glibc/include/stdio.h
 examples/glibc/include/stdlib.h
+examples/glibc/libio/bits/stdio2.h
 examples/glibc/posix/unistd.h
 examples/jemalloc/src/jemalloc.c
 examples/konoha3/src/parser/import/syntax.h

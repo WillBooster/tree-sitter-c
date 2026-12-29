@@ -2126,3 +2126,93 @@ extern __typeof(send) transmit;
     (typeof_specifier
       (identifier))
     (identifier)))
+
+================================================================================
+Wrapped annotations and calls on both sides of a function declarator
+================================================================================
+
+void *reserve(int n) _size_(1) _nonnull_ _cold_;
+static void __releases(lock) unlock(int n) { finish(n); }
+__fortify_function __wur __fortified_attr_access(input, 1, 2)
+__nonnull((1)) __attribute_overloadable__ int
+read_data(char *p, int n) __warn(n < 0, "length") { return n; }
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type)
+            (identifier)))
+        (call_expression
+          (identifier)
+          (argument_list
+            (number_literal)))
+        (macro_specifier
+          (identifier))
+        (macro_specifier
+          (identifier)))))
+  (function_definition
+    (storage_class_specifier)
+    (primitive_type)
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (identifier)))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))))
+  (function_definition
+    (macro_specifier
+      (identifier))
+    (macro_specifier
+      (identifier))
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (identifier)
+        (number_literal)
+        (number_literal)))
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (parenthesized_expression
+          (number_literal))))
+    (macro_specifier
+      (identifier))
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))
+        (parameter_declaration
+          (primitive_type)
+          (identifier)))
+      (call_expression
+        (identifier)
+        (argument_list
+          (binary_expression
+            (identifier)
+            (number_literal))
+          (string_literal
+            (string_content)))))
+    (compound_statement
+      (return_statement
+        (identifier)))))
