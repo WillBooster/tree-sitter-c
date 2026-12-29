@@ -32287,8 +32287,8 @@
           ]
         },
         {
-          "type": "PREC_RIGHT",
-          "value": 0,
+          "type": "PREC_DYNAMIC",
+          "value": -1,
           "content": {
             "type": "SEQ",
             "members": [

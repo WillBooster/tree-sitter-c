@@ -7028,7 +7028,7 @@ function aggregateSpecifier($, keyword, anonymous) {
     ...(keyword === 'struct'
       ? [
           named,
-          prec.right(seq(named, $.attribute_specifier)),
+          prec.dynamic(-1, seq(named, $.attribute_specifier)),
           attributed(seq(named, body)),
           seq(named, alias(sym('_conditional_struct_body'), sym('preproc_ifdef'))),
           seq(named, alias(sym('_conditional_base'), sym('preproc_ifdef')), body),

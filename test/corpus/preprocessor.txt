@@ -2511,3 +2511,41 @@ extern struct Record *get_record(void);
           (parameter_list
             (parameter_declaration
               (primitive_type))))))))
+
+================================================================================
+Attributes after a struct tag in ordinary declarations
+================================================================================
+
+struct Entry __attribute__((used)) record;
+static struct Entry __attribute__((used)) cache;
+struct Entry { int key; } __attribute__((packed)) item;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (struct_specifier
+      (type_identifier))
+    (attribute_specifier
+      (argument_list
+        (identifier)))
+    (identifier))
+  (declaration
+    (storage_class_specifier)
+    (struct_specifier
+      (type_identifier))
+    (attribute_specifier
+      (argument_list
+        (identifier)))
+    (identifier))
+  (declaration
+    (struct_specifier
+      (type_identifier)
+      (field_declaration_list
+        (field_declaration
+          (primitive_type)
+          (field_identifier)))
+      (attribute_specifier
+        (argument_list
+          (identifier))))
+    (identifier)))
