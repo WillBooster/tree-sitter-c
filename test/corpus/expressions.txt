@@ -2145,6 +2145,7 @@ void reset(struct item *item) {
   total = (N)-1;
   limit = (size_t)(-1);
   limit = (UINT32)((ULONG)-1);
+  ready = (BOOLEAN)(ptr != 0);
   (first)(second);
 }
 
@@ -2285,6 +2286,16 @@ void reset(struct item *item) {
                   type: (type_identifier))
                 value: (unary_expression
                   argument: (number_literal)))))))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (cast_expression
+            type: (type_descriptor
+              type: (type_identifier))
+            value: (parenthesized_expression
+              (binary_expression
+                left: (identifier)
+                right: (number_literal))))))
       (expression_statement
         (call_expression
           function: (parenthesized_expression

@@ -554,7 +554,7 @@ static bool scan_type_name_open(TSLexer *lexer, const bool *valid_symbols) {
 
 static bool scan_cast_name(TSLexer *lexer, bool *platform) {
     // Leave one extra character so a longer identifier cannot match a prefix.
-    char word[sizeof("ULONG_PTR") + 1] = {0};
+    char word[sizeof("ULONGLONG") + 1] = {0};
     size_t length = 0;
     int32_t before = 0, last = 0;
     for (; preproc_word(lexer->lookahead, true); lexer->advance(lexer, false)) {
@@ -569,9 +569,10 @@ static bool scan_cast_name(TSLexer *lexer, bool *platform) {
 // Uppercase alone does not distinguish a cast from arithmetic on an object-like macro.
 static bool platform_cast_name(const char *word) {
     static const char *const types[] = {
-        "BYTE", "CHAR", "DWORD", "HANDLE", "INT", "INT16", "INT32", "INT64", "INT8", "LONG", "LONG_PTR",
-        "PVOID", "S16", "S32", "S64", "S8", "SHORT", "U16", "U32", "U64", "U8", "UCHAR", "UINT", "UINT16",
-        "UINT32", "UINT64", "UINT8", "ULONG", "ULONG_PTR", "USHORT", "WORD"
+        "BOOLEAN", "BYTE", "CHAR", "DWORD", "HANDLE", "HGLOBAL", "INT", "INT16", "INT32", "INT64", "INT8",
+        "LONG", "LONGLONG", "LONG_PTR", "PBYTE", "PUCHAR", "PULONG", "PUSHORT", "PVOID", "PWCHAR",
+        "S16", "S32", "S64", "S8", "SHORT", "TCHAR", "U16", "U32", "U64", "U8", "UCHAR", "UINT", "UINT16",
+        "UINT32", "UINT64", "UINT8", "ULONG", "ULONGLONG", "ULONG_PTR", "USHORT", "WCHAR", "WORD"
     };
     return function_macro_word_in(word, types, sizeof(types) / sizeof(*types));
 }
