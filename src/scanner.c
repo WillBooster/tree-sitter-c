@@ -57,6 +57,7 @@ enum TokenType {
     STRUCTURAL_GNU_SUFFIX_START,
     MARKED_POINTER_START,
     FUNCTION_SUFFIX_START,
+    FUNCTION_ANNOTATION_START,
     CONDITIONAL_STRING_START,
     OPERAND_GROUP_START,
     BLOCK_MARKER_START,
@@ -132,7 +133,7 @@ static bool scan_old_style_declarations_start(TSLexer *lexer, EmptyDirectives *s
 static bool scan_old_style_body_semicolon(TSLexer *lexer, EmptyDirectives *state);
 static inline bool any_preproc_body_valid(const bool *valid_symbols);
 static inline bool any_attribute_valid(const bool *valid_symbols);
-static inline bool gnu_suffix_valid(const bool *valid_symbols);
+static inline bool suffix_lookahead_valid(const bool *valid_symbols);
 static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_symbols);
 static bool scan_extras(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
@@ -634,11 +635,11 @@ static inline bool any_preproc_body_valid(const bool *valid_symbols) {
 }
 
 static inline bool any_attribute_valid(const bool *valid_symbols) {
-    return valid_symbols[FUNCTION_ATTRIBUTE_START] || valid_symbols[POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX] || valid_symbols[POST_TYPE_FUNCTION_ATTRIBUTE_START] || valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START] || gnu_suffix_valid(valid_symbols);
+    return valid_symbols[FUNCTION_ATTRIBUTE_START] || valid_symbols[POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX] || valid_symbols[POST_TYPE_FUNCTION_ATTRIBUTE_START] || valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START] || suffix_lookahead_valid(valid_symbols);
 }
 
-static inline bool gnu_suffix_valid(const bool *valid_symbols) {
-    return valid_symbols[GNU_SUFFIX_START] || valid_symbols[STRUCTURAL_GNU_SUFFIX_START];
+static inline bool suffix_lookahead_valid(const bool *valid_symbols) {
+    return valid_symbols[GNU_SUFFIX_START] || valid_symbols[STRUCTURAL_GNU_SUFFIX_START] || valid_symbols[FUNCTION_ANNOTATION_START];
 }
 
 static inline bool signature_declarators_valid(const CScanner *scanner, const bool *valid_symbols) {
@@ -657,8 +658,8 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [DIRECTIVE_CONTEXT] = 0xff, [PREPROC_EMPTY] = 0xff,
         [PREPROC_INCLUDE] = 0xff, [PREPROC_DEFINE] = 0xff, [PREPROC_IF] = 0xff,
     };
-    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 81, "update the extras mask and scanner dispatch when changing external tokens");
-    return !valid_symbols[SIZEOF_CLOSE] && !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !parenthesis_start_valid(valid_symbols) && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !gnu_suffix_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TRAILING_ANNOTATION_START] && !valid_symbols[CONDITIONAL_STRING_START] && !valid_symbols[OPERAND_GROUP_START] && !valid_symbols[LONE_OPERATOR] && !valid_symbols[BLOCK_MARKER_START] && !valid_symbols[MEMBER_MACRO_START] && !valid_symbols[MACRO_OBJECT_START] && !valid_symbols[INITIALIZER_MACRO_END] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] && !valid_symbols[SPECIFIER_ANNOTATION_START] &&
+    _Static_assert(DIRECTIVE_CONTEXT == 17 && TOKEN_COUNT == 82, "update the extras mask and scanner dispatch when changing external tokens");
+    return !valid_symbols[SIZEOF_CLOSE] && !indexed_name_valid(valid_symbols) && !valid_symbols[MACRO_LINE_ENDING] && !valid_symbols[MACRO_LINE_BODY_START] && !valid_symbols[GUARDED_ARM_END] && !valid_symbols[SEPARATE_ELSE_START] && !valid_symbols[ALTERNATIVE_ELSE_START] && !parenthesis_start_valid(valid_symbols) && !valid_symbols[CONDITIONAL_SIGNATURES_START] && !valid_symbols[BRACED_SIGNATURES_START] && !valid_symbols[CONDITIONAL_BODY_START] && !suffix_lookahead_valid(valid_symbols) && !valid_symbols[MARKED_POINTER_START] && !valid_symbols[TRAILING_ANNOTATION_START] && !valid_symbols[CONDITIONAL_STRING_START] && !valid_symbols[OPERAND_GROUP_START] && !valid_symbols[LONE_OPERATOR] && !valid_symbols[BLOCK_MARKER_START] && !valid_symbols[MEMBER_MACRO_START] && !valid_symbols[MACRO_OBJECT_START] && !valid_symbols[INITIALIZER_MACRO_END] && !valid_symbols[TERMINATED_PREPROC_ARG] && !valid_symbols[LITERAL_ATTRIBUTE_ARG] && !valid_symbols[SPECIFIER_ANNOTATION_START] &&
         !valid_symbols[PREPROC_UNDEF] && !valid_symbols[LINE_MARKER_BLOCK_START] && !valid_symbols[CONDITIONAL_BODY_OPEN] && !valid_symbols[TABLE_ROW_NAME] && state && state->ready && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
@@ -934,6 +935,7 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
         .braced_start = BRACED_FUNCTION_ATTRIBUTE_START,
         .allow_braced_start = valid_symbols[BRACED_FUNCTION_ATTRIBUTE_START],
         .structural_gnu_suffix = valid_symbols[STRUCTURAL_GNU_SUFFIX_START],
+        .annotation_start = valid_symbols[FUNCTION_ANNOTATION_START] ? FUNCTION_ANNOTATION_START : 0,
         .header_line = header_line,
         .header_line_symbol = HEADER_MARKER_LINE,
     };
@@ -949,9 +951,10 @@ static bool scan_declaration_tokens(CScanner *scanner, TSLexer *lexer, const boo
             token == FUNCTION_ATTRIBUTE_START || token == POST_TYPE_FUNCTION_ATTRIBUTE_START,
             token != FUNCTION_ATTRIBUTE_START, consumed_backslash, &symbols);
     }
-    if (gnu_suffix_valid(valid_symbols)) {
-        lexer->result_symbol = symbols.structural_gnu_suffix ? STRUCTURAL_GNU_SUFFIX_START : GNU_SUFFIX_START;
-        return function_macro_before_gnu(lexer, consumed_backslash, &symbols);
+    if (suffix_lookahead_valid(valid_symbols)) {
+        lexer->result_symbol = symbols.structural_gnu_suffix ? STRUCTURAL_GNU_SUFFIX_START :
+            valid_symbols[GNU_SUFFIX_START] ? GNU_SUFFIX_START : 0;
+        return function_macro_suffix_start(lexer, consumed_backslash, &symbols);
     }
     if (consumed_backslash) return false;
     return scan_preproc_tokens(state, lexer, valid_symbols);

@@ -28829,40 +28829,27 @@
                   "type": "SEQ",
                   "members": [
                     {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "_function_suffix_start"
-                        },
-                        {
-                          "type": "BLANK"
-                        }
-                      ]
+                      "type": "SYMBOL",
+                      "name": "_function_annotation_start"
                     },
                     {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_object_annotation_call"
-                          },
-                          "named": true,
-                          "value": "call_expression"
-                        },
-                        {
-                          "type": "PREC_DYNAMIC",
-                          "value": 2,
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "macro_specifier"
-                          }
-                        }
-                      ]
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_object_annotation_call"
+                      },
+                      "named": true,
+                      "value": "call_expression"
                     }
                   ]
+                },
+                {
+                  "type": "PREC_DYNAMIC",
+                  "value": 2,
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "macro_specifier"
+                  }
                 }
               ]
             }
@@ -29551,56 +29538,31 @@
                   },
                   "named": true,
                   "value": "macro_specifier"
+                },
+                {
+                  "type": "PREC_DYNAMIC",
+                  "value": -10,
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_function_annotation_start"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_object_annotation_call"
+                        },
+                        "named": true,
+                        "value": "call_expression"
+                      }
+                    ]
+                  }
                 }
               ]
             }
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_function_suffix_start"
-                  },
-                  {
-                    "type": "REPEAT1",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_function_macro_specifier"
-                          },
-                          "named": true,
-                          "value": "macro_specifier"
-                        },
-                        {
-                          "type": "PREC_DYNAMIC",
-                          "value": -10,
-                          "content": {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_object_annotation_call"
-                            },
-                            "named": true,
-                            "value": "call_expression"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                ]
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
           }
         ]
       }
@@ -29674,56 +29636,31 @@
                   },
                   "named": true,
                   "value": "macro_specifier"
+                },
+                {
+                  "type": "PREC_DYNAMIC",
+                  "value": -10,
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_function_annotation_start"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_object_annotation_call"
+                        },
+                        "named": true,
+                        "value": "call_expression"
+                      }
+                    ]
+                  }
                 }
               ]
             }
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_function_suffix_start"
-                  },
-                  {
-                    "type": "REPEAT1",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_function_macro_specifier"
-                          },
-                          "named": true,
-                          "value": "macro_specifier"
-                        },
-                        {
-                          "type": "PREC_DYNAMIC",
-                          "value": -10,
-                          "content": {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_object_annotation_call"
-                            },
-                            "named": true,
-                            "value": "call_expression"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                ]
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
           }
         ]
       }
@@ -30168,6 +30105,18 @@
               "type": "SYMBOL",
               "name": "attribute_specifier"
             }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_function_annotation_start"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
@@ -52717,10 +52666,6 @@
   ],
   "conflicts": [
     [
-      "function_declarator",
-      "_function_declaration_declarator"
-    ],
-    [
       "type_specifier",
       "_sizeof_name"
     ],
@@ -53604,10 +53549,6 @@
     [
       "_function_declaration_declarator",
       "_initialized_function_declarator"
-    ],
-    [
-      "_literal_attribute_tail",
-      "_object_annotation_call"
     ],
     [
       "_wrapped_function_name",
@@ -56686,6 +56627,10 @@
     {
       "type": "SYMBOL",
       "name": "_function_suffix_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_function_annotation_start"
     },
     {
       "type": "SYMBOL",

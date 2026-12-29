@@ -372,7 +372,6 @@ module.exports = Object.assign(
       },
 
       conflicts: () => [
-        [sym('function_declarator'), sym('_function_declaration_declarator')],
         [sym('type_specifier'), sym('_sizeof_name')],
         [sym('_header_token_group'), sym('_operator_argument')],
         [sym('preproc_if_in_typedef'), sym('_parameter_if')],
@@ -936,7 +935,6 @@ module.exports = Object.assign(
         [sym('_pointer_macros')],
         [sym('_pointer_head')],
         [sym('_function_declaration_declarator'), sym('_initialized_function_declarator')],
-        [sym('_literal_attribute_tail'), sym('_object_annotation_call')],
         [sym('_wrapped_function_name'), sym('_declarator')],
         [sym('_joined_suffix_callee'), sym('_visible_annotation_name'), sym('_declarator')],
         [sym('_exported_function'), sym('_declarator')],
@@ -2384,6 +2382,7 @@ module.exports = Object.assign(
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
         sym('_function_suffix_start'),
+        sym('_function_annotation_start'),
         sym('_conditional_string_start'),
         sym('_operand_group_start'),
         sym('_block_marker_start'),
@@ -4596,16 +4595,7 @@ module.exports = Object.assign(
             1,
             seq(
               gnu,
-              repeat(
-                choice(
-                  gnu,
-                  $.attribute_declaration,
-                  seq(
-                    optional(sym('_function_suffix_start')),
-                    choice(alias(sym('_object_annotation_call'), $.call_expression), prec.dynamic(2, $.macro_specifier))
-                  )
-                )
-              )
+              repeat(choice(gnu, $.attribute_declaration, guardedAnnotationCall($), prec.dynamic(2, $.macro_specifier)))
             )
           );
         },
@@ -4701,7 +4691,9 @@ module.exports = Object.assign(
               repeat($._nonconditional_directive),
               field('parameters', $.parameter_list),
               optional($.gnu_asm_expression),
-              repeat($.attribute_specifier)
+              repeat($.attribute_specifier),
+              // Share the lookahead with function_declarator so the parameter can own the following call.
+              optional(sym('_function_annotation_start'))
             )
           ),
 
@@ -6351,10 +6343,10 @@ function functionDeclarator($, parameters, shared = false) {
         choice(
           $.attribute_specifier,
           alias($._evidenced_attribute_suffix, $.attribute_specifier),
-          functionAnnotationName($)
+          functionAnnotationName($),
+          prec.dynamic(-10, guardedAnnotationCall($))
         )
-      ),
-      optional(seq(sym('_function_suffix_start'), functionAnnotations($)))
+      )
     )
   );
 }
@@ -6376,7 +6368,8 @@ function functionDeclarationDeclaratorRule($) {
 }
 
 /**
- * The scanner marks plausible annotation runs so recovery cannot invent calls that swallow the next block.
+ * The scanner marks only runs of annotations that end a declaration. Otherwise, error recovery would read a function body
+ * after a broken header as annotations.
  *
  * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'parameter_list' | '_declarator' | '_function_macro_specifier' | 'macro_specifier' | '_object_annotation_call' | 'call_expression'>} $
  */
@@ -6387,14 +6380,9 @@ function annotatedFunctionDeclarationRule($) {
       field('parameters', $.parameter_list),
       sym('_function_suffix_start'),
       // `API LIST(x) name;` declares an object, so any other complete reading wins.
-      prec.dynamic(-100, functionAnnotations($))
+      prec.dynamic(-100, repeat1(choice(functionAnnotationName($), functionAnnotationCall($))))
     )
   );
-}
-
-/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_function_macro_specifier' | 'macro_specifier' | '_object_annotation_call' | 'call_expression'>} $ */
-function functionAnnotations($) {
-  return repeat1(choice(functionAnnotationName($), functionAnnotationCall($)));
 }
 
 /** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_function_macro_specifier' | 'macro_specifier'>} $ */
@@ -6411,6 +6399,11 @@ function annotationArguments($) {
       alias(sym('_annotation_pp_arguments'), $.argument_list)
     )
   );
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_object_annotation_call' | 'call_expression'>} $ */
+function guardedAnnotationCall($) {
+  return seq(sym('_function_annotation_start'), alias($._object_annotation_call, $.call_expression));
 }
 
 /** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_object_annotation_call' | 'call_expression'>} $ */
