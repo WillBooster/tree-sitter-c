@@ -10,6 +10,7 @@ typedef struct {
     AnnotationRun starts;  // The names after each group, since any group can be the parameters.
     SuffixState state;     // After a group, after a name, or inside the arguments of a call.
     uint32_t depth;
+    bool typed;
     bool first, plain, bare;  // Whether the last name follows a group, and lacks a macro spelling, and whether the run has a name without arguments.
 } FunctionSuffix;
 
@@ -43,8 +44,9 @@ static void function_suffix_bare_name(FunctionSuffix *suffix) {
 static void function_suffix_punctuation(FunctionSuffix *suffix, int32_t c) {
     if (function_suffix_arguments(suffix, c)) return;
     if (suffix->state == SUFFIX_NAME) function_suffix_bare_name(suffix);
-    // In ATTR(x) TYPE f(...) the bare type separates two calls. ATTR(x) SIZE(1) f(...) has no such boundary.
-    bool body = c == '{' && (!suffix->plain || !suffix->bare);
+    // In ATTR(x) TYPE f(...) the bare name can be the return type. In void ATTR(x) marker f(...) it cannot.
+    bool header = suffix->state == SUFFIX_GROUP && !suffix->typed && suffix->bare && suffix->plain;
+    bool body = c == '{' && !header;
     if (suffix->state != SUFFIX_ARGUMENTS && (c == ';' || c == ',' || c == '=' || body)) annotation_run_confirm(&suffix->starts);
     annotation_run_drop(&suffix->starts);
     suffix->state = c == ')' ? SUFFIX_GROUP : SUFFIX_NONE;

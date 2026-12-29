@@ -214,7 +214,7 @@ clone calibre https://github.com/kovidgoyal/calibre 31afb37374a44b99fa5a7c632532
 pids+=($!)
 clone systemd https://github.com/systemd/systemd edac1094f1fda563ca173a78371957876b708c35 '/src/basic/alloc-util.h' '/src/shared/fido2-util.c' '/src/systemctl/fuzz-systemctl-parse-argv.c' & # LGPL-2.1-or-later
 pids+=($!)
-clone qemu https://github.com/qemu/qemu 90f510207ed9b3dbef2ac81bd89fcbe0e8b07093 '/hw/ppc/spapr_iommu.c' '/hw/uefi/ovmf-log.c' '/replication.c' '/ui/input.c' '/util/rcu.c' '/util/transactions.c' & # GPL-2.0-or-later and LGPL-2.1-or-later
+clone qemu https://github.com/qemu/qemu 90f510207ed9b3dbef2ac81bd89fcbe0e8b07093 '/hw/ppc/spapr_iommu.c' '/hw/uefi/ovmf-log.c' '/include/block/graph-lock.h' '/replication.c' '/ui/input.c' '/util/rcu.c' '/util/transactions.c' & # GPL-2.0-or-later and LGPL-2.1-or-later
 pids+=($!)
 clone flatpak https://github.com/flatpak/flatpak 7f83d9ed987b3bc00aeff005cca4ff7df09f635a '/common/flatpak-xml-utils.c' & # LGPL-2.1-or-later
 pids+=($!)

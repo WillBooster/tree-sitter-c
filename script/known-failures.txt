@@ -162,6 +162,7 @@ examples/nginx/src/os/win32/ngx_service.c
 examples/openbsd/gnu/usr.bin/binutils/bfd/coff-i386.c
 examples/portpipeline/port/base/live_agent_tap.c
 examples/postgres/src/include/lib/radixtree.h
+examples/qemu/include/block/graph-lock.h
 examples/reactos/base/services/nfsd/lookup.c
 examples/reactos/base/services/nfsd/name_cache.c
 examples/reactos/base/services/nfsd/nfs41_server.c
