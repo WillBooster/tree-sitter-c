@@ -3845,6 +3845,11 @@ module.exports = Object.assign(
           const modifiers = repeat(choice(size, $._typedef_base_marker));
           const base = seq($._typedef_base, gap);
           const keyword = $._typedef_keyword;
+          const annotatedStruct = seq(
+            field('type', alias(sym('_anonymous_struct'), sym('struct_specifier'))),
+            sym('_specifier_annotation'),
+            gap
+          );
           const leadingKeyword = seq(optional(prec.dynamic(2, $.macro_specifier)), keyword);
           const continuation = $._typedef_continuation;
           /** @param {import('@willbooster/web-tree-sitter/dsl').Rule} identifier */
@@ -3856,7 +3861,14 @@ module.exports = Object.assign(
                 seq(base, modifiers, keyword),
                 seq(size, modifiers, continuation, modifiers, keyword),
                 seq(size, modifiers, keyword, optional($._typedef_after_size)),
-                prec.dynamic(10, seq(leadingKeyword, markers, choice(base, seq(size, optional($._typedef_after_size)))))
+                prec.dynamic(
+                  10,
+                  seq(
+                    leadingKeyword,
+                    markers,
+                    choice(base, annotatedStruct, seq(size, optional($._typedef_after_size)))
+                  )
+                )
               ),
               repeat(choice(size, $._typedef_base_marker, $._typedef_marker))
             ),
