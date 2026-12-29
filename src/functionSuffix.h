@@ -43,7 +43,7 @@ static void function_suffix_bare_name(FunctionSuffix *suffix) {
 static void function_suffix_punctuation(FunctionSuffix *suffix, int32_t c) {
     if (function_suffix_arguments(suffix, c)) return;
     if (suffix->state == SUFFIX_NAME) function_suffix_bare_name(suffix);
-    if (suffix->state != SUFFIX_ARGUMENTS && (c == ';' || c == ',' || c == '{')) annotation_run_confirm(&suffix->starts);
+    if (suffix->state != SUFFIX_ARGUMENTS && (c == ';' || c == ',' || c == '=' || c == '{')) annotation_run_confirm(&suffix->starts);
     annotation_run_drop(&suffix->starts);
     suffix->state = c == ')' ? SUFFIX_GROUP : SUFFIX_NONE;
     suffix->bare = false;
