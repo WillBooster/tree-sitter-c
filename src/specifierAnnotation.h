@@ -53,6 +53,7 @@ static bool specifier_annotation(const char *word);
 static bool sal_annotation(const char *word);
 static bool wrapped_annotation(const char *word);
 static bool parameter_direction(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories);
+static bool platform_type_name(const char *word);
 static bool specifier_annotation_continued(SpecifierAnnotations *specifiers, const char *word, unsigned categories);
 static bool specifier_annotation_first(SpecifierAnnotations *specifiers, const char *word, unsigned categories);
 static bool lower_case_name(const char *word, unsigned categories);
@@ -139,7 +140,12 @@ static bool specifier_annotation_first(SpecifierAnnotations *specifiers, const c
 }
 
 static bool parameter_direction(SpecifierAnnotations *specifiers, uint32_t position, const char *word, unsigned categories) {
-    if (!specifiers->parameter || (specifiers->state != SPECIFIER_NONE && specifiers->state != SPECIFIER_DIRECTION)) return false;
+    if (!specifiers->parameter) return false;
+    if ((specifiers->state == SPECIFIER_SAL || specifiers->state == SPECIFIER_DIRECTION) && platform_type_name(word)) {
+        annotation_run_confirm(&specifiers->run);
+        return false;
+    }
+    if (specifiers->state != SPECIFIER_NONE && specifiers->state != SPECIFIER_DIRECTION) return false;
     bool qualifier = specifiers->state == SPECIFIER_DIRECTION && !strcmp(word, "CONST");
     if (qualifier || !strcmp(word, "IN") || !strcmp(word, "OUT") || !strcmp(word, "OPTIONAL")) {
         annotation_run_add(&specifiers->run, position, true);
@@ -149,6 +155,17 @@ static bool parameter_direction(SpecifierAnnotations *specifiers, uint32_t posit
     if (specifiers->state == SPECIFIER_DIRECTION && (categories & WORD_TYPE_QUALIFIER)) return true;
     if (categories & (WORD_TYPE | WORD_TAGGED_TYPE)) annotation_run_confirm(&specifiers->run);
     return false;
+}
+
+// Uppercase alone does not distinguish a cast from arithmetic on an object-like macro.
+static bool platform_type_name(const char *word) {
+    static const char *const types[] = {
+        "BOOLEAN", "BYTE", "CHAR", "DWORD", "HANDLE", "HGLOBAL", "INT", "INT16", "INT32", "INT64", "INT8",
+        "LONG", "LONGLONG", "LONG_PTR", "PBYTE", "PUCHAR", "PULONG", "PUSHORT", "PVOID", "PWCHAR",
+        "S16", "S32", "S64", "S8", "SHORT", "TCHAR", "U16", "U32", "U64", "U8", "UCHAR", "UINT", "UINT16",
+        "UINT32", "UINT64", "UINT8", "ULONG", "ULONGLONG", "ULONG_PTR", "USHORT", "WCHAR", "WORD"
+    };
+    return function_macro_word_in(word, types, sizeof(types) / sizeof(*types));
 }
 
 static void specifier_annotation_specifier(SpecifierAnnotations *specifiers, const char *word, unsigned categories) {

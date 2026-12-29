@@ -139,7 +139,6 @@ static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_type_name_open(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_cast_name(TSLexer *lexer, bool *platform);
-static bool platform_cast_name(const char *word);
 static bool scan_type_name_operator(TSLexer *lexer, bool operand, bool platform);
 static bool scan_line_marker_block(TSLexer *lexer);
 static bool scan_conditional_body_open(CScanner *scanner, TSLexer *lexer);
@@ -563,18 +562,7 @@ static bool scan_cast_name(TSLexer *lexer, bool *platform) {
         if (length < sizeof word - 1) word[length++] = last < 128 ? (char)last : '?';
     }
     *platform = !(before == '_' && last == 't');
-    return !*platform || (before == '_' && last == 'T') || platform_cast_name(word);
-}
-
-// Uppercase alone does not distinguish a cast from arithmetic on an object-like macro.
-static bool platform_cast_name(const char *word) {
-    static const char *const types[] = {
-        "BOOLEAN", "BYTE", "CHAR", "DWORD", "HANDLE", "HGLOBAL", "INT", "INT16", "INT32", "INT64", "INT8",
-        "LONG", "LONGLONG", "LONG_PTR", "PBYTE", "PUCHAR", "PULONG", "PUSHORT", "PVOID", "PWCHAR",
-        "S16", "S32", "S64", "S8", "SHORT", "TCHAR", "U16", "U32", "U64", "U8", "UCHAR", "UINT", "UINT16",
-        "UINT32", "UINT64", "UINT8", "ULONG", "ULONGLONG", "ULONG_PTR", "USHORT", "WCHAR", "WORD"
-    };
-    return function_macro_word_in(word, types, sizeof(types) / sizeof(*types));
+    return !*platform || (before == '_' && last == 'T') || platform_type_name(word);
 }
 
 static bool scan_type_name_operator(TSLexer *lexer, bool operand, bool platform) {

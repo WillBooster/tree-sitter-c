@@ -899,3 +899,52 @@ int after(void) { return 0; }
     (compound_statement
       (return_statement
         (number_literal)))))
+
+================================================================================
+Windows parameter directions precede types also used in casts
+================================================================================
+
+void copy(_In_ BOOLEAN enabled, IN PVOID context) {
+  BOOL state = (BOOLEAN)(enabled != 0);
+  update((PVOID)(context));
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (macro_specifier
+            (identifier))
+          (type_identifier)
+          (identifier))
+        (parameter_declaration
+          (macro_specifier
+            (identifier))
+          (type_identifier)
+          (identifier))))
+    (compound_statement
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (identifier)
+          (cast_expression
+            (type_descriptor
+              (type_identifier))
+            (parenthesized_expression
+              (binary_expression
+                (identifier)
+                (number_literal))))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (parenthesized_expression
+                (identifier)))))))))
