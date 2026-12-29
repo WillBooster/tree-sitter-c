@@ -4585,8 +4585,10 @@ module.exports = Object.assign(
                 choice(
                   gnu,
                   $.attribute_declaration,
-                  alias(sym('_object_annotation_call'), $.call_expression),
-                  prec.dynamic(2, $.macro_specifier)
+                  seq(
+                    optional(sym('_function_suffix_start')),
+                    choice(alias(sym('_object_annotation_call'), $.call_expression), prec.dynamic(2, $.macro_specifier))
+                  )
                 )
               )
             )

@@ -28797,21 +28797,43 @@
                   "name": "attribute_declaration"
                 },
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_object_annotation_call"
-                  },
-                  "named": true,
-                  "value": "call_expression"
-                },
-                {
-                  "type": "PREC_DYNAMIC",
-                  "value": 2,
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "macro_specifier"
-                  }
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_function_suffix_start"
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_object_annotation_call"
+                          },
+                          "named": true,
+                          "value": "call_expression"
+                        },
+                        {
+                          "type": "PREC_DYNAMIC",
+                          "value": 2,
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "macro_specifier"
+                          }
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }

@@ -1973,3 +1973,42 @@ void register_io(int (IOENTRY read_byte)(void *), char *(CALLBACK write_byte)(in
               (parameter_declaration
                 type: (type_identifier)
                 declarator: (identifier)))))))))
+
+================================================================================
+Function markers after GNU attributes and asm labels
+================================================================================
+
+extern void notify(void) __attribute__((cold)) __COLD;
+extern void trace(void) __asm__("trace_line") LOG(1);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (storage_class_specifier)
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)))
+      (attribute_specifier
+        (argument_list
+          (identifier)))
+      (macro_specifier
+        (identifier))))
+  (declaration
+    (storage_class_specifier)
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)))
+      (gnu_asm_expression
+        (string_literal
+          (string_content)))
+      (call_expression
+        (identifier)
+        (argument_list
+          (number_literal))))))
