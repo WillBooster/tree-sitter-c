@@ -44,7 +44,7 @@ mod tests {
         let language = tree_sitter::Language::from(super::LANGUAGE);
         assert_eq!(
             language.abi_version(),
-            0x5742_0017,
+            0x5742_0018,
             "Check the minimum Rust and npm runtime versions against the generated ABI"
         );
         parser
