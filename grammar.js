@@ -4913,6 +4913,15 @@ module.exports = Object.assign(
         _anonymous_struct: ($) => seq('struct', field('body', $.field_declaration_list)),
         struct_specifier: ($) => aggregateSpecifier($, 'struct', sym('_anonymous_struct')),
 
+        _conditional_base: ($) =>
+          seq(
+            preprocessor('ifdef'),
+            field('name', $.identifier),
+            ':',
+            commaSep1(seq($.identifier, $._type_identifier)),
+            preprocessor('endif')
+          ),
+
         _anonymous_union: ($) => seq('union', field('body', $.field_declaration_list)),
         union_specifier: ($) => aggregateSpecifier($, 'union', sym('_anonymous_union')),
 
@@ -6988,12 +6997,14 @@ function aggregateSpecifier($, keyword, anonymous) {
   );
   const name = field('name', $._type_identifier);
   const body = field('body', $.field_declaration_list);
+  const namedBody =
+    keyword === 'struct' ? seq(optional(alias(sym('_conditional_base'), sym('preproc_ifdef'))), body) : body;
   return choice(
     anonymous,
     prec.right(seq(anonymous, $.attribute_specifier)),
     prec.right(
       seq(
-        choice(seq(keyword, repeat(modifier), name, optional(body)), seq(keyword, repeat1(modifier), body)),
+        choice(seq(keyword, repeat(modifier), name, optional(namedBody)), seq(keyword, repeat1(modifier), body)),
         optional($.attribute_specifier)
       )
     )

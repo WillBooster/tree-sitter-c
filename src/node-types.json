@@ -6201,6 +6201,10 @@
         {
           "type": "ms_declspec_modifier",
           "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
         }
       ]
     }

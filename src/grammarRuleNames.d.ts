@@ -97,6 +97,7 @@ export type GrammarRuleName =
   | '_case_label_tail'
   | '_case_statement_item'
   | '_compound_literal_storage_class_specifier'
+  | '_conditional_base'
   | '_conditional_call_arguments'
   | '_conditional_call_operand'
   | '_conditional_call_operands'

@@ -2386,3 +2386,52 @@ enum {
         (preproc_arg))
       (enumerator
         (identifier)))))
+
+================================================================================
+A conditional struct base and members keep the surrounding typedef guard
+================================================================================
+
+#ifndef RECORDS
+typedef struct Entry
+#ifdef __cplusplus
+  : public Key, public Data
+#endif
+{
+#ifndef __cplusplus
+  Key;
+  Data;
+#endif
+  int flags;
+} Entry;
+
+typedef Entry Item;
+#endif
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_ifdef
+    (identifier)
+    (type_definition
+      (struct_specifier
+        (type_identifier)
+        (preproc_ifdef
+          (identifier)
+          (identifier)
+          (type_identifier)
+          (identifier)
+          (type_identifier))
+        (field_declaration_list
+          (preproc_ifdef
+            (identifier)
+            (field_declaration
+              (type_identifier))
+            (field_declaration
+              (type_identifier)))
+          (field_declaration
+            (primitive_type)
+            (field_identifier))))
+      (type_identifier))
+    (type_definition
+      (type_identifier)
+      (type_identifier))))
