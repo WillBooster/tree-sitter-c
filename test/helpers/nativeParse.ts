@@ -39,7 +39,6 @@ interface RawElement {
 
 export function parseNativeFiles(files: string[]): NativeSource[] {
   const result = parseNative(['-x', ...files]);
-  expect(result.stderr).toBe('');
   expect([0, 1]).toContain(result.status);
   expect(result.stdout.startsWith('<?xml')).toBe(true);
   return parseXmlSources(result.stdout);
@@ -60,6 +59,7 @@ export function parseNative(args: string[]): SpawnSyncReturns<string> {
     }
   );
   expect(result.error).toBeUndefined();
+  expect(result.stderr).toBe('');
   return result;
 }
 
