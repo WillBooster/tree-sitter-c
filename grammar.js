@@ -1650,6 +1650,7 @@ module.exports = Object.assign(
           sym('_known_post_type_name'),
           sym('_later_macro_call_expression'),
         ],
+        [sym('_implicit_function_name'), sym('_named_object_call')],
         [sym('_header_macro_name'), sym('_expression_operand_call'), sym('_macro_object_call')],
         [sym('_literal_parameter_attribute_name'), sym('_known_post_type_name')],
         [
@@ -6130,6 +6131,11 @@ module.exports = Object.assign(
           choice(
             seq(
               $.storage_class_specifier,
+              field('declarator', alias(sym('_named_object_call'), $.call_expression)),
+              ';'
+            ),
+            seq(
+              $.storage_class_specifier,
               field('declarator', alias($._expression_operand_call, $.call_expression)),
               alias(token(/\r\n?|\n\r?/), '\n')
             ),
@@ -6159,6 +6165,13 @@ module.exports = Object.assign(
               )
             )
           ),
+
+        _named_object_call: ($) =>
+          seq(
+            field('function', $._header_macro_name),
+            field('arguments', alias(sym('_object_name_argument'), $.argument_list))
+          ),
+        _object_name_argument: ($) => seq('(', $.identifier, ')'),
 
         _macro_object_declarator: ($) =>
           field(
