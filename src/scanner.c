@@ -138,7 +138,9 @@ static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_error_recovery_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_active_tokens(CScanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_type_name_open(TSLexer *lexer, const bool *valid_symbols);
-static bool scan_type_name_operator(TSLexer *lexer, bool operand, bool uppercase_cast);
+static bool scan_cast_name(TSLexer *lexer, bool *platform);
+static bool platform_cast_name(const char *word);
+static bool scan_type_name_operator(TSLexer *lexer, bool operand, bool platform);
 static bool scan_line_marker_block(TSLexer *lexer);
 static bool scan_conditional_body_open(CScanner *scanner, TSLexer *lexer);
 static bool ends_conditional_arm(const char *word);
@@ -538,28 +540,43 @@ static bool scan_type_name_open(TSLexer *lexer, const bool *valid_symbols) {
     lexer->mark_end(lexer);
     while (is_c_space(lexer->lookahead)) lexer->advance(lexer, false);
     if (!preproc_word(lexer->lookahead, false)) return false;
-    bool uppercase_cast = !valid_symbols[TYPE_NAME_OPERAND_OPEN];
-    bool separated = false;
-    int32_t before = 0, last = 0;
-    for (; preproc_word(lexer->lookahead, true); lexer->advance(lexer, false)) {
-        before = last;
-        last = lexer->lookahead;
-        uppercase_cast &= macro_case_character(last);
-        separated |= last == '_';
-    }
-    uppercase_cast &= !separated || (before == '_' && last == 'T');
-    if (!uppercase_cast && (before != '_' || last != 't')) return false;
+    bool operand = valid_symbols[TYPE_NAME_OPERAND_OPEN];
+    bool platform;
+    if (!scan_cast_name(lexer, &platform) || (platform && operand)) return false;
     while (is_c_space(lexer->lookahead)) lexer->advance(lexer, false);
     if (lexer->lookahead != ')') return false;
     do {
         lexer->advance(lexer, false);
     } while (is_c_space(lexer->lookahead));
-    bool operand = valid_symbols[TYPE_NAME_OPERAND_OPEN];
     lexer->result_symbol = operand ? TYPE_NAME_OPERAND_OPEN : TYPE_NAME_CAST_OPEN;
-    return scan_type_name_operator(lexer, operand, uppercase_cast);
+    return scan_type_name_operator(lexer, operand, platform);
 }
 
-static bool scan_type_name_operator(TSLexer *lexer, bool operand, bool uppercase_cast) {
+static bool scan_cast_name(TSLexer *lexer, bool *platform) {
+    // Leave one extra character so a longer identifier cannot match a prefix.
+    char word[sizeof("ULONG_PTR") + 1] = {0};
+    size_t length = 0;
+    int32_t before = 0, last = 0;
+    for (; preproc_word(lexer->lookahead, true); lexer->advance(lexer, false)) {
+        before = last;
+        last = lexer->lookahead;
+        if (length < sizeof word - 1) word[length++] = last < 128 ? (char)last : '?';
+    }
+    *platform = !(before == '_' && last == 't');
+    return !*platform || (before == '_' && last == 'T') || platform_cast_name(word);
+}
+
+// Uppercase alone does not distinguish a cast from arithmetic on an object-like macro.
+static bool platform_cast_name(const char *word) {
+    static const char *const types[] = {
+        "BYTE", "CHAR", "DWORD", "HANDLE", "INT", "INT16", "INT32", "INT64", "INT8", "LONG", "LONG_PTR",
+        "PVOID", "S16", "S32", "S64", "S8", "SHORT", "U16", "U32", "U64", "U8", "UCHAR", "UINT", "UINT16",
+        "UINT32", "UINT64", "UINT8", "ULONG", "ULONG_PTR", "USHORT", "WORD"
+    };
+    return function_macro_word_in(word, types, sizeof(types) / sizeof(*types));
+}
+
+static bool scan_type_name_operator(TSLexer *lexer, bool operand, bool platform) {
     int32_t operator = lexer->lookahead;
     if (operator == '(' && !operand) {
         lexer->advance(lexer, false);
@@ -568,7 +585,7 @@ static bool scan_type_name_operator(TSLexer *lexer, bool operand, bool uppercase
     if (operator != '-' && operator != '+' && operator != '*' && operator != '&') return false;
     lexer->advance(lexer, false);
     // A space after the sign favors arithmetic on a constant over a signed literal.
-    if (uppercase_cast) return (operator == '-' || operator == '+') &&
+    if (platform) return (operator == '-' || operator == '+') &&
         lexer->lookahead >= '0' && lexer->lookahead <= '9';
     // `->` and `-=` cannot start an operand. `&&`, `++` and `--` can, but follow a value more often.
     return lexer->lookahead != '>' && lexer->lookahead != '=' && (lexer->lookahead != operator || operator == '*');

@@ -2128,6 +2128,7 @@ ROUTE(%name)
 Casts to type names before a sign, a star, an ampersand or a parenthesis
 ================================================================================
 
+#define N 4
 int offset = (off_t)-1;
 
 void reset(struct item *item) {
@@ -2141,6 +2142,7 @@ void reset(struct item *item) {
   total = (first) - 1;
   total = (LONG_MAX)-9;
   total = (LIMIT) + 1;
+  total = (N)-1;
   limit = (size_t)(-1);
   limit = (UINT32)((ULONG)-1);
   (first)(second);
@@ -2149,6 +2151,9 @@ void reset(struct item *item) {
 --------------------------------------------------------------------------------
 
 (translation_unit
+  (preproc_def
+    name: (identifier)
+    value: (preproc_arg))
   (declaration
     type: (primitive_type)
     declarator: (init_declarator
@@ -2231,6 +2236,13 @@ void reset(struct item *item) {
         (update_expression
           argument: (parenthesized_expression
             (identifier))))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (binary_expression
+            left: (parenthesized_expression
+              (identifier))
+            right: (number_literal))))
       (expression_statement
         (assignment_expression
           left: (identifier)

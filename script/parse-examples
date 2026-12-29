@@ -150,6 +150,8 @@ clone zephyr https://github.com/zephyrproject-rtos/zephyr 66471af5d4d0473546d5b4
 pids+=($!)
 clone linux-amba https://github.com/lindenis-org/lindenis-v536-lichee-linux-4.9 62e430a71305988c175539afca74e5c75d030ede '/drivers/amba/bus.c' & # GPL-2.0-only
 pids+=($!)
+clone argyll https://github.com/suica10/ArgyllCMS 03df853d3c37159bb827f55e6a1f8c244652612b '/numlib/tpowell.c' '/numlib/tconjgrad.c' & # AGPL-3.0
+pids+=($!)
 clone valkey https://github.com/valkey-io/valkey def339eb4ea1c95560f9791575f862691d067735 '/src/**/*.[ch]' '/deps/libvalkey/tests/client_test.c' & # BSD-3-Clause
 pids+=($!)
 clone nginx https://github.com/nginx/nginx e76b6746c92d8b1167f361977032d123f8f92393 '/src/**/*.[ch]' & # BSD-2-Clause
