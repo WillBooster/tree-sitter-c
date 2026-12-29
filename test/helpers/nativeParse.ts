@@ -5,6 +5,7 @@ import path from 'node:path';
 import { expect, inject } from 'vitest';
 
 const root = path.resolve(import.meta.dirname, '../..');
+let buildDiagnostics = '';
 
 export interface NativePoint {
   row: number;
@@ -59,7 +60,9 @@ export function parseNative(args: string[]): SpawnSyncReturns<string> {
     }
   );
   expect(result.error).toBeUndefined();
-  expect(result.stderr).toBe('');
+  // Only the first parse compiles the scanner. A retry reuses the library without repeating its diagnostics.
+  buildDiagnostics ||= result.stderr;
+  expect(buildDiagnostics).toBe('');
   return result;
 }
 
