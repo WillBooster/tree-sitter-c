@@ -476,7 +476,7 @@ static bool scan_lone_operator(TSLexer *lexer) {
         doubled = true;
         lexer->advance(lexer, false);
     }
-    if (lexer->lookahead == '=' && first != ';' && !(doubled && strchr("&|", first))) {
+    if (lexer->lookahead == '=' && !(doubled && strchr("&|", first))) {
         last = '=';
         lexer->advance(lexer, false);
     }
