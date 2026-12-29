@@ -464,11 +464,10 @@ static bool scan_argument_or_directive(EmptyDirectives *state, TSLexer *lexer, c
 }
 
 static inline bool operator_character(int32_t c) {
-    return c > 0 && c < 0x80 && strchr("!%&*+-/<=>^|", c);
+    return c > 0 && c < 0x80 && strchr("!%&*+-/;<=>^|", c);
 }
 
-// An operator that is a whole macro argument, as in `g_assert_cmpint(a, <, b->c)` and `ATOMIC_OP(add, +=)`. What
-// follows it decides, because arguments also start with an operator in `Q(/lib)` and `f(&&label)`.
+// Check the argument boundary because punctuation can also start an operand in `Q(/lib)` and `f(&&label)`.
 static bool scan_lone_operator(TSLexer *lexer) {
     int32_t first = lexer->lookahead, last = first;
     bool doubled = false;

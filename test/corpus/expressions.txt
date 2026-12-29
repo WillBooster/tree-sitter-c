@@ -1938,7 +1938,7 @@ void f(void) {
         (identifier)))))
 
 ================================================================================
-Operators as macro arguments
+Operators and empty statements as macro arguments
 ================================================================================
 
 void test_queue(void)
@@ -1949,6 +1949,7 @@ void test_queue(void)
   assert_int(mask, << , queue->size);
   jump(&&label);
   assert_ptr(queue->head, !=, NULL);
+  REPORT(code, ;, message);
 }
 
 queue_t *create_queue(_When_(limit != 0, _Out_range_(>=, sizeof(entry_t))) size_ptr_t limit);
@@ -2029,7 +2030,14 @@ ROUTE(%name)
               argument: (identifier)
               field: (field_identifier))
             (preproc_arg)
-            (null))))))
+            (null))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (preproc_arg)
+            (identifier))))))
   (declaration
     type: (type_identifier)
     declarator: (pointer_declarator
