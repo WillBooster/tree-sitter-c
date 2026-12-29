@@ -33,6 +33,12 @@ typedef enum {
 } PreprocArgumentMode;
 
 typedef enum {
+    PREPROC_COMMENT_UNCLOSED,
+    PREPROC_COMMENT_CLOSED,
+    PREPROC_COMMENT_SPLIT_END,
+} PreprocCommentEnd;
+
+typedef enum {
     MACRO_NAME_END,
     MACRO_NAME_CHARACTER,
     MACRO_NAME_SPLICE,
@@ -55,7 +61,7 @@ static bool scan_pragma_argument(TSLexer *lexer);
 static bool scan_pragma_spacing(TSLexer *lexer);
 static bool scan_pragma_comment(TSLexer *lexer);
 static bool scan_preproc_line_comment(TSLexer *lexer);
-static bool scan_preproc_block_comment(TSLexer *lexer);
+static PreprocCommentEnd scan_preproc_block_comment(TSLexer *lexer);
 static bool scan_pragma_spacing_with(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool scan_pragma_empty(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool scan_pragma_suffix_end_with(TSLexer *lexer, bool mark_end, const PragmaTrivia *trivia);
@@ -186,17 +192,20 @@ static bool scan_preproc_line_comment(TSLexer *lexer) {
     return true;
 }
 
-static bool scan_preproc_block_comment(TSLexer *lexer) {
+static PreprocCommentEnd scan_preproc_block_comment(TSLexer *lexer) {
     lexer->advance(lexer, false);
-    bool star = false;
+    PreprocCommentEnd end = PREPROC_COMMENT_UNCLOSED;
     while (!pragma_eof(lexer)) {
         int32_t c = lexer->lookahead;
         lexer->advance(lexer, false);
-        if (c == '\\' && scan_preproc_newline(lexer, false)) continue;
-        if (star && c == '/') return true;
-        star = c == '*';
+        if (c == '\\' && scan_preproc_newline(lexer, false)) {
+            if (end) end = PREPROC_COMMENT_SPLIT_END;
+            continue;
+        }
+        if (end && c == '/') return end;
+        end = c == '*' ? PREPROC_COMMENT_CLOSED : PREPROC_COMMENT_UNCLOSED;
     }
-    return false;
+    return PREPROC_COMMENT_UNCLOSED;
 }
 
 static PreprocArgumentMode preproc_argument_mode(bool tokens, bool directive, bool lparen) {
@@ -276,7 +285,6 @@ typedef struct {
 static void start_preproc_argument(TSLexer *lexer, bool consumed_backslash, PreprocArgument *arg);
 static void advance_macro_argument_word(MacroArgumentWord *word, int32_t c);
 static bool scan_argument_slash(TSLexer *lexer, PreprocArgument *arg);
-static bool scan_argument_block_comment(TSLexer *lexer, bool *split_delimiter);
 static void scan_argument_escape(TSLexer *lexer, PreprocArgument *arg);
 static bool scan_argument_quote(TSLexer *lexer, PreprocArgument *arg, PreprocArgumentMode mode);
 
@@ -339,7 +347,7 @@ static void advance_macro_argument_word(MacroArgumentWord *word, int32_t c) {
 
 static bool scan_argument_slash(TSLexer *lexer, PreprocArgument *arg) {
     lexer->advance(lexer, false);
-    bool split_delimiter = lexer->lookahead == '\\';
+    bool split_opener = lexer->lookahead == '\\';
     bool delimiter = scan_preproc_splices(lexer);
     if (delimiter && lexer->lookahead == '/') {
         if (arg->has_content && !arg->after_comment) {
@@ -349,9 +357,11 @@ static bool scan_argument_slash(TSLexer *lexer, PreprocArgument *arg) {
         return false;
     }
     if (delimiter && lexer->lookahead == '*') {
-        if (!arg->has_content || !scan_argument_block_comment(lexer, &split_delimiter)) return false;
+        if (!arg->has_content) return false;
+        PreprocCommentEnd end = scan_preproc_block_comment(lexer);
+        if (!end) return false;
         literal_attribute_char(&arg->attribute, ' ');
-        arg->after_comment = !split_delimiter;
+        arg->after_comment = !split_opener && end == PREPROC_COMMENT_CLOSED;
         return true;
     }
     literal_attribute_char(&arg->attribute, '/');
@@ -360,23 +370,6 @@ static bool scan_argument_slash(TSLexer *lexer, PreprocArgument *arg) {
     arg->has_content = true;
     arg->after_comment = false;
     return true;
-}
-
-static bool scan_argument_block_comment(TSLexer *lexer, bool *split_delimiter) {
-    lexer->advance(lexer, false);
-    bool star = false;
-    while (!pragma_eof(lexer)) {
-        if (lexer->lookahead == '\\') {
-            if (!scan_preproc_splices(lexer)) star = false;
-            else if (star && lexer->lookahead == '/') *split_delimiter = true;
-        } else {
-            int32_t c = lexer->lookahead;
-            lexer->advance(lexer, false);
-            if (star && c == '/') return true;
-            star = c == '*';
-        }
-    }
-    return false;
 }
 
 static void scan_argument_escape(TSLexer *lexer, PreprocArgument *arg) {
