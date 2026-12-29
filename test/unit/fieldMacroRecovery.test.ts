@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -6,7 +5,7 @@ import { Language, type Node, Parser } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
 import { collectCaptures } from '../helpers/ast.ts';
-import { type NativeNode, parseNativeFiles } from '../helpers/nativeParse.ts';
+import { type NativeNode, parseNative, parseNativeFiles } from '../helpers/nativeParse.ts';
 
 interface NativeCaptureSummary {
   name: string;
@@ -204,13 +203,7 @@ test('keeps tag-only declarations free of phantom declarators', async () => {
 });
 
 test('keeps native conditional tag declarations free of missing names', { timeout: 300_000 }, () => {
-  const result = spawnSync('script/tree-sitter', ['parse', '--grammar-path', '.', 'test/fixtures/conditionalTags.c'], {
-    cwd: root,
-    env: { ...process.env, TREE_SITTER_LIBDIR: path.join(root, '.tmp/field-macro-recovery-lib') },
-    encoding: 'utf8',
-    timeout: 300_000,
-  });
-  expect(result.error).toBeUndefined();
+  const result = parseNative(['test/fixtures/conditionalTags.c']);
   expect(result.status, result.stdout + result.stderr).toBe(0);
   expect(result.stdout).not.toContain('(declaration ');
   expect(result.stdout).toContain('name: (type_identifier [4, 7] - [4, 13])');
@@ -320,7 +313,7 @@ test('keeps native header declarations after semicolonless field macros', { time
 });
 
 function collectFieldMacroCaptures(files: string[]): NativeCaptureSummary[] {
-  const sources = parseNativeFiles(root, path.join(root, '.tmp/field-macro-recovery-lib'), files);
+  const sources = parseNativeFiles(files);
   return sources.flatMap(({ rootNode }) =>
     collectCaptures(rootNode, visitFieldMacroNode).map(({ name, node }) => ({
       name,
