@@ -2317,3 +2317,140 @@ void set(int *p) {
             (pointer_expression
               (identifier))
             (number_literal)))))))
+
+================================================================================
+Cast dereferences in arguments and multiply visible values
+================================================================================
+
+void append(void **items, unsigned *code) {
+  add(list, (gpointer) *items, (gconstpointer) *items);
+  record((DWORD)*code, (UCHAR)*code, (LONG)*code, (PBYTE) *items);
+  record((s64)*code, (u32)*code, (u64)*code, (uInt)*code, (u_char)*code, (u_long)*code, (u_short)*code);
+  reserve(sizeof (DWORD) * count);
+}
+int scale(int DWORD, int size) {
+  return (DWORD) * size;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (pointer_declarator
+              (identifier))))
+        (parameter_declaration
+          (sized_type_specifier)
+          (pointer_declarator
+            (identifier)))))
+    (compound_statement
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier))))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier))))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier))))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (binary_expression
+              (sizeof_expression
+                (parenthesized_expression
+                  (identifier)))
+              (identifier)))))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (return_statement
+        (binary_expression
+          (parenthesized_expression
+            (identifier))
+          (identifier))))))
