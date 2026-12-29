@@ -96,7 +96,13 @@ test('retains trailing comments with spliced delimiters in the macro value', () 
   const parser = createParser();
   try {
     for (const newline of ['\n', '\r\n', '\r', '\n\r']) {
-      for (const comment of [`/\\${newline}*c*/`, `/*c*\\${newline}/`, `/\\${newline}*c*\\${newline}/`]) {
+      const splice = `\\${newline}`;
+      for (const comment of [
+        `/${splice}*c*/`,
+        `/*c*${splice}/`,
+        `/${splice}*c*${splice}/`,
+        `/*c*${splice.repeat(3)}/`,
+      ]) {
         for (const prefix of ['a ', '_Pragma("once") a ', 'a /*previous*/ ']) {
           const value = prefix + comment;
           const tree = parser.parse(`#define M ${value} /*tail*/\nint after;\n`)!;

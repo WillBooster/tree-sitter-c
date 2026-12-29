@@ -27,7 +27,7 @@ field names, and the trees that error recovery produces may change; such changes
 
 ## Usage
 
-The runtime can affect the tree even when the grammar ABI matches. For example, with runtime 62.0.0,
+The runtime can affect the tree even when the grammar ABI matches. For example, with runtime 62.0.6,
 both `sizeof` operands in this prototype have a `type` field. The unnamed function parameters
 leave the typedefs visible in the array bounds.
 
@@ -37,7 +37,7 @@ int f(int (T), int (*g)(int (U), int a[sizeof(U)]), int b[sizeof(T)]);
 ```
 
 The npm package ships `tree-sitter-c.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) with the peer range `>=62.0.0`, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420017`), so it loads only with that runtime. Upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path.
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) with the peer range `>=62.0.3`, which runs in Node.js, Bun, browsers, and Cloudflare Workers. The parser carries the ABI number of the WillBooster/tree-sitter generator (`0x57420018`), so it loads only with that runtime. Upstream tree-sitter runtimes reject it. In Node.js and Bun, load the grammar from its path.
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -277,10 +277,10 @@ Trailing annotations use `_trailing_annotation_start`. They follow the name of a
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-c) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter). The crate accepts
-`>=62.0.0, <63.0.0` so that grammars can share one runtime. Generation, tests and fuzzing use 62.0.0.
+`>=62.0.3, <63.0.0` so that grammars can share one runtime. Generation, tests and fuzzing use 62.0.6.
 
 ```sh
-cargo add 'willbooster-tree-sitter@>=62.0.0, <63.0.0' --rename tree-sitter
+cargo add 'willbooster-tree-sitter@>=62.0.3, <63.0.0' --rename tree-sitter
 cargo add willbooster-tree-sitter-c --rename tree-sitter-c
 ```
 
