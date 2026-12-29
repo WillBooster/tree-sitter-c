@@ -8,6 +8,22 @@ import { collectCaptures } from '../helpers/ast.ts';
 
 const wasmPath = path.join(import.meta.dirname, '../../tree-sitter-c.wasm');
 
+test('ends a callback declarator before the comment and annotation following it', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(wasmPath));
+  const callback = '(*emit)(const char *, ...)';
+  const tree = parser.parse(`void send(int ${callback} /* output */\n    FORMAT(1, 2));`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const parameter = tree.rootNode.descendantsOfType('parameter_declaration')[0]!;
+    expect(parameter.childForFieldName('declarator')?.text).toBe(callback);
+    expect(parameter.lastNamedChild?.text).toBe('FORMAT(1, 2)');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test.each([
   ['int *value', '(1)', '*value'],
   ['int value', '1', 'value'],

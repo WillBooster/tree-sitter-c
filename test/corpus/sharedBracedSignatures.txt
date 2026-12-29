@@ -48,3 +48,70 @@ T next;
   (declaration
     (type_identifier)
     (identifier)))
+
+================================================================================
+A wrapper and an alias precede signatures that share a body
+================================================================================
+
+#ifdef FAST
+int start(void) { return run(1); }
+int run(int flag)
+#else
+ALIAS(begin, start)
+int start(int flag)
+#endif
+{
+  if (flag) { return 1; }
+  return 0;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (preproc_ifdef
+      (identifier)
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type))))
+        (compound_statement
+          (return_statement
+            (call_expression
+              (identifier)
+              (argument_list
+                (number_literal))))))
+      (declaration
+        (primitive_type)
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier)))))
+      (preproc_else
+        (header_macro_invocation
+          (identifier)
+          (argument_list
+            (identifier)
+            (identifier)))
+        (declaration
+          (primitive_type)
+          (function_declarator
+            (identifier)
+            (parameter_list
+              (parameter_declaration
+                (primitive_type)
+                (identifier)))))))
+    (compound_statement
+      (if_statement
+        (parenthesized_expression
+          (identifier))
+        (compound_statement
+          (return_statement
+            (number_literal))))
+      (return_statement
+        (number_literal)))))

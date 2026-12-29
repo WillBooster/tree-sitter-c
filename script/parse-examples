@@ -76,7 +76,7 @@ clone mcu https://github.com/eseawind/MCU f937d38d3c4b116fa0dedf989bbe0d6b6934c1
 pids+=($!)
 clone musl https://github.com/kraj/musl 7813e9119eb5fe681b6750b8a033a0490bca0941 '/src/include/stdio.h' & # MIT
 pids+=($!)
-clone freebsd https://github.com/freebsd/freebsd-src ed82fa06f94be8c5048ec9cf31339da200f72277 '/contrib/libevent/include/event2/event.h' '/contrib/libevent/include/event2/util.h' '/stand/i386/btx/lib/btxv86.h' '/sys/dev/hwpmc/hwpmc_tsc.c' '/sys/dev/usb/input/uep.c' '/sys/dev/usb/usb_msctest.c' '/sys/fs/unionfs/union.h' '/sys/net/altq/altq_var.h' '/sys/netinet/in_var.h' '/sys/netinet/libalias/alias_local.h' '/sys/sys/malloc.h' & # BSD-3-Clause and BSD-2-Clause
+clone freebsd https://github.com/freebsd/freebsd-src ed82fa06f94be8c5048ec9cf31339da200f72277 '/contrib/libevent/include/event2/event.h' '/contrib/libevent/include/event2/util.h' '/stand/i386/btx/lib/btxv86.h' '/sys/dev/hwpmc/hwpmc_tsc.c' '/sys/dev/usb/input/uep.c' '/sys/dev/usb/usb_msctest.c' '/sys/fs/unionfs/union.h' '/sys/net/altq/altq_var.h' '/sys/netinet/in_var.h' '/sys/netinet/libalias/alias_local.h' '/sys/sys/malloc.h' '/sys/sys/vmem.h' & # BSD-3-Clause and BSD-2-Clause
 pids+=($!)
 clone linbpq https://github.com/g8bpq/OldLinBPQ 310dc177cba6f6602bc8d657957d44e147e334d5 '/bpq32.h' & # GPL-2.0
 pids+=($!)
@@ -144,12 +144,14 @@ clone libecc https://github.com/ANSSI-FR/libecc 059972c47c0c37b3a2557961210073b1
 pids+=($!)
 clone libuv https://github.com/libuv/libuv 2b4b918d3381100854250c89d5159d4206daafb7 & # MIT
 pids+=($!)
-clone jemalloc https://github.com/jemalloc/jemalloc 54eaed1d8b56b1aa528be3bdd1877e59c56fa90c '/src/jemalloc.c' '/include/jemalloc/internal/jemalloc_internal_inlines_c.h' & # BSD-2-Clause
+clone jemalloc https://github.com/jemalloc/jemalloc 54eaed1d8b56b1aa528be3bdd1877e59c56fa90c '/src/jemalloc.c' '/src/background_thread.c' '/include/jemalloc/internal/jemalloc_internal_inlines_c.h' & # BSD-2-Clause
+pids+=($!)
+clone jemalloc-ctl https://github.com/jemalloc/jemalloc 37355d1575cf534e616b2436d2d57697941b2927 '/src/ctl.c' & # BSD-2-Clause
 pids+=($!)
 clone linux https://github.com/torvalds/linux 5dff0c81e94cd72d52bdfbb6044462c1be10f8d0 \
   '/tools/perf/util/python.c' '/drivers/scsi/ncr53c8xx.c' \
   '/fs/dlm/lock.c' '/fs/dlm/recover.c' \
-  '/arch/arm/vfp/vfpmodule.c' '/arch/loongarch/kernel/signal.c' '/arch/x86/kernel/apic/apic_numachip.c' '/drivers/net/ethernet/sun/cassini.h' '/drivers/net/wireless/ath/wil6210/txrx.c' '/drivers/bus/mhi/common.h' '/fs/exec.c' '/fs/nfs/nfsroot.c' '/fs/verity/fsverity_private.h' '/include/linux/panic.h' '/include/linux/printk.h' '/kernel/**/*.[ch]' '/mm/**/*.[ch]' '/net/core/sock.c' '/net/wireless/reg.c' '/tools/include/nolibc/dirent.h' & # GPL-2.0 WITH Linux-syscall-note
+  '/arch/arm/vfp/vfpmodule.c' '/arch/loongarch/kernel/signal.c' '/arch/x86/kernel/apic/apic_numachip.c' '/drivers/net/ethernet/sun/cassini.h' '/drivers/net/wireless/ath/wil6210/txrx.c' '/drivers/bus/mhi/common.h' '/fs/exec.c' '/fs/nfs/nfsroot.c' '/fs/verity/fsverity_private.h' '/include/linux/panic.h' '/include/linux/printk.h' '/kernel/**/*.[ch]' '/mm/**/*.[ch]' '/net/core/sock.c' '/net/mac80211/agg-tx.c' '/net/wireless/reg.c' '/tools/include/nolibc/dirent.h' & # GPL-2.0 WITH Linux-syscall-note
 pids+=($!)
 clone zephyr https://github.com/zephyrproject-rtos/zephyr 66471af5d4d0473546d5b4a70456ea6e5065a63f \
   '/kernel/**/*.[ch]' '/drivers/gpio/**/*.[ch]' '/drivers/serial/**/*.[ch]' '/subsys/net/lib/midi2/netmidi2.c' & # Apache-2.0
@@ -180,7 +182,11 @@ clone mingw-w64 https://github.com/mingw-w64/mingw-w64 6bbf64ca2c67b4571e8bd4602
   '/mingw-w64-headers/include/winnt.h' '/mingw-w64-headers/include/minwindef.h' '/mingw-w64-crt/crt/dllargv.c' \
   '/mingw-w64-headers/include/clusapi.h' & # ZPL-2.1
 pids+=($!)
-clone glibc https://github.com/bminor/glibc 04e750e75b73957cf1c791535a3f4319534a52fc '/posix/unistd.h' '/sysdeps/m68k/setjmp.c' & # LGPL-2.1-or-later
+clone netbsd https://github.com/NetBSD/src a7ca69981b1e4a85a77ec7fbffe840ad334e6a74 '/sys/ufs/ufs/ufs_lookup.c' '/sys/net/bpf_filter.c' & # BSD-3-Clause
+pids+=($!)
+clone sudo https://github.com/sudo-project/sudo f977e046528689208c485b3323beb03c5f6d6077 '/include/sudo_fatal.h' & # ISC
+pids+=($!)
+clone glibc https://github.com/bminor/glibc 04e750e75b73957cf1c791535a3f4319534a52fc '/include/stdio.h' '/include/stdlib.h' '/libio/bits/stdio2.h' '/misc/err.h' '/misc/error.h' '/posix/unistd.h' '/sysdeps/m68k/setjmp.c' & # LGPL-2.1-or-later
 pids+=($!)
 clone binutils https://github.com/RTEMS/sourceware-mirror-binutils-gdb 49d4d3fafa4ec4ff5a3460d91d5b1ed5286487db '/binutils/bucomm.h' & # GPL-3.0-or-later
 pids+=($!)
@@ -218,9 +224,9 @@ clone netdata https://github.com/netdata/netdata 4ca8ebf9c40a2e36b42b0255269a2a9
 pids+=($!)
 clone calibre https://github.com/kovidgoyal/calibre 31afb37374a44b99fa5a7c6325326f7da3a5ac14 '/src/calibre/utils/ffmpeg.c' & # GPL-3.0
 pids+=($!)
-clone systemd https://github.com/systemd/systemd edac1094f1fda563ca173a78371957876b708c35 '/src/shared/fido2-util.c' '/src/systemctl/fuzz-systemctl-parse-argv.c' & # LGPL-2.1-or-later
+clone systemd https://github.com/systemd/systemd edac1094f1fda563ca173a78371957876b708c35 '/src/basic/alloc-util.h' '/src/shared/fido2-util.c' '/src/systemctl/fuzz-systemctl-parse-argv.c' & # LGPL-2.1-or-later
 pids+=($!)
-clone qemu https://github.com/qemu/qemu 90f510207ed9b3dbef2ac81bd89fcbe0e8b07093 '/hw/ppc/spapr_iommu.c' '/hw/uefi/ovmf-log.c' '/replication.c' '/ui/input.c' '/util/rcu.c' '/util/transactions.c' & # GPL-2.0-or-later and LGPL-2.1-or-later
+clone qemu https://github.com/qemu/qemu 90f510207ed9b3dbef2ac81bd89fcbe0e8b07093 '/hw/ppc/spapr_iommu.c' '/hw/uefi/ovmf-log.c' '/include/block/graph-lock.h' '/replication.c' '/ui/input.c' '/util/rcu.c' '/util/transactions.c' & # GPL-2.0-or-later and LGPL-2.1-or-later
 pids+=($!)
 clone flatpak https://github.com/flatpak/flatpak 7f83d9ed987b3bc00aeff005cca4ff7df09f635a '/common/flatpak-xml-utils.c' & # LGPL-2.1-or-later
 pids+=($!)
