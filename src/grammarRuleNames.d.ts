@@ -466,6 +466,8 @@ export type GrammarRuleName =
   | '_single_unattributed_non_case_statement'
   | '_sized_type_gap_item'
   | '_sized_type_identifier'
+  | '_sizeof_group'
+  | '_sizeof_name'
   | '_sizing_run'
   | '_specifier_annotation'
   | '_specifier_annotation_call'

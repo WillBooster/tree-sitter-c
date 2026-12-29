@@ -154,13 +154,17 @@ pids+=($!)
 clone zephyr https://github.com/zephyrproject-rtos/zephyr 66471af5d4d0473546d5b4a70456ea6e5065a63f \
   '/kernel/**/*.[ch]' '/drivers/gpio/**/*.[ch]' '/drivers/serial/**/*.[ch]' '/subsys/net/lib/midi2/netmidi2.c' & # Apache-2.0
 pids+=($!)
-clone valkey https://github.com/valkey-io/valkey def339eb4ea1c95560f9791575f862691d067735 '/src/**/*.[ch]' & # BSD-3-Clause
+clone linux-amba https://github.com/lindenis-org/lindenis-v536-lichee-linux-4.9 62e430a71305988c175539afca74e5c75d030ede '/drivers/amba/bus.c' & # GPL-2.0-only
+pids+=($!)
+clone argyll https://github.com/suica10/ArgyllCMS 03df853d3c37159bb827f55e6a1f8c244652612b '/numlib/tpowell.c' '/numlib/tconjgrad.c' & # AGPL-3.0
+pids+=($!)
+clone valkey https://github.com/valkey-io/valkey def339eb4ea1c95560f9791575f862691d067735 '/src/**/*.[ch]' '/deps/libvalkey/tests/client_test.c' & # BSD-3-Clause
 pids+=($!)
 clone nginx https://github.com/nginx/nginx e76b6746c92d8b1167f361977032d123f8f92393 '/src/**/*.[ch]' & # BSD-2-Clause
 pids+=($!)
 # The excluded directories hold C++ sources, so their headers are C++.
 clone windows-driver-samples https://github.com/microsoft/Windows-driver-samples bc620750290b6bd463a8168ade5e54255ab9cac7 \
-  '/filesys/miniFilter/cancelSafe/cancelSafe.c' '/filesys/miniFilter/cdo/CdoOperations.c' \
+  '/filesys/cdfs/fsctrl.c' '/network/wlan/WDI/COMMON/MgntLink.c' '/filesys/miniFilter/cancelSafe/cancelSafe.c' '/filesys/miniFilter/cdo/CdoOperations.c' \
   '/filesys/miniFilter/ctx/CtxProc.h' '/general/**/*.[ch]' '/network/wsk/echosrv/wsksmple.c' \
   '/serial/**/*.[ch]' '/storage/miniports/storahci/src/common.h' '/usb/**/*.[ch]' \
   '!/general/DCHU/*/osrfx2_DCHU_usersvc/**' '!/general/DCHU/*/osrfx2_DCHU_componentsoftware/**' '!/general/PLX9x5x/test/**' \
@@ -185,7 +189,7 @@ pids+=($!)
 clone openbsd https://github.com/openbsd/src 9ab99c05688d3f94d24cf4e0ea5e2d6c02eceaaf \
   '/gnu/usr.bin/binutils/bfd/coff-i386.c' '/sys/net/pf.c' '/usr.sbin/ripd/kroute.c' & # GPL-2.0-or-later, BSD-2-Clause and ISC
 pids+=($!)
-clone wine https://github.com/wine-mirror/wine 4b6832c74120862389b8a273a68a00efd1fbc288 '/dlls/ntdll/printf.h' & # LGPL-2.1-or-later
+clone wine https://github.com/wine-mirror/wine 4b6832c74120862389b8a273a68a00efd1fbc288 '/dlls/ntdll/printf.h' '/dlls/user32/exticon.c' & # LGPL-2.1-or-later
 pids+=($!)
 clone zstd https://github.com/facebook/zstd f8745da6ff1ad1e7bab384bd1f9d742439278e99 '/lib/dictBuilder/cover.c' '/zlibWrapper/zstd_zlibwrapper.c' & # BSD-3-Clause
 pids+=($!)
@@ -208,7 +212,7 @@ pids+=($!)
 clone reactos https://github.com/reactos/reactos 5bb68edce565fb7314bfbd08678eb4e489e279de \
   '/base/services/nfsd/lookup.c' '/base/services/nfsd/name_cache.c' \
   '/base/services/nfsd/nfs41_server.c' '/base/services/nfsd/pnfs_io.c' '/base/services/nfsd/util.h' \
-  '/base/setup/lib/registry.c' '/dll/win32/jscript/global.c' '/sdk/lib/conutils/pager.h' & # LGPL-2.1-or-later, registry.c and pager.h GPL-2.0-or-later
+  '/base/setup/lib/registry.c' '/dll/win32/jscript/global.c' '/sdk/lib/conutils/pager.h' '/win32ss/user/user32/misc/exticon.c' & # LGPL-2.1-or-later, registry.c and pager.h GPL-2.0-or-later
 pids+=($!)
 clone netdata https://github.com/netdata/netdata 4ca8ebf9c40a2e36b42b0255269a2a97948c752b '/src/database/rrddim-collection.c' & # GPL-3.0-or-later
 pids+=($!)
