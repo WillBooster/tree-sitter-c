@@ -19,6 +19,7 @@ typedef struct {
 typedef struct {
     uint32_t index, words, identifiers;
     bool valid, call, keyword, pointer, adjacent_names, starts_if;
+    bool tag, declarator, declaration;
     bool list_head, listed, several;
     bool macro_name, declared_name, wrapped, simple_name, grouped_expression, adjacent_groups, operator_seen, ends_in_group;
 } WordGroup;
@@ -168,6 +169,9 @@ static void record_block_boundary(WordCursor *cursor, int32_t c) {
 
 static void word_group_punctuation(WordGroup *group, int32_t c) {
     if (!group->call) group->starts_if = false;
+    if (c == '=' || c == '[') group->declaration |= group->declarator;
+    if (c == ',' || c == ';' || c == '}') group->declaration = false;
+    group->declarator = false;
     group->simple_name = false;
     group->grouped_expression &= group->ends_in_group && c > 0 && c < 128 && strchr("+-*&=", (int)c);
     group->ends_in_group = false;
@@ -243,11 +247,16 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     cursor->macro_name = (previous_name || cursor->typed) && macro_case_name(ascii);
     cursor->declared_name = !cursor->macro_name && (cursor->typed || (previous_name && !cursor->braces));
     if (!cursor->line.directive && !groups->count) declaration_word(cursor, ascii, categories, annotations->specifiers.state);
-    cursor->typed = categories & WORD_TYPE;
     cursor->word = true;
     cursor->named = !(categories & WORD_KEYWORD);
     record_macro_word(cursor, ascii, spelling.ascii ? spelling.length : 0);
-    if (groups->count) word_group_word(&groups->items[groups->count - 1], ascii, cursor->named, previous_name);
+    if (groups->count) {
+        WordGroup *group = &groups->items[groups->count - 1];
+        group->declarator = (previous_name || cursor->typed) && !group->tag && cursor->named && !cursor->macro_name;
+        group->tag = categories & WORD_TAGGED_TYPE;
+        word_group_word(group, ascii, cursor->named, previous_name);
+    }
+    cursor->typed = categories & WORD_TYPE;
 }
 
 static void record_macro_word(WordCursor *cursor, const char *word, unsigned length) {
@@ -300,7 +309,7 @@ static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name,
     uint32_t parent_index = 0;
     if (groups->count) {
         WordGroup *parent = &groups->items[groups->count - 1];
-        parent->simple_name = parent->listed = false;
+        parent->simple_name = parent->listed = parent->declarator = false;
         parent_index = parent->index;
         // Only a single parenthesized argument can supply the entire parameter list in NAME((...)) {.
         parent->wrapped = parent->valid && !parent->call && !named;
@@ -338,7 +347,9 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
 
 static bool is_statement_group(const WordGroup *group, const WordCursor *cursor, bool nested) {
     if (group->starts_if && group->call) return cursor->previous == '}' || cursor->previous == ';';
-    if (nested || !cursor->braces || cursor->previous != ';' || cursor->line.group != MACRO_PHASE_CALL) return false;
+    if (nested || !cursor->braces || cursor->line.group != MACRO_PHASE_CALL) return false;
+    if (cursor->line.macro_case && (group->declarator || group->declaration)) return true;
+    if (cursor->previous != ';') return false;
     return group->call && !group->keyword && !group->adjacent_names && !group->pointer;
 }
 

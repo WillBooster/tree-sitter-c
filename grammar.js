@@ -2058,32 +2058,7 @@ module.exports = Object.assign(
         [sym('_header_token_group'), sym('type_specifier')],
         [sym('_header_token_group'), sym('_annotation_type_specifier'), sym('type_specifier'), sym('macro_specifier')],
         [sym('_header_token_group'), sym('_annotation_type_specifier'), sym('type_specifier')],
-        [sym('_declarator'), sym('_macro_argument_declaration')],
-        [sym('_parameter_declarator'), sym('_macro_argument_declaration')],
-        [sym('_macro_argument_declaration'), sym('_explicit_macro_type_argument')],
-        [
-          sym('_macro_declaration_specifiers'),
-          sym('_declaration_modifiers'),
-          sym('_macro_argument_declaration'),
-          sym('_explicit_macro_type_argument'),
-        ],
-        [
-          sym('_macro_declaration_specifiers'),
-          sym('_declaration_modifiers'),
-          sym('_guarded_type_specifiers'),
-          sym('_macro_argument_declaration'),
-          sym('_explicit_macro_type_argument'),
-        ],
-        [sym('_header_named_parameter'), sym('_macro_argument_declaration'), sym('_explicit_macro_type_argument')],
-        [
-          sym('_marked_declaration_specifiers'),
-          sym('_macro_argument_declaration'),
-          sym('_explicit_macro_type_argument'),
-        ],
-        [sym('_marked_declaration_specifiers'), sym('_macro_argument_declaration')],
-        [sym('_header_token_group'), sym('_bare_post_type_markers'), sym('type_specifier')],
-        [sym('_declarator'), sym('_parameter_suffix_plain'), sym('macro_specifier')],
-        [sym('_gnu_suffix_body'), sym('function_declarator'), sym('_parameter_function_declarator')],
+        [sym('_header_token_group'), sym('type_specifier'), sym('_macro_initialized_declaration')],
         [sym('_header_extra_token_keyword'), sym('null')],
         [sym('_header_extra_token_keyword'), sym('false')],
         [sym('_header_extra_token_keyword'), sym('true')],
@@ -2128,10 +2103,24 @@ module.exports = Object.assign(
         [sym('_header_token_group'), sym('macro_specifier')],
         [
           sym('_header_token_group'),
+          sym('_bare_post_type_markers'),
+          sym('type_specifier'),
+          sym('_macro_initialized_declaration'),
+        ],
+        [sym('type_specifier'), sym('_macro_initialized_declaration'), sym('_explicit_macro_type_argument')],
+        [
+          sym('_header_token_group'),
           sym('_annotation_type_specifier'),
           sym('type_specifier'),
           sym('_explicit_macro_type_argument'),
         ],
+        [
+          sym('_header_token_group'),
+          sym('type_specifier'),
+          sym('_macro_initialized_declaration'),
+          sym('_explicit_macro_type_argument'),
+        ],
+        [sym('type_specifier'), sym('_macro_initialized_declaration')],
         [sym('_annotation_type_specifier'), sym('type_specifier')],
         [sym('_header_other_group'), sym('_string')],
         [sym('_header_other_group'), sym('_header_token_call')],
@@ -2157,6 +2146,7 @@ module.exports = Object.assign(
         [sym('_header_token_group'), sym('_string')],
         [sym('_header_token_group'), sym('concatenated_string')],
         [sym('_header_token_group'), sym('expression')],
+        [sym('_header_token_group'), sym('_macro_initialized_declaration')],
         [sym('_header_token_group'), sym('_explicit_macro_type_argument')],
         [sym('_header_token_group'), sym('argument_list')],
         [sym('_macro_return_definition'), sym('_initialized_declarator')],
@@ -5913,10 +5903,24 @@ module.exports = Object.assign(
             seq(
               alias(sym('_statement_arguments_open'), '('),
               repeat(seq($.expression, ',')),
-              repeat1(alias(sym('_macro_argument_statement'), $.expression_statement)),
+              choice(
+                repeat1(alias(sym('_macro_argument_statement'), $.expression_statement)),
+                commaSep1(alias(sym('_macro_argument_declaration'), $.declaration))
+              ),
               ')'
             )
           ),
+        _macro_argument_declaration: ($) =>
+          seq(
+            repeat($.type_qualifier),
+            field('type', $.type_specifier),
+            choice(
+              sym('_macro_object_name'),
+              field('declarator', alias(sym('_macro_argument_init'), $.init_declarator))
+            )
+          ),
+        _macro_argument_init: () => initDeclaratorRule(sym('_macro_object_name')),
+        _macro_object_name: ($) => field('declarator', choice($.identifier, $.pointer_declarator, $.array_declarator)),
         _macro_argument_statement: ($) => seq($.expression, ';'),
         _operator_argument: () => choice(sym('_lone_operator'), prec.dynamic(-100, '*')),
         _call_operand: ($) =>
@@ -5930,7 +5934,7 @@ module.exports = Object.assign(
             // header declares a callback instead of chaining calls. A call used as an argument recovers that cost,
             // so a helper call keeps its type operand.
             prec.dynamic(TYPE_ARGUMENT_PRECEDENCE, alias(sym('_explicit_macro_type_argument'), $.type_descriptor)),
-            alias(sym('_macro_argument_declaration'), $.declaration),
+            alias(sym('_macro_initialized_declaration'), $.declaration),
             $.compound_statement,
             $.initializer_pair,
             prec.dynamic(-1, $.initializer_list)
@@ -5942,15 +5946,8 @@ module.exports = Object.assign(
             field('name', alias(sym('_grouped_call_name'), $.identifier)),
             field('arguments', alias(sym('_grouped_expression_arguments'), $.argument_list))
           ),
-        _macro_argument_declaration: ($) =>
-          prec.dynamic(
-            -100,
-            seq(
-              repeat($.type_qualifier),
-              field('type', $.type_specifier),
-              field('declarator', choice($.identifier, $.pointer_declarator, $.array_declarator, $.init_declarator))
-            )
-          ),
+        _macro_initialized_declaration: ($) =>
+          seq(field('type', $.primitive_type), field('declarator', $.init_declarator)),
         _explicit_macro_type_argument: ($) => typeDescriptorRule($, $._non_identifier_type_specifier),
 
         field_expression: ($) =>
