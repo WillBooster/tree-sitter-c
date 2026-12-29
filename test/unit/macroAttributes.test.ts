@@ -529,85 +529,78 @@ int last(void) { return 0; }
 });
 
 test('keeps native modifier captures and following function ranges', { timeout: 300_000 }, () => {
-  const root = path.join(import.meta.dirname, '../..');
-  fs.mkdirSync(path.join(root, '.tmp'), { recursive: true });
-  const libraryDirectory = fs.mkdtempSync(path.join(root, '.tmp/macro-modifier-native-'));
-  try {
-    const sources = parseNativeFiles(root, libraryDirectory, [
-      'test/fixtures/macroAttributes.c',
-      'test/fixtures/statementMacroCases.c',
-      'test/fixtures/macroParameterDefinition.c',
-      'test/fixtures/bracedMacroAttributes.c',
-      'test/fixtures/bracedParameterTypes.c',
+  const sources = parseNativeFiles([
+    'test/fixtures/macroAttributes.c',
+    'test/fixtures/statementMacroCases.c',
+    'test/fixtures/macroParameterDefinition.c',
+    'test/fixtures/bracedMacroAttributes.c',
+    'test/fixtures/bracedParameterTypes.c',
+  ]);
+  const captures = sources.flatMap(({ rootNode }) => collectCaptures(rootNode, visitNativeAttributeNode));
+  const capturedText = (name: string): string[] =>
+    captures.filter((capture) => capture.name === name).map(({ node }) => node.text);
+  expect(capturedText('modifier')).toEqual([
+    '__printf',
+    '__printf',
+    '__printf',
+    'DEPRECATED',
+    'CHECK_TYPES',
+    'EMPTY',
+    ...Array.from({ length: 16 }, () => 'ANNOTATE'),
+  ]);
+  expect(capturedText('prototype')).toEqual([
+    'sprintf',
+    'vsprintf',
+    'snprintf',
+    'append',
+    'typed',
+    'empty_args',
+    'array_argument',
+    'aggregate_argument',
+    'post_type',
+    'nested_argument',
+    'statement_argument',
+    'inline_type',
+    'chained',
+    'repeated',
+    'type_only_chain',
+    'typed_chain',
+    'typed_empty_chain',
+    'anonymous',
+    'enumerated',
+    'array_bound',
+    'callback',
+    'attributed',
+    'macro_parameter',
+  ]);
+  expect(capturedText('functionName')).toEqual([
+    'following',
+    'run',
+    'following',
+    'last',
+    'discard',
+    'following',
+    'following',
+    'named',
+    'opaque',
+    'following',
+  ]);
+  const functionRanges = captures
+    .filter(({ name }) => name === 'function')
+    .map(({ node }) => [
+      node.startPosition.row,
+      node.startPosition.column,
+      node.endPosition.row,
+      node.endPosition.column,
     ]);
-    const captures = sources.flatMap(({ rootNode }) => collectCaptures(rootNode, visitNativeAttributeNode));
-    const capturedText = (name: string): string[] =>
-      captures.filter((capture) => capture.name === name).map(({ node }) => node.text);
-    expect(capturedText('modifier')).toEqual([
-      '__printf',
-      '__printf',
-      '__printf',
-      'DEPRECATED',
-      'CHECK_TYPES',
-      'EMPTY',
-      ...Array.from({ length: 16 }, () => 'ANNOTATE'),
-    ]);
-    expect(capturedText('prototype')).toEqual([
-      'sprintf',
-      'vsprintf',
-      'snprintf',
-      'append',
-      'typed',
-      'empty_args',
-      'array_argument',
-      'aggregate_argument',
-      'post_type',
-      'nested_argument',
-      'statement_argument',
-      'inline_type',
-      'chained',
-      'repeated',
-      'type_only_chain',
-      'typed_chain',
-      'typed_empty_chain',
-      'anonymous',
-      'enumerated',
-      'array_bound',
-      'callback',
-      'attributed',
-      'macro_parameter',
-    ]);
-    expect(capturedText('functionName')).toEqual([
-      'following',
-      'run',
-      'following',
-      'last',
-      'discard',
-      'following',
-      'following',
-      'named',
-      'opaque',
-      'following',
-    ]);
-    const functionRanges = captures
-      .filter(({ name }) => name === 'function')
-      .map(({ node }) => [
-        node.startPosition.row,
-        node.startPosition.column,
-        node.endPosition.row,
-        node.endPosition.column,
-      ]);
-    expect(functionRanges).toEqual(
-      expect.arrayContaining([
-        [1, 0, 11, 1],
-        [12, 0, 12, 31],
-        [13, 0, 13, 26],
-        [2, 0, 2, 54],
-      ])
-    );
-  } finally {
-    fs.rmSync(libraryDirectory, { recursive: true, force: true });
-  }
+  expect(functionRanges).toEqual(
+    expect.arrayContaining([
+      [1, 0, 11, 1],
+      [12, 0, 12, 31],
+      [13, 0, 13, 26],
+      [2, 0, 2, 54],
+    ])
+  );
 });
 
 test('retains definitions with opaque parameter annotations', async () => {
