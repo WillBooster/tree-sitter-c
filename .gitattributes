@@ -36,3 +36,5 @@
 *.md text eol=lf
 
 dist/** linguist-generated=true
+src/parser.c linguist-generated=true
+src/tree_sitter/*.h linguist-generated=true
