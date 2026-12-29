@@ -217,6 +217,7 @@ module.exports = Object.assign(
         ],
         fileRoleGroups: { callableSuffix: ['objectMacro', 'suffixObjectMacro', 'literalAttribute', 'functionMacro'] },
         guardedUses: [
+          '_function_body_macro',
           '_visible_group_value',
           '_visible_cast_type',
           '_joined_suffix_callee',
@@ -259,7 +260,7 @@ module.exports = Object.assign(
             'type_specifier',
             '_annotation_type_specifier',
           ],
-          suffixObjectMacro: ['_known_suffix_marker'],
+          suffixObjectMacro: ['_known_suffix_marker', '_function_body_macro'],
           objectMacro: [
             '_empty_suffix_callee',
             '_table_marker_name',
@@ -275,6 +276,7 @@ module.exports = Object.assign(
           ],
           terminatedMacro: ['_table_terminated_name', '_terminated_header_macro_name'],
           value: [
+            '_sizeof_name',
             '_visible_group_value',
             'expression',
             'macro_specifier',
@@ -371,6 +373,7 @@ module.exports = Object.assign(
       },
 
       conflicts: () => [
+        [sym('type_specifier'), sym('_sizeof_name')],
         [sym('_header_token_group'), sym('_operator_argument')],
         [sym('preproc_if_in_typedef'), sym('_parameter_if')],
         [sym('preproc_ifdef_in_typedef'), sym('_parameter_if')],
@@ -933,7 +936,8 @@ module.exports = Object.assign(
         [sym('_pointer_macros')],
         [sym('_pointer_head')],
         [sym('_function_declaration_declarator'), sym('_initialized_function_declarator')],
-        [sym('_literal_attribute_tail'), sym('_object_annotation_call')],
+        [sym('_function_gnu_suffix'), sym('function_declarator')],
+        [sym('_stub_declarator'), sym('function_declarator')],
         [sym('_wrapped_function_name'), sym('_declarator')],
         [sym('_joined_suffix_callee'), sym('_visible_annotation_name'), sym('_declarator')],
         [sym('_exported_function'), sym('_declarator')],
@@ -1067,6 +1071,14 @@ module.exports = Object.assign(
           sym('type_definition'),
           sym('_macro_declaration_specifiers'),
           sym('_declaration_modifiers'),
+          sym('_header_object_declaration'),
+        ],
+        [
+          sym('type_definition'),
+          sym('_macro_declaration_specifiers'),
+          sym('_declaration_modifiers'),
+          sym('_guarded_type_specifiers'),
+          sym('_header_object_declaration'),
         ],
         [
           sym('declaration'),
@@ -1646,6 +1658,7 @@ module.exports = Object.assign(
           sym('_known_post_type_name'),
           sym('_later_macro_call_expression'),
         ],
+        [sym('_implicit_function_name'), sym('_named_object_call')],
         [sym('_header_macro_name'), sym('_expression_operand_call'), sym('_macro_object_call')],
         [sym('_literal_parameter_attribute_name'), sym('_known_post_type_name')],
         [
@@ -2381,6 +2394,7 @@ module.exports = Object.assign(
         sym('_structural_gnu_suffix_start'),
         sym('_marked_pointer_start'),
         sym('_function_suffix_start'),
+        sym('_function_annotation_start'),
         sym('_conditional_string_start'),
         sym('_operand_group_start'),
         sym('_block_marker_start'),
@@ -2419,6 +2433,7 @@ module.exports = Object.assign(
         sym('_lone_operator'),
         sym('_type_name_cast_open'),
         sym('_type_name_operand_open'),
+        sym('_sizeof_close'),
         sym('_macro_object_start'),
         sym('_initializer_macro_end'),
       ],
@@ -2756,6 +2771,7 @@ module.exports = Object.assign(
                 repeat1(item($._header_run_invocation)),
                 choice(
                   $.declaration,
+                  alias(sym('_header_object_declaration'), $.declaration),
                   $.function_definition,
                   alias($._old_style_function_definition, $.function_definition),
                   alias($._conditional_function_definition, $.function_definition),
@@ -3114,7 +3130,6 @@ module.exports = Object.assign(
                 ),
                 $.preproc_arg
               ),
-              alias(token.immediate(/[ \t]*#/), $.preproc_arg),
               alias($._header_token_group, $.argument_list),
               $._header_other_group,
               $._header_brace_group,
@@ -3471,8 +3486,18 @@ module.exports = Object.assign(
           );
         },
 
+        _function_body_macro: ($) => $.identifier,
+        _stub_declarator: ($) => seq(field('declarator', $._declarator), field('parameters', $.parameter_list)),
         function_definition: ($) =>
           choice(
+            prec.dynamic(
+              -100,
+              seq(
+                $._braced_declaration_specifiers,
+                field('declarator', alias(sym('_stub_declarator'), $.function_declarator)),
+                field('body', sym('_function_body_macro'))
+              )
+            ),
             seq(repeat($._declaration_modifiers), sym('_shared_signature_definition')),
             seq(
               $._braced_declaration_specifiers,
@@ -3844,6 +3869,11 @@ module.exports = Object.assign(
           const modifiers = repeat(choice(size, $._typedef_base_marker));
           const base = seq($._typedef_base, gap);
           const keyword = $._typedef_keyword;
+          const annotatedStruct = seq(
+            field('type', alias(sym('_anonymous_struct'), sym('struct_specifier'))),
+            sym('_specifier_annotation'),
+            gap
+          );
           const leadingKeyword = seq(optional(prec.dynamic(2, $.macro_specifier)), keyword);
           const continuation = $._typedef_continuation;
           /** @param {import('@willbooster/web-tree-sitter/dsl').Rule} identifier */
@@ -3855,7 +3885,14 @@ module.exports = Object.assign(
                 seq(base, modifiers, keyword),
                 seq(size, modifiers, continuation, modifiers, keyword),
                 seq(size, modifiers, keyword, optional($._typedef_after_size)),
-                prec.dynamic(10, seq(leadingKeyword, markers, choice(base, seq(size, optional($._typedef_after_size)))))
+                prec.dynamic(
+                  10,
+                  seq(
+                    leadingKeyword,
+                    markers,
+                    choice(base, annotatedStruct, seq(size, optional($._typedef_after_size)))
+                  )
+                )
               ),
               repeat(choice(size, $._typedef_base_marker, $._typedef_marker))
             ),
@@ -4204,7 +4241,10 @@ module.exports = Object.assign(
               alias($._parameter_attributed_with_directive, $.attributed_declarator),
               alias($._parameter_pointer_with_directive, $.pointer_declarator),
               alias($._parameter_pointer_declarator, $.pointer_declarator),
-              alias($._parameter_function_declarator, $.function_declarator),
+              seq(
+                alias($._parameter_function_declarator, $.function_declarator),
+                optional(sym('_function_annotation_start'))
+              ),
               alias($._parameter_function_with_directive, $.function_declarator),
               $.array_declarator,
               alias($._parameter_array_with_directive, $.array_declarator),
@@ -4570,6 +4610,12 @@ module.exports = Object.assign(
             1,
             seq(optional(seq(sym('_gnu_suffix_start'), sym('_gnu_suffix_markers'))), sym('_gnu_suffix_body'))
           ),
+        _function_gnu_suffix: ($) =>
+          seq(
+            guardedAnnotationCall($),
+            repeat(choice(guardedAnnotationCall($), $.macro_specifier)),
+            sym('_gnu_suffix_body')
+          ),
         _structural_gnu_suffix: () =>
           seq(sym('_structural_gnu_suffix_start'), sym('_gnu_suffix_markers'), sym('_gnu_suffix_body')),
         _gnu_suffix_markers: ($) =>
@@ -4580,14 +4626,7 @@ module.exports = Object.assign(
             1,
             seq(
               gnu,
-              repeat(
-                choice(
-                  gnu,
-                  $.attribute_declaration,
-                  alias(sym('_object_annotation_call'), $.call_expression),
-                  prec.dynamic(2, $.macro_specifier)
-                )
-              )
+              repeat(choice(gnu, $.attribute_declaration, guardedAnnotationCall($), prec.dynamic(2, $.macro_specifier)))
             )
           );
         },
@@ -4912,6 +4951,23 @@ module.exports = Object.assign(
 
         _anonymous_struct: ($) => seq('struct', field('body', $.field_declaration_list)),
         struct_specifier: ($) => aggregateSpecifier($, 'struct', sym('_anonymous_struct')),
+
+        _conditional_base: ($) =>
+          seq(
+            preprocessor('ifdef'),
+            field('name', $.identifier),
+            ':',
+            commaSep1(seq($.identifier, $._type_identifier)),
+            preprocessor('endif')
+          ),
+
+        _conditional_struct_body: ($) =>
+          seq(
+            preprocessor('ifdef'),
+            field('name', $.identifier),
+            field('body', $.field_declaration_list),
+            preprocessor('endif')
+          ),
 
         _anonymous_union: ($) => seq('union', field('body', $.field_declaration_list)),
         union_specifier: ($) => aggregateSpecifier($, 'union', sym('_anonymous_union')),
@@ -5522,11 +5578,16 @@ module.exports = Object.assign(
                 // C allows no cast here without parentheses: `sizeof (a) - 1` subtracts from the size.
                 choice(
                   field('value', choice(prec.dynamic(3, $.expression), prec.dynamic(-3, $.cast_expression))),
-                  ...typeOrValueOperands($)
+                  ...typeOrValueOperands($),
+                  seq('(', field('type', $.type_descriptor), alias(sym('_sizeof_close'), ')')),
+                  field('value', alias(sym('_sizeof_group'), $.parenthesized_expression))
                 )
               )
             )
           ),
+
+        _sizeof_group: () => seq('(', sym('_sizeof_name'), alias(sym('_sizeof_close'), ')')),
+        _sizeof_name: ($) => $.identifier,
 
         countof_expression: ($) =>
           prec(
@@ -5673,9 +5734,14 @@ module.exports = Object.assign(
           '_in_function_signature',
           () =>
             seq(
-              repeat(sym('_declarator_suffix_directive')),
+              repeat(
+                choice(sym('_declarator_suffix_directive'), alias(sym('_branch_function'), sym('function_definition')))
+              ),
               choice(
-                alias(sym('_conditional_function_signature'), sym('declaration')),
+                seq(
+                  optional(sym('header_macro_invocation')),
+                  alias(sym('_conditional_function_signature'), sym('declaration'))
+                ),
                 sym('header_macro_invocation'),
                 ...conditionalForms('function_signature')
               ),
@@ -6072,6 +6138,7 @@ module.exports = Object.assign(
         _macro_object_call: ($) => seq(field('function', $.identifier), field('arguments', $.argument_list)),
         _macro_object_declaration: ($) =>
           choice(
+            namedObjectDeclaration($),
             seq(
               $.storage_class_specifier,
               field('declarator', alias($._expression_operand_call, $.call_expression)),
@@ -6103,6 +6170,14 @@ module.exports = Object.assign(
               )
             )
           ),
+
+        _header_object_declaration: ($) => namedObjectDeclaration($),
+        _named_object_call: ($) =>
+          seq(
+            field('function', $._header_macro_name),
+            field('arguments', alias(sym('_object_name_argument'), $.argument_list))
+          ),
+        _object_name_argument: ($) => seq('(', $.identifier, ')'),
 
         _macro_object_declarator: ($) =>
           field(
@@ -6211,6 +6286,16 @@ module.exports = Object.assign(
   }
 );
 
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'storage_class_specifier' | 'call_expression' | '_specifier_annotation'>} $ */
+function namedObjectDeclaration($) {
+  return seq(
+    $.storage_class_specifier,
+    optional($._specifier_annotation),
+    field('declarator', alias(sym('_named_object_call'), $.call_expression)),
+    ';'
+  );
+}
+
 /**
  * Throws when `_macro_case_identifier` matches a keyword of the grammar in full, since it would take the keyword's place
  * wherever both are valid. Returns the grammar unchanged.
@@ -6271,6 +6356,13 @@ function headerItem($, statement) {
   return choice(
     ordinaryHeaderItem($, statement),
     alias(sym('_block_marker'), sym('macro_specifier')),
+    prec.dynamic(
+      -20,
+      seq(
+        alias(sym('_standalone_header_marker'), sym('macro_specifier')),
+        alias(sym('_preproc_undef_directive'), $.preproc_call)
+      )
+    ),
     sym('_header_annotations'),
     sym('_header_invocation_successor'),
     sym('_header_line_invocation'),
@@ -6307,7 +6399,7 @@ function functionDeclarator($, parameters, shared = false) {
           $.attribute_specifier,
           alias($._evidenced_attribute_suffix, $.attribute_specifier),
           functionAnnotationName($),
-          functionAnnotationCall($)
+          prec.dynamic(-10, guardedAnnotationCall($))
         )
       )
     )
@@ -6320,7 +6412,11 @@ function functionDeclarationDeclaratorRule($) {
   return prec.right(
     1,
     choice(
-      seq(field('declarator', $._declarator), parameters, optional(sym('_gnu_declarator_suffix'))),
+      seq(
+        field('declarator', $._declarator),
+        parameters,
+        optional(choice(sym('_gnu_declarator_suffix'), sym('_function_gnu_suffix')))
+      ),
       seq(
         field('declarator', alias(sym('_suffix_pointer_group'), $.parenthesized_declarator)),
         parameters,
@@ -6362,6 +6458,11 @@ function annotationArguments($) {
       alias(sym('_annotation_pp_arguments'), $.argument_list)
     )
   );
+}
+
+/** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_object_annotation_call' | 'call_expression'>} $ */
+function guardedAnnotationCall($) {
+  return seq(sym('_function_annotation_start'), alias($._object_annotation_call, $.call_expression));
 }
 
 /** @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_object_annotation_call' | 'call_expression'>} $ */
@@ -6988,15 +7089,23 @@ function aggregateSpecifier($, keyword, anonymous) {
   );
   const name = field('name', $._type_identifier);
   const body = field('body', $.field_declaration_list);
+  const named = seq(keyword, repeat(modifier), name);
+  /** @param {import('@willbooster/web-tree-sitter/dsl').Rule} specifier */
+  const attributed = (specifier) => prec.right(seq(specifier, optional($.attribute_specifier)));
   return choice(
     anonymous,
     prec.right(seq(anonymous, $.attribute_specifier)),
-    prec.right(
-      seq(
-        choice(seq(keyword, repeat(modifier), name, optional(body)), seq(keyword, repeat1(modifier), body)),
-        optional($.attribute_specifier)
-      )
-    )
+    attributed(seq(keyword, repeat1(modifier), body)),
+    // Keep a bare return type and a conditional struct definition in conflict until the directive's body distinguishes them.
+    ...(keyword === 'struct'
+      ? [
+          named,
+          prec.dynamic(-1, seq(named, $.attribute_specifier)),
+          attributed(seq(named, body)),
+          seq(named, alias(sym('_conditional_struct_body'), sym('preproc_ifdef'))),
+          seq(named, alias(sym('_conditional_base'), sym('preproc_ifdef')), body),
+        ]
+      : [attributed(seq(named, optional(body)))])
   );
 }
 

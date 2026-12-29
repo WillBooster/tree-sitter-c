@@ -76,7 +76,7 @@ clone mcu https://github.com/eseawind/MCU f937d38d3c4b116fa0dedf989bbe0d6b6934c1
 pids+=($!)
 clone musl https://github.com/kraj/musl 7813e9119eb5fe681b6750b8a033a0490bca0941 '/src/include/stdio.h' & # MIT
 pids+=($!)
-clone freebsd https://github.com/freebsd/freebsd-src ed82fa06f94be8c5048ec9cf31339da200f72277 '/stand/i386/btx/lib/btxv86.h' '/sys/dev/hwpmc/hwpmc_tsc.c' '/sys/dev/usb/input/uep.c' '/sys/dev/usb/usb_msctest.c' '/sys/fs/unionfs/union.h' '/sys/net/altq/altq_var.h' '/sys/netinet/in_var.h' '/sys/netinet/libalias/alias_local.h' '/sys/sys/malloc.h' & # BSD-3-Clause and BSD-2-Clause
+clone freebsd https://github.com/freebsd/freebsd-src ed82fa06f94be8c5048ec9cf31339da200f72277 '/contrib/libevent/include/event2/event.h' '/contrib/libevent/include/event2/util.h' '/stand/i386/btx/lib/btxv86.h' '/sys/dev/hwpmc/hwpmc_tsc.c' '/sys/dev/usb/input/uep.c' '/sys/dev/usb/usb_msctest.c' '/sys/fs/unionfs/union.h' '/sys/net/altq/altq_var.h' '/sys/netinet/in_var.h' '/sys/netinet/libalias/alias_local.h' '/sys/sys/malloc.h' '/sys/sys/vmem.h' & # BSD-3-Clause and BSD-2-Clause
 pids+=($!)
 clone linbpq https://github.com/g8bpq/OldLinBPQ 310dc177cba6f6602bc8d657957d44e147e334d5 '/bpq32.h' & # GPL-2.0
 pids+=($!)
@@ -98,6 +98,8 @@ clone collatz https://github.com/McDaMastR/CollatzConjectureSimulator ba5ecb14a4
 pids+=($!)
 clone pg-influx https://github.com/timescale/pg_influx 2b7017ea351e199f9f7b72822dd4a9f9c467024d '/worker.c' & # Apache-2.0
 pids+=($!)
+clone openvpn https://github.com/OpenVPN/openvpn 6124831c9b482ba7d3f7b5151277d7ea7a6d2644 '/src/openvpn/buffer.c' & # GPL-2.0-only
+pids+=($!)
 clone openssl https://github.com/openssl/openssl 7c7d4fdd966d4b73fb65ca769f433797120854b3 '/crypto/asn1/x_val.c' '/ssl/quic/quic_engine_local.h' & # Apache-2.0
 pids+=($!)
 clone optee https://github.com/OP-TEE/optee_os b124438b52056f3e7af5dcf3e5e835e20d07765b '/core/drivers/gic.c' & # BSD-2-Clause
@@ -113,6 +115,8 @@ pids+=($!)
 clone yottadb https://github.com/YottaDB/YDB 07ea681a2e53c0745a02ab25e12a85f297d40c0f '/sr_port/t_write_map.c' '/sr_port/util_base_ch.c' & # AGPL-3.0
 pids+=($!)
 clone ghc https://github.com/ghc/ghc 92ba17a1366602b33a79f9eeee27cf77848905ec '/rts/RtsFlags.c' & # BSD-3-Clause
+pids+=($!)
+clone dpdk https://github.com/DPDK/dpdk b1d36cf828771e28eb0130b59dcf606c2a0bc94d '/drivers/net/tap/tap_bpf_program.c' & # BSD-3-Clause OR GPL-2.0
 pids+=($!)
 clone espresso https://github.com/RudolfWeeber/espresso-virtual-sites 38f595be22b9111e0645388c73129efcc7630b7d '/polymer.c' & # GPL-3.0
 pids+=($!)
@@ -138,25 +142,33 @@ clone gimp https://github.com/GNOME/gimp 7e5f38a5c847aef1adb694e7c4616ec39142350
 pids+=($!)
 clone git https://github.com/git/git 34f06850c16c7f7ac822b1adc71354f11b0f2ca3 & # GPL-2.0-only
 pids+=($!)
+clone libecc https://github.com/ANSSI-FR/libecc 059972c47c0c37b3a2557961210073b18d324ce6 '/src/tests/ec_utils.c' & # BSD-2-Clause OR GPL-2.0-or-later
+pids+=($!)
 clone libuv https://github.com/libuv/libuv 2b4b918d3381100854250c89d5159d4206daafb7 & # MIT
 pids+=($!)
-clone jemalloc https://github.com/jemalloc/jemalloc 54eaed1d8b56b1aa528be3bdd1877e59c56fa90c '/src/jemalloc.c' '/include/jemalloc/internal/jemalloc_internal_inlines_c.h' & # BSD-2-Clause
+clone jemalloc https://github.com/jemalloc/jemalloc 54eaed1d8b56b1aa528be3bdd1877e59c56fa90c '/src/jemalloc.c' '/src/background_thread.c' '/include/jemalloc/internal/jemalloc_internal_inlines_c.h' & # BSD-2-Clause
+pids+=($!)
+clone jemalloc-ctl https://github.com/jemalloc/jemalloc 37355d1575cf534e616b2436d2d57697941b2927 '/src/ctl.c' & # BSD-2-Clause
 pids+=($!)
 clone linux https://github.com/torvalds/linux 5dff0c81e94cd72d52bdfbb6044462c1be10f8d0 \
   '/tools/perf/util/python.c' '/drivers/scsi/ncr53c8xx.c' \
   '/fs/dlm/lock.c' '/fs/dlm/recover.c' \
-  '/arch/arm/vfp/vfpmodule.c' '/arch/loongarch/kernel/signal.c' '/arch/x86/kernel/apic/apic_numachip.c' '/drivers/net/ethernet/sun/cassini.h' '/drivers/net/wireless/ath/wil6210/txrx.c' '/drivers/bus/mhi/common.h' '/fs/exec.c' '/fs/nfs/nfsroot.c' '/fs/verity/fsverity_private.h' '/include/linux/panic.h' '/include/linux/printk.h' '/kernel/**/*.[ch]' '/mm/**/*.[ch]' '/net/core/sock.c' '/net/wireless/reg.c' '/tools/include/nolibc/dirent.h' & # GPL-2.0 WITH Linux-syscall-note
+  '/arch/arm/vfp/vfpmodule.c' '/arch/loongarch/kernel/signal.c' '/arch/x86/kernel/apic/apic_numachip.c' '/drivers/net/ethernet/sun/cassini.h' '/drivers/net/wireless/ath/wil6210/txrx.c' '/drivers/bus/mhi/common.h' '/fs/exec.c' '/fs/nfs/nfsroot.c' '/fs/verity/fsverity_private.h' '/include/linux/panic.h' '/include/linux/printk.h' '/kernel/**/*.[ch]' '/mm/**/*.[ch]' '/net/core/sock.c' '/net/mac80211/agg-tx.c' '/net/wireless/reg.c' '/tools/include/nolibc/dirent.h' & # GPL-2.0 WITH Linux-syscall-note
 pids+=($!)
 clone zephyr https://github.com/zephyrproject-rtos/zephyr 66471af5d4d0473546d5b4a70456ea6e5065a63f \
   '/kernel/**/*.[ch]' '/drivers/gpio/**/*.[ch]' '/drivers/serial/**/*.[ch]' '/subsys/net/lib/midi2/netmidi2.c' & # Apache-2.0
 pids+=($!)
-clone valkey https://github.com/valkey-io/valkey def339eb4ea1c95560f9791575f862691d067735 '/src/**/*.[ch]' & # BSD-3-Clause
+clone linux-amba https://github.com/lindenis-org/lindenis-v536-lichee-linux-4.9 62e430a71305988c175539afca74e5c75d030ede '/drivers/amba/bus.c' & # GPL-2.0-only
+pids+=($!)
+clone argyll https://github.com/suica10/ArgyllCMS 03df853d3c37159bb827f55e6a1f8c244652612b '/numlib/tpowell.c' '/numlib/tconjgrad.c' & # AGPL-3.0
+pids+=($!)
+clone valkey https://github.com/valkey-io/valkey def339eb4ea1c95560f9791575f862691d067735 '/src/**/*.[ch]' '/deps/libvalkey/tests/client_test.c' & # BSD-3-Clause
 pids+=($!)
 clone nginx https://github.com/nginx/nginx e76b6746c92d8b1167f361977032d123f8f92393 '/src/**/*.[ch]' & # BSD-2-Clause
 pids+=($!)
 # The excluded directories hold C++ sources, so their headers are C++.
 clone windows-driver-samples https://github.com/microsoft/Windows-driver-samples bc620750290b6bd463a8168ade5e54255ab9cac7 \
-  '/filesys/miniFilter/cancelSafe/cancelSafe.c' '/filesys/miniFilter/cdo/CdoOperations.c' \
+  '/filesys/cdfs/fsctrl.c' '/network/wlan/WDI/COMMON/MgntLink.c' '/filesys/miniFilter/cancelSafe/cancelSafe.c' '/filesys/miniFilter/cdo/CdoOperations.c' \
   '/filesys/miniFilter/ctx/CtxProc.h' '/general/**/*.[ch]' '/network/wsk/echosrv/wsksmple.c' \
   '/serial/**/*.[ch]' '/storage/miniports/storahci/src/common.h' '/usb/**/*.[ch]' \
   '!/general/DCHU/*/osrfx2_DCHU_usersvc/**' '!/general/DCHU/*/osrfx2_DCHU_componentsoftware/**' '!/general/PLX9x5x/test/**' \
@@ -172,7 +184,11 @@ clone mingw-w64 https://github.com/mingw-w64/mingw-w64 6bbf64ca2c67b4571e8bd4602
   '/mingw-w64-headers/include/winnt.h' '/mingw-w64-headers/include/minwindef.h' '/mingw-w64-crt/crt/dllargv.c' \
   '/mingw-w64-headers/include/clusapi.h' & # ZPL-2.1
 pids+=($!)
-clone glibc https://github.com/bminor/glibc 04e750e75b73957cf1c791535a3f4319534a52fc '/posix/unistd.h' '/sysdeps/m68k/setjmp.c' & # LGPL-2.1-or-later
+clone netbsd https://github.com/NetBSD/src a7ca69981b1e4a85a77ec7fbffe840ad334e6a74 '/sys/ufs/ufs/ufs_lookup.c' '/sys/net/bpf_filter.c' & # BSD-3-Clause
+pids+=($!)
+clone sudo https://github.com/sudo-project/sudo f977e046528689208c485b3323beb03c5f6d6077 '/include/sudo_fatal.h' & # ISC
+pids+=($!)
+clone glibc https://github.com/bminor/glibc 04e750e75b73957cf1c791535a3f4319534a52fc '/include/stdio.h' '/include/stdlib.h' '/libio/bits/stdio2.h' '/misc/err.h' '/misc/error.h' '/posix/unistd.h' '/sysdeps/m68k/setjmp.c' & # LGPL-2.1-or-later
 pids+=($!)
 clone binutils https://github.com/RTEMS/sourceware-mirror-binutils-gdb 49d4d3fafa4ec4ff5a3460d91d5b1ed5286487db '/binutils/bucomm.h' & # GPL-3.0-or-later
 pids+=($!)
@@ -181,7 +197,7 @@ pids+=($!)
 clone openbsd https://github.com/openbsd/src 9ab99c05688d3f94d24cf4e0ea5e2d6c02eceaaf \
   '/gnu/usr.bin/binutils/bfd/coff-i386.c' '/sys/net/pf.c' '/usr.sbin/ripd/kroute.c' & # GPL-2.0-or-later, BSD-2-Clause and ISC
 pids+=($!)
-clone wine https://github.com/wine-mirror/wine 4b6832c74120862389b8a273a68a00efd1fbc288 '/dlls/ntdll/printf.h' & # LGPL-2.1-or-later
+clone wine https://github.com/wine-mirror/wine 4b6832c74120862389b8a273a68a00efd1fbc288 '/dlls/ntdll/printf.h' '/dlls/user32/exticon.c' & # LGPL-2.1-or-later
 pids+=($!)
 clone zstd https://github.com/facebook/zstd f8745da6ff1ad1e7bab384bd1f9d742439278e99 '/lib/dictBuilder/cover.c' '/zlibWrapper/zstd_zlibwrapper.c' & # BSD-3-Clause
 pids+=($!)
@@ -204,15 +220,15 @@ pids+=($!)
 clone reactos https://github.com/reactos/reactos 5bb68edce565fb7314bfbd08678eb4e489e279de \
   '/base/services/nfsd/lookup.c' '/base/services/nfsd/name_cache.c' \
   '/base/services/nfsd/nfs41_server.c' '/base/services/nfsd/pnfs_io.c' '/base/services/nfsd/util.h' \
-  '/base/setup/lib/registry.c' '/dll/win32/jscript/global.c' '/sdk/lib/conutils/pager.h' & # LGPL-2.1-or-later, registry.c and pager.h GPL-2.0-or-later
+  '/base/setup/lib/registry.c' '/dll/win32/jscript/global.c' '/sdk/lib/conutils/pager.h' '/win32ss/user/user32/misc/exticon.c' & # LGPL-2.1-or-later, registry.c and pager.h GPL-2.0-or-later
 pids+=($!)
 clone netdata https://github.com/netdata/netdata 4ca8ebf9c40a2e36b42b0255269a2a97948c752b '/src/database/rrddim-collection.c' & # GPL-3.0-or-later
 pids+=($!)
 clone calibre https://github.com/kovidgoyal/calibre 31afb37374a44b99fa5a7c6325326f7da3a5ac14 '/src/calibre/utils/ffmpeg.c' & # GPL-3.0
 pids+=($!)
-clone systemd https://github.com/systemd/systemd edac1094f1fda563ca173a78371957876b708c35 '/src/shared/fido2-util.c' '/src/systemctl/fuzz-systemctl-parse-argv.c' & # LGPL-2.1-or-later
+clone systemd https://github.com/systemd/systemd edac1094f1fda563ca173a78371957876b708c35 '/src/basic/alloc-util.h' '/src/shared/fido2-util.c' '/src/systemctl/fuzz-systemctl-parse-argv.c' & # LGPL-2.1-or-later
 pids+=($!)
-clone qemu https://github.com/qemu/qemu 90f510207ed9b3dbef2ac81bd89fcbe0e8b07093 '/hw/ppc/spapr_iommu.c' '/hw/uefi/ovmf-log.c' '/replication.c' '/ui/input.c' '/util/rcu.c' '/util/transactions.c' & # GPL-2.0-or-later and LGPL-2.1-or-later
+clone qemu https://github.com/qemu/qemu 90f510207ed9b3dbef2ac81bd89fcbe0e8b07093 '/hw/ppc/spapr_iommu.c' '/hw/uefi/ovmf-log.c' '/include/block/graph-lock.h' '/replication.c' '/ui/input.c' '/util/rcu.c' '/util/transactions.c' & # GPL-2.0-or-later and LGPL-2.1-or-later
 pids+=($!)
 clone flatpak https://github.com/flatpak/flatpak 7f83d9ed987b3bc00aeff005cca4ff7df09f635a '/common/flatpak-xml-utils.c' & # LGPL-2.1-or-later
 pids+=($!)

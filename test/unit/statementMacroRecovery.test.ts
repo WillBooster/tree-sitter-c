@@ -7,6 +7,60 @@ import { hasSupertype } from '../helpers/ast.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 
+test('keeps function boundaries after malformed conditional text and annotations', async () => {
+  const branch = '#if COUNT > 2\n  Repeat STEP() COUNT-2 more times\n#endif';
+  const fill = `void fill(State *p) {
+  prepare(p);
+${branch}
+  while (p->left) { run(); }
+}`;
+  const allocate = 'void *ATTR(malloc) SIZE(1) allocate(size_t size) { return 0; }';
+  const unlock = 'static inline void RELEASE(lock) async_fn unlock(Node **p) { release(); }';
+  const after = 'int after(void) { return 1; }';
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(path.join(root, 'tree-sitter-c.wasm')));
+  const tree = parser.parse(`${fill}\n${allocate}\n${unlock}\n${after}`)!;
+  try {
+    const functions = tree.rootNode.namedChildren.filter((node) => node.type === 'function_definition');
+    expect(functions.map((node) => node.text)).toEqual([fill, allocate, unlock, after]);
+    const body = functions[0]!.childForFieldName('body')!;
+    expect(body.namedChildren.at(-2)?.text).toBe(branch);
+    expect(body.lastNamedChild?.type).toBe('while_statement');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
+test('keeps the alternative after a group of functions with macro bodies', async () => {
+  const stubs = Array.from({ length: 10 }, (_, i) => `void f${i}(T *p) STUB`);
+  const definition = 'void f0(T *p) { run(p); }';
+  const source = `#ifdef FEATURE
+#define STUB { trap(); }
+${stubs.join('\n')}
+#undef STUB
+#else
+${definition}
+#endif
+`;
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(path.join(root, 'tree-sitter-c.wasm')));
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const group = tree.rootNode.firstNamedChild!;
+    const functions = group.namedChildren.filter((node) => node.type === 'function_definition');
+    expect(functions.map((node) => node.text)).toEqual(stubs);
+    expect(functions[0]?.childForFieldName('body')?.text).toBe('STUB');
+    const alternative = group.childForFieldName('alternative');
+    expect(alternative?.type).toBe('preproc_else');
+    expect(alternative?.firstNamedChild?.text).toBe(definition);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('keeps functions after conditional macro rows outside a later error', async () => {
   const source = String.raw`#define ROW(X) \
     X

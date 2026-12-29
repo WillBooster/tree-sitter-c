@@ -75,6 +75,7 @@ typedef struct {
     TSSymbol braced_start;
     bool allow_braced_start;
     bool structural_gnu_suffix;
+    TSSymbol annotation_start;
     const TSLexerCheckpoint *header_line;
     TSSymbol header_line_symbol;
 } MacroAttributeSymbols;
@@ -115,7 +116,7 @@ static bool function_macro_argument_slash(TSLexer *lexer, bool allow_division);
 static bool function_macro_tail_spacing(TSLexer *lexer, bool *escaped, const PragmaTrivia *trivia);
 
 static bool function_macro_first_word(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols, bool *handled);
-static bool function_macro_starts_call(TSLexer *lexer, const MacroName *name, const PragmaTrivia *trivia);
+static bool function_macro_starts_call(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols);
 static bool function_macro_suffix_element(TSLexer *lexer, const MacroName *name, MacroSuffixProbe *probe, const MacroAttributeSymbols *symbols);
 static bool function_macro_local_group(TSLexer *lexer, MacroSuffixProbe *probe, const PragmaTrivia *trivia);
 static void function_macro_suffix_group_char(MacroSuffixGroup *group, int32_t c);
@@ -155,7 +156,7 @@ static inline bool scan_raw_macro_type_tail(TSLexer *lexer, const PragmaTrivia *
     return true;
 }
 
-static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols) {
+static bool function_macro_suffix_start(TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols) {
     static const char *const anchors[] = {"__asm", "__asm__", "__attribute", "__attribute__", "asm"};
     enum { LOOKAHEAD_BUDGET = 128 };
     char word[LOOKAHEAD_BUDGET + 1] = {0};
@@ -164,7 +165,8 @@ static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, c
     bool handled;
     bool accepted = function_macro_first_word(lexer, &name, symbols, &handled);
     if (handled) return accepted;
-    if (symbols->structural_gnu_suffix && function_macro_starts_call(lexer, &name, &symbols->trivia)) return true;
+    if (function_macro_starts_call(lexer, &name, symbols)) return true;
+    if (!lexer->result_symbol) return false;
     MacroSuffixProbe probe = {.remaining = LOOKAHEAD_BUDGET, .handoff = symbols->structural_gnu_suffix};
     do {
         if (!function_macro_suffix_element(lexer, &name, &probe, symbols)) break;
@@ -176,9 +178,12 @@ static bool function_macro_before_gnu(TSLexer *lexer, bool consumed_backslash, c
     return probe.handoff && probe.remaining == 0 && !pragma_eof(lexer);
 }
 
-static bool function_macro_starts_call(TSLexer *lexer, const MacroName *name, const PragmaTrivia *trivia) {
+static bool function_macro_starts_call(TSLexer *lexer, const MacroName *name, const MacroAttributeSymbols *symbols) {
+    if (!symbols->annotation_start && !symbols->structural_gnu_suffix) return false;
     if (name->ascii && function_macro_keyword(name->word)) return false;
-    return scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(';
+    if (!scan_pragma_spacing_with(lexer, &symbols->trivia) || lexer->lookahead != '(') return false;
+    if (symbols->annotation_start) lexer->result_symbol = symbols->annotation_start;
+    return true;
 }
 
 static bool function_macro_suffix_element(TSLexer *lexer, const MacroName *name, MacroSuffixProbe *probe, const MacroAttributeSymbols *symbols) {

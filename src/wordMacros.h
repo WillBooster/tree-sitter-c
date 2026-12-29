@@ -32,7 +32,8 @@ typedef enum { TYPEDEF_NONE, TYPEDEF_SPECIFIERS, TYPEDEF_TYPE, TYPEDEF_NAMED } T
 
 typedef struct {
     uint32_t name, pending, list_head, wrapper, wrapped_name, prototype_name, parameters_of, braces, typedef_braces;
-    bool named, word, list_head_name, macro_name, declared_name;
+    uint32_t object_annotation;
+    bool named, word, list_head_name, macro_name, declared_name, storage;
     int32_t previous;
     bool typed;  // Whether a type, and possibly `*`, precedes. In braces, only a type keyword is one: `a * b(c);` can be a product.
     TypedefState typedef_state;  // Outside the braces and parentheses of a typedef.
@@ -47,6 +48,9 @@ static void record_block_boundary(WordCursor *cursor, int32_t c);
 static void word_group_punctuation(WordGroup *group, int32_t c);
 static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines *lines, Annotations *annotations, TSLexer *lexer);
 static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups *groups, Annotations *annotations);
+static void object_annotation_token(WordCursor *cursor, AnnotationRun *run, int32_t c, bool punctuation);
+static void record_macro_word(WordCursor *cursor, const char *word, unsigned length);
+static void declaration_word(WordCursor *cursor, const char *word, unsigned categories, SpecifierState state);
 static void word_group_word(WordGroup *group, const char *word, bool named, bool previous_name);
 static void typedef_word(WordCursor *cursor, const char *word, unsigned categories);
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named);
@@ -95,6 +99,7 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
         bool identifier = preproc_word(c, false);
         bool newline = cursor.line.newline;
         bool code = macro_line_token(lines, &cursor.line, c);
+        object_annotation_token(&cursor, &annotations->specifiers.run, c, !groups->count && !identifier);
         classify_closed_group(lists, &cursor, c, identifier);
         annotation_token(annotations, c, newline, code, identifier);
         if (newline && !code) {
@@ -110,6 +115,18 @@ static bool collect_word_groups(WordLists *lists, WordGroups *groups, MacroLines
     }
     block_marker_token(&annotations->blocks, 0, true, false);
     return true;
+}
+
+static void object_annotation_token(WordCursor *cursor, AnnotationRun *run, int32_t c, bool punctuation) {
+    if (!punctuation) return;
+    if (c == ';' && cursor->wrapped_name && cursor->object_annotation) {
+        if (!run->confirmed || run->items[run->confirmed - 1] < cursor->object_annotation) {
+            annotation_run_add(run, cursor->object_annotation, true);
+            annotation_run_confirm(run);
+        }
+    }
+    if (c != '(' || !cursor->macro_name) cursor->object_annotation = 0;
+    cursor->storage = false;
 }
 
 static bool word_list_punctuation(WordLists *lists, WordGroups *groups, WordCursor *cursor, TSLexer *lexer, int32_t c) {
@@ -221,21 +238,32 @@ static void word_list_identifier(TSLexer *lexer, WordCursor *cursor, WordGroups 
     } else {
         annotation_name(annotations, start.bytes, ascii, categories);
     }
-    cursor->token = (MacroArgumentWord){0};
-    if (spelling.ascii && spelling.length <= 3) {
-        for (unsigned i = 0; i < spelling.length; i++) advance_macro_argument_word(&cursor->token, word[i]);
-    }
     bool previous_name = cursor->named;
-    cursor->list_head_name = spelling.ascii && list_head_name(word);
-    cursor->macro_name = (previous_name || cursor->typed) && spelling.ascii && macro_case_name(word);
+    cursor->list_head_name = list_head_name(ascii);
+    cursor->macro_name = (previous_name || cursor->typed) && macro_case_name(ascii);
     cursor->declared_name = !cursor->macro_name && (cursor->typed || (previous_name && !cursor->braces));
-    if (!cursor->line.directive && !groups->count) typedef_word(cursor, ascii, categories);
+    if (!cursor->line.directive && !groups->count) declaration_word(cursor, ascii, categories, annotations->specifiers.state);
     cursor->typed = categories & WORD_TYPE;
     cursor->word = true;
     cursor->named = !(categories & WORD_KEYWORD);
-    cursor->role = !cursor->named ? macro_keyword_role(word) : spelling.ascii && macro_statement_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
-    cursor->opening = spelling.ascii && macro_opening_name(word);
+    record_macro_word(cursor, ascii, spelling.ascii ? spelling.length : 0);
     if (groups->count) word_group_word(&groups->items[groups->count - 1], ascii, cursor->named, previous_name);
+}
+
+static void record_macro_word(WordCursor *cursor, const char *word, unsigned length) {
+    cursor->token = (MacroArgumentWord){0};
+    if (length <= 3) {
+        for (unsigned i = 0; i < length; i++) advance_macro_argument_word(&cursor->token, word[i]);
+    }
+    cursor->role = !cursor->named ? macro_keyword_role(word) : macro_statement_name(word) ? MACRO_WORD_MACRO_CASE : MACRO_WORD_NAME;
+    cursor->opening = macro_opening_name(word);
+}
+
+static void declaration_word(WordCursor *cursor, const char *word, unsigned categories, SpecifierState state) {
+    typedef_word(cursor, word, categories);
+    if (cursor->storage && state == SPECIFIER_KNOWN) cursor->object_annotation = cursor->name;
+    else if (state != SPECIFIER_LEADING_NAME) cursor->object_annotation = 0;
+    cursor->storage = (categories & (WORD_TYPE_PREFIX_MODIFIER | WORD_DECLARATION_MODIFIER)) == WORD_TYPE_PREFIX_MODIFIER;
 }
 
 // `typedef int NAME(output);` declares the type `NAME(output)`, as its uses show. After another name, as in

@@ -2419,6 +2419,73 @@ int last;
     declarator: (identifier)))
 
 ================================================================================
+Single-name object macros and parenthesized declarators
+================================================================================
+
+LOCK_GROUP(io)
+static QUEUE_HEAD(pending);
+static __maybe_unused DEFINE_LOCK(guard);
+static task_type START(context);
+typedef int Count;
+static Count (total);
+
+void start(void) {
+  static DEFINE_LOCK(other);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (header_macro_invocation
+    name: (identifier)
+    arguments: (argument_list
+      (identifier)))
+  (declaration
+    (storage_class_specifier)
+    declarator: (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier))))
+  (declaration
+    (storage_class_specifier)
+    (macro_specifier
+      name: (identifier))
+    declarator: (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier))))
+  (declaration
+    (storage_class_specifier)
+    type: (type_identifier)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier)))))
+  (type_definition
+    type: (primitive_type)
+    declarator: (type_identifier))
+  (declaration
+    (storage_class_specifier)
+    type: (type_identifier)
+    declarator: (parenthesized_declarator
+      declarator: (identifier)))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))
+    body: (compound_statement
+      (declaration
+        (storage_class_specifier)
+        declarator: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)))))))
+
+================================================================================
 Objects that macros declare
 ================================================================================
 

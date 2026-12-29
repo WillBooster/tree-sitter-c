@@ -1,8 +1,11 @@
-import { spawnSync } from 'node:child_process';
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { expect } from 'vitest';
+import { expect, inject } from 'vitest';
+
+const root = path.resolve(import.meta.dirname, '../..');
+let buildDiagnostics = '';
 
 export interface NativePoint {
   row: number;
@@ -35,28 +38,39 @@ interface RawElement {
   children: RawElement[];
 }
 
-export function parseNativeFiles(root: string, libraryDirectory: string, files: string[]): NativeSource[] {
-  fs.mkdirSync(libraryDirectory, { recursive: true });
-  const configPath = path.join(libraryDirectory, 'config.json');
-  fs.writeFileSync(configPath, JSON.stringify({ 'parser-directories': [libraryDirectory] }));
+export function parseNativeFiles(files: string[]): NativeSource[] {
+  const result = parseNative(['-x', ...files]);
+  expect([0, 1]).toContain(result.status);
+  expect(result.stdout.startsWith('<?xml')).toBe(true);
+  return parseXmlSources(result.stdout);
+}
+
+export function parseNative(args: string[]): SpawnSyncReturns<string> {
+  const directory = inject('nativeLibraryDirectory');
+  // --grammar-path forces the CLI to recompile. With an isolated config it finds this grammar in cwd
+  // and locks the shared output while the first worker builds it.
   const result = spawnSync(
     'script/tree-sitter',
-    ['parse', '-x', '--config-path', configPath, '--grammar-path', '.', ...files],
+    ['parse', '--config-path', path.join(directory, 'config.json'), ...args],
     {
       cwd: root,
-      env: { ...process.env, TREE_SITTER_LIBDIR: libraryDirectory },
+      env: {
+        ...process.env,
+        TREE_SITTER_LIBDIR: path.join(directory, 'lib'),
+        XDG_CACHE_HOME: path.join(directory, 'cache'),
+      },
       encoding: 'utf8',
       timeout: 300_000,
     }
   );
   expect(result.error).toBeUndefined();
-  expect(result.stderr).toBe('');
-  expect([0, 1]).toContain(result.status);
-  expect(result.stdout.startsWith('<?xml')).toBe(true);
-  return parseXmlSources(root, result.stdout);
+  // Only the first parse compiles the scanner. A retry reuses the library without repeating its diagnostics.
+  buildDiagnostics ||= result.stderr;
+  expect(buildDiagnostics).toBe('');
+  return result;
 }
 
-function parseXmlSources(root: string, xml: string): NativeSource[] {
+function parseXmlSources(xml: string): NativeSource[] {
   const sources: NativeSource[] = [];
   for (const match of xml.matchAll(/<source name="([^"]+)">([\s\S]*?)<\/source>/gu)) {
     const file = match[1]!;

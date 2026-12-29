@@ -2386,3 +2386,166 @@ enum {
         (preproc_arg))
       (enumerator
         (identifier)))))
+
+================================================================================
+A conditional struct base and members keep the surrounding typedef guard
+================================================================================
+
+#ifndef RECORDS
+typedef struct Entry
+#ifdef __cplusplus
+  : public Key, public Data
+#endif
+{
+#ifndef __cplusplus
+  Key;
+  Data;
+#endif
+  int flags;
+} Entry;
+
+typedef Entry Item;
+#endif
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_ifdef
+    (identifier)
+    (type_definition
+      (struct_specifier
+        (type_identifier)
+        (preproc_ifdef
+          (identifier)
+          (identifier)
+          (type_identifier)
+          (identifier)
+          (type_identifier))
+        (field_declaration_list
+          (preproc_ifdef
+            (identifier)
+            (field_declaration
+              (type_identifier))
+            (field_declaration
+              (type_identifier)))
+          (field_declaration
+            (primitive_type)
+            (field_identifier))))
+      (type_identifier))
+    (type_definition
+      (type_identifier)
+      (type_identifier))))
+
+================================================================================
+A conditional function header follows a struct return type
+================================================================================
+
+struct Entry
+#ifdef CHECKS
+checked(int id)
+#else
+lookup(int id)
+#endif
+{
+  return entries[id];
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (struct_specifier
+      (type_identifier))
+    (preproc_ifdef
+      (identifier)
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type)
+            (identifier))))
+      (preproc_else
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier))))))
+    (compound_statement
+      (return_statement
+        (subscript_expression
+          (identifier)
+          (identifier))))))
+
+================================================================================
+A conditional struct body inside an include guard
+================================================================================
+
+#ifndef HEADER
+struct Record
+#ifdef DOCUMENTATION
+{}
+#endif
+;
+
+extern struct Record *get_record(void);
+#endif
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_ifdef
+    (identifier)
+    (struct_specifier
+      (type_identifier)
+      (preproc_ifdef
+        (identifier)
+        (field_declaration_list)))
+    (declaration
+      (storage_class_specifier)
+      (struct_specifier
+        (type_identifier))
+      (pointer_declarator
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type))))))))
+
+================================================================================
+Attributes after a struct tag in ordinary declarations
+================================================================================
+
+struct Entry __attribute__((used)) record;
+static struct Entry __attribute__((used)) cache;
+struct Entry { int key; } __attribute__((packed)) item;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (struct_specifier
+      (type_identifier))
+    (attribute_specifier
+      (argument_list
+        (identifier)))
+    (identifier))
+  (declaration
+    (storage_class_specifier)
+    (struct_specifier
+      (type_identifier))
+    (attribute_specifier
+      (argument_list
+        (identifier)))
+    (identifier))
+  (declaration
+    (struct_specifier
+      (type_identifier)
+      (field_declaration_list
+        (field_declaration
+          (primitive_type)
+          (field_identifier)))
+      (attribute_specifier
+        (argument_list
+          (identifier))))
+    (identifier)))

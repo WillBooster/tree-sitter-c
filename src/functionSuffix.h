@@ -19,6 +19,7 @@ static bool function_suffix_arguments(FunctionSuffix *suffix, int32_t c);
 static void function_suffix_name(FunctionSuffix *suffix, uint32_t position, const char *word, unsigned categories) {
     if (suffix->state == SUFFIX_NAME) function_suffix_bare_name(suffix);
     if (suffix->state != SUFFIX_GROUP && suffix->state != SUFFIX_NAME) return;
+    if (!strcmp(word, pragma_word)) categories = WORD_KEYWORD;
     suffix->first = suffix->state == SUFFIX_GROUP;
     suffix->plain = !marker_spelling(word);
     suffix->state = categories ? SUFFIX_NONE : SUFFIX_NAME;
