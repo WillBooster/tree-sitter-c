@@ -19,5 +19,6 @@ export default function installCli(project: TestProject): () => void {
   const directory = fs.mkdtempSync(path.join(root, '.tmp/native-parser-'));
   fs.writeFileSync(path.join(directory, 'config.json'), JSON.stringify({ 'parser-directories': [directory] }));
   project.provide('nativeLibraryDirectory', directory);
+  project.onTestsRerun(() => fs.rmSync(path.join(directory, 'lib'), { recursive: true, force: true }));
   return () => fs.rmSync(directory, { recursive: true, force: true });
 }
