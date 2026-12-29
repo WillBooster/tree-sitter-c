@@ -582,7 +582,10 @@ static bool scan_type_name_open(TSLexer *lexer, const bool *valid_symbols) {
 }
 
 static bool scan_cast_name(TSLexer *lexer, bool *platform) {
-    static const char *const aliases[] = {"DWORD", "LONG", "PBYTE", "UCHAR", "gconstpointer", "gpointer"};
+    static const char *const aliases[] = {
+        "DWORD", "LONG", "PBYTE", "UCHAR", "gconstpointer", "gpointer",
+        "s64", "u32", "u64", "uInt", "u_char", "u_long", "u_short",
+    };
     char word[sizeof("gconstpointer") + 1] = {0};
     size_t length = 0;
     int32_t before = 0, last = 0;

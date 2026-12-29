@@ -2325,6 +2325,7 @@ Cast dereferences in arguments and multiply visible values
 void append(void **items, unsigned *code) {
   add(list, (gpointer) *items, (gconstpointer) *items);
   record((DWORD)*code, (UCHAR)*code, (LONG)*code, (PBYTE) *items);
+  record((s64)*code, (u32)*code, (u64)*code, (uInt)*code, (u_char)*code, (u_long)*code, (u_short)*code);
   reserve(sizeof (DWORD) * count);
 }
 int scale(int DWORD, int size) {
@@ -2368,6 +2369,45 @@ int scale(int DWORD, int size) {
         (call_expression
           (identifier)
           (argument_list
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier))))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
+            (cast_expression
+              (type_descriptor
+                (type_identifier))
+              (pointer_expression
+                (identifier)))
             (cast_expression
               (type_descriptor
                 (type_identifier))
