@@ -163,6 +163,7 @@ examples/reactos/base/services/nfsd/name_cache.c
 examples/reactos/base/services/nfsd/nfs41_server.c
 examples/reactos/base/services/nfsd/pnfs_io.c
 examples/reactos/base/services/nfsd/util.h
+examples/reactos/win32ss/user/user32/misc/exticon.c
 examples/ruby/gc/default/default.c
 examples/ruby/strftime.c
 examples/silverfir/src/interpreter/in_place_dt.c
@@ -177,6 +178,7 @@ examples/windows-driver-samples/general/cancel/sys/cancel.c
 examples/windows-driver-samples/general/cancel/sys/cancel.h
 examples/windows-driver-samples/general/pcidrv/kmdf/HW/nic_init.c
 examples/windows-driver-samples/general/registry/regfltr/sys/capture.c
+examples/windows-driver-samples/network/wlan/WDI/COMMON/MgntLink.c
 examples/windows-driver-samples/network/wsk/echosrv/wsksmple.c
 examples/windows-driver-samples/serial/serenum/pnp.c
 examples/windows-driver-samples/usb/usbview/codeanalysis.h
