@@ -231,26 +231,26 @@ interface MeasureOptions {
 // Linear growth gives exponent 1 and the quadratic growth these tests guard against gives 2. A shared CI runner has
 // measured a linear parse at exponent 1.28, so a limit near 1 fails without a regression.
 const MaxGrowthExponent = 1.5;
-const MinRounds = 5;
+const MinSmallSamples = 5;
 const MaxRounds = 20;
 
-// Use thread CPU time: wall time includes competing tests, while process CPU time includes the engine's background
-// Wasm compilation and garbage collection. Contention only adds CPU time, so the fastest sample of each size estimates
-// the undisturbed parse; sampling continues while the estimate is over the limit, so that one undisturbed sample of the
-// large input is enough to pass and superlinear growth still fails.
+// Contention inflates timings. One fast large sample can establish a pass, but we still need several small
+// samples to avoid an inflated denominator hiding a regression. A faster small sample can require another large one.
 function expectAverageCpuTimeLinear(
   small: string,
   large: string,
   { expectedError = false, walk = false }: MeasureOptions = {}
 ): void {
   const limit = (large.length / small.length) ** MaxGrowthExponent;
-  parseAverageCpuTime(large, { expectedError, walk });
+  const options = { expectedError, walk };
+  let largeFastest = parseAverageCpuTime(large, options);
   let smallFastest = Infinity;
-  let largeFastest = Infinity;
   for (let round = 0; round < MaxRounds; round++) {
-    smallFastest = Math.min(smallFastest, parseAverageCpuTime(small, { expectedError, walk }));
-    largeFastest = Math.min(largeFastest, parseAverageCpuTime(large, { expectedError, walk }));
-    if (round + 1 >= MinRounds && largeFastest / smallFastest < limit) break;
+    smallFastest = Math.min(smallFastest, parseAverageCpuTime(small, options));
+    if (largeFastest / smallFastest >= limit) {
+      largeFastest = Math.min(largeFastest, parseAverageCpuTime(large, options));
+    }
+    if (round + 1 >= MinSmallSamples && largeFastest / smallFastest < limit) break;
   }
   expect(largeFastest / smallFastest).toBeLessThan(limit);
 }
