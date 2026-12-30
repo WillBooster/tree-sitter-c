@@ -156,7 +156,7 @@ clone linux https://github.com/torvalds/linux 5dff0c81e94cd72d52bdfbb6044462c1be
   '/arch/arm/vfp/vfpmodule.c' '/arch/loongarch/kernel/signal.c' '/arch/x86/kernel/apic/apic_numachip.c' '/drivers/net/ethernet/sun/cassini.h' '/drivers/net/wireless/ath/wil6210/txrx.c' '/drivers/bus/mhi/common.h' '/fs/exec.c' '/fs/nfs/nfsroot.c' '/fs/verity/fsverity_private.h' '/include/linux/panic.h' '/include/linux/printk.h' '/kernel/**/*.[ch]' '/mm/**/*.[ch]' '/net/core/sock.c' '/net/mac80211/agg-tx.c' '/net/wireless/reg.c' '/tools/include/nolibc/dirent.h' & # GPL-2.0 WITH Linux-syscall-note
 pids+=($!)
 clone zephyr https://github.com/zephyrproject-rtos/zephyr 66471af5d4d0473546d5b4a70456ea6e5065a63f \
-  '/kernel/**/*.[ch]' '/drivers/gpio/**/*.[ch]' '/drivers/serial/**/*.[ch]' '/subsys/net/lib/midi2/netmidi2.c' & # Apache-2.0
+  '/kernel/**/*.[ch]' '/drivers/gpio/**/*.[ch]' '/drivers/serial/**/*.[ch]' '/subsys/net/lib/midi2/netmidi2.c' '/lib/utils/getopt/getopt_long.c' & # Apache-2.0 and BSD-3-Clause
 pids+=($!)
 clone linux-amba https://github.com/lindenis-org/lindenis-v536-lichee-linux-4.9 62e430a71305988c175539afca74e5c75d030ede '/drivers/amba/bus.c' & # GPL-2.0-only
 pids+=($!)
@@ -197,7 +197,7 @@ pids+=($!)
 clone openbsd https://github.com/openbsd/src 9ab99c05688d3f94d24cf4e0ea5e2d6c02eceaaf \
   '/gnu/usr.bin/binutils/bfd/coff-i386.c' '/sys/net/pf.c' '/usr.sbin/ripd/kroute.c' & # GPL-2.0-or-later, BSD-2-Clause and ISC
 pids+=($!)
-clone wine https://github.com/wine-mirror/wine 4b6832c74120862389b8a273a68a00efd1fbc288 '/dlls/ntdll/printf.h' '/dlls/user32/exticon.c' & # LGPL-2.1-or-later
+clone wine https://github.com/wine-mirror/wine 4b6832c74120862389b8a273a68a00efd1fbc288 '/dlls/ntdll/printf.h' '/dlls/user32/exticon.c' '/dlls/mmdevapi/tests/mmdevenum.c' & # LGPL-2.1-or-later
 pids+=($!)
 clone zstd https://github.com/facebook/zstd f8745da6ff1ad1e7bab384bd1f9d742439278e99 '/lib/dictBuilder/cover.c' '/zlibWrapper/zstd_zlibwrapper.c' & # BSD-3-Clause
 pids+=($!)

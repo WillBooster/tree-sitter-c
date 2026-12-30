@@ -5903,10 +5903,24 @@ module.exports = Object.assign(
             seq(
               alias(sym('_statement_arguments_open'), '('),
               repeat(seq($.expression, ',')),
-              repeat1(alias(sym('_macro_argument_statement'), $.expression_statement)),
+              choice(
+                repeat1(alias(sym('_macro_argument_statement'), $.expression_statement)),
+                commaSep1(alias(sym('_macro_argument_declaration'), $.declaration))
+              ),
               ')'
             )
           ),
+        _macro_argument_declaration: ($) =>
+          seq(
+            repeat($.type_qualifier),
+            field('type', $.type_specifier),
+            choice(
+              sym('_macro_object_name'),
+              field('declarator', alias(sym('_macro_argument_init'), $.init_declarator))
+            )
+          ),
+        _macro_argument_init: () => initDeclaratorRule(sym('_macro_object_name')),
+        _macro_object_name: ($) => field('declarator', choice($.identifier, $.pointer_declarator, $.array_declarator)),
         _macro_argument_statement: ($) => seq($.expression, ';'),
         _operator_argument: () => choice(sym('_lone_operator'), prec.dynamic(-100, '*')),
         _call_operand: ($) =>

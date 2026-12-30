@@ -151,3 +151,27 @@ int following(void){return 0;}
     parser.delete();
   }
 });
+
+test('keeps a function body and nested calls during recovery around macros', async () => {
+  const nested = 'IF_ENABLED(, &slot)';
+  const body = `{
+  prep(ctx);
+  result = collect(list, OPTIONS ${nested});
+  return finish(ctx, ms);
+}`;
+  const source = `static Obj *stub(Obj *ctx)
+BODY(stub)
+static Obj *process(Obj *ctx, int ms)
+${body}`;
+  await Parser.init();
+  const parser = new Parser().setLanguage(await Language.load(path.join(root, 'tree-sitter-c.wasm')));
+  const tree = parser.parse(source)!;
+  try {
+    const block = tree.rootNode.descendantsOfType('function_definition').at(-1)?.childForFieldName('body');
+    expect(block?.text).toBe(body);
+    expect(block?.descendantsOfType('call_expression').map((call) => call.text)).toContain(nested);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
