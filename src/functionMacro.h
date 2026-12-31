@@ -350,6 +350,7 @@ typedef enum {
 
 typedef struct {
     bool marker, known_type, tag, body, started;
+    uint8_t uncached_steps;
 } MacroTypeState;
 
 typedef enum { MACRO_TYPE_CONTINUE, MACRO_TYPE_ACCEPT, MACRO_TYPE_REJECT } MacroTypeResult;
@@ -366,7 +367,7 @@ static MacroTypeResult function_macro_type_word(TSLexer *lexer, bool consumed_ba
 
 static bool function_macro_prove_braced_type(TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols,
     const char *const *reserved_words, unsigned reserved_count, MacroProofMemo *memo);
-static unsigned function_macro_type_trivia(TSLexer *lexer, const MacroTypeState *state, const PragmaTrivia *trivia, MacroProofMemo *memo);
+static unsigned function_macro_type_trivia(TSLexer *lexer, MacroTypeState *state, const PragmaTrivia *trivia, MacroProofMemo *memo);
 
 static inline bool scan_braced_macro_type_start_from(TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols, const char *const *reserved_words, unsigned reserved_count) {
     MacroProofMemo *memo = symbols->proof_memo;
@@ -383,7 +384,7 @@ static inline bool scan_braced_macro_type_start(TSLexer *lexer, const MacroAttri
 static bool function_macro_prove_braced_type(TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols,
     const char *const *reserved_words, unsigned reserved_count, MacroProofMemo *memo) {
     const PragmaTrivia *trivia = &symbols->trivia;
-    MacroTypeState state = {0};
+    MacroTypeState state = {.uncached_steps = 4};
     for (;;) {
         unsigned cached = consumed_backslash ? 0 : function_macro_type_trivia(lexer, &state, trivia, memo);
         if (cached) return cached == 2;
@@ -396,11 +397,14 @@ static bool function_macro_prove_braced_type(TSLexer *lexer, bool consumed_backs
     }
 }
 
-static unsigned function_macro_type_trivia(TSLexer *lexer, const MacroTypeState *state, const PragmaTrivia *trivia, MacroProofMemo *memo) {
+static unsigned function_macro_type_trivia(TSLexer *lexer, MacroTypeState *state, const PragmaTrivia *trivia, MacroProofMemo *memo) {
     uint8_t key = state->marker | (state->known_type << 1) | (state->tag << 2) | (state->body << 3);
     for (;;) {
         while (pragma_space(lexer->lookahead)) lexer->advance(lexer, !state->started);
-        unsigned cached = state->started ? macro_proof_step(memo, lexer, key) : 0;
+        // Retrying an attribute would charge its bytes to the recovery budget again.
+        bool cache = !state->uncached_steps || lexer->lookahead == '[';
+        if (state->started && !cache) state->uncached_steps--;
+        unsigned cached = state->started && cache ? macro_proof_step(memo, lexer, key) : 0;
         if (cached || !scan_pragma_empty(lexer, trivia)) return cached;
     }
 }

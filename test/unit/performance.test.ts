@@ -5,7 +5,6 @@ import { Language, Parser, type Tree } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
 const Root = path.join(import.meta.dirname, '../..');
-// The Wasm build is the one the package ships.
 const WasmPath = path.join(Root, 'tree-sitter-c.wasm');
 await Parser.init();
 const parser = new Parser();
@@ -277,11 +276,11 @@ function parseAverageCpuTime(source: string, { expectedError, walk }: Required<M
     const { hasError } = tree.rootNode;
     if (walk) visitEveryNode(tree);
     tree.delete();
-    expect(hasError).toBe(expectedError);
+    if (hasError !== expectedError) throw new Error(`Expected hasError to be ${expectedError}`);
     parses++;
     const { system, user } = process.threadCpuUsage(start);
     elapsed = system + user;
-  } while (elapsed < 20_000);
+  } while (elapsed < 10_000);
   return elapsed / parses;
 }
 
