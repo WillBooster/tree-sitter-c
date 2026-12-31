@@ -7,7 +7,11 @@
 typedef enum { WORD_LIST_NONE, WORD_LIST_HEADER, WORD_LIST_TYPE, WORD_LIST_VALUE, WORD_LIST_EXPRESSION, WORD_LIST_PARAMETERS, WORD_LIST_WRAPPED_NAME, WORD_LIST_STATEMENTS } WordListKind;
 
 typedef struct {
-    uint32_t name, open, parent;
+    union {
+        uint32_t name;
+        uint32_t parent;
+    };
+    uint32_t open;
     WordListKind kind;
 } WordList;
 
@@ -56,6 +60,7 @@ static void word_group_word(WordGroup *group, const char *word, bool named, bool
 static void typedef_word(WordCursor *cursor, const char *word, unsigned categories);
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named);
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor);
+static void record_pending_group(const WordGroup *group, WordCursor *cursor);
 static bool is_statement_group(const WordGroup *group, const WordCursor *cursor, bool nested);
 static bool is_header_word_group(const WordGroup *group);
 static bool word_list_trivia(TSLexer *lexer, WordCursor *cursor, BlockMarkers *blocks);
@@ -68,8 +73,9 @@ static void collect_word_lists(WordLists *lists, MacroLines *lines, Annotations 
     if (!ok) lists->count = 0;
     for (uint32_t i = 0; i < lists->count; i++) {
         WordList *item = &lists->items[i];
-        WordListKind parent = lists->items[item->parent].kind;
-        if (item->kind == WORD_LIST_VALUE && parent != WORD_LIST_EXPRESSION) item->kind = WORD_LIST_NONE;
+        if (item->kind != WORD_LIST_VALUE) continue;
+        if (lists->items[item->parent].kind != WORD_LIST_EXPRESSION) item->kind = WORD_LIST_NONE;
+        item->name = item->open;
     }
     uint32_t kept = 0;
     for (uint32_t i = 0; i < lists->count; i++) {
@@ -308,11 +314,9 @@ static void word_group_word(WordGroup *group, const char *word, bool named, bool
 }
 
 static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name, uint32_t open, bool named) {
-    uint32_t parent_index = 0;
     if (groups->count) {
         WordGroup *parent = &groups->items[groups->count - 1];
         parent->simple_name = parent->listed = parent->declarator = false;
-        parent_index = parent->index;
         // Only a single parenthesized argument can supply the entire parameter list in NAME((...)) {.
         parent->wrapped = parent->valid && !parent->call && !named;
         parent->call |= named;
@@ -321,19 +325,14 @@ static bool open_word_group(WordLists *lists, WordGroups *groups, uint32_t name,
     if (!directive_grow_items((void **)&groups->items, groups->count, &groups->capacity, sizeof(*groups->items))) return false;
     WordGroup group = {.valid = named, .listed = true, .index = lists->count, .simple_name = !named};
     if (!directive_grow_items((void **)&lists->items, lists->count, &lists->capacity, sizeof(*lists->items))) return false;
-    lists->items[lists->count++] = (WordList){.name = named ? name : open, .open = open, .parent = parent_index};
+    lists->items[lists->count++] = (WordList){.name = named ? name : open, .open = open};
     groups->items[groups->count++] = group;
     return true;
 }
 
 static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCursor *cursor) {
     const WordGroup *group = &groups->items[--groups->count];
-    if (group->identifiers == 1 && group->words == 1 && !group->operator_seen && !group->call) {
-        if (group->macro_name) cursor->wrapped_name = group->index + 1;
-        if (group->declared_name) cursor->prototype_name = group->index + 1;
-    }
-    if (group->wrapped && !group->words && !group->operator_seen) cursor->wrapper = group->index + 1;
-    if (group->list_head && group->listed && group->several) cursor->list_head = group->index + 1;
+    record_pending_group(group, cursor);
     WordList *entry = &lists->items[group->index];
     if (groups->count) record_operand_group(&groups->items[groups->count - 1], group, entry);
     if (is_statement_group(group, cursor, groups->count != 0)) {
@@ -344,7 +343,22 @@ static uint32_t close_word_group(WordLists *lists, WordGroups *groups, WordCurso
         entry->kind = WORD_LIST_HEADER;
         return group->index + 1;
     }
+    // Only a group with no retained children can give its slot back without moving pending entries.
+    if (!entry->kind && group->index + 1 == lists->count &&
+        !cursor->wrapper && !cursor->wrapped_name && !cursor->prototype_name && !cursor->list_head) {
+        lists->count--;
+    }
     return 0;
+}
+
+static void record_pending_group(const WordGroup *group, WordCursor *cursor) {
+    uint32_t id = group->index + 1;
+    if (group->identifiers == 1 && group->words == 1 && !group->operator_seen && !group->call) {
+        if (group->macro_name) cursor->wrapped_name = id;
+        if (group->declared_name) cursor->prototype_name = id;
+    }
+    if (group->wrapped && !group->words && !group->operator_seen) cursor->wrapper = id;
+    if (group->list_head && group->listed && group->several) cursor->list_head = id;
 }
 
 static bool is_statement_group(const WordGroup *group, const WordCursor *cursor, bool nested) {
@@ -366,7 +380,11 @@ static void record_operand_group(WordGroup *parent, const WordGroup *child, Word
         parent->grouped_expression = false;
         return;
     }
-    if (!parent->ends_in_group) entry->kind = WORD_LIST_VALUE;
+    if (!parent->ends_in_group && parent->grouped_expression) {
+        // A simple operand has no name before '(', so its lookup key can be restored from open.
+        entry->kind = WORD_LIST_VALUE;
+        entry->parent = parent->index;
+    }
     parent->adjacent_groups |= parent->ends_in_group;
     parent->ends_in_group = true;
 }
