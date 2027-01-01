@@ -61,7 +61,6 @@ clone() {
 }
 
 cd "$(dirname "$0")/.."
-export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
 # Each line ends with the SPDX identifier of the repository's license. The repositories download in parallel because
 # each download waits mostly on the network.
