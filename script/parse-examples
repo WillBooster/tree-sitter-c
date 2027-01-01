@@ -61,9 +61,6 @@ clone() {
 }
 
 cd "$(dirname "$0")/.."
-# The CLI caches compiled parsers by language name in a directory shared by every checkout and reuses one that is newer
-# than the sources, so this checkout's parser is compiled into a cache of its own.
-export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
 # Each line ends with the SPDX identifier of the repository's license. The repositories download in parallel because
 # each download waits mostly on the network.
