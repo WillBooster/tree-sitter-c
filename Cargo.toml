@@ -40,4 +40,4 @@ wasm-bindgen = { version = "0.2.129", optional = true }
 
 [target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dev-dependencies]
 # The generated bindings require the exact schema of the CLI in mise.toml.
-wasm-bindgen = "=0.2.129"
+wasm-bindgen = "=0.2.131"
